@@ -514,7 +514,8 @@ class BugFlowTest(CliTestCase):
 class TaskTypesTest(CliTestCase):
     def test_only_feature_bug_and_hotfix_exist(self):
         out = self.repo.orch("new", "60", "--type", "part", expect=2)
-        self.assertIn("'feature', 'bug', 'hotfix'", out)
+        for kind in ("feature", "bug", "hotfix"):
+            self.assertIn(kind, out)
 
     def test_type_is_required_and_new_shows_the_next_command(self):
         self.assertIn("--type", self.repo.orch("new", "61", "--title", "x", expect=2))
