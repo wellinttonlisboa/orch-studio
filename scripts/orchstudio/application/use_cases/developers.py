@@ -78,9 +78,14 @@ class ManageSprints:
         from ...domain.sprints import next_working_day
 
         day = today(self._clock)
-        next_id, start, length = self.calendar().following(day)
-        here = day if day.weekday() < 5 else next_working_day(day)
-        start = max(start, here)
+        calendar = self.calendar()
+        next_id, start, length = calendar.following(day)
+        if calendar.last() is not None:
+            here = day if day.weekday() < 5 else next_working_day(day)
+            start = max(start, here)
+        elif day.weekday() >= 5:
+            # First sprint on a weekend: start on the calendar day so doctor --fix unblocks immediately.
+            start = day
         return {
             "id": next_id,
             "name": f"Sprint {next_id}",

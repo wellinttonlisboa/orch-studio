@@ -108,6 +108,11 @@ class Repo:
         self.path = base / name
         self.path.mkdir()
         shutil.copytree(KIT / ".orch", self.path / ".orch")
+        # Tests must not inherit developers from the kit checkout's team.json.
+        (self.path / ".orch" / "team.json").write_text(
+            json.dumps({"users": {}, "clients": {}}),
+            encoding="utf-8",
+        )
         shutil.copytree(KIT / ".claude", self.path / ".claude")
         (self.path / ".orch" / "ci").mkdir(exist_ok=True)
         shutil.copy(
@@ -119,6 +124,13 @@ class Repo:
         self.git("config", "user.email", "ana@example.com")
         self.env = {k: v for k, v in os.environ.items() if k not in ("ORCH_AGENT", "CLAUDECODE", "CI")}
         self.env["ORCH_HOME"] = str(base / f"{name}-home")  # this terminal's developer, apart from the real one
+        git_global = base / "git-test-global"
+        git_global.write_text(
+            "[user]\n\tname = Ana Dev\n\temail = ana@example.com\n",
+            encoding="utf-8",
+        )
+        self.env["GIT_CONFIG_GLOBAL"] = str(git_global)
+        self.env["GIT_CONFIG_NOSYSTEM"] = "1"
         open_sprint(self.path)
         self.use_local_suite()
         self.checked()
