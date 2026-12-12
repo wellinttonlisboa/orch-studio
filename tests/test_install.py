@@ -313,8 +313,9 @@ class UninstallScriptTest(unittest.TestCase):
                 self.skipTest(f"package build unavailable here: {proc.stderr[-300:]}")
             home = tmp / "home"
             home.mkdir()
+            # Do not put the runner's /usr/bin on PATH: a system `orch` would make a second uninstall.sh succeed.
             env = {
-                "PATH": f"{bin_dir}{os.pathsep}/usr/bin{os.pathsep}/bin",
+                "PATH": f"{bin_dir}{os.pathsep}/bin",
                 "HOME": str(home),
                 "ORCH_PYTHON": str(bin_dir / "python"),
             }
