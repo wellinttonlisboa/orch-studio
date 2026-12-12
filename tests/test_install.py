@@ -290,7 +290,7 @@ class UninstallScriptTest(unittest.TestCase):
                 ],
             )
             env_dir = tmp / "venv"
-            venv.EnvBuilder(system_site_packages=True, with_pip=False).create(env_dir)
+            venv.EnvBuilder(system_site_packages=False, with_pip=False).create(env_dir)
             bin_dir = env_dir / ("Scripts" if os.name == "nt" else "bin")
             proc = subprocess.run(
                 [
