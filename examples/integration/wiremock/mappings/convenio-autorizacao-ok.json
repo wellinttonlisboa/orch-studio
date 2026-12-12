@@ -1,0 +1,9 @@
+{
+  "priority": 5,
+  "request": { "method": "POST", "urlPath": "/autorizacoes" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "autorizacao": "AUT-{{randomValue length=6 type='NUMERIC'}}", "situacao": "AUTORIZADA" }
+  }
+}

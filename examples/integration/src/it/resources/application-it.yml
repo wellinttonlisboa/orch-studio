@@ -1,0 +1,9 @@
+# Profile "it" of the application under test (copy to src/main/resources). Synthetic data only.
+convenio:
+  api-url: ${CONVENIO_API_URL}
+  timeout: 3s
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/testdata
+management:
+  endpoint.health.probes.enabled: true

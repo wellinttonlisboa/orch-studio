@@ -1,0 +1,160 @@
+"""Orch Studio, the desktop app (macOS): a native window around `orch serve`.
+
+`orch app install` builds "Orch Studio.app" on this Mac from main.swift (swiftc, from the Xcode Command Line Tools) and
+the icon, and writes launch.json with the command the app runs. Credentials never go into the bundle: the app starts
+the server through the developer's login shell, which loads the same environment (tokens, PATH) as their terminal.
+Without swiftc the bundle still works: its launcher starts the server and opens the studio in the browser.
+"""
+from __future__ import annotations
+
+import json
+import os
+import plistlib
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+from ... import VERSION
+
+HERE = Path(__file__).resolve().parent
+APP_NAME = "Orch Studio"
+BUNDLE_ID = "dev.orchstudio.studio"
+EXECUTABLE = "OrchStudio"
+DEFAULT_DIR = Path.home() / "Applications"
+URL_SCHEME = "orchstudio"
+# Runs the CLI with the Python that runs this one (pipx venv or checkout), so the app follows the installed kit.
+CLI = "import sys; from orchstudio.interface.cli import main; sys.exit(main())"
+
+
+class DesktopError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class Installed:
+    path: Path
+    native: bool     # False: no swiftc here, the app opens the studio in the browser
+
+
+def command(login_shell: bool = True, shell: str | None = None) -> list[str]:
+    """What the app runs: `orch serve --desktop`, through the login shell so the server gets the developer's environment."""
+    serve = [sys.executable, "-c", CLI, "serve", "--desktop", "--no-open"]
+    shell = shell or os.environ.get("SHELL") or "/bin/zsh"
+    if not login_shell or not Path(shell).exists():
+        return serve
+    return [shell, "-l", "-i", "-c", 'exec "$@"', "orch-studio", *serve]
+
+
+def info_plist() -> dict:
+    return {
+        "CFBundleName": APP_NAME, "CFBundleDisplayName": APP_NAME, "CFBundleIdentifier": BUNDLE_ID,
+        "CFBundleExecutable": EXECUTABLE, "CFBundleIconFile": "AppIcon", "CFBundlePackageType": "APPL",
+        "CFBundleShortVersionString": VERSION, "CFBundleVersion": VERSION, "CFBundleInfoDictionaryVersion": "6.0",
+        "LSMinimumSystemVersion": "11.0", "LSApplicationCategoryType": "public.app-category.developer-tools",
+        "NSHighResolutionCapable": True, "NSAppSleepDisabled": True,   # no App Nap: agents run while hidden
+        "NSSupportsAutomaticGraphicsSwitching": True,
+        "NSHumanReadableCopyright": "orch-studio",
+        # the studio is plain HTTP on 127.0.0.1
+        "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True, "NSAllowsArbitraryLoadsInWebContent": True},
+        # orchstudio://open?path=/p/<project>/c/<card>: the orch-studio mod opens the app on the view the pane shows
+        "CFBundleURLTypes": [{"CFBundleURLName": BUNDLE_ID, "CFBundleURLSchemes": [URL_SCHEME]}],
+    }
+
+
+def launch_json(login_shell: bool = True) -> dict:
+    package_root = str(HERE.parents[2])   # the folder that holds orchstudio/, for a checkout run (scripts/)
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONPATH": package_root}
+    return {"command": command(login_shell), "env": env}
+
+
+def fallback_launcher(login_shell: bool = True) -> str:
+    """Without swiftc: start the server (it opens the studio in the default browser) from a shell script."""
+    serve = [arg for arg in command(login_shell) if arg not in ("--desktop", "--no-open")]
+    quoted = " ".join("'" + arg.replace("'", "'\\''") + "'" for arg in serve)
+    env = launch_json(login_shell)["env"]
+    return ("#!/bin/sh\n# Orch Studio without the native window: opens Orch Studio in the browser.\n"
+            f"export PATH='{env['PATH']}'\nexport PYTHONPATH='{env['PYTHONPATH']}'\ncd \"$HOME\"\nexec {quoted}\n")
+
+
+def build(target: Path, login_shell: bool = True, swiftc: str | None = None) -> bool:
+    """Writes the bundle at target (an .app folder). True when the native app was compiled."""
+    contents = target / "Contents"
+    (contents / "MacOS").mkdir(parents=True)
+    (contents / "Resources").mkdir()
+    (contents / "Info.plist").write_bytes(plistlib.dumps(info_plist()))
+    (contents / "PkgInfo").write_text("APPL????")
+    shutil.copy(HERE / "AppIcon.icns", contents / "Resources" / "AppIcon.icns")
+    (contents / "Resources" / "launch.json").write_text(json.dumps(launch_json(login_shell), indent=2) + "\n")
+    binary = contents / "MacOS" / EXECUTABLE
+    native = bool(swiftc) and _compile(swiftc, binary)
+    if not native:
+        binary.write_text(fallback_launcher(login_shell))
+    binary.chmod(0o755)
+    return native
+
+
+def _compile(swiftc: str, binary: Path) -> bool:
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / "main.swift"
+        shutil.copy(HERE / "main.swift", source)
+        done = subprocess.run([swiftc, "-O", "-o", str(binary), str(source), "-framework", "Cocoa", "-framework", "WebKit"],
+                              capture_output=True, text=True)
+    if done.returncode != 0:
+        print(f"swiftc failed; the app will open the studio in the browser:\n{done.stderr.strip()}", file=sys.stderr)
+        return False
+    return True
+
+
+def find_swiftc() -> str | None:
+    found = shutil.which("swiftc")
+    if found:
+        return found
+    xcrun = shutil.which("xcrun")
+    if xcrun:
+        done = subprocess.run([xcrun, "--find", "swiftc"], capture_output=True, text=True)
+        if done.returncode == 0 and done.stdout.strip():
+            return done.stdout.strip()
+    return None
+
+
+def app_path(folder: Path | None = None) -> Path:
+    return (folder or DEFAULT_DIR).expanduser() / f"{APP_NAME}.app"
+
+
+def install(folder: Path | None = None, login_shell: bool = True) -> Installed:
+    if sys.platform != "darwin":
+        raise DesktopError("the Orch Studio app is macOS only for now; elsewhere use: orch serve")
+    target = app_path(folder)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        staged = Path(tmp) / target.name
+        native = build(staged, login_shell, find_swiftc())
+        subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(staged)], capture_output=True)
+        if target.exists():
+            shutil.rmtree(target)
+        staged.rename(target)
+    _register(target)
+    legacy = target.with_name("SDD Studio.app")   # 2.0.0: the app of sdd-kit
+    if legacy.exists():
+        shutil.rmtree(legacy)
+    return Installed(target, native)
+
+
+def uninstall(folder: Path | None = None) -> Path | None:
+    target = app_path(folder)
+    if not target.exists():
+        return None
+    shutil.rmtree(target)
+    return target
+
+
+def _register(app: Path) -> None:
+    """Tells Launch Services about the app so Spotlight, Launchpad and the Dock show its icon right away."""
+    lsregister = Path("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework"
+                      "/Support/lsregister")
+    if lsregister.exists():
+        subprocess.run([str(lsregister), "-f", str(app)], capture_output=True)
+    os.utime(app)

@@ -1,0 +1,218 @@
+"""The developer's machine as Orch Studio sees it: known projects, folders to open, files, the code editor."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import shutil
+import subprocess
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from .kit import KIT_SOURCE_MESSAGE, is_kit_source
+
+MAX_FILE_BYTES = 1_000_000
+MAX_TREE = 8000
+
+
+def config_home(env: dict | None = None) -> Path:
+    env = env if env is not None else dict(os.environ)
+    if env.get("ORCH_HOME"):
+        return Path(env["ORCH_HOME"]).expanduser()
+    base = env.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    home = Path(base).expanduser() / "orch"
+    from .renames import move_home   # 2.0.0: ~/.config/sdd of sdd-kit
+    move_home(home)
+    return home
+
+
+@dataclass
+class Project:
+    id: str
+    name: str
+    path: str
+    opened_at: float = 0.0
+    owner: str = ""        # who opened it in the studio (git e-mail): a project always belongs to someone
+    owner_name: str = ""
+
+    def to_dict(self) -> dict:
+        root = Path(self.path)
+        return {**asdict(self), "exists": root.is_dir(), "initialized": (root / ".orch").is_dir(),
+                "git": (root / ".git").exists(), "branch": current_branch(root)}
+
+
+def current_branch(root: Path) -> str:
+    """The checked-out branch read from .git/HEAD (no git process: the status bar asks often)."""
+    head = root / ".git" / "HEAD"
+    try:
+        text = head.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    return text.split("refs/heads/", 1)[1] if text.startswith("ref:") and "refs/heads/" in text else text[:8]
+
+
+def project_id(path: Path) -> str:
+    slug = "".join(c if c.isalnum() else "-" for c in path.name.lower()).strip("-") or "project"
+    return f"{slug}-{hashlib.sha1(str(path).encode()).hexdigest()[:6]}"
+
+
+class ProjectRegistry:
+    """Projects opened in Orch Studio, most recent first, in <config>/projects.json."""
+
+    def __init__(self, home: Path):
+        self._file = home / "projects.json"
+
+    def _load(self) -> list[Project]:
+        try:
+            data = json.loads(self._file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return []
+        out = []
+        for item in data if isinstance(data, list) else []:
+            if is_kit_source(Path(str(item.get("path", "")))):
+                continue   # the orch-studio folder is never a project (it was opened as one before 1.31.1)
+            try:
+                out.append(Project(str(item["id"]), str(item["name"]), str(item["path"]), float(item.get("opened_at", 0)),
+                                   str(item.get("owner") or ""), str(item.get("owner_name") or "")))
+            except (KeyError, TypeError, ValueError):
+                continue
+        return out
+
+    def _save(self, projects: list[Project]) -> None:
+        self._file.parent.mkdir(parents=True, exist_ok=True)
+        self._file.write_text(json.dumps([asdict(p) for p in projects], ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def all(self) -> list[Project]:
+        return sorted(self._load(), key=lambda p: -p.opened_at)
+
+    def get(self, pid: str) -> Project | None:
+        return next((p for p in self._load() if p.id == pid), None)
+
+    def open(self, path: str, owner: str = "", owner_name: str = "") -> Project:
+        """Opens (or opens again) a folder as a project. The one who opened it first stays its owner."""
+        root = Path(path).expanduser().resolve()
+        if not root.is_dir():
+            raise ValueError(f"folder not found: {root}")
+        if is_kit_source(root):
+            raise ValueError(KIT_SOURCE_MESSAGE.format(path=root))
+        known = self._load()
+        before = next((p for p in known if Path(p.path) == root), None)
+        projects = [p for p in known if Path(p.path) != root]
+        if before and before.owner:
+            owner, owner_name = before.owner, before.owner_name
+        project = Project(project_id(root), root.name, str(root), time.time(), owner.lower(), owner_name)
+        self._save([project, *projects])
+        return project
+
+    def claim(self, owner: str, owner_name: str) -> None:
+        """Projects opened before they had an owner become the developer's of this machine (who opened them)."""
+        if not owner:
+            return
+        known = self._load()
+        if any(not p.owner for p in known):
+            self._save([p if p.owner else Project(p.id, p.name, p.path, p.opened_at, owner.lower(), owner_name) for p in known])
+
+    def forget(self, pid: str) -> None:
+        self._save([p for p in self._load() if p.id != pid])
+
+
+def list_folders(path: str | None) -> dict:
+    """Sub-folders of a folder, to pick a project; only names, never file contents."""
+    base = Path(path or Path.home()).expanduser().resolve()
+    if not base.is_dir():
+        raise ValueError(f"folder not found: {base}")
+    folders = []
+    try:
+        for child in sorted(base.iterdir(), key=lambda p: p.name.lower()):
+            if child.is_dir() and not child.name.startswith("."):
+                folders.append({"name": child.name, "path": str(child), "git": (child / ".git").exists(),
+                                "orch": (child / ".orch").is_dir()})
+    except PermissionError:
+        pass
+    return {"path": str(base), "parent": str(base.parent) if base.parent != base else None,
+            "git": (base / ".git").exists(), "orch": (base / ".orch").is_dir(), "folders": folders[:500]}
+
+
+def inside(root: Path, relative: str) -> Path:
+    target = (root / relative).resolve()
+    if target != root.resolve() and root.resolve() not in target.parents:
+        raise ValueError("path outside the project")
+    return target
+
+
+def file_tree(root: Path) -> dict:
+    """Files git knows about (tracked and new, without the ignored ones) and their status letter."""
+    def git(*args: str) -> str:
+        try:
+            return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=20).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+    files = [f for f in git("ls-files", "-co", "--exclude-standard").splitlines() if f][:MAX_TREE]
+    if not files:
+        files = [str(p.relative_to(root)) for p in sorted(root.rglob("*"))
+                 if p.is_file() and ".git" not in p.parts][:MAX_TREE]
+    status = {}
+    for line in git("status", "--porcelain").splitlines():
+        if len(line) > 3:
+            status[line[3:].split(" -> ")[-1].strip('"')] = line[:2].strip() or "M"
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").strip()
+    return {"branch": branch, "files": files, "status": status, "truncated": len(files) >= MAX_TREE}
+
+
+def read_file(root: Path, relative: str) -> dict:
+    path = inside(root, relative)
+    if not path.is_file():
+        raise ValueError(f"not a file: {relative}")
+    size = path.stat().st_size
+    if size > MAX_FILE_BYTES:
+        return {"path": relative, "size": size, "binary": False, "tooLarge": True, "text": ""}
+    data = path.read_bytes()
+    if b"\0" in data[:8000]:
+        return {"path": relative, "size": size, "binary": True, "tooLarge": False, "text": ""}
+    return {"path": relative, "size": size, "binary": False, "tooLarge": False,
+            "text": data.decode("utf-8", errors="replace")}
+
+
+EDITORS = (("cursor", "Cursor"), ("code", "Visual Studio Code"), ("idea", "IntelliJ IDEA"), ("zed", "Zed"))
+
+
+def reveal(root: Path) -> str:
+    """Shows the project folder in the file manager (Finder, Explorer, the desktop's)."""
+    system = platform.system()
+    command = (["open", "-R", str(root)] if system == "Darwin" else ["explorer", f"/select,{root}"] if system == "Windows"
+               else ["xdg-open", str(root.parent)])
+    if not shutil.which(command[0]):
+        raise OSError(f"{command[0]} is not available here")
+    subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return command[0]
+
+
+def open_in_editor(root: Path, relative: str = "", line: int | None = None, env: dict | None = None) -> str:
+    """Opens the project (or one file) in the developer's editor: ORCH_EDITOR, else Cursor, VS Code, IntelliJ, Zed."""
+    env = env if env is not None else dict(os.environ)
+    target = inside(root, relative) if relative else root
+    preferred = env.get("ORCH_EDITOR", "").strip()
+    candidates = [preferred] if preferred else [cli for cli, _ in EDITORS]
+    for cli in candidates:
+        if shutil.which(cli):
+            args = [cli]
+            if cli in ("cursor", "code"):
+                args += [str(root), "--goto", f"{target}:{line or 1}"] if relative else [str(root)]
+            else:
+                args += [str(target)]
+            subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            return cli
+    if platform.system() == "Darwin":
+        for _, app in EDITORS:
+            if Path(f"/Applications/{app}.app").exists():
+                subprocess.Popen(["open", "-a", app, str(target)], start_new_session=True)
+                return app
+        subprocess.Popen(["open", str(target)], start_new_session=True)
+        return "Finder"
+    opener = "xdg-open" if shutil.which("xdg-open") else None
+    if opener:
+        subprocess.Popen([opener, str(target)], start_new_session=True)
+        return opener
+    raise ValueError("no editor found: set ORCH_EDITOR (e.g. cursor, code)")

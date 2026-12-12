@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(orch ask *)",
+      "Bash(orch next *)",
+      "Bash(orch lint *)",
+      "Bash(orch lint)",
+      "Bash(orch trace *)",
+      "Bash(orch report *)",
+      "Bash(orch report)",
+      "Bash(orch doctor *)",
+      "Bash(orch doctor)",
+      "Bash(orch scaffold *)",
+      "Bash(orch event *)",
+      "Bash(orch verify *)",
+      "Bash(orch workflow status *)",
+      "Bash(orch workflow history *)",
+      "Bash(orch workflow list *)",
+      "Bash(orch skills list *)",
+      "Bash(orch skills check *)",
+      "Bash(orch skills history *)",
+      "Bash(orch tracker show *)",
+      "Bash(orch test-run --list *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git branch *)",
+      "Bash(git show *)",
+      "Bash(orch questions *)",
+      "Bash(orch answer *)",
+      "Bash(orch approve *)",
+      "Bash(orch reject *)",
+      "Bash(orch gate *)",
+      "Bash(orch verdict *)",
+      "Bash(orch accept *)",
+      "Bash(orch workflow retry *)",
+      "Bash(orch code-scan *)",
+      "Bash(orch test-run *)",
+      "Bash(orch index)",
+      "Bash(orch index *)",
+      "Bash(orch fix *)",
+      "Skill(plan)",
+      "Skill(knowledge)",
+      "Skill(implement)",
+      "Skill(analyze)",
+      "Skill(init)",
+      "Skill(tasks)",
+      "Skill(prompt)",
+      "Skill(specify)",
+      "Skill(release)",
+      "Skill(retro)",
+      "Skill(review)",
+      "Skill(signoff)",
+      "Skill(test-design)",
+      "Skill(test-report)",
+      "Skill(triage)",
+      "Skill(checklist)",
+      "Skill(converge)"
+    ],
+    "ask": [
+      "Bash(orch workflow cancel *)",
+      "Bash(orch workflow unlock *)",
+      "Bash(orch tracker sync *)",
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "orch hook session-start",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "orch hook user-prompt-submit",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "orch hook pre-tool-use",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "orch hook pre-tool-use",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "orch hook post-tool-use",
+            "timeout": 60,
+            "statusMessage": "orch: conferindo o card"
+          }
+        ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "orch hook post-tool-use",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "orch hook stop",
+            "timeout": 120,
+            "statusMessage": "orch: lint antes de terminar"
+          }
+        ]
+      }
+    ]
+  }
+}

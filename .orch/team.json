@@ -1,0 +1,17 @@
+{
+  "users": {
+    "wlisboa@outlook.com": {
+      "name": "Wellintton Lisboa",
+      "email": "wlisboa@outlook.com",
+      "since": "2026-12-09T22:39:18-03:00"
+    }
+  },
+  "clients": {
+    "eb5c92ecbb5e45c0aad10eb62fcc102c": {
+      "user": "wlisboa@outlook.com",
+      "login": "wlisboa",
+      "host": "macos",
+      "since": "2026-12-09T22:39:18-03:00"
+    }
+  }
+}

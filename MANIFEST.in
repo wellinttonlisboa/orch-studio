@@ -1,0 +1,7 @@
+include README.md setup.py
+graft .orch/templates
+graft .orch/context
+include .orch/config.json .orch/skills.lock.json
+graft .claude/skills
+include ci/gitlab-ci.yml
+global-exclude __pycache__ *.pyc

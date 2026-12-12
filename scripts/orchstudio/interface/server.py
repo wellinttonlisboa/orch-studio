@@ -1,0 +1,1099 @@
+"""orch serve: Orch Studio, the browser app over the same engine, on 127.0.0.1 only.
+
+- JSON API under /api, one Container per request on the project's root, so every answer reflects the files now.
+- Server-sent events (/stream) for the board and for one card: journals and the agent's live output.
+- Decisions made here are the developer's (like their own terminal): the server refuses to start inside an agent
+  session (ORCH_AGENT, CLAUDECODE), binds to loopback, checks the Host header and requires a per-start token that
+  only travels in the link printed in the terminal (#token=...), never in a page.
+- The web app (React, built into interface/web) is served from the same origin.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import re
+import secrets
+import signal
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+
+from .. import VERSION
+from ..application.errors import FlowError, NotFound
+from ..infrastructure import kit, updates, workspace
+from ..infrastructure.live_feed import LiveFeed, history as live_history, last_action
+from ..infrastructure.sessions import FileSessionStore
+from ..infrastructure.git_panel import GitError, GitPanel
+from ..domain.enums import ArtifactKind
+from .container import Container
+
+WEB_DIR = Path(__file__).parent / "web"
+AGENT_VARS = ("ORCH_AGENT", "CLAUDECODE")
+VIA = "Orch Studio"
+CARD_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+
+
+KNOWLEDGE = "__knowledge__"   # the knowledge skill runs like a card of its own (log, live, stop)
+INIT = "__init__"             # the init skill reading the code of a project just prepared
+
+
+TOKEN_VAR = "ORCH_STUDIO_TOKEN"
+
+
+class Runs:
+    """orch run per card, as a child process; its output goes to .orch/cache/runs/<card>.log."""
+
+    def __init__(self):
+        self._procs: dict[tuple[str, str], subprocess.Popen] = {}
+        self._lock = threading.Lock()
+
+    def running(self, pid: str, card: str) -> bool:
+        proc = self._procs.get((pid, card))
+        return bool(proc and proc.poll() is None)
+
+    def any(self) -> bool:
+        return any(proc.poll() is None for proc in list(self._procs.values()))
+
+    def start(self, pid: str, root: Path, card: str, env: dict, args: list[str] | None = None) -> None:
+        with self._lock:
+            if self.running(pid, card):
+                raise FlowError(f"{card} is already running")
+            log_dir = root / ".orch" / "cache" / "runs"
+            log_dir.mkdir(parents=True, exist_ok=True)
+            package_parent = str(Path(__file__).resolve().parents[2])
+            child_env = {**env, "PYTHONPATH": os.pathsep.join(filter(None, [package_parent, env.get("PYTHONPATH")]))}
+            code = "import sys; from orchstudio.interface.cli import main; sys.exit(main())"
+            with (log_dir / f"{card}.log").open("w", encoding="utf-8") as log:
+                self._procs[(pid, card)] = subprocess.Popen(
+                    [sys.executable, "-c", code, *(args or ["run", card])], cwd=root, env=child_env, stdin=subprocess.DEVNULL,
+                    stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+    def stop(self, pid: str, card: str) -> bool:
+        """Stops the run and the agent it started: the whole process group, not only `orch run`, or Claude keeps
+        working (and spending) after the developer pressed Stop."""
+        proc = self._procs.get((pid, card))
+        if not proc or proc.poll() is not None:
+            return False
+        for sig, wait in ((signal.SIGTERM, 5), (getattr(signal, "SIGKILL", signal.SIGTERM), 5)):
+            try:
+                if hasattr(os, "killpg"):
+                    os.killpg(proc.pid, sig)
+                else:  # Windows: no process groups here; the child tree goes with taskkill
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+            except (ProcessLookupError, PermissionError):
+                break
+            try:
+                proc.wait(wait)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+        return True
+
+
+class Studio:
+    def __init__(self, port: int, env: dict | None = None):
+        base = dict(env if env is not None else os.environ)
+        # after an update the studio restarts itself with the same key, so the open page keeps working
+        token = base.pop(TOKEN_VAR, "") or secrets.token_urlsafe(24)
+        self.env = {k: v for k, v in base.items() if k not in AGENT_VARS}
+        self.port, self.token = port, token
+        self.desktop = False
+        self.home = workspace.config_home(base)
+        self.projects = workspace.ProjectRegistry(self.home)
+        self.runs = Runs()
+        from ..infrastructure.terminals import Terminals
+        self.terminals = Terminals(self.env, journal=self._journal_command)
+        self.updater = updates.Updater(self.home, self.env, self.restart, self.runs.any)
+        self._local = threading.local()     # per request: the language of the developer's studio
+
+    # ---------------------------------------------------------------- helpers
+    def run_env(self) -> dict:
+        """The environment of a run started here: the agent narrates in the language the studio shows."""
+        lang = getattr(self._local, "lang", "")
+        return {**self.env, "ORCH_NARRATION_LANG": lang} if lang in ("en", "es") else dict(self.env)
+
+    def project(self, pid: str) -> workspace.Project:
+        project = self.projects.get(pid)
+        if not project:
+            raise NotFound(f"project {pid} is not open in Orch Studio")
+        return project
+
+    def container(self, pid: str) -> Container:
+        root = Path(self.project(pid).path)
+        if not (root / ".orch").is_dir():
+            raise FlowError("this project is not prepared for orch yet: use Prepare project (orch init)")
+        return Container(root, dict(self.env))
+
+    @staticmethod
+    def card_id(card: str) -> str:
+        if not CARD_ID.match(card or ""):
+            raise FlowError(f"invalid card id: {card}")
+        return card
+
+    def profile_container(self, pid: str | None) -> Container:
+        """The developer is read from git where the project is (its own git config wins), or from the global one."""
+        if pid:
+            return Container(Path(self.project(str(pid)).path), dict(self.env))
+        return Container(Path.home(), dict(self.env))
+
+    # ---------------------------------------------------------------- terminals
+    def terminal_action(self, rest: list[str], body: dict) -> dict:
+        from ..infrastructure.terminals import TerminalError
+        try:
+            if not rest:
+                return self.open_terminal(body).view()
+            tid, action = rest[0], (rest[1] if len(rest) > 1 else "")
+            term = self.terminals.get(tid)
+            if action == "input":
+                self.terminals.write(tid, str(body.get("data") or ""))
+            elif action == "resize":
+                self.terminals.resize(term, int(body.get("cols") or 120), int(body.get("rows") or 32))
+            elif action == "interrupt":
+                self.terminals.interrupt(tid)
+            elif action == "close":
+                self.terminals.close(tid)
+            else:
+                raise NotFound(f"no terminal action {action}")
+            return {"ok": True}
+        except TerminalError as error:
+            raise FlowError(str(error)) from error
+
+    def open_terminal(self, body: dict):
+        """project: the project it belongs to ("" for none); where: project (the repository), card (the card's
+        folder) or home; run: claude, doctor or status (in a project)."""
+        pid, where, card = str(body.get("project") or ""), str(body.get("where") or "project"), str(body.get("card") or "")
+        if not pid or where == "home":
+            cwd, title, kind = Path.home(), "~", "home"
+        else:
+            root = Path(self.project(pid).path)
+            cwd, title, kind = root, root.name, "project"
+            if where == "card":
+                self.card_id(card)
+                cwd = root / self.container(pid).config.cards_dir / card
+                title, kind = f"{root.name} · #{card}", "card"
+        run = {"claude": "claude", "doctor": "orch doctor", "status": "orch status"}.get(str(body.get("run") or ""), "")
+        if run == "claude":
+            title = "Claude Code" + (f" · #{card}" if card else f" · {title}")
+        elif run:
+            title = f"{run} · {title}"
+        return self.terminals.open(pid if kind != "home" else "", cwd, title, kind, card=card, command=run,
+                                   cols=int(body.get("cols") or 120), rows=int(body.get("rows") or 32))
+
+    def _journal_command(self, term, command: str, who: str) -> None:
+        try:
+            root = str(Path(self.project(term.project).path).resolve()) if term.project else ""
+            me = self.profile_container(term.project or None).profile().view()
+            self.local_db().save_command({"ts": dt_now(), "root": root, "terminal": term.id, "cwd": term.cwd,
+                                          "card": term.card, "user": me.get("email", ""), "name": me.get("name", ""),
+                                          "command": command})
+        except Exception:  # noqa: BLE001 - the journal never stops a terminal
+            pass
+
+    def local_db(self):
+        from ..infrastructure.local_db import LocalDatabase
+        return LocalDatabase(self.home / "orch.db")
+
+    def journal_view(self, only: str | None = None) -> dict:
+        """What developers ran in the terminals and what the agents ran for the cards, newest first: of one project, or
+        of every project of the studio (and the terminals in the home folder) when `only` is None."""
+        projects = [p for p in self.projects.all() if not only or p.id == only]
+        rows = []
+        roots = [("", "")] if not only else []
+        roots += [(p.id, str(Path(p.path).resolve())) for p in projects]
+        names = {p.id: p.name for p in projects}
+        for pid, root in roots:
+            rows += [{"ts": r["ts"], "who": "developer", "name": r["name"] or r["user_id"], "command": r["command"],
+                      "where": r["cwd"], "terminal": r["terminal"], "card": r["card"], "result": "sent", "seconds": None,
+                      "origin": "terminal", "project": pid, "projectName": names.get(pid, "")}
+                     for r in self.local_db().commands(root)]
+        for p in projects:
+            if not (Path(p.path) / ".orch").is_dir():
+                continue
+            try:
+                rows += self._agent_rows(p)
+            except Exception:  # noqa: BLE001 - one broken project never hides the others
+                continue
+        rows.sort(key=lambda r: r["ts"], reverse=True)
+        return {"rows": rows[:500]}
+
+    def _agent_rows(self, p) -> list[dict]:
+        from .claude_mod.pane import parse_ts
+        c, out = self.container(p.id), []
+        for card in c.repo.cards():
+            for a in c.journal.read(card):
+                if a.get("type") != "activity_completed":
+                    continue
+                what = a.get("skill") or a.get("suite") or a.get("kind") or "activity"
+                start, end = parse_ts(str(a.get("started_at") or "")), parse_ts(str(a.get("ts") or ""))
+                out.append({"ts": str(a.get("ts") or ""), "who": "agent", "name": a.get("model") or "",
+                            "command": f"{what}{' · ' + a['step'] if a.get('step') else ''}",
+                            "where": f"{c.config.cards_dir}/{card}", "terminal": "", "card": card,
+                            "result": "ok" if a.get("ok") else "failed",
+                            "seconds": round((end - start).total_seconds(), 1) if start and end else None,
+                            "origin": str(a.get("kind") or "skill"), "cost": a.get("cost"), "project": p.id,
+                            "projectName": p.name,
+                            "detail": {"started": str(a.get("started_at") or ""), "step": str(a.get("step") or ""),
+                                       "skill": str(a.get("skill") or ""), "suite": str(a.get("suite") or ""),
+                                       "rule": str(a.get("model_rule") or ""), "tokensIn": int(a.get("tokens_in") or 0),
+                                       "tokensOut": int(a.get("tokens_out") or 0), "cacheRead": int(a.get("cache_read") or 0),
+                                       "attempt": int(a.get("attempt") or 1), "repairs": int(a.get("repairs") or 0),
+                                       "error": str(a.get("error") or "")[:600], "run": str(a.get("run") or "")}})
+            for e in c.events.read(card):
+                if e.get("type") in ("approve", "reject", "decision", "commit", "deploy", "validate", "verdict"):
+                    out.append({"ts": str(e.get("ts") or ""), "who": "developer", "name": str(e.get("actor") or e.get("by") or ""),
+                                "command": f"orch {e['type']} {card}", "where": "", "terminal": "", "card": card,
+                                "result": "ok", "seconds": None, "origin": "decision", "project": p.id,
+                                "projectName": p.name,
+                                "detail": {"decision": str(e["type"]), "artifact": str(e.get("artifact") or ""),
+                                           "verdict": str(e.get("verdict") or ""), "note": str(e.get("reason") or e.get("note") or "")[:300],
+                                           "environment": str(e.get("environment") or "")}})
+        return out
+
+    def machine_models(self):
+        """Models of this machine (~/.config/orch/models.json), with no project: the team layer is the default
+        rules, and each project adds its own team rules (.orch/config.json) under this choice."""
+        base = self.home / "defaults"
+        base.mkdir(parents=True, exist_ok=True)
+        return Container(base, dict(self.env)).model_choices()
+
+    def health_view(self, c: Container) -> dict:
+        """The gate and the latest checks of the machine and of this repository, for the studio."""
+        status = c.health().status()
+        latest = [c.local_db.latest("machine"), c.local_db.latest("repo", str(Path(c.config.root).resolve()))]
+        checks = [{**ch, "scope": run["scope"]} for run in latest if run for ch in run["checks"]]
+        suggestion = c.sprints().suggestion()
+        return {**status, "checks": checks, "sprint": suggestion}
+
+    # ---------------------------------------------------------------- routes
+    def get(self, path: str, query: dict) -> object:
+        parts = [unquote(p) for p in path.strip("/").split("/")][1:]  # after "api"
+        if parts == ["session"]:
+            return {"version": VERSION, "port": self.port, "editor": self.env.get("ORCH_EDITOR", "")}
+        if parts == ["projects"]:
+            me = self._me()
+            self.projects.claim(me.get("email", ""), me.get("name", ""))
+            return [self.project_view(p) for p in self.projects.all()]
+        if parts == ["update"]:
+            return updates.check(self.home, self.env, refresh=query.get("refresh") == "1")
+        if parts == ["update", "job"]:
+            return self.updater.job.view() if self.updater.job else None
+        if parts == ["folders"]:
+            return workspace.list_folders(query.get("path"))
+        if parts == ["profile"]:
+            return self.profile_container(query.get("project")).profile().view()
+        if parts == ["models"]:
+            return self.machine_models().view(with_stats=False)
+        if parts == ["terminals"]:   # the terminals belong to the studio, not to a project
+            return {"available": terminals_available(), "terminals": [t.view() for t in self.terminals.all()]}
+        if parts == ["terminals", "journal"]:
+            return self.journal_view(query.get("project") or None)
+        if len(parts) == 3 and parts[0] == "terminals" and parts[2] == "read":
+            data, nxt, running = self.terminals.read(parts[1], int(query.get("from") or 0), float(query.get("wait") or 15))
+            return {"data": base64.b64encode(data).decode(), "next": nxt, "running": running}
+        if len(parts) >= 2 and parts[0] == "projects":
+            pid, rest = parts[1], parts[2:]
+            project = self.project(pid)
+            root = Path(project.path)
+            if not rest:
+                return self.project_view(project)
+            if rest == ["summary"]:
+                return self.summary(pid)
+            if rest == ["tree"]:
+                return workspace.file_tree(root)
+            if rest == ["file"]:
+                return workspace.read_file(root, query.get("path", ""))
+            if rest == ["cards"]:
+                board = self.container(pid).studio().board()
+                for card in board:
+                    if card.get("situation") == "agent":
+                        card["live"] = last_action(live_history(root, card["id"], 60))
+                return board
+            if len(rest) == 2 and rest[0] == "cards":
+                card = self.card_id(rest[1])
+                view = self.container(pid).studio().card(card)
+                view["running"] = self.runs.running(pid, card) or view.get("situation") == "agent"
+                view["adrs"] = self.container(pid).knowledge().adr_of(card)
+                pending = self.container(pid).commit_changes().pending(card)
+                view["commit"] = {"scope": pending.scope, "message": pending.message, "files": pending.files} if pending else None
+                return view
+            if rest == ["sprints"]:
+                if query.get("report"):
+                    from .sprint_report import report
+                    return report(self.container(pid))
+                return self.sprints_view(self.container(pid))
+            if len(rest) == 2 and rest[0] == "sprints":
+                from .sprint_report import report
+                return report(self.container(pid), rest[1])
+            if rest == ["models"]:
+                return self.container(pid).model_choices().view(with_stats=not query.get("light"))
+            if rest == ["health"]:
+                return self.health_view(self.container(pid))
+            if rest == ["init"]:
+                return self.init_status(pid, root)
+            if rest == ["worktree"]:
+                return self.worktree(root)
+            if rest == ["git"]:
+                panel = GitPanel(root)
+                return {**panel.status(), "log": panel.log(int(query.get("limit") or 40))}
+            if rest == ["git", "commit"]:
+                from ..application.use_cases.dossier import describe_file
+                return {"files": [describe_file(p, b, a) for p, b, a in GitPanel(root).commit_files(query.get("sha", ""))]}
+            if rest == ["sessions"]:
+                return [{**s, "running": self.runs.running(pid, s["id"])} for s in self.container(pid).sessions().all()]
+            if len(rest) == 2 and rest[0] == "sessions":
+                return self.session_view(pid, root, rest[1].upper())
+            if rest == ["knowledge"]:
+                log = root / ".orch" / "cache" / "runs" / f"{KNOWLEDGE}.log"
+                return {**self.container(pid).knowledge().snapshot(), "running": self.runs.running(pid, KNOWLEDGE),
+                        "log": log.read_text(encoding="utf-8", errors="replace")[-4000:] if log.exists() else ""}
+            if len(rest) == 2 and rest[0] == "tracker":
+                c = self.container(pid)
+                kind = c.config.tracker.get("kind") or "none"
+                info = c.card_info(self.card_id(rest[1])) if kind != "none" else {}
+                return {"tracker": kind, "found": bool(info), **info}
+            if len(rest) == 3 and rest[0] == "cards" and rest[2] == "live":
+                card = self.card_id(rest[1])
+                return {"running": self.runs.running(pid, card), "items": live_history(root, card)}
+            if len(rest) == 3 and rest[0] == "cards" and rest[2] == "review":
+                return self.review(pid, rest[1])
+            if len(rest) == 3 and rest[0] == "cards" and rest[2] == "log":
+                log = root / ".orch" / "cache" / "runs" / f"{self.card_id(rest[1])}.log"
+                return {"text": log.read_text(encoding="utf-8", errors="replace")[-20000:] if log.exists() else ""}
+        raise NotFound(f"no route GET {path}")
+
+    def post(self, path: str, body: dict) -> object:
+        parts = [unquote(p) for p in path.strip("/").split("/")][1:]
+        if parts == ["projects"]:
+            me = self._me()
+            return self.project_view(self.projects.open(str(body.get("path") or ""), me.get("email", ""), me.get("name", "")))
+        if parts == ["update"]:
+            chosen = [self.project(str(p)) for p in body.get("projects") or []]
+            try:
+                job = self.updater.start([{"id": p.id, "name": p.name, "path": p.path} for p in chosen
+                                          if (Path(p.path) / ".orch").is_dir() and not kit.is_kit_source(Path(p.path))])
+            except RuntimeError as error:
+                raise FlowError(str(error)) from error
+            return job.view()
+        if parts[:1] == ["terminals"]:   # the developer's own shells: never gated, with or without a project
+            return self.terminal_action(parts[1:], body)
+        if parts == ["models", "check"]:
+            from .cli import _probe_model
+            models = self.machine_models()
+            models.check(_probe_model(models._c))
+            return models.view(with_stats=False)
+        if parts == ["models"]:   # Settings: the developer's choice on this machine, for every project
+            return self.machine_models().change("mine", body.get("mode") or None, body.get("fixed") or None,
+                                                body.get("skill") or None, body.get("model") or None,
+                                                reset=bool(body.get("reset")))
+        if parts == ["profile"]:
+            c = self.profile_container(body.get("project"))
+            name, email = body.get("name"), body.get("email")
+            return c.profile().change(None if name is None else str(name), None if email is None else str(email),
+                                      everywhere=body.get("scope") != "repo", avatar=body.get("avatar") or None,
+                                      remove_avatar=bool(body.get("removeAvatar")))
+        if len(parts) < 2 or parts[0] != "projects":
+            raise NotFound(f"no route POST {path}")
+        pid, rest = parts[1], parts[2:]
+        root = Path(self.project(pid).path)
+        if rest == ["health"]:
+            c = self.container(pid)
+            only = {str(k) for k in body.get("only") or []} or None
+            accepted = {str(k) for k in body.get("accept") or []}
+            c.health().check(fix=bool(body.get("fix")), confirm=lambda question: "sprint" in accepted, only=only)
+            return self.health_view(self.container(pid))
+        if rest not in UNGATED_POSTS and (root / ".orch").is_dir():
+            blocked = self.container(pid).health().blocked()
+            if blocked is not None:
+                raise Blocked(blocked)
+        if rest == ["forget"]:
+            self.projects.forget(pid)
+            return {"ok": True}
+        if rest == ["editor"]:
+            used = workspace.open_in_editor(root, str(body.get("path") or ""), body.get("line"), self.env)
+            return {"editor": used}
+        if rest == ["init"]:
+            return self._init(pid, root)
+        if rest == ["kit"]:
+            return self._update_kit(pid, root)
+        if rest == ["reveal"]:
+            try:
+                return {"opened": workspace.reveal(root)}
+            except OSError as error:
+                raise FlowError(str(error)) from error
+        if rest == ["init", "analyze"]:
+            return self._analyze(pid, root)
+        if rest == ["init", "stop"]:
+            self.runs.stop(pid, INIT)
+            return self.init_status(pid, root)
+        c = self.container(pid)
+        if len(rest) == 2 and rest[0] == "knowledge":
+            return self._knowledge(pid, root, c, rest[1], body)
+        if rest == ["git", "message"]:
+            return self._commit_message(pid, root, c, body)
+        if len(rest) == 2 and rest[0] == "git":
+            return self._git_action(root, rest[1], body, c)
+        if rest == ["sessions"]:
+            self._new_work_allowed(c)
+            developer = c.vcs.user_name() or "desenvolvedor"
+            first = " ".join(str(body.get("text") or "").split())
+            session = c.sessions().open(str(body.get("title") or "") or (first[:70] + ("…" if len(first) > 70 else "")), developer, (body.get("card") or "").upper() or None,
+                                        (body.get("task") or "").upper() or None)
+            if str(body.get("text") or "").strip():
+                self._say(pid, root, session, str(body["text"]))
+            return self.session_view(pid, root, session)
+        if len(rest) == 3 and rest[0] == "sessions":
+            return self._session_action(pid, root, c, rest[1].upper(), rest[2], body)
+        if rest == ["models"]:
+            return c.model_choices().change(str(body.get("scope") or "mine"), body.get("mode") or None,
+                                            body.get("fixed") or None, body.get("skill") or None,
+                                            body.get("model") or None, reset=bool(body.get("reset")))
+        if rest == ["models", "check"]:
+            from .cli import _probe_model
+            c.model_choices().check(_probe_model(c))
+            return c.model_choices().view()
+        if rest == ["sprints"]:
+            sprint = c.sprints().add(str(body.get("id") or "") or None, body.get("start") or None, body.get("end") or None,
+                                     int(body["days"]) if body.get("days") else None, str(body.get("name") or "") or None,
+                                     str(body.get("goal") or ""), [str(d) for d in body.get("off") or []])
+            return {**self.sprints_view(c), "created": sprint.id}
+        if len(rest) >= 2 and rest[0] == "sprints":
+            return self.sprint_action(c, rest[1], rest[2:], body)
+        if rest == ["cards"]:
+            self._new_work_allowed(c)
+            card = self.card_id(str(body.get("id") or ""))
+            files = []
+            for item in body.get("attachments") or []:
+                try:
+                    files.append((str(item.get("name") or "attachment"), base64.b64decode(str(item.get("data") or ""))))
+                except (ValueError, AttributeError) as error:
+                    raise FlowError(f"attachment {item!r:.60} is not valid base64") from error
+            c.create_task().execute(card, str(body.get("title") or ""), str(body.get("type") or "feature"),
+                                    body.get("severity") or None, str(body.get("description") or ""), files,
+                                    body.get("size") or None, str(body.get("sprint") or "") or None)
+            if body.get("start"):
+                self.runs.start(pid, root, card, self.run_env())
+            return c.studio().summary(card)
+        if len(rest) != 3 or rest[0] != "cards":
+            raise NotFound(f"no route POST {path}")
+        card, action = self.card_id(rest[1]), rest[2]
+        handler = getattr(self, f"_{action.replace('-', '_')}", None)
+        if handler is None or action.startswith("_"):
+            raise NotFound(f"unknown action {action}")
+        handler(pid, root, c, card, body)
+        return {"ok": True, "card": c.studio().summary(card) if action != "run" else None}
+
+    # ---------------------------------------------------------------- knowledge
+    def _knowledge(self, pid: str, root: Path, c: Container, action: str, body: dict) -> dict:
+        """ADRs, rules and memories: a developer creates, accepts, removes; the agent only proposes (generate)."""
+        kb = c.knowledge()
+        developer = c.vcs.user_name() or "desenvolvedor"
+        text = lambda key: str(body.get(key) or "")  # noqa: E731
+        if action == "generate":
+            focus = text("focus")
+            self.runs.start(pid, root, KNOWLEDGE, self.run_env(),
+                            ["knowledge", "generate", "--no-input"] + (["--focus", focus] if focus else []))
+        elif action == "stop":
+            self.runs.stop(pid, KNOWLEDGE)
+        elif action == "add":
+            kb.create(text("kind"), text("title"), text("text"), text("paths"), developer, text("context"),
+                      text("consequences"), text("alternatives"), text("supersedes"))
+        elif action == "accept":
+            kb.accept(text("id"), developer)
+        elif action == "discard":
+            kb.discard(text("id"))
+        elif action == "remove":
+            kb.remove(text("kind"), text("id"))
+        elif action == "status":
+            kb.set_status(text("id"), text("status"))
+        elif action == "promote":
+            card, decision = self.card_id(text("card")), text("decision").upper()
+            if decision in kb.adr_of(card):
+                raise FlowError(f"{decision} is already {kb.adr_of(card)[decision]}")
+            task = c.repo.load(card)
+            item = task.decisions().get(decision)
+            if item is None:
+                raise FlowError(f"{decision} is not a decision of {card}")
+            line = re.sub(r"^[-*]\s+\*\*DECISION-\d+\*\*\s*(\([^)]*\)\s*)?", "", item.line).replace("[ADR]", "").strip()
+            why = re.split(r"\bMotivo\s*:\s*", line, maxsplit=1)
+            decided, reason = why[0].strip(), (why[1].strip() if len(why) > 1 else "")
+            title = text("title") or re.split(r"(?<=[.;:])\s", re.sub(r"`", "", decided), maxsplit=1)[0].rstrip(".;:")[:90]
+            entry = task.entry
+            context = (f"Veio do card {card}" + (f" ({entry.get('title')})" if entry and entry.get("title") else "")
+                       + f", {decision} da análise técnica.")
+            analysis = task.doc(ArtifactKind.ANALYSIS)
+            discarded = [l.strip() for l in (analysis.section("Alternativas descartadas") if analysis else [])
+                         if decision in l]
+            kb.create("adr", title, decided, source=f"{card} {decision}", context=context, consequences=reason,
+                      alternatives="\n".join(discarded))
+        else:
+            raise NotFound(f"unknown knowledge action {action}")
+        return {"ok": True, **kb.snapshot(), "running": self.runs.running(pid, KNOWLEDGE)}
+
+    # ---------------------------------------------------------------- actions
+    ANALYZED = ("project", "architecture", "conventions")
+
+    def _init(self, pid: str, root: Path) -> dict:
+        """What orch init --claude does from a terminal: prepare the repository and link it to Claude Code now,
+        then let the init skill read the code in the background (it takes minutes) and fill AGENTS.md and
+        .orch/context/. The studio shows its progress; nothing waits for it."""
+        package_parent = str(Path(__file__).resolve().parents[2])
+        code = "import sys; from orchstudio.interface.cli import main; sys.exit(main())"
+        env = {**self.env, "PYTHONPATH": package_parent}
+        if not (root / ".git").exists():   # Start project on a folder without git: the developer asked for it
+            git = subprocess.run(["git", "init", "-q", "-b", "main"], cwd=root, capture_output=True, text=True, timeout=60)
+            if git.returncode != 0:
+                raise FlowError(git.stderr.strip() or "git init failed")
+        proc = subprocess.run([sys.executable, "-c", code, "init", "--claude", "--no-input", "--no-analysis"], cwd=root,
+                              capture_output=True, text=True, timeout=300, env=env)
+        if proc.returncode != 0:
+            raise FlowError((proc.stderr or proc.stdout).strip()[-2000:] or "orch init failed")
+        # then what the doctor fixes alone (and the partial fixes: starting the project is the confirmation);
+        # what is left shows on the project's card and in its health
+        subprocess.run([sys.executable, "-c", code, "doctor", "--fix", "--yes", "--no-input"], cwd=root,
+                       capture_output=True, text=True, timeout=300, env=env)
+        status = self.init_status(pid, root)
+        if status["needed"] and status["agent"]:
+            self._analyze(pid, root)
+            status = self.init_status(pid, root)
+        return {"ok": True, "output": proc.stdout[-4000:], **status}
+
+    def _analyze(self, pid: str, root: Path) -> dict:
+        if not (root / ".orch").is_dir():
+            raise FlowError("prepare the project for orch first")
+        if not self.init_status(pid, root)["agent"]:
+            raise FlowError("Claude Code is not installed: the init skill needs it to read the code")
+        self.runs.start(pid, root, INIT, self.run_env(), ["init", "--claude", "--no-input"])
+        return self.init_status(pid, root)
+
+    def summary(self, pid: str) -> dict:
+        """The numbers of the project's card on the Projects screen. The stack is read once in 10 minutes."""
+        from .project_summary import summary
+        cache = self.__dict__.setdefault("_stacks", {})
+        at, stack = cache.get(pid, (0.0, ""))
+        fresh = time.time() - at < 600
+        out = summary(self.container(pid), stack=not fresh)
+        if fresh:
+            out["stack"] = stack
+        else:
+            cache[pid] = (time.time(), out["stack"])
+        return out
+
+    @staticmethod
+    def _new_work_allowed(c) -> None:
+        """A new card or session waits for the project's health, the context for the agents included."""
+        health = c.health()
+        stopped = health.blocked()
+        if stopped is not None:
+            raise Blocked(stopped)
+        blocked = health.blocks_work()
+        if blocked is not None:
+            raise FlowError("Analyze the project first: without its context (AGENTS.md) no card and no session "
+                            "starts. " + "; ".join(i["detail"] for i in blocked["pending"]))
+
+    def _me(self) -> dict:
+        try:
+            return self.profile_container(None).profile().view()
+        except Exception:  # noqa: BLE001 - no git identity yet: the project still opens
+            return {}
+
+    def project_view(self, project: workspace.Project) -> dict:
+        """A project for the list: where it is, and how many kit files an update would bring."""
+        view = project.to_dict()
+        root = Path(project.path)
+        view["kit_outdated"] = len(kit.outdated(root)) if view["initialized"] else 0
+        return view
+
+    def _update_kit(self, pid: str, root: Path) -> dict:
+        """orch init --update-kit in one project: its skills, templates and subagents become this orch's."""
+        if not (root / ".orch").is_dir():
+            raise FlowError("prepare the project for orch first")
+        code = "import sys; from orchstudio.interface.cli import main; sys.exit(main())"
+        proc = subprocess.run([sys.executable, "-c", code, "init", "--update-kit", "--no-input"], cwd=root,
+                              capture_output=True, text=True, timeout=300,
+                              env={**self.env, "ORCH_NO_INDEX": "1", "PYTHONPATH": str(Path(__file__).resolve().parents[2])})
+        if proc.returncode != 0:
+            raise FlowError((proc.stderr or proc.stdout).strip()[-2000:] or "orch init --update-kit failed")
+        return self.project_view(self.project(pid))
+
+    def restart(self) -> None:
+        """Comes back on the code just installed: the same process, port and key (the page reconnects by itself)."""
+        args = [sys.executable, "-c", "import sys; from orchstudio.interface.cli import main; sys.exit(main())",
+                "serve", "--port", str(self.port), "--no-open"] + (["--desktop"] if self.desktop else [])
+        env = {**os.environ, TOKEN_VAR: self.token, "PYTHONPATH": updates.PACKAGE_PARENT}
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os.execve(sys.executable, args, env)
+
+    @staticmethod
+    def sprint_action(c: Container, sprint_id: str, action: list[str], body: dict) -> dict:
+        """Edit (no action), remove or close a sprint. Close moves the open cards chosen to another sprint first."""
+        from ..domain.sprints import card_sprint
+        from .sprint_report import report
+        cards: dict[str, list[str]] = {}
+        for card in c.repo.cards():
+            cards.setdefault(card_sprint(c.events.read(card)), []).append(card)
+        sprints = c.sprints()
+        if not action:
+            days = body.get("days")
+            new, moved = sprints.edit(sprint_id, cards, name=body.get("name"), start=body.get("start") or None,
+                                      end=body.get("end") or None, days=int(days) if days else None,
+                                      goal=body.get("goal"), off=None if body.get("off") is None else [str(d) for d in body["off"]])
+            return {**report(c), "moved": [{"id": a.id, "from": f"{a.start}..{a.end}", "to": f"{b.start}..{b.end}"}
+                                           for a, b in moved]}
+        if action == ["remove"]:
+            sprints.remove(sprint_id, sorted(cards.get(sprint_id, [])))
+            return report(c)
+        if action == ["close"]:
+            target = str(body.get("to") or "")
+            chosen = [str(x) for x in body.get("cards") or []]
+            for card in chosen:
+                if card not in cards.get(sprint_id, []):
+                    raise ValueError(f"card {card} is not in sprint {sprint_id}")
+                c.move_to_sprint().execute(card, target, f"sprint {sprint_id} closed")
+            sprints.close(sprint_id)
+            return {**report(c), "movedCards": chosen, "to": target}
+        raise NotFound(f"no sprint action {'/'.join(action)}")
+
+    @staticmethod
+    def sprints_view(c: Container) -> dict:
+        from ..application.use_cases.developers import today
+        from ..domain.sprints import card_sprint
+        day = today(c.clock)
+        calendar = c.sprints().calendar()
+        cards = {card: card_sprint(c.events.read(card)) for card in c.repo.cards()}
+        current = calendar.current(day)
+        following = calendar.following(day)
+        return {"current": current.id if current else None,
+                "next": {"id": following[0], "start": following[1].isoformat(), "days": following[2]},
+                "sprints": [{**s.to_dict(), "workingDays": s.working_days(), "day": s.day_of(day),
+                             "state": "current" if s.contains(day) else ("ended" if s.last < day else "planned"),
+                             "cards": sorted(card for card, x in cards.items() if x == s.id)}
+                            for s in calendar.sprints]}
+
+    def init_status(self, pid: str, root: Path) -> dict:
+        """How far the project is prepared: linked to Claude Code, the code read, what AGENTS.md still misses."""
+        import shutil
+        from ..infrastructure.project_scanner import FileProjectScanner
+        prepared = (root / ".orch").is_dir()
+        empty = [b for b in self.container(pid).agents.empty_blocks()] if prepared else []
+        has_code = prepared and not FileProjectScanner(root).scan().empty
+        log = root / ".orch" / "cache" / "runs" / f"{INIT}.log"
+        command = (self.container(pid).config.orchestrator["agent"]["command"] or ["claude"])[0] if prepared else "claude"
+        return {
+            "prepared": prepared, "claude": (root / "CLAUDE.md").exists() and (root / ".claude").is_dir(),
+            "empty": empty, "needed": bool(has_code and any(b in self.ANALYZED for b in empty)),
+            "agent": bool(shutil.which(command)), "running": self.runs.running(pid, INIT),
+            "log": log.read_text(encoding="utf-8", errors="replace")[-3000:] if log.exists() else "",
+        }
+
+    def _commit(self, pid, root, c, card, body):
+        c.commit_changes().execute(card, c.vcs.user_name() or "unknown", str(body.get("message") or "") or None,
+                                   via="Orch Studio")
+        if body.get("continue"):
+            self.runs.start(pid, root, card, self.run_env())
+
+    def _commit_message(self, pid: str, root: Path, c: Container, body: dict) -> dict:
+        """A commit message in the flow's pattern for what would be committed now (the ✨ of the commit box)."""
+        from ..infrastructure import commit_message
+        session = str(body.get("session") or "").upper() or None
+        pending = []
+        if not session:
+            for card in c.studio().board():
+                found = c.commit_changes().pending(str(card.get("id") or ""))
+                if found:
+                    pending.append(found.message)
+        command = list(c.config.orchestrator["agent"]["command"] or [])
+        return commit_message.suggest(root, command, {**self.env, **(c.config.orchestrator["agent"].get("env") or {})},
+                                      session, pending)
+
+    def _git_action(self, root: Path, action: str, body: dict, c: Container | None = None) -> dict:
+        """The developer's own source control actions, from the panel; nothing here runs for an agent."""
+        panel, paths = GitPanel(root), [str(p) for p in body.get("paths") or []]
+        try:
+            if action == "stage":
+                panel.stage_all() if body.get("all") else panel.stage(paths)
+            elif action == "unstage":
+                panel.unstage_all() if body.get("all") else panel.unstage(paths)
+            elif action == "discard":
+                panel.discard(paths)
+            elif action == "push":
+                panel.push()
+            elif action == "commit":
+                message = str(body.get("message") or "")
+                sha = panel.commit(message, bool(body.get("all")), bool(body.get("amend")))
+                if body.get("push"):
+                    panel.push()
+                cited = re.match(r"#(SESSION-\d+)\b", message.strip())
+                if c is not None and cited:   # a session's commit made from the panel counts for the session
+                    try:
+                        c.sessions().record_commit(cited.group(1), sha, message.strip(), c.vcs.user_name() or "desenvolvedor")
+                    except (FlowError, NotFound, OSError, KeyError):
+                        pass
+                return {**panel.status(), "log": panel.log(40), "committed": sha}
+            else:
+                raise NotFound(f"unknown git action {action}")
+        except GitError as error:
+            raise FlowError(str(error)) from error
+        return {**panel.status(), "log": panel.log(40)}
+
+    @staticmethod
+    def worktree(root: Path) -> dict:
+        """What is changed and not committed, with the diff of each file and whether it is staged."""
+        from ..application.use_cases.dossier import describe_file
+        from ..infrastructure.change_source import GitChangeSource
+        source = GitChangeSource(root)
+        codes, change = source.status(), source.working_tree()
+        files = [{**describe_file(path, before, after), "code": codes.get(path, "")}
+                 for path, (before, after) in change.files.items()]
+        return {"files": files, "binary": change.binary}
+
+    # ---------------------------------------------------------------- sessions
+    def session_view(self, pid: str, root: Path, session: str) -> dict:
+        chat = self.container(pid).sessions()
+        if not FileSessionStore(root).exists(session):
+            raise NotFound(f"no session {session}")
+        running = self.runs.running(pid, session)
+        return {**chat.view(session), "running": running,
+                "live": [i for i in live_history(root, session, 2000) if i.get("event") != "start"] if running else []}
+
+    def _say(self, pid: str, root: Path, session: str, text: str) -> None:
+        if not text.strip():
+            raise FlowError("write what the agent should do")
+        self.runs.start(pid, root, session, self.run_env(), ["session", "say", session, "--text", text])
+
+    def _session_action(self, pid: str, root: Path, c: Container, session: str, action: str, body: dict) -> dict:
+        if not FileSessionStore(root).exists(session):
+            raise NotFound(f"no session {session}")
+        developer = c.vcs.user_name() or "desenvolvedor"
+        if action == "say":
+            self._say(pid, root, session, str(body.get("text") or ""))
+        elif action == "stop":
+            self.runs.stop(pid, session)
+        elif action == "commit":
+            c.sessions().commit(session, developer, str(body.get("message") or ""))
+        elif action == "close":
+            c.sessions().close(session, developer)
+        else:
+            raise NotFound(f"unknown session action {action}")
+        return self.session_view(pid, root, session)
+
+    @staticmethod
+    def _model_args(card: str, body: dict) -> list[str] | None:
+        """A developer's model for this run only ("auto" or nothing: the settings)."""
+        model = str(body.get("model") or "")
+        if not model or model == "auto":
+            return None
+        if model not in ("haiku", "sonnet", "opus", "fable"):
+            raise FlowError("model is haiku, sonnet, opus, fable or auto")
+        return ["run", card, "--model", model]
+
+    def _run(self, pid, root, c, card, body):
+        self.runs.start(pid, root, card, self.run_env(), self._model_args(card, body))
+
+    def _retry(self, pid, root, c, card, body):
+        c.control_workflow().retry(card, c.vcs.user_name() or "unknown")   # a developer looked: the failures reset
+        self.runs.start(pid, root, card, self.run_env(), self._model_args(card, body))
+
+    def _reopen(self, pid, root, c, card, body):
+        c.reopen_question().execute(card, str(body.get("question") or ""), body.get("artifact") or None)
+
+    def _cancel(self, pid, root, c, card, body):
+        developer = c.vcs.user_name() or "unknown"
+        control = c.control_workflow()
+        control.cancel(card, developer)          # a run outside the studio stops at its next activity
+        if self.runs.stop(pid, card):         # a run of the studio stops now
+            control.stopped(card, developer)
+
+    def _answer(self, pid, root, c, card, body):
+        c.answer_question().execute(card, str(body.get("question") or ""), str(body.get("text") or ""), False,
+                                    body.get("artifact") or None)
+
+    def _approve(self, pid, root, c, card, body):
+        targets = body.get("targets") or [body.get("target")]
+        for target in targets:
+            c.approve().execute(card, target or None, agent_session=False, via=VIA)
+
+    def _reject(self, pid, root, c, card, body):
+        if not str(body.get("reason") or "").strip():
+            raise FlowError("say why it goes back")
+        c.reject().execute(card, str(body.get("target") or ""), str(body["reason"]))
+
+    def _verdict(self, pid, root, c, card, body):
+        c.decide().verdict(card, str(body.get("verdict") or ""), str(body.get("reason") or ""), VIA)
+
+    def _accept(self, pid, root, c, card, body):
+        c.decide().accept(card, [str(f).upper() for f in body.get("findings") or []], str(body.get("reason") or ""), VIA)
+
+    def _fix(self, pid, root, c, card, body):
+        c.decide().fix(card, [str(f).upper() for f in body.get("findings") or []], str(body.get("reason") or ""),
+                       c.control_workflow())
+
+    def _deploy(self, pid, root, c, card, body):
+        c.rollout().deploy(card, str(body.get("env") or ""), str(body.get("version") or ""),
+                           str(body.get("flag") or ""), str(body.get("rollout") or ""), str(body.get("pipeline") or ""),
+                           VIA)
+
+    def _validate(self, pid, root, c, card, body):
+        c.rollout().validate(card, [str(i) for i in body.get("items") or []], bool(body.get("ok", True)),
+                             str(body.get("evidence") or ""), str(body.get("note") or ""), VIA)
+
+    # ---------------------------------------------------------------- pages
+    def review(self, pid: str, card: str) -> dict:  # noqa: C901
+        """The review of a card as the studio shows it: the change, its tests, findings, history and costs."""
+        from ..application.use_cases.dossier import BuildDossier
+        from ..infrastructure.change_source import GitChangeSource
+        c = self.container(pid)
+        d = BuildDossier(c.repo, GitChangeSource(c.config.root), c.clock).execute(self.card_id(card))
+        keep = ("path", "status", "before", "after", "ops", "added", "removed", "steps", "criteria", "tests",
+                "findings", "issues", "uncommitted", "in_plan", "commits")
+        economics = d["economics"]
+        return {"how": d["how"], "base": d["base"], "head": d["head"], "metrics": d["metrics"], "commits": d["commits"],
+                "binary": d["binary"], "uncommitted": d["uncommitted"], "summary": d["summary"], "flow": d["flow"],
+                "verdict": d["verdict"], "files": [{k: f[k] for k in keep} for f in d["files"]],
+                "steps": d["steps"], "criteria": d["criteria"], "tests": d["tests"], "findings": d["findings"],
+                "issues": d["issues"], "timeline": d["timeline"],
+                "prompts": [{k: a[k] for k in ("name", "step", "title", "status", "text")}
+                            for a in d["artifacts"] if a["kind"] == "prompt"],
+                "costs": {"summary": economics["summary"], "waits": economics["waits"],
+                          "terminal": _terminal_usage(c, self.card_id(card)),
+                          "activities": [{k: a[k] for k in ("key", "skill", "step", "phase", "start", "end", "seconds",
+                                                            "ok", "attempt", "cost", "tokens_in", "tokens_out",
+                                                            "rework", "cause", "model")}
+                                         for a in economics["activities"]]}}
+
+    def index_html(self) -> str:
+        page = WEB_DIR / "index.html"
+        if not page.exists():
+            return ("<!doctype html><meta charset=utf-8><title>Orch Studio</title><body style='font-family:system-ui;"
+                    "background:#09090B;color:#F4F4F5;padding:40px'><h1>Orch Studio</h1><p>The web app is not built "
+                    "in this install. Run <code>npm ci && npm run build</code> in web/ and reinstall orch.</p>")
+        return page.read_text(encoding="utf-8")  # the token arrives only in the link printed in the terminal
+
+
+class StudioHTTPServer(ThreadingHTTPServer):
+    """The browser drops idle keep-alive and event-stream connections all the time (tab closed, reload, sleep).
+    That is normal, not an error: only real failures reach the terminal."""
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        error = sys.exc_info()[1]
+        if isinstance(error, (ConnectionResetError, BrokenPipeError, ConnectionAbortedError, TimeoutError)):
+            return
+        super().handle_error(request, client_address)
+
+
+class Blocked(Exception):
+    """orch doctor has pending items: the studio shows them instead of running anything (HTTP 423)."""
+
+    def __init__(self, status: dict):
+        super().__init__("orch is stopped until the pending items of orch doctor are fixed")
+        self.status = status
+
+
+# What the studio may still do while orch doctor has pending items: fix them (health, init, kit, sprints), and the
+# housekeeping that runs no flow command.
+UNGATED_POSTS = (["health"], ["init"], ["init", "analyze"], ["init", "stop"], ["kit"], ["forget"], ["editor"], ["reveal"],
+                 ["sprints"])
+
+
+def make_handler(studio: Studio):
+
+    class Handler(BaseHTTPRequestHandler):
+        server_version = f"orch-studio/{VERSION}"
+
+        def log_message(self, fmt, *args):  # quiet: the terminal shows only errors
+            if str(args[1] if len(args) > 1 else "").startswith("5"):
+                sys.stderr.write("orch serve: " + fmt % args + "\n")
+
+        # ------------------------------------------------------------ plumbing
+        def _send(self, status: int, body: bytes, ctype: str, extra: dict | None = None) -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _json(self, status: int, data) -> None:
+            self._send(status, json.dumps(data, ensure_ascii=False, default=str).encode(), "application/json")
+
+        def _trusted(self, query: dict) -> bool:
+            if self.headers.get("Host", "") not in _hosts(studio):
+                return False
+            token = self.headers.get("X-Orch-Token") or query.get("token", "")
+            return secrets.compare_digest(str(token), studio.token)
+
+        def _query(self) -> tuple[str, dict]:
+            url = urlparse(self.path)
+            return url.path, {k: v[-1] for k, v in parse_qs(url.query).items()}
+
+        def _guarded(self, action) -> None:
+            try:
+                self._json(HTTPStatus.OK, action())
+            except NotFound as error:
+                self._json(HTTPStatus.NOT_FOUND, {"error": str(error)})
+            except Blocked as error:
+                self._json(HTTPStatus.LOCKED, {"error": str(error), "health": error.status})
+            except (FlowError, ValueError) as error:
+                report = getattr(error, "report", None)
+                detail = (report.errors + report.warnings) if report is not None else []
+                self._json(HTTPStatus.BAD_REQUEST, {"error": str(error), "detail": detail})
+            except Exception as error:  # noqa: BLE001 - the browser gets a message, the terminal the trace
+                import traceback
+                traceback.print_exc()
+                self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"{type(error).__name__}: {error}"})
+
+        # ------------------------------------------------------------ verbs
+        def do_GET(self):
+            path, query = self._query()
+            if path.startswith("/api/"):
+                if not self._trusted(query):
+                    return self._json(HTTPStatus.FORBIDDEN, {"error": "missing or wrong token"})
+                stream = re.match(r"^/api/projects/([^/]+)/stream$", path)
+                if stream:
+                    return self._stream(stream.group(1), query.get("card"))
+                return self._guarded(lambda: studio.get(path, query))
+            if self.headers.get("Host", "") not in _hosts(studio):
+                return self._send(HTTPStatus.FORBIDDEN, b"forbidden", "text/plain")
+            self._static(path)
+
+        def do_POST(self):
+            path, query = self._query()
+            if not path.startswith("/api/") or not self._trusted(query):
+                return self._json(HTTPStatus.FORBIDDEN, {"error": "missing or wrong token"})
+            length = min(int(self.headers.get("Content-Length") or 0), 30_000_000)
+            try:
+                body = json.loads(self.rfile.read(length) or b"{}")
+            except json.JSONDecodeError:
+                return self._json(HTTPStatus.BAD_REQUEST, {"error": "invalid JSON"})
+            studio._local.lang = str(self.headers.get("X-Orch-Lang") or "").lower()[:2]
+            self._guarded(lambda: studio.post(path, body if isinstance(body, dict) else {}))
+
+        # ------------------------------------------------------------ static and stream
+        def _static(self, path: str) -> None:
+            if path in ("", "/") or "." not in path.rsplit("/", 1)[-1]:
+                return self._send(HTTPStatus.OK, studio.index_html().encode(), "text/html; charset=utf-8",
+                                  {"Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
+                                   "style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'"})
+            target = (WEB_DIR / path.lstrip("/")).resolve()
+            if WEB_DIR.resolve() not in target.parents or not target.is_file():
+                return self._send(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
+            types = {".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
+                     ".woff2": "font/woff2", ".json": "application/json", ".ico": "image/x-icon"}
+            self._send(HTTPStatus.OK, target.read_bytes(), types.get(target.suffix, "application/octet-stream"),
+                       {"Cache-Control": "public, max-age=31536000, immutable"} if "/assets/" in path else None)
+
+        def _stream(self, pid: str, card: str | None) -> None:
+            try:
+                c = studio.container(pid)
+                if card:
+                    studio.card_id(card)
+            except (FlowError, NotFound) as error:
+                return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+            feed = LiveFeed(c.config.root, c.config.cards_dir, card)
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "keep-alive")
+            self.end_headers()
+            last_ping = time.time()
+            try:
+                self.wfile.write(b"retry: 2000\n\n")
+                while True:
+                    for item in feed.poll():
+                        self.wfile.write(f"event: {item['kind']}\ndata: {json.dumps(item, ensure_ascii=False)}\n\n"
+                                         .encode())
+                    if time.time() - last_ping > 15:
+                        self.wfile.write(b": ping\n\n")
+                        last_ping = time.time()
+                    self.wfile.flush()
+                    time.sleep(0.5)
+            except (BrokenPipeError, ConnectionResetError):
+                return
+
+    return Handler
+
+
+PORT = 4317            # orch serve in the terminal
+DESKTOP_PORT = 47317   # the Orch Studio app: a high port, away from the terminal one and from dev servers
+
+
+def terminals_available() -> bool:
+    from ..infrastructure.terminals import available
+    return available()
+
+
+def dt_now() -> str:
+    import datetime as _dt
+    return _dt.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def serve(port: int | None = None, open_browser: bool = True, project: Path | None = None, env: dict | None = None,
+          desktop: bool = False) -> int:
+    """Run Orch Studio. desktop: started by the Orch Studio app, which reads the link from stdout and shows it in its
+    own window; the port is the first free one from `port` on, so the app keeps the same address between launches."""
+    base = dict(env if env is not None else os.environ)
+    if any(base.get(k) for k in AGENT_VARS):
+        raise FlowError("orch serve is the developer's app: start it in your own terminal, not inside an agent session")
+    port = port or (DESKTOP_PORT if desktop else PORT)
+    studio = Studio(port, base)
+    studio.desktop = desktop
+    opened = None
+    if project and (project / ".orch").is_dir():
+        opened = studio.projects.open(str(project))
+    httpd = _bind(studio, port, tries=20 if desktop else 1)
+    updates.watch(studio.home, studio.env)
+    port = studio.port
+    url = f"http://127.0.0.1:{port}/" + (f"p/{opened.id}" if opened else "") + f"#token={studio.token}"
+    print(f"Orch Studio {VERSION} at http://127.0.0.1:{port}/  (Ctrl+C to stop)", flush=True)
+    print(f"open: {url}", flush=True)
+    if open_browser and not desktop:
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nOrch Studio stopped")
+    finally:
+        studio.terminals.close_all()
+        httpd.server_close()
+    return 0
+
+
+def _hosts(studio: "Studio") -> set[str]:
+    """Hosts the server answers to; read on each request, since the desktop app may move to the next free port."""
+    return {f"127.0.0.1:{studio.port}", f"localhost:{studio.port}"}
+
+
+def _bind(studio: "Studio", port: int, tries: int) -> "StudioHTTPServer":
+    """The server on the first free port from `port` on (a single try outside the desktop app)."""
+    for candidate in range(port, port + tries):
+        try:
+            httpd = StudioHTTPServer(("127.0.0.1", candidate), make_handler(studio))
+        except OSError:
+            if candidate == port + tries - 1:
+                raise
+            continue
+        studio.port = candidate
+        httpd.daemon_threads = True
+        return httpd
+    raise OSError(f"no free port from {port}")
+
+
+def _terminal_usage(c, card: str) -> dict:
+    """Tokens of the developer's own Claude Code turns on the card, added up by the orch-studio mod on this machine."""
+    from .claude_mod import usage_of
+    total = usage_of(c, card)
+    return {"turns": int(total.get("turns") or 0), "tokens_in": int(total.get("tokens_in") or 0),
+            "tokens_out": int(total.get("tokens_out") or 0), "cache_read": int(total.get("cache_read") or 0),
+            "cache_write": int(total.get("cache_write") or 0), "ms": int(total.get("ms") or 0)}

@@ -1,0 +1,1974 @@
+{
+  "skills": {
+    "analyze": {
+      "version": "1.6.3",
+      "sha256": "5e86c73c1019cb8177b43f6f4630b05304844df93a92cec3d669e595e0e183d7",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "33da10036707946956f1e090a09f4b30eeab547ce89843edfa3f20530c211ded",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "bac23b57c8c6e74a83ceb9f4430f10a91eb6fd9f086e0c343b353c9389b1e52b",
+          "released_at": "2026-11-30T21:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Todas as decisões de gate no chat: aprovar (inclusive briefs escolhidos), deploy, veredito, casos falhando, workflow bloqueado e aceite de achados; dúvidas dos briefs e do plano de testes no formato QUESTION-n.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "86825347ba98177a07481c6e3a6ca1b970e34d429f70d0203a42ffc648c06c7b",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "87a92a3615746916c4808374d3238aede1e3e3d964ad6eb5c41ee735b150c3b7",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "ac576b24efc9942bc1b08a574928c20100021adc879bf3b6ea59b588621cc806",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.6.0",
+          "sha256": "261cea63635e1f2b625abdfceb8516edcf3226a995c21fc99562140a4c3ed3f0",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "1.6.1",
+          "sha256": "b2932def0456d4fbb19d127e885bbe79ec23974e71d83a07425c72b274e2f984",
+          "released_at": "2026-12-10T07:50:43-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Roda no subagente sdd-analyst (antes sdd-critic).",
+          "commit": "",
+          "previous": "1.6.0"
+        },
+        {
+          "version": "1.6.2",
+          "sha256": "d88ce9c019a073e21319d73306c17a87ae6000acfe4a766a6e4e748a7246b179",
+          "released_at": "2026-12-10T10:19:49-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.6.1"
+        },
+        {
+          "version": "1.6.3",
+          "sha256": "5e86c73c1019cb8177b43f6f4630b05304844df93a92cec3d669e595e0e183d7",
+          "released_at": "2026-12-10T19:16:44-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.6.2"
+        }
+      ]
+    },
+    "checklist": {
+      "version": "1.0.2",
+      "sha256": "4401bb5b27cc6daa76eb518303aeb887d5f318ce330f6cf210cb2e6a7dbe844d",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "9bba13062dae5a6506d3d9ce9242ba40d7b3fe7f410e504c934ae8a6eaf8ad4f",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.0.1",
+          "sha256": "b1cf3f30f6df09f736e1982084655c984315d3e9c1c3efb3a060954432403546",
+          "released_at": "2026-12-10T10:19:58-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.0.2",
+          "sha256": "4401bb5b27cc6daa76eb518303aeb887d5f318ce330f6cf210cb2e6a7dbe844d",
+          "released_at": "2026-12-10T19:16:47-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.0.1"
+        }
+      ]
+    },
+    "converge": {
+      "version": "1.1.1",
+      "sha256": "c827f6efd7688c5926fc02a90f04c79c9a8ba3ca3eb4ad5d666039f2f5655e9b",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "da816394f4d77e4f2bb6e917ac6d848e4b6fa5ea256a75473badb4f6187e0365",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "66efacdb35f3dce9a0b33ebd80006107f353bb3f55185b05e61ce41fdc7206b6",
+          "released_at": "2026-12-09T17:58:41-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Arquivos e gates no estilo do spec-kit: plan.md (Análise técnica e Plano de testes), analysis: required|skip no spec.md, gate 1 spec e gate 2 plan.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.1.1",
+          "sha256": "c827f6efd7688c5926fc02a90f04c79c9a8ba3ca3eb4ad5d666039f2f5655e9b",
+          "released_at": "2026-12-10T10:20:01-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.1.0"
+        }
+      ]
+    },
+    "implement": {
+      "version": "1.8.2",
+      "sha256": "ccd69b294e65eae6c93b479611a4da99e113db08539621dccdf4f84c4dca3869",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "e962816a2d286a93c887287c86456464910160b21a8640f48b7fdde17af3beb4",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.0.1",
+          "sha256": "782f1a5638dc69aef2143924575e9de9ff75e892c01ea60823019bc285a2e9d6",
+          "released_at": "2026-11-30T22:00:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Skills sem sessão (claude -p) podem rodar as ferramentas de build e teste da stack: java, javac, mvn, gradle, npm, python e outras.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.0.2",
+          "sha256": "58ceace677e56e5015fc4f3dabb3db15f1b28137b9f83cec4de3c2dd699f750e",
+          "released_at": "2026-12-01T10:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Problema fora do código (configuração do fluxo, ambiente, decisão) não vira FINDING: a skill termina com outcome blocked e o motor pergunta à pessoa; scan antigo não vale quando a análise não se aplica.",
+          "commit": "",
+          "previous": "1.0.1"
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "e5a812588e57650306611cf78169d8dc28f0cc4184b8686a37210a6f473a1c0a",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.0.2"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "f35d768da33cd707132887744c1864f806433b8dd7cd4734b1fcea0c76ee9bf4",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "bad12e8525fc9c403082d5171e3d0178bdcd39d354c6d0383483a04dd6b9145f",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "b11aecca1a75851567e5b15da324198ad3363e285b083b1917dbf73452bfc023",
+          "released_at": "2026-12-03T18:34:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "documentos spec, design, tasks, review e release",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "5c6d173d300389fecbc3c11da643bb5b44522f1420657965b23ccd4ad96ab0cd",
+          "released_at": "2026-12-03T19:43:48-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "ADRs com necessidade, alternativas e substituição",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.6.0",
+          "sha256": "9702d07b1748740b635a1dda70978b3cadcfb4e4efb8bace996c5f1f88798df9",
+          "released_at": "2026-12-04T00:30:30-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "O build não commita mais: a pessoa lê o diff e aprova o commit (sdd commit); o /sdd-run pergunta 'Commitar <card>?'.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "1.7.0",
+          "sha256": "24a076a19a25036d312e7e164e7f22b570c60e43b483fd2b0187a3ebf2814a4e",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.6.0"
+        },
+        {
+          "version": "1.8.0",
+          "sha256": "245c9f1d9eab84150b1892989eda2cb202bc48431619579a5a709117af8c61a2",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": "1.7.0"
+        },
+        {
+          "version": "1.8.1",
+          "sha256": "41cff634728dd8636199365a248af3881db7f663a333f895973de430e87a20de",
+          "released_at": "2026-12-10T10:20:04-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.8.0"
+        },
+        {
+          "version": "1.8.2",
+          "sha256": "ccd69b294e65eae6c93b479611a4da99e113db08539621dccdf4f84c4dca3869",
+          "released_at": "2026-12-10T19:16:50-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.8.1"
+        }
+      ]
+    },
+    "init": {
+      "version": "1.3.1",
+      "sha256": "2cd1e58887c901165b68b892e1a41b140a715b07277a5821ff8c1996cd791f7c",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "fc28a92e3431d5b1011deabc6345d7e4411e0ea7c9f0afeb886977259b624ba6",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "867aff71108fa412264ab6ec8bdf9ef37a4910066b1e58d83b48f6a1f9410fb2",
+          "released_at": "2026-12-01T11:20:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "O sdd init detecta stack, comandos, mapa e suítes a partir dos arquivos; a skill init lê o código e completa projeto, arquitetura, convenções e glossário (rodada pelo sdd init --claude ou pelo /sdd-init).",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "a8d6ec8f37ba77f56c5f943b0cc1adf91cb4b9a8618b787a7cc946bcecb366a0",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "0c5c12a2e7bc5cc1c085b49c3106aea3d36ee61e1e4c0f08847bfdf2bf3849ef",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.3.1",
+          "sha256": "2cd1e58887c901165b68b892e1a41b140a715b07277a5821ff8c1996cd791f7c",
+          "released_at": "2026-12-10T10:20:07-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.3.0"
+        }
+      ]
+    },
+    "knowledge": {
+      "version": "0.4.2",
+      "sha256": "c2889ec6bd7fcbffbe39e4896ebccad21b6015b9ad056adad21d771e35006525",
+      "history": [
+        {
+          "version": "0.1.0",
+          "sha256": "f301f39c29b1a92e57ab52ada8f51fb2d90edfe8f7c3e91870a6f09ae9995924",
+          "released_at": "2026-12-03T19:22:59-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "skill knowledge: propõe ADRs, regras e memórias",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "0.2.0",
+          "sha256": "4339321ae50278b8715ddd23a9069db5b0ff66a2c0e8aff1ad8ad77eac59e989",
+          "released_at": "2026-12-03T19:43:48-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "ADRs com necessidade, alternativas e substituição",
+          "commit": "",
+          "previous": "0.1.0"
+        },
+        {
+          "version": "0.3.0",
+          "sha256": "2af1989d4d10e2a2f847c291eb3860ddfce467df57d9f0d7a72729ea18139f01",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "0.2.0"
+        },
+        {
+          "version": "0.4.0",
+          "sha256": "ca42c1a871914ec5108f47f780868ed44c059dabdabb59704a292c5f093ed65b",
+          "released_at": "2026-12-09T17:58:41-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Arquivos e gates no estilo do spec-kit: plan.md (Análise técnica e Plano de testes), analysis: required|skip no spec.md, gate 1 spec e gate 2 plan.",
+          "commit": "",
+          "previous": "0.3.0"
+        },
+        {
+          "version": "0.4.1",
+          "sha256": "7bcf4c24d54bc1069257f285919bf3f542fba63550949be09a9762898cc20de4",
+          "released_at": "2026-12-10T10:20:10-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "0.4.0"
+        },
+        {
+          "version": "0.4.2",
+          "sha256": "c2889ec6bd7fcbffbe39e4896ebccad21b6015b9ad056adad21d771e35006525",
+          "released_at": "2026-12-10T19:16:53-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "0.4.1"
+        }
+      ]
+    },
+    "orch": {
+      "version": "1.8.2",
+      "sha256": "c9c53a77c33110647042a1ce7ce102b1e2031d6d72fc244a6036097d2d816ed5",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "6f1db74ba1a0a33b677d2b1537f63a346dbda0f184705dab3a5719727d7171f0",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "6b16280186a0a8c113094684fe8173366f082f5699b707e37ac8dbf5cea66da2",
+          "released_at": "2026-11-30T20:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Dúvidas em aberto no formato QUESTION-n, respondidas uma a uma no chat, e aprovação no próprio Claude Code com a escolha da pessoa.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.1.1",
+          "sha256": "3cc45fcdce9c715761379d9a04ae6e2ef40bd11cff02db62da0835a22ab9f3dd",
+          "released_at": "2026-12-02T16:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Abre o dossiê da mudança (sdd show) nos gates em que a pessoa julga o código.",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "576a31cf7d662bb4e9f55c03f555cfbcb72fa0414b91c7434f0d1a5b929bcfa3",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.1.1"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "edf0794e63bbc75e64ab147d3ea59f57f9a2942ce233d7dbaab56a324a71e865",
+          "released_at": "2026-12-03T20:13:12-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Remove o sdd show: o código do card fica no sdd studio (visão Código).",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "4cd23ff48edcdec01a4b80c7898d8d3da805a6b1221741a946381b682a5d5d9a",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "8fea9dcf6e98a98ea7b98dfb4d6b1ba490833e4838ffb9dea738b534e27cb397",
+          "released_at": "2026-12-09T15:38:41-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Comandos do mod sdd-studio no menu: /sdd-next, /sdd-lint, /sdd-trace, /sdd-report, /sdd-doctor, /sdd-decide e /sdd-commit-msg rodam sem o Claude.",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.6.0",
+          "sha256": "96377bdd533d44a2bf81a8a56af8d5c76d194e6eaff3445eb38ce42b2f0dfed5",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "1.7.0",
+          "sha256": "ced3e55171873cfb7cebc2ff7c3b45275bd30fc8d844975863f2c96d82b1cce6",
+          "released_at": "2026-12-09T18:07:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Comandos do mod sdd-studio (/sdd-new, /clarify, /sdd-reject, /sdd-workflow, /sdd-tracker, /sdd-test-run, /sdd-code-scan, /sdd-verify, /sdd-skills) rodam sem o Claude.",
+          "commit": "",
+          "previous": "1.6.0"
+        },
+        {
+          "version": "1.8.0",
+          "sha256": "e9acdbe8747d7dad8346dad791a5b22fb920c5ff88e7f1319a9ffa902a6fe298",
+          "released_at": "2026-12-09T18:29:44-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "/sdd-run virou comando do mod sdd-studio: agentes em segundo plano e decisões em diálogos, sem tokens.",
+          "commit": "",
+          "previous": "1.7.0"
+        },
+        {
+          "version": "1.8.1",
+          "sha256": "0f7d405490fd037b8b09b9d445a9e4be78cb0f5b5ec94928363d4e1c5e91645d",
+          "released_at": "2026-12-10T10:20:13-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.8.0"
+        },
+        {
+          "version": "1.8.2",
+          "sha256": "c9c53a77c33110647042a1ce7ce102b1e2031d6d72fc244a6036097d2d816ed5",
+          "released_at": "2026-12-10T19:16:55-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.8.1"
+        }
+      ]
+    },
+    "orch-approve": {
+      "version": "1.10.2",
+      "sha256": "6dae4e3835199d7aeb47ba456b797f915ff05f609430ab22623fcae5301c34fa",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "662237e77db3e49f41cce5d462c34b5f438bcb4ba402b56bbc166cae2dcca61e",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "d9577743d8ccca7e3e2e622aaeae00b93475c2c4055e41b28d4552975da42823",
+          "released_at": "2026-11-30T20:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Dúvidas em aberto no formato QUESTION-n, respondidas uma a uma no chat, e aprovação no próprio Claude Code com a escolha da pessoa.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "80dcd4be96ecc775958fae25aecce8ac7ae78185c8104a09e0eeeee5b294fad9",
+          "released_at": "2026-11-30T21:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Todas as decisões de gate no chat: aprovar (inclusive briefs escolhidos), deploy, veredito, casos falhando, workflow bloqueado e aceite de achados; dúvidas dos briefs e do plano de testes no formato QUESTION-n.",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.2.1",
+          "sha256": "bc8be873ffcb1e74f9a49ca922dfdcda91f80c2217c71dd2af7d297f09ae715a",
+          "released_at": "2026-11-30T21:20:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Lê só os arquivos que esperam aprovação; espera o sdd run sem abrir navegador nem timer.",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.2.2",
+          "sha256": "0b37ff6f11cb3d5c1e17279d566d69fc30d50667b530509466831577b1dc94af",
+          "released_at": "2026-12-01T10:40:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Fluxo guiado por perguntas com opções para clicar ou marcar (e Outro para digitar); achados decididos um por vez, sem pedir motivo que o achado já explica; minor e nit podem ir para o build com sdd fix.",
+          "commit": "",
+          "previous": "1.2.1"
+        },
+        {
+          "version": "1.2.3",
+          "sha256": "81e305d7af07dea9546b4f84ae6265fa7e8139a2b34a4f57cc6df5dc0b75dd25",
+          "released_at": "2026-12-02T16:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Abre o dossiê da mudança (sdd show) nos gates em que a pessoa julga o código.",
+          "commit": "",
+          "previous": "1.2.2"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "5d9dc5ec4ca40549b1f7739731d4b13c56c24242d9153c721588239cd8244368",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.2.3"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "1dc3cbbcc211e8a511d4723a7b0a0fd9aef9a8b7eb06a6c73df7760d2e15f669",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "8d3f52402a9ba73309db87ba6400cdb8c1e5d04c8ac93346a5aa1620a9c299c7",
+          "released_at": "2026-12-03T08:46:58-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Homologação antes de produção: sdd deploy por ambiente e sdd validate por critério, no lugar de sdd run --release.",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.6.0",
+          "sha256": "f4a9837b5ea35bd1c0c4f07f8f73df14e594448506f5d08118acafc82078b338",
+          "released_at": "2026-12-03T18:34:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "documentos spec, design, tasks, review e release",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "1.7.0",
+          "sha256": "977d412d8d764df1ceeb8dca6a57892c6648ebf3f170cf47ffcbd22ed550b679",
+          "released_at": "2026-12-03T20:13:12-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Remove o sdd show: o código do card fica no sdd studio (visão Código).",
+          "commit": "",
+          "previous": "1.6.0"
+        },
+        {
+          "version": "1.8.0",
+          "sha256": "c5fb9b3902ab665814454b8b288029ccc4bcddcc8fd202ff434e3644f32d0ba1",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.7.0"
+        },
+        {
+          "version": "1.9.0",
+          "sha256": "17a3ff2e4640008b8678f0f7a88d16e770302e1173ae6af4376939bdd6a2855d",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": "1.8.0"
+        },
+        {
+          "version": "1.10.0",
+          "sha256": "75856fe934ae30b88f6376def0d060d52c2e6d10489742a7cce6ef38903f63d3",
+          "released_at": "2026-12-09T17:58:41-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Arquivos e gates no estilo do spec-kit: plan.md (Análise técnica e Plano de testes), analysis: required|skip no spec.md, gate 1 spec e gate 2 plan.",
+          "commit": "",
+          "previous": "1.9.0"
+        },
+        {
+          "version": "1.10.1",
+          "sha256": "1704e68c78d218b9a2ade1b8d508e87269849fec3f0a502628e936ae605c07e3",
+          "released_at": "2026-12-10T10:20:15-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.10.0"
+        },
+        {
+          "version": "1.10.2",
+          "sha256": "6dae4e3835199d7aeb47ba456b797f915ff05f609430ab22623fcae5301c34fa",
+          "released_at": "2026-12-10T19:16:56-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.10.1"
+        }
+      ]
+    },
+    "orch-init": {
+      "version": "1.3.2",
+      "sha256": "c4e1503a040642041085244f180248f7fdf73fddb3f85905d51e845f61de17db",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "31c3765040336ffb70fe02d3838146a14064a336787da9aec3c41a8a8a8f1164",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "7e68d62837db58979b14e42b948d89fafb2c334cbe865e8c7b5e5631cb29a2d9",
+          "released_at": "2026-11-30T20:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Dúvidas em aberto no formato QUESTION-n, respondidas uma a uma no chat, e aprovação no próprio Claude Code com a escolha da pessoa.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.1.1",
+          "sha256": "1f6a4e0dd2a76290e5011f5fd4debd3c3870851b3629acd7cfd5747a22788e83",
+          "released_at": "2026-12-01T11:20:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "O sdd init detecta stack, comandos, mapa e suítes a partir dos arquivos; a skill init lê o código e completa projeto, arquitetura, convenções e glossário (rodada pelo sdd init --claude ou pelo /sdd-init).",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "bc07aa9c4387b2f7e987eed6ef19ff04e023bfd23087d0666090b4e066aab396",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.1.1"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "0f691754c93f8c45bc58246eee004b4278831dc8244b0fe4e448081697b807ee",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.3.1",
+          "sha256": "3968aaaf8b0459f36776ebbe55c3f2d4a59f30fd2b00ac15c02d62bbeb9400e6",
+          "released_at": "2026-12-10T10:20:18-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.3.2",
+          "sha256": "c4e1503a040642041085244f180248f7fdf73fddb3f85905d51e845f61de17db",
+          "released_at": "2026-12-10T19:16:58-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.3.1"
+        }
+      ]
+    },
+    "plan": {
+      "version": "2.3.2",
+      "sha256": "4c331a1e5491e4877bc8889f5e6f39f3fd5a8e4405d11b9c34c0b7bc0d9f354f",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "2835de9869fc132704196487a78106f563ac949bb3cef4600c2f6384acb86c53",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "64f6f581e5c25bff0f01354759389d06b85f4ce9d8284d1a19d93a65cad8f87c",
+          "released_at": "2026-11-30T20:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Dúvidas em aberto no formato QUESTION-n, respondidas uma a uma no chat, e aprovação no próprio Claude Code com a escolha da pessoa.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "e6f87599a1133cc806333017976e12e57283a8af601e285d9a0ac9e0fd55ec57",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "d8b7ba351b78b1212d327f505a53f09d9606fcb1d9c219b15d14e0520e34bb35",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "c76a6cbaee500ae7c2bc20623df93270a576ca18648391c200a7585742157a9c",
+          "released_at": "2026-12-03T18:34:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "documentos spec, design, tasks, review e release",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "391f747500e1e5228b4b127467a8fb3189bb1e7c447b2e9d17058f21c6a9d200",
+          "released_at": "2026-12-03T19:43:48-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "ADRs com necessidade, alternativas e substituição",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "2.0.0",
+          "sha256": "42128d29c89acffb7ea35405c3370e32bf7ef2b392abc9156619f6755ff15f94",
+          "released_at": "2026-12-04T00:13:09-03:00",
+          "released_by": "sdd-kit",
+          "bump": "major",
+          "note": "Renomeada de analyze para design: a skill tem o nome do que escreve.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "2.1.0",
+          "sha256": "05930ba8b946b6bbc8a36c7ecce3f2299215e91f632776225998624a44e0953c",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "2.0.0"
+        },
+        {
+          "version": "2.2.0",
+          "sha256": "3b2669797e0668c32ddec93bddb8497382436422b5bc86f687bbf02601cf83bb",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": "2.1.0"
+        },
+        {
+          "version": "2.3.0",
+          "sha256": "4fc99d1c07f3dd982c0477372b3ae07de63ca6ab056ceeb25ddfdf8ac0c4b033",
+          "released_at": "2026-12-09T17:58:41-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Arquivos e gates no estilo do spec-kit: plan.md (Análise técnica e Plano de testes), analysis: required|skip no spec.md, gate 1 spec e gate 2 plan.",
+          "commit": "",
+          "previous": "2.2.0"
+        },
+        {
+          "version": "2.3.1",
+          "sha256": "fe5a6581b80a0241c813215a8f6fa078546893257255d5976f17f56220e9f8ed",
+          "released_at": "2026-12-10T10:20:21-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "2.3.0"
+        },
+        {
+          "version": "2.3.2",
+          "sha256": "4c331a1e5491e4877bc8889f5e6f39f3fd5a8e4405d11b9c34c0b7bc0d9f354f",
+          "released_at": "2026-12-10T19:17:00-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "2.3.1"
+        }
+      ]
+    },
+    "prompt": {
+      "version": "1.5.2",
+      "sha256": "8e36ef034775c73ce0453c5e78aa65a7084754543fa065c72b34ffc3b042a841",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "eed0466a47b3ba0bd4cbf05de50a602b3b0d151f384cdc43ead1416d7f1c1164",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "74bd82351a43ece7225516b38ba3d8f2ea3fcfdfd549dbefddbd8e0d2e157561",
+          "released_at": "2026-11-30T21:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Todas as decisões de gate no chat: aprovar (inclusive briefs escolhidos), deploy, veredito, casos falhando, workflow bloqueado e aceite de achados; dúvidas dos briefs e do plano de testes no formato QUESTION-n.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "9e626f0f35700cf6a2d752cd16edceea997ddd123d5a2a110463f43c17235fee",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "0ad4ffc59d83c072c9f9ea90f531bb84127d5835558e0871937ec28dbfbf09e8",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "a4fdcfde1dc65fb11ccc0785f8945d498dbcfe2297aac3eb8ea64244d1689b73",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.5.1",
+          "sha256": "7480a8b10a501d86c9125a6b3b00536a2c6d18f1389a6dd3fb9fce77f1c700d7",
+          "released_at": "2026-12-10T10:20:24-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "1.5.2",
+          "sha256": "8e36ef034775c73ce0453c5e78aa65a7084754543fa065c72b34ffc3b042a841",
+          "released_at": "2026-12-10T19:17:02-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.5.1"
+        }
+      ]
+    },
+    "release": {
+      "version": "1.4.2",
+      "sha256": "c724fc4c9d97994115737e92194ccf64a5f28392d822e19b1506b9007a97b693",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "d4b6c923d109733f92ff6d5557deb2cf7a56f94056cb93f698a6c93db11590f4",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.0.1",
+          "sha256": "699bc4e226dfc62a1f7a6feb646f68a5ee2dc1754343ebfbf2fe2757f509e56e",
+          "released_at": "2026-12-01T12:10:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Dúvidas do release (ambiente, versão, data do deploy, fim da observação) na seção Dúvidas em aberto, com opções tiradas do git e das evidências.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "3098c11ff441dd82aa67a5b4d96fdb62bf02c8b8dd619e61edf2e9d52ed8377e",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.0.1"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "5e8a7280a90509ddd0a50144162833abe5ddbb55173f51ecc6028d0ab3555bbd",
+          "released_at": "2026-12-03T08:46:58-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Homologação antes de produção: sdd deploy por ambiente e sdd validate por critério, no lugar de sdd run --release.",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "d62e317684ff279b7444504332c3efbe9f0442d90d6468a1fe591c59fb299b4b",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "56b321b0afa0ee8e4ebff4bcd0b01388a899648a721fecdcd5c9f79262c1d043",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.4.1",
+          "sha256": "61959c2eb92e6b0283a08478d48cdb82c73d5c1808c3c1cd5d40b110c3a1fada",
+          "released_at": "2026-12-10T10:20:26-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.4.2",
+          "sha256": "c724fc4c9d97994115737e92194ccf64a5f28392d822e19b1506b9007a97b693",
+          "released_at": "2026-12-10T19:17:04-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.4.1"
+        }
+      ]
+    },
+    "retro": {
+      "version": "1.3.2",
+      "sha256": "0ffc379ad3491def1cfd4e06a09ea694e0afe8028ee7a092e9fa48bd7156f080",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "8dba8a72c698732bc0be2298e17ed176c75cdd0c900047570ba2901491ff6715",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "2b6963c6ee17a4ad8d700c7d14cb450588d709c6605ae3cfa1e8bd967e139c8b",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "5f4f9b3d4efb1d2124b0ddbb19a6fcadc5d1ee31ecc1d7174de6413ae7eab72f",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "4bb3fd143fdf409d992a61cb3da5a8526c00840b061659edc43d65bbcb09eacc",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.3.1",
+          "sha256": "d56848ad9bb2a3584454ef27c3be98344ef3ca6eb4ff7f33400e86335243ce2e",
+          "released_at": "2026-12-10T10:20:29-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.3.2",
+          "sha256": "0ffc379ad3491def1cfd4e06a09ea694e0afe8028ee7a092e9fa48bd7156f080",
+          "released_at": "2026-12-10T19:17:06-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.3.1"
+        }
+      ]
+    },
+    "review": {
+      "version": "1.7.2",
+      "sha256": "2565578e6453282a1ca2b0c65916d6dc405a3ee9e58faaf58a5109471e019974",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "2bbbbfcb88616a3bfac4a00e142185deddaeffaa258f034d580c0747c171bd8c",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "4e6a9ee1ca725e62b89aae3bb8e2a3595877b4d28b22d6efdfc3562159d46c05",
+          "released_at": "2026-11-30T21:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Todas as decisões de gate no chat: aprovar (inclusive briefs escolhidos), deploy, veredito, casos falhando, workflow bloqueado e aceite de achados; dúvidas dos briefs e do plano de testes no formato QUESTION-n.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.2.1",
+          "sha256": "a7dc88f29886c990af86472ec6c85aa9361c2371510e631231156f6bdd6d8028",
+          "released_at": "2026-12-01T10:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Problema fora do código (configuração do fluxo, ambiente, decisão) não vira FINDING: a skill termina com outcome blocked e o motor pergunta à pessoa; scan antigo não vale quando a análise não se aplica.",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.2.2",
+          "sha256": "03e847d9ec9d6f5c9b7ceee4e8ff07df7ff8d78b5415fae33af4a1958d4d8bea",
+          "released_at": "2026-12-01T10:40:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Fluxo guiado por perguntas com opções para clicar ou marcar (e Outro para digitar); achados decididos um por vez, sem pedir motivo que o achado já explica; minor e nit podem ir para o build com sdd fix.",
+          "commit": "",
+          "previous": "1.2.1"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "99a97b414a3dafad6fc2067106bf06edd23f929365d624624bfdb45cdc2f8a41",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.2.2"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "e62fea729cf16ba10bd59cbd25fbb414efab4a86eb8fb662f4cbf16a09004dd5",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "6cfd96b05f106f83a7ea180c3da5a3a3979c3fe56e843a4f14440b6f33cc0737",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.6.0",
+          "sha256": "d4bb2519864f94bf83aca2e7f36641bf54528fbe892f14c660c71930d61ff071",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "1.7.0",
+          "sha256": "c4ed3a37f44a3137b1637c404272501e1f6714e731f5d5b74149689e525c8c86",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": "1.6.0"
+        },
+        {
+          "version": "1.7.1",
+          "sha256": "0e56cbcd759b1cd92900107349361b9577279475987f43c46c8b2f86a9eb2780",
+          "released_at": "2026-12-10T10:20:32-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.7.0"
+        },
+        {
+          "version": "1.7.2",
+          "sha256": "2565578e6453282a1ca2b0c65916d6dc405a3ee9e58faaf58a5109471e019974",
+          "released_at": "2026-12-10T19:17:08-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.7.1"
+        }
+      ]
+    },
+    "signoff": {
+      "version": "1.5.2",
+      "sha256": "d3331473e7171ecd7dfce0e4f451b256ed259e6a54836dc876fa1e91dbfc7abe",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "5191ae33056b49be138a4562ddc12ad4e7a7495b4bbeb89c87e12a014ad7daf8",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "1f6a7547128e8c6f1b871cd4d01cdd37bd542c096a4e8cc22b0fb7510596db74",
+          "released_at": "2026-11-30T21:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Todas as decisões de gate no chat: aprovar (inclusive briefs escolhidos), deploy, veredito, casos falhando, workflow bloqueado e aceite de achados; dúvidas dos briefs e do plano de testes no formato QUESTION-n.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "69b5fbcada88cf18bebfca7c45e7c85ec42ecd67e7a131f8d3dfeab58e08cae9",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "d85b2d166f1a30394485a8fa12ba781843e319315ef1356641ec5ad4c2bd4f21",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "04c9d9569301c325a7c2b017389baa7d44aeec26d1031b4e473bd50168185d6c",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.5.1",
+          "sha256": "ed55f478a5d3c13c516ad0c21fbb174ec75966afccaa3f9c0a5d94d259c552de",
+          "released_at": "2026-12-10T10:20:34-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "1.5.2",
+          "sha256": "d3331473e7171ecd7dfce0e4f451b256ed259e6a54836dc876fa1e91dbfc7abe",
+          "released_at": "2026-12-10T19:17:10-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.5.1"
+        }
+      ]
+    },
+    "specify": {
+      "version": "2.3.2",
+      "sha256": "0fac8801177df1f5baf5fd23c32c427a81a1665c192193e62f1eb1f14e7b14ba",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "bcbe10a7735aa2a113b774f22d8180cfec5ea602615f1f9b2560dc749972bbcb",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "df7b2cdff8c746054b8a4d69d22f1388dde9bd93f2061933f6c8aa49e83853b9",
+          "released_at": "2026-11-30T20:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Dúvidas em aberto no formato QUESTION-n, respondidas uma a uma no chat, e aprovação no próprio Claude Code com a escolha da pessoa.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "99fa061a080615b0b54bbc08a407b4187399d17b7bcf79c72e37601b67672d76",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "e7dbee6fa375ee17a17370a5dd576bce931f5a872e6ee97d5fc8026ff6872f20",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "eac7eaba9d2c814b72d01abe3cfe2d008688efad24456b175630e58cfcdef8fb",
+          "released_at": "2026-12-03T12:45:34-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "lê o que a pessoa deu ao criar o card (cards/<card>/inputs/)",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "ae167dfe44b703dc86d9ca9db0aa336892fa78e383a6d9ee85bc252b621e3e4c",
+          "released_at": "2026-12-03T13:34:55-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "respeita tamanho e severidade escolhidos pela pessoa ao criar o card; vazio, o agente escolhe",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.6.0",
+          "sha256": "809497be7608737d015f1d97bf1676cffed96857d283f3cc943d96713a4f1990",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "1.7.0",
+          "sha256": "3e32af0edcba7c865afc19f90d017796f8d3ed76d60f393d5638df72f40b4a5e",
+          "released_at": "2026-12-03T17:47:07-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "regras de negócio com ID RULE-n",
+          "commit": "",
+          "previous": "1.6.0"
+        },
+        {
+          "version": "1.8.0",
+          "sha256": "cde44f506bc75e706aa31f6aabb04609635d28939f94c8110010dba4417dff07",
+          "released_at": "2026-12-03T18:11:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "cards em specs/<card>/ e origem em source/",
+          "commit": "",
+          "previous": "1.7.0"
+        },
+        {
+          "version": "1.9.0",
+          "sha256": "1c7aac9b3a5eb36eb4931923e1c9dbca3aaa5a22567296aa3ab91a33e212039d",
+          "released_at": "2026-12-03T18:34:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "documentos spec, design, tasks, review e release",
+          "commit": "",
+          "previous": "1.8.0"
+        },
+        {
+          "version": "2.0.0",
+          "sha256": "bf9892a15ca33e93563aa78b7f2f40e11a8d27afb7c60bbe74f6c0f016804a89",
+          "released_at": "2026-12-04T00:13:09-03:00",
+          "released_by": "sdd-kit",
+          "bump": "major",
+          "note": "Renomeada de refine para spec: a skill tem o nome do que escreve.",
+          "commit": "",
+          "previous": "1.9.0"
+        },
+        {
+          "version": "2.1.0",
+          "sha256": "5c1ef6928cf3cdec56f7081c49a806736d8400b3d8df66d8235bb40c4075dd95",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "2.0.0"
+        },
+        {
+          "version": "2.2.0",
+          "sha256": "906ce8b642a115fb782a72b1990a240cca45c7c79c5f6cd0d7ca6ea54174d27e",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": "2.1.0"
+        },
+        {
+          "version": "2.3.0",
+          "sha256": "dd99a8c7ec4e9bf33c75d73fdab0b11e1154d9e47a248915e476e3007db6635f",
+          "released_at": "2026-12-09T17:58:41-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Arquivos e gates no estilo do spec-kit: plan.md (Análise técnica e Plano de testes), analysis: required|skip no spec.md, gate 1 spec e gate 2 plan.",
+          "commit": "",
+          "previous": "2.2.0"
+        },
+        {
+          "version": "2.3.1",
+          "sha256": "b01925f8b8d2a1588351e91c393ea0186a4c7a37ba8ac5c42496baea3a218e67",
+          "released_at": "2026-12-10T10:20:37-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "2.3.0"
+        },
+        {
+          "version": "2.3.2",
+          "sha256": "0fac8801177df1f5baf5fd23c32c427a81a1665c192193e62f1eb1f14e7b14ba",
+          "released_at": "2026-12-10T19:17:13-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "2.3.1"
+        }
+      ]
+    },
+    "tasks": {
+      "version": "2.2.2",
+      "sha256": "2c288e9242a32efe832fa9516e045678899aa5fa1354de1f52e6444b101612c6",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "3d3f80528ad070a36852c6f2a0810b115e1057423e24b29b17602dcf5266f4d2",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "401002ac3dd5cd42790e75a0d47ff6185f5e44b3558b972a9b3c1d031dad3aad",
+          "released_at": "2026-11-30T20:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Dúvidas em aberto no formato QUESTION-n, respondidas uma a uma no chat, e aprovação no próprio Claude Code com a escolha da pessoa.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "4f3d919c442e9c9e5d89341d7c22c47d759a916cfb05c0cf3395ba257cd52519",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "30ea78673df634a1873340b261540722af66a724b9f76c35fa8dca82575d35f9",
+          "released_at": "2026-12-02T22:56:39-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes novos: card (antes task), tasks TASK-n do plano (antes passos STEP-n) e prompts (antes briefs).",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "2e546093b8288f6bd06c271ca2a0151fc1b219ad13418847ac264340576f210c",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "96c9379a7adecefac205d41745dd102c7ea1b16c51996e54bfdfb6b55eadf29f",
+          "released_at": "2026-12-03T18:34:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "documentos spec, design, tasks, review e release",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "2.0.0",
+          "sha256": "3892ac5d2b85fe7cec617d77b66053f997a64c8a1499581534b765bd40916f88",
+          "released_at": "2026-12-04T00:13:09-03:00",
+          "released_by": "sdd-kit",
+          "bump": "major",
+          "note": "Renomeada de plan para tasks: a skill tem o nome do que escreve.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "2.1.0",
+          "sha256": "e441606d07c5569f8cca52b7a85b0f5926f8738bcc3a9316149c7f5e02e18e2d",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "2.0.0"
+        },
+        {
+          "version": "2.2.0",
+          "sha256": "8805bcd1e87aae51dc99900f43ef194059f30f2b39b5274d325c9dd6888a328f",
+          "released_at": "2026-12-09T17:27:46-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Nomes no estilo do spec-kit (specify, clarify, checklist, plan, analyze, implement, converge), princípios do projeto e checklists de domínio.",
+          "commit": "",
+          "previous": "2.1.0"
+        },
+        {
+          "version": "2.2.1",
+          "sha256": "e5281dba8a7488742ef96f97a4df90d1ee1b262e607b93baa96e6b2b33cdd8ba",
+          "released_at": "2026-12-10T10:20:39-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "2.2.0"
+        },
+        {
+          "version": "2.2.2",
+          "sha256": "2c288e9242a32efe832fa9516e045678899aa5fa1354de1f52e6444b101612c6",
+          "released_at": "2026-12-10T19:17:15-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "2.2.1"
+        }
+      ]
+    },
+    "test-design": {
+      "version": "2.2.2",
+      "sha256": "d7fd15afa5ae4ce4c250e8c89f6fa0365136794eac07fe658e73f0b98fe84732",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "d4c7ea847d75e06bd6ca1df91237f5e67845813c7a4519e060314eefb57441f4",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "68debf8ca48c70597fbd159285dd0c5aeaff73fbbb07f5b50bc999b2fc6bf0fa",
+          "released_at": "2026-11-30T21:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Todas as decisões de gate no chat: aprovar (inclusive briefs escolhidos), deploy, veredito, casos falhando, workflow bloqueado e aceite de achados; dúvidas dos briefs e do plano de testes no formato QUESTION-n.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.2.1",
+          "sha256": "0a6d1e183c762d5317c951133c8cf64f0a7aea5a5fe6b633f981add0b7c50b2e",
+          "released_at": "2026-11-30T22:00:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Skills sem sessão (claude -p) podem rodar as ferramentas de build e teste da stack: java, javac, mvn, gradle, npm, python e outras.",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "7202d10bf45eae44e7245c289866bbf8864a72a5056e7b4b752d3ad4d3799c5d",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.2.1"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "1fb274fc38cb232f135fba54c200392c1e68294ce133a684f6db82375f98d6b6",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "861a4e462fe8805a8f635b1e52eaea579ce05c11446a654cf167b6d1361cc5cc",
+          "released_at": "2026-12-03T18:34:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "documentos spec, design, tasks, review e release",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "2.0.0",
+          "sha256": "019c324de90f85cd5d2c2f8279a14ac1d7e5e87f77460eb34a2d1269b3ed1ab9",
+          "released_at": "2026-12-04T00:13:09-03:00",
+          "released_by": "sdd-kit",
+          "bump": "major",
+          "note": "Renomeada de test para test-design: a skill tem o nome do que escreve. A antiga test foi dividida em test-design e test-report.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "2.1.0",
+          "sha256": "59abdcf789b0cb2738969763d3b5b8dfba7a5bbad4981f9f87967a8b8086d449",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "2.0.0"
+        },
+        {
+          "version": "2.2.0",
+          "sha256": "b3508ac4d7c3b2825a2110369640cfc78aab9bab31d6263ad20b960ad46ef56a",
+          "released_at": "2026-12-09T17:58:41-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Arquivos e gates no estilo do spec-kit: plan.md (Análise técnica e Plano de testes), analysis: required|skip no spec.md, gate 1 spec e gate 2 plan.",
+          "commit": "",
+          "previous": "2.1.0"
+        },
+        {
+          "version": "2.2.1",
+          "sha256": "226d02762fedf513d350de42bb9ec53e78b092cec40ba824df9ec0c2c378c4e2",
+          "released_at": "2026-12-10T10:20:41-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "2.2.0"
+        },
+        {
+          "version": "2.2.2",
+          "sha256": "d7fd15afa5ae4ce4c250e8c89f6fa0365136794eac07fe658e73f0b98fe84732",
+          "released_at": "2026-12-10T19:17:18-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "2.2.1"
+        }
+      ]
+    },
+    "test-report": {
+      "version": "2.1.2",
+      "sha256": "97d2064a87a07e7b7871f429a4438e58f16ed7c5bbf06607003140ac4cda9a82",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "d4c7ea847d75e06bd6ca1df91237f5e67845813c7a4519e060314eefb57441f4",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "68debf8ca48c70597fbd159285dd0c5aeaff73fbbb07f5b50bc999b2fc6bf0fa",
+          "released_at": "2026-11-30T21:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Todas as decisões de gate no chat: aprovar (inclusive briefs escolhidos), deploy, veredito, casos falhando, workflow bloqueado e aceite de achados; dúvidas dos briefs e do plano de testes no formato QUESTION-n.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.2.1",
+          "sha256": "0a6d1e183c762d5317c951133c8cf64f0a7aea5a5fe6b633f981add0b7c50b2e",
+          "released_at": "2026-11-30T22:00:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Skills sem sessão (claude -p) podem rodar as ferramentas de build e teste da stack: java, javac, mvn, gradle, npm, python e outras.",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "7202d10bf45eae44e7245c289866bbf8864a72a5056e7b4b752d3ad4d3799c5d",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.2.1"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "1fb274fc38cb232f135fba54c200392c1e68294ce133a684f6db82375f98d6b6",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "861a4e462fe8805a8f635b1e52eaea579ce05c11446a654cf167b6d1361cc5cc",
+          "released_at": "2026-12-03T18:34:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "documentos spec, design, tasks, review e release",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "2.0.0",
+          "sha256": "27587d7221f1c93f2d9488b873d0cea1a2817ab1303507e57ae061efbcd745e7",
+          "released_at": "2026-12-04T00:13:09-03:00",
+          "released_by": "sdd-kit",
+          "bump": "major",
+          "note": "Renomeada de test para test-report: a skill tem o nome do que escreve. A antiga test foi dividida em test-design e test-report.",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "2.1.0",
+          "sha256": "2acff170ffc65b54a741f60fa0becb40aa63f03ebace1c00a50d99b4937d20dd",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "2.0.0"
+        },
+        {
+          "version": "2.1.1",
+          "sha256": "1573ee417e81cba26023c82d8925da3c8237f34e352b4c78c1c781285b00e21d",
+          "released_at": "2026-12-10T10:20:44-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "2.1.0"
+        },
+        {
+          "version": "2.1.2",
+          "sha256": "97d2064a87a07e7b7871f429a4438e58f16ed7c5bbf06607003140ac4cda9a82",
+          "released_at": "2026-12-10T19:17:20-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "2.1.1"
+        }
+      ]
+    },
+    "triage": {
+      "version": "1.8.2",
+      "sha256": "b1038947f3dbe81afe98f89b86af3bb526bb6c3aa56b506cedf95c3a168695ba",
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "f338e36139581111f6c7c118b21b23f6740d01765d48921acf06778cbe8705e6",
+          "released_at": "2026-11-29T01:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "initial",
+          "note": "Primeira versão do kit.",
+          "commit": "",
+          "previous": null
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "282a821231a8b8ed44f8879f857cf21e316e89fd4307610993b7a0cb88a87d13",
+          "released_at": "2026-11-30T20:30:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Dúvidas em aberto no formato QUESTION-n, respondidas uma a uma no chat, e aprovação no próprio Claude Code com a escolha da pessoa.",
+          "commit": "",
+          "previous": "1.0.0"
+        },
+        {
+          "version": "1.1.1",
+          "sha256": "96557e3e94e0f6b6c38a91ae289b1ef9878dfd087cd646e5993c7a4df2316f89",
+          "released_at": "2026-11-30T22:00:00-03:00",
+          "released_by": "sdd-kit",
+          "bump": "patch",
+          "note": "Skills sem sessão (claude -p) podem rodar as ferramentas de build e teste da stack: java, javac, mvn, gradle, npm, python e outras.",
+          "commit": "",
+          "previous": "1.1.0"
+        },
+        {
+          "version": "1.2.0",
+          "sha256": "988812acc58671fd30dab1ba13d052a95f542f4ad62126ee0176c6cc800eb244",
+          "released_at": "2026-12-02T22:50:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Trilhas por tamanho (small, medium, large), achados de configuração para a pessoa e perguntas antes de escrever.",
+          "commit": "",
+          "previous": "1.1.1"
+        },
+        {
+          "version": "1.3.0",
+          "sha256": "ab0462d0023c8901226cfbbd53dc3738dc96d03e04256d8f1d802276239832e4",
+          "released_at": "2026-12-03T12:45:34-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "lê o que a pessoa deu ao criar o card (cards/<card>/inputs/)",
+          "commit": "",
+          "previous": "1.2.0"
+        },
+        {
+          "version": "1.4.0",
+          "sha256": "fff0c92975526ccee9d5d22b0300138a7046b8c9d80b6883794c4a26b1338e00",
+          "released_at": "2026-12-03T13:34:55-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "respeita tamanho e severidade escolhidos pela pessoa ao criar o card; vazio, o agente escolhe",
+          "commit": "",
+          "previous": "1.3.0"
+        },
+        {
+          "version": "1.5.0",
+          "sha256": "a10e41d4e48af183707bbd1d341307541f3abf25b789cef9de42144645c22ef7",
+          "released_at": "2026-12-03T14:33:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "SDD_AGENT já vem no ambiente: comandos sdd sem prefixo, um por vez",
+          "commit": "",
+          "previous": "1.4.0"
+        },
+        {
+          "version": "1.6.0",
+          "sha256": "d54862bfe9637a679777dfb4f8a61cd5a20d5555cb238e9ea7de30493a2d0c67",
+          "released_at": "2026-12-03T18:11:08-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "cards em specs/<card>/ e origem em source/",
+          "commit": "",
+          "previous": "1.5.0"
+        },
+        {
+          "version": "1.7.0",
+          "sha256": "d32563909251c2e8fcf3e7f90e30f41dd3c214e33285e205f52b9ebaa16e0897",
+          "released_at": "2026-12-03T18:34:20-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "documentos spec, design, tasks, review e release",
+          "commit": "",
+          "previous": "1.6.0"
+        },
+        {
+          "version": "1.8.0",
+          "sha256": "72dc24da46953331af4b7f98fc2fdec7d6104f38d216e920afc61f1eb81c9927",
+          "released_at": "2026-12-09T15:18:33-03:00",
+          "released_by": "sdd-kit",
+          "bump": "minor",
+          "note": "Skill fora do contexto automático (disable-model-invocation) e versão em metadata.version, como pede o Claude Code.",
+          "commit": "",
+          "previous": "1.7.0"
+        },
+        {
+          "version": "1.8.1",
+          "sha256": "a2cb414f71afa871c93c2af03cd2b7f4bd6ef613a83a4ff5da43bae3298c2498",
+          "released_at": "2026-12-10T10:20:46-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Orch Studio: comando orch, pasta .orch e nomes orch-*.",
+          "commit": "",
+          "previous": "1.8.0"
+        },
+        {
+          "version": "1.8.2",
+          "sha256": "b1038947f3dbe81afe98f89b86af3bb526bb6c3aa56b506cedf95c3a168695ba",
+          "released_at": "2026-12-10T19:17:23-03:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "o texto fala do desenvolvedor em vez de pessoa",
+          "commit": "",
+          "previous": "1.8.1"
+        }
+      ]
+    }
+  }
+}

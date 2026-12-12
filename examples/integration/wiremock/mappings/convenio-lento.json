@@ -1,0 +1,8 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST", "urlPath": "/autorizacoes",
+    "bodyPatterns": [ { "matchesJsonPath": "$[?(@.carteirinha == '888-LENTO')]" } ]
+  },
+  "response": { "status": 200, "fixedDelayMilliseconds": 8000, "jsonBody": { "situacao": "AUTORIZADA" } }
+}

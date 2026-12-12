@@ -1,0 +1,8 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST", "urlPath": "/autorizacoes",
+    "bodyPatterns": [ { "matchesJsonPath": "$[?(@.carteirinha == '999-INDISPONIVEL')]" } ]
+  },
+  "response": { "status": 503, "fixedDelayMilliseconds": 200 }
+}

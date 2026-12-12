@@ -1,0 +1,36 @@
+{
+  "realm": "test",
+  "enabled": true,
+  "accessTokenLifespan": 600,
+  "roles": { "realm": [ { "name": "FATURAMENTO" }, { "name": "ATENDIMENTO" }, { "name": "AUDITOR" } ] },
+  "clients": [
+    {
+      "clientId": "it-tests",
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "redirectUris": []
+    },
+    {
+      "clientId": "web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:3001/*"],
+      "webOrigins": ["http://localhost:3001"]
+    }
+  ],
+  "users": [
+    { "username": "faturista", "enabled": true, "email": "faturista@test.local", "emailVerified": true,
+      "firstName": "Fatu", "lastName": "Rista",
+      "credentials": [ { "type": "password", "value": "test-only", "temporary": false } ],
+      "realmRoles": ["FATURAMENTO"] },
+    { "username": "atendente", "enabled": true, "email": "atendente@test.local", "emailVerified": true,
+      "firstName": "Aten", "lastName": "Dente",
+      "credentials": [ { "type": "password", "value": "test-only", "temporary": false } ],
+      "realmRoles": ["ATENDIMENTO"] },
+    { "username": "auditor", "enabled": true, "email": "auditor@test.local", "emailVerified": true,
+      "firstName": "Audi", "lastName": "Tor",
+      "credentials": [ { "type": "password", "value": "test-only", "temporary": false } ],
+      "realmRoles": ["AUDITOR"] }
+  ]
+}

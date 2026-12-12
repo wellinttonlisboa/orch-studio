@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.coverage
+htmlcov/
+
+# Build outputs (setuptools / packaging)
+/build/
+/dist/
+
+# Node
+node_modules/
+
+# Local databases (runtime state, rebuilt from files)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.orch/orch.db*
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+terminal-studio.json
+.netrc
+
+# Logs
+*.log

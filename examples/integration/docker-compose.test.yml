@@ -1,0 +1,68 @@
+# Test environment brought up by `orch test-run <card> integration` (and `e2e` with the "web" profile).
+# Everything here is synthetic: no real patient data, no production credentials.
+name: app-test
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app-test-only
+    tmpfs: [/var/lib/postgresql/data]   # fresh database on every run
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 2s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm", "--health-enabled=true"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-test-only
+    volumes:
+      - ./keycloak/realm-test.json:/opt/keycloak/data/import/realm-test.json:ro
+    ports: ["8180:8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      retries: 40
+
+  # External services the application calls (e.g. the health insurer API) are simulated here.
+  wiremock:
+    image: wiremock/wiremock:3.9.2
+    command: ["--global-response-templating"]
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings:ro
+    ports: ["8089:8080"]
+
+  app:
+    build: { context: ../.., dockerfile: Dockerfile }
+    environment:
+      SPRING_PROFILES_ACTIVE: it
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/app
+      SPRING_DATASOURCE_USERNAME: app
+      SPRING_DATASOURCE_PASSWORD: app-test-only
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/test
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/test/protocol/openid-connect/certs
+      CONVENIO_API_URL: http://wiremock:8080
+      MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+    ports: ["8081:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+      wiremock: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
+      interval: 3s
+      retries: 60
+
+  web:
+    profiles: [web]
+    build: { context: ../../web }
+    environment:
+      API_URL: http://app:8080
+    ports: ["3001:80"]
+    depends_on:
+      app: { condition: service_healthy }

@@ -1,0 +1,55 @@
+// The numbers of the studio in one shape. Kpi: the big indicator of a screen (Home, Sprints, the quality step);
+// Stat: the small tile inside a panel (card details, review). Same names, colors and click behavior everywhere.
+import type { ReactNode } from "react";
+import { Link } from "../router.tsx";
+
+export type KpiTone = "you" | "agent" | "ok" | "bad" | "staging" | "muted";
+
+const DOT: Record<KpiTone, string> = {
+  you: "var(--you)", agent: "var(--agent)", ok: "var(--ok)", bad: "#f87171", staging: "#c4b5fd", muted: "#52525b",
+};
+
+export function Kpi({ label, value, sub, tone, dot, extra, to, onClick, hint, compact }: {
+  label: string; value: ReactNode; sub?: ReactNode; tone?: KpiTone; dot?: KpiTone; extra?: ReactNode;
+  to?: string; onClick?: () => void; hint?: string; compact?: boolean;   // compact: a phrase as the value
+}) {
+  const body = (
+    <>
+      <span className="kpi-label">{dot && <span className="dot" style={{ background: DOT[dot] }} />}{label}</span>
+      <span className={`kpi-value ${tone ?? ""} ${compact ? "compact" : ""}`}>{value}</span>
+      {sub !== undefined && sub !== "" && <span className="kpi-sub">{sub}</span>}
+      {extra}
+    </>
+  );
+  if (to) return <Link to={to} className="kpi link" data-hint={hint}>{body}</Link>;
+  if (onClick) return <button type="button" className="kpi link" onClick={onClick} data-hint={hint}>{body}</button>;
+  return <div className="kpi" data-hint={hint}>{body}</div>;
+}
+
+/** A small tile: label, value, a line under it and, for progress, a ring. Clickable only when there is something
+ * to open (`to` or `onClick`); without it, it never looks like a button. */
+export function Stat({ label, value, sub, tone, ring, hint, to, onClick }: {
+  label: string; value: ReactNode; sub?: ReactNode; tone?: KpiTone; ring?: { done: number; total: number };
+  hint?: string; to?: string; onClick?: () => void;
+}) {
+  const r = 15, c = 2 * Math.PI * r;
+  const complete = !!ring && ring.total > 0 && ring.done >= ring.total;
+  const body = (
+    <>
+      {ring && ring.total > 0 && (
+        <svg className={`stat-ring ${complete ? "complete" : ""}`} width="36" height="36" viewBox="0 0 38 38" aria-hidden="true">
+          <circle cx="19" cy="19" r={r} fill="none" stroke="#2a2a30" strokeWidth="4" />
+          <circle cx="19" cy="19" r={r} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"
+                  strokeDasharray={c.toFixed(1)} strokeDashoffset={(c * (1 - ring.done / ring.total)).toFixed(1)} transform="rotate(-90 19 19)" />
+        </svg>
+      )}
+      <span className="stat-label">{label}</span>
+      <span className={`stat-value ${complete ? "complete" : ""}`}>{value}</span>
+      {sub !== undefined && sub !== "" && <span className="stat-sub">{sub}</span>}
+    </>
+  );
+  const cls = `stat ${tone ? `tone-${tone}` : ""}`;
+  if (to) return <Link to={to} className={`${cls} link`} data-hint={hint} onClick={onClick}>{body}</Link>;
+  if (onClick) return <button type="button" className={`${cls} link`} data-hint={hint} onClick={onClick}>{body}</button>;
+  return <div className={cls} data-hint={hint}>{body}</div>;
+}

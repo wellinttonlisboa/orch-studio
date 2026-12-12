@@ -1,0 +1,565 @@
+# Changelog
+
+Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studio mostra a seção da versão nova em
+"O que mudou" quando avisa que há atualização.
+
+
+## 2.12.0
+
+Ajustes de interface pedidos nos cards de revisão, aplicados em todas as telas parecidas.
+
+**Projeto bloqueado**
+- Com o orch parado no projeto, nada cria trabalho novo: a paleta (⌘K) mostra Novo card e Nova sessão com cadeado e o motivo, o menu de Sessões e o chat de sessão desligam o envio, a tela da sprint desliga "Novo card nesta sprint" e a rota de novo card avisa e volta.
+
+**Ícones**
+- Colunas do quadro com ícones novos e sem repetição: agentes (robô), você (mão), pronto para continuar (retomar), homologação (frasco), entregues (foguete), bloqueado (cadeado). O mesmo mapa vale na Home, na sprint e em toda contagem por estado.
+- Ampulheta redesenhada (próximo passo e estados vazios); o X de limpar a busca é um círculo com X, igual em todos os campos de busca; o tamanho do card usa o ícone de barras em todo lugar.
+
+**Card**
+- O painel lateral do card não troca mais de sprint: mover um card de sprint é decisão registrada, feita com `orch sprint move` (a rota do studio saiu).
+- Planejamento sem as abas internas: a jornada no topo já escolhe o documento, e a lista "Documentos" ao lado abre cada um.
+- Code review e testes sem o botão "Ver os diffs"; as colunas laterais de Etapas, Ao vivo e Revisão ocupam a altura toda, alinhadas em cima e embaixo; tabelas dos documentos usam a largura toda.
+- Ao vivo: o resultado fica centralizado e o modelo aparece pelo nome (Opus 4.1, Haiku), igual nos custos.
+
+**Revisão**
+- Visão geral: Lead time antes do Custo de IA; o bloco repetido "Etapas do card" saiu.
+- Revisão guiada explica o que é cada camada, e "Marcar como revisada" diz que só marca onde você parou, sem aprovar nada.
+- Custos: a legenda de primeira passada e retrabalho só aparece com dados e diz o que cada cor é.
+- Estados vazios (testes, achados, custos, histórico, Arquivos, Sessões, Git, card) centralizados na área toda, com o mesmo componente.
+
+**Sprints**
+- Uma só divisão da jornada em todo o produto: Definição, Planejamento, Construção (prompts, implementação, review e parecer), Entrega (homologação e produção). O painel do terminal usa a mesma.
+- Detalhe da sprint: barra de dias na largura toda, "Precisa de você" antes de "Entregues", colunas iguais às da Home, e o time conta também quem decidiu nos cards (aprovou, devolveu, deu parecer, homologou), não só quem é dono.
+
+**Projetos e novo card**
+- O dono do projeto (quem abriu no studio) aparece primeiro, com anel; os outros são quem tem cards abertos ali.
+- Novo card: a sprint é escolhida num seletor segmentado (a atual marcada), com o dia da sprint e quantos cards ela já tem; com mais de três sprints abertas, uma lista.
+
+**Git**
+- Ações do Git com dica ao passar o mouse; o botão Commitar é o mesmo botão dividido do Novo (componente único `SplitButton`).
+
+## 2.11.0
+
+A atualização do Orch Studio faz tudo: libera as skills do kit que mudaram, instala e atualiza os projetos.
+
+- Atualização (checkout): passo novo "Liberar as skills que mudaram no kit", antes de instalar. Clicar em Atualizar é a decisão do desenvolvedor: as skills mudadas saem como patch, no nome dele (git), com uma nota que aponta a versão do orch. Depois o kit dos projetos marcados recebe as skills já liberadas. O diálogo avisa antes quais skills serão liberadas, e o aviso de atualização aparece também quando só há skills por liberar.
+- `orch skills release` sem nome libera todas as skills mudadas de uma vez (uma nota, uma confirmação; `--yes` sem perguntar). O `./install.sh` pergunta o mesmo no terminal antes de instalar.
+- Rodar o orch na pasta do kit não deixa mais `.orch/orch.db` nem `.orch/team.json` lá: o kit não é um projeto.
+
+## 2.10.1
+
+- `orch init --update-kit` (e "Atualizar o kit" e a correção automática do doctor) recusa quando o próprio kit tem skills mudadas sem release, dizendo quais: o kit é a fonte das skills de todo repositório, então a liberação acontece nele primeiro. Antes, a atualização levava as skills não liberadas para o projeto e, numa segunda vez, desfazia o que o projeto tinha liberado por cima (o registro voltava para a versão do kit).
+
+## 2.10.0
+
+Projeto parado: uma mensagem no centro, como o terminal vazio.
+
+- Com pendência do doctor, a tela do projeto mostra só "O orch está parado neste projeto", quantas pendências há e onde (nesta máquina, no repositório), **Abrir a saúde** (o mesmo diálogo do botão do topo, com cada item e como resolver), **Verificar de novo** e `orch doctor --fix` como alternativa. A lista inteira saiu da tela.
+- Máquina ainda não verificada (ou orch e Python mudaram): "Esta máquina ainda não foi verificada" com **Verificar agora**, em âmbar e não em vermelho, também no botão do topo e no diálogo da saúde.
+- O botão da saúde ganha um anel quando o orch está parado, e a barra de status diz "orch parado".
+- `Empty` (o estado vazio) é um componente só, com tom, tamanho grande, ações e nota: o terminal vazio e o projeto parado usam o mesmo.
+
+## 2.9.0
+
+Quem decide no fluxo é o desenvolvedor, e o Orch Studio passa a dizer isso em todo lugar.
+
+- Interface: "pessoa" saiu. O que espera uma decisão diz "Esperando o desenvolvedor"; listas do time dizem "Time" (filtro "Todo o time", coluna Time em Projetos e Sprints); o histórico do terminal filtra "Desenvolvedores e agentes"; o card bloqueado por cancelamento diz "Parado pelo desenvolvedor".
+- Motor e CLI: as mensagens dizem "Next, by the developer: …", "Decision for the developer", "only developers approve"; o relatório por pessoa virou `## By developer`. O código usa `developer`/`developers` (módulos `developers.py`, `DEVELOPERS_ONLY`, chaves `developers` da API, `who`/`kind`/`role` = `developer`).
+- Sessões: o `chat.jsonl` grava o papel `developer`. Uma sessão de versão anterior é regravada no formato novo na primeira leitura.
+- Documentos: "Decisão do desenvolvedor" no signoff, "Pedido do desenvolvedor" nas sessões, `size_reason: escolhido pelo desenvolvedor ao criar o card`.
+- Skills, templates, AGENTS.md e README: o texto fala do desenvolvedor. As 18 skills alteradas precisam ser liberadas pelo desenvolvedor com `orch skills release` (o doctor para o orch até lá).
+- O card bloqueado na sprint usa o mesmo texto do resto (o limite do Claude, as falhas seguidas), em vez da frase do motor; o lead time da revisão diz "{t} de espera".
+- Projeto de demonstração: `__pycache__/` no `.gitignore`, para não aparecer como arquivo sem commit.
+- "Pasta pessoal", "dados pessoais", "terceira pessoa" e o postmortem "sem culpados: não pessoas" ficam como estão: não falam de quem decide.
+
+## 2.8.1
+
+- Projeto de demonstração: `python3 tests/demo_project.py <pasta>` cria `orch-demo` com um card esperando decisão, um parado no limite de uso do Claude (com o Ao vivo), um em homologação, um pronto e duas sprints, rodando o fluxo de verdade com o agente falso dos testes (sem Claude e sem custo).
+- Card bloqueado com o mesmo texto em todo lugar (página do card, "Precisa de você", notificações): o limite do Claude com a hora em que volta, ou as falhas seguidas, em vez da frase do motor ou de uma linha vazia. O servidor passa a mandar o motivo também quando a execução parou sozinha (`blocked` e `blockedDetail`).
+- Validação em homologação: os campos de evidência um embaixo do outro (passavam da borda do painel), botão "Validar selecionados" traduzido e exemplos neutros.
+
+## 2.8.0
+
+Componentes iguais em todas as telas
+- `Segmented` (components/segmented.tsx): um só controle para visões, filtros, abas e escolhas (Grade/Lista, Todas/Abertas/Encerradas, Arquivos/Git, Diff/Arquivo, Leitura/Código, idioma, Só para mim/Time, abas da revisão, documentos), com hover, ícones e dicas. Saíram `.seg` e os estilos soltos.
+- `Kpi` e `Stat` (components/kpi.tsx): os números de Início, Sprints, qualidade, revisão e painel do card no mesmo formato. Um tile só é clicável quando há o que abrir.
+- `SearchInput`: o filtro de arquivos (Arquivos e Sessões) com botão de limpar (e Esc).
+- `NextStep`: o "Próximo passo" do refinamento e do planejamento num só componente; quando o card está pronto ele traz "Continuar com os agentes" e a barra de baixo não repete a ação.
+- `Journey`: as etapas do card num só componente, no cabeçalho do card e na revisão (os "gates do fluxo" saíram).
+- `words.ts`: um nome por coisa em todas as telas: Agentes trabalhando, Precisa de você, Prontos para continuar, Em homologação, Entregues, Custo de IA, Cards em andamento.
+- Dinheiro num formato só: `$0.00` / `$ 0,00`, sem "US$".
+- Barra de status com separadores entre os itens, em todas as telas.
+
+Card
+- Etapas alinhadas ao fluxo: 9 etapas, com Homologação e Produção unidas em Release (a skill release registra o caminho todo); dentro dela, um seletor Homologação/Produção.
+- Bloqueado: o selo do cabeçalho fica vermelho, "Bloqueado", com o motivo na dica; a barra de baixo não repete o bloqueio que o Próximo passo já mostra.
+- Saiu o custo do cabeçalho; Arquivos com o ícone da barra lateral.
+- Ao vivo: o limite de uso do Claude aparece uma vez, na última linha da execução (sem o aviso vermelho em cima nem a mensagem crua repetida).
+- Painel do card: Critérios e Testes só abrem quando existem; Arquivos com o ícone da barra lateral; a sprint é um link e o botão de mover para outra sprint voltou a funcionar (o painel fechava ao abrir o diálogo).
+
+Saúde
+- Nova verificação do doctor: contexto do projeto (AGENTS.md com o que o sistema faz, a arquitetura e as convenções). Sem ele o orch roda, mas nenhum card e nenhuma sessão começam (servidor e botões Novo); a análise continua liberada.
+- Diálogo da saúde mostra se está tudo em dia, o que bloqueia e todas as verificações (as que passaram também), com Verificar de novo, Resolver as automáticas e Analisar o projeto.
+- Botão da saúde no topo com a cor da situação (verde, âmbar, vermelho) e hover.
+
+Modelos
+- Saiu "Perguntar o modelo a cada execução" (studio, `orch models set --ask`, `/orch-run` e o painel do mod): o modo em Configurações › Modelos decide toda execução.
+
+Outros
+- Projetos: a seta de abrir voltava sem clique por um elemento por cima; agora abre, com hover e dica; dica no ⋯; stack só com nomes (sem o texto em português do scanner).
+- Início: o botão de Analisar o projeto centralizado; colunas do quadro com o mesmo fundo dos cards.
+- Hover nas abas do topo.
+- Notificações: o sino abre a lista do que espera você (neste projeto ou, em Projetos, em todos), com "Limpar tudo" e o estado vazio "Tudo tranquilo"; hover e dica.
+- Botões redondos do topo (saúde, notificações e perfil) do mesmo tamanho e com o mesmo hover; dica no perfil e no Novo projeto, que ganhou um ícone de brilho em traço.
+- Barra lateral: depois de Projetos, o terminal não traz de volta as seções do último projeto; elas voltam só ao abrir um projeto.
+
+## 2.7.0
+
+- Todo projeto tem dono: quem o abriu no studio (o e-mail do git). Fica em `projects.json` (`owner`, `owner_name`); abrir de novo não troca o dono, e os projetos abertos antes disso passam a ser da pessoa desta máquina.
+- Filtro de pessoas: um projeto aparece para o dono e para quem tem card aberto nele, inclusive os que ainda não foram iniciados.
+- Filtro de situação: cada opção encontra todos os projetos naquela situação, mesmo quando o card mostra outra mais urgente (ex.: "Agentes trabalhando" acha também o projeto que está em "Precisa de você" com agentes rodando).
+
+## 2.6.2
+
+- Terminal: o botão do centro, sem terminal aberto, agora é "Novo terminal" (com +), o mesmo nome e ícone do cabeçalho.
+- Detalhe do Journal: "Novo terminal nesta pasta" virou "Novo terminal" (a dica diz que abre na mesma pasta do comando), sem estourar o botão; os botões do painel ganharam ícones.
+
+## 2.6.1
+
+- Projetos: o botão de funil (que na verdade só mudava a ordem e ficava roxo sem dizer o quê) virou "Ordenar" com o nome da ordem à vista: Mais recentes primeiro, Mais urgentes primeiro, Nome (A–Z). A dica explica que muda só a ordem.
+- Filtro de situação ou de pessoa ativo fica destacado, e aparece "Limpar filtros" para voltar a ver todos.
+- Hover em Grade/Lista e nos seletores da barra, com dica em cada um.
+
+## 2.6.0
+
+- Journal como tela própria, como no CompozyOS: saiu a aba fixa "Journal" da faixa de abas (ficam só os terminais e o +). O botão Journal do cabeçalho abre o Journal no lugar dos terminais, com "‹ Terminais / Journal"; X, "‹ Terminais" ou Esc voltam ao terminal que estava aberto (Esc fecha antes o detalhe, se aberto). Os terminais continuam rodando.
+- No cabeçalho o botão alterna entre Journal e Terminais.
+- O botão de journal na barra de cada terminal abre o "Journal deste terminal", já filtrado por ele; o filtro aparece como etiqueta e sai no ×.
+- O endereço guarda a tela: `/terminal?view=journal` (e `&term=` com o filtro), então recarregar e o voltar do navegador mantêm o Journal.
+
+## 2.5.1
+
+- Ícone de "Sobre o Orch Studio" na barra lateral trocado por um selo moderno com o "i".
+
+## 2.5.0
+
+- Journal com detalhe: clicar numa linha (ou Enter nela) abre o painel à direita, e a linha fica marcada.
+  - Etapa do agente: resultado, início, duração, modelo e como ele foi escolhido (automático, por etapa, fixo ou nesta execução), custo, tokens, cache, tentativas e o erro quando falhou. Ações: Abrir o card e Ver a execução.
+  - Comando seu: quando, quem, onde e o terminal (aberto ou encerrado). Ações: Ir para o terminal (ou Novo terminal nesta pasta, se ele já fechou) e Copiar comando. A saída dos comandos não é gravada.
+  - Decisão: quem, quando, artefato, veredito ou ambiente e a nota. Ação: Abrir o card.
+  - Botões do painel com a mesma altura e largura, no máximo dois por linha.
+- O journal (`/api/terminals/journal`) traz esses dados em `detail` em cada linha de agente e de decisão.
+- Badge do terminal na barra lateral na mesma cor e estilo dos outros badges.
+
+## 2.4.1
+
+- Terminal responde às perguntas que os programas fazem ao terminal (quem é você, posição do cursor, cores): o fish não mostra mais o aviso "could not read response to Primary Device Attribute query" nem espera 10 segundos ao abrir. Depois de recarregar a página, a saída antiga não é respondida de novo.
+- Abrir terminal: a paleta lista todos os projetos do studio, inclusive os ainda não iniciados (shell e Claude Code na raiz); pasta de card e comandos do orch só nos iniciados.
+- Aba selecionada (inclusive a do Journal) com destaque: fundo, texto claro e uma linha violeta no topo.
+- Dicas no "+", no botão Journal, no Novo terminal e nos botões da barra do terminal, numa camada única que nenhum container corta.
+
+## 2.4.0
+
+- Barra lateral com ícones novos, mais arredondados e modernos (projetos, início, sprints, arquivos, sessões, conhecimento, novo, terminal, sobre e configurações).
+- Seleção mais suave (fundo violeta translúcido) com uma barrinha à esquerda indicando a tela atual.
+- Hover nos demais botões (fundo, cor e um leve aumento do ícone).
+- Dica ao lado de cada botão com o nome e o que ele abre (também pelo teclado, com foco), no lugar da dica nativa do navegador.
+
+## 2.3.0
+
+- Terminal do studio, não do projeto: o botão no rail fica sempre visível, inclusive na tela de Projetos. Abre shell na pasta pessoal, em qualquer projeto iniciado, na pasta de um card, Claude Code e `orch doctor`/`orch status` escolhendo o projeto na paleta. Na tela do terminal o rail mantém as seções do último projeto aberto.
+- Journal de todos os projetos (com filtro por projeto); comandos dos terminais na pasta pessoal também entram.
+- API: rotas `/api/terminals` (listar, abrir, ler, input, resize, interrupt, close) e `/api/terminals/journal?project=`; as rotas por projeto saíram.
+- Modelos em três modos: **Automático** (o studio escolhe o modelo de cada etapa na hora de rodar, sem edição por etapa), **Fixo** (um modelo) e **Por etapa** (novo: cada etapa com o que faz, o modelo sugerido e o porquê, e "Usar os sugeridos"). `orch models set --mode custom`; escolher o modelo de uma etapa já muda para Por etapa.
+- Etapas conferidas com as skills do kit: entram `knowledge` e `retro` (parte Aprender); `postmortem` sai (é o modo postmortem do `triage`).
+- O tracker registra os modelos usados em cada etapa do card ("Modelos usados: …") no `orch tracker sync`.
+- Fable não liberado: o teste dos modelos mostra o motivo do erro (e tenta o alias quando o id completo falha); o card do modelo mostra o motivo.
+- Correção: nomes de etapas e selos de disponibilidade não quebram mais linha.
+
+## 2.2.0
+
+- **Terminal** com seção própria na barra lateral (com o número de terminais abertos), como no CompozyOS:
+  - abas para vários terminais; o + e Novo terminal abrem "Abrir um terminal em…": o projeto, a pasta de um card,
+    a pasta pessoal, o Claude Code (com ou sem card) ou `orch doctor` e `orch status`;
+  - cada terminal é um shell de verdade (pseudo-terminal) que continua rodando quando você troca de tela ou
+    recarrega a página; a barra tem parar o comando (Ctrl+C), novo terminal na mesma pasta, dividir lado a lado,
+    journal e fechar (pede confirmação quando o shell ainda está rodando);
+  - **Journal**: tabela do que pessoas rodaram nos terminais (o que foi enviado com Enter) e do que os agentes
+    rodaram nos cards (etapas e testes, com resultado, tempo e custo) e das decisões, com filtro por card e por
+    pessoas ou agentes. Os comandos dos terminais ficam no banco desta máquina (~/.config/orch/orch.db);
+  - o rodapé mostra quantos terminais estão abertos e leva até eles.
+- O desenho na tela entende cores (16, 256 e true color), o editor de linha dos shells, cursor e tela alternativa.
+  Programas de tela cheia mais complexos podem não aparecer perfeitos: o terminal completo usará o xterm.js
+  quando a instalação de pacotes estiver liberada.
+
+## 2.1.0
+
+- **Iniciar projeto** direto do card: numa pasta sem git ou sem `.orch/`, o botão roda o `git init` (se faltar), o
+  `orch init` e o `orch doctor --fix --yes`; o que sobrar aparece no card. A seta do card fica desabilitada até
+  o projeto estar iniciado, e o card só abre pela seta. A busca (⌘K) e Abrir projeto não abrem mais um projeto
+  que ainda não foi iniciado; a pasta escolhida não precisa ter git.
+- Situações dos projetos com os mesmos nomes do Início: Precisa de você, Pendências do doctor, Agentes
+  trabalhando, Sem sprint hoje, Para iniciar e Pasta não encontrada. Saíram "Atualização do kit", "Em dia" e
+  "Não preparado" (virou Para iniciar). O filtro de pessoas sempre traz você.
+- **Saúde no projeto**, não em Configurações: o card mostra as pendências do doctor (clicar abre a lista), e
+  dentro do projeto o botão de pulso no topo abre a saúde dele e da máquina.
+- **Configurações só com o que é global:** o perfil grava sempre no git global (saiu o "Só neste repositório"),
+  e **Modelos** funciona sem projeto aberto: a escolha é desta máquina e vale para todos os projetos, por cima
+  das regras de time de cada um.
+- Início: novo quadro **Em homologação**, e "Em produção" virou **Entregues**. O rodapé não mostra mais a versão
+  (fica em Sobre).
+- Papel de parede fixo em gradiente (violeta, azul e verde-água sobre o azul-marinho) atrás de todas as telas.
+
+## 2.0.1
+
+- Sobre o Orch Studio nas cores novas: o nome vem com o logo Orch Studio, a versão num selo violeta, o ícone com
+  brilho e Verificar atualizações (ou Atualizar agora) como botão violeta. "Instalado a partir de" mostra só
+  "checkout em …", sem o "kit".
+- Todas as janelas: o título fica alinhado ao centro do ícone, e o ícone ganha o fundo violeta do studio.
+
+## 2.0.0
+
+- **sdd-kit agora é Orch Studio.** Tudo mudou de nome, sem nada legado:
+  - o comando `sdd` virou `orch` (`orch init`, `orch run`, `orch doctor`...), e o pacote, `orch-studio`;
+  - nos projetos, `.sdd/` virou `.orch/` (o índice `sdd.db` virou `orch.db`), e na máquina, `~/.config/sdd` virou
+    `~/.config/orch`. A mudança acontece sozinha na primeira vez que o `orch` roda no projeto e na máquina; depois
+    é só commitar a mudança do projeto;
+  - as variáveis `SDD_*` viraram `ORCH_*` (no CI do GitLab, renomeie as variáveis mascaradas: `ORCH_GITLAB_TOKEN`,
+    `ORCH_TRACKER_URL`, `ORCH_TRACKER_TOKEN`, `ORCH_TRACKER_USER`, `ORCH_NOTIFY_WEBHOOK`, `ORCH_KIT_INDEX`);
+  - as skills `sdd`, `sdd-approve` e `sdd-init` viraram `orch`, `orch-approve` e `orch-init`; os subagentes
+    viraram `orch-analyst`, `orch-reviewer` e `orch-auditor`. O `orch init --update-kit` troca os nomes nos
+    projetos (pastas, registro de skills, permissões e hooks do `.claude/settings.json`);
+  - o mod do Claude Code virou `orch-studio` (`/orch-studio`, `/orch-run`, `/orch-new`, `/orch-next`...);
+  - o app do macOS virou **Orch Studio**, e o link dele, `orchstudio://`;
+  - o `install.sh` remove o que a instalação antiga deixou: o pacote `sdd-kit` com o comando `sdd`, o app SDD
+    Studio, o mod `sdd-studio` e o autocompletar do `sdd`.
+- Nova estrutura do studio: barra lateral flutuante, topo com o nome Orch Studio, busca, sino das decisões e
+  avatar, rodapé flutuante, e as cores azul-marinho e violeta do ícone novo.
+- Tela de Projetos nova: filtros por situação e por pessoa, ordem, Grade ou Lista, e o card do projeto com o
+  recorte no canto para abrir, o menu de ações, a situação mais urgente (fica âmbar quando há decisão sua), os
+  cards em andamento e o custo de IA dos últimos 7 dias com a comparação com os 7 anteriores.
+
+## 1.31.8
+
+- Ícone novo do sdd studio, redesenhado em vetor a partir da arte enviada: fundo azul-marinho com roxo, trilhas de
+  circuito e a lista com os três estados (a fazer, em andamento, entregue). Vale para o app SDD Studio do macOS, o
+  favicon do studio e o logo da barra lateral.
+
+## 1.31.7
+
+- Janela de encerrar a sprint: o botão de confirmar usa a bandeira, o mesmo ícone de Encerrar a sprint, e não mais
+  a seta (a seta fica só em Mover, que leva um card para outra sprint).
+
+## 1.31.6
+
+- Tela da sprint: o quadro solto "Ao encerrar" saiu da lateral. **Encerrar a sprint** virou um botão no topo, ao
+  lado de Editar, e a explicação (os cards abertos vão para outra sprint; os entregues e as métricas ficam) aparece
+  na janela de encerrar, onde você escolhe os cards e a sprint de destino.
+
+## 1.31.5
+
+- Sprints: o cabeçalho da sprint é o mesmo na tela de Sprints e na tela da sprint. O nome vem primeiro, com a
+  situação (em andamento, planejada, encerrada) ao lado; embaixo, as datas e o dia útil; depois, o objetivo.
+
+## 1.31.4
+
+- Mod sdd-studio: **Open in Studio** não escreve mais "opened in the SDD Studio app" no painel nem mostra aviso
+  quando abre o app; o próprio app vindo para a frente já basta. No navegador, o aviso continua.
+
+## 1.31.3
+
+- Tela de Sprints: o nome da sprint em andamento não tem mais a seta `›`; ele continua sendo o link para abrir a
+  sprint (sublinha ao passar o mouse). Na tela da sprint, o caminho no topo perdeu a seta `←`: "Sprints" é o link
+  de volta, como um link comum.
+
+## 1.31.2
+
+- Tela de Sprints: saíram os botões Editar e Abrir do meio do quadro da sprint em andamento. Para abrir a sprint, clique
+  no nome dela; para editar, use o lápis da linha na lista Todas as sprints.
+
+## 1.31.1
+
+- Atualizar pelo studio pedia duas vezes até o aviso sumir. A causa: a pasta do próprio sdd-kit estava aberta no
+  studio como projeto, e a atualização rodava `sdd init --update-kit` dentro dela. Isso gravava arquivos de projeto
+  no kit (contexto detectado, `.sdd/config.json`, `.claude/settings.json`, `AGENTS.md`, `specs/`), o studio via
+  essas mudanças como uma versão nova e a segunda instalação as levava junto, e daí para todos os projetos.
+- Agora a pasta do sdd-kit nunca é um projeto: `sdd init` (e `--update-kit`) se recusam a rodar nela, o studio não a
+  abre, some da lista de projetos sozinha e a atualização a pula.
+- Arquivos `.DS_Store` do macOS não contam mais como mudança no kit.
+
+## 1.31.0
+
+- Mod sdd-studio: **Open in Studio** (`o`) abre a mesma tela no **app SDD Studio** quando ele está instalado
+  (macOS), e não mais no navegador. O app ganhou o link `sddstudio://open?path=...`: se não estiver aberto, ele abre,
+  sobe o próprio servidor e vai direto para o card, a execução ou o commit que o painel mostrava. Sem o app (ou com
+  `SDD_STUDIO_BROWSER=1`), continua no navegador. Reinstale o app para ter o link: o `install.sh` já faz isso.
+- Aba Usage do painel, no período Sprint: os números da tela de Sprints do studio (objetivo, dia útil, cards,
+  entregues, esperando você, com agentes, aprovado de primeira, ciclo médio, custo, vindos de outra sprint e os
+  cards abertos por dia).
+- Perfil: trocar a foto dava "Não deu para ler esta imagem" porque o studio abria o arquivo por um endereço `blob:`,
+  que a política de segurança da página não aceita. Agora lê o arquivo como `data:` e avisa quando não é PNG, JPG
+  ou WebP.
+- O instalador grava a pessoa a partir da pasta pessoal, e não mais da pasta do kit (que ganhava um
+  `.sdd/team.json` como se fosse um projeto).
+
+## 1.30.0
+
+- Studio: tela **Sprints** (bandeira na barra lateral). A sprint atual em destaque, com o dia útil, o objetivo, os
+  números (cards, esperando você, com agentes, aprovado de primeira, ciclo médio, custo), os cards abertos por dia
+  contra o ideal, onde estão os cards e quem participa; e todas as sprints, com entregues, aprovado de primeira,
+  custo e situação. Editar e remover ficam na linha (remover só numa sprint sem cards).
+- Detalhe da sprint: os cards em colunas Refine, Plan, Build, Ship e entregues, os números, as pessoas,
+  **Novo card nesta sprint** e **Encerrar**, que leva os cards abertos escolhidos para outra sprint.
+- Sprints ganham **objetivo** e **dias fora** (feriados, fora da conta dos dias úteis). `sdd sprint edit` muda uma
+  sprint que não acabou (as seguintes sem cards andam para frente com os mesmos dias úteis; com cards, recusa) e
+  `sdd sprint close --to` encerra hoje levando os abertos.
+- Um card nunca vai para uma sprint encerrada, nem na criação nem ao mover (antes `sdd new --sprint` aceitava).
+- Novo card: a sprint vem escolhida pela tela de onde veio, cada opção mostra o objetivo e quantos cards a sprint tem,
+  e criar sprint abre a mesma janela da tela de Sprints. No card, a sprint é um link e o ícone ao lado move o card.
+- A skill analyze 1.6.1 (liberada por Wellintton Lisboa) roda no subagente `sdd-analyst`.
+
+## 1.29.1
+
+- O subagente da skill analyze passa a se chamar `sdd-analyst` (era `sdd-critic`, do tempo em que a skill era
+  critique), como `sdd-reviewer` para review e `sdd-auditor` para signoff. `sdd init --update-kit` remove o
+  `.claude/agents/sdd-critic.md` dos projetos, e o doctor acusa quando ele ficou.
+- A skill analyze aponta para o `sdd-analyst`: a liberação dela (patch) é feita por uma pessoa no kit,
+  com `sdd skills release analyze --bump patch`.
+
+## 1.29.0
+
+- A pessoa vem sempre do git: `user.email` é o id e `user.name` o nome, lidos a cada comando (trocar o git troca a
+  pessoa, sem `whoami --setup`). Nada mais vem da conta do sistema: sem e-mail no git não há pessoa e o sdd para.
+- `sdd whoami --name/--email [--repo]` grava no git config (global ou só do repositório) e `--avatar foto.png` /
+  `--no-avatar` muda a foto, guardada no banco deste terminal (`~/.config/sdd/sdd.db`).
+- O doctor é obrigatório: depois de instalar ou atualizar o sdd, nada roda antes do `sdd doctor`, e nada roda
+  enquanto houver pendência obrigatória (sai com código 3 listando o que falta). Os itens são separados em **esta
+  máquina** (Python, git, usuário do git, Claude Code, mod) e **este repositório** (kit, hooks, subagentes, skills,
+  sprint, git), e cada um diz se a correção é automática, parcial (você confirma) ou sua (com o comando pronto).
+- `sdd doctor --fix [--yes]` resolve o que pode: atualiza o kit, instala o mod, liga o CLAUDE.md e abre a sprint
+  que começa hoje (essa, depois de confirmar). Cada verificação fica no banco deste terminal, com o que foi resolvido
+  e por quem. O instalador roda o doctor da máquina, e o `sdd init` e o `sdd init --update-kit`, o do repositório.
+- O doctor agora acusa arquivos do kit de outra versão e skills que saíram do kit.
+- Studio: **Configurações › Perfil** (foto, nome e e-mail do git, todos os repositórios ou só o aberto, e os dados
+  do terminal), **Configurações › Saúde**, e a tela de pendências no lugar do projeto enquanto o sdd está parado,
+  com **Resolver as automáticas**, abrir a sprint sugerida e os comandos para copiar. A foto aparece na barra lateral.
+- Mod sdd-studio: com pendências, o Board mostra o que falta no topo (`x` resolve o que pode, perguntando antes de
+  abrir a sprint; `c` verifica de novo) e a linha de status avisa que o sdd está parado.
+- AGENTS.md, CLAUDE.md, suítes de teste e Claude Code ausentes viraram avisos: não travam o sdd.
+
+## 1.28.1
+
+- Nada legado chega aos projetos: o kit só leva as skills do seu registro (`.sdd/skills.lock.json`) e deixa de fora
+  as que saíram ou mudaram de nome, mesmo quando uma cópia nova do kit foi feita por cima de uma antiga e os arquivos
+  velhos ficaram na pasta.
+- `sdd init --update-kit` remove as skills aposentadas mesmo que a cópia do kit ainda as tenha, e tira do
+  `.claude/settings.json` as regras `Skill(...)` de skills que o projeto não tem mais e as regras repetidas.
+
+## 1.28.0
+
+- Escolha do modelo de cada etapa em camadas: **esta execução** (`sdd run <card> --model opus|auto`), **só para
+  mim** (`~/.config/sdd/models.json`, fora do git) e **time** (`.sdd/config.json`, no git), acima das regras de
+  sempre. Cada camada é `auto` (cada etapa segue as regras) ou `fixed` (um modelo para tudo), com as etapas
+  trocadas uma a uma. A execução registra o modelo pedido e cada atividade, a regra que o escolheu
+  (`run`, `mine:…`, `team:…`).
+- `sdd models set|reset|check`: troca o modo, o modelo fixo e o de cada etapa (`--scope mine|team`), liga
+  `--ask on` para perguntar o modelo a cada execução e testa com uma chamada mínima quais modelos (Haiku, Sonnet,
+  Opus, Fable) este Claude Code pode usar. `orchestrator.agent.model_ids` leva ao Claude Code o id de um nome que ele
+  não aceita como apelido (`fable` → `claude-fable-5-2`).
+- `sdd models` mostra também, por etapa e modelo, quantas vezes o artefato foi aprovado de primeira e o custo médio
+  nos últimos 30 dias.
+- Studio: Configurações com menu à esquerda (Interface, Modelos, Fluxo dos agentes). Em **Modelos**: onde salvar
+  (Só para mim ou Time · git), Automático ou Fixo, as etapas por parte com as suas mudanças em destaque, **Editar
+  etapas** numa tabela com as estatísticas, os modelos liberados com o custo de cada um e **Perguntar o modelo a cada
+  execução**. Com ele ligado, **Continuar com os agentes** abre o diálogo do modelo antes de rodar.
+- Mod sdd-studio: na aba Card, `m` escolhe o modelo da execução (Auto, Haiku, Sonnet, Opus, Fable; os não liberados
+  ficam apagados) e mostra o que o Auto vai usar nas próximas etapas. O `/sdd-run` pergunta o modelo quando você
+  ligou perguntar a cada execução.
+
+## 1.27.0
+
+- Mod sdd-studio: o painel **SDD Studio** dentro do Claude Code (`/sdd-studio`), ao lado da conversa num terminal
+  largo e acima do prompt num estreito. Também abre na aba Code do app Desktop e no VS Code. Cinco abas, nas teclas
+  1 a 5, todas vindas de `sdd mod pane`, sem tokens:
+  - **Board:** a sprint atual e os cards agrupados em esperando você, rodando, na fila e entregues. Cada card tem
+    quatro barras (Refine · Plan · Build · Ship), o que espera, as iniciais de quem criou e há quanto tempo. Filtros
+    só os meus (`m`) e por tipo (`f`), e `n` cria um card.
+  - **Card:** as quatro partes com os passos que rodaram (modelo e tempo) e o gate. `a` aprova, `r` devolve com o
+    motivo digitado ali, `d` decide nos diálogos e `s` põe os agentes para rodar.
+  - **Runs:** o que roda agora, com as últimas linhas; `l` mostra o log e `x` cancela. Dúvidas esperando
+    respostas se respondem com `c`.
+  - **Commit:** staged, changes e untracked como no studio. Enter abre o diff do arquivo, `+`/`−` põem ou tiram do
+    stage, `s`/`u` fazem com todos. A mensagem vem sugerida pelo card; `c` commita só o que está em stage (e fecha o
+    gate de commit do card), `p` faz push e `x` descarta, os dois últimos com confirmação.
+  - **Usage:** Today, 7 days, 30 days, Sprint (com a anterior e a seguinte) ou Custom: total, agentes, terminal,
+    decisões no painel, por dia, por card e por etapa.
+  - `o` abre o studio completo na mesma tela. Se ele não estiver no ar, o `sdd serve` sobe em segundo plano (porta
+    4318, com a chave guardada em `~/.config/sdd/terminal-studio.json`).
+- Linha de status abaixo do prompt: o que roda agora, quantos cards esperam você e o dia da sprint.
+- `sdd mod pane board|card|runs|git|diff|usage`, `sdd mod git stage|unstage|discard|commit|push` e `sdd mod open`:
+  a porta do painel ao motor. Agentes são recusados.
+- Os tokens das suas conversas no terminal passam a ser guardados também por dia, para os períodos da aba Usage.
+- `sdd init --update-kit` também atualiza o mod quando o Claude Code está instalado e o mod é de outra versão, então
+  o `install.sh`, a atualização pelo studio e o `init --update-kit` deixam tudo instalado.
+
+## 1.26.0
+
+- Sprints: todo card pertence a uma sprint. `sdd sprint add` cria uma (id, início, fim ou dias úteis; sem
+  argumentos, a seguinte à última, com a mesma duração), `sdd sprint` lista, `sdd sprint current` mostra a atual,
+  `sdd sprint move <card> <sprint>` muda o card de sprint (com motivo) e `sdd sprint remove` apaga uma sprint vazia.
+  As sprints ficam em `.sdd/sprints.json`, no git do projeto.
+- `sdd new` grava a sprint do card: a de `--sprint` ou a que cobre hoje. Sem sprint aberta, o card não é criado e o
+  comando diz como criar uma. No terminal ele pergunta a sprint; no mod, o `/sdd-new` pergunta quando há mais de uma
+  aberta; no studio, o formulário de novo card tem o campo Sprint (e cria a sprint ali mesmo se não houver nenhuma).
+  O painel do card mostra a sprint.
+- Pessoa e terminal: ao instalar, o sdd grava quem usa este terminal (`sdd whoami --setup`): o e-mail do git como
+  identificador da pessoa, o nome, o login e a máquina, e um id para este terminal. Fica em `~/.config/sdd/
+  identity.json`, fora do git. O `sdd init` também grava, se ainda não houver. `sdd whoami` mostra.
+- Todo registro passa a levar a pessoa (`user`), o terminal (`client`) e um id próprio (`uid`): eventos do card,
+  passos do motor e deploys. Com isso, um banco central pode juntar depois os registros de todos os terminais sem
+  duplicar. As pessoas e os terminais que trabalharam no projeto ficam em `.sdd/team.json`.
+- Banco (`.sdd/sdd.db`): tabelas `sprints`, `users` e `clients`; `tasks` ganha `sprint_id` e `created_by`;
+  eventos, atividades, runs, execuções de skill e tokens do terminal ganham a pessoa e o terminal.
+- `sdd report`: seções "By sprint" (cards, assinados, tokens e custo dos agentes, tokens do terminal) e "By person"
+  (cards criados, aprovações, devoluções, runs, tokens e custo).
+- `sdd doctor`: confere a pessoa (sem e-mail no git ela só vale nesta máquina) e se há sprint cobrindo hoje.
+
+## 1.25.0
+
+- Studio, revisão do card, aba Custos: nova seção "Claude Code no terminal" com os turnos, tokens e cache das suas
+  conversas no card, somados pelo mod nesta máquina (sem valor em US$, que o Claude Code não informa). Um card só
+  com uso no terminal também mostra a aba.
+
+## 1.24.0
+
+- Banco (`.sdd/sdd.db`): as horas até cada aprovação passam a ser contadas por artefato (feature, bug, analysis,
+  test-design, tasks...). Com os nomes novos, a etapa da análise tinha deixado de aparecer, e a entrada nunca
+  tinha aparecido.
+- Banco e `sdd report`: os tokens dos turnos no terminal (somados pelo mod) entram por card, na tabela
+  `terminal_usage` e na seção "Claude Code in the terminal".
+- Studio: a aba da análise técnica voltou a ter nome; o gate 1 mostra o "Checklist do requisito"; tasks criadas
+  pela converge aparecem marcadas.
+- O `sdd run --detach` grava o log onde o studio lê (`.sdd/cache/runs/<card>.log`): um run iniciado no terminal
+  aparece no studio como "agente trabalhando", com o log.
+
+## 1.23.0
+
+- `/sdd-run` virou comando do mod sdd-studio, sem um turno do Claude. Com trabalho de agente, ele inicia
+  `sdd run --detach` (o motor em segundo plano, log em `.sdd/cache/runs/<card>.log`, o mesmo que o studio mostra), e a faixa acompanha a
+  atividade e avisa quando o run para. Num gate, ele pergunta em diálogos: dúvidas, aprovar (com um resumo de 3
+  linhas feito por um modelo rápido), commit, achados um por um, veredito, testes falhando, deploy, validação,
+  bloqueado e devolver. Cada escolha deixa a autorização que o comando normal do motor gasta (`sdd mod grant`).
+- `sdd run --detach`: o orquestrador em segundo plano; a trava do workflow mantém um run por card.
+- A faixa mostra "rodando" com a atividade atual e um botão "Decidir" quando o card espera você.
+- A skill `/sdd-run` saiu (o `--update-kit` a remove); `/sdd-approve` continua para conversar sobre o gate.
+
+## 1.22.0
+
+- Documentos do card como no spec-kit: `design.md` virou `plan.md` (Análise técnica e Plano de testes). O artefato
+  da análise se chama `analysis`, e no spec.md `design: required|skip` virou `analysis: required|skip`.
+- Gates com o nome do que aprovam: `sdd approve <card> spec` é o gate 1 (o spec.md) e `sdd approve <card> plan` é
+  o gate 2 (plan.md e tasks.md juntos).
+- Fases e telas do studio com os mesmos nomes por dentro (`/card/600/implement`); os rótulos em português ficam.
+- Mais comandos no mod, sem um turno do Claude: `/sdd-new`, `/clarify`, `/sdd-reject`, `/sdd-workflow`,
+  `/sdd-tracker`, `/sdd-test-run`, `/sdd-code-scan`, `/sdd-verify` e `/sdd-skills` perguntam o que falta em
+  diálogos do Claude Code, confirmam o que muda o fluxo e rodam o comando. As skills de mesmo nome saíram; ficam
+  `/sdd`, `/sdd-init`, `/sdd-run` e `/sdd-approve`, que precisam de conversa.
+- O `sdd init --update-kit` migra o repositório: arquivos dos cards, front matter, logs, templates e overrides.
+
+## 1.21.0
+
+- Skills com os nomes do spec-kit, verbos na ordem do fluxo: `spec` virou `specify`, `design` virou `plan`,
+  `critique` virou `analyze`, `build` virou `implement` e `/sdd-answer` virou `/clarify`. As etapas seguem as
+  skills; arquivos (spec.md, design.md, tasks.md) e alvos de aprovação continuam iguais. O `sdd init --update-kit`
+  migra o repositório de uma vez: pastas, registro, `skill:` dos artefatos, logs, regras de modelo e permissões.
+- Skill `checklist`: confere o spec.md contra `.sdd/context/checklists/` (segurança, dados pessoais, qualidade do
+  requisito) antes do gate 1; cada lacuna vira dúvida. Roda nas trilhas medium e large.
+- Skill `converge`: depois da última task, confere cada critério contra código e testes e cria tasks para as
+  lacunas antes do review. Roda nas trilhas medium e large.
+- Princípios do projeto em `.sdd/context/principles.md`, importados pelo `CLAUDE.md`, conferidos pelo plan e pelo
+  analyze; só pessoas os mudam.
+- Overrides: o que o time guarda em `.sdd/overrides/` vale no lugar do arquivo do kit em todo `--update-kit`.
+- No studio, "Corrigir no build" virou "Corrigir no código".
+
+## 1.20.0
+
+- Mod `sdd-studio` do Claude Code, instalado junto com o kit (`sdd mod install`): o fluxo dentro do terminal.
+  `/sdd-next`, `/sdd-lint`, `/sdd-trace`, `/sdd-report` e `/sdd-doctor` rodam sem o Claude e não gastam tokens
+  (substituem as skills de mesmo nome, que o `--update-kit` remove). `/sdd-decide` aprova com confirmação,
+  `/sdd-commit-msg` escreve e copia a mensagem de commit no padrão do fluxo.
+- Faixa acima do prompt com o card da branch, a etapa, o próximo passo, o lint, os tokens gastos nele e o botão
+  Aprovar; aviso quando algo muda fora da sessão (no studio) e notificação ao fim de um turno longo.
+- Tokens do terminal somados por card em `.sdd/cache/terminal-usage.json`.
+- A atualização pelo studio também atualiza o mod; `sdd doctor` confere o mod.
+
+## 1.19.0
+
+- Projetos mais alinhados à pasta `.claude` do Claude Code: o `CLAUDE.md` importa também a arquitetura e as
+  convenções, e o guia de testes virou a regra `.claude/rules/sdd-testing.md`, carregada só ao mexer em teste.
+- Skills do fluxo com `disable-model-invocation: true` (não entram sozinhas numa conversa) e versão em
+  `metadata.version`.
+- `CLAUDE.local.md` e `.claude/settings.local.json` no `.gitignore`.
+- O `sdd init` habilita no `.claude/settings.json` os plugins oficiais da stack (`jdtls-lsp`, `typescript-lsp`,
+  `pyright-lsp`) e o `security-guidance`; cada pessoa instala com `/plugin`.
+
+## 1.18.0
+
+- Painel Git (no explorador e nas sessões) mais perto do Cursor: o ✨ na caixa de mensagem escreve o commit no
+  padrão do fluxo a partir do diff (`#SESSION-n:`, `#<card> TASK-n:` ou o card da branch, mais uma linha em
+  português), com um modelo rápido; sem agente, lista o que mudou.
+- Commitar com menu: o que está no stage, tudo, amend, e commitar e enviar (push). Barra com lista ou árvore,
+  commitar, atualizar e mais ações (stage de tudo, tirar tudo, descartar tudo, push).
+- Alterações e arquivos novos juntos em Alterações, cada arquivo com um ícone colorido pelo tipo.
+
+## 1.17.0
+
+- "Começar o refinamento agora" saiu do Novo card e virou uma configuração, explicada em detalhe: Começar o
+  refinamento ao criar um card. O botão do Novo card mostra o que vai acontecer (Criar e começar, ou Criar card).
+- Configurações organizadas em Interface e Fluxo dos agentes.
+
+## 1.16.0
+
+- Sessões refeitas como uma IDE: arquivos e Git à esquerda, o código no centro e o chat à direita.
+- Dá para abrir qualquer arquivo do projeto, alterado ou não, citar o arquivo no chat ou clicar nos números das
+  linhas para pedir uma mudança só naquele trecho; os arquivos citados vão junto com a mensagem para o agente.
+- O commit da sessão é feito na aba Git, o mesmo painel do explorador de arquivos, com a mensagem já começando com
+  `#SESSION-n`; um commit feito ali conta para a sessão.
+- Um seletor no topo troca de sessão ou abre uma nova; o botão Nova sessão do canto saiu.
+
+## 1.15.0
+
+- Um botão Novo no lugar de Novo card e Nova sessão: clicar repete a última escolha, a seta abre o menu com Card e
+  Sessão, cada um com quando usar. O + da barra lateral abre o mesmo menu.
+- Atalhos C (card) e S (sessão) em qualquer tela do projeto, fora de campos de texto; também na paleta (⌘K).
+
+## 1.14.0
+
+- O studio procura versão nova sozinho: logo depois de abrir e depois duas vezes por dia (um checkout do kit é
+  olhado a cada 10 minutos, por ser local). Mude com `SDD_UPDATE_CHECK_HOURS` (0 desliga).
+- A tela Sobre mostra uma bolinha azul quando há atualização (verde quando está em dia) e a hora da última
+  verificação.
+
+## 1.13.1
+
+- A tela de Projetos só mostra a faixa de atualização quando há versão nova; verificar atualizações fica na
+  tela Sobre.
+
+## 1.13.0
+
+- SDD Studio para Mac: app com ícone próprio que abre o studio numa janela nativa (`sdd app install`), instalado
+  pelo `./install.sh`. Usa a porta 47317, separada da 4317 do `sdd serve` no terminal.
+- Atualizar o sdd pelo studio: aviso de versão nova em Projetos e em Sobre, botão Atualizar agora (instala, atualiza
+  o kit dos projetos escolhidos e reinicia o studio) e `sdd update` no terminal.
+- Tela de Projetos nova: um cartão por projeto com cards em andamento, decisões esperando você, custo de IA e o
+  estado do kit, com Atualizar kit, Abrir no editor, Mostrar a pasta e Tirar da lista.
+- Tela Sobre com a versão, de onde o sdd foi instalado e a verificação de atualizações; a versão e as
+  configurações saíram da barra de status.
+- Commit só depois da sua aprovação: o build não commita mais; o card para no portão de commit, onde você revisa o
+  diff, ajusta a mensagem e pode pedir ajustes ao agente num chat.
+- Sessões (`SESSION-n`): mudanças pontuais sem card, conversando com o agente, com rastreio e commit aprovado por
+  você.
+- Painel Git no explorador de arquivos, como no VS Code: branch, stage, unstage, descartar, commit e o histórico
+  com o diff de cada commit.
+- Nomes das skills iguais aos documentos (spec, design, test-design, tasks, test-report).
+- Correções: o subagente auditor voltou a poder escrever o parecer (`review.md`); o banner da análise do projeto
+  some quando ela termina; o menu de projetos abre o diálogo de abrir projeto sempre.

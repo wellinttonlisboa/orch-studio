@@ -1,0 +1,215 @@
+{
+  "version": "1.0.0",
+  "cards_dir": "specs",
+  "max_build_attempts": 3,
+  "postmortem_days": 5,
+  "max_plan_steps": 8,
+  "approvers": [],
+  "bot_users": [
+    "claude",
+    "bot",
+    "gitlab-ci",
+    "project_bot"
+  ],
+  "redact_patterns": [],
+  "max_log_kb": 256,
+  "required_test_levels": {
+    "feature": [
+      "unit",
+      "integration"
+    ],
+    "bug": [
+      "integration"
+    ],
+    "hotfix": [
+      "integration"
+    ]
+  },
+  "test_suites": {
+    "unit": {
+      "run": "./mvnw -q -B test",
+      "reports": [
+        "target/surefire-reports/TEST-*.xml"
+      ],
+      "timeout": 900,
+      "requires": [
+        "mvnw"
+      ]
+    },
+    "integration": {
+      "up": "docker compose -f docker-compose.test.yml up -d --build --wait",
+      "health": "http://localhost:8081/actuator/health",
+      "health_timeout": 240,
+      "run": "./mvnw -q -B -Pit verify -Dit.baseUrl=http://localhost:8081 -Dit.keycloakUrl=http://localhost:8180",
+      "reports": [
+        "target/failsafe-reports/TEST-*.xml"
+      ],
+      "logs": "docker compose -f docker-compose.test.yml logs --no-color --tail=400",
+      "down": "docker compose -f docker-compose.test.yml down -v --remove-orphans",
+      "timeout": 1800,
+      "requires": [
+        "mvnw",
+        "docker-compose.test.yml"
+      ]
+    },
+    "e2e": {
+      "up": "docker compose -f docker-compose.test.yml --profile web up -d --build --wait",
+      "health": "http://localhost:3001",
+      "health_timeout": 240,
+      "run": "cd web && npx playwright test",
+      "reports": [
+        "web/test-results/junit.xml"
+      ],
+      "logs": "docker compose -f docker-compose.test.yml --profile web logs --no-color --tail=400",
+      "down": "docker compose -f docker-compose.test.yml --profile web down -v --remove-orphans",
+      "timeout": 1800,
+      "env": {
+        "E2E_BASE_URL": "http://localhost:3001"
+      },
+      "requires": [
+        "docker-compose.test.yml",
+        "web/package.json"
+      ]
+    }
+  },
+  "orchestrator": {
+    "agent": {
+      "command": [
+        "claude",
+        "-p",
+        "{prompt}",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--permission-mode",
+        "acceptEdits"
+      ],
+      "timeout": 2700,
+      "env": {},
+      "models": {
+        "default": "",
+        "by_phase": {
+          "planning": "opus",
+          "implementation": "sonnet",
+          "quality": "sonnet",
+          "release": "haiku"
+        },
+        "by_skill": {
+          "review": "opus"
+        },
+        "by_activity": {}
+      },
+      "max_turns": 80,
+      "allowed_tools": [
+        "Read",
+        "Edit",
+        "Write",
+        "Glob",
+        "Grep",
+        "Task",
+        "Agent",
+        "Bash(orch *)",
+        "Bash(git *)",
+        "Bash(java *)",
+        "Bash(javac *)",
+        "Bash(./mvnw *)",
+        "Bash(mvn *)",
+        "Bash(./gradlew *)",
+        "Bash(gradle *)",
+        "Bash(npm *)",
+        "Bash(npx *)",
+        "Bash(node *)",
+        "Bash(python *)",
+        "Bash(python3 *)",
+        "Bash(pytest *)",
+        "Bash(go *)",
+        "Bash(dotnet *)",
+        "Bash(make *)"
+      ]
+    },
+    "max_parallel": 3,
+    "max_attempts": 3,
+    "max_repairs": 2,
+    "max_fix_loops": 3,
+    "max_iterations": 60,
+    "backoff_seconds": [
+      10,
+      60,
+      300
+    ],
+    "budget_usd": 15,
+    "test_suites": null,
+    "notify_webhook_env": "ORCH_NOTIFY_WEBHOOK"
+  },
+  "skills_dir": ".claude/skills",
+  "code_analysis": {
+    "tools": {
+      "checkstyle": {
+        "run": "./mvnw -q -B checkstyle:check -Dcheckstyle.failOnViolation=false -Dcheckstyle.output.format=sarif -Dcheckstyle.output.file=target/checkstyle.sarif",
+        "sarif": [
+          "target/checkstyle.sarif"
+        ],
+        "requires": [
+          "mvnw"
+        ]
+      },
+      "pmd": {
+        "run": "./mvnw -q -B pmd:pmd -Dformat=sarif",
+        "sarif": [
+          "target/pmd.sarif.json"
+        ],
+        "requires": [
+          "mvnw"
+        ]
+      },
+      "spotbugs": {
+        "run": "./mvnw -q -B compile spotbugs:spotbugs -Dspotbugs.sarifOutput=true",
+        "sarif": [
+          "target/spotbugsSarif.json"
+        ],
+        "requires": [
+          "mvnw"
+        ]
+      },
+      "eslint": {
+        "run": "cd web && npx eslint . -f @microsoft/eslint-formatter-sarif -o eslint.sarif",
+        "sarif": [
+          "web/eslint.sarif"
+        ],
+        "requires": [
+          "web/package.json"
+        ]
+      }
+    },
+    "sonarqube": {
+      "project_key": "",
+      "scan": "./mvnw -q -B verify sonar:sonar -Dsonar.qualitygate.wait=true",
+      "url_env": "SONAR_HOST_URL",
+      "token_env": "SONAR_TOKEN",
+      "branch_env": "CI_COMMIT_REF_NAME",
+      "pull_request_env": "CI_MERGE_REQUEST_IID",
+      "requires": [
+        "mvnw"
+      ]
+    },
+    "gate": {
+      "max_blocker": 0,
+      "max_major": 0,
+      "require_sonar_ok": true
+    }
+  },
+  "tracker": {
+    "kind": "none",
+    "url_env": "ORCH_TRACKER_URL",
+    "token_env": "ORCH_TRACKER_TOKEN",
+    "user_env": "ORCH_TRACKER_USER",
+    "project": "",
+    "card_pattern": "(\\d{2,})",
+    "status_by_stage": {},
+    "type_by_kind": {
+      "Feature": "feature",
+      "Bug": "bug",
+      "Hotfix": "hotfix"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "description": "O módulo do mod orch-studio",
+  "modules": ["./register.js"]
+}

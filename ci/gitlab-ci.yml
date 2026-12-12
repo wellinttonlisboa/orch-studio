@@ -1,0 +1,155 @@
+# Jobs to include in the project's .gitlab-ci.yml. `orch init` copies this file to .orch/ci/gitlab-ci.yml:
+#
+#   include:
+#     - local: .orch/ci/gitlab-ci.yml
+#
+# Every job installs the orch CLI from the GitLab package registry of the kit project. Set, as CI/CD variables:
+#   ORCH_KIT_INDEX  https://gitlab-ci-token:${CI_JOB_TOKEN}@<gitlab>/api/v4/projects/<kit project id>/packages/pypi/simple
+#   ORCH_KIT_PIP    the version to use, for example orch-studio==1.0.0 (pin it: every repository moves on purpose)
+
+variables:
+  ORCH_KIT_PIP: "orch-studio"
+
+.orch-install:
+  before_script:
+    - python3 -m pip install -q --break-system-packages --index-url "$ORCH_KIT_INDEX" "$ORCH_KIT_PIP"
+      || python3 -m pip install -q --index-url "$ORCH_KIT_INDEX" "$ORCH_KIT_PIP"
+
+# 1. Integration tests with the application running: `orch test-run` brings the stack up with docker compose,
+#    runs the real HTTP scenarios, maps JUnit results to the test cases of the task, fills test-report.md
+#    and tears everything down. The run files and evidence are kept as artifacts of the merge request.
+orch-integration:
+  stage: test
+  image: docker:27
+  services: [docker:27-dind]
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - apk add --no-cache python3 py3-pip git openjdk21-jdk bash curl
+    - !reference [.orch-install, before_script]
+    - CARD=$(echo "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" | grep -oE '[0-9]+(-[a-z]+)?' | head -1)
+  script:
+    # inside dind the published ports answer on the "docker" host, not on localhost
+    - sed -i 's#localhost#docker#g' .orch/config.json
+    - orch test-run "$CARD" unit
+    - orch test-run "$CARD" integration
+  artifacts:
+    when: always
+    paths: [tasks/*/test-runs/, tasks/*/evidence/test-run-*.log, tasks/*/test-report.md]
+    reports:
+      junit: [target/surefire-reports/TEST-*.xml, target/failsafe-reports/TEST-*.xml]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# 2. Skills are versioned: a change to .claude/skills must come with a release (orch skills release).
+orch-skills:
+  extends: .orch-install
+  stage: test
+  image: python:3.12-slim
+  script:
+    - orch skills check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - .claude/skills/**/*
+        - .orch/skills.lock.json
+
+# 3. Static analysis for the review: SonarQube quality gate (SONAR_HOST_URL and SONAR_TOKEN as masked variables)
+#    and the SARIF tools. Blocking issues become findings in review.md; the job fails while the gate fails.
+orch-code-scan:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq python3 python3-pip git > /dev/null
+    - !reference [.orch-install, before_script]
+    - CARD=$(echo "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" | grep -oE '[0-9]+(-[a-z]+)?' | head -1)
+  script:
+    - orch code-scan "$CARD"
+  artifacts:
+    when: always
+    paths: [tasks/*/code-scans/, tasks/*/review.md]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# 4. Every merge request that touches tasks must pass the flow rules
+#    (skipped gates, manual or bot approvals, done steps without evidence, criteria without tests).
+orch-lint:
+  extends: .orch-install
+  stage: test
+  image: python:3.12-slim
+  script:
+    - orch lint
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - tasks/**/*
+        - .orch/**/*
+
+# 5. Human approval on the merge request, never by a bot.
+#    ORCH_GITLAB_TOKEN: project access token with read_api, stored as a masked CI/CD variable.
+orch-approvals:
+  extends: .orch-install
+  stage: test
+  image: python:3.12-slim
+  script:
+    - orch mr-check --min 1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# 6. The task of the branch must have an approved signoff (branch name contains the card number).
+orch-signoff:
+  extends: .orch-install
+  stage: test
+  image: python:3.12-slim
+  script:
+    - CARD=$(echo "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" | grep -oE '[0-9]+(-[a-z]+)?' | head -1)
+    - orch lint "$CARD" --strict
+    - orch next "$CARD" | grep -qE "Stage: (release|done)"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# 7. After merge, post the status and attach the signoff to the card in the tracker (tracker.kind in
+#    .orch/config.json: redmine, gitlab or jira). ORCH_TRACKER_URL and ORCH_TRACKER_TOKEN (and ORCH_TRACKER_USER for
+#    Jira basic auth) as masked CI/CD variables. Without a tracker, the job only prints a note.
+orch-tracker:
+  extends: .orch-install
+  stage: deploy
+  image: python:3.12-slim
+  script:
+    - CARD=$(git log -1 --format=%s | grep -oE '#[A-Za-z0-9]+(-[0-9]+)?' | head -1 | tr -d '#')
+    - test -n "$CARD" && orch tracker sync "$CARD" --attach || echo "no card in the last commit"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# 8. Optional: run the orchestrator in CI, on demand. A developer starts the job by hand on a merge request; Claude
+#    Code runs headless (ORCH_AGENT=1) until the next human gate and pushes what the skills wrote. It never
+#    approves: approvals stay with developers, in their own terminal. ANTHROPIC_API_KEY as a masked, protected
+#    variable; the job and the API cost only happen when someone clicks it.
+orch-agent:
+  extends: .orch-install
+  stage: build
+  image: node:24-bookworm-slim
+  timeout: 90m
+  variables:
+    ORCH_AGENT: "1"
+    GIT_STRATEGY: clone
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq python3 python3-pip git curl > /dev/null
+    - curl -fsSL https://claude.ai/install.sh | bash
+    - export PATH="$HOME/.local/bin:$PATH"
+    - !reference [.orch-install, before_script]
+    - CARD=$(echo "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" | grep -oE '[A-Z][A-Z0-9]+-[0-9]+|[0-9]{2,}' | head -1)
+    - git config user.name "orch-agent (bot)" && git config user.email "orch-agent@noreply"
+  script:
+    - claude --version
+    - orch doctor || true
+    - orch run "$CARD"
+    - git add tasks/ && git commit -m "#$CARD orch run by the CI agent" || echo "nothing to commit"
+    - git push "https://oauth2:${ORCH_GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "HEAD:${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
+  artifacts:
+    when: always
+    paths: [tasks/*/workflow.jsonl, tasks/*/events.jsonl]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: true
