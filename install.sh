@@ -12,17 +12,17 @@ SPEC=${ORCH_KIT_PIP:-$HERE}
 INDEX_ARGS=""
 [ -n "${ORCH_KIT_INDEX:-}" ] && INDEX_ARGS="--index-url $ORCH_KIT_INDEX"
 
-# The first Python 3.10+ found: python3, python or the Windows launcher (py -3). Override with ORCH_PYTHON.
+# The first Python 3.11+ found: python3, python or the Windows launcher (py -3). Override with ORCH_PYTHON.
 PY=""
 for candidate in ${ORCH_PYTHON:-} python3 python "py -3"; do
   # shellcheck disable=SC2086
   if command -v ${candidate%% *} >/dev/null 2>&1 \
-     && $candidate -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; then
+     && $candidate -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
     PY=$candidate
     break
   fi
 done
-[ -n "$PY" ] || { echo "Python 3.10+ is required (tried python3, python and py -3; set ORCH_PYTHON to choose)" >&2; exit 1; }
+[ -n "$PY" ] || { echo "Python 3.11+ is required (tried python3, python and py -3; set ORCH_PYTHON to choose)" >&2; exit 1; }
 echo "using $($PY --version) ($PY)"
 
 # The kit is the source of every project's skills: a skill changed here without a release would reach no project
@@ -50,7 +50,7 @@ if command -v pipx >/dev/null; then
   pipx install --force $INDEX_ARGS "$SPEC"
 else
   # shellcheck disable=SC2086
-  $PY -m pip install --user --upgrade --force-reinstall --no-deps $INDEX_ARGS "$SPEC"
+  $PY -m pip install --user --upgrade --force-reinstall $INDEX_ARGS "$SPEC"
   case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
     *) echo "add ~/.local/bin to your PATH" >&2 ;;
