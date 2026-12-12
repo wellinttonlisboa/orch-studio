@@ -5,6 +5,7 @@ the icon, and writes launch.json with the command the app runs. Credentials neve
 the server through the developer's login shell, which loads the same environment (tokens, PATH) as their terminal.
 Without swiftc the bundle still works: its launcher starts the server and opens the studio in the browser.
 """
+
 from __future__ import annotations
 
 import json
@@ -36,7 +37,7 @@ class DesktopError(RuntimeError):
 @dataclass(frozen=True)
 class Installed:
     path: Path
-    native: bool     # False: no swiftc here, the app opens the studio in the browser
+    native: bool  # False: no swiftc here, the app opens the studio in the browser
 
 
 def command(login_shell: bool = True, shell: str | None = None) -> list[str]:
@@ -50,11 +51,19 @@ def command(login_shell: bool = True, shell: str | None = None) -> list[str]:
 
 def info_plist() -> dict:
     return {
-        "CFBundleName": APP_NAME, "CFBundleDisplayName": APP_NAME, "CFBundleIdentifier": BUNDLE_ID,
-        "CFBundleExecutable": EXECUTABLE, "CFBundleIconFile": "AppIcon", "CFBundlePackageType": "APPL",
-        "CFBundleShortVersionString": VERSION, "CFBundleVersion": VERSION, "CFBundleInfoDictionaryVersion": "6.0",
-        "LSMinimumSystemVersion": "11.0", "LSApplicationCategoryType": "public.app-category.developer-tools",
-        "NSHighResolutionCapable": True, "NSAppSleepDisabled": True,   # no App Nap: agents run while hidden
+        "CFBundleName": APP_NAME,
+        "CFBundleDisplayName": APP_NAME,
+        "CFBundleIdentifier": BUNDLE_ID,
+        "CFBundleExecutable": EXECUTABLE,
+        "CFBundleIconFile": "AppIcon",
+        "CFBundlePackageType": "APPL",
+        "CFBundleShortVersionString": VERSION,
+        "CFBundleVersion": VERSION,
+        "CFBundleInfoDictionaryVersion": "6.0",
+        "LSMinimumSystemVersion": "11.0",
+        "LSApplicationCategoryType": "public.app-category.developer-tools",
+        "NSHighResolutionCapable": True,
+        "NSAppSleepDisabled": True,  # no App Nap: agents run while hidden
         "NSSupportsAutomaticGraphicsSwitching": True,
         "NSHumanReadableCopyright": "orch-studio",
         # the studio is plain HTTP on 127.0.0.1
@@ -65,7 +74,7 @@ def info_plist() -> dict:
 
 
 def launch_json(login_shell: bool = True) -> dict:
-    package_root = str(HERE.parents[2])   # the folder that holds orchstudio/, for a checkout run (scripts/)
+    package_root = str(HERE.parents[2])  # the folder that holds orchstudio/, for a checkout run (scripts/)
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONPATH": package_root}
     return {"command": command(login_shell), "env": env}
 
@@ -75,8 +84,10 @@ def fallback_launcher(login_shell: bool = True) -> str:
     serve = [arg for arg in command(login_shell) if arg not in ("--desktop", "--no-open")]
     quoted = " ".join("'" + arg.replace("'", "'\\''") + "'" for arg in serve)
     env = launch_json(login_shell)["env"]
-    return ("#!/bin/sh\n# Orch Studio without the native window: opens Orch Studio in the browser.\n"
-            f"export PATH='{env['PATH']}'\nexport PYTHONPATH='{env['PYTHONPATH']}'\ncd \"$HOME\"\nexec {quoted}\n")
+    return (
+        "#!/bin/sh\n# Orch Studio without the native window: opens Orch Studio in the browser.\n"
+        f"export PATH='{env['PATH']}'\nexport PYTHONPATH='{env['PYTHONPATH']}'\ncd \"$HOME\"\nexec {quoted}\n"
+    )
 
 
 def build(target: Path, login_shell: bool = True, swiftc: str | None = None) -> bool:
@@ -100,8 +111,11 @@ def _compile(swiftc: str, binary: Path) -> bool:
     with tempfile.TemporaryDirectory() as tmp:
         source = Path(tmp) / "main.swift"
         shutil.copy(HERE / "main.swift", source)
-        done = subprocess.run([swiftc, "-O", "-o", str(binary), str(source), "-framework", "Cocoa", "-framework", "WebKit"],
-                              capture_output=True, text=True)
+        done = subprocess.run(
+            [swiftc, "-O", "-o", str(binary), str(source), "-framework", "Cocoa", "-framework", "WebKit"],
+            capture_output=True,
+            text=True,
+        )
     if done.returncode != 0:
         print(f"swiftc failed; the app will open the studio in the browser:\n{done.stderr.strip()}", file=sys.stderr)
         return False
@@ -137,7 +151,7 @@ def install(folder: Path | None = None, login_shell: bool = True) -> Installed:
             shutil.rmtree(target)
         staged.rename(target)
     _register(target)
-    legacy = target.with_name("SDD Studio.app")   # 2.0.0: the app of sdd-kit
+    legacy = target.with_name("SDD Studio.app")  # 2.0.0: the app of sdd-kit
     if legacy.exists():
         shutil.rmtree(legacy)
     return Installed(target, native)
@@ -153,8 +167,9 @@ def uninstall(folder: Path | None = None) -> Path | None:
 
 def _register(app: Path) -> None:
     """Tells Launch Services about the app so Spotlight, Launchpad and the Dock show its icon right away."""
-    lsregister = Path("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework"
-                      "/Support/lsregister")
+    lsregister = Path(
+        "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+    )
     if lsregister.exists():
         subprocess.run([str(lsregister), "-f", str(app)], capture_output=True)
     os.utime(app)

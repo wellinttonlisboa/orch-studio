@@ -1,4 +1,5 @@
 """Redaction of secrets and personal data before evidence is written to the repository."""
+
 from __future__ import annotations
 
 import re
@@ -7,8 +8,10 @@ from dataclasses import dataclass
 DEFAULT_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----", "[PRIVATE_KEY]"),
     (r"(?i)(authorization:\s*bearer\s+)[A-Za-z0-9._~+/=-]+", r"\1[REDACTED]"),
-    (r"(?i)((?:password|passwd|senha|secret|token|api[_-]?key|client[_-]?secret)[\"']?\s*[=:]\s*[\"']?)[^\s\"',;]+",
-     r"\1[REDACTED]"),
+    (
+        r"(?i)((?:password|passwd|senha|secret|token|api[_-]?key|client[_-]?secret)[\"']?\s*[=:]\s*[\"']?)[^\s\"',;]+",
+        r"\1[REDACTED]",
+    ),
     (r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}", "[JWT]"),
     (r"\bAKIA[0-9A-Z]{16}\b", "[AWS_KEY]"),
     (r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b", "[CPF]"),
@@ -25,7 +28,7 @@ class Redactor:
     patterns: tuple[tuple[str, str], ...] = DEFAULT_PATTERNS
     max_chars: int = 256 * 1024
 
-    def with_extra(self, extra) -> "Redactor":
+    def with_extra(self, extra) -> Redactor:
         return Redactor(self.patterns + tuple(tuple(p) for p in extra), self.max_chars)
 
     def clip(self, text: str) -> str:

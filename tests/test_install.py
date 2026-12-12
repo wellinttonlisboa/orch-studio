@@ -1,5 +1,5 @@
 """The orch CLI as developers install it: package build, orch init in an empty repository, shell completion."""
-import datetime as dt
+
 import os
 import shutil
 import subprocess
@@ -12,9 +12,9 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / "scripts"))
 
-from orchstudio.infrastructure.kit import PackagedKit, iter_assets, unreleased_skills  # noqa: E402
-from orchstudio.interface import completion  # noqa: E402
-from orchstudio.interface.cli import build_parser  # noqa: E402
+from orchstudio.infrastructure.kit import PackagedKit, iter_assets, unreleased_skills
+from orchstudio.interface import completion
+from orchstudio.interface.cli import build_parser
 
 
 def _git_repo(path: Path) -> Path:
@@ -34,11 +34,13 @@ class KitFilesTest(unittest.TestCase):
     def _kit_copy(self) -> Path:
         """The kit's skills and registry, as the kit had them at its last release of every skill."""
         import json
+
         kit = self.tmp / "kit"
         shutil.copytree(KIT / ".claude" / "skills", kit / ".claude" / "skills")
         (kit / ".orch").mkdir(parents=True)
         shutil.copy(KIT / ".orch" / "skills.lock.json", kit / ".orch" / "skills.lock.json")
         from orchstudio.infrastructure.skills import FileSkillCatalog
+
         lock = json.loads((kit / ".orch" / "skills.lock.json").read_text(encoding="utf-8"))
         catalog = FileSkillCatalog(kit / ".claude" / "skills")
         for name, entry in lock["skills"].items():
@@ -62,9 +64,14 @@ class KitFilesTest(unittest.TestCase):
         from orchstudio.application.use_cases.repository_setup import InitRepository
 
         class Kit:
-            def unreleased(self): return ["plan"]
-            def install(self, root, update): raise AssertionError("nothing is copied")
-            def original(self, target, repo_root=None): return None
+            def unreleased(self):
+                return ["plan"]
+
+            def install(self, root, update):
+                raise AssertionError("nothing is copied")
+
+            def original(self, target, repo_root=None):
+                return None
 
         with self.assertRaisesRegex(FlowError, r"1 skill\(s\) changed without a release \(plan\)"):
             InitRepository(None, None, None, Kit()).execute(False, update_kit=True)
@@ -80,8 +87,15 @@ class KitFilesTest(unittest.TestCase):
         skill.write_text(skill.read_text(encoding="utf-8") + "\nUma linha nova.\n", encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if k not in ("ORCH_AGENT", "CLAUDECODE", "CI")}
         env["ORCH_HOME"] = str(self.tmp / "home")
-        run = lambda *a: subprocess.run([sys.executable, str(KIT / "scripts" / "orch.py"), *a], cwd=kit, env=env,
-                                        capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60)
+        run = lambda *a: subprocess.run(
+            [sys.executable, str(KIT / "scripts" / "orch.py"), *a],
+            cwd=kit,
+            env=env,
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            timeout=60,
+        )
         out = run("skills", "release", "--note", "Linha nova.", "--yes")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("1 skill(s) released as patch", out.stdout)
@@ -135,8 +149,10 @@ class CompletionTest(unittest.TestCase):
             (tmp / ".orch").mkdir()
             (tmp / "specs" / "1234").mkdir(parents=True)
             script = completion.script(build_parser(), "bash")
-            probe = (script + '\nCOMP_WORDS=(orch wor); COMP_CWORD=1; _orch; echo "${COMPREPLY[@]}"'
-                     '\nCOMP_WORDS=(orch next ""); COMP_CWORD=2; _orch; echo "${COMPREPLY[@]}"\n')
+            probe = (
+                script + '\nCOMP_WORDS=(orch wor); COMP_CWORD=1; _orch; echo "${COMPREPLY[@]}"'
+                '\nCOMP_WORDS=(orch next ""); COMP_CWORD=2; _orch; echo "${COMPREPLY[@]}"\n'
+            )
             out = subprocess.run(["bash", "-c", probe], cwd=tmp, capture_output=True, text=True, check=True).stdout
             self.assertEqual(["workflow", "--no-input 1234 --help"], out.strip().splitlines())
         finally:
@@ -178,15 +194,35 @@ class InstalledCliTest(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp())
         source = cls.tmp / "kit"
         top_level = {"build", "dist", ".git"}
-        shutil.copytree(KIT, source, ignore=lambda folder, names: [
-            n for n in names if n == "__pycache__" or n.endswith(".egg-info")
-            or (Path(folder) == KIT and n in top_level)])
+        shutil.copytree(
+            KIT,
+            source,
+            ignore=lambda folder, names: [
+                n
+                for n in names
+                if n == "__pycache__" or n.endswith(".egg-info") or (Path(folder) == KIT and n in top_level)
+            ],
+        )
         env_dir = cls.tmp / "venv"
         venv.EnvBuilder(system_site_packages=True, with_pip=False).create(env_dir)
         cls.bin = env_dir / ("Scripts" if os.name == "nt" else "bin")
-        proc = subprocess.run([sys.executable, "-m", "pip", "--python", str(cls.bin / "python"), "install", "-q",
-                               "--no-build-isolation", "--no-index", "--no-deps", str(source)],
-                              capture_output=True, text=True)
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "--python",
+                str(cls.bin / "python"),
+                "install",
+                "-q",
+                "--no-build-isolation",
+                "--no-index",
+                "--no-deps",
+                str(source),
+            ],
+            capture_output=True,
+            text=True,
+        )
         if proc.returncode != 0:
             raise unittest.SkipTest(f"package build unavailable here: {proc.stderr[-300:]}")
 
@@ -195,11 +231,15 @@ class InstalledCliTest(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def orch(self, cwd: Path, *args, expect=0) -> str:
-        env = {**{k: v for k, v in os.environ.items() if k not in ("ORCH_AGENT", "CLAUDECODE", "CI")},
-               "PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}", "ORCH_HOME": str(self.tmp / "home")}
+        env = {
+            **{k: v for k, v in os.environ.items() if k not in ("ORCH_AGENT", "CLAUDECODE", "CI")},
+            "PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}",
+            "ORCH_HOME": str(self.tmp / "home"),
+        }
         env.pop("ORCH_AGENT", None)
-        proc = subprocess.run(["orch", *args], cwd=cwd, env=env, capture_output=True, text=True,
-                              stdin=subprocess.DEVNULL, timeout=120)
+        proc = subprocess.run(
+            ["orch", *args], cwd=cwd, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120
+        )
         self.assertEqual(expect, proc.returncode, proc.stdout + proc.stderr)
         return proc.stdout + proc.stderr
 
@@ -207,15 +247,20 @@ class InstalledCliTest(unittest.TestCase):
         repo = _git_repo(self.tmp / "app")
         self.assertIn("not an orch repository", self.orch(repo, "next", "1", expect=2))
         self.assertIn("kit: ", self.orch(repo, "init"))
-        for path in (".orch/templates/feature.md", ".claude/skills/implement/SKILL.md", ".orch/ci/gitlab-ci.yml",
-                     ".orch/skills.lock.json", "AGENTS.md"):
+        for path in (
+            ".orch/templates/feature.md",
+            ".claude/skills/implement/SKILL.md",
+            ".orch/ci/gitlab-ci.yml",
+            ".orch/skills.lock.json",
+            "AGENTS.md",
+        ):
             self.assertTrue((repo / path).exists(), path)
         self.assertIn("OK", self.orch(repo, "skills", "check"))
-        self.assertIn("user:   ana@example.com", self.orch(repo, "whoami", "--setup"))   # as install.sh does
-        refused = self.orch(repo, "new", "1", "--type", "feature", "--title", "x", expect=3)   # init ran the doctor
+        self.assertIn("user:   ana@example.com", self.orch(repo, "whoami", "--setup"))  # as install.sh does
+        refused = self.orch(repo, "new", "1", "--type", "feature", "--title", "x", expect=3)  # init ran the doctor
         self.assertIn("orch is stopped: 1 pending item(s)", refused)
         self.assertIn("sprint", refused)
-        self.assertIn("1 pending item(s)", self.orch(repo, "doctor", expect=1))   # no sprint yet
+        self.assertIn("1 pending item(s)", self.orch(repo, "doctor", expect=1))  # no sprint yet
         self.assertIn("Sprint 1 opened", self.orch(repo, "doctor", "--fix", "--yes"))
         self.orch(repo, "new", "1234", "--type", "feature", "--title", "Limite de faturamento")
         self.assertIn("Stage: spec", self.orch(repo, "next", "1234"))
@@ -237,20 +282,42 @@ class UninstallScriptTest(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         try:
             source = tmp / "kit"
-            shutil.copytree(KIT, source, ignore=lambda folder, names: [
-                n for n in names if n in ("__pycache__", "build", "dist", ".git") or n.endswith(".egg-info")])
+            shutil.copytree(
+                KIT,
+                source,
+                ignore=lambda folder, names: [
+                    n for n in names if n in ("__pycache__", "build", "dist", ".git") or n.endswith(".egg-info")
+                ],
+            )
             env_dir = tmp / "venv"
             venv.EnvBuilder(system_site_packages=True, with_pip=False).create(env_dir)
             bin_dir = env_dir / ("Scripts" if os.name == "nt" else "bin")
-            proc = subprocess.run([sys.executable, "-m", "pip", "--python", str(bin_dir / "python"), "install", "-q",
-                                   "--no-build-isolation", "--no-index", "--no-deps", str(source)],
-                                  capture_output=True, text=True)
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "--python",
+                    str(bin_dir / "python"),
+                    "install",
+                    "-q",
+                    "--no-build-isolation",
+                    "--no-index",
+                    "--no-deps",
+                    str(source),
+                ],
+                capture_output=True,
+                text=True,
+            )
             if proc.returncode != 0:
                 self.skipTest(f"package build unavailable here: {proc.stderr[-300:]}")
             home = tmp / "home"
             home.mkdir()
-            env = {"PATH": f"{bin_dir}{os.pathsep}/usr/bin{os.pathsep}/bin", "HOME": str(home),
-                   "ORCH_PYTHON": str(bin_dir / "python")}
+            env = {
+                "PATH": f"{bin_dir}{os.pathsep}/usr/bin{os.pathsep}/bin",
+                "HOME": str(home),
+                "ORCH_PYTHON": str(bin_dir / "python"),
+            }
             subprocess.run(["orch", "completion", "bash", "--install"], env=env, check=True, capture_output=True)
             self.assertIn(completion.MARKER, (home / ".bashrc").read_text(encoding="utf-8"))
             out = subprocess.run(["sh", str(source / "uninstall.sh")], env=env, capture_output=True, text=True)
@@ -265,13 +332,14 @@ class UninstallScriptTest(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
-
 class SubagentPathsTest(unittest.TestCase):
     """The paths a review subagent may write to are documents the flow really has (no layout left behind)."""
 
     def test_allowed_writes_point_at_current_documents(self):
         import re
+
         from orchstudio.domain.flows import DOCUMENTS
+
         kit = Path(__file__).resolve().parents[1]
         known = set(DOCUMENTS.values()) | {"prompts/*"}
         for agent in sorted((kit / ".claude" / "agents").glob("*.md")):

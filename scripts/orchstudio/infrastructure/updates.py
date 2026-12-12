@@ -6,11 +6,11 @@ Where a new version comes from depends on how orch was installed, which install.
 - index: install.sh ran with ORCH_KIT_INDEX (the GitLab package registry); the update upgrades the package from it.
 Then each chosen project gets the new kit files (orch init --update-kit) and the studio restarts on the new code.
 """
+
 from __future__ import annotations
 
 import base64
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -26,10 +26,10 @@ from . import kit
 
 INSTALL_FILE = "install.json"
 CHECK_FILE = "update-check.json"
-CHECK_TTL = 12 * 3600                # a check stays fresh this long; the studio checks again on its own
+CHECK_TTL = 12 * 3600  # a check stays fresh this long; the studio checks again on its own
 EVERY_VAR = "ORCH_UPDATE_CHECK_HOURS"  # how often the studio looks for a newer orch (0: only when asked)
 CLI = "import sys; from orchstudio.interface.cli import main; sys.exit(main())"
-PACKAGE = Path(__file__).resolve().parents[1]          # the orchstudio package that runs now
+PACKAGE = Path(__file__).resolve().parents[1]  # the orchstudio package that runs now
 PACKAGE_PARENT = str(PACKAGE.parent)
 
 
@@ -39,9 +39,9 @@ def version_key(version: str) -> tuple:
 
 @dataclass(frozen=True)
 class Source:
-    kind: str                 # checkout | index | unknown
-    path: str = ""            # checkout: the kit folder
-    index: str = ""           # index: the registry's simple index
+    kind: str  # checkout | index | unknown
+    path: str = ""  # checkout: the kit folder
+    index: str = ""  # index: the registry's simple index
     spec: str = "orch-studio"
 
     def to_dict(self) -> dict:
@@ -58,7 +58,7 @@ def source(home: Path) -> Source:
     if data.get("source") == "checkout" and data.get("path"):
         return Source("checkout", path=str(data["path"]))
     if (kit.CHECKOUT / "install.sh").is_file() and (kit.CHECKOUT / "scripts" / "orchstudio").is_dir():
-        return Source("checkout", path=str(kit.CHECKOUT))       # running straight from a checkout
+        return Source("checkout", path=str(kit.CHECKOUT))  # running straight from a checkout
     return Source("unknown")
 
 
@@ -66,7 +66,9 @@ def record_install(home: Path, kind: str, path: str = "", index: str = "", spec:
     """What install.sh calls (orch update --record ...): remember where this orch came from."""
     home.mkdir(parents=True, exist_ok=True)
     data = {"source": kind, "path": path, "index": index, "spec": spec, "version": VERSION, "at": time.time()}
-    (home / INSTALL_FILE).write_text(json.dumps({k: v for k, v in data.items() if v}, indent=2) + "\n", encoding="utf-8")
+    (home / INSTALL_FILE).write_text(
+        json.dumps({k: v for k, v in data.items() if v}, indent=2) + "\n", encoding="utf-8"
+    )
     forget_check(home)
 
 
@@ -96,15 +98,28 @@ def check(home: Path, env: dict, refresh: bool = False) -> dict:
     if not refresh:
         try:
             cached = json.loads(cache.read_text(encoding="utf-8"))
-            if (cached.get("current") == VERSION and cached.get("installed") == _installed_stamp()
-                    and time.time() - cached.get("ts", 0) < _ttl(cached)):
+            if (
+                cached.get("current") == VERSION
+                and cached.get("installed") == _installed_stamp()
+                and time.time() - cached.get("ts", 0) < _ttl(cached)
+            ):
                 return cached
         except (OSError, json.JSONDecodeError):
             pass
     src = source(home)
-    result = {"current": VERSION, "latest": None, "available": False, "reason": "", "behind": 0, "changes": 0,
-              "notes": [], "source": src.to_dict(), "error": "", "ts": time.time(),
-              "installed": _installed_stamp()}
+    result = {
+        "current": VERSION,
+        "latest": None,
+        "available": False,
+        "reason": "",
+        "behind": 0,
+        "changes": 0,
+        "notes": [],
+        "source": src.to_dict(),
+        "error": "",
+        "ts": time.time(),
+        "installed": _installed_stamp(),
+    }
     try:
         if src.kind == "checkout":
             result.update(_check_checkout(Path(src.path), env))
@@ -112,7 +127,7 @@ def check(home: Path, env: dict, refresh: bool = False) -> dict:
             result.update(_check_index(src, env))
         else:
             result["error"] = "unknown install: run ./install.sh once so the studio knows where updates come from"
-    except Exception as error:   # a check never breaks the studio: it says why it could not tell
+    except Exception as error:  # a check never breaks the studio: it says why it could not tell
         result["error"] = str(error)[:300]
     try:
         home.mkdir(parents=True, exist_ok=True)
@@ -150,10 +165,17 @@ def _check_checkout(path: Path, env: dict) -> dict:
         notes = changelog(path, latest)
     differences = _differences(path)
     newer = version_key(latest) > version_key(VERSION)
-    skills = kit.unreleased_skills(path)   # the update releases them first, in the developer's name
+    skills = kit.unreleased_skills(path)  # the update releases them first, in the developer's name
     reason = "remote" if behind else "version" if newer else "changes" if differences else "skills" if skills else ""
-    return {"latest": latest, "behind": behind, "changes": len(differences), "available": bool(reason), "reason": reason,
-            "notes": notes or differences[:15], "skills": skills}
+    return {
+        "latest": latest,
+        "behind": behind,
+        "changes": len(differences),
+        "available": bool(reason),
+        "reason": reason,
+        "notes": notes or differences[:15],
+        "skills": skills,
+    }
 
 
 def changelog(checkout: Path, version: str, since: str = VERSION) -> list[str]:
@@ -181,8 +203,11 @@ def changelog(checkout: Path, version: str, since: str = VERSION) -> list[str]:
 
 def release_note(checkout: Path) -> str:
     """The note of skills released by the update: the kit version they came with, where its CHANGELOG says why."""
-    latest = _version_in((checkout / "scripts" / "orchstudio" / "__init__.py").read_text(encoding="utf-8")) \
-        if (checkout / "scripts" / "orchstudio" / "__init__.py").is_file() else None
+    latest = (
+        _version_in((checkout / "scripts" / "orchstudio" / "__init__.py").read_text(encoding="utf-8"))
+        if (checkout / "scripts" / "orchstudio" / "__init__.py").is_file()
+        else None
+    )
     return f"Mudou com o Orch Studio {latest or VERSION} (o CHANGELOG do orch diz o porquê); liberada na atualização."
 
 
@@ -190,7 +215,7 @@ def _differences(checkout: Path) -> list[str]:
     """Files of the checkout that the installed orch does not have yet (code, studio, app, kit files)."""
     own = checkout / "scripts" / "orchstudio"
     if PACKAGE.resolve() == own.resolve():
-        return []       # this orch runs from the checkout itself: nothing to install
+        return []  # this orch runs from the checkout itself: nothing to install
     out = []
     for path in own.rglob("*"):
         if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc" or path.name == ".DS_Store":
@@ -245,7 +270,7 @@ def watch(home: Path, env: dict, stop: threading.Event | None = None, delay: flo
     stop = stop or threading.Event()
 
     def loop() -> None:
-        if stop.wait(delay):              # let the studio start first
+        if stop.wait(delay):  # let the studio start first
             return
         while True:
             check(home, env, refresh=True)
@@ -261,7 +286,7 @@ def watch(home: Path, env: dict, stop: threading.Event | None = None, delay: flo
 @dataclass
 class Step:
     id: str
-    status: str = "pending"          # pending | running | done | failed | skipped
+    status: str = "pending"  # pending | running | done | failed | skipped
     seconds: float = 0.0
     detail: str = ""
 
@@ -269,15 +294,20 @@ class Step:
 @dataclass
 class UpdateJob:
     steps: list[Step]
-    projects: list[dict]             # {id, name, path}
-    state: str = "running"           # running | done | failed
+    projects: list[dict]  # {id, name, path}
+    state: str = "running"  # running | done | failed
     log: str = ""
     started: float = field(default_factory=time.time)
     target: str | None = None
 
     def view(self) -> dict:
-        return {"state": self.state, "target": self.target, "log": self.log[-6000:],
-                "steps": [s.__dict__ for s in self.steps], "projects": [p["name"] for p in self.projects]}
+        return {
+            "state": self.state,
+            "target": self.target,
+            "log": self.log[-6000:],
+            "steps": [s.__dict__ for s in self.steps],
+            "projects": [p["name"] for p in self.projects],
+        }
 
 
 class Updater:
@@ -302,7 +332,11 @@ class Updater:
                     ids.append("pull")
                 ids += ["skills", "install"]
             else:
-                ids += ["install"] + (["app"] if sys.platform == "darwin" else []) + (["mod"] if shutil.which("claude") else [])
+                ids += (
+                    ["install"]
+                    + (["app"] if sys.platform == "darwin" else [])
+                    + (["mod"] if shutil.which("claude") else [])
+                )
             ids += (["kit"] if projects else []) + ["restart"]
             checked = check(self._home, self._env)
             self.job = UpdateJob([Step(i) for i in ids], projects, target=checked.get("latest"))
@@ -328,11 +362,13 @@ class Updater:
             finally:
                 step.seconds = round(time.time() - began, 1)
 
-    def _sh(self, job: UpdateJob, command: list[str], cwd: Path | None = None, env: dict | None = None,
-            timeout: int = 900) -> None:
+    def _sh(
+        self, job: UpdateJob, command: list[str], cwd: Path | None = None, env: dict | None = None, timeout: int = 900
+    ) -> None:
         job.log += f"$ {' '.join(command)}\n"
-        proc = subprocess.Popen(command, cwd=cwd, env=env or self._env, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, text=True)
+        proc = subprocess.Popen(
+            command, cwd=cwd, env=env or self._env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+        )
         assert proc.stdout is not None
         for line in proc.stdout:
             job.log += line
@@ -352,18 +388,46 @@ class Updater:
             step.status, step.detail = "skipped", ""
             return
         step.detail = f"{len(pending)} skill(s)"
-        self._sh(job, [sys.executable, str(path / "scripts" / "orch.py"), "skills", "release", "--yes", "--no-input",
-                       "--note", release_note(path)], cwd=path, env=env)
+        self._sh(
+            job,
+            [
+                sys.executable,
+                str(path / "scripts" / "orch.py"),
+                "skills",
+                "release",
+                "--yes",
+                "--no-input",
+                "--note",
+                release_note(path),
+            ],
+            cwd=path,
+            env=env,
+        )
 
     def _step_install(self, job, step, src: Source, env) -> None:
         if src.kind == "checkout":
             self._sh(job, ["sh", str(Path(src.path) / "install.sh")], cwd=Path(src.path), env=env)
             return
         if shutil.which("pipx", path=env.get("PATH")):
-            self._sh(job, ["pipx", "upgrade", "--pip-args", f"--index-url {src.index}", src.spec.split("=")[0]], env=env)
+            self._sh(
+                job, ["pipx", "upgrade", "--pip-args", f"--index-url {src.index}", src.spec.split("=")[0]], env=env
+            )
         else:
-            self._sh(job, [sys.executable, "-m", "pip", "install", "--user", "--upgrade", "--index-url", src.index,
-                           src.spec.split("=")[0]], env=env)
+            self._sh(
+                job,
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "install",
+                    "--user",
+                    "--upgrade",
+                    "--index-url",
+                    src.index,
+                    src.spec.split("=")[0],
+                ],
+                env=env,
+            )
         record_install(self._home, "index", index=src.index, spec=src.spec)
 
     def _step_app(self, job, step, src, env) -> None:
@@ -375,10 +439,14 @@ class Updater:
     def _step_kit(self, job, step, src, env) -> None:
         for project in job.projects:
             if kit.is_kit_source(Path(project["path"])):
-                continue   # never write project files into the kit itself: the next install would ship them
+                continue  # never write project files into the kit itself: the next install would ship them
             step.detail = project["name"]
-            self._sh(job, [sys.executable, "-c", CLI, "init", "--update-kit", "--no-input"], cwd=Path(project["path"]),
-                     env={**env, "PYTHONPATH": PACKAGE_PARENT})
+            self._sh(
+                job,
+                [sys.executable, "-c", CLI, "init", "--update-kit", "--no-input"],
+                cwd=Path(project["path"]),
+                env={**env, "PYTHONPATH": PACKAGE_PARENT},
+            )
         step.detail = ""
 
     def _finish(self, job: UpdateJob, step: Step) -> None:
@@ -387,7 +455,7 @@ class Updater:
             step.detail = "waiting for agents"
             time.sleep(3)
         step.detail = ""
-        forget_check(self._home)   # the next check looks at what was just installed
+        forget_check(self._home)  # the next check looks at what was just installed
         job.log += "restarting Orch Studio\n"
-        time.sleep(1.5)           # the page sees the step running before the server goes away
+        time.sleep(1.5)  # the page sees the step running before the server goes away
         self._restart()

@@ -1,4 +1,5 @@
 """Document: an artifact already parsed into frontmatter and sections (parsing lives in infrastructure)."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -9,6 +10,7 @@ from .identifiers import ids_in, kind_of
 @dataclass(frozen=True)
 class Item:
     """A line that defines a trace id, plus the ids it references."""
+
     id: str
     line: str
     refs: tuple[str, ...]

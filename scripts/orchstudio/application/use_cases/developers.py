@@ -1,11 +1,11 @@
 """The developer behind every record, and the sprints cards are created in."""
+
 from __future__ import annotations
 
 import datetime as dt
-
-from ...domain.identity import Identity, developer_id, register
 from dataclasses import replace
 
+from ...domain.identity import Identity, developer_id, register
 from ...domain.sprints import Sprint, SprintCalendar, add_working_days, card_sprint, working_days
 from ..errors import FlowError
 from ..ports import Clock, EventLog, TaskRepository, VersionControl
@@ -38,9 +38,15 @@ class ResolveIdentity:
         return identity
 
     def _record(self, email: str, name: str, old: Identity | None) -> Identity:
-        identity = Identity(user=email, name=name, email=email, login=self._facts.login(), host=self._facts.host(),
-                            client=old.client if old else self._facts.new_id(),
-                            since=old.since if old else self._clock.now())
+        identity = Identity(
+            user=email,
+            name=name,
+            email=email,
+            login=self._facts.login(),
+            host=self._facts.host(),
+            client=old.client if old else self._facts.new_id(),
+            since=old.since if old else self._clock.now(),
+        )
         self._store.save(identity)
         return identity
 
@@ -70,15 +76,29 @@ class ManageSprints:
         """The sprint orch doctor --fix offers when none covers today: the next id and length, starting today (or the
         next working day) so cards can be created right away."""
         from ...domain.sprints import next_working_day
+
         day = today(self._clock)
         next_id, start, length = self.calendar().following(day)
         here = day if day.weekday() < 5 else next_working_day(day)
         start = max(start, here)
-        return {"id": next_id, "name": f"Sprint {next_id}", "start": start.isoformat(),
-                "end": add_working_days(start, length).isoformat(), "days": length}
+        return {
+            "id": next_id,
+            "name": f"Sprint {next_id}",
+            "start": start.isoformat(),
+            "end": add_working_days(start, length).isoformat(),
+            "days": length,
+        }
 
-    def add(self, sprint_id: str | None = None, start: str | None = None, end: str | None = None,
-            days: int | None = None, name: str | None = None, goal: str = "", off: list[str] | None = None) -> Sprint:
+    def add(
+        self,
+        sprint_id: str | None = None,
+        start: str | None = None,
+        end: str | None = None,
+        days: int | None = None,
+        name: str | None = None,
+        goal: str = "",
+        off: list[str] | None = None,
+    ) -> Sprint:
         """Whatever is not given follows the last sprint: the next id, the next working day, the same length.
         Days off (holidays) inside it do not count as working days."""
         calendar = self.calendar()
@@ -90,18 +110,33 @@ class ManageSprints:
             if end and days:
                 raise FlowError("give --end or --days, not both")
             last = dt.date.fromisoformat(end) if end else add_working_days(first, int(days or length), off_days)
-            sprint = Sprint(id=sprint_id, name=(name or "").strip() or f"Sprint {sprint_id}", start=first.isoformat(),
-                            end=last.isoformat(), created_by=self._who(), created_at=self._clock.now(),
-                            goal=(goal or "").strip(), off=off_days)
+            sprint = Sprint(
+                id=sprint_id,
+                name=(name or "").strip() or f"Sprint {sprint_id}",
+                start=first.isoformat(),
+                end=last.isoformat(),
+                created_by=self._who(),
+                created_at=self._clock.now(),
+                goal=(goal or "").strip(),
+                off=off_days,
+            )
             calendar.add(sprint)
         except ValueError as error:
             raise FlowError(str(error)) from error
         self._store.save(list(calendar.sprints))
         return sprint
 
-    def edit(self, sprint_id: str, cards: dict[str, list[str]], name: str | None = None, start: str | None = None,
-             end: str | None = None, days: int | None = None, goal: str | None = None,
-             off: list[str] | None = None) -> tuple[Sprint, list[tuple[Sprint, Sprint]]]:
+    def edit(
+        self,
+        sprint_id: str,
+        cards: dict[str, list[str]],
+        name: str | None = None,
+        start: str | None = None,
+        end: str | None = None,
+        days: int | None = None,
+        goal: str | None = None,
+        off: list[str] | None = None,
+    ) -> tuple[Sprint, list[tuple[Sprint, Sprint]]]:
         """Changes a sprint that has not ended. The id stays. When the new dates reach the next sprints, those
         without cards move forward (same working days); one with cards refuses the change.
         cards: sprint id -> the cards in it."""
@@ -125,10 +160,17 @@ class ManageSprints:
                 count = int(days) if days else working_days(old.first, old.last, old.off)
                 last = add_working_days(first, count, off_days)
             if last < day:
-                raise FlowError(f"the end {last.isoformat()} is before today: to finish it now, close it (orch sprint close)")
-            new = replace(old, name=(name.strip() if name is not None and name.strip() else old.name),
-                          start=first.isoformat(), end=last.isoformat(),
-                          goal=old.goal if goal is None else goal.strip(), off=off_days)
+                raise FlowError(
+                    f"the end {last.isoformat()} is before today: to finish it now, close it (orch sprint close)"
+                )
+            new = replace(
+                old,
+                name=(name.strip() if name is not None and name.strip() else old.name),
+                start=first.isoformat(),
+                end=last.isoformat(),
+                goal=old.goal if goal is None else goal.strip(),
+                off=off_days,
+            )
             movable = {s.id for s in calendar.sprints if not cards.get(s.id) and not s.ended(day)}
             moved = calendar.replace(new, movable)
         except ValueError as error:
@@ -142,8 +184,10 @@ class ManageSprints:
         if sprint is None:
             raise FlowError(f"no sprint {sprint_id}")
         if cards_in:
-            raise FlowError(f"sprint {sprint.id} has cards ({', '.join(cards_in)}); move them first: "
-                            f"orch sprint move <card> <sprint>")
+            raise FlowError(
+                f"sprint {sprint.id} has cards ({', '.join(cards_in)}); move them first: "
+                f"orch sprint move <card> <sprint>"
+            )
         self._store.save([s for s in calendar.sprints if s.id != sprint.id])
         return sprint
 
@@ -165,8 +209,9 @@ class ManageSprints:
 
 
 class MoveCardToSprint:
-    def __init__(self, repo: TaskRepository, events: EventLog, sprints: ManageSprints, clock: Clock,
-                 vcs: VersionControl):
+    def __init__(
+        self, repo: TaskRepository, events: EventLog, sprints: ManageSprints, clock: Clock, vcs: VersionControl
+    ):
         self._repo, self._events, self._sprints, self._clock, self._vcs = repo, events, sprints, clock, vcs
 
     def execute(self, card: str, sprint_id: str, reason: str = "") -> tuple[str, Sprint]:
@@ -179,6 +224,15 @@ class MoveCardToSprint:
         before = card_sprint(self._events.read(card))
         if before == sprint.id:
             raise FlowError(f"card {card} is already in sprint {sprint.id}")
-        self._events.append(card, {"ts": self._clock.now(), "type": "sprint", "sprint": sprint.id, "previous": before,
-                                   "note": reason.strip(), "actor": self._vcs.user_name()})
+        self._events.append(
+            card,
+            {
+                "ts": self._clock.now(),
+                "type": "sprint",
+                "sprint": sprint.id,
+                "previous": before,
+                "note": reason.strip(),
+                "actor": self._vcs.user_name(),
+            },
+        )
         return before, sprint

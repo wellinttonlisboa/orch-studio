@@ -6,9 +6,9 @@ code refers to their headings. If a template heading changes, change it here as 
 
 ACCEPTANCE_CRITERIA = "Critérios de aceite"
 OPEN_QUESTIONS = "Dúvidas em aberto"
-REQUIREMENT_CHECKLIST = "Checklist do requisito"   # skill checklist, before gate 1
-PRINCIPLES_CHECK = "Conferência dos princípios"   # skill plan, against .orch/context/principles.md
-CONVERGENCE = "Convergência"                       # skill converge, one line per round
+REQUIREMENT_CHECKLIST = "Checklist do requisito"  # skill checklist, before gate 1
+PRINCIPLES_CHECK = "Conferência dos princípios"  # skill plan, against .orch/context/principles.md
+CONVERGENCE = "Convergência"  # skill converge, one line per round
 DECISIONS = "Decisões"
 TEST_CASES = "Casos de teste"
 STEPS = "Tasks"
@@ -103,12 +103,15 @@ SESSION_RULES = (
     "- Faça só o que o desenvolvedor pediu, seguindo o AGENTS.md, o .orch/context/ e as regras de .claude/rules/.\n"
     "- Nunca rode git commit, git push nem orch approve: quem commita é o desenvolvedor, depois de ler o diff.\n"
     "- Responda curto, em português: o que mudou, em quais arquivos e por quê. Se algo não ficou claro, pergunte "
-    "antes de mudar.")
+    "antes de mudar."
+)
 SESSION_CARD_PROMPT = (
     "Sessão {session}: ajuste pedido pelo desenvolvedor no card {card}, {what}.\n"
     "O que ainda não foi commitado:\n{files}\n\n"
-    "Pedido do desenvolvedor:\n{request}\n\n" + SESSION_RULES + "\n- {verify}")
+    "Pedido do desenvolvedor:\n{request}\n\n" + SESSION_RULES + "\n- {verify}"
+)
 SESSION_PROMPT = (
     "Sessão {session}: {title}. É uma mudança pontual, fora do fluxo de cards.\n"
     "O que ainda não foi commitado:\n{files}\n\n"
-    "Pedido do desenvolvedor:\n{request}\n\n" + SESSION_RULES + "\n- Rode os testes afetados antes de terminar.")
+    "Pedido do desenvolvedor:\n{request}\n\n" + SESSION_RULES + "\n- Rode os testes afetados antes de terminar."
+)

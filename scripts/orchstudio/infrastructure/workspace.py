@@ -1,4 +1,5 @@
 """The developer's machine as Orch Studio sees it: known projects, folders to open, files, the code editor."""
+
 from __future__ import annotations
 
 import hashlib
@@ -23,7 +24,8 @@ def config_home(env: dict | None = None) -> Path:
         return Path(env["ORCH_HOME"]).expanduser()
     base = env.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
     home = Path(base).expanduser() / "orch"
-    from .renames import move_home   # 2.0.0: ~/.config/sdd of sdd-kit
+    from .renames import move_home  # 2.0.0: ~/.config/sdd of sdd-kit
+
     move_home(home)
     return home
 
@@ -34,13 +36,18 @@ class Project:
     name: str
     path: str
     opened_at: float = 0.0
-    owner: str = ""        # who opened it in the studio (git e-mail): a project always belongs to someone
+    owner: str = ""  # who opened it in the studio (git e-mail): a project always belongs to someone
     owner_name: str = ""
 
     def to_dict(self) -> dict:
         root = Path(self.path)
-        return {**asdict(self), "exists": root.is_dir(), "initialized": (root / ".orch").is_dir(),
-                "git": (root / ".git").exists(), "branch": current_branch(root)}
+        return {
+            **asdict(self),
+            "exists": root.is_dir(),
+            "initialized": (root / ".orch").is_dir(),
+            "git": (root / ".git").exists(),
+            "branch": current_branch(root),
+        }
 
 
 def current_branch(root: Path) -> str:
@@ -72,10 +79,18 @@ class ProjectRegistry:
         out = []
         for item in data if isinstance(data, list) else []:
             if is_kit_source(Path(str(item.get("path", "")))):
-                continue   # the orch-studio folder is never a project (it was opened as one before 1.31.1)
+                continue  # the orch-studio folder is never a project (it was opened as one before 1.31.1)
             try:
-                out.append(Project(str(item["id"]), str(item["name"]), str(item["path"]), float(item.get("opened_at", 0)),
-                                   str(item.get("owner") or ""), str(item.get("owner_name") or "")))
+                out.append(
+                    Project(
+                        str(item["id"]),
+                        str(item["name"]),
+                        str(item["path"]),
+                        float(item.get("opened_at", 0)),
+                        str(item.get("owner") or ""),
+                        str(item.get("owner_name") or ""),
+                    )
+                )
             except (KeyError, TypeError, ValueError):
                 continue
         return out
@@ -112,7 +127,9 @@ class ProjectRegistry:
             return
         known = self._load()
         if any(not p.owner for p in known):
-            self._save([p if p.owner else Project(p.id, p.name, p.path, p.opened_at, owner.lower(), owner_name) for p in known])
+            self._save(
+                [p if p.owner else Project(p.id, p.name, p.path, p.opened_at, owner.lower(), owner_name) for p in known]
+            )
 
     def forget(self, pid: str) -> None:
         self._save([p for p in self._load() if p.id != pid])
@@ -127,12 +144,23 @@ def list_folders(path: str | None) -> dict:
     try:
         for child in sorted(base.iterdir(), key=lambda p: p.name.lower()):
             if child.is_dir() and not child.name.startswith("."):
-                folders.append({"name": child.name, "path": str(child), "git": (child / ".git").exists(),
-                                "orch": (child / ".orch").is_dir()})
+                folders.append(
+                    {
+                        "name": child.name,
+                        "path": str(child),
+                        "git": (child / ".git").exists(),
+                        "orch": (child / ".orch").is_dir(),
+                    }
+                )
     except PermissionError:
         pass
-    return {"path": str(base), "parent": str(base.parent) if base.parent != base else None,
-            "git": (base / ".git").exists(), "orch": (base / ".orch").is_dir(), "folders": folders[:500]}
+    return {
+        "path": str(base),
+        "parent": str(base.parent) if base.parent != base else None,
+        "git": (base / ".git").exists(),
+        "orch": (base / ".orch").is_dir(),
+        "folders": folders[:500],
+    }
 
 
 def inside(root: Path, relative: str) -> Path:
@@ -144,15 +172,18 @@ def inside(root: Path, relative: str) -> Path:
 
 def file_tree(root: Path) -> dict:
     """Files git knows about (tracked and new, without the ignored ones) and their status letter."""
+
     def git(*args: str) -> str:
         try:
             return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=20).stdout
         except (OSError, subprocess.TimeoutExpired):
             return ""
+
     files = [f for f in git("ls-files", "-co", "--exclude-standard").splitlines() if f][:MAX_TREE]
     if not files:
-        files = [str(p.relative_to(root)) for p in sorted(root.rglob("*"))
-                 if p.is_file() and ".git" not in p.parts][:MAX_TREE]
+        files = [str(p.relative_to(root)) for p in sorted(root.rglob("*")) if p.is_file() and ".git" not in p.parts][
+            :MAX_TREE
+        ]
     status = {}
     for line in git("status", "--porcelain").splitlines():
         if len(line) > 3:
@@ -171,8 +202,13 @@ def read_file(root: Path, relative: str) -> dict:
     data = path.read_bytes()
     if b"\0" in data[:8000]:
         return {"path": relative, "size": size, "binary": True, "tooLarge": False, "text": ""}
-    return {"path": relative, "size": size, "binary": False, "tooLarge": False,
-            "text": data.decode("utf-8", errors="replace")}
+    return {
+        "path": relative,
+        "size": size,
+        "binary": False,
+        "tooLarge": False,
+        "text": data.decode("utf-8", errors="replace"),
+    }
 
 
 EDITORS = (("cursor", "Cursor"), ("code", "Visual Studio Code"), ("idea", "IntelliJ IDEA"), ("zed", "Zed"))
@@ -181,8 +217,13 @@ EDITORS = (("cursor", "Cursor"), ("code", "Visual Studio Code"), ("idea", "Intel
 def reveal(root: Path) -> str:
     """Shows the project folder in the file manager (Finder, Explorer, the desktop's)."""
     system = platform.system()
-    command = (["open", "-R", str(root)] if system == "Darwin" else ["explorer", f"/select,{root}"] if system == "Windows"
-               else ["xdg-open", str(root.parent)])
+    command = (
+        ["open", "-R", str(root)]
+        if system == "Darwin"
+        else ["explorer", f"/select,{root}"]
+        if system == "Windows"
+        else ["xdg-open", str(root.parent)]
+    )
     if not shutil.which(command[0]):
         raise OSError(f"{command[0]} is not available here")
     subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

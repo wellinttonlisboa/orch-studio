@@ -1,10 +1,11 @@
 """The orchestrator end to end: `orch run` drives a real repository with an agent that writes real artifacts,
 stopping at every human gate, repairing lint failures, sending review findings back to build, running the test
 suites and resuming after approvals and rejections."""
+
 import json
-import subprocess
 import shutil
 import sqlite3
+import subprocess
 import sys
 import time
 import unittest
@@ -14,7 +15,7 @@ from tests.test_cli import FAKE_SUITE, KIT, CliTestCase
 
 sys.path.insert(0, str(KIT / "scripts"))
 
-from orchstudio.domain.orchestration import History, Completion, history_from  # noqa: E402
+from orchstudio.domain.orchestration import Completion, History, history_from
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -23,8 +24,11 @@ class HistoryTest(unittest.TestCase):
     def test_rejection_is_pending_until_the_producer_answers_it(self):
         history = history_from(
             [{"type": "activity_completed", "key": "spec:spec.md", "ok": True, "seq": 3, "ts": "2026-11-28T10:00:00"}],
-            [{"type": "reject", "artifact": "feature", "ts": "2026-11-28T11:00:00", "note": "faltou o limite"}])
-        self.assertEqual(history.pending_rejection("spec:spec.md", "feature"), ("2026-11-28T11:00:00", "faltou o limite"))
+            [{"type": "reject", "artifact": "feature", "ts": "2026-11-28T11:00:00", "note": "faltou o limite"}],
+        )
+        self.assertEqual(
+            history.pending_rejection("spec:spec.md", "feature"), ("2026-11-28T11:00:00", "faltou o limite")
+        )
         history.completions["spec:spec.md"] = Completion(9, "2026-11-28T11:00:00", True, "2026-11-28T11:00:00")
         self.assertIsNone(history.pending_rejection("spec:spec.md", "feature"))
 
@@ -48,9 +52,13 @@ class FakeAgentCase(CliTestCase):
         shutil.copy(FIXTURES / "fake_agent.py", r.path / "fake_agent.py")
         shutil.copy(FIXTURES / "fake_sarif_tool.py", r.path / "fake_sarif_tool.py")
         (r.path / "unit_suite.py").write_text(FAKE_SUITE.format(cases=["TEST-1"], failing=[]), encoding="utf-8")
-        (r.path / "it_suite.py").write_text(FAKE_SUITE.format(cases=["TEST-2"], failing=[]).replace(
-            "reports/junit.xml", "reports/it.xml"), encoding="utf-8")
-        (r.path / ".gitignore").write_text("agent.log\nreports/\ntarget/\n.orch/orch.db\n.orch/cache/\n", encoding="utf-8")
+        (r.path / "it_suite.py").write_text(
+            FAKE_SUITE.format(cases=["TEST-2"], failing=[]).replace("reports/junit.xml", "reports/it.xml"),
+            encoding="utf-8",
+        )
+        (r.path / ".gitignore").write_text(
+            "agent.log\nreports/\ntarget/\n.orch/orch.db\n.orch/cache/\n", encoding="utf-8"
+        )
         self.configure()
         r.commit("kit")
 
@@ -60,10 +68,16 @@ class FakeAgentCase(CliTestCase):
         py = f'"{sys.executable}"'
         data["test_suites"] = {
             "unit": {"run": f"{py} unit_suite.py", "reports": ["reports/junit.xml"]},
-            "integration": {"run": f"{py} it_suite.py", "reports": ["reports/it.xml"]}}
-        data["code_analysis"] = {"tools": {"pmd": {"run": f"{py} fake_sarif_tool.py", "sarif": ["target/pmd.sarif.json"]}}}
-        data["orchestrator"] = {"agent": {"command": [sys.executable, "fake_agent.py"], "timeout": 60},
-                                "backoff_seconds": [0], **orchestrator}
+            "integration": {"run": f"{py} it_suite.py", "reports": ["reports/it.xml"]},
+        }
+        data["code_analysis"] = {
+            "tools": {"pmd": {"run": f"{py} fake_sarif_tool.py", "sarif": ["target/pmd.sarif.json"]}}
+        }
+        data["orchestrator"] = {
+            "agent": {"command": [sys.executable, "fake_agent.py"], "timeout": 60},
+            "backoff_seconds": [0],
+            **orchestrator,
+        }
         cfg.write_text(json.dumps(data), encoding="utf-8")
 
     def gate(self, card):
@@ -82,7 +96,7 @@ class OrchestratorTest(FakeAgentCase):
 
         out = r.orch("run", "500")
         self.assertIn("Workflow waiting at stage specify", out)
-        self.assertLess(out.index("ok: specify:spec.md"), out.index("ok: checklist:spec.md"))   # medium: checklist
+        self.assertLess(out.index("ok: specify:spec.md"), out.index("ok: checklist:spec.md"))  # medium: checklist
         self.assertIn("Next, by the developer: orch approve 500 spec  (spec.md)", out)
         gate = self.gate("500")
         self.assertEqual((gate["status"], gate["choice"], gate["waiting"][0]["target"]), ("gate", "approve", "feature"))
@@ -91,8 +105,10 @@ class OrchestratorTest(FakeAgentCase):
         # A developer sends the card back: the next run answers the rejection with the reason in the prompt.
         r.orch("reject", "500", "feature", "--reason", "deixe claro o valor do limite")
         r.orch("run", "500")
-        self.assertIn("deixe claro o valor do limite",
-                      next(p["prompt"] for p in reversed(self.prompts()) if p["skill"] == "specify"))
+        self.assertIn(
+            "deixe claro o valor do limite",
+            next(p["prompt"] for p in reversed(self.prompts()) if p["skill"] == "specify"),
+        )
         r.orch("approve", "500", "feature")
 
         # Analysis and test plan run side by side; the invalid analysis is repaired from the lint errors.
@@ -108,7 +124,7 @@ class OrchestratorTest(FakeAgentCase):
 
         out = r.orch("run", "500")
         self.assertIn("ok: prompt:TASK-1", out)
-        self.assertNotIn("analyze:prompts", out)   # medium: prompts, no analyze
+        self.assertNotIn("analyze:prompts", out)  # medium: prompts, no analyze
         self.assertIn("Next, by the developer: orch approve 500  (PROMPT-1)", out)
         r.orch("approve", "500", "PROMPT-1")
 
@@ -125,12 +141,12 @@ class OrchestratorTest(FakeAgentCase):
         out = r.orch("run", "500", env={"FAKE_REVIEW_BLOCKER": "1"})
         for key in ("converge", "review:review.md", "implement:fix-review:FINDING-1"):
             self.assertIn(f"ok: {key}", out)
-        self.assertLess(out.index("ok: converge"), out.index("ok: review:review.md"))   # converge before the review
+        self.assertLess(out.index("ok: converge"), out.index("ok: review:review.md"))  # converge before the review
         self.assertIn("Next, by the developer: orch commit 500", out)
         r.orch("commit", "500", "--yes")
         out = out + r.orch("run", "500", env={"FAKE_REVIEW_BLOCKER": "1"})
         self.assertEqual(out.count("ok: review:review"), 2)
-        self.assertEqual(out.count("ok: converge"), 1)   # the fix round of the review does not converge again
+        self.assertEqual(out.count("ok: converge"), 1)  # the fix round of the review does not converge again
         self.assertEqual(out.count("ok: code-scan"), 2)  # before the review and again after the fix
         self.assertIn("Next, by the developer: orch approve 500  (review)", out)
         r.orch("approve", "500", "review")
@@ -179,12 +195,13 @@ class OrchestratorTest(FakeAgentCase):
             self.assertGreaterEqual(rows["ok"], 15)
             gates = [g for (g,) in db.execute("SELECT gate FROM workflow_waits ORDER BY waiting_since")]
             self.assertEqual(gates[:3], ["feature", "feature", "plan"])
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM workflow_waits WHERE resolved_at IS NULL").fetchone()[0], 0)
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM workflow_waits WHERE resolved_at IS NULL").fetchone()[0], 0
+            )
         finally:
             db.close()
         report = r.orch("report", "--no-index")
         self.assertIn("## Orchestrator", report)
-
 
     def test_a_small_task_skips_prompts_and_gets_its_reports_from_the_engine(self):
         r = self.repo
@@ -192,10 +209,10 @@ class OrchestratorTest(FakeAgentCase):
         r.orch("run", "520", env={"FAKE_SIZE": "small"})
         r.orch("approve", "520", "feature")
         out = r.orch("run", "520")
-        self.assertNotIn("skill plan ", out)                       # small feature: no technical analysis
+        self.assertNotIn("skill plan ", out)  # small feature: no technical analysis
         r.orch("approve", "520", "plan")
         out = r.orch("run", "520")
-        self.assertNotIn("prompt:", out)                        # the plan step is built directly
+        self.assertNotIn("prompt:", out)  # the plan step is built directly
         self.assertIn("ok: implement:TASK-1", out)
         r.orch("commit", "520", "--yes")
         r.orch("run", "520")
@@ -228,13 +245,21 @@ class OrchestratorTest(FakeAgentCase):
 
     def test_each_skill_runs_on_the_model_of_its_phase_and_the_cost_is_kept_per_model(self):
         r = self.repo
-        self.configure(agent={"command": [sys.executable, "fake_agent.py"], "timeout": 60,
-                              "models": {"by_skill": {"specify": "fable"}, "by_phase": {"planning": "opus"}}})
+        self.configure(
+            agent={
+                "command": [sys.executable, "fake_agent.py"],
+                "timeout": 60,
+                "models": {"by_skill": {"specify": "fable"}, "by_phase": {"planning": "opus"}},
+            }
+        )
         r.orch("new", "510", "--type", "feature", "--title", "Modelos")
         out = r.orch("run", "510")
         self.assertIn("[fable]", out)
         self.assertEqual(self.prompts()[0]["model"], "fable")
-        journal = [json.loads(l) for l in (r.task("510") / ".state" / "workflow.jsonl").read_text(encoding="utf-8").splitlines()]
+        journal = [
+            json.loads(l)
+            for l in (r.task("510") / ".state" / "workflow.jsonl").read_text(encoding="utf-8").splitlines()
+        ]
         done = [e for e in journal if e["type"] == "activity_completed"][0]
         self.assertEqual((done["model"], done["model_rule"], done["cache_read"]), ("fable", "skill:specify", 5000))
         self.assertEqual(sorted(done["models"]), ["claude-fable-test", "claude-haiku-test"])
@@ -269,8 +294,9 @@ class OrchestratorTest(FakeAgentCase):
     def test_failing_agent_blocks_after_max_attempts_and_lock_prevents_two_runs(self):
         r = self.repo
         r.orch("new", "502", "--type", "feature", "--title", "Limite")
-        self.configure(max_attempts=2, agent={"command": [sys.executable, "-c", "import sys; sys.exit(3)"],
-                                              "timeout": 30})
+        self.configure(
+            max_attempts=2, agent={"command": [sys.executable, "-c", "import sys; sys.exit(3)"], "timeout": 30}
+        )
         out = r.orch("run", "502", expect=1)
         self.assertEqual(out.count("FAILED: specify:spec.md"), 2)
         self.assertIn("specify:spec.md failed 2 times", out)
@@ -283,7 +309,6 @@ class OrchestratorTest(FakeAgentCase):
         self.assertIn("already being orchestrated by other-host", r.orch("run", "502", expect=1))
         r.orch("workflow", "unlock", "502")
         self.assertFalse(lock.exists())
-
 
     def test_a_skill_that_needs_a_developer_stops_the_run_at_once(self):
         r = self.repo
@@ -304,13 +329,20 @@ class OrchestratorTest(FakeAgentCase):
 
     def test_a_developer_sends_a_minor_finding_to_the_build(self):
         from orchstudio.domain.orchestration import history_from
+
         h = history_from([], [{"type": "fix_requested", "findings": ["finding-2"]}])
         self.assertEqual(h.fix_requested, {"FINDING-2"})
 
     def test_answering_every_question_runs_the_skill_again_to_apply_them(self):
         from orchstudio.domain.orchestration import history_from
-        done = {"type": "activity_completed", "key": "release:release", "ok": True, "ts": "2026-12-01T12:00:00",
-                "seq": 1}
+
+        done = {
+            "type": "activity_completed",
+            "key": "release:release",
+            "ok": True,
+            "ts": "2026-12-01T12:00:00",
+            "seq": 1,
+        }
         answered = {"type": "answers_complete", "artifact": "release", "ts": "2026-12-01T12:10:00"}
         h = history_from([done], [answered])
         self.assertFalse(h.produced("release:release", "release"))
@@ -318,6 +350,7 @@ class OrchestratorTest(FakeAgentCase):
 
     def test_run_needs_a_git_repository(self):
         import shutil
+
         r = self.repo
         r.orch("new", "505", "--type", "feature", "--title", "Limite")
         shutil.rmtree(r.path / ".git")
@@ -343,7 +376,9 @@ class SessionTest(FakeAgentCase):
         self.assertEqual(self.gate("540")["gate"], "commit")
         session = r.orch("session", "new", "--card", "540", "--task", "TASK-1", "--title", "Extrair o método").strip()
         self.assertEqual(session, "SESSION-1")
-        self.assertIn("agents do not talk", r.orch("session", "say", session, "--text", "x", env={"ORCH_AGENT": "1"}, expect=1))
+        self.assertIn(
+            "agents do not talk", r.orch("session", "say", session, "--text", "x", env={"ORCH_AGENT": "1"}, expect=1)
+        )
         r.orch("session", "say", session, "--text", "Extraia a validação para um método")
         chat = [json.loads(l) for l in (r.path / ".orch/sessions/SESSION-1/chat.jsonl").read_text().splitlines()]
         self.assertEqual(chat[0]["text"], "Extraia a validação para um método")
@@ -359,12 +394,15 @@ class SessionTest(FakeAgentCase):
         self.assertEqual(self.gate("540")["gate"], "commit")
         self.assertIn("commit it at the card's commit gate", r.orch("session", "commit", session, expect=1))
         r.orch("commit", "540", "--yes")
-        files = subprocess.run(["git", "show", "--name-only", "--format=%s", "HEAD"], cwd=r.path, capture_output=True,
-                               text=True).stdout
+        files = subprocess.run(
+            ["git", "show", "--name-only", "--format=%s", "HEAD"], cwd=r.path, capture_output=True, text=True
+        ).stdout
         self.assertIn("#540 TASK-1", files)
         self.assertIn("session-change.txt", files)
         events = [json.loads(l) for l in (r.task("540") / ".state" / "events.jsonl").read_text().splitlines()]
-        self.assertEqual([e["type"] for e in events if e["type"].startswith("session")], ["session_opened", "session_turn"])
+        self.assertEqual(
+            [e["type"] for e in events if e["type"].startswith("session")], ["session_opened", "session_turn"]
+        )
 
     def test_a_session_without_a_card_is_committed_with_its_own_id(self):
         r = self.repo
@@ -378,6 +416,7 @@ class SessionTest(FakeAgentCase):
 
     def test_the_studio_shows_what_is_not_committed_with_its_diff(self):
         from orchstudio.interface.server import Studio
+
         r = self.repo
         (r.path / "Saldo.java").write_text("class Saldo {}\n")
         r.commit("base")
@@ -385,6 +424,8 @@ class SessionTest(FakeAgentCase):
         (r.path / "Novo.java").write_text("class Novo {}\n")
         files = {f["path"]: f for f in Studio.worktree(r.path)["files"]}
         self.assertEqual(set(files), {"Saldo.java", "Novo.java"})
-        self.assertEqual((files["Saldo.java"]["status"], files["Saldo.java"]["added"], files["Saldo.java"]["removed"]),
-                         ("modified", 1, 1))
+        self.assertEqual(
+            (files["Saldo.java"]["status"], files["Saldo.java"]["added"], files["Saldo.java"]["removed"]),
+            ("modified", 1, 1),
+        )
         self.assertEqual((files["Novo.java"]["status"], files["Novo.java"]["code"]), ("added", "??"))

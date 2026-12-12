@@ -1,4 +1,5 @@
 """Pure time helpers over ISO-8601 strings."""
+
 from __future__ import annotations
 
 import datetime as dt

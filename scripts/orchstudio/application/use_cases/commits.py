@@ -3,6 +3,7 @@
 The build leaves each task (and each fix round) in the working tree and the engine records a commit_pending event;
 the flow waits at the commit gate. A developer reads the diff and runs orch commit (or asks for an adjustment in a chat
 first, which changes the same working tree). The commit message names the card and what was done."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,9 +15,9 @@ from .orchestration import work_changes
 
 @dataclass(frozen=True)
 class PendingCommit:
-    scope: str          # TASK-1, FINDING-1,FINDING-2, fix-defects
-    message: str        # the message the commit gets unless the developer writes another
-    files: list[str]    # what changed and is not committed yet
+    scope: str  # TASK-1, FINDING-1,FINDING-2, fix-defects
+    message: str  # the message the commit gets unless the developer writes another
+    files: list[str]  # what changed and is not committed yet
 
 
 def pending_scope(events: list[dict]) -> str | None:
@@ -60,6 +61,17 @@ class CommitChanges:
             sha = self._vcs.commit_all(text)
         except RuntimeError as error:
             raise FlowError(f"git refused the commit: {error}") from error
-        self._events.append(card, {"ts": self._clock.now(), "type": "commit", "scope": pending.scope, "sha": sha or None,
-                                   "message": text, "files": pending.files, "by": developer, "via": via})
+        self._events.append(
+            card,
+            {
+                "ts": self._clock.now(),
+                "type": "commit",
+                "scope": pending.scope,
+                "sha": sha or None,
+                "message": text,
+                "files": pending.files,
+                "by": developer,
+                "via": via,
+            },
+        )
         return sha, text

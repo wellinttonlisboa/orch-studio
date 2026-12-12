@@ -5,6 +5,7 @@ chat.jsonl   the conversation: what the developer said and what the agent did, t
 
 A session is traced like a card: its id goes in the commit message (#SESSION-3: ...) and in the journal of the card it
 adjusts. The files are versioned with the repository."""
+
 from __future__ import annotations
 
 import json
@@ -17,8 +18,21 @@ ID = re.compile(r"^SESSION-(\d+)$")
 # Sessions written before 2.9.0 call the developer's turns "person": the first read rewrites the file in the current
 # format, so every session in the repository ends up with the same roles.
 OLD_ROLE = "person"
-FIELDS = ("id", "title", "card", "task", "status", "created_at", "created_by", "agent_session", "cost", "tokens_in",
-          "tokens_out", "turns", "commits")
+FIELDS = (
+    "id",
+    "title",
+    "card",
+    "task",
+    "status",
+    "created_at",
+    "created_by",
+    "agent_session",
+    "cost",
+    "tokens_in",
+    "tokens_out",
+    "turns",
+    "commits",
+)
 
 
 class FileSessionStore:
@@ -39,9 +53,24 @@ class FileSessionStore:
         session = f"SESSION-{max(numbers, default=0) + 1}"
         folder = self._dir / session
         folder.mkdir()
-        self.save(session, {"id": session, "title": title, "card": card or "", "task": task or "", "status": "open",
-                            "created_at": now, "created_by": by, "agent_session": "", "cost": 0.0, "tokens_in": 0,
-                            "tokens_out": 0, "turns": 0, "commits": ""})
+        self.save(
+            session,
+            {
+                "id": session,
+                "title": title,
+                "card": card or "",
+                "task": task or "",
+                "status": "open",
+                "created_at": now,
+                "created_by": by,
+                "agent_session": "",
+                "cost": 0.0,
+                "tokens_in": 0,
+                "tokens_out": 0,
+                "turns": 0,
+                "commits": "",
+            },
+        )
         (folder / "chat.jsonl").write_text("", encoding="utf-8")
         return session
 
@@ -49,14 +78,19 @@ class FileSessionStore:
         text = (self._folder(session) / "session.md").read_text(encoding="utf-8")
         data = markdown.parse_frontmatter(markdown.split(text)[0])
         texts = ("id", "title", "card", "task", "status", "created_at", "created_by", "agent_session", "commits")
-        return {k: (str(data.get(k) if data.get(k) is not None else "") if k in texts else data.get(k, ""))
-                for k in FIELDS}
+        return {
+            k: (str(data.get(k) if data.get(k) is not None else "") if k in texts else data.get(k, "")) for k in FIELDS
+        }
 
     def save(self, session: str, meta: dict) -> None:
         lines = ["---"] + [f"{k}: {meta.get(k, '') if meta.get(k) is not None else ''}" for k in FIELDS] + ["---", ""]
         title = str(meta.get("title") or session)
         body = f"# {session}: {title}\n\nSessão de chat com um agente"
-        body += f", ajuste do card {meta['card']}" + (f" ({meta['task']})" if meta.get("task") else "") if meta.get("card") else ""
+        body += (
+            f", ajuste do card {meta['card']}" + (f" ({meta['task']})" if meta.get("task") else "")
+            if meta.get("card")
+            else ""
+        )
         body += ". A conversa está em chat.jsonl.\n"
         self._folder(session).joinpath("session.md").write_text("\n".join(lines) + "\n" + body, encoding="utf-8")
 

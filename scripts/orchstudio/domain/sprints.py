@@ -3,14 +3,14 @@
 Every card is created in a sprint (the current one unless the developer picks another) and can be moved to another
 later; the card's sprint is the last one its events name. Dates are ISO days (YYYY-MM-DD), both ends included.
 """
+
 from __future__ import annotations
 
 import datetime as dt
 import re
 from dataclasses import asdict, dataclass, replace
 
-
-SPRINT_EVENTS = ("create", "sprint")   # events that set the card's sprint (the "sprint" key)
+SPRINT_EVENTS = ("create", "sprint")  # events that set the card's sprint (the "sprint" key)
 
 
 def _day(value: str, what: str) -> dt.date:
@@ -70,9 +70,9 @@ class Sprint:
     end: str
     created_by: str = ""
     created_at: str = ""
-    goal: str = ""               # what the team wants out of it (optional)
-    off: tuple = ()              # days off inside it (holidays), YYYY-MM-DD: not working days
-    closed_at: str = ""          # closed before its last day: end became the closing day
+    goal: str = ""  # what the team wants out of it (optional)
+    off: tuple = ()  # days off inside it (holidays), YYYY-MM-DD: not working days
+    closed_at: str = ""  # closed before its last day: end became the closing day
     closed_by: str = ""
 
     def __post_init__(self):
@@ -118,7 +118,7 @@ class Sprint:
         return {k: v for k, v in data.items() if v not in ("", [], ()) or k in ("id", "name", "start", "end")}
 
     @classmethod
-    def from_dict(cls, data: dict) -> "Sprint":
+    def from_dict(cls, data: dict) -> Sprint:
         values = {k: str(data.get(k) or "") for k in cls.__dataclass_fields__ if k != "off"}
         off = data.get("off") or ()
         if not isinstance(off, (list, tuple)):
@@ -150,13 +150,17 @@ class SprintCalendar:
                 raise ValueError(f"no sprint {key} (known: {known}); create it with: orch sprint add")
             if sprint.ended(today):
                 open_ = ", ".join(s.id for s in self.sprints if not s.ended(today)) or "none"
-                raise ValueError(f"sprint {sprint.id} ended on {sprint.end}: cards go to the current or a coming one "
-                                 f"(open: {open_})")
+                raise ValueError(
+                    f"sprint {sprint.id} ended on {sprint.end}: cards go to the current or a coming one (open: {open_})"
+                )
             return sprint
         sprint = self.current(today)
         if sprint is None:
-            hint = "orch sprint add" if not self.sprints else f"orch sprint add (the last one, {self.sprints[-1].id}, " \
-                                                             f"ended {self.sprints[-1].end})"
+            hint = (
+                "orch sprint add"
+                if not self.sprints
+                else f"orch sprint add (the last one, {self.sprints[-1].id}, ended {self.sprints[-1].end})"
+            )
             raise ValueError(f"no sprint covers {today.isoformat()}: create one with {hint}, or pass --sprint")
         return sprint
 
@@ -169,7 +173,7 @@ class SprintCalendar:
             return "1", start, 10
         match = re.search(r"(\d+)$", last.id)
         number = str(int(match.group(1)) + 1).zfill(len(match.group(1))) if match else ""
-        next_id = (last.id[:match.start()] + number) if match else f"{last.id}-next"
+        next_id = (last.id[: match.start()] + number) if match else f"{last.id}-next"
         return next_id, next_working_day(last.last), last.working_days()
 
     def add(self, sprint: Sprint) -> None:
@@ -179,11 +183,19 @@ class SprintCalendar:
         self.sprints = tuple(sorted((*self.sprints, sprint), key=lambda s: (s.start, s.id)))
 
     def _no_overlap(self, sprint: Sprint, ignore: set[str] = frozenset()) -> None:
-        clash = next((s for s in self.sprints if s.id not in ignore and s.id != sprint.id
-                      and s.first <= sprint.last and sprint.first <= s.last), None)
+        clash = next(
+            (
+                s
+                for s in self.sprints
+                if s.id not in ignore and s.id != sprint.id and s.first <= sprint.last and sprint.first <= s.last
+            ),
+            None,
+        )
         if clash:
-            raise ValueError(f"sprint {sprint.id} ({sprint.start}..{sprint.end}) overlaps sprint {clash.id} "
-                            f"({clash.start}..{clash.end})")
+            raise ValueError(
+                f"sprint {sprint.id} ({sprint.start}..{sprint.end}) overlaps sprint {clash.id} "
+                f"({clash.start}..{clash.end})"
+            )
 
     def replace(self, sprint: Sprint, movable: set[str] = frozenset()) -> list[tuple[Sprint, Sprint]]:
         """Puts the edited sprint in place. Sprints after it that it now overlaps move forward, keeping their
@@ -200,11 +212,14 @@ class SprintCalendar:
                 placed.append(other)
                 continue
             if other.first < sprint.first or other.id not in movable:
-                raise ValueError(f"sprint {sprint.id} ({sprint.start}..{sprint.end}) overlaps sprint {other.id} "
-                                 f"({other.start}..{other.end})" + (", which has cards" if other.first >= sprint.first else ""))
+                raise ValueError(
+                    f"sprint {sprint.id} ({sprint.start}..{sprint.end}) overlaps sprint {other.id} "
+                    f"({other.start}..{other.end})" + (", which has cards" if other.first >= sprint.first else "")
+                )
             start = next_working_day(edge.last, other.off)
-            after = replace(other, start=start.isoformat(),
-                            end=add_working_days(start, other.working_days(), other.off).isoformat())
+            after = replace(
+                other, start=start.isoformat(), end=add_working_days(start, other.working_days(), other.off).isoformat()
+            )
             moved.append((other, after))
             placed.append(after)
             edge = after

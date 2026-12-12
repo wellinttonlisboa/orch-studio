@@ -26,6 +26,7 @@ Every answer and every typed prompt is also kept for a while as something the de
 only records text the developer actually chose or typed. Outside Claude Code (own terminal) nothing of this applies;
 under the orchestrator (ORCH_AGENT) all of it is refused.
 """
+
 from __future__ import annotations
 
 import re
@@ -34,11 +35,18 @@ from dataclasses import dataclass
 GRANT_MINUTES = 10
 SAID_MINUTES = 60
 APPROVE, DEPLOY, VALIDATE, VERDICT, ACCEPT, COMMIT = "approve", "deploy", "validate", "verdict", "accept", "commit"
-DEPLOY_OPTIONS = {"publicado em homologação": "homolog", "publicado em homologacao": "homolog",
-                  "publicado em produção": "production", "publicado em producao": "production"}
+DEPLOY_OPTIONS = {
+    "publicado em homologação": "homolog",
+    "publicado em homologacao": "homolog",
+    "publicado em produção": "production",
+    "publicado em producao": "production",
+}
 
-VERDICT_OPTIONS = {"aprovado": "approved", "aprovado com ressalva": "approved_with_reservations",
-                   "reprovado": "rejected"}
+VERDICT_OPTIONS = {
+    "aprovado": "approved",
+    "aprovado com ressalva": "approved_with_reservations",
+    "reprovado": "rejected",
+}
 
 _CARD = r"(?P<card>[A-Za-z0-9][A-Za-z0-9_-]*)"
 _TYPED = re.compile(r"^\s*/orch-approve(?:\s+" + _CARD + r")?(?P<targets>(?:\s+[^\s-][^\s]*)*)\s*$", re.IGNORECASE)
@@ -59,10 +67,10 @@ _FINDING = re.compile(r"\bFINDING-\d+\b", re.IGNORECASE)
 @dataclass(frozen=True)
 class Grant:
     card: str
-    action: str                          # approve, deploy, validate, verdict, accept
-    by: str                              # how the developer decided: typed /orch-approve, chose "Aprovar"...
-    targets: tuple[str, ...] | None = None   # approve: artifacts (None = whatever is waiting); accept: FINDING ids
-    value: str | None = None             # verdict: approved, approved_with_reservations, rejected
+    action: str  # approve, deploy, validate, verdict, accept
+    by: str  # how the developer decided: typed /orch-approve, chose "Aprovar"...
+    targets: tuple[str, ...] | None = None  # approve: artifacts (None = whatever is waiting); accept: FINDING ids
+    value: str | None = None  # verdict: approved, approved_with_reservations, rejected
 
 
 def normalize(text: str) -> str:

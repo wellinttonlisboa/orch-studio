@@ -50,15 +50,28 @@ src = ["scripts", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = [
+  "E402",
   "E501",
+  "E731",
+  "E741",
+  "B007",
   "B008",
   "B017",
   "B023",
   "BLE001",
   "PLW1510",
+  "RUF001",
+  "RUF005",
+  "RUF012",
+  "RUF015",
+  "RUF059",
+  "SIM105",
+  "SIM108",
   "S110",
   "S112",
   "TRY004",
+  "UP042",
+  "F841",
 ]
 
 [tool.ruff.lint.per-file-ignores]

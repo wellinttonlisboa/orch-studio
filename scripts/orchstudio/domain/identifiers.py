@@ -2,6 +2,7 @@
 
 Each id is a whole English word, so whoever reads CRITERION-1 or FINDING-2 knows what it is without a legend.
 """
+
 from __future__ import annotations
 
 import re
@@ -32,14 +33,14 @@ class TraceId:
         return f"{self.kind}-{self.number}"
 
     @classmethod
-    def parse(cls, text: str) -> "TraceId":
+    def parse(cls, text: str) -> TraceId:
         found = cls.find_all(text)
         if not found:
             raise ValueError(f"no trace id in {text!r}")
         return found[0]
 
     @classmethod
-    def find_all(cls, text: str) -> list["TraceId"]:
+    def find_all(cls, text: str) -> list[TraceId]:
         return [cls(kind, int(num)) for kind, num in _PATTERN.findall(text)]
 
 

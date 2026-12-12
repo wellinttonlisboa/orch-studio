@@ -5,13 +5,14 @@ prints the equivalent full command. Without a terminal (CI, agents, Claude Code,
 the command fails listing what is missing. "orch ask" prints the same questions as JSON, so an assistant can
 ask them in its own interface and run the full command.
 """
+
 from __future__ import annotations
 
 import re
 import shlex
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from ..application.errors import FlowError
 
@@ -36,10 +37,10 @@ class Field:
     choices: Resolver | None = None
     default: Resolver | None = None
     when: Callable[[object], bool | None] | None = None  # None: depends on an answer not given yet
-    condition: str = ""                                  # human text for "when", used by orch ask
-    kind: str = "text"                                   # text, bool or argv
-    optional: bool = False                               # without a terminal, keep the default silently
-    confirm: bool = False                                # optional, but an assistant still asks it when there is a choice
+    condition: str = ""  # human text for "when", used by orch ask
+    kind: str = "text"  # text, bool or argv
+    optional: bool = False  # without a terminal, keep the default silently
+    confirm: bool = False  # optional, but an assistant still asks it when there is a choice
 
     def label(self) -> str:
         return self.flag or f"<{self.dest.replace('_', '-')}>"
@@ -62,6 +63,7 @@ def _safe(fn: Resolver | None, c, args):
 
 
 # ---------------------------------------------------------------- suggestions
+
 
 def card_from_branch(c, args) -> str | None:
     pattern = c.config.tracker.get("card_pattern") or r"(\d{2,})"
@@ -113,6 +115,7 @@ def skill_names(c, args) -> list[str]:
 def open_sprints(c, args) -> list[str]:
     """Sprints a card can be created in: the current one and those still to come."""
     from ..application.use_cases.developers import today
+
     day = today(c.clock)
     return [s.id for s in c.sprints().calendar().sprints if s.last >= day]
 
@@ -143,50 +146,92 @@ def _needs_card(action_values):
 
 
 FIELDS: dict[str, list[Field]] = {
-    "init": [Field("claude", "Also create CLAUDE.md pointing to AGENTS.md (for Claude Code)?", flag="--claude",
-                   kind="bool", default=lambda c, a: True, optional=True)],
-    "new": [_new_card(),
-            Field("type", "Task type", flag="--type", choices=_fixed(TASK_TYPES), default=type_from_card),
-            Field("title", "Title", flag="--title", default=title_from_card),
-            Field("severity", "Severity", flag="--severity", choices=_fixed(SEVERITIES), default=default_severity,
-                  when=_severity_applies, condition="only for bug and hotfix", optional=True),
-            Field("sprint", "Sprint", flag="--sprint", choices=open_sprints, default=current_sprint, optional=True,
-                  confirm=True)],
+    "init": [
+        Field(
+            "claude",
+            "Also create CLAUDE.md pointing to AGENTS.md (for Claude Code)?",
+            flag="--claude",
+            kind="bool",
+            default=lambda c, a: True,
+            optional=True,
+        )
+    ],
+    "new": [
+        _new_card(),
+        Field("type", "Task type", flag="--type", choices=_fixed(TASK_TYPES), default=type_from_card),
+        Field("title", "Title", flag="--title", default=title_from_card),
+        Field(
+            "severity",
+            "Severity",
+            flag="--severity",
+            choices=_fixed(SEVERITIES),
+            default=default_severity,
+            when=_severity_applies,
+            condition="only for bug and hotfix",
+            optional=True,
+        ),
+        Field(
+            "sprint",
+            "Sprint",
+            flag="--sprint",
+            choices=open_sprints,
+            default=current_sprint,
+            optional=True,
+            confirm=True,
+        ),
+    ],
     "approve": [_card()],
     "questions": [_card()],
     "gate": [_card()],
     "answer": [_card()],
-    "reject": [_card(),
-               Field("target", "What goes back to draft", choices=approved_targets),
-               Field("reason", "Why (the skill reads it on the next run)", flag="--reason")],
+    "reject": [
+        _card(),
+        Field("target", "What goes back to draft", choices=approved_targets),
+        Field("reason", "Why (the skill reads it on the next run)", flag="--reason"),
+    ],
     "run": [_card()],
     "next": [_card()],
     "trace": [_card()],
     "code-scan": [_card()],
-    "verify": [_card(),
-               Field("step", "Step to verify", choices=pending_steps),
-               Field("command", "Verification command (it must exit 0)", kind="argv")],
-    "test-run": [Field("card", "Card number", choices=task_cards, default=card_from_branch,
-                       when=lambda a: not a.list),
-                 Field("suite", "Test suite", choices=suites, when=lambda a: not a.list)],
-    "workflow": [Field("action", "Action", choices=_fixed(["status", "history", "cancel", "retry", "unlock", "list"]),
-                       default=lambda c, a: "status"),
-                 Field("card", "Card number", choices=task_cards, default=card_from_branch,
-                       when=_needs_card(["status", "history", "cancel", "retry", "unlock"]),
-                       condition="not for list")],
-    "skills": [Field("action", "Action", choices=_fixed(["list", "check", "history", "release"]),
-                     default=lambda c, a: "list"),
-               # release without a name takes every changed skill (one decision): only history asks for one
-               Field("name", "Skill", choices=skill_names, when=_needs_card(["history"]),
-                     condition="only for history"),
-               Field("note", "What changed and why", flag="--note", when=_needs_card(["release"]),
-                     condition="only for release")],
-    "tracker": [Field("action", "Action", choices=_fixed(["show", "sync"]), default=lambda c, a: "sync"),
-                _card()],
+    "verify": [
+        _card(),
+        Field("step", "Step to verify", choices=pending_steps),
+        Field("command", "Verification command (it must exit 0)", kind="argv"),
+    ],
+    "test-run": [
+        Field("card", "Card number", choices=task_cards, default=card_from_branch, when=lambda a: not a.list),
+        Field("suite", "Test suite", choices=suites, when=lambda a: not a.list),
+    ],
+    "workflow": [
+        Field(
+            "action",
+            "Action",
+            choices=_fixed(["status", "history", "cancel", "retry", "unlock", "list"]),
+            default=lambda c, a: "status",
+        ),
+        Field(
+            "card",
+            "Card number",
+            choices=task_cards,
+            default=card_from_branch,
+            when=_needs_card(["status", "history", "cancel", "retry", "unlock"]),
+            condition="not for list",
+        ),
+    ],
+    "skills": [
+        Field("action", "Action", choices=_fixed(["list", "check", "history", "release"]), default=lambda c, a: "list"),
+        # release without a name takes every changed skill (one decision): only history asks for one
+        Field("name", "Skill", choices=skill_names, when=_needs_card(["history"]), condition="only for history"),
+        Field(
+            "note", "What changed and why", flag="--note", when=_needs_card(["release"]), condition="only for release"
+        ),
+    ],
+    "tracker": [Field("action", "Action", choices=_fixed(["show", "sync"]), default=lambda c, a: "sync"), _card()],
 }
 
 
 # ---------------------------------------------------------------- the questionnaire
+
 
 def interactive_session(env: dict, no_input: bool, stdin=None) -> bool:
     """Ask only a developer at a terminal: never in CI, in an agent or inside Claude Code."""
@@ -222,8 +267,10 @@ class Questionnaire:
             setattr(args, field.dest, value)
             answers.append((field, value))
         if missing:
-            raise MissingInput(f"missing {', '.join(f.label() for f in missing)} for orch {command}. "
-                               f"Pass them, run it in a terminal to be asked, or see: orch ask {command}")
+            raise MissingInput(
+                f"missing {', '.join(f.label() for f in missing)} for orch {command}. "
+                f"Pass them, run it in a terminal to be asked, or see: orch ask {command}"
+            )
         return answers
 
     def _question(self, field: Field, choices, default):
@@ -273,8 +320,13 @@ def pending_questions(c, command: str, args) -> list[dict]:
         applies = field.applies(args)
         if applies is False or not field.is_missing(args):
             continue
-        entry = {"name": field.dest, "argument": field.label(), "question": field.question, "kind": field.kind,
-                 "required": not field.optional}
+        entry = {
+            "name": field.dest,
+            "argument": field.label(),
+            "question": field.question,
+            "kind": field.kind,
+            "required": not field.optional,
+        }
         choices, default = _safe(field.choices, c, args), _safe(field.default, c, args)
         if choices:
             entry["choices"] = choices

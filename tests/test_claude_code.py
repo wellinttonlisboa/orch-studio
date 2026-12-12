@@ -1,4 +1,5 @@
 """How the kit fits Claude Code's .claude directory: skills, CLAUDE.md, rules, ignores and plugins."""
+
 import json
 import os
 import subprocess
@@ -10,17 +11,17 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / "scripts"))
 
-from orchstudio.application.use_cases.repository_setup import plugins_for  # noqa: E402
-from orchstudio.infrastructure import markdown  # noqa: E402
-from orchstudio.infrastructure.skills import FileSkillCatalog, with_version  # noqa: E402
+from orchstudio.application.use_cases.repository_setup import plugins_for
+from orchstudio.infrastructure import markdown
+from orchstudio.infrastructure.skills import FileSkillCatalog, with_version
 
 
 class SkillFrontmatterTest(unittest.TestCase):
     def test_no_skill_loads_by_itself_and_versions_live_in_metadata(self):
         for skill in sorted((KIT / ".claude" / "skills").glob("*/SKILL.md")):
             fm, _ = markdown.split(skill.read_text(encoding="utf-8"))
-            self.assertIn("disable-model-invocation: true", fm, skill.parent.name)   # the engine reads SKILL.md itself
-            self.assertNotRegex(fm, r"(?m)^version:", skill.parent.name)             # Claude Code ignores it, claude.ai refuses it
+            self.assertIn("disable-model-invocation: true", fm, skill.parent.name)  # the engine reads SKILL.md itself
+            self.assertNotRegex(fm, r"(?m)^version:", skill.parent.name)  # Claude Code ignores it, claude.ai refuses it
             self.assertRegex(fm, r"(?m)^metadata:\n  version: \d+\.\d+\.\d+$", skill.parent.name)
 
     def test_with_version_moves_an_old_top_level_line(self):
@@ -48,11 +49,20 @@ class ProjectSetupTest(unittest.TestCase):
         (root / "CLAUDE.md").write_text("Notas do time\n")
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
         env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "ORCH_AGENT")}
-        subprocess.run([sys.executable, str(KIT / "scripts" / "orch.py"), "init", "--no-input", "--no-analysis"],
-                       cwd=root, env={**env, "ORCH_NO_INDEX": "1"}, capture_output=True, check=True)
+        subprocess.run(
+            [sys.executable, str(KIT / "scripts" / "orch.py"), "init", "--no-input", "--no-analysis"],
+            cwd=root,
+            env={**env, "ORCH_NO_INDEX": "1"},
+            capture_output=True,
+            check=True,
+        )
         claude = (root / "CLAUDE.md").read_text()
-        self.assertTrue(claude.startswith("@AGENTS.md\n@.orch/context/principles.md\n@.orch/context/architecture.md\n"
-                                        "@.orch/context/conventions.md\n"))
+        self.assertTrue(
+            claude.startswith(
+                "@AGENTS.md\n@.orch/context/principles.md\n@.orch/context/architecture.md\n"
+                "@.orch/context/conventions.md\n"
+            )
+        )
         self.assertIn("Notas do time", claude)
         rule = (root / ".claude" / "rules" / "orch-testing.md").read_text()
         self.assertIn("**/*Test.java", rule)
@@ -63,9 +73,14 @@ class ProjectSetupTest(unittest.TestCase):
         self.assertTrue(plugins["jdtls-lsp@claude-plugins-official"])
 
     def test_plugins_follow_the_stack_and_keep_the_teams_choice(self):
-        self.assertEqual(plugins_for(["TypeScript", "JavaScript", "Python"]),
-                         ["typescript-lsp@claude-plugins-official", "pyright-lsp@claude-plugins-official",
-                          "security-guidance@claude-plugins-official"])
+        self.assertEqual(
+            plugins_for(["TypeScript", "JavaScript", "Python"]),
+            [
+                "typescript-lsp@claude-plugins-official",
+                "pyright-lsp@claude-plugins-official",
+                "security-guidance@claude-plugins-official",
+            ],
+        )
         self.assertEqual(plugins_for([]), [])
 
 

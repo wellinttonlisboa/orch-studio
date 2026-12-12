@@ -16,6 +16,7 @@ Only a developer answers, through `orch answer` (or /orch-run in Claude Code), w
 An artifact with an open question is not approved. The answers are part of the artifact: the next skills follow
 them, and they win over any other text of the artifact that says otherwise.
 """
+
 from __future__ import annotations
 
 import re
@@ -24,7 +25,9 @@ from dataclasses import dataclass, field
 OPEN, ANSWERED = "open", "answered"
 NONE_WORDS = ("nenhuma", "nenhum", "none", "-")
 
-_QUESTION = re.compile(r"^(?P<indent>\s*)-\s*\*\*(?P<id>QUESTION-\d+)\*\*\s*\[(?P<status>open|answered)\]\s*(?P<text>.*)$")
+_QUESTION = re.compile(
+    r"^(?P<indent>\s*)-\s*\*\*(?P<id>QUESTION-\d+)\*\*\s*\[(?P<status>open|answered)\]\s*(?P<text>.*)$"
+)
 _DETAIL = re.compile(r"^\s+-\s*(?P<key>opção|opcao|option|resposta|answer):\s*(?P<value>.*)$", re.IGNORECASE)
 ANSWER_MARKER = re.compile(r"^\s+-\s*resposta:\s*\S", re.IGNORECASE | re.MULTILINE)
 
@@ -100,8 +103,10 @@ def reopen(text: str, question_id: str) -> str:
         end = i + 1
         while end < len(lines) and _DETAIL.match(lines[end].rstrip("\n")):
             end += 1
-        kept = [l for l in lines[i + 1:end] if _DETAIL.match(l.rstrip("\n"))["key"].lower() not in ("resposta", "answer")]
-        return "".join(lines[:i + 1] + kept + lines[end:])
+        kept = [
+            l for l in lines[i + 1 : end] if _DETAIL.match(l.rstrip("\n"))["key"].lower() not in ("resposta", "answer")
+        ]
+        return "".join(lines[: i + 1] + kept + lines[end:])
     raise ValueError(f"{question_id} not found")
 
 

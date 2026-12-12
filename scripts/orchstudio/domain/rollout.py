@@ -4,6 +4,7 @@ A developer records each deploy (orch deploy) and validates every acceptance cri
 evidence (orch validate). The engine reads these records to know which gate is next; the release skill writes
 them into release.md. Agents never deploy and never validate.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -18,10 +19,17 @@ class Environment(_ValueEnum):
     PRODUCTION = "production"
 
 
-ENV_ALIASES = {"homolog": Environment.HOMOLOG, "homologacao": Environment.HOMOLOG, "homologação": Environment.HOMOLOG,
-               "staging": Environment.HOMOLOG, "hml": Environment.HOMOLOG,
-               "production": Environment.PRODUCTION, "producao": Environment.PRODUCTION,
-               "produção": Environment.PRODUCTION, "prod": Environment.PRODUCTION}
+ENV_ALIASES = {
+    "homolog": Environment.HOMOLOG,
+    "homologacao": Environment.HOMOLOG,
+    "homologação": Environment.HOMOLOG,
+    "staging": Environment.HOMOLOG,
+    "hml": Environment.HOMOLOG,
+    "production": Environment.PRODUCTION,
+    "producao": Environment.PRODUCTION,
+    "produção": Environment.PRODUCTION,
+    "prod": Environment.PRODUCTION,
+}
 
 
 def environment(value: str) -> Environment:
@@ -38,27 +46,43 @@ class Deployment:
     at: str
     by: str
     flag: str = ""
-    rollout: str = ""      # how much of the traffic or of the users got it, e.g. 10%
-    pipeline: str = ""     # link or id of the pipeline that published it
+    rollout: str = ""  # how much of the traffic or of the users got it, e.g. 10%
+    pipeline: str = ""  # link or id of the pipeline that published it
 
     def to_dict(self) -> dict:
-        return {"kind": "deploy", "env": self.env.value, "version": self.version, "at": self.at, "by": self.by,
-                "flag": self.flag, "rollout": self.rollout, "pipeline": self.pipeline}
+        return {
+            "kind": "deploy",
+            "env": self.env.value,
+            "version": self.version,
+            "at": self.at,
+            "by": self.by,
+            "flag": self.flag,
+            "rollout": self.rollout,
+            "pipeline": self.pipeline,
+        }
 
 
 @dataclass(frozen=True)
 class Validation:
-    item: str              # CRITERION-n or REGRESSION
+    item: str  # CRITERION-n or REGRESSION
     ok: bool
     at: str
     by: str
     evidence: str = ""
     note: str = ""
-    version: str = ""      # the homologação version it was validated on
+    version: str = ""  # the homologação version it was validated on
 
     def to_dict(self) -> dict:
-        return {"kind": "validation", "item": self.item, "ok": self.ok, "at": self.at, "by": self.by,
-                "evidence": self.evidence, "note": self.note, "version": self.version}
+        return {
+            "kind": "validation",
+            "item": self.item,
+            "ok": self.ok,
+            "at": self.at,
+            "by": self.by,
+            "evidence": self.evidence,
+            "note": self.note,
+            "version": self.version,
+        }
 
 
 @dataclass(frozen=True)
@@ -67,18 +91,34 @@ class Rollout:
     validations: tuple[Validation, ...] = ()
 
     @staticmethod
-    def from_records(records: list[dict]) -> "Rollout":
+    def from_records(records: list[dict]) -> Rollout:
         deployments, validations = [], []
         for r in records:
             try:
                 if r.get("kind") == "deploy":
-                    deployments.append(Deployment(environment(r["env"]), str(r["version"]), str(r["at"]),
-                                                  str(r.get("by", "")), str(r.get("flag", "")),
-                                                  str(r.get("rollout", "")), str(r.get("pipeline", ""))))
+                    deployments.append(
+                        Deployment(
+                            environment(r["env"]),
+                            str(r["version"]),
+                            str(r["at"]),
+                            str(r.get("by", "")),
+                            str(r.get("flag", "")),
+                            str(r.get("rollout", "")),
+                            str(r.get("pipeline", "")),
+                        )
+                    )
                 elif r.get("kind") == "validation":
-                    validations.append(Validation(str(r["item"]).upper(), bool(r.get("ok")), str(r["at"]),
-                                                  str(r.get("by", "")), str(r.get("evidence", "")),
-                                                  str(r.get("note", "")), str(r.get("version", ""))))
+                    validations.append(
+                        Validation(
+                            str(r["item"]).upper(),
+                            bool(r.get("ok")),
+                            str(r["at"]),
+                            str(r.get("by", "")),
+                            str(r.get("evidence", "")),
+                            str(r.get("note", "")),
+                            str(r.get("version", "")),
+                        )
+                    )
             except (KeyError, ValueError):
                 continue
         return Rollout(tuple(deployments), tuple(validations))
@@ -119,6 +159,7 @@ def validation_items(criteria: list[str]) -> list[str]:
 @dataclass
 class RolloutView:
     """What the release gate shows: deploys, what is validated and what is missing."""
+
     homolog: Deployment | None
     production: Deployment | None
     validated: dict[str, Validation] = field(default_factory=dict)

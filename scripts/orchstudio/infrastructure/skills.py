@@ -1,4 +1,5 @@
 """Skills on disk (.claude/skills/<name>/) and their release registry (.orch/skills.lock.json)."""
+
 from __future__ import annotations
 
 import hashlib
@@ -51,8 +52,12 @@ class FileSkillCatalog:
         if not skill.is_file():
             return None
         fm = markdown.parse(skill.read_text(encoding="utf-8")).frontmatter
-        return SkillFiles(name, str(fm["version"]) if fm.get("version") is not None else None,
-                          str(fm.get("description") or ""), self._hash(folder))
+        return SkillFiles(
+            name,
+            str(fm["version"]) if fm.get("version") is not None else None,
+            str(fm.get("description") or ""),
+            self._hash(folder),
+        )
 
     @staticmethod
     def _hash(folder: Path) -> str:
@@ -72,8 +77,9 @@ class FileSkillCatalog:
         path = self._dir / name / CHANGELOG
         current = path.read_text(encoding="utf-8") if path.exists() else f"# Changelog: {name}\n"
         head, _, rest = current.partition("\n")
-        entry = (f"\n## {release.version} ({release.released_at[:10]}, {release.released_by})\n\n"
-                 f"{release.note.strip()}\n")
+        entry = (
+            f"\n## {release.version} ({release.released_at[:10]}, {release.released_by})\n\n{release.note.strip()}\n"
+        )
         path.write_text(head + "\n" + entry + rest, encoding="utf-8")
 
 
@@ -85,14 +91,20 @@ class JsonSkillRegistry:
         if not self._path.exists():
             return {}
         data = json.loads(self._path.read_text(encoding="utf-8"))
-        return {name: RegisteredSkill(name, [SkillRelease(**r) for r in entry.get("history", [])])
-                for name, entry in data.get("skills", {}).items()}
+        return {
+            name: RegisteredSkill(name, [SkillRelease(**r) for r in entry.get("history", [])])
+            for name, entry in data.get("skills", {}).items()
+        }
 
     def save(self, name: str, release: SkillRelease) -> None:
         skills = self.load()
         skills.setdefault(name, RegisteredSkill(name)).history.append(release)
-        data = {"skills": {n: {"version": s.current.version, "sha256": s.current.sha256,
-                               "history": [asdict(r) for r in s.history]}
-                           for n, s in sorted(skills.items()) if s.current}}
+        data = {
+            "skills": {
+                n: {"version": s.current.version, "sha256": s.current.sha256, "history": [asdict(r) for r in s.history]}
+                for n, s in sorted(skills.items())
+                if s.current
+            }
+        }
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

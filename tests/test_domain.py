@@ -1,31 +1,41 @@
 """Unit tests of the domain and application layers, using in-memory documents and fakes (no disk, no git)."""
+
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from orchstudio.application.errors import FlowError  # noqa: E402
-from orchstudio.application.use_cases.integrations import CheckMergeRequestApprovals  # noqa: E402
-from orchstudio.domain.document import Document  # noqa: E402
-from orchstudio.domain.enums import ArtifactKind as A  # noqa: E402
-from orchstudio.domain.enums import TaskType  # noqa: E402
-from orchstudio.domain.evaluation import score  # noqa: E402
-from orchstudio.domain.identifiers import TraceId, ids_in  # noqa: E402
-from orchstudio.domain.lint import LintContext, Linter  # noqa: E402
-from orchstudio.domain.policies import ApprovalPolicy, FlowPolicy  # noqa: E402
-from orchstudio.domain.security import Redactor  # noqa: E402
-from orchstudio.domain.task import Task  # noqa: E402
-from orchstudio.infrastructure.http import GitLabMergeRequestGateway  # noqa: E402
-from orchstudio.infrastructure.trackers import GitLabIssuesTracker, JiraTracker, RedmineTracker, build_tracker  # noqa: E402
-from orchstudio.infrastructure.markdown import parse  # noqa: E402
+from orchstudio.application.errors import FlowError
+from orchstudio.application.use_cases.integrations import CheckMergeRequestApprovals
+from orchstudio.domain.document import Document
+from orchstudio.domain.enums import ArtifactKind as A
+from orchstudio.domain.enums import TaskType
+from orchstudio.domain.evaluation import score
+from orchstudio.domain.identifiers import TraceId, ids_in
+from orchstudio.domain.lint import LintContext, Linter
+from orchstudio.domain.policies import ApprovalPolicy, FlowPolicy
+from orchstudio.domain.security import Redactor
+from orchstudio.domain.task import Task
+from orchstudio.infrastructure.http import GitLabMergeRequestGateway
+from orchstudio.infrastructure.markdown import parse
+from orchstudio.infrastructure.trackers import GitLabIssuesTracker, JiraTracker, RedmineTracker, build_tracker
 
 NOW = "2026-11-28T12:00:00-03:00"
 
 
 def doc(name, frontmatter, sections):
-    return Document(name=name, frontmatter={"id": "1", "card_id": "1", "artifact": name.split(".")[0],
-                                            "template_version": "1.0.0", **frontmatter}, sections=sections)
+    return Document(
+        name=name,
+        frontmatter={
+            "id": "1",
+            "card_id": "1",
+            "artifact": name.split(".")[0],
+            "template_version": "1.0.0",
+            **frontmatter,
+        },
+        sections=sections,
+    )
 
 
 def lint(task, strict_for=()):
@@ -35,7 +45,9 @@ def lint(task, strict_for=()):
 class TraceIdTest(unittest.TestCase):
     def test_parse_and_normalize(self):
         self.assertEqual(str(TraceId.parse("see TASK-01 and CRITERION-2")), "TASK-1")
-        self.assertEqual(ids_in("| TASK-2 | x | TASK-1 | CRITERION-3 | TEST-4 |"), ["TASK-2", "TASK-1", "CRITERION-3", "TEST-4"])
+        self.assertEqual(
+            ids_in("| TASK-2 | x | TASK-1 | CRITERION-3 | TEST-4 |"), ["TASK-2", "TASK-1", "CRITERION-3", "TEST-4"]
+        )
 
     def test_def_is_not_d(self):
         self.assertEqual(ids_in("DEFECT-1 DECISION-2"), ["DEFECT-1", "DECISION-2"])
@@ -44,8 +56,11 @@ class TraceIdTest(unittest.TestCase):
 class TaskStateTest(unittest.TestCase):
     def feature(self, **extra):
         documents = {
-            A.FEATURE: doc("feature.md", {"status": "approved", "approved_by": "Ana", "approved_at": NOW},
-                        {"Critérios de aceite": ["- **CRITERION-1** Dado x, quando y, então z."]}),
+            A.FEATURE: doc(
+                "feature.md",
+                {"status": "approved", "approved_by": "Ana", "approved_at": NOW},
+                {"Critérios de aceite": ["- **CRITERION-1** Dado x, quando y, então z."]},
+            ),
         }
         documents.update(extra)
         return Task(card="1", documents=documents)
@@ -82,24 +97,39 @@ class TaskStateTest(unittest.TestCase):
         self.assertEqual(bug.stage(), "triage")
 
     def test_hotfix_builds_without_prompts(self):
-        plan = doc("tasks.md", {"status": "approved", "approved_by": "Ana", "approved_at": NOW},
-                   {"Tasks": ["| TASK-1 | fix | - | x | CRITERION-1 | TEST-1 | pending |"]})
+        plan = doc(
+            "tasks.md",
+            {"status": "approved", "approved_by": "Ana", "approved_at": NOW},
+            {"Tasks": ["| TASK-1 | fix | - | x | CRITERION-1 | TEST-1 | pending |"]},
+        )
         bug = doc("bug.md", {"type": "hotfix", "status": "approved", "approved_by": "Ana", "approved_at": NOW}, {})
         self.assertEqual(Task(card="3", documents={A.BUG: bug, A.TASKS: plan}).stage(), "implement")
 
 
 class LintRulesTest(unittest.TestCase):
     def test_gate_order(self):
-        task = Task(card="1", documents={
-            A.FEATURE: doc("feature.md", {"status": "draft"}, {"Critérios de aceite": ["- **CRITERION-1** x"]}),
-            A.ANALYSIS: doc("analysis.md", {"status": "approved", "approved_by": "Ana", "approved_at": NOW},
-                            {"Decisões": ["- **DECISION-1** (CRITERION-1) x"]}),
-        })
+        task = Task(
+            card="1",
+            documents={
+                A.FEATURE: doc("feature.md", {"status": "draft"}, {"Critérios de aceite": ["- **CRITERION-1** x"]}),
+                A.ANALYSIS: doc(
+                    "analysis.md",
+                    {"status": "approved", "approved_by": "Ana", "approved_at": NOW},
+                    {"Decisões": ["- **DECISION-1** (CRITERION-1) x"]},
+                ),
+            },
+        )
         self.assertTrue(any("must be approved first" in e for e in lint(task).errors))
 
     def test_bot_approval_is_an_error(self):
-        task = Task(card="1", documents={A.FEATURE: doc("feature.md", {"status": "approved", "approved_by": "claude-agent",
-                                                                 "approved_at": NOW}, {})})
+        task = Task(
+            card="1",
+            documents={
+                A.FEATURE: doc(
+                    "feature.md", {"status": "approved", "approved_by": "claude-agent", "approved_at": NOW}, {}
+                )
+            },
+        )
         self.assertTrue(any("bot" in e for e in lint(task).errors))
 
     def test_step_done_needs_evidence(self):
@@ -116,18 +146,26 @@ class LintRulesTest(unittest.TestCase):
         self.assertTrue(any("FINDING-1" in e for e in lint(task, {A.REVIEW}).errors))
 
     def test_postmortem_deadline(self):
-        release = doc("release.md", {"status": "approved", "approved_by": "Ana", "approved_at": "2026-11-10T12:00:00-03:00",
-                                     "rollback": "no"}, {})
-        bug = doc("bug.md", {"type": "hotfix", "status": "approved", "approved_by": "Ana", "approved_at": NOW,
-                             "severity": "S1"}, {})
+        release = doc(
+            "release.md",
+            {"status": "approved", "approved_by": "Ana", "approved_at": "2026-11-10T12:00:00-03:00", "rollback": "no"},
+            {},
+        )
+        bug = doc(
+            "bug.md",
+            {"type": "hotfix", "status": "approved", "approved_by": "Ana", "approved_at": NOW, "severity": "S1"},
+            {},
+        )
         task = Task(card="9", documents={A.BUG: bug, A.RELEASE: release}, policy=FlowPolicy(postmortem_days=5))
         self.assertTrue(any("postmortem pending" in e for e in lint(task).errors))
 
 
 class SecurityTest(unittest.TestCase):
     def test_redacts_secrets_and_personal_data(self):
-        text = ("Authorization: Bearer abc.def.ghi password=hunter2 cpf 123.456.789-09 "
-                "mail ana@hospital.org token: s3cr3t eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJlX3h4")
+        text = (
+            "Authorization: Bearer abc.def.ghi password=hunter2 cpf 123.456.789-09 "
+            "mail ana@hospital.org token: s3cr3t eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJlX3h4"
+        )
         clean, count = Redactor().redact(text)
         for secret in ("abc.def.ghi", "hunter2", "123.456.789-09", "ana@hospital.org", "s3cr3t", "eyJhbGci"):
             self.assertNotIn(secret, clean)
@@ -153,7 +191,9 @@ class IntegrationAdaptersTest(unittest.TestCase):
         with self.assertRaises(FlowError):
             CheckMergeRequestApprovals(gateway, ApprovalPolicy()).execute()
         human = lambda url, headers, data, method: {"approved_by": [{"user": {"username": "ana", "name": "Ana"}}]}
-        names = CheckMergeRequestApprovals(GitLabMergeRequestGateway(self.ENV, "TOKEN", human), ApprovalPolicy()).execute()
+        names = CheckMergeRequestApprovals(
+            GitLabMergeRequestGateway(self.ENV, "TOKEN", human), ApprovalPolicy()
+        ).execute()
         self.assertEqual(names, ["ana"])
 
     @staticmethod
@@ -163,6 +203,7 @@ class IntegrationAdaptersTest(unittest.TestCase):
         def fake(url, headers, data, method):
             calls.append((url, method, data, headers))
             return answer(url) if answer else {}
+
         return calls, fake
 
     def test_redmine_update_payload(self):
@@ -209,10 +250,15 @@ class EvaluationTest(unittest.TestCase):
 class TraceIdNamesTest(unittest.TestCase):
     def test_ids_are_whole_words(self):
         from orchstudio.domain.identifiers import KINDS, ids_in
-        self.assertEqual({"CRITERION", "RULE", "DECISION", "TEST", "TASK", "PROMPT", "DEVIATION", "FINDING", "DEFECT", "ACTION"},
-                         set(KINDS))
-        self.assertEqual(["CRITERION-1", "DECISION-2", "PROMPT-3", "DEVIATION-4", "FINDING-5", "TASK-6"],
-                         ids_in("CRITERION-1 DECISION-2 PROMPT-3 DEVIATION-4 FINDING-5 TASK-06"))
+
+        self.assertEqual(
+            {"CRITERION", "RULE", "DECISION", "TEST", "TASK", "PROMPT", "DEVIATION", "FINDING", "DEFECT", "ACTION"},
+            set(KINDS),
+        )
+        self.assertEqual(
+            ["CRITERION-1", "DECISION-2", "PROMPT-3", "DEVIATION-4", "FINDING-5", "TASK-6"],
+            ids_in("CRITERION-1 DECISION-2 PROMPT-3 DEVIATION-4 FINDING-5 TASK-06"),
+        )
         self.assertEqual([], ids_in("REQ-1 DEC-2 STEP-3 DEV-4 FIND-5"))
         self.assertEqual(["DEFECT-1", "DEVIATION-2", "DECISION-3"], ids_in("DEFECT-1 DEVIATION-2 DECISION-3"))
 
@@ -224,6 +270,7 @@ if __name__ == "__main__":
 class QuestionReopenTest(unittest.TestCase):
     def test_an_answer_can_be_taken_back_and_the_text_returns_to_what_it_was(self):
         from orchstudio.domain.questions import answer, reopen
+
         text = "- **QUESTION-1** [open] A ou B?\n  - opção: A\n  - opção: B\n- **QUESTION-2** [open] C?\n"
         answered = answer(text, "QUESTION-1", "A", "Ana", "2026-12-03")
         self.assertIn("- resposta: A (Ana, 2026-12-03)", answered)

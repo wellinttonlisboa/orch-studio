@@ -1,12 +1,13 @@
 """Configuration: .orch/config.json merged over safe defaults."""
+
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..domain.orchestration import OrchestrationPolicy
 from ..domain.models import ModelPolicy
+from ..domain.orchestration import OrchestrationPolicy
 from ..domain.policies import ApprovalPolicy, FlowPolicy
 from ..domain.security import Redactor
 from ..domain.testing import TestPolicy
@@ -22,27 +23,67 @@ DEFAULTS = {
     "redact_patterns": [],
     "max_log_kb": 256,
     "test_suites": {},
-    "code_analysis": {"tools": {}, "sonarqube": {}, "gate": {"max_blocker": 0, "max_major": 0, "require_sonar_ok": True}},
+    "code_analysis": {
+        "tools": {},
+        "sonarqube": {},
+        "gate": {"max_blocker": 0, "max_major": 0, "require_sonar_ok": True},
+    },
     "orchestrator": {
         "agent": {
-            "command": ["claude", "-p", "{prompt}", "--output-format", "stream-json", "--verbose",
-                        "--permission-mode", "acceptEdits"],
+            "command": [
+                "claude",
+                "-p",
+                "{prompt}",
+                "--output-format",
+                "stream-json",
+                "--verbose",
+                "--permission-mode",
+                "acceptEdits",
+            ],
             "timeout": 2700,
             "env": {},
             # Which LLM runs each piece of work (domain/models.py): the most specific rule wins (activity key
             # prefix, skill, phase, default); empty = the agent's own default. Aliases or full model ids.
-            "models": {"mode": "auto", "fixed": "", "default": "",
-                       "by_phase": {"planning": "opus", "implementation": "sonnet", "quality": "sonnet",
-                                    "release": "haiku"},
-                       "by_skill": {"review": "opus"},
-                       "by_activity": {}},
+            "models": {
+                "mode": "auto",
+                "fixed": "",
+                "default": "",
+                "by_phase": {"planning": "opus", "implementation": "sonnet", "quality": "sonnet", "release": "haiku"},
+                "by_skill": {"review": "opus"},
+                "by_activity": {},
+            },
             # Names the settings offer that the agent knows only by a full id (Claude Code knows haiku, sonnet and
             # opus as aliases).
             "model_ids": {"fable": "claude-fable-5-2"},
             "max_turns": None,
             # Commands a headless skill may run without asking (no one is there to approve): the stack's build and
             # test tools. Passed to claude -p as --allowedTools; add the ones of your stack.
-            "allowed_tools": ["Read", "Edit", "Write", "Glob", "Grep", "Task", "Agent", "Bash(orch *)", "Bash(git *)", "Bash(java *)", "Bash(javac *)", "Bash(./mvnw *)", "Bash(mvn *)", "Bash(./gradlew *)", "Bash(gradle *)", "Bash(npm *)", "Bash(npx *)", "Bash(node *)", "Bash(python *)", "Bash(python3 *)", "Bash(pytest *)", "Bash(go *)", "Bash(dotnet *)", "Bash(make *)"],
+            "allowed_tools": [
+                "Read",
+                "Edit",
+                "Write",
+                "Glob",
+                "Grep",
+                "Task",
+                "Agent",
+                "Bash(orch *)",
+                "Bash(git *)",
+                "Bash(java *)",
+                "Bash(javac *)",
+                "Bash(./mvnw *)",
+                "Bash(mvn *)",
+                "Bash(./gradlew *)",
+                "Bash(gradle *)",
+                "Bash(npm *)",
+                "Bash(npx *)",
+                "Bash(node *)",
+                "Bash(python *)",
+                "Bash(python3 *)",
+                "Bash(pytest *)",
+                "Bash(go *)",
+                "Bash(dotnet *)",
+                "Bash(make *)",
+            ],
         },
         "max_parallel": 3,
         "max_attempts": 3,
@@ -55,9 +96,16 @@ DEFAULTS = {
         "notify_webhook_env": "ORCH_NOTIFY_WEBHOOK",
     },
     "required_test_levels": TestPolicy().required_levels,
-    "tracker": {"kind": "none", "url_env": "ORCH_TRACKER_URL", "token_env": "ORCH_TRACKER_TOKEN",
-                "user_env": "ORCH_TRACKER_USER", "project": "", "card_pattern": r"(\d{2,})",
-                "status_by_stage": {}, "type_by_kind": {"Feature": "feature", "Bug": "bug", "Hotfix": "hotfix"}},
+    "tracker": {
+        "kind": "none",
+        "url_env": "ORCH_TRACKER_URL",
+        "token_env": "ORCH_TRACKER_TOKEN",
+        "user_env": "ORCH_TRACKER_USER",
+        "project": "",
+        "card_pattern": r"(\d{2,})",
+        "status_by_stage": {},
+        "type_by_kind": {"Feature": "feature", "Bug": "bug", "Hotfix": "hotfix"},
+    },
 }
 
 
@@ -89,10 +137,12 @@ class AppConfig:
         merged = {**DEFAULTS["orchestrator"], **self.raw.get("orchestrator", {})}
         merged["agent"] = {**DEFAULTS["orchestrator"]["agent"], **merged.get("agent", {})}
         models = (self.raw.get("orchestrator", {}).get("agent") or {}).get("models")
-        if isinstance(models, dict):   # a project's rules go over the kit's, one table at a time
+        if isinstance(models, dict):  # a project's rules go over the kit's, one table at a time
             base = DEFAULTS["orchestrator"]["agent"]["models"]
-            merged["agent"]["models"] = {k: ({**base[k], **(models.get(k) or {})} if isinstance(base[k], dict)
-                                             else models.get(k, base[k])) for k in base}
+            merged["agent"]["models"] = {
+                k: ({**base[k], **(models.get(k) or {})} if isinstance(base[k], dict) else models.get(k, base[k]))
+                for k in base
+            }
         return merged
 
     @property
@@ -104,12 +154,17 @@ class AppConfig:
         o = self.orchestrator
         suites = o.get("test_suites")
         return OrchestrationPolicy(
-            max_parallel=int(o["max_parallel"]), max_attempts=int(o["max_attempts"]),
-            max_repairs=int(o["max_repairs"]), max_fix_loops=int(o["max_fix_loops"]),
+            max_parallel=int(o["max_parallel"]),
+            max_attempts=int(o["max_attempts"]),
+            max_repairs=int(o["max_repairs"]),
+            max_fix_loops=int(o["max_fix_loops"]),
             max_iterations=int(o["max_iterations"]),
             budget_usd=float(o["budget_usd"]) if o.get("budget_usd") is not None else None,
             test_suites=tuple(suites) if suites is not None else None,
-            code_scan=bool(self.code_analysis.get("tools") or (self.code_analysis.get("sonarqube") or {}).get("project_key")))
+            code_scan=bool(
+                self.code_analysis.get("tools") or (self.code_analysis.get("sonarqube") or {}).get("project_key")
+            ),
+        )
 
     def applies(self, entry: dict) -> bool:
         """An entry with "requires" (paths such as "mvnw" or "web/package.json") applies only when all of them exist
@@ -120,10 +175,16 @@ class AppConfig:
     def not_applicable(self) -> list[str]:
         """Suites and analyzers left out because the repository lacks what they require (for orch doctor)."""
         raw = {**DEFAULTS["code_analysis"], **self.raw.get("code_analysis", {})}
-        out = [f"test suite '{n}' (needs {', '.join(map(str, s.get('requires') or []))})"
-               for n, s in (self.raw.get("test_suites") or {}).items() if not self.applies(s)]
-        out += [f"analyzer '{n}' (needs {', '.join(map(str, t.get('requires') or []))})"
-                for n, t in (raw.get("tools") or {}).items() if not self.applies(t)]
+        out = [
+            f"test suite '{n}' (needs {', '.join(map(str, s.get('requires') or []))})"
+            for n, s in (self.raw.get("test_suites") or {}).items()
+            if not self.applies(s)
+        ]
+        out += [
+            f"analyzer '{n}' (needs {', '.join(map(str, t.get('requires') or []))})"
+            for n, t in (raw.get("tools") or {}).items()
+            if not self.applies(t)
+        ]
         sonar = raw.get("sonarqube") or {}
         if sonar.get("project_key") and not self.applies(sonar):
             out.append(f"sonarqube (needs {', '.join(map(str, sonar.get('requires') or []))})")
@@ -152,7 +213,8 @@ class AppConfig:
 
 
 def find_root(start: Path) -> Path:
-    from .renames import move_repository   # 2.0.0: a repository of sdd-kit still has .sdd/
+    from .renames import move_repository  # 2.0.0: a repository of sdd-kit still has .sdd/
+
     start = start.resolve()
     for candidate in (start, *start.parents):
         if (candidate / ".orch").is_dir():

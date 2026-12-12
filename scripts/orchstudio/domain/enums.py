@@ -1,4 +1,5 @@
 """Value sets of the ubiquitous language. Values are stored in artifacts, so they never change casually."""
+
 from __future__ import annotations
 
 from enum import Enum
@@ -23,7 +24,7 @@ class TaskType(_ValueEnum):
 class ArtifactKind(_ValueEnum):
     FEATURE = "feature"
     BUG = "bug"
-    ANALYSIS = "analysis"   # the technical analysis, first part of plan.md
+    ANALYSIS = "analysis"  # the technical analysis, first part of plan.md
     TEST_DESIGN = "test-design"
     TASKS = "tasks"
     REVIEW = "review"

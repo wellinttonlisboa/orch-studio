@@ -12,6 +12,7 @@ Wired in .claude/settings.json (and in the frontmatter of the review subagents):
 
 A hook never breaks a session: on any unexpected error it prints nothing and exits 0.
 """
+
 from __future__ import annotations
 
 import json
@@ -29,8 +30,13 @@ TASK_FILE = re.compile(r"^specs/([^/]+)/")
 
 
 def _deny(reason: str) -> dict:
-    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                   "permissionDecisionReason": f"orch: {reason}"}}
+    return {
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": f"orch: {reason}",
+        }
+    }
 
 
 def _context(event: str, text: str) -> dict:
@@ -63,7 +69,9 @@ def _new_and_old_text(root: Path, tool: str, tool_input: dict, relative: str) ->
 def pre_tool_use(root: Path, data: dict, allow_write: list[str], permits=None) -> dict | None:
     tool, tool_input = data.get("tool_name", ""), data.get("tool_input") or {}
     if tool == "Bash":
-        reason = guardrails.forbidden_command(tool_input.get("command", ""), permits, agent=bool(os.environ.get("ORCH_AGENT")))
+        reason = guardrails.forbidden_command(
+            tool_input.get("command", ""), permits, agent=bool(os.environ.get("ORCH_AGENT"))
+        )
         return _deny(reason) if reason else None
     if tool not in WRITE_TOOLS:
         return None
@@ -78,17 +86,25 @@ def pre_tool_use(root: Path, data: dict, allow_write: list[str], permits=None) -
     if TASK_FILE.match(relative):
         before, after = _new_and_old_text(root, tool, tool_input, relative)
         if guardrails.adds_approval(before, after):
-            return _deny("agents never approve: status approved, approved_by and approved_at are written only by "
-                         "orch approve, after the developer chooses Aprovar in the chat")
+            return _deny(
+                "agents never approve: status approved, approved_by and approved_at are written only by "
+                "orch approve, after the developer chooses Aprovar in the chat"
+            )
         if answers_added(before, after):
-            return _deny("only a developer answers open questions: ask the developer (one question at a time) and "
-                         "record the answer with orch answer <card> QUESTION-n --text \"...\"")
+            return _deny(
+                "only a developer answers open questions: ask the developer (one question at a time) and "
+                'record the answer with orch answer <card> QUESTION-n --text "..."'
+            )
         if guardrails.accepts_findings(before, after):
-            return _deny("only a developer accepts findings: ask 'Aceitar quais achados de <card>?' and then run "
-                         "orch accept <card> FINDING-n --reason \"...\"")
+            return _deny(
+                "only a developer accepts findings: ask 'Aceitar quais achados de <card>?' and then run "
+                'orch accept <card> FINDING-n --reason "..."'
+            )
         if guardrails.changes_verdict(before, after):
-            return _deny("only a developer changes the verdict: ask 'Veredito de <card>?' and then run "
-                         "orch verdict <card> <value> --reason \"...\"")
+            return _deny(
+                "only a developer changes the verdict: ask 'Veredito de <card>?' and then run "
+                'orch verdict <card> <value> --reason "..."'
+            )
     return None
 
 
@@ -100,11 +116,13 @@ def _permits(container):
         if action == "answer":
             return grants.heard(value or "")
         return grants.allows(card, action, targets, value)
+
     return permits
 
 
 def user_prompt_submit(container, data: dict) -> dict | None:
     from .questions import card_from_branch
+
     prompt = data.get("prompt", "")
     container.grants.said(prompt)
     granted = grant_rules.from_prompt(prompt, card_from_branch(container, None))
@@ -114,15 +132,20 @@ def user_prompt_submit(container, data: dict) -> dict | None:
         return None
     g = granted[0]
     what = ", ".join(g.targets) if g.targets else "what is waiting"
-    return _context("UserPromptSubmit", f"The developer typed /orch-approve: approving {what} of {g.card} is granted for "
-                                        f"{grant_rules.GRANT_MINUTES} minutes. Run orch approve {g.card} --yes.")
+    return _context(
+        "UserPromptSubmit",
+        f"The developer typed /orch-approve: approving {what} of {g.card} is granted for "
+        f"{grant_rules.GRANT_MINUTES} minutes. Run orch approve {g.card} --yes.",
+    )
 
 
-NEXT_COMMAND = {"approve": "orch approve {card} --yes",
-                "deploy": "orch deploy {card} --env {value} --version <a versão publicada, pergunte se não souber>",
-                "validate": "orch validate {card} {targets} --evidence <arquivo ou link que o desenvolvedor der>",
-                "verdict": "orch verdict {card} {value} --reason \"<the developer's reason>\"",
-                "accept": "orch accept {card} {targets}"}
+NEXT_COMMAND = {
+    "approve": "orch approve {card} --yes",
+    "deploy": "orch deploy {card} --env {value} --version <a versão publicada, pergunte se não souber>",
+    "validate": "orch validate {card} {targets} --evidence <arquivo ou link que o desenvolvedor der>",
+    "verdict": 'orch verdict {card} {value} --reason "<the developer\'s reason>"',
+    "accept": "orch accept {card} {targets}",
+}
 
 
 def _chat_decisions(container, data: dict) -> dict | None:
@@ -134,8 +157,11 @@ def _chat_decisions(container, data: dict) -> dict | None:
         container.grants.issue(grant, data.get("session_id", ""))
     if not grants:
         return None
-    lines = [f"The developer decided ({g.by}); now run: " + NEXT_COMMAND[g.action].format(
-        card=g.card, value=g.value or "", targets=" ".join(g.targets or ())) for g in grants]
+    lines = [
+        f"The developer decided ({g.by}); now run: "
+        + NEXT_COMMAND[g.action].format(card=g.card, value=g.value or "", targets=" ".join(g.targets or ()))
+        for g in grants
+    ]
     return _context("PostToolUse", "\n".join(lines) + f"\n(valid for {grant_rules.GRANT_MINUTES} minutes, once)")
 
 
@@ -169,9 +195,12 @@ def post_tool_use(container, root: Path, data: dict) -> dict | None:
 
 def session_start(container, root: Path) -> dict | None:
     from .questions import card_from_branch
+
     card = container.env.get("ORCH_CARD") or card_from_branch(container, None)
-    lines = ["This repository follows the orch flow (AGENTS.md). Developers drive it with /orch and the /orch-* skills; "
-             "agents never approve."]
+    lines = [
+        "This repository follows the orch flow (AGENTS.md). Developers drive it with /orch and the /orch-* skills; "
+        "agents never approve."
+    ]
     if card and container.config.cards_dir.joinpath(card).is_dir():
         view = container.next_action().execute(card)
         lines.append(f"Current task {card} ({view.task_type}), stage {view.stage}. Next: {view.hint}")

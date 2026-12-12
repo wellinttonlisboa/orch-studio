@@ -1,4 +1,5 @@
 """Scoring of a skill output against a reference artifact (offline evals)."""
+
 from __future__ import annotations
 
 import difflib
@@ -31,6 +32,8 @@ def score(reference: Document, candidate: Document, headings: list[str], ref_tex
     total = WEIGHTS["sections"] * sections + WEIGHTS["id_recall"] * recall + WEIGHTS["similarity"] * similarity
     return EvalScore(
         artifact=candidate.get("artifact") or reference.get("artifact"),
-        sections=round(sections, 3), id_recall=round(recall, 3),
-        similarity=round(similarity, 3), score=round(total, 3),
+        sections=round(sections, 3),
+        id_recall=round(recall, 3),
+        similarity=round(similarity, 3),
+        score=round(total, 3),
     )

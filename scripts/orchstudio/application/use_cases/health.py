@@ -3,11 +3,12 @@ this repository has a pending item (a required check that failed), or no run cov
 developer's git user or Python, orch runs no command. The way out is orch doctor (and orch doctor --fix, which solves what
 it can: by itself when it is safe, after a confirmation when it suggests something, such as the first sprint).
 """
+
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from ...domain.health import WORK_CHECKS, Check, pending, warnings
 
@@ -37,28 +38,52 @@ class Health:
         repo = self._db.latest("repo", self._root()) if self._in_repo() else None
         reasons: list[str] = []
         items: list[dict] = []
-        if machine is None or repo is None and self._in_repo():
+        if machine is None or (repo is None and self._in_repo()):
             reasons.append("never")
-        elif machine["fingerprint"] != self._machine_fingerprint() or \
-                (repo is not None and repo["fingerprint"] != self._repo_fingerprint()):
+        elif machine["fingerprint"] != self._machine_fingerprint() or (
+            repo is not None and repo["fingerprint"] != self._repo_fingerprint()
+        ):
             reasons.append("stale")
         for run in (machine, repo):
             if run:
                 items += [{**ch, "scope": run["scope"]} for ch in run["checks"] if not ch["ok"] and ch["required"]]
         if not any(i["key"] == "git-user" for i in items):
             vcs = self._c.vcs
-            missing = [k for k, v in (("user.name", vcs.user_name()), ("user.email", vcs.user_email())) if not v.strip()]
+            missing = [
+                k for k, v in (("user.name", vcs.user_name()), ("user.email", vcs.user_email())) if not v.strip()
+            ]
             if missing:
-                items.append({"key": "git-user", "name": "git user", "ok": False, "required": True, "scope": "machine",
-                              "detail": f"{', '.join(missing)} not set", "how": "manual",
-                              "fix": " && ".join(f'git config --global {k} "..."' for k in missing), "fixed": ""})
+                items.append(
+                    {
+                        "key": "git-user",
+                        "name": "git user",
+                        "ok": False,
+                        "required": True,
+                        "scope": "machine",
+                        "detail": f"{', '.join(missing)} not set",
+                        "how": "manual",
+                        "fix": " && ".join(f'git config --global {k} "..."' for k in missing),
+                        "fixed": "",
+                    }
+                )
         if items:
             reasons.append("pending")
         checked = max((r["ts"] for r in (machine, repo) if r), default="")
-        warns = [{**ch, "scope": r["scope"]} for r in (machine, repo) if r for ch in r["checks"]
-                 if not ch["ok"] and not ch["required"]]
-        return {"ok": not reasons, "reasons": reasons, "pending": items, "warnings": warns, "checked": checked,
-                "version": self._version}
+        warns = [
+            {**ch, "scope": r["scope"]}
+            for r in (machine, repo)
+            if r
+            for ch in r["checks"]
+            if not ch["ok"] and not ch["required"]
+        ]
+        return {
+            "ok": not reasons,
+            "reasons": reasons,
+            "pending": items,
+            "warnings": warns,
+            "checked": checked,
+            "version": self._version,
+        }
 
     def blocked(self) -> dict | None:
         status = self.status()
@@ -71,15 +96,21 @@ class Health:
         work = [w for w in status["warnings"] if w["key"] in WORK_CHECKS]
         if status["ok"] and not work:
             return None
-        return {**status, "ok": False, "reasons": [*status["reasons"], *(["work"] if work else [])],
-                "pending": [*status["pending"], *work]}
+        return {
+            **status,
+            "ok": False,
+            "reasons": [*status["reasons"], *(["work"] if work else [])],
+            "pending": [*status["pending"], *work],
+        }
 
     # --------------------------------------------------------------- doctor
-    def check(self, fix: bool = False, confirm: Callable[[str], bool] = lambda question: False,
-              only: set[str] | None = None) -> dict:
+    def check(
+        self, fix: bool = False, confirm: Callable[[str], bool] = lambda question: False, only: set[str] | None = None
+    ) -> dict:
         """Runs every check, fixes what it may (only: just these keys), runs the checks again and keeps both
         scopes in the database."""
         from ...infrastructure.doctor import FIXES, run_doctor
+
         checks = run_doctor(self._c)
         notes: dict[str, str] = {}
         if fix:
@@ -93,7 +124,7 @@ class Health:
                     continue
                 try:
                     note = fixer(self._c, confirm)
-                except Exception as error:   # a fix that fails leaves the item pending, with the reason
+                except Exception as error:  # a fix that fails leaves the item pending, with the reason
                     note = f"failed: {error}"
                 if note:
                     notes[ch.key] = done[fixer] = note
@@ -105,9 +136,13 @@ class Health:
         return self.report(checks)
 
     def report(self, checks: list[Check]) -> dict:
-        return {"checks": [ch.to_dict() for ch in checks], "pending": [ch.to_dict() for ch in pending(checks)],
-                "warnings": [ch.to_dict() for ch in warnings(checks)], "ok": not pending(checks),
-                "version": self._version}
+        return {
+            "checks": [ch.to_dict() for ch in checks],
+            "pending": [ch.to_dict() for ch in pending(checks)],
+            "warnings": [ch.to_dict() for ch in warnings(checks)],
+            "ok": not pending(checks),
+            "version": self._version,
+        }
 
     def _save(self, checks: list[Check]) -> None:
         me = self._c.resolve_identity().current()
@@ -116,9 +151,18 @@ class Health:
             mine = [ch for ch in checks if ch.scope == scope]
             if scope == "repo" and not self._in_repo():
                 continue
-            self._db.save_run({
-                "ts": now, "scope": scope, "root": self._root() if scope == "repo" else "", "version": self._version,
-                "fingerprint": self._machine_fingerprint() if scope == "machine" else self._repo_fingerprint(),
-                "user": me.user, "client": me.client, "blocking": len(pending(mine)), "warnings": len(warnings(mine)),
-                "fixed": sum(1 for ch in mine if ch.fixed and not ch.fixed.startswith("failed"))},
-                [ch.to_dict() for ch in mine])
+            self._db.save_run(
+                {
+                    "ts": now,
+                    "scope": scope,
+                    "root": self._root() if scope == "repo" else "",
+                    "version": self._version,
+                    "fingerprint": self._machine_fingerprint() if scope == "machine" else self._repo_fingerprint(),
+                    "user": me.user,
+                    "client": me.client,
+                    "blocking": len(pending(mine)),
+                    "warnings": len(warnings(mine)),
+                    "fixed": sum(1 for ch in mine if ch.fixed and not ch.fixed.startswith("failed")),
+                },
+                [ch.to_dict() for ch in mine],
+            )

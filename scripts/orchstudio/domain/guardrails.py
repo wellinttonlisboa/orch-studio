@@ -3,6 +3,7 @@
 Claude Code hooks (orch hook ...) apply them before a tool runs, so the rule holds inside every session, not only
 when the engine is called. The engine keeps its own checks too: a hook can be disabled, the engine cannot.
 """
+
 from __future__ import annotations
 
 import fnmatch
@@ -21,9 +22,9 @@ ENGINE_FILES = {
     ".orch/grants/*": "approval grants come only from the developer's own action in the chat",
     "docs/adr/*": "ADRs are accepted by a developer in Orch Studio; agents propose them with orch knowledge propose",
     ".claude/rules/*": "project rules and memories are accepted by a developer in Orch Studio; agents propose them with "
-                       "orch knowledge propose",
+    "orch knowledge propose",
     ".orch/context/principles.md": "the project's principles change only by a developer: edit, raise the version and say "
-                                  "why in the commit; an agent records the question instead",
+    "why in the commit; an agent records the question instead",
 }
 
 # git commands that put work into the history: an agent never runs them, a developer commits with orch commit.
@@ -32,19 +33,19 @@ GIT_WRITE = re.compile(r"(?:^|[;&|(]\s*|\s)git\s+(?:-C\s+\S+\s+)?(?:commit|push|
 # orch subcommands a session driven by an agent must not run.
 DEVELOPERS_ONLY = {
     "approve": "only a developer approves: ask with the question 'Aprovar <card> (...)?' and wait for the choice, "
-               "or the developer types /orch-approve <card>",
+    "or the developer types /orch-approve <card>",
     "deploy": "only a developer records a deploy: ask 'Deploy de <card>?' and wait for the choice",
     "commit": "only a developer commits what an agent wrote: ask 'Commitar <card> (...)?' and wait for the choice; "
-              "agents never run git commit",
+    "agents never run git commit",
     "validate": "only the developer validates in homologação: ask 'Validação de <card>?' and wait for the choice",
     "verdict": "only a developer chooses the verdict: ask 'Veredito de <card>?' and wait for the choice",
     "accept": "only a developer accepts findings: ask 'Aceitar quais achados de <card>?' and wait for the choice",
     "answer": "the answer must be exactly the option label the developer chose or the text they typed (not a "
-              "description or a rewrite); put any detail in the artifact itself",
+    "description or a rewrite); put any detail in the artifact itself",
     "skills release": "only a developer releases a skill version, in their own terminal",
     "serve": "Orch Studio is the developer's app: they start orch serve in their own terminal",
     "mod": "orch mod is the door of the developer's Claude Code mod (orch-studio), not a command for agents: "
-           "use orch next, orch lint and the other orch commands",
+    "use orch next, orch lint and the other orch commands",
 }
 
 
@@ -103,16 +104,38 @@ def _orch_invocations(command: str) -> list[list[str]]:
         elif len(words) > 1 and words[0].rsplit("/", 1)[-1].split(".")[0] in ("python", "python3", "py"):
             script = next((i for i, w in enumerate(words[1:], 1) if w.endswith("orch.py")), None)
             if script is not None:
-                calls.append(words[script + 1:])
+                calls.append(words[script + 1 :])
     return calls
 
 
 GRANTS_DIR = re.compile(r"\.orch[/\\]+grants", re.IGNORECASE)
 
 
-VALUE_OPTIONS = {"--reason", "--text", "--artifact", "--until", "--note", "--bump", "--skill", "--phase", "--version", "--artifact",
-                 "--task", "--env", "--evidence", "--flag", "--rollout", "--pipeline", "--outcome", "--mode", "--budget", "--max-activities",
-                 "--title", "--type", "--severity", "--size"}
+VALUE_OPTIONS = {
+    "--reason",
+    "--text",
+    "--artifact",
+    "--until",
+    "--note",
+    "--bump",
+    "--skill",
+    "--phase",
+    "--version",
+    "--task",
+    "--env",
+    "--evidence",
+    "--flag",
+    "--rollout",
+    "--pipeline",
+    "--outcome",
+    "--mode",
+    "--budget",
+    "--max-activities",
+    "--title",
+    "--type",
+    "--severity",
+    "--size",
+}
 
 
 def positionals(args: list[str]) -> list[str]:
@@ -148,11 +171,27 @@ def developer_decision(args: list[str]) -> tuple[str, str | None, list[str], str
         return "commit", card, [], None
     if name == "deploy":
         env = (_option(args, "--env") or "").lower()
-        return "deploy", card, [], {"homologacao": "homolog", "homologação": "homolog", "staging": "homolog",
-                                    "hml": "homolog", "prod": "production", "producao": "production",
-                                    "produção": "production"}.get(env, env)
+        return (
+            "deploy",
+            card,
+            [],
+            {
+                "homologacao": "homolog",
+                "homologação": "homolog",
+                "staging": "homolog",
+                "hml": "homolog",
+                "prod": "production",
+                "producao": "production",
+                "produção": "production",
+            }.get(env, env),
+        )
     if name == "validate":
-        return "validate", card, [("REGRESSION" if w.lower().startswith("regress") else w.upper()) for w in pos[1:]], None
+        return (
+            "validate",
+            card,
+            [("REGRESSION" if w.lower().startswith("regress") else w.upper()) for w in pos[1:]],
+            None,
+        )
     if name == "verdict":
         return "verdict", card, [], pos[1] if len(pos) > 1 else None
     if name == "accept":
@@ -169,7 +208,7 @@ def forbidden_command(command: str, permits=None, agent: bool = False) -> str | 
     domain/grants.py); without it every decision that belongs to a developer is refused."""
     if GRANTS_DIR.search(command or ""):
         return ENGINE_FILES[".orch/grants/*"]
-    if agent and GIT_WRITE.search(command or ""):   # an agent of the flow; in their own chat the developer decides
+    if agent and GIT_WRITE.search(command or ""):  # an agent of the flow; in their own chat the developer decides
         return DEVELOPERS_ONLY["commit"]
     for args in _orch_invocations(command):
         if args[:2] == ["skills", "release"]:

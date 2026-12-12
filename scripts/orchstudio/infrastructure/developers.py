@@ -4,6 +4,7 @@ identity.json  in the developer's orch folder (~/.config/orch): this machine's d
 .orch/team.json in the project (in git): every developer and client that has worked on it, for names in metrics.
 .orch/sprints.json in the project (in git): the sprints the cards are created in.
 """
+
 from __future__ import annotations
 
 import getpass
@@ -70,6 +71,7 @@ class JsonTeamFile:
 
     def available(self) -> bool:
         from .kit import is_kit_source
+
         # only inside a project with orch: the kit itself (where its skills are released) is not one
         return self._orch_dir.is_dir() and not is_kit_source(self._orch_dir.parent)
 
@@ -92,7 +94,7 @@ class JsonSprintStore:
             try:
                 out.append(Sprint.from_dict(item))
             except (TypeError, ValueError):
-                continue   # a hand-edited entry that is not valid is skipped; orch doctor names it
+                continue  # a hand-edited entry that is not valid is skipped; orch doctor names it
         return out
 
     def invalid(self) -> list[str]:
@@ -126,6 +128,7 @@ class JsonModelSettings:
 
     def choice(self):
         from ..domain.models import Choice
+
         return Choice.from_dict(self.load())
 
     def available(self) -> dict:

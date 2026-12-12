@@ -1,18 +1,19 @@
 """Orch Studio app bundle (macOS): what `orch app install` writes. The Swift compile only runs on a Mac."""
+
 import json
 import plistlib
 import socket
 import sys
 import tempfile
 import threading
-import urllib.request
 import unittest
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from orchstudio.interface import desktop  # noqa: E402
-from orchstudio.interface.server import Studio, _bind  # noqa: E402
+from orchstudio.interface import desktop
+from orchstudio.interface.server import Studio, _bind
 
 
 class BundleTest(unittest.TestCase):
@@ -25,9 +26,10 @@ class BundleTest(unittest.TestCase):
             self.assertEqual(plist["CFBundleExecutable"], "OrchStudio")
             self.assertEqual(plist["CFBundleIconFile"], "AppIcon")
             self.assertTrue(plist["NSAppTransportSecurity"]["NSAllowsLocalNetworking"])
-            self.assertEqual(["orchstudio"], plist["CFBundleURLTypes"][0]["CFBundleURLSchemes"])   # Open in Studio
+            self.assertEqual(["orchstudio"], plist["CFBundleURLTypes"][0]["CFBundleURLSchemes"])  # Open in Studio
             from orchstudio.interface.claude_mod.pane import _launcher_only
-            self.assertTrue(_launcher_only(app))   # without swiftc the pane opens the browser on the view
+
+            self.assertTrue(_launcher_only(app))  # without swiftc the pane opens the browser on the view
             self.assertTrue((app / "Contents" / "Resources" / "AppIcon.icns").read_bytes().startswith(b"icns"))
             launcher = app / "Contents" / "MacOS" / "OrchStudio"
             self.assertTrue(launcher.stat().st_mode & 0o111)
@@ -54,6 +56,7 @@ class BundleTest(unittest.TestCase):
 class DesktopPortTest(unittest.TestCase):
     def test_the_app_uses_a_high_port_apart_from_the_terminal_one(self):
         from orchstudio.interface import server
+
         self.assertGreater(server.DESKTOP_PORT, 40000)
         self.assertNotEqual(server.DESKTOP_PORT, server.PORT)
 
@@ -68,7 +71,7 @@ class DesktopPortTest(unittest.TestCase):
                 self.assertNotEqual(studio.port, port)
                 self.assertEqual(httpd.server_address[1], studio.port)
                 threading.Thread(target=httpd.serve_forever, daemon=True).start()
-                page = urllib.request.urlopen(f"http://127.0.0.1:{studio.port}/")   # the Host check follows the port
+                page = urllib.request.urlopen(f"http://127.0.0.1:{studio.port}/")  # the Host check follows the port
                 self.assertEqual(page.status, 200)
                 httpd.shutdown()
             finally:

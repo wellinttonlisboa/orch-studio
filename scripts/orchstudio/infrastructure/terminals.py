@@ -4,6 +4,7 @@ worktree of a card or in the developer's home folder, and that keep running whil
 The output is kept in a buffer (the last BUFFER bytes); the browser reads it from an offset and waits for more, so a
 screen opened later shows what already happened. Input goes in as bytes. The developer's commands are written to the
 journal of the machine (local database) when they press Enter: who, what, where and in which terminal."""
+
 from __future__ import annotations
 
 import os
@@ -28,15 +29,15 @@ class Terminal:
     project: str
     cwd: str
     title: str
-    kind: str                 # project, worktree, home
+    kind: str  # project, worktree, home
     card: str = ""
     started: float = field(default_factory=time.time)
     pid: int = 0
     fd: int = -1
     data: bytearray = field(default_factory=bytearray)
-    base: int = 0             # offset of data[0] in the whole output
+    base: int = 0  # offset of data[0] in the whole output
     exit_code: int | None = None
-    line: str = ""            # what the developer typed since the last Enter (for the journal)
+    line: str = ""  # what the developer typed since the last Enter (for the journal)
     lock: threading.Condition = field(default_factory=threading.Condition)
 
     @property
@@ -44,13 +45,23 @@ class Terminal:
         return self.base + len(self.data)
 
     def view(self) -> dict:
-        return {"id": self.id, "project": self.project, "cwd": self.cwd, "title": self.title, "kind": self.kind,
-                "card": self.card, "started": self.started, "running": self.exit_code is None, "exit": self.exit_code}
+        return {
+            "id": self.id,
+            "project": self.project,
+            "cwd": self.cwd,
+            "title": self.title,
+            "kind": self.kind,
+            "card": self.card,
+            "started": self.started,
+            "running": self.exit_code is None,
+            "exit": self.exit_code,
+        }
 
 
 def available() -> bool:
     try:
         import pty  # noqa: F401
+
         return os.name == "posix"
     except ImportError:
         return False
@@ -79,11 +90,21 @@ class Terminals:
             raise TerminalError(f"no terminal {tid}")
         return term
 
-    def open(self, project: str, cwd: Path, title: str, kind: str, card: str = "", command: str = "",
-             cols: int = 120, rows: int = 32) -> Terminal:
+    def open(
+        self,
+        project: str,
+        cwd: Path,
+        title: str,
+        kind: str,
+        card: str = "",
+        command: str = "",
+        cols: int = 120,
+        rows: int = 32,
+    ) -> Terminal:
         if not available():
             raise TerminalError("the terminal needs macOS or Linux")
         import pty
+
         cwd = Path(cwd)
         if not cwd.is_dir():
             raise TerminalError(f"folder not found: {cwd}")
@@ -93,14 +114,15 @@ class Terminals:
         program = shutil.which(argv[0], path=env.get("PATH")) or argv[0]
         folder = str(cwd)
         pid, fd = pty.fork()
-        if pid == 0:   # the child: only system calls until exec (the studio has other threads)
+        if pid == 0:  # the child: only system calls until exec (the studio has other threads)
             try:
                 os.chdir(folder)
                 os.execve(program, argv, env)
             finally:
                 os._exit(127)
-        term = Terminal(id=uuid.uuid4().hex[:8], project=project, cwd=str(cwd), title=title, kind=kind, card=card,
-                        pid=pid, fd=fd)
+        term = Terminal(
+            id=uuid.uuid4().hex[:8], project=project, cwd=str(cwd), title=title, kind=kind, card=card, pid=pid, fd=fd
+        )
         self.resize(term, cols, rows)
         with self._lock:
             self.items[term.id] = term
@@ -145,7 +167,7 @@ class Terminals:
             if offset >= term.end and term.exit_code is None:
                 term.lock.wait(wait)
             start = max(offset, term.base)
-            out = bytes(term.data[start - term.base:])
+            out = bytes(term.data[start - term.base :])
             return out, term.end, term.exit_code is None
 
     def write(self, tid: str, data: str, who: str = "") -> None:
@@ -165,7 +187,7 @@ class Terminals:
                     self.journal(term, command, who)
             elif ch in ("\x7f", "\b"):
                 term.line = term.line[:-1]
-            elif ch == "\x03" or ch == "\x15":   # Ctrl+C, Ctrl+U: the line is gone
+            elif ch == "\x03" or ch == "\x15":  # Ctrl+C, Ctrl+U: the line is gone
                 term.line = ""
             elif ch == "\x1b" or ord(ch) < 32:
                 continue
@@ -176,6 +198,7 @@ class Terminals:
         import fcntl
         import struct
         import termios
+
         cols, rows = max(20, min(int(cols), 500)), max(5, min(int(rows), 200))
         try:
             fcntl.ioctl(term.fd, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))

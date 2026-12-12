@@ -1,5 +1,6 @@
 """The Orch Studio pane of the Claude Code mod: each tab's data from `orch mod pane`, the developer's own source control
 through `orch mod git`, and the full studio opened on the same view with `orch mod open`."""
+
 import json
 import socket
 import subprocess
@@ -11,7 +12,7 @@ from tests.test_cli import KIT, CliTestCase
 
 sys.path.insert(0, str(KIT / "scripts"))
 
-from orchstudio.interface.claude_mod.pane import age, bars, initials, status_line  # noqa: E402
+from orchstudio.interface.claude_mod.pane import age, bars, initials, status_line
 
 
 class PaneRulesTest(unittest.TestCase):
@@ -24,8 +25,10 @@ class PaneRulesTest(unittest.TestCase):
     def test_the_status_says_what_the_card_waits_for(self):
         gate = {"name": "plan", "choice": "approve", "waiting": [{"target": "plan"}], "openQuestions": []}
         self.assertEqual("◆ plan · approve plan", status_line({"situation": "you", "gate": gate}))
-        self.assertEqual("? 2 question(s) to answer",
-                         status_line({"situation": "you", "gate": {**gate, "openQuestions": ["Q1", "Q2"]}}))
+        self.assertEqual(
+            "? 2 question(s) to answer",
+            status_line({"situation": "you", "gate": {**gate, "openQuestions": ["Q1", "Q2"]}}),
+        )
         self.assertEqual("▶ implement:TASK-3", status_line({"situation": "agent"}, {"activity": "implement:TASK-3"}))
 
     def test_initials_and_age(self):
@@ -44,8 +47,10 @@ class PaneCliTest(CliTestCase):
         board = self.pane("board")
         self.assertEqual("1", board["sprint"]["id"])
         card = board["cards"][0]
-        self.assertEqual(("80", "ready", ["next", "todo", "todo", "todo"], "AD", True),
-                         (card["id"], card["situation"], card["bars"], card["initials"], card["mine"]))
+        self.assertEqual(
+            ("80", "ready", ["next", "todo", "todo", "todo"], "AD", True),
+            (card["id"], card["situation"], card["bars"], card["initials"], card["mine"]),
+        )
         view = self.pane("card", "80")
         self.assertEqual(["Define", "Plan", "Build", "Deliver"], [g["label"] for g in view["groups"]])
         self.assertEqual("1", view["sprint"]["id"])
@@ -69,13 +74,17 @@ class PaneCliTest(CliTestCase):
         # the card waits for a commit: committing in the pane closes that gate with the card in the message
         events = r.path / "specs" / "81" / ".state" / "events.jsonl"
         with events.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps({"card": "81", "ts": "2026-12-09T10:00:00-03:00", "type": "commit_pending",
-                                     "scope": "TASK-1"}) + "\n")
+            handle.write(
+                json.dumps(
+                    {"card": "81", "ts": "2026-12-09T10:00:00-03:00", "type": "commit_pending", "scope": "TASK-1"}
+                )
+                + "\n"
+            )
         self.assertEqual("81", self.pane("git")["pending"]["card"])
         done = json.loads(r.orch("mod", "git", "commit", "--text", "adiciona o arquivo"))
         self.assertIn("#81 adiciona o arquivo", done["done"])
         self.assertIsNone(done["pending"])
-        self.assertIn("f0.txt", [f["path"] for f in done["changed"]])   # only what was staged went in
+        self.assertIn("f0.txt", [f["path"] for f in done["changed"]])  # only what was staged went in
         self.assertIn("nothing staged", r.orch("mod", "git", "commit", "--text", "x", expect=1))
         json.loads(r.orch("mod", "git", "discard", "--targets", "f0.txt"))
         self.assertNotIn("f0.txt", [f["path"] for f in self.pane("git")["changed"]])
@@ -93,23 +102,32 @@ class PaneCliTest(CliTestCase):
         self.assertEqual([{"card": "82", "tokens": 1200}], today["byCard"])
         sprint = self.pane("usage")
         self.assertEqual(("1", 1200), (sprint["label"], sprint["total"]))
-        numbers = sprint["sprint"]   # the same numbers as the studio's Sprints screen
-        self.assertEqual(("current", 1, 0, 1), (numbers["state"], numbers["cards"], numbers["shipped"], numbers["parts"]["define"]))
+        numbers = sprint["sprint"]  # the same numbers as the studio's Sprints screen
+        self.assertEqual(
+            ("current", 1, 0, 1), (numbers["state"], numbers["cards"], numbers["shipped"], numbers["parts"]["define"])
+        )
         self.assertIsNone(self.pane("usage", "--period", "today")["sprint"])
-        self.assertIn("starts after it ends", r.orch("mod", "pane", "usage", "--period", "custom", "--start", "2026-12-10",
-                                                     "--end", "2026-12-01", expect=1))
+        self.assertIn(
+            "starts after it ends",
+            r.orch(
+                "mod", "pane", "usage", "--period", "custom", "--start", "2026-12-10", "--end", "2026-12-01", expect=1
+            ),
+        )
 
     def test_open_goes_to_the_app_only_on_a_mac_that_has_it(self):
         sys.path.insert(0, str(KIT / "scripts"))
         from orchstudio.interface.claude_mod import pane
         from orchstudio.interface.container import Container
+
         self.assertEqual("/p/x/c/7/live", pane._view_path("x", "runs", "7"))
         self.assertEqual("/p/x/sessions", pane._view_path("x", "runs", None))
         self.assertEqual("/p/x/files?panel=git", pane._view_path("x", "commit", None))
         c = Container(self.repo.path, dict(self.repo.env))
         if sys.platform != "darwin":
-            self.assertIsNone(pane.open_in_app(c, "card", "7"))   # elsewhere: the browser
-        self.assertIsNone(pane.open_in_app(Container(self.repo.path, {**self.repo.env, "ORCH_STUDIO_BROWSER": "1"}), "board"))
+            self.assertIsNone(pane.open_in_app(c, "card", "7"))  # elsewhere: the browser
+        self.assertIsNone(
+            pane.open_in_app(Container(self.repo.path, {**self.repo.env, "ORCH_STUDIO_BROWSER": "1"}), "board")
+        )
 
     def test_open_starts_the_studio_once_and_opens_the_same_view(self):
         with socket.socket() as s:
@@ -122,12 +140,12 @@ class PaneCliTest(CliTestCase):
             self.assertTrue(first["url"].startswith(f"http://127.0.0.1:{port}/p/"))
             self.assertTrue(first["url"].endswith("/c/83"))
             again = json.loads(self.repo.orch("mod", "open", "commit", env=env))
-            self.assertFalse(again["started"])   # the same studio, with its key kept for the terminal
+            self.assertFalse(again["started"])  # the same studio, with its key kept for the terminal
             self.assertTrue(again["url"].endswith("/files?panel=git"))
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as page:
                 self.assertEqual(200, page.status)
         finally:
-            try:   # the studio started for the test (pkill is not on Windows; there the process ends with the run)
+            try:  # the studio started for the test (pkill is not on Windows; there the process ends with the run)
                 subprocess.run(["pkill", "-f", f"serve --no-open --port {port}"], check=False)
             except OSError:
                 pass

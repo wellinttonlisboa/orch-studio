@@ -4,6 +4,7 @@ The scanner (infrastructure/project_scanner.py) fills a ProjectProfile from the 
 text of the AGENTS.md blocks and the .orch/context files, and into the test suites of .orch/config.json. The init
 skill then confirms and completes what needs reading the code (purpose, architecture, conventions, glossary).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -11,9 +12,9 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class Command:
-    action: str         # build, unit tests, integration tests, lint, run
+    action: str  # build, unit tests, integration tests, lint, run
     command: str
-    source: str         # where it came from: "pom.xml", "package.json script test", "detected main method"
+    source: str  # where it came from: "pom.xml", "package.json script test", "detected main method"
 
 
 @dataclass(frozen=True)
@@ -21,20 +22,20 @@ class Folder:
     path: str
     files: int
     main_language: str
-    role: str = ""      # source, tests, web, docs, scripts, config, compiled output...
+    role: str = ""  # source, tests, web, docs, scripts, config, compiled output...
 
 
 @dataclass
 class ProjectProfile:
-    languages: list[tuple[str, int]] = field(default_factory=list)     # (language, files), most files first
-    build_tools: list[str] = field(default_factory=list)              # Maven (mvnw), Gradle, npm, pip...
-    frameworks: list[str] = field(default_factory=list)               # Spring Boot, JUnit 5, React, pytest...
+    languages: list[tuple[str, int]] = field(default_factory=list)  # (language, files), most files first
+    build_tools: list[str] = field(default_factory=list)  # Maven (mvnw), Gradle, npm, pip...
+    frameworks: list[str] = field(default_factory=list)  # Spring Boot, JUnit 5, React, pytest...
     commands: list[Command] = field(default_factory=list)
     folders: list[Folder] = field(default_factory=list)
     ci: list[str] = field(default_factory=list)
     containers: list[str] = field(default_factory=list)
     commit_style: str = ""
-    test_entry: str = ""                                               # e.g. walletddd.WalletTest (main-based tests)
+    test_entry: str = ""  # e.g. walletddd.WalletTest (main-based tests)
 
     def command(self, action: str) -> Command | None:
         return next((c for c in self.commands if c.action == action), None)
@@ -66,7 +67,9 @@ def stack_block(p: ProjectProfile, day: str) -> str:
         parts.append(f"- CI: {', '.join(p.ci)}.")
     if p.commands:
         parts.append("")
-        parts.append(_table(("Ação", "Comando", "Origem"), [(c.action, f"`{c.command}`", c.source) for c in p.commands]))
+        parts.append(
+            _table(("Ação", "Comando", "Origem"), [(c.action, f"`{c.command}`", c.source) for c in p.commands])
+        )
     return "\n".join(parts)
 
 
@@ -88,15 +91,22 @@ def testing_context(p: ProjectProfile, day: str) -> str:
         if c:
             rows.append((action.split()[0], f"`{c.command}`", c.source))
     tools = [f for f in p.frameworks if f in TEST_FRAMEWORKS]
-    body = [f"# Testes\n\n<!-- {DETECTED.format(day=day)} A skill test lê este arquivo antes de planejar e de "
-            f"executar. -->\n",
-            f"Ferramentas de teste encontradas: {', '.join(tools) or 'nenhuma biblioteca de teste conhecida'}."]
+    body = [
+        f"# Testes\n\n<!-- {DETECTED.format(day=day)} A skill test lê este arquivo antes de planejar e de "
+        f"executar. -->\n",
+        f"Ferramentas de teste encontradas: {', '.join(tools) or 'nenhuma biblioteca de teste conhecida'}.",
+    ]
     if p.test_entry:
-        body.append(f"Os testes rodam pelo `main` de `{p.test_entry}`, sem JUnit: o `orch test-run` usa "
-                    f"`results: exit_code` (saída 0 = todos os casos do nível passaram).")
+        body.append(
+            f"Os testes rodam pelo `main` de `{p.test_entry}`, sem JUnit: o `orch test-run` usa "
+            f"`results: exit_code` (saída 0 = todos os casos do nível passaram)."
+        )
     body.append("")
-    body.append(_table(("Nível", "Comando", "Origem"), rows) if rows else
-                "Nenhum comando de teste encontrado: a skill init descobre e registra aqui e em `test_suites`.")
+    body.append(
+        _table(("Nível", "Comando", "Origem"), rows)
+        if rows
+        else "Nenhum comando de teste encontrado: a skill init descobre e registra aqui e em `test_suites`."
+    )
     body.append("""
 ## Regras
 
@@ -109,8 +119,24 @@ def testing_context(p: ProjectProfile, day: str) -> str:
     return "\n".join(body)
 
 
-TEST_FRAMEWORKS = ("JUnit 5", "JUnit 4", "TestNG", "Mockito", "AssertJ", "RestAssured", "Testcontainers", "Jest",
-                   "Vitest", "Playwright", "Cypress", "pytest", "unittest", "Go test", "xUnit", "NUnit")
+TEST_FRAMEWORKS = (
+    "JUnit 5",
+    "JUnit 4",
+    "TestNG",
+    "Mockito",
+    "AssertJ",
+    "RestAssured",
+    "Testcontainers",
+    "Jest",
+    "Vitest",
+    "Playwright",
+    "Cypress",
+    "pytest",
+    "unittest",
+    "Go test",
+    "xUnit",
+    "NUnit",
+)
 
 
 def test_suites(p: ProjectProfile) -> dict:
@@ -125,8 +151,12 @@ def test_suites(p: ProjectProfile) -> dict:
         if p.test_entry or not c.source.startswith(("pom.xml", "build.gradle")):
             suite["results"] = "exit_code"
         else:
-            suite["reports"] = ["target/surefire-reports/TEST-*.xml" if "mvn" in c.command and level == "unit"
-                                else "target/failsafe-reports/TEST-*.xml" if "mvn" in c.command
-                                else "build/test-results/**/TEST-*.xml"]
+            suite["reports"] = [
+                "target/surefire-reports/TEST-*.xml"
+                if "mvn" in c.command and level == "unit"
+                else "target/failsafe-reports/TEST-*.xml"
+                if "mvn" in c.command
+                else "build/test-results/**/TEST-*.xml"
+            ]
         suites[level] = suite
     return suites
