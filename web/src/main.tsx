@@ -16,7 +16,9 @@ if (!token) {
     <main style={{ padding: 48, maxWidth: 620 }}>
       <h1>Orch Studio</h1>
       <p style={{ color: "#a1a1aa", lineHeight: 1.6 }}>
-        {t("Abra o link que o orch serve mostrou no terminal. Ele traz a chave desta sessão, e só quem abriu o servidor tem esse link.")}
+        {t(
+          "Abra o link que o orch serve mostrou no terminal. Ele traz a chave desta sessão, e só quem abriu o servidor tem esse link.",
+        )}
       </p>
     </main>,
   );
@@ -24,7 +26,9 @@ if (!token) {
   const studio = new Studio(new HttpStudioApi(token, "", lang), new SseLiveEvents(token));
   root.render(
     <StrictMode>
-      <StudioProvider studio={studio}><App /></StudioProvider>
+      <StudioProvider studio={studio}>
+        <App />
+      </StudioProvider>
     </StrictMode>,
   );
 }

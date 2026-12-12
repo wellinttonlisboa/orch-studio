@@ -12,28 +12,41 @@ import type { GitStatus } from "../domain/git.ts";
 
 /** How far a project is prepared for orch: linked to Claude Code, its code read, what AGENTS.md still misses. */
 export interface InitStatus {
-  prepared: boolean; claude: boolean; empty: string[]; needed: boolean; agent: boolean; running: boolean; log: string;
+  prepared: boolean;
+  claude: boolean;
+  empty: string[];
+  needed: boolean;
+  agent: boolean;
+  running: boolean;
+  log: string;
 }
 import type { FileContent, FileTree, FolderListing, Project, UpdateCheck, UpdateJob } from "../domain/project.ts";
 import type { SprintReport, Sprints } from "../domain/sprint.ts";
 
-export interface SprintForm { name?: string; start?: string; days?: number; end?: string; goal?: string; off?: string[] }
+export interface SprintForm {
+  name?: string;
+  start?: string;
+  days?: number;
+  end?: string;
+  goal?: string;
+  off?: string[];
+}
 import type { ModelSettings } from "../domain/models.ts";
 
 export interface NewCard {
   id: string;
   title: string;
   type: CardType;
-  severity?: string;                                 // S1..S4, or "auto": triage sets it
-  size?: "small" | "medium" | "large";             // missing: the refinement suggests it
-  sprint?: string;                                   // missing: the current sprint
+  severity?: string; // S1..S4, or "auto": triage sets it
+  size?: "small" | "medium" | "large"; // missing: the refinement suggests it
+  sprint?: string; // missing: the current sprint
   start: boolean;
-  description?: string;                              // what the developer wrote; the refinement reads it
-  attachments?: { name: string; data: string }[];    // files, base64
+  description?: string; // what the developer wrote; the refinement reads it
+  attachments?: { name: string; data: string }[]; // files, base64
 }
 
 export interface TrackerCard {
-  tracker: string;       // "none" when the project has no tracker
+  tracker: string; // "none" when the project has no tracker
   found: boolean;
   title?: string;
   type?: string;
@@ -79,9 +92,20 @@ export interface StudioApi {
   health(pid: string): Promise<Health>;
   summary(pid: string): Promise<ProjectSummary>;
   terminals(): Promise<{ available: boolean; terminals: TerminalInfo[] }>;
-  openTerminal(body: { project?: string; where: string; card?: string; run?: string; cols: number; rows: number }): Promise<TerminalInfo>;
+  openTerminal(body: {
+    project?: string;
+    where: string;
+    card?: string;
+    run?: string;
+    cols: number;
+    rows: number;
+  }): Promise<TerminalInfo>;
   readTerminal(id: string, from: number, wait?: number): Promise<{ data: string; next: number; running: boolean }>;
-  terminalDo(id: string, action: "input" | "resize" | "interrupt" | "close", body?: Record<string, unknown>): Promise<void>;
+  terminalDo(
+    id: string,
+    action: "input" | "resize" | "interrupt" | "close",
+    body?: Record<string, unknown>,
+  ): Promise<void>;
   journal(project?: string | null): Promise<{ rows: JournalRow[] }>;
   checkHealth(pid: string, body: { fix?: boolean; only?: string[]; accept?: string[] }): Promise<Health>;
   profile(pid: string | null): Promise<Profile>;
@@ -98,11 +122,23 @@ export interface StudioApi {
   worktree(pid: string): Promise<{ files: (ChangedFile & { code: string })[]; binary: string[] }>;
   git(pid: string): Promise<GitStatus>;
   gitCommit(pid: string, sha: string): Promise<{ files: (ChangedFile & { code: string })[] }>;
-  gitAction(pid: string, action: "stage" | "unstage" | "discard" | "commit" | "push", body: Record<string, unknown>): Promise<GitStatus>;
-  gitMessage(pid: string, session?: string): Promise<{ message: string; prefix: string; generated: boolean; error: string }>;
+  gitAction(
+    pid: string,
+    action: "stage" | "unstage" | "discard" | "commit" | "push",
+    body: Record<string, unknown>,
+  ): Promise<GitStatus>;
+  gitMessage(
+    pid: string,
+    session?: string,
+  ): Promise<{ message: string; prefix: string; generated: boolean; error: string }>;
   chatSession(pid: string, id: string): Promise<SessionView>;
   openSession(pid: string, body: { title?: string; card?: string; task?: string; text?: string }): Promise<SessionView>;
-  sessionAction(pid: string, id: string, action: "say" | "stop" | "commit" | "close", body?: Record<string, unknown>): Promise<SessionView>;
+  sessionAction(
+    pid: string,
+    id: string,
+    action: "say" | "stop" | "commit" | "close",
+    body?: Record<string, unknown>,
+  ): Promise<SessionView>;
   review(pid: string, card: string): Promise<CardReview>;
   live(pid: string, card: string): Promise<{ running: boolean; items: LiveItem[] }>;
   knowledge(pid: string): Promise<Knowledge>;
@@ -110,23 +146,45 @@ export interface StudioApi {
 }
 
 export type CardAction =
-  | "run" | "retry" | "cancel" | "answer" | "reopen" | "approve" | "reject" | "verdict" | "accept" | "fix" | "deploy" | "validate"
-  | "commit" | "sprint";
+  | "run"
+  | "retry"
+  | "cancel"
+  | "answer"
+  | "reopen"
+  | "approve"
+  | "reject"
+  | "verdict"
+  | "accept"
+  | "fix"
+  | "deploy"
+  | "validate"
+  | "commit"
+  | "sprint";
 
 /** One thing that happened, pushed by the server while it happens. */
 export interface LiveItem {
   card: string;
   kind: "workflow" | "events" | "rollout" | "agent";
-  event?: string;          // agent: start, init, text, tool, tool_error, result, many
+  event?: string; // agent: start, init, text, tool, tool_error, result, many
   [key: string]: unknown;
 }
 
 export interface LiveEvents {
-  subscribe(pid: string, card: string | null, onItem: (item: LiveItem) => void, onState?: (live: boolean) => void): () => void;
+  subscribe(
+    pid: string,
+    card: string | null,
+    onItem: (item: LiveItem) => void,
+    onState?: (live: boolean) => void,
+  ): () => void;
 }
 
 export class ApiError extends Error {
-  constructor(message: string, readonly detail: string[] = [], readonly status = 400, readonly data: unknown = null) {
+  constructor(
+    message: string,
+    readonly detail: string[] = [],
+    readonly status = 400,
+    readonly data: unknown = null,
+  ) {
     super(message);
   }
 }

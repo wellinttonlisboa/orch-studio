@@ -20,7 +20,15 @@ export function sameFile(path: string, mention: string): boolean {
   return path === m || path.endsWith("/" + m) || m.endsWith("/" + path);
 }
 
-export function FileList({ files, selected, onPick }: { files: ChangedFile[]; selected: string; onPick: (p: string) => void }) {
+export function FileList({
+  files,
+  selected,
+  onPick,
+}: {
+  files: ChangedFile[];
+  selected: string;
+  onPick: (p: string) => void;
+}) {
   return (
     <nav className="card change-list" aria-label={tr("Arquivos alterados")}>
       {byFolder(files).map((group) => (
@@ -29,12 +37,22 @@ export function FileList({ files, selected, onPick }: { files: ChangedFile[]; se
           {group.files.map((f) => {
             const st = STATUS[f.status];
             return (
-              <button key={f.path} className={`tree-row ${f.path === selected ? "on" : ""}`} onClick={() => onPick(f.path)} title={f.path}>
-                <span className={`status-letter ${st.cls}`} title={tr(st.label)}>{st.letter}</span>
+              <button
+                key={f.path}
+                className={`tree-row ${f.path === selected ? "on" : ""}`}
+                onClick={() => onPick(f.path)}
+                title={f.path}
+              >
+                <span className={`status-letter ${st.cls}`} title={tr(st.label)}>
+                  {st.letter}
+                </span>
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.path.split("/").pop()}</span>
-                {f.uncommitted && <span className="dot" style={{ background: "var(--you)" }} title={tr("sem commit")} />}
+                {f.uncommitted && (
+                  <span className="dot" style={{ background: "var(--you)" }} title={tr("sem commit")} />
+                )}
                 <span className="mono" style={{ marginLeft: "auto", fontSize: 11 }}>
-                  {f.added > 0 && <span className="add-ink">+{f.added}</span>} {f.removed > 0 && <span className="del-ink">−{f.removed}</span>}
+                  {f.added > 0 && <span className="add-ink">+{f.added}</span>}{" "}
+                  {f.removed > 0 && <span className="del-ink">−{f.removed}</span>}
                 </span>
               </button>
             );
@@ -45,8 +63,18 @@ export function FileList({ files, selected, onPick }: { files: ChangedFile[]; se
   );
 }
 
-export function FileDiff({ pid, file, findings, theme , plan = true}: { plan?: boolean; 
-  pid: string; file: ChangedFile; findings: Pick<ReviewFinding, "id" | "severity" | "status" | "text" | "file" | "line">[]; theme: CodeTheme;
+export function FileDiff({
+  pid,
+  file,
+  findings,
+  theme,
+  plan = true,
+}: {
+  plan?: boolean;
+  pid: string;
+  file: ChangedFile;
+  findings: Pick<ReviewFinding, "id" | "severity" | "status" | "text" | "file" | "line">[];
+  theme: CodeTheme;
 }) {
   const studio = useStudio();
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -57,26 +85,45 @@ export function FileDiff({ pid, file, findings, theme , plan = true}: { plan?: b
   const notes = new Map<number, typeof findings>();
   for (const f of findings) if (f.line) notes.set(f.line, [...(notes.get(f.line) ?? []), f]);
   for (const i of file.issues) {
-    if (i.line) notes.set(i.line, [...(notes.get(i.line) ?? []), { id: i.rule || i.tool, severity: i.severity, status: "open", text: i.message, file: file.path, line: i.line }]);
+    if (i.line)
+      notes.set(i.line, [
+        ...(notes.get(i.line) ?? []),
+        { id: i.rule || i.tool, severity: i.severity, status: "open", text: i.message, file: file.path, line: i.line },
+      ]);
   }
   const firstChange = rows.find((r) => r.kind === "add")?.new ?? undefined;
 
   return (
     <section className="card diff-panel" data-theme={theme}>
       <header className="row diff-head">
-        <span className="mono" style={{ fontSize: 12.5, color: "var(--text)" }}>{file.path}</span>
+        <span className="mono" style={{ fontSize: 12.5, color: "var(--text)" }}>
+          {file.path}
+        </span>
         <span className={`chip ${STATUS[file.status].cls}`}>{tr(STATUS[file.status].label)}</span>
-        {plan && !file.inPlan && <span className="chip" title={tr("O plano de desenvolvimento não cita este arquivo")}>{tr("fora do plano")}</span>}
-        {file.steps.map((s) => <RefChip key={s} id={s} />)}
-        {file.criteria.map((c) => <RefChip key={c} id={c} />)}
+        {plan && !file.inPlan && (
+          <span className="chip" title={tr("O plano de desenvolvimento não cita este arquivo")}>
+            {tr("fora do plano")}
+          </span>
+        )}
+        {file.steps.map((s) => (
+          <RefChip key={s} id={s} />
+        ))}
+        {file.criteria.map((c) => (
+          <RefChip key={c} id={c} />
+        ))}
         {file.tests.map((t) => (
-          <span key={t.id} className={`chip ${t.status === "passed" ? "ok" : t.status === "failed" ? "bad" : ""}`}>{t.id}</span>
+          <span key={t.id} className={`chip ${t.status === "passed" ? "ok" : t.status === "failed" ? "bad" : ""}`}>
+            {t.id}
+          </span>
         ))}
         <div className="spacer row" style={{ gap: 6 }}>
-          <button className="btn sm" onClick={() => navigator.clipboard?.writeText(file.path)}>{tr("Copiar caminho")}</button>
+          <button className="btn sm" onClick={() => navigator.clipboard?.writeText(file.path)}>
+            {tr("Copiar caminho")}
+          </button>
           {file.status !== "deleted" && (
             <button className="btn sm primary" onClick={() => studio.openInEditor(pid, file.path, firstChange)}>
-              <Icon name="editor" size={13} />{tr("Abrir no editor")}
+              <Icon name="editor" size={13} />
+              {tr("Abrir no editor")}
             </button>
           )}
         </div>
@@ -86,7 +133,8 @@ export function FileDiff({ pid, file, findings, theme , plan = true}: { plan?: b
           if (r.kind === "gap") {
             return (
               <button key={r.id} className="diff-gap" onClick={() => setOpen((o) => new Set([...o, r.id]))}>
-                <Icon name="down" size={12} />{tr("{n} linha(s) iguais", { n: r.count })}
+                <Icon name="down" size={12} />
+                {tr("{n} linha(s) iguais", { n: r.count })}
               </button>
             );
           }
@@ -95,13 +143,17 @@ export function FileDiff({ pid, file, findings, theme , plan = true}: { plan?: b
           return (
             <Fragment key={`${r.kind}${r.old}:${r.new}`}>
               <div className={`code-line diff-${r.kind}`}>
-                <span className="n">{r.old ?? ""}</span><span className="n">{r.new ?? ""}</span>
+                <span className="n">{r.old ?? ""}</span>
+                <span className="n">{r.new ?? ""}</span>
                 <span className="sign">{r.kind === "add" ? "+" : r.kind === "del" ? "−" : " "}</span>
                 <span dangerouslySetInnerHTML={{ __html: html || " " }} />
               </div>
               {here?.map((f) => (
                 <div key={f.id + r.new} className={`diff-note ${f.status === "open" ? "open" : ""}`}>
-                  <Icon name="alert" size={12} /><b className="mono">{f.id}</b>{f.severity && <span className="chip">{f.severity}</span>}<span>{f.text}</span>
+                  <Icon name="alert" size={12} />
+                  <b className="mono">{f.id}</b>
+                  {f.severity && <span className="chip">{f.severity}</span>}
+                  <span>{f.text}</span>
                 </div>
               ))}
             </Fragment>

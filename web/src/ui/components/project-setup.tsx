@@ -7,7 +7,11 @@ import { useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 
 const BLOCK_LABEL: Record<string, string> = {
-  project: "o que o sistema faz", stack: "stack", map: "mapa do código", architecture: "arquitetura", conventions: "convenções",
+  project: "o que o sistema faz",
+  stack: "stack",
+  map: "mapa do código",
+  architecture: "arquitetura",
+  conventions: "convenções",
 };
 
 export function ProjectSetup({ pid }: { pid: string }) {
@@ -19,16 +23,30 @@ export function ProjectSetup({ pid }: { pid: string }) {
   const wasRunning = useRef(false);
   useEffect(() => {
     let alive = true;
-    const load = () => studio.api.initStatus(pid).then((s) => { if (alive) setStatus(s); }).catch(() => {});
+    const load = () =>
+      studio.api
+        .initStatus(pid)
+        .then((s) => {
+          if (alive) setStatus(s);
+        })
+        .catch(() => {});
     void load();
     const id = setInterval(load, status?.running ? 2000 : 20000);
     // the desktop app and browsers slow timers down in a hidden window: ask again as soon as it shows
-    const visible = () => { if (document.visibilityState === "visible") void load(); };
+    const visible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
     document.addEventListener("visibilitychange", visible);
     window.addEventListener("focus", visible);
-    return () => { alive = false; clearInterval(id); document.removeEventListener("visibilitychange", visible); window.removeEventListener("focus", visible); };
+    return () => {
+      alive = false;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", visible);
+      window.removeEventListener("focus", visible);
+    };
   }, [pid, studio, status?.running]);
-  useEffect(() => {   // the reading just ended: say how it went, the banner alone may simply vanish
+  useEffect(() => {
+    // the reading just ended: say how it went, the banner alone may simply vanish
     if (!status) return;
     if (wasRunning.current && !status.running) {
       if (status.needed) studio.toast("error", "A análise do projeto terminou sem preencher tudo");
@@ -40,34 +58,70 @@ export function ProjectSetup({ pid }: { pid: string }) {
   if (!status || !status.prepared || (!status.running && !status.needed && status.claude)) return null;
   const act = async (call: () => Promise<InitStatus>) => {
     setBusy(true);
-    try { setStatus(await call()); } catch (e) { studio.toast("error", e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+    try {
+      setStatus(await call());
+    } catch (e) {
+      studio.toast("error", e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
   };
   const missing = status.empty.map((b) => tr(BLOCK_LABEL[b] ?? b)).join(", ");
 
   return (
     <section className={`card setup ${status.running ? "on" : ""}`}>
-      <span className={`setup-mark ${status.running ? "on" : ""}`}>{status.running ? <Icon name="spinner" size={15} /> : <Icon name="sparkle" size={15} />}</span>
+      <span className={`setup-mark ${status.running ? "on" : ""}`}>
+        {status.running ? <Icon name="spinner" size={15} /> : <Icon name="sparkle" size={15} />}
+      </span>
       <div className="col" style={{ gap: 4, flex: 1, minWidth: 0 }}>
-        <b>{status.running ? tr("O Claude está lendo o código do projeto")
-          : !status.claude ? tr("Falta ligar o projeto ao Claude Code") : tr("O projeto ainda não tem contexto para os agentes")}</b>
+        <b>
+          {status.running
+            ? tr("O Claude está lendo o código do projeto")
+            : !status.claude
+              ? tr("Falta ligar o projeto ao Claude Code")
+              : tr("O projeto ainda não tem contexto para os agentes")}
+        </b>
         <span className="faint" style={{ fontSize: 13 }}>
-          {status.running ? tr("Ele preenche o AGENTS.md e o .orch/context/ (o que o sistema faz, arquitetura, convenções). Leva alguns minutos; dá para seguir usando o studio.")
-            : !status.claude ? tr("Cria o CLAUDE.md e a pasta .claude/ com as skills, os subagentes e as permissões do fluxo.")
-            : tr("Falta no AGENTS.md: {missing}. Com isso os agentes entendem o projeto antes de escrever.", { missing })}
-          {!status.running && status.needed && !status.agent && <> {tr("Instale o Claude Code para fazer a análise.")}</>}
+          {status.running
+            ? tr(
+                "Ele preenche o AGENTS.md e o .orch/context/ (o que o sistema faz, arquitetura, convenções). Leva alguns minutos; dá para seguir usando o studio.",
+              )
+            : !status.claude
+              ? tr("Cria o CLAUDE.md e a pasta .claude/ com as skills, os subagentes e as permissões do fluxo.")
+              : tr("Falta no AGENTS.md: {missing}. Com isso os agentes entendem o projeto antes de escrever.", {
+                  missing,
+                })}
+          {!status.running && status.needed && !status.agent && (
+            <> {tr("Instale o Claude Code para fazer a análise.")}</>
+          )}
         </span>
         {status.running && status.log && (
           <button className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setShowLog(!showLog)}>
-            <Icon name="down" size={12} />{showLog ? tr("Esconder o andamento") : tr("Ver o andamento")}
+            <Icon name="down" size={12} />
+            {showLog ? tr("Esconder o andamento") : tr("Ver o andamento")}
           </button>
         )}
         {showLog && status.running && status.log && <pre className="rv-log setup-log">{status.log}</pre>}
       </div>
-      {status.running
-        ? <button className="btn sm" disabled={busy} onClick={() => act(() => studio.api.stopAnalysis(pid))}><Icon name="stop" size={12} />{tr("Parar")}</button>
-        : !status.claude
-          ? <button className="btn primary sm" disabled={busy} onClick={() => act(() => studio.api.prepareProject(pid))}>{tr("Ligar ao Claude Code")}</button>
-          : <button className="btn primary sm" disabled={busy || !status.agent} onClick={() => act(() => studio.api.analyzeProject(pid))}><Icon name="sparkle" size={12} />{tr("Analisar o projeto")}</button>}
+      {status.running ? (
+        <button className="btn sm" disabled={busy} onClick={() => act(() => studio.api.stopAnalysis(pid))}>
+          <Icon name="stop" size={12} />
+          {tr("Parar")}
+        </button>
+      ) : !status.claude ? (
+        <button className="btn primary sm" disabled={busy} onClick={() => act(() => studio.api.prepareProject(pid))}>
+          {tr("Ligar ao Claude Code")}
+        </button>
+      ) : (
+        <button
+          className="btn primary sm"
+          disabled={busy || !status.agent}
+          onClick={() => act(() => studio.api.analyzeProject(pid))}
+        >
+          <Icon name="sparkle" size={12} />
+          {tr("Analisar o projeto")}
+        </button>
+      )}
     </section>
   );
 }

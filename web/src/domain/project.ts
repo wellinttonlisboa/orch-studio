@@ -2,9 +2,15 @@
 
 /** The numbers of a project's card on the Projects screen (orch serve: /projects/<id>/summary). */
 export interface ProjectSummary {
-  today: string; days: string[];
-  open: number; waiting: number; agents: number;
-  openByDay: number[]; costByDay: number[]; cost: number; costBefore: number;
+  today: string;
+  days: string[];
+  open: number;
+  waiting: number;
+  agents: number;
+  openByDay: number[];
+  costByDay: number[];
+  cost: number;
+  costBefore: number;
   developers: { user: string; name: string; initials: string }[];
   sprint: { id: string; day: number; workingDays: number } | null;
   stack: string;
@@ -22,7 +28,12 @@ export function involves(p: { owner: string }, s: ProjectSummary | undefined | n
 
 /** For the filter: a project can be in more than one situation at once (a decision waits while agents work);
  * the card shows the most urgent one (projectState), the filter finds it under each. */
-export function inState(p: { exists: boolean; git: boolean; initialized: boolean }, s: ProjectSummary | undefined | null, pending: number, k: ProjectState): boolean {
+export function inState(
+  p: { exists: boolean; git: boolean; initialized: boolean },
+  s: ProjectSummary | undefined | null,
+  pending: number,
+  k: ProjectState,
+): boolean {
   if (k === "gone") return !p.exists;
   if (!p.exists) return false;
   if (k === "start") return !p.git || !p.initialized;
@@ -34,7 +45,11 @@ export function inState(p: { exists: boolean; git: boolean; initialized: boolean
   return projectState(p, s, pending) === k;
 }
 
-export function projectState(p: { exists: boolean; git: boolean; initialized: boolean }, s?: ProjectSummary | null, pending = 0): ProjectState {
+export function projectState(
+  p: { exists: boolean; git: boolean; initialized: boolean },
+  s?: ProjectSummary | null,
+  pending = 0,
+): ProjectState {
   if (!p.exists) return "gone";
   if (!p.git || !p.initialized) return "start";
   if (s?.waiting) return "you";
@@ -59,8 +74,8 @@ export interface Project {
   git: boolean;
   branch: string;
   kitOutdated: number;
-  owner: string;       // who opened it in the studio (git e-mail): a project always belongs to someone
-  ownerName: string;   // kit files (skills, templates, subagents) older than this orch's
+  owner: string; // who opened it in the studio (git e-mail): a project always belongs to someone
+  ownerName: string; // kit files (skills, templates, subagents) older than this orch's
 }
 
 /** Is there a newer orch, and where updates come from (how install.sh installed it). */
@@ -71,16 +86,27 @@ export interface UpdateCheck {
   reason: "" | "version" | "changes" | "remote" | "skills";
   behind: number;
   changes: number;
-  notes: string[];       // what the new version brings, the new commits, or the files that changed
-  skills: string[];      // the kit's skills changed without a release: the update releases them first
-  ts: number;            // when the check ran (seconds)
+  notes: string[]; // what the new version brings, the new commits, or the files that changed
+  skills: string[]; // the kit's skills changed without a release: the update releases them first
+  ts: number; // when the check ran (seconds)
   source: { kind: "checkout" | "index" | "unknown"; path: string; index: string };
   error: string;
 }
 
 export type UpdateStepId = "pull" | "skills" | "install" | "app" | "mod" | "kit" | "restart";
-export interface UpdateStep { id: UpdateStepId; status: "pending" | "running" | "done" | "failed" | "skipped"; seconds: number; detail: string }
-export interface UpdateJob { state: "running" | "done" | "failed"; target: string | null; log: string; steps: UpdateStep[]; projects: string[] }
+export interface UpdateStep {
+  id: UpdateStepId;
+  status: "pending" | "running" | "done" | "failed" | "skipped";
+  seconds: number;
+  detail: string;
+}
+export interface UpdateJob {
+  state: "running" | "done" | "failed";
+  target: string | null;
+  log: string;
+  steps: UpdateStep[];
+  projects: string[];
+}
 
 export interface Folder {
   name: string;
@@ -117,7 +143,7 @@ export interface TreeNode {
   path: string;
   kind: "dir" | "file";
   children: TreeNode[];
-  status?: string;          // M, A, ?? ... from git; on a folder: something changed inside
+  status?: string; // M, A, ?? ... from git; on a folder: something changed inside
 }
 
 /** Builds a sorted tree (folders first) from git's flat list of paths. */
@@ -149,8 +175,21 @@ export function buildTree(files: string[], status: Record<string, string> = {}):
 export function languageOf(path: string): string {
   const ext = path.split(".").pop()?.toLowerCase() ?? "";
   const known: Record<string, string> = {
-    ts: "TypeScript", tsx: "TypeScript", js: "JavaScript", py: "Python", java: "Java", kt: "Kotlin", md: "Markdown",
-    json: "JSON", jsonl: "JSON Lines", yml: "YAML", yaml: "YAML", sql: "SQL", sh: "Shell", css: "CSS", html: "HTML",
+    ts: "TypeScript",
+    tsx: "TypeScript",
+    js: "JavaScript",
+    py: "Python",
+    java: "Java",
+    kt: "Kotlin",
+    md: "Markdown",
+    json: "JSON",
+    jsonl: "JSON Lines",
+    yml: "YAML",
+    yaml: "YAML",
+    sql: "SQL",
+    sh: "Shell",
+    css: "CSS",
+    html: "HTML",
   };
   return known[ext] ?? ext.toUpperCase();
 }

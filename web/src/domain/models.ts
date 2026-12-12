@@ -7,26 +7,26 @@ export type Mode = "auto" | "fixed" | "custom";
 export interface CatalogModel {
   name: ModelName;
   label: string;
-  cost: number;        // 1 (cheapest) to 4
+  cost: number; // 1 (cheapest) to 4
   for: string;
 }
 
 export interface StepStat {
   runs: number;
-  cost: number;        // average USD of a run
-  first: number;       // approved the first time
+  cost: number; // average USD of a run
+  first: number; // approved the first time
   decided: number;
 }
 
 export interface StepModel {
   skill: string;
   part: "Refine" | "Plan" | "Build" | "Ship" | "Learn";
-  auto: string;        // what the rules give
-  team: string;        // the team's own choice for this step ("" = none)
+  auto: string; // what the rules give
+  team: string; // the team's own choice for this step ("" = none)
   teamEffective: string;
-  mine: string;        // the developer's own choice ("" = none)
-  effective: string;   // what runs
-  rule: string;        // who decided: mine:..., team:..., skill:..., phase:...
+  mine: string; // the developer's own choice ("" = none)
+  effective: string; // what runs
+  rule: string; // who decided: mine:..., team:..., skill:..., phase:...
   stats: Record<string, StepStat>;
 }
 
@@ -39,7 +39,13 @@ export interface ModelSettings {
 }
 
 export const PARTS: StepModel["part"][] = ["Refine", "Plan", "Build", "Ship", "Learn"];
-export const PART_COLOR: Record<StepModel["part"], string> = { Refine: "var(--ok)", Plan: "var(--you)", Build: "var(--agent)", Ship: "var(--adr)", Learn: "#22d3ee" };
+export const PART_COLOR: Record<StepModel["part"], string> = {
+  Refine: "var(--ok)",
+  Plan: "var(--you)",
+  Build: "var(--agent)",
+  Ship: "var(--adr)",
+  Learn: "#22d3ee",
+};
 
 /** What each step does (the skill of the kit it runs), to choose its model knowing the work. */
 export const STEP_INFO: Record<string, string> = {
@@ -90,7 +96,7 @@ export function isAvailable(settings: ModelSettings, name: string): boolean | nu
 
 /** "78%" of first-time approvals, or "" without decisions yet. */
 export function firstTime(stat: StepStat | undefined): string {
-  return stat && stat.decided ? Math.round(stat.first / stat.decided * 100) + "%" : "";
+  return stat && stat.decided ? Math.round((stat.first / stat.decided) * 100) + "%" : "";
 }
 
 /** A model id as people say it: "claude-opus-4-1-20250805" → "Opus 4.1"; an alias ("opus") → "Opus". Unknown ids stay. */

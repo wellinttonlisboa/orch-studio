@@ -4,11 +4,24 @@
 import { Screen, type TerminalInfo } from "../domain/terminal.ts";
 import type { StudioApi } from "./ports.ts";
 
-interface Live { info: TerminalInfo; screen: Screen; next: number; running: boolean; stopped: boolean; decoder: TextDecoder; replay: boolean }
+interface Live {
+  info: TerminalInfo;
+  screen: Screen;
+  next: number;
+  running: boolean;
+  stopped: boolean;
+  decoder: TextDecoder;
+  replay: boolean;
+}
 
 type Listener = () => void;
 
-export interface OpenTerminal { project?: string; where: string; card?: string; run?: string }
+export interface OpenTerminal {
+  project?: string;
+  where: string;
+  card?: string;
+  run?: string;
+}
 
 export class TerminalHub {
   private live = new Map<string, Live>();
@@ -18,13 +31,26 @@ export class TerminalHub {
 
   constructor(private readonly api: StudioApi) {}
 
-  subscribe(fn: Listener): () => void { this.listeners.add(fn); return () => this.listeners.delete(fn); }
-  private emit() { for (const fn of this.listeners) fn(); }
+  subscribe(fn: Listener): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+  private emit() {
+    for (const fn of this.listeners) fn();
+  }
 
-  list(): TerminalInfo[] { return this.items; }
-  screen(id: string): Screen | null { return this.live.get(id)?.screen ?? null; }
-  running(id: string): boolean { return this.live.get(id)?.running ?? false; }
-  count(): number { return this.items.length; }
+  list(): TerminalInfo[] {
+    return this.items;
+  }
+  screen(id: string): Screen | null {
+    return this.live.get(id)?.screen ?? null;
+  }
+  running(id: string): boolean {
+    return this.live.get(id)?.running ?? false;
+  }
+  count(): number {
+    return this.items.length;
+  }
 
   /** What the server has (terminals keep running when the page reloads), each with its reading loop. */
   async load(): Promise<void> {
@@ -33,9 +59,15 @@ export class TerminalHub {
       this.available = out.available;
       this.items = out.terminals;
       for (const t of out.terminals) this.follow(t, undefined, true);
-      for (const [id, l] of this.live) if (!out.terminals.some((t) => t.id === id)) { l.stopped = true; this.live.delete(id); }
+      for (const [id, l] of this.live)
+        if (!out.terminals.some((t) => t.id === id)) {
+          l.stopped = true;
+          this.live.delete(id);
+        }
       this.emit();
-    } catch { /* the server is restarting: the next load gets them */ }
+    } catch {
+      /* the server is restarting: the next load gets them */
+    }
   }
 
   async open(body: OpenTerminal, size: { cols: number; rows: number }): Promise<TerminalInfo> {
@@ -50,7 +82,15 @@ export class TerminalHub {
    * queries were answered back then and must not be answered again. */
   private follow(info: TerminalInfo, size = { cols: 120, rows: 32 }, replay = false): void {
     if (this.live.has(info.id)) return;
-    const l: Live = { info, screen: new Screen(size.cols, size.rows), next: 0, running: info.running, stopped: false, decoder: new TextDecoder(), replay };
+    const l: Live = {
+      info,
+      screen: new Screen(size.cols, size.rows),
+      next: 0,
+      running: info.running,
+      stopped: false,
+      decoder: new TextDecoder(),
+      replay,
+    };
     this.live.set(info.id, l);
     void this.loop(l);
   }
@@ -74,14 +114,18 @@ export class TerminalHub {
         if (!out.running && !out.data) break;
       } catch {
         failures++;
-        if (failures > 20) break;   // the terminal is gone (closed or the server restarted)
+        if (failures > 20) break; // the terminal is gone (closed or the server restarted)
         await new Promise((r) => setTimeout(r, Math.min(5000, 300 * failures)));
       }
     }
   }
 
-  send(id: string, data: string): void { void this.api.terminalDo(id, "input", { data }).catch(() => undefined); }
-  interrupt(id: string): void { void this.api.terminalDo(id, "interrupt").catch(() => undefined); }
+  send(id: string, data: string): void {
+    void this.api.terminalDo(id, "input", { data }).catch(() => undefined);
+  }
+  interrupt(id: string): void {
+    void this.api.terminalDo(id, "interrupt").catch(() => undefined);
+  }
 
   resize(id: string, cols: number, rows: number): void {
     const l = this.live.get(id);

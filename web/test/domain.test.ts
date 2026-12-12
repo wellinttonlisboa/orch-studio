@@ -1,27 +1,69 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  boardColumn, decisionLabel, pendingDecision, phaseOfTarget, readableBody, validationProgress, type CardSummary, traceItems } from "../src/domain/card.ts";
+  boardColumn,
+  decisionLabel,
+  pendingDecision,
+  phaseOfTarget,
+  NO_FACTS,
+  readableBody,
+  tileView,
+  validationProgress,
+  type CardSummary,
+  traceItems,
+} from "../src/domain/card.ts";
 import { buildTree } from "../src/domain/project.ts";
 import { cardDetail } from "../src/infrastructure/schemas.ts";
 
 const card = (over: Partial<CardSummary> = {}): CardSummary => ({
-  id: "W-2", title: "Extrato", type: "feature", size: "medium", stage: "specify", phase: "specify", phaseIndex: 0,
-  situation: "you", blocked: null, cost: 0, runningBy: null, updatedAt: null,
-  gate: { name: "feature", choice: "approve", reason: "", command: null, waiting: [{ target: "feature", what: "" }],
-          openQuestions: [], proposedVerdict: null },
+  id: "W-2",
+  title: "Extrato",
+  type: "feature",
+  size: "medium",
+  stage: "specify",
+  phase: "specify",
+  phaseIndex: 0,
+  situation: "you",
+  blocked: null,
+  cost: 0,
+  runningBy: null,
+  updatedAt: null,
+  gate: {
+    name: "feature",
+    choice: "approve",
+    reason: "",
+    command: null,
+    waiting: [{ target: "feature", what: "" }],
+    openQuestions: [],
+    proposedVerdict: null,
+  },
   ...over,
 });
 
 test("each gate becomes the decision of its own screen", () => {
   assert.equal(pendingDecision(card())?.screen, "specify");
-  const prompts = card({ phase: "prompts", gate: { ...card().gate!, name: "prompts",
-    waiting: [{ target: "PROMPT-1", what: "" }, { target: "PROMPT-2", what: "" }] } });
+  const prompts = card({
+    phase: "prompts",
+    gate: {
+      ...card().gate!,
+      name: "prompts",
+      waiting: [
+        { target: "PROMPT-1", what: "" },
+        { target: "PROMPT-2", what: "" },
+      ],
+    },
+  });
   const decision = pendingDecision(prompts)!;
-  assert.deepEqual([decision.kind, decision.screen, decisionLabel(decision)], ["approve", "prompts", "Aprovar prompts"]);
+  assert.deepEqual(
+    [decision.kind, decision.screen, decisionLabel(decision)],
+    ["approve", "prompts", "Aprovar prompts"],
+  );
   const homolog = card({ phase: "homolog", gate: { ...card().gate!, name: "homolog", choice: "deploy", waiting: [] } });
   assert.equal(pendingDecision(homolog)?.kind, "deploy-homolog");
-  const production = card({ phase: "homolog", gate: { ...card().gate!, name: "deploy", choice: "deploy", waiting: [] } });
+  const production = card({
+    phase: "homolog",
+    gate: { ...card().gate!, name: "deploy", choice: "deploy", waiting: [] },
+  });
   assert.equal(pendingDecision(production)?.screen, "production");
   assert.equal(pendingDecision(card({ situation: "agent", gate: null })), null);
 });
@@ -42,15 +84,29 @@ test("targets map to the phase that shows them", () => {
 });
 
 test("validation progress and readable markdown", () => {
-  const item = (state: "ok" | "failed" | "pending") => ({ item: "X", text: "", state, evidence: "", note: "", by: "", at: "" });
+  const item = (state: "ok" | "failed" | "pending") => ({
+    item: "X",
+    text: "",
+    state,
+    evidence: "",
+    note: "",
+    by: "",
+    at: "",
+  });
   assert.deepEqual(validationProgress([item("ok"), item("failed"), item("pending")]), { done: 1, total: 3, failed: 1 });
   assert.equal(readableBody("## A\n<!-- guia -->\n\n\n\ntexto"), "## A\n\ntexto");
 });
 
 test("the file tree puts folders first and marks changed folders", () => {
   const tree = buildTree(["src/b.ts", "README.md", "src/a/x.ts"], { "src/a/x.ts": "M" });
-  assert.deepEqual(tree.children.map((c) => c.name), ["src", "README.md"]);
-  assert.deepEqual(tree.children[0]!.children.map((c) => c.name), ["a", "b.ts"]);
+  assert.deepEqual(
+    tree.children.map((c) => c.name),
+    ["src", "README.md"],
+  );
+  assert.deepEqual(
+    tree.children[0]!.children.map((c) => c.name),
+    ["a", "b.ts"],
+  );
   assert.equal(tree.children[0]!.status, "•");
   assert.equal(tree.children[0]!.children[0]!.children[0]!.status, "M");
 });
@@ -75,7 +131,10 @@ test("steps ahead of the card do not open, and each step keeps its own focus", (
     ],
   };
   assert.equal(resolveScreen(card, "plan", "specify"), "specify");
-  const later = { ...card, phases: card.phases.map((p) => ({ ...p, state: p.key === "specify" ? "done" as const : "current" as const })) };
+  const later = {
+    ...card,
+    phases: card.phases.map((p) => ({ ...p, state: p.key === "specify" ? ("done" as const) : ("current" as const) })),
+  };
   assert.equal(resolveScreen(later, "plan", "specify"), "plan");
   assert.equal(focusedStep(later, "plan", "tasks"), "tasks");
   assert.equal(focusedStep(later, "plan", null), "analysis");
@@ -87,49 +146,107 @@ import { documentSections } from "../src/domain/card.ts";
 test("a document splits into its sections, empty ones included", () => {
   const body = "---\nstatus: draft\n---\n# T\n\n## Contexto\n\nUm texto.\n\n## Escopo\n\n## Fora de escopo\n- nada\n";
   assert.deepEqual(documentSections(body), [
-    { title: "Contexto", text: "Um texto." }, { title: "Escopo", text: "" }, { title: "Fora de escopo", text: "- nada" },
+    { title: "Contexto", text: "Um texto." },
+    { title: "Escopo", text: "" },
+    { title: "Fora de escopo", text: "- nada" },
   ]);
 });
 
-import { NO_FACTS, tileView, type CardSummary } from "../src/domain/card.ts";
-
 const summary = (over: Partial<CardSummary>): CardSummary => ({
-  id: "1", title: "t", type: "feature", size: "medium", stage: "", phase: "specify", phaseIndex: 0, situation: "ready",
-  gate: null, blocked: null, cost: 0, runningBy: null, updatedAt: null, facts: NO_FACTS, live: null, ...over,
+  id: "1",
+  title: "t",
+  type: "feature",
+  size: "medium",
+  stage: "",
+  phase: "specify",
+  phaseIndex: 0,
+  situation: "ready",
+  gate: null,
+  blocked: null,
+  cost: 0,
+  runningBy: null,
+  updatedAt: null,
+  facts: NO_FACTS,
+  live: null,
+  ...over,
 });
 
 test("a tile says what happens now, in one line", () => {
-  const asking = tileView(summary({ situation: "you", facts: { ...NO_FACTS, questions: { total: 6, open: 6 } },
-    gate: { name: "feature", choice: "approve", reason: "", command: null, waiting: [{ target: "feature", what: "" }], openQuestions: [], proposedVerdict: null } }));
+  const asking = tileView(
+    summary({
+      situation: "you",
+      facts: { ...NO_FACTS, questions: { total: 6, open: 6 } },
+      gate: {
+        name: "feature",
+        choice: "approve",
+        reason: "",
+        command: null,
+        waiting: [{ target: "feature", what: "" }],
+        openQuestions: [],
+        proposedVerdict: null,
+      },
+    }),
+  );
   assert.deepEqual([asking.tone, asking.status], ["you", { id: "Responder {n} dúvida(s)", vars: { n: 6 } }]);
-  const working = tileView(summary({ situation: "agent", phase: "implement", facts: { ...NO_FACTS, task: { id: "TASK-2", index: 2, total: 4 } },
-    live: { event: "tool", tool: "Edit", detail: "/repo/src/Statement.java" } }));
-  assert.deepEqual([working.tone, working.status, working.context],
-    ["agent", { id: "Editando {x}", vars: { x: "Statement.java" } }, { id: "{task} de {total}", vars: { task: "TASK-2", total: 4 } }]);
-  const done = tileView(summary({ situation: "done", phase: "production", facts: { ...NO_FACTS, production: "v1.2.0" } }));
+  const working = tileView(
+    summary({
+      situation: "agent",
+      phase: "implement",
+      facts: { ...NO_FACTS, task: { id: "TASK-2", index: 2, total: 4 } },
+      live: { event: "tool", tool: "Edit", detail: "/repo/src/Statement.java" },
+    }),
+  );
+  assert.deepEqual(
+    [working.tone, working.status, working.context],
+    [
+      "agent",
+      { id: "Editando {x}", vars: { x: "Statement.java" } },
+      { id: "{task} de {total}", vars: { task: "TASK-2", total: 4 } },
+    ],
+  );
+  const done = tileView(
+    summary({ situation: "done", phase: "production", facts: { ...NO_FACTS, production: "v1.2.0" } }),
+  );
   assert.deepEqual([done.tone, done.context], ["ok", { id: "v1.2.0" }]);
 });
 
 import { blockNotice, splitAnswer } from "../src/domain/card.ts";
 
 test("a blocked card says why in words a developer acts on", () => {
-  const workflow = (error: string) => ({ status: "blocked", message: "", runs: 1,
-    activities: [{ ts: null, key: "specify:spec.md", skill: "specify", step: null, ok: false, cost: 0, model: null, error }] });
-  const limit = blockNotice({ blocked: "spec:spec.md failed 3 times", workflow: workflow("You've hit your 5-hour limit · resets 12:40pm (America/Bahia)") });
+  const workflow = (error: string) => ({
+    status: "blocked",
+    message: "",
+    runs: 1,
+    activities: [
+      { ts: null, key: "specify:spec.md", skill: "specify", step: null, ok: false, cost: 0, model: null, error },
+    ],
+  });
+  const limit = blockNotice({
+    blocked: "spec:spec.md failed 3 times",
+    workflow: workflow("You've hit your 5-hour limit · resets 12:40pm (America/Bahia)"),
+  });
   assert.deepEqual([limit?.kind, limit?.resetsAt], ["limit", "12:40pm"]);
-  const failures = blockNotice({ blocked: "spec:spec.md failed 3 times; a developer must look", workflow: workflow("exit 1") });
+  const failures = blockNotice({
+    blocked: "spec:spec.md failed 3 times; a developer must look",
+    workflow: workflow("exit 1"),
+  });
   assert.deepEqual(failures?.title, { id: "O agente falhou {n} vezes seguidas", vars: { n: 3 } });
   assert.equal(blockNotice({ blocked: null, workflow: { status: "", message: "", runs: 0, activities: [] } }), null);
 });
 
 test("an answer splits into what was said, who and when", () => {
-  assert.deepEqual(splitAnswer("Idempotente (devolve a carteira) (Ana Souza, 2026-11-30)"),
-    { text: "Idempotente (devolve a carteira)", by: "Ana Souza", day: "2026-11-30" });
+  assert.deepEqual(splitAnswer("Idempotente (devolve a carteira) (Ana Souza, 2026-11-30)"), {
+    text: "Idempotente (devolve a carteira)",
+    by: "Ana Souza",
+    day: "2026-11-30",
+  });
   assert.deepEqual(splitAnswer("só isso"), { text: "só isso", by: "", day: "" });
 });
 
 test("traced bullets split into id, references, tags, text and reason", () => {
-  const items = traceItems("- **DECISION-1** (CRITERION-1, CRITERION-3) O saldo entra. Motivo: porque sim (RN-3).\n- **DECISION-2** (CRITERION-1) Faz algo\n  continuando aqui. Motivo: falha cedo. [ADR]\n");
+  const items = traceItems(
+    "- **DECISION-1** (CRITERION-1, CRITERION-3) O saldo entra. Motivo: porque sim (RN-3).\n- **DECISION-2** (CRITERION-1) Faz algo\n  continuando aqui. Motivo: falha cedo. [ADR]\n",
+  );
   assert.equal(items!.length, 2);
   assert.deepEqual(items![0]!.refs, ["CRITERION-1", "CRITERION-3"]);
   assert.equal(items![0]!.why, "Porque sim (RN-3).");
@@ -141,11 +258,16 @@ test("traced bullets split into id, references, tags, text and reason", () => {
 test("a project belongs to who opened it and can be in more than one situation for the filter", async () => {
   const { involves, inState, projectState } = await import("../src/domain/project.ts");
   const p = { exists: true, git: true, initialized: true, owner: "ana@x.com" };
-  const s = { waiting: 1, agents: 2, sprint: null, developers: [{ user: "bia@x.com", name: "Bia", initials: "B" }] } as never;
+  const s = {
+    waiting: 1,
+    agents: 2,
+    sprint: null,
+    developers: [{ user: "bia@x.com", name: "Bia", initials: "B" }],
+  } as never;
   assert.ok(involves(p, s, "ana@x.com"));
   assert.ok(involves(p, s, "bia@x.com"));
   assert.ok(!involves(p, s, "caio@x.com"));
-  assert.ok(involves({ owner: "ana@x.com" }, null, "ana@x.com"));   // not started yet: still hers
+  assert.ok(involves({ owner: "ana@x.com" }, null, "ana@x.com")); // not started yet: still hers
   assert.equal(projectState(p, s, 0), "you");
   assert.ok(inState(p, s, 0, "you") && inState(p, s, 0, "agent") && inState(p, s, 0, "nosprint"));
   assert.ok(!inState(p, s, 0, "health") && !inState(p, s, 0, "start"));
@@ -153,12 +275,20 @@ test("a project belongs to who opened it and can be in more than one situation f
 });
 
 test("a blocked card is named as on its page: the Claude limit, or the failures in a row", () => {
-  const limit = pendingDecision(card({ situation: "blocked", gate: null, blocked: "triage:spec.md failed 1 times; a developer must look",
-    blockedDetail: "You've hit your usage limit · resets 7pm (America/Bahia)" }))!;
+  const limit = pendingDecision(
+    card({
+      situation: "blocked",
+      gate: null,
+      blocked: "triage:spec.md failed 1 times; a developer must look",
+      blockedDetail: "You've hit your usage limit · resets 7pm (America/Bahia)",
+    }),
+  )!;
   assert.equal(limit.kind, "blocked");
   assert.equal(limit.reason, "Limite de uso do Claude atingido; volta às {time}");
   assert.match(String(limit.vars?.time), /^7pm/);
-  const failed = pendingDecision(card({ situation: "blocked", gate: null, blocked: "triage:spec.md failed 2 times; a developer must look" }))!;
+  const failed = pendingDecision(
+    card({ situation: "blocked", gate: null, blocked: "triage:spec.md failed 2 times; a developer must look" }),
+  )!;
   assert.equal(failed.reason, "O agente falhou {n} vezes seguidas");
   assert.equal(failed.vars?.n, 2);
 });

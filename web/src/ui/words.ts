@@ -16,5 +16,10 @@ export const WORD = {
 
 /** One icon per situation of a card, the same in every board, list and number of the studio. */
 export const WORD_ICON = {
-  agents: "bot", you: "hand", ready: "resume", staging: "flask", shipped: "rocket", blocked: "lock",
+  agents: "bot",
+  you: "hand",
+  ready: "resume",
+  staging: "flask",
+  shipped: "rocket",
+  blocked: "lock",
 } as const;

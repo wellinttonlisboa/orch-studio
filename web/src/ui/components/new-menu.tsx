@@ -14,19 +14,39 @@ export type NewKind = "card" | "session";
 const LAST = "orch-studio-new";
 
 function lastKind(): NewKind {
-  try { return localStorage.getItem(LAST) === "session" ? "session" : "card"; } catch { return "card"; }
+  try {
+    return localStorage.getItem(LAST) === "session" ? "session" : "card";
+  } catch {
+    return "card";
+  }
 }
 
 export function startNew(pid: string, kind: NewKind): void {
-  try { localStorage.setItem(LAST, kind); } catch { /* storage may be off: only the default is lost */ }
+  try {
+    localStorage.setItem(LAST, kind);
+  } catch {
+    /* storage may be off: only the default is lost */
+  }
   navigate(kind === "card" ? href.newCard(pid) : href.sessions(pid, "new"));
 }
 
 const OPTIONS: { kind: NewKind; icon: IconName; title: string; short: string; text: string; key: string }[] = [
-  { kind: "card", icon: "card", title: "Card", short: "Feature, bug ou hotfix", key: "C",
-    text: "Feature, bug ou hotfix. Passa pelo fluxo: refinamento, planejamento, implementação, revisão e release, com as suas aprovações." },
-  { kind: "session", icon: "chat", title: "Sessão", short: "Ajuste ou refatoração sem card", key: "S",
-    text: "Mudança pontual ou refatoração conversando com o agente. Sem card, com rastreio e commit aprovado por você." },
+  {
+    kind: "card",
+    icon: "card",
+    title: "Card",
+    short: "Feature, bug ou hotfix",
+    key: "C",
+    text: "Feature, bug ou hotfix. Passa pelo fluxo: refinamento, planejamento, implementação, revisão e release, com as suas aprovações.",
+  },
+  {
+    kind: "session",
+    icon: "chat",
+    title: "Sessão",
+    short: "Ajuste ou refatoração sem card",
+    key: "S",
+    text: "Mudança pontual ou refatoração conversando com o agente. Sem card, com rastreio e commit aprovado por você.",
+  },
 ];
 
 /** Why nothing new may start in the project now (a pending item, or the project's context), or null. */
@@ -34,7 +54,8 @@ export function useWorkBlock(pid: string | null): string | null {
   const health = useStudioState((s) => (pid ? s.health[pid] : undefined));
   const check = workBlock(health);
   if (!check) return null;
-  return check.key === "context" ? tr("Analise o projeto antes: sem o contexto, cards e sessões não começam")
+  return check.key === "context"
+    ? tr("Analise o projeto antes: sem o contexto, cards e sessões não começam")
     : tr("Resolva as pendências da saúde do projeto antes");
 }
 
@@ -42,11 +63,18 @@ function useClose(open: boolean, close: () => void) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const down = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) close(); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    const down = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
     document.addEventListener("mousedown", down);
     window.addEventListener("keydown", key);
-    return () => { document.removeEventListener("mousedown", down); window.removeEventListener("keydown", key); };
+    return () => {
+      document.removeEventListener("mousedown", down);
+      window.removeEventListener("keydown", key);
+    };
   }, [open, close]);
   return box;
 }
@@ -56,11 +84,27 @@ function Options({ pid, compact, done }: { pid: string; compact?: boolean; done:
   return (
     <>
       {compact && <span className="menu-label">{tr("Novo")}</span>}
-      {blocked && <span className="menu-block"><Icon name="lock" size={12} />{blocked}</span>}
+      {blocked && (
+        <span className="menu-block">
+          <Icon name="lock" size={12} />
+          {blocked}
+        </span>
+      )}
       {OPTIONS.map((o) => (
-        <button key={o.kind} type="button" role="menuitem" className={`new-option ${compact ? "compact" : ""}`} disabled={!!blocked}
-                onClick={() => { done(); startNew(pid, o.kind); }}>
-          <span className={`new-icon ${o.kind}`} aria-hidden="true"><Icon name={o.icon} size={compact ? 14 : 15} /></span>
+        <button
+          key={o.kind}
+          type="button"
+          role="menuitem"
+          className={`new-option ${compact ? "compact" : ""}`}
+          disabled={!!blocked}
+          onClick={() => {
+            done();
+            startNew(pid, o.kind);
+          }}
+        >
+          <span className={`new-icon ${o.kind}`} aria-hidden="true">
+            <Icon name={o.icon} size={compact ? 14 : 15} />
+          </span>
           <span className="col" style={{ gap: compact ? 1 : 3, flex: 1, minWidth: 0 }}>
             <span className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
               <b>{tr(o.title)}</b>
@@ -80,16 +124,28 @@ export function NewButton({ pid }: { pid: string }) {
   const last = lastKind();
   const blocked = useWorkBlock(pid);
   return (
-    <SplitButton icon="plus" label={tr("Novo")} onClick={() => startNew(pid, last)} disabled={!!blocked}
-                 hint={last === "card" ? tr("Novo card") : tr("Nova sessão")} hintSub={blocked ?? undefined}
-                 menuLabel={tr("Escolher o que criar")} menuClassName="new-menu" menuStyle={{ right: 0, left: "auto", width: 380 }}
-                 menu={(close) => <>
-                   <Options pid={pid} done={close} />
-                   <div className="menu-sep" />
-                   <span className="faint" style={{ padding: "4px 10px 6px", fontSize: 12 }}>
-                     {tr("Clicar em Novo cria o mesmo que da última vez ({kind}).", { kind: tr(last === "card" ? "card" : "sessão") })}
-                   </span>
-                 </>} />
+    <SplitButton
+      icon="plus"
+      label={tr("Novo")}
+      onClick={() => startNew(pid, last)}
+      disabled={!!blocked}
+      hint={last === "card" ? tr("Novo card") : tr("Nova sessão")}
+      hintSub={blocked ?? undefined}
+      menuLabel={tr("Escolher o que criar")}
+      menuClassName="new-menu"
+      menuStyle={{ right: 0, left: "auto", width: 380 }}
+      menu={(close) => (
+        <>
+          <Options pid={pid} done={close} />
+          <div className="menu-sep" />
+          <span className="faint" style={{ padding: "4px 10px 6px", fontSize: 12 }}>
+            {tr("Clicar em Novo cria o mesmo que da última vez ({kind}).", {
+              kind: tr(last === "card" ? "card" : "sessão"),
+            })}
+          </span>
+        </>
+      )}
+    />
   );
 }
 
@@ -99,8 +155,14 @@ export function NewRailButton({ pid, on }: { pid: string; on: boolean }) {
   const box = useClose(open, () => setOpen(false));
   return (
     <div className="menu-anchor" ref={box}>
-      <button type="button" className={`rail-btn ${on || open ? "on" : ""}`} aria-label={tr("Novo")}
-              aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        className={`rail-btn ${on || open ? "on" : ""}`}
+        aria-label={tr("Novo")}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
         <Icon name="nav-new" size={21} stroke={1.6} />
         <RailTip label={tr("Novo")} sub={tr("Card ou sessão com o agente")} />
       </button>
@@ -124,7 +186,10 @@ export function useNewShortcuts(pid: string | null): void {
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
       if (document.querySelector("[role=dialog]")) return;
       const k = e.key.toLowerCase();
-      if (k === "c" || k === "s") { e.preventDefault(); startNew(pid, k === "c" ? "card" : "session"); }
+      if (k === "c" || k === "s") {
+        e.preventDefault();
+        startNew(pid, k === "c" ? "card" : "session");
+      }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);

@@ -7,21 +7,36 @@ import type { CardDetail } from "../../domain/card.ts";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 
-export interface Next { icon: IconName; tone: string; title: string; text: string; action?: ReactNode }
+export interface Next {
+  icon: IconName;
+  tone: string;
+  title: string;
+  text: string;
+  action?: ReactNode;
+}
 
 export function NextStep({ pid, card, next }: { pid: string; card: CardDetail; next: Next }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
-  const action = next.action ?? (card.situation === "ready" && !card.running
-    ? <button className="btn primary" disabled={busy === "run"} onClick={() => studio.run(pid, card.id)}><Icon name="play" size={13} />{tr("Continuar com os agentes")}</button>
-    : null);
+  const action =
+    next.action ??
+    (card.situation === "ready" && !card.running ? (
+      <button className="btn primary" disabled={busy === "run"} onClick={() => studio.run(pid, card.id)}>
+        <Icon name="play" size={13} />
+        {tr("Continuar com os agentes")}
+      </button>
+    ) : null);
   return (
     <section className={`next-step ${next.tone}`}>
-      <span className="next-icon"><Icon name={next.icon} size={16} className={next.icon === "spinner" ? "spin" : undefined} /></span>
+      <span className="next-icon">
+        <Icon name={next.icon} size={16} className={next.icon === "spinner" ? "spin" : undefined} />
+      </span>
       <div className="col" style={{ gap: 3, flex: 1, minWidth: 0 }}>
         <span className="label">{tr("Próximo passo")}</span>
         <h2 style={{ fontSize: 17 }}>{next.title}</h2>
-        <span className="muted" style={{ fontSize: 13 }}>{next.text}</span>
+        <span className="muted" style={{ fontSize: 13 }}>
+          {next.text}
+        </span>
       </div>
       {action}
     </section>

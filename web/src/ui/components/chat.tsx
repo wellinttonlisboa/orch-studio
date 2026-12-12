@@ -13,22 +13,26 @@ import { useWorkBlock } from "./new-menu.tsx";
 interface Props {
   pid: string;
   root: string;
-  session: string | null;                          // null: the first message opens it
+  session: string | null; // null: the first message opens it
   start?: { card?: string; task?: string; title?: string };
   placeholder?: string;
   onOpened?: (id: string) => void;
-  onTurn?: (view: SessionView) => void;            // a turn ended: whoever shows the diff reloads it
+  onTurn?: (view: SessionView) => void; // a turn ended: whoever shows the diff reloads it
   onClose?: () => void;
   compact?: boolean;
-  refs?: ChatRef[];                                // files (or lines) the developer cited: they go with the message
+  refs?: ChatRef[]; // files (or lines) the developer cited: they go with the message
   onRefsChange?: (refs: ChatRef[]) => void;
-  draft?: { text: string; n: number };             // text put in the box from outside (n changes on each request)
+  draft?: { text: string; n: number }; // text put in the box from outside (n changes on each request)
   hideHead?: boolean;
-  empty?: ReactNode;                               // what an empty chat shows
+  empty?: ReactNode; // what an empty chat shows
 }
 
 /** A file, or a range of its lines, cited in the chat. */
-export interface ChatRef { path: string; from?: number; to?: number }
+export interface ChatRef {
+  path: string;
+  from?: number;
+  to?: number;
+}
 
 export function refLabel(r: ChatRef): string {
   const name = r.path.split("/").pop() ?? r.path;
@@ -43,11 +47,28 @@ function titleOf(text: string): string {
 
 function withRefs(message: string, refs: ChatRef[]): string {
   if (!refs.length) return message;
-  const lines = refs.map((r) => `- ${r.path}${r.from ? ` (linhas ${r.from}${r.to && r.to !== r.from ? `–${r.to}` : ""})` : ""}`);
+  const lines = refs.map(
+    (r) => `- ${r.path}${r.from ? ` (linhas ${r.from}${r.to && r.to !== r.from ? `–${r.to}` : ""})` : ""}`,
+  );
   return `${message}\n\nArquivos citados:\n${lines.join("\n")}`;
 }
 
-export function ChatPanel({ pid, root, session, start, placeholder, onOpened, onTurn, onClose, compact, refs = [], onRefsChange, draft, hideHead, empty }: Props) {
+export function ChatPanel({
+  pid,
+  root,
+  session,
+  start,
+  placeholder,
+  onOpened,
+  onTurn,
+  onClose,
+  compact,
+  refs = [],
+  onRefsChange,
+  draft,
+  hideHead,
+  empty,
+}: Props) {
   const studio = useStudio();
   const [view, setView] = useState<SessionView | null>(null);
   const [text, setText] = useState("");
@@ -58,12 +79,21 @@ export function ChatPanel({ pid, root, session, start, placeholder, onOpened, on
   useEffect(() => {
     if (!draft) return;
     setText(draft.text);
-    requestAnimationFrame(() => { const el = input.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
-  }, [draft?.n]);   // eslint-disable-line react-hooks/exhaustive-deps
+    requestAnimationFrame(() => {
+      const el = input.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      }
+    });
+  }, [draft?.n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // poll the session: fast while the agent works, slowly otherwise
   useEffect(() => {
-    if (!session) { setView(null); return; }
+    if (!session) {
+      setView(null);
+      return;
+    }
     let alive = true;
     let timer: ReturnType<typeof setTimeout>;
     const load = async () => {
@@ -74,16 +104,27 @@ export function ChatPanel({ pid, root, session, start, placeholder, onOpened, on
         if (turnsSeen.current >= 0 && next.turns !== turnsSeen.current) onTurn?.(next);
         turnsSeen.current = next.turns;
         timer = setTimeout(load, next.running ? 1000 : 6000);
-      } catch { if (alive) timer = setTimeout(load, 4000); }
+      } catch {
+        if (alive) timer = setTimeout(load, 4000);
+      }
     };
     void load();
-    return () => { alive = false; clearTimeout(timer); };
-  }, [pid, session, studio]);   // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [pid, session, studio]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const items = [...(view?.chat ?? []), ...(view?.running ? view.live.map((i) => ({ ...i, role: "agent" as const })) : [])];
-  useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [items.length, view?.running]);
+  const items = [
+    ...(view?.chat ?? []),
+    ...(view?.running ? view.live.map((i) => ({ ...i, role: "agent" as const })) : []),
+  ];
+  useEffect(() => {
+    const el = box.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [items.length, view?.running]);
 
-  const blocked = useWorkBlock(session ? null : pid);   // a new session waits while the project is blocked
+  const blocked = useWorkBlock(session ? null : pid); // a new session waits while the project is blocked
   const send = async () => {
     const message = withRefs(text.trim(), refs);
     if (!text.trim() || busy || view?.running || blocked) return;
@@ -98,40 +139,67 @@ export function ChatPanel({ pid, root, session, start, placeholder, onOpened, on
       if (!session) onOpened?.(next.id);
     } catch (e) {
       studio.toast("error", e instanceof Error ? e.message : String(e));
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   };
-  const stop = async () => { if (session) setView(await studio.api.sessionAction(pid, session, "stop")); };
+  const stop = async () => {
+    if (session) setView(await studio.api.sessionAction(pid, session, "stop"));
+  };
 
   return (
     <section className={`card chat ${compact ? "compact" : ""} ${hideHead ? "headless" : ""}`}>
-      {!hideHead && <header className="chat-head">
-        <span className="chat-mark"><Icon name="sparkle" size={14} /></span>
-        <div className="col" style={{ gap: 2, minWidth: 0, flex: 1 }}>
-          <b className="chat-title">{view?.title || start?.title || tr("Conversa com o agente")}</b>
-          <span className="faint row" style={{ gap: 6, fontSize: 11.5 }}>
-            {view ? <span className="mono">{view.id}</span> : <span>{tr("a sessão abre com a primeira mensagem")}</span>}
-            {(view?.card || start?.card) && <>· {tr("card")} <span className="mono">{view?.card || start?.card}</span></>}
-            {(view?.task || start?.task) && <RefChip id={(view?.task || start?.task)!} />}
-            {view && view.turns > 0 && <>· {money(view.cost)}</>}
+      {!hideHead && (
+        <header className="chat-head">
+          <span className="chat-mark">
+            <Icon name="sparkle" size={14} />
           </span>
-        </div>
-        {onClose && <button className="btn ghost sm" onClick={onClose} aria-label={tr("Fechar")}><Icon name="close" size={13} /></button>}
-      </header>}
+          <div className="col" style={{ gap: 2, minWidth: 0, flex: 1 }}>
+            <b className="chat-title">{view?.title || start?.title || tr("Conversa com o agente")}</b>
+            <span className="faint row" style={{ gap: 6, fontSize: 11.5 }}>
+              {view ? (
+                <span className="mono">{view.id}</span>
+              ) : (
+                <span>{tr("a sessão abre com a primeira mensagem")}</span>
+              )}
+              {(view?.card || start?.card) && (
+                <>
+                  · {tr("card")} <span className="mono">{view?.card || start?.card}</span>
+                </>
+              )}
+              {(view?.task || start?.task) && <RefChip id={(view?.task || start?.task)!} />}
+              {view && view.turns > 0 && <>· {money(view.cost)}</>}
+            </span>
+          </div>
+          {onClose && (
+            <button className="btn ghost sm" onClick={onClose} aria-label={tr("Fechar")}>
+              <Icon name="close" size={13} />
+            </button>
+          )}
+        </header>
+      )}
 
       <div className="chat-scroll" ref={box}>
         {!items.length && empty}
         {!items.length && !empty && (
           <div className="chat-empty faint">
             <Icon name="sparkle" size={16} />
-            <span>{placeholder ?? tr("Diga o que quer mudar. O agente altera os arquivos e não commita: você lê o diff e decide.")}</span>
+            <span>
+              {placeholder ??
+                tr("Diga o que quer mudar. O agente altera os arquivos e não commita: você lê o diff e decide.")}
+            </span>
           </div>
         )}
         {turns(items).map((turn, i, all) => (
           <Fragment key={i}>
             {turn.ask && (
               <div className="chat-ask">
-                <div className="chat-bubble"><RichText text={String(turn.ask.text ?? "")} /></div>
-                <span className="faint chat-meta">{[turn.ask.by, when(String(turn.ask.ts ?? ""))].filter(Boolean).join(" · ")}</span>
+                <div className="chat-bubble">
+                  <RichText text={String(turn.ask.text ?? "")} />
+                </div>
+                <span className="faint chat-meta">
+                  {[turn.ask.by, when(String(turn.ask.ts ?? ""))].filter(Boolean).join(" · ")}
+                </span>
               </div>
             )}
             <AgentTurn items={turn.agent} pid={pid} root={root} live={!!view?.running && i === all.length - 1} />
@@ -144,34 +212,83 @@ export function ChatPanel({ pid, root, session, start, placeholder, onOpened, on
             )}
           </Fragment>
         ))}
-        {view?.running && <div className="live-typing" aria-label={tr("O agente está trabalhando")}><span /><span /><span /></div>}
+        {view?.running && (
+          <div className="live-typing" aria-label={tr("O agente está trabalhando")}>
+            <span />
+            <span />
+            <span />
+          </div>
+        )}
       </div>
 
       {view?.status === "closed" ? (
         <div className="chat-closed faint">{tr("Sessão fechada.")}</div>
       ) : (
-        <form className="chat-input" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        <form
+          className="chat-input"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send();
+          }}
+        >
           {refs.length > 0 && (
             <div className="chat-refs">
               {refs.map((r, i) => (
                 <span key={`${r.path}-${r.from ?? 0}-${i}`} className="chat-ref mono" title={r.path}>
                   @ {refLabel(r)}
-                  <button type="button" aria-label={tr("Tirar {name} da mensagem", { name: refLabel(r) })}
-                          onClick={() => onRefsChange?.(refs.filter((_, j) => j !== i))}><Icon name="close" size={10} /></button>
+                  <button
+                    type="button"
+                    aria-label={tr("Tirar {name} da mensagem", { name: refLabel(r) })}
+                    onClick={() => onRefsChange?.(refs.filter((_, j) => j !== i))}
+                  >
+                    <Icon name="close" size={10} />
+                  </button>
                 </span>
               ))}
             </div>
           )}
-          <textarea ref={input} className="input" rows={compact ? 2 : 3} value={text} disabled={view?.running}
-                    placeholder={view?.running ? tr("O agente está trabalhando…") : placeholder && hideHead ? placeholder : tr("Escreva o pedido (⌘↵ envia)")}
-                    onChange={(e) => setText(e.target.value)}
-                    onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); void send(); } }} />
+          <textarea
+            ref={input}
+            className="input"
+            rows={compact ? 2 : 3}
+            value={text}
+            disabled={view?.running}
+            placeholder={
+              view?.running
+                ? tr("O agente está trabalhando…")
+                : placeholder && hideHead
+                  ? placeholder
+                  : tr("Escreva o pedido (⌘↵ envia)")
+            }
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                e.preventDefault();
+                void send();
+              }
+            }}
+          />
           <div className="row" style={{ gap: 8 }}>
-            {blocked ? <span className="you" style={{ fontSize: 11.5 }}><Icon name="lock" size={11} /> {blocked}</span>
-              : <span className="faint" style={{ fontSize: 11.5 }}>{tr("O agente nunca commita.")}</span>}
-            {view?.running
-              ? <button type="button" className="btn danger sm spacer" onClick={() => void stop()}><Icon name="stop" size={12} />{tr("Parar")}</button>
-              : <button type="submit" className="btn primary sm spacer" disabled={!text.trim() || busy || !!blocked}><Icon name="send" size={12} />{tr("Enviar")}</button>}
+            {blocked ? (
+              <span className="you" style={{ fontSize: 11.5 }}>
+                <Icon name="lock" size={11} /> {blocked}
+              </span>
+            ) : (
+              <span className="faint" style={{ fontSize: 11.5 }}>
+                {tr("O agente nunca commita.")}
+              </span>
+            )}
+            {view?.running ? (
+              <button type="button" className="btn danger sm spacer" onClick={() => void stop()}>
+                <Icon name="stop" size={12} />
+                {tr("Parar")}
+              </button>
+            ) : (
+              <button type="submit" className="btn primary sm spacer" disabled={!text.trim() || busy || !!blocked}>
+                <Icon name="send" size={12} />
+                {tr("Enviar")}
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -185,17 +302,25 @@ function AgentTurn({ items, pid, root, live }: { items: ChatItem[]; pid: string;
     if (e.event === "init" || e.event === "todo") continue;
     const last = blocks[blocks.length - 1];
     if (e.event === "tool" || e.event === "tool_error") {
-      if (Array.isArray(last)) last.push(e); else blocks.push([e]);
+      if (Array.isArray(last)) last.push(e);
+      else blocks.push([e]);
     } else blocks.push(e);
   }
   const texts = blocks.filter((b) => !Array.isArray(b) && b.event === "text").length;
   return (
     <>
-      {blocks.map((b, i) => Array.isArray(b)
-        ? <ToolBlock key={i} events={b as LiveEvent[]} pid={pid} root={root} open={live && i === blocks.length - 1} />
-        : b.event === "text" || (b.event === "result" && !texts && String(b.text ?? "").trim())
-          ? <div key={i} className="live-msg"><span className="live-avatar">C</span><div className="live-bubble"><RichText text={String(b.text ?? "")} /></div></div>
-          : null)}
+      {blocks.map((b, i) =>
+        Array.isArray(b) ? (
+          <ToolBlock key={i} events={b as LiveEvent[]} pid={pid} root={root} open={live && i === blocks.length - 1} />
+        ) : b.event === "text" || (b.event === "result" && !texts && String(b.text ?? "").trim()) ? (
+          <div key={i} className="live-msg">
+            <span className="live-avatar">C</span>
+            <div className="live-bubble">
+              <RichText text={String(b.text ?? "")} />
+            </div>
+          </div>
+        ) : null,
+      )}
     </>
   );
 }

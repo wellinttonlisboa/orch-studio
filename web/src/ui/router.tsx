@@ -30,14 +30,23 @@ export function parse(pathname: string, search: string): Route {
     if (parts[2] === "sessions") return { name: "sessions", pid, session: parts[3] ?? null };
     if (parts[2] === "c" && parts[3]) {
       if (parts[4] === "live") return { name: "live", pid, card: parts[3] };
-      if (parts[4] === "review") return { name: "review", pid, card: parts[3], section: query.get("s"), layer: query.get("layer"), file: query.get("file") };
+      if (parts[4] === "review")
+        return {
+          name: "review",
+          pid,
+          card: parts[3],
+          section: query.get("s"),
+          layer: query.get("layer"),
+          file: query.get("file"),
+        };
       const screen = SCREENS.includes(parts[4] as Screen) ? (parts[4] as Screen) : null;
       const step = PHASE_KEYS.find((k) => k === query.get("step")) ?? null;
       return { name: "card", pid, card: parts[3], screen, step };
     }
     return { name: "home", pid, newCard: parts[2] === "new", sprint: parts[2] === "new" ? query.get("sprint") : null };
   }
-  if (parts[0] === "terminal") return { name: "terminal", journal: query.get("view") === "journal", term: query.get("term") };
+  if (parts[0] === "terminal")
+    return { name: "terminal", journal: query.get("view") === "journal", term: query.get("term") };
   return { name: "projects" };
 }
 
@@ -53,7 +62,8 @@ export const href = {
     return `/p/${encodeURIComponent(pid)}/c/${encodeURIComponent(card)}/review${q ? `?${q}` : ""}`;
   },
   projects: () => "/",
-  sessions: (pid: string, session?: string) => `/p/${encodeURIComponent(pid)}/sessions${session ? `/${encodeURIComponent(session)}` : ""}`,
+  sessions: (pid: string, session?: string) =>
+    `/p/${encodeURIComponent(pid)}/sessions${session ? `/${encodeURIComponent(session)}` : ""}`,
   knowledge: (pid: string, tab?: string) => `/p/${encodeURIComponent(pid)}/knowledge${tab ? `?tab=${tab}` : ""}`,
   home: (pid: string) => `/p/${encodeURIComponent(pid)}`,
   terminal: (at: { journal?: boolean; term?: string } = {}) => {
@@ -62,13 +72,16 @@ export const href = {
     if (at.journal && at.term) q.set("term", at.term);
     return `/terminal${q.toString() ? `?${q}` : ""}`;
   },
-  newCard: (pid: string, sprint?: string) => `/p/${encodeURIComponent(pid)}/new${sprint ? `?sprint=${encodeURIComponent(sprint)}` : ""}`,
-  sprints: (pid: string, sprint?: string) => `/p/${encodeURIComponent(pid)}/sprints${sprint ? `/${encodeURIComponent(sprint)}` : ""}`,
+  newCard: (pid: string, sprint?: string) =>
+    `/p/${encodeURIComponent(pid)}/new${sprint ? `?sprint=${encodeURIComponent(sprint)}` : ""}`,
+  sprints: (pid: string, sprint?: string) =>
+    `/p/${encodeURIComponent(pid)}/sprints${sprint ? `/${encodeURIComponent(sprint)}` : ""}`,
   git: (pid: string, at: { change?: string; commit?: string } = {}) => {
     const q = new URLSearchParams({ panel: "git", ...Object.fromEntries(Object.entries(at).filter(([, v]) => v)) });
     return `/p/${encodeURIComponent(pid)}/files?${q.toString()}`;
   },
-  files: (pid: string, path?: string) => `/p/${encodeURIComponent(pid)}/files${path ? `?path=${encodeURIComponent(path)}` : ""}`,
+  files: (pid: string, path?: string) =>
+    `/p/${encodeURIComponent(pid)}/files${path ? `?path=${encodeURIComponent(path)}` : ""}`,
   card: (pid: string, card: string, screen?: Screen, step?: PhaseKey) =>
     `/p/${encodeURIComponent(pid)}/c/${encodeURIComponent(card)}${screen ? `/${screen}` : ""}${screen && step ? `?step=${step}` : ""}`,
 };

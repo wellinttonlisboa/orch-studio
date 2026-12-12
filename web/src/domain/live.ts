@@ -10,8 +10,8 @@ export interface Activity {
   task: string;
   model: string;
   mode: string;
-  started: number | null;    // epoch ms
-  events: LiveEvent[];       // everything after the start line
+  started: number | null; // epoch ms
+  events: LiveEvent[]; // everything after the start line
   result: { ok: boolean; cost: number | null; turns: number | null; text: string } | null;
 }
 
@@ -26,7 +26,8 @@ export function activities(items: LiveEvent[]): Activity[] {
         model: item.event === "start" ? String(item.model ?? "") : "",
         mode: item.event === "start" ? String(item.mode ?? "") : "",
         started: item.event === "start" && typeof item.started === "number" ? item.started * 1000 : null,
-        events: [], result: null,
+        events: [],
+        result: null,
       });
       if (item.event === "start") continue;
     }
@@ -34,8 +35,10 @@ export function activities(items: LiveEvent[]): Activity[] {
     if (item.event === "init" && item.model && !current.model) current.model = String(item.model);
     if (item.event === "result") {
       current.result = {
-        ok: !!item.ok, cost: typeof item.cost === "number" ? item.cost : null,
-        turns: typeof item.turns === "number" ? item.turns : null, text: String(item.text ?? ""),
+        ok: !!item.ok,
+        cost: typeof item.cost === "number" ? item.cost : null,
+        turns: typeof item.turns === "number" ? item.turns : null,
+        text: String(item.text ?? ""),
       };
     }
     current.events.push(item);
@@ -46,12 +49,22 @@ export function activities(items: LiveEvent[]): Activity[] {
 export type ToolKind = "read" | "edit" | "run" | "search" | "web" | "plan" | "other";
 
 const TOOL_KIND: Record<string, ToolKind> = {
-  Read: "read", NotebookRead: "read", LS: "read",
-  Edit: "edit", MultiEdit: "edit", Write: "edit", NotebookEdit: "edit",
-  Bash: "run", BashOutput: "run", KillShell: "run",
-  Grep: "search", Glob: "search",
-  WebFetch: "web", WebSearch: "web",
-  TodoWrite: "plan", Task: "plan",
+  Read: "read",
+  NotebookRead: "read",
+  LS: "read",
+  Edit: "edit",
+  MultiEdit: "edit",
+  Write: "edit",
+  NotebookEdit: "edit",
+  Bash: "run",
+  BashOutput: "run",
+  KillShell: "run",
+  Grep: "search",
+  Glob: "search",
+  WebFetch: "web",
+  WebSearch: "web",
+  TodoWrite: "plan",
+  Task: "plan",
 };
 
 export function toolKind(tool: string): ToolKind {
@@ -77,12 +90,17 @@ export function touchedFiles(events: LiveEvent[], root = ""): { path: string; ki
 
 export function elapsed(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const h = Math.floor(s / 3600),
+    m = Math.floor((s % 3600) / 60),
+    sec = s % 60;
   return h ? `${h}h ${String(m).padStart(2, "0")}m` : m ? `${m}m ${String(sec).padStart(2, "0")}s` : `${sec}s`;
 }
 
 /** One item of the agent's own task list, as it stands after the events seen so far. */
-export interface AgentTodo { text: string; status: "pending" | "in_progress" | "completed" }
+export interface AgentTodo {
+  text: string;
+  status: "pending" | "in_progress" | "completed";
+}
 
 /** The agent's task list in an activity: TodoWrite replaces it; TaskCreate adds; TaskUpdate changes one item. */
 export function agentTodos(events: LiveEvent[]): AgentTodo[] {
@@ -92,8 +110,10 @@ export function agentTodos(events: LiveEvent[]): AgentTodo[] {
   for (const e of events) {
     if (e.event !== "todo") continue;
     if (e.op === "set") {
-      list = (Array.isArray(e.items) ? e.items : []).map((i: { text?: unknown; status?: unknown }) =>
-        ({ text: String(i.text ?? ""), status: norm(i.status) }));
+      list = (Array.isArray(e.items) ? e.items : []).map((i: { text?: unknown; status?: unknown }) => ({
+        text: String(i.text ?? ""),
+        status: norm(i.status),
+      }));
     } else if (e.op === "add") {
       list.push({ text: String(e.text ?? ""), status: "pending" });
     } else if (e.op === "update") {
