@@ -72,6 +72,12 @@ export class HttpStudioApi implements StudioApi {
   attention() {
     return this.request("GET", "/api/attention", schema.attentionResponse);
   }
+  notifications() {
+    return this.request("GET", "/api/notifications", schema.notificationsResponse);
+  }
+  markNotificationsRead(body: { id?: string; all?: boolean }) {
+    return this.request("POST", "/api/notifications/read", schema.notificationsResponse, body);
+  }
   session() {
     return this.request("GET", "/api/session", schema.sessionInfo);
   }

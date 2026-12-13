@@ -1,0 +1,200 @@
+/** @vitest-environment jsdom */
+import type { ReactNode } from "react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { QueryClientProvider } from "@tanstack/react-query";
+import type { Studio } from "../src/application/studio.ts";
+import {
+  bellBadge,
+  filterNotifications,
+  groupNotifications,
+  type NotificationsResponse,
+} from "../src/domain/notifications.ts";
+import { QueryClient } from "@tanstack/react-query";
+import { HttpStudioApi } from "../src/infrastructure/http.ts";
+import { notificationsResponse as notificationsSchema } from "../src/infrastructure/schemas.ts";
+import { StudioProvider } from "../src/ui/context.tsx";
+import { NotificationsPage } from "../src/ui/pages/notifications/NotificationsPage.tsx";
+import { NotificationsBell } from "../src/ui/pages/notifications/NotificationsBell.tsx";
+import { setLang } from "../src/ui/i18n/index.ts";
+
+const payload = notificationsSchema.parse({
+  items: [
+    {
+      id: "demo/33/you",
+      pid: "demo",
+      projectName: "orch-demo",
+      card: "33",
+      title: "Pagamento por Pix",
+      text: "Validar 2 de 5 critérios em homologação",
+      kind: "you",
+      type: "Validar em homologação",
+      since: "2026-12-13T10:00:00",
+      ageSeconds: 720,
+      day: "Hoje",
+      unread: true,
+      href: "/p/demo/c/33",
+    },
+    {
+      id: "demo/32/blocked",
+      pid: "demo",
+      projectName: "orch-demo",
+      card: "32",
+      title: "Exportar CSV",
+      text: "Parou: limite do Claude",
+      kind: "bad",
+      type: "Card parado · limite do Claude",
+      since: "2026-12-13T09:00:00",
+      ageSeconds: 1500,
+      day: "Hoje",
+      unread: true,
+      href: "/p/demo/c/32",
+    },
+    {
+      id: "demo/31/delivered",
+      pid: "demo",
+      projectName: "orch-demo",
+      card: "31",
+      title: "Somar dois números",
+      text: "Entregue em produção",
+      kind: "ok",
+      type: "Entregue",
+      since: "2026-12-13T08:00:00",
+      ageSeconds: 5000,
+      day: "Hoje",
+      unread: false,
+      href: "/p/demo/c/31",
+    },
+  ],
+  total: 3,
+  unread: 2,
+  actionUnread: 2,
+});
+
+let store = structuredClone(payload);
+
+function wrap(ui: ReactNode) {
+  const api = new HttpStudioApi("test-token");
+  const studio = { api } as unknown as Studio;
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
+  return (
+    <QueryClientProvider client={qc}>
+      <StudioProvider studio={studio}>{ui}</StudioProvider>
+    </QueryClientProvider>
+  );
+}
+
+const server = setupServer(
+  http.get("/api/notifications", () => HttpResponse.json(store)),
+  http.post("/api/notifications/read", async ({ request }) => {
+    const body = (await request.json()) as { id?: string; all?: boolean };
+    if (body.all) {
+      store = {
+        ...store,
+        items: store.items.map((n) => ({ ...n, unread: false })),
+        unread: 0,
+        actionUnread: 0,
+      };
+    } else if (body.id) {
+      store = {
+        ...store,
+        items: store.items.map((n) => (n.id === body.id ? { ...n, unread: false } : n)),
+        unread: store.items.filter((n) => n.id !== body.id && n.unread).length,
+        actionUnread: store.items.filter((n) => n.id !== body.id && n.unread && n.kind !== "ok").length,
+      };
+    }
+    return HttpResponse.json(store);
+  }),
+);
+
+beforeAll(() => {
+  setLang("pt");
+  server.listen();
+});
+afterEach(() => {
+  cleanup();
+  store = structuredClone(payload);
+  server.resetHandlers();
+});
+afterAll(() => server.close());
+
+describe("domínio notificações", () => {
+  it("filtra não lidas e precisa de você", () => {
+    expect(filterNotifications(payload.items, "naolidas")).toHaveLength(2);
+    expect(filterNotifications(payload.items, "voce")).toHaveLength(1);
+  });
+  it("agrupa por data e projeto", () => {
+    expect(groupNotifications(payload.items, "data")[0]![0]).toBe("Hoje");
+    expect(groupNotifications(payload.items, "projeto")[0]![0]).toBe("orch-demo");
+  });
+  it("badge do sino prioriza ação com erro em vermelho", () => {
+    const b = bellBadge(payload);
+    expect(b.count).toBe(2);
+    expect(b.color).toBe("#f87171");
+  });
+});
+
+describe("NotificationsPage", () => {
+  it("lista agrupada", async () => {
+    render(wrap(<NotificationsPage />));
+    await waitFor(() => expect(screen.getByText("Pagamento por Pix")).toBeTruthy());
+    expect(screen.getByText("Exportar CSV")).toBeTruthy();
+  });
+
+  it("estado carregando", () => {
+    server.use(
+      http.get("/api/notifications", async () => {
+        await new Promise((r) => setTimeout(r, 60_000));
+        return HttpResponse.json(payload);
+      }),
+    );
+    render(wrap(<NotificationsPage />));
+    expect(document.querySelector(".notif-page--loading")).toBeTruthy();
+  });
+
+  it("estado erro", async () => {
+    server.use(http.get("/api/notifications", () => HttpResponse.json({ error: "falha" }, { status: 500 })));
+    render(wrap(<NotificationsPage />));
+    await waitFor(() => expect(screen.getByText(/Não foi possível carregar/)).toBeTruthy(), {
+      timeout: 8000,
+    });
+  });
+
+  it("estado vazio", async () => {
+    server.use(
+      http.get("/api/notifications", () =>
+        HttpResponse.json({ items: [], total: 0, unread: 0, actionUnread: 0 } satisfies NotificationsResponse),
+      ),
+    );
+    render(wrap(<NotificationsPage />));
+    await waitFor(() => expect(screen.getByText("Tudo em dia")).toBeTruthy());
+  });
+});
+
+describe("NotificationsBell", () => {
+  it("popover com itens não lidos", async () => {
+    render(wrap(<NotificationsBell />));
+    await waitFor(() => expect(screen.getByLabelText(/Notificações/)).toBeTruthy());
+    fireEvent.click(screen.getByLabelText(/Notificações/));
+    await waitFor(() => expect(screen.getByText("Pagamento por Pix")).toBeTruthy());
+  });
+
+  it("popover vazio quando tudo lido", async () => {
+    server.use(
+      http.get("/api/notifications", () =>
+        HttpResponse.json({
+          ...payload,
+          items: payload.items.map((n) => ({ ...n, unread: false })),
+          unread: 0,
+          actionUnread: 0,
+        }),
+      ),
+    );
+    render(wrap(<NotificationsBell />));
+    await waitFor(() => expect(screen.getByLabelText(/Notificações/)).toBeTruthy());
+    fireEvent.click(screen.getByLabelText(/Notificações/));
+    await waitFor(() => expect(screen.getByText("Tudo em dia")).toBeTruthy());
+  });
+});

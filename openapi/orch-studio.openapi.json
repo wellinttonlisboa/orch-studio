@@ -48,6 +48,68 @@
         }
       }
     },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Api Notifications",
+        "operationId": "api_notifications_api_notifications_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/read": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Api Notifications Read",
+        "operationId": "api_notifications_read_api_notifications_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationsReadBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{pid}/locate": {
       "get": {
         "tags": [
@@ -550,6 +612,144 @@
           "candidates"
         ],
         "title": "LocateResponse"
+      },
+      "NotificationItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "pid": {
+            "type": "string",
+            "title": "Pid"
+          },
+          "projectName": {
+            "type": "string",
+            "title": "Projectname"
+          },
+          "card": {
+            "type": "string",
+            "title": "Card"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "you",
+              "bad",
+              "ok"
+            ],
+            "title": "Kind"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Rótulo curto do tipo de aviso"
+          },
+          "since": {
+            "type": "string",
+            "title": "Since",
+            "default": ""
+          },
+          "ageSeconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ageseconds"
+          },
+          "day": {
+            "type": "string",
+            "title": "Day",
+            "default": ""
+          },
+          "unread": {
+            "type": "boolean",
+            "title": "Unread",
+            "default": true
+          },
+          "href": {
+            "type": "string",
+            "title": "Href"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "pid",
+          "projectName",
+          "card",
+          "title",
+          "text",
+          "kind",
+          "type",
+          "href"
+        ],
+        "title": "NotificationItem"
+      },
+      "NotificationsReadBody": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "all": {
+            "type": "boolean",
+            "title": "All",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "NotificationsReadBody"
+      },
+      "NotificationsResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          },
+          "actionUnread": {
+            "type": "integer",
+            "title": "Actionunread"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "unread",
+          "actionUnread"
+        ],
+        "title": "NotificationsResponse"
       },
       "RelocateBody": {
         "properties": {

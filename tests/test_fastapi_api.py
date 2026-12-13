@@ -47,6 +47,23 @@ class FastApiTest(unittest.TestCase):
     def tearDown(self):
         os.chdir(self.cwd)
 
+    def test_notifications_read(self):
+        status, project = self._open_project()
+        self.assertEqual(status, 200)
+        first = self.client.get("/api/notifications", headers=self.headers)
+        self.assertEqual(first.status_code, 200)
+        body = first.json()
+        self.assertIn("items", body)
+        self.assertIn("unread", body)
+        if body["items"]:
+            nid = body["items"][0]["id"]
+            marked = self.client.post("/api/notifications/read", headers=self.headers, json={"id": nid})
+            self.assertEqual(marked.status_code, 200)
+            self.assertIn(nid, {x["id"] for x in marked.json()["items"] if not x["unread"]})
+        all_read = self.client.post("/api/notifications/read", headers=self.headers, json={"all": True})
+        self.assertEqual(all_read.status_code, 200)
+        self.assertEqual(all_read.json()["unread"], 0)
+
     def test_attention_and_summary_fields(self):
         status, project = self._open_project()
         self.assertEqual(status, 200)

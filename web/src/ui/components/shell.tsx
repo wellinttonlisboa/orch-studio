@@ -23,7 +23,7 @@ import { RailTip } from "./rail-tip.tsx";
 import { href, Link, navigate, routePid, useRoute, type Route } from "../router/index.ts";
 import { OPEN_PROJECT_EVENT } from "../pages/Projects.tsx";
 import { HealthDialog } from "../pages/doctor/index.ts";
-import { Notifications } from "./notifications.tsx";
+import { NotificationsBell } from "../pages/notifications/index.ts";
 import { useTerminals } from "../pages/Terminal.tsx";
 import { useUpdateCheck } from "./update.tsx";
 import { NewRailButton, useWorkBlock, startNew } from "./new-menu.tsx";
@@ -336,7 +336,7 @@ export function TopBar({
           onProfile={onProfile}
           onCheckHealth={project ? () => void studio.checkHealth(project.id) : undefined}
           onOpenHealthDialog={() => setDoctor(true)}
-          notifications={<Notifications project={project} />}
+          notifications={<NotificationsBell />}
         />
         {doctor && project && health && (
           <HealthDialog project={project} health={health} onClose={() => setDoctor(false)} />

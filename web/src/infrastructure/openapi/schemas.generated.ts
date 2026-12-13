@@ -34,16 +34,38 @@ const AttentionResponse = z
     total: z.number().int(),
   })
   .passthrough();
-const LocateCandidate = z
+const NotificationItem = z
   .object({
-    path: z.string(),
-    name: z.string(),
-    origin: z.string().optional().default(""),
-    score: z.number().int(),
-    reason: z.string(),
+    id: z.string(),
+    pid: z.string(),
+    projectName: z.string(),
+    card: z.string(),
+    title: z.string(),
+    text: z.string(),
+    kind: z.enum(["you", "bad", "ok"]),
+    type: z.string(),
+    since: z.string().optional().default(""),
+    ageSeconds: z.union([z.number(), z.null()]).optional(),
+    day: z.string().optional().default(""),
+    unread: z.boolean().optional().default(true),
+    href: z.string(),
   })
   .passthrough();
-const LocateResponse = z.object({ candidates: z.array(LocateCandidate) }).passthrough();
+const NotificationsResponse = z
+  .object({
+    items: z.array(NotificationItem),
+    total: z.number().int(),
+    unread: z.number().int(),
+    actionUnread: z.number().int(),
+  })
+  .passthrough();
+const NotificationsReadBody = z
+  .object({
+    id: z.union([z.string(), z.null()]),
+    all: z.boolean().default(false),
+  })
+  .partial()
+  .passthrough();
 const ValidationError = z
   .object({
     loc: z.array(z.union([z.string(), z.number()])),
@@ -57,6 +79,16 @@ const HTTPValidationError = z
   .object({ detail: z.array(ValidationError) })
   .partial()
   .passthrough();
+const LocateCandidate = z
+  .object({
+    path: z.string(),
+    name: z.string(),
+    origin: z.string().optional().default(""),
+    score: z.number().int(),
+    reason: z.string(),
+  })
+  .passthrough();
+const LocateResponse = z.object({ candidates: z.array(LocateCandidate) }).passthrough();
 const RelocateBody = z.object({ path: z.string() }).passthrough();
 const LiveFeedOut = z
   .object({
@@ -71,10 +103,13 @@ export const schemas = {
   AttentionProjectCount,
   AttentionItem,
   AttentionResponse,
-  LocateCandidate,
-  LocateResponse,
+  NotificationItem,
+  NotificationsResponse,
+  NotificationsReadBody,
   ValidationError,
   HTTPValidationError,
+  LocateCandidate,
+  LocateResponse,
   RelocateBody,
   LiveFeedOut,
 };
@@ -149,6 +184,34 @@ const endpoints = makeApi([
     alias: "api_attention_api_attention_get",
     requestFormat: "json",
     response: AttentionResponse,
+  },
+  {
+    method: "get",
+    path: "/api/notifications",
+    alias: "api_notifications_api_notifications_get",
+    requestFormat: "json",
+    response: NotificationsResponse,
+  },
+  {
+    method: "post",
+    path: "/api/notifications/read",
+    alias: "api_notifications_read_api_notifications_read_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: NotificationsReadBody,
+      },
+    ],
+    response: NotificationsResponse,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
   },
   {
     method: "get",

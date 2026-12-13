@@ -529,3 +529,62 @@ ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp
 # Manual: orch serve → /p/:pid/c/:card/live
 # Capturas: cd web && node scripts/capture-live.mjs
 ```
+
+---
+
+## Notificações (`NotificationsMockup` → `/notifications` e popover do sino)
+
+### Objetivo
+
+Substituir `components/notifications.tsx` (popover legado com `localStorage` e `Icon`) pela tela cheia e o **popover do sino** da proposta: filtros Todas / Não lidas / Precisa de você, agrupamento por data ou projeto, marcar uma ou todas como lidas, badge âmbar ou vermelho no sino, estados vazio, carregando e erro — com TanStack Query + Zod em `GET /api/notifications` e `POST /api/notifications/read`.
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| Página | `web/src/ui/pages/notifications/NotificationsPage.tsx` (rota `/notifications`). |
+| Popover | `NotificationsBell` no `TopActions` (substitui o componente legado). |
+| DS | `notification-row.tsx` — linha com faixa 3 px, ícone semântico e marcar como lida. |
+| Domínio | `web/src/domain/notifications.ts` — filtros, agrupamento, texto do badge do sino. |
+| Backend | `scripts/orchstudio/interface/notifications.py` — cards `you` / `blocked`, entregas com deploy em produção (14 dias), leitura em `notifications-read.json` no ORCH_HOME. |
+| OpenAPI | `GET /api/notifications`, `POST /api/notifications/read` em `fastapi_app.py` e `openapi/orch-studio.openapi.json`. |
+| Estilos | Blocos `notif-*` em `styles.css`; removido bloco `.notif-*` de `legacy.css`. |
+| Catálogo | `web/.ladle/notifications.stories.tsx` e `web/scripts/capture-notifications.mjs`. |
+| Testes | `web/test/notifications-screen.test.tsx`; `tests/test_fastapi_api.py::test_notifications_read`. |
+
+### O que foi removido
+
+- `web/src/ui/components/notifications.tsx` e chave `orch:notifications:cleared`.
+- CSS legado `.notif-pop`, `.notif-item`, `.top-round` do bloco de notificações em `legacy.css`.
+
+### Decisões tomadas
+
+1. **Entregue (verde)** — Incluído para cards `done` com registro de deploy em produção nos últimos 14 dias (decisão em aberto da proposta: seguir o padrão proposto).
+2. **Leitura no servidor** — IDs lidos em `ORCH_HOME/notifications-read.json`, não mais `localStorage`, para o mesmo estado em qualquer aba e alinhado à API.
+3. **Badge do sino** — Contagem só para não lidas com `kind` diferente de `ok`; vermelho se houver `bad`, senão âmbar; ponto neutro quando só restam lidas parciais (incluindo entregas).
+4. **Popover** — Até quatro não lidas, rodapé com contagem e **Ver todas** → `/notifications`; âmbar/verde/vermelho só no significado da linha, não em ações.
+5. **Rota `/notifications`** — Página dedicada no shell global (sem projeto), como na proposta; atalho **G N** no sino.
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Todas | `docs/design/screenshots/notificacoes-todas.png` |
+| Não lidas | `docs/design/screenshots/notificacoes-nao-lidas.png` |
+| Precisa de você | `docs/design/screenshots/notificacoes-precisa-de-voce.png` |
+| Por projeto | `docs/design/screenshots/notificacoes-por-projeto.png` |
+| Popover do sino | `docs/design/screenshots/notificacoes-popover-sino.png` |
+| Vazio | `docs/design/screenshots/notificacoes-vazio.png` |
+| Carregando | `docs/design/screenshots/notificacoes-carregando.png` |
+| Erro | `docs/design/screenshots/notificacoes-erro.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → sino ou /notifications
+# Capturas: cd web && npx ladle preview --port 61029 &  →  node scripts/capture-notifications.mjs
+```
