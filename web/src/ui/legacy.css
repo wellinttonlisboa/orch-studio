@@ -774,55 +774,6 @@ a.journey-pill:hover {
   border: 1px solid var(--line);
 }
 
-/* options and checks */
-.option {
-  text-align: left;
-  min-height: 40px;
-  padding: 9px 12px;
-  border-radius: 9px;
-  background: #16140f;
-  border: 1px solid #2e2617;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  font-size: 13.5px;
-}
-.option:hover {
-  border-color: #5a4a2a;
-}
-.option.on {
-  background: #2a2213;
-  border-color: var(--you);
-}
-.radio {
-  width: 14px;
-  height: 14px;
-  border-radius: 7px;
-  border: 2px solid #6b5f48;
-  flex: none;
-}
-.option.on .radio {
-  border-color: var(--you);
-  background: var(--you);
-}
-.check {
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  border: 1.5px solid #4d5778;
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: transparent;
-  padding: 0;
-}
-.check.on {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
-}
-
 /* live */
 .event {
   display: flex;
@@ -1060,16 +1011,6 @@ a.journey-pill:hover {
 .hljs-strong {
   font-weight: 700;
 }
-.select {
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--text-2);
-  font-size: 12px;
-}
-
 /* code of a card: file list beside the diff */
 .code-review {
   display: grid;

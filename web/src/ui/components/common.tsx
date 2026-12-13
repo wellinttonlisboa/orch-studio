@@ -8,6 +8,7 @@ import { highlight } from "../code.ts";
 import { usePrefs } from "../prefs.ts";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { cn } from "../../shared/lib/cn.ts";
+import { optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
 
 const md = new Marked({
   async: false,
@@ -119,22 +120,25 @@ export function QuestionCard({
         </span>
       ) : (
         <>
-          {question.options.map((option, i) => (
-            <button
-              key={option}
-              className={`option ${picked === option && !typed ? "on" : ""}`}
-              onClick={() => {
-                setPicked(option);
-                setTyped("");
-              }}
-            >
-              <span className="radio" />
-              {option}
-              {i === 0 && (
-                <span style={{ marginLeft: "auto", fontSize: 11, color: "#b9a67f" }}>{t("ui.suggested")}</span>
-              )}
-            </button>
-          ))}
+          {question.options.map((option, i) => {
+            const on = picked === option && !typed;
+            return (
+              <button
+                key={option}
+                className={optionChoiceClassName(on)}
+                onClick={() => {
+                  setPicked(option);
+                  setTyped("");
+                }}
+              >
+                <span className={radioChoiceClassName(on)} />
+                {option}
+                {i === 0 && (
+                  <span style={{ marginLeft: "auto", fontSize: 11, color: "#b9a67f" }}>{t("ui.suggested")}</span>
+                )}
+              </button>
+            );
+          })}
           <input
             className={inputClassName()}
             placeholder={question.options.length ? t("ui.or.write.another.answer") : t("ui.your.answer")}

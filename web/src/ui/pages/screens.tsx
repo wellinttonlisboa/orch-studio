@@ -20,6 +20,7 @@ import type { LiveItem } from "../../application/ports.ts";
 import { Empty, Field, QuestionCard } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { checkChoiceClassName, optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import type { ScreenProps } from "./card/screen-props.ts";
@@ -388,7 +389,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
               }}
             >
               <button
-                className={`check ${on ? "on" : ""}`}
+                className={checkChoiceClassName(on)}
                 disabled={!canPick}
                 aria-label={`Marcar ${p.name}`}
                 onClick={() => setSelected(on ? selected.filter((s) => s !== p.name) : [...selected, p.name])}
@@ -872,29 +873,27 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
         <span className="dot" style={{ background: "var(--you)" }} />
         <h2>{t("ui.verdict")}</h2>
       </div>
-      {options.map(([key, label, text]) => (
-        <button
-          key={key}
-          className={`option ${choice === key ? "on" : ""}`}
-          onClick={() => setChoice(key!)}
-          style={{ alignItems: "flex-start" }}
-        >
-          <span className="radio" style={{ marginTop: 3 }} />
-          <span className="flex flex-col gap-2.5" style={{ gap: 2 }}>
-            <span style={{ fontWeight: 600 }}>
-              {label}
-              {key === proposed && (
-                <span style={{ fontWeight: 400, fontSize: 11, color: "#b9a67f", marginLeft: 8 }}>
-                  {t("ui.proposed.by.the.engine")}
-                </span>
-              )}
+      {options.map(([key, label, text]) => {
+        const selected = choice === key;
+        return (
+          <button key={key} className={optionChoiceClassName(selected, "items-start")} onClick={() => setChoice(key!)}>
+            <span className={radioChoiceClassName(selected, "mt-0.5")} />
+            <span className="flex flex-col gap-2.5" style={{ gap: 2 }}>
+              <span style={{ fontWeight: 600 }}>
+                {label}
+                {key === proposed && (
+                  <span style={{ fontWeight: 400, fontSize: 11, color: "#b9a67f", marginLeft: 8 }}>
+                    {t("ui.proposed.by.the.engine")}
+                  </span>
+                )}
+              </span>
+              <span className="text-muted" style={{ fontSize: 12 }}>
+                {text}
+              </span>
             </span>
-            <span className="text-muted" style={{ fontSize: 12 }}>
-              {text}
-            </span>
-          </span>
-        </button>
-      ))}
+          </button>
+        );
+      })}
       <textarea
         className={inputClassName(undefined, { textarea: true })}
         placeholder={t("ui.why.goes.into.the.signoff")}
@@ -1043,7 +1042,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 }}
               >
                 <button
-                  className={`check ${on || i.state === "ok" ? "on" : ""}`}
+                  className={checkChoiceClassName(on || i.state === "ok")}
                   disabled={!editable}
                   aria-label={`Marcar ${i.item}`}
                   onClick={() => setPicked(on ? picked.filter((p) => p !== i.item) : [...picked, i.item])}
