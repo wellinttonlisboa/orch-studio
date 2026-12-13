@@ -56,6 +56,7 @@ function loc(keyOrText: string): string {
 import { href, Link, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { HOME_LEGEND, ORDER_KEY, STRIP_COLOR, VIEW_KEY } from "./constants.ts";
+import { HomeMobileLayout } from "./HomeMobileLayout.tsx";
 
 export const OPEN_PROJECT_EVENT = "orch:open-project";
 
@@ -323,16 +324,60 @@ export function ProjectsPage() {
 
   const hasSide = !loading && projects.length > 0;
 
+  const mobileLayout = (
+    <HomeMobileLayout
+      greeting={greetingName(profile?.name)}
+      subtitle={subtitle}
+      waiting={waiting}
+      attentionTotal={attention.total}
+      youProjects={youProjects}
+      agents={agents}
+      openCards={openCards}
+      readyCount={ready.length}
+      costTotal={costTotal}
+      costDelta={costDelta}
+      costDays={costDays}
+      liveFeed={liveFeed}
+      projects={projects}
+      summaries={summaries}
+      pendingOf={pendingOf}
+      stripOf={stripOf}
+      situation={situation}
+      setSituation={setSituation}
+      counts={counts}
+      query={query}
+      setQuery={setQuery}
+      team={team}
+      setTeam={setTeam}
+      order={order}
+      pickOrder={pickOrder}
+      view={view}
+      pickView={pickView}
+      peopleMap={peopleMap}
+      filterRef={filterRef}
+      onFilterYou={() => setSituation("you")}
+      onFilterAgent={() => setSituation("agent")}
+      renderProjectCard={(p) => (
+        <ProjectCard key={p.id} project={p} summary={summaries[p.id]} strip={stripOf(p)} attention={attention.items} />
+      )}
+    />
+  );
+
   return (
     <div
       ref={pageRef}
-      className="home-page flex flex-col gap-5 px-6 pb-10 pt-1.5 outline-none"
+      className="home-page flex flex-col gap-5 px-4 pb-10 pt-3 outline-none lg:px-6 lg:pb-10 lg:pt-1.5"
       tabIndex={0}
       onKeyDown={onPageKey}
     >
-      <PageHead title={greetingName(profile?.name)} sub={subtitle} />
+      <div className="hidden lg:block">
+        <PageHead title={greetingName(profile?.name)} sub={subtitle} />
+      </div>
 
-      <div className={hasSide ? "home-layout home-layout--side" : "home-layout"}>
+      <div
+        data-testid="home-desktop"
+        className={hasSide ? "home-layout home-layout--side hidden lg:grid" : "home-layout hidden lg:grid"}
+      >
         <div className="flex w-full min-w-0 flex-col gap-[18px]">
           {loading ? (
             <HomeLoadingSkeleton />
@@ -596,6 +641,18 @@ export function ProjectsPage() {
           </aside>
         )}
       </div>
+
+      {loading && (
+        <div className="lg:hidden">
+          <HomeLoadingSkeleton />
+        </div>
+      )}
+      {!loading && projects.length === 0 && (
+        <div className="lg:hidden">
+          <FirstUseOnboarding onOpen={() => setOpening(true)} />
+        </div>
+      )}
+      {!loading && projects.length > 0 && <div className="lg:hidden">{mobileLayout}</div>}
 
       {opening && <OpenProject onClose={() => setOpening(false)} />}
     </div>
