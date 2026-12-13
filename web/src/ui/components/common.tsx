@@ -19,7 +19,7 @@ const md = new Marked({
   },
 });
 
-/** Section headings come from the kit's templates, so they follow the developer's language. */
+/** Section headings come from Orch Studio templates, so they follow the developer's language. */
 function localizeHeadings(text: string): string {
   return text.replace(/^(#{1,4})[ \t]+(.+?)[ \t]*$/gm, (_all, marks: string, title: string) => `${marks} ${tr(title)}`);
 }

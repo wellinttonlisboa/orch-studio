@@ -1,6 +1,6 @@
 # Installs the orch CLI on Windows (PowerShell).
 #
-#   .\install.ps1                                         from a checkout of the kit
+#   .\install.ps1                                         from a checkout of the Orch Studio repository
 #   $env:ORCH_KIT_INDEX="<registry>"; $env:ORCH_KIT_PIP="orch-studio==1.0.0"; .\install.ps1   from the GitLab registry
 #
 # Uses pipx when available (isolated, the recommended way); otherwise pip --user.
@@ -59,7 +59,7 @@ if (-not $env:ORCH_NO_MOD -and (Get-Command claude -ErrorAction SilentlyContinue
     if ($LASTEXITCODE -ne 0) { Write-Host "orch-studio mod not installed; try later: orch mod install" }
 }
 # The person and this terminal: every record orch writes is attributed to them (orch whoami shows them).
-Push-Location $HOME   # inside the kit's own folder it would join the kit's .orch/team.json as if it were a project
+Push-Location $HOME   # inside the Orch Studio checkout it would join its .orch/team.json as if it were a project
 & $orch.Source whoami --setup
 if ($LASTEXITCODE -ne 0) { Write-Host "person not recorded; run later: orch whoami --setup" }
 Pop-Location
@@ -71,4 +71,4 @@ Push-Location $HOME
 & $orch.Source doctor --fix
 if ($LASTEXITCODE -ne 0) { Write-Host "orch doctor has pending items: fix them and run orch doctor" }
 Pop-Location
-Write-Host "next: inside a repository, orch init --claude (or orch init --update-kit)"
+Write-Host "next: inside a repository, orch init --claude (or orch init --update-files)"

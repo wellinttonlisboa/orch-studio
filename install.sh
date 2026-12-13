@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Installs the orch CLI, enables shell completion and, on macOS, installs the Orch Studio app.
 #
-#   ./install.sh                     from a checkout of the kit
+#   ./install.sh                     from a checkout of the Orch Studio repository
 #   ORCH_KIT_INDEX=<registry> ORCH_KIT_PIP=orch-studio==1.0.0 ./install.sh     from the GitLab package registry
 #
 # Uses pipx when available (isolated, the recommended way); otherwise pip --user.
@@ -25,15 +25,15 @@ done
 [ -n "$PY" ] || { echo "Python 3.11+ is required (tried python3, python and py -3; set ORCH_PYTHON to choose)" >&2; exit 1; }
 echo "using $($PY --version) ($PY)"
 
-# The kit is the source of every project's skills: a skill changed here without a release would reach no project
-# (orch init --update-kit refuses it). Release them all at once, as one decision, before the package is built.
+# Orch Studio is the source of every project's skills: a skill changed here without a release would reach no project
+# (orch init --update-files refuses it). Release them all at once, as one decision, before the package is built.
 if [ -z "${ORCH_KIT_PIP:-}" ] && [ -f "$HERE/.orch/skills.lock.json" ] \
    && ! (cd "$HERE" && ORCH_NO_INDEX=1 $PY scripts/orch.py skills check >/dev/null 2>&1); then
   if [ -t 0 ]; then
     (cd "$HERE" && ORCH_NO_INDEX=1 $PY scripts/orch.py skills release) \
       || echo "skills not released: projects keep their current skills until you run 'orch skills release' here" >&2
   else
-    echo "the kit has skills changed without a release: run 'orch skills release' in $HERE" >&2
+    echo "Orch Studio has skills changed without a release: run 'orch skills release' in $HERE" >&2
   fi
 fi
 
@@ -84,7 +84,7 @@ if [ -z "${ORCH_NO_MOD:-}" ] && command -v claude >/dev/null 2>&1; then
 fi
 
 # The developer and this terminal: every record orch writes is attributed to them (orch whoami shows them).
-# From $HOME: inside the kit's own folder it would join the kit's .orch/team.json as if it were a project.
+# From $HOME: inside the Orch Studio checkout it would join its .orch/team.json as if it were a project.
 (cd "$HOME" && "$ORCH_BIN" whoami --setup) || echo "developer not recorded; run later: orch whoami --setup" >&2
 
 # orch doctor, once, before anything else: until it passes, orch runs no command. Here it checks this machine

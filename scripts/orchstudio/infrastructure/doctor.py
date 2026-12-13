@@ -128,20 +128,25 @@ def _settings_hooks(path: Path) -> tuple[bool, str]:
     return not missing, ("all orch hooks wired" if not missing else f"missing orch hooks: {', '.join(missing)}")
 
 
-def _kit_check(root: Path) -> Check:
+def _files_check(root: Path) -> Check:
     from ..domain import renames
-    from . import kit
+    from . import project_files
 
     skills = root / ".claude" / "skills"
-    left = sorted(n for n in (*kit.RETIRED_SKILLS, *renames.SKILLS) if (skills / n).is_dir()) + sorted(
+    left = sorted(n for n in (*project_files.RETIRED_SKILLS, *renames.SKILLS) if (skills / n).is_dir()) + sorted(
         f"{a} (subagent)" for a in renames.AGENTS if (root / ".claude" / "agents" / f"{a}.md").is_file()
     )
-    stale = kit.outdated(root)
-    parts = ([f"{len(stale)} kit file(s) of another version"] if stale else []) + (
-        [f"left the kit: {', '.join(left)}"] if left else []
+    stale = project_files.outdated(root)
+    parts = ([f"{len(stale)} Orch Studio file(s) of another version"] if stale else []) + (
+        [f"left Orch Studio: {', '.join(left)}"] if left else []
     )
     return Check(
-        "kit", "kit files", not parts, "; ".join(parts) or "same as this orch", "orch init --update-kit", how="auto"
+        "files",
+        "Orch Studio files",
+        not parts,
+        "; ".join(parts) or "same as this orch",
+        "orch init --update-files",
+        how="auto",
     )
 
 
@@ -222,9 +227,9 @@ def repository_checks(container) -> list[Check]:
             required=False,
         )
     )
-    checks.append(_kit_check(root))
+    checks.append(_files_check(root))
     ok, detail = _settings_hooks(root / ".claude" / "settings.json")
-    checks.append(Check("hooks", "Claude Code hooks", ok, detail, "orch init --update-kit", how="auto"))
+    checks.append(Check("hooks", "Claude Code hooks", ok, detail, "orch init --update-files", how="auto"))
     missing = [a for a in SUBAGENTS if not (root / ".claude" / "agents" / f"{a}.md").is_file()]
     checks.append(
         Check(
@@ -232,7 +237,7 @@ def repository_checks(container) -> list[Check]:
             "review subagents",
             not missing,
             "all present" if not missing else f"missing: {', '.join(missing)}",
-            "orch init --update-kit",
+            "orch init --update-files",
             how="auto",
         )
     )
@@ -359,9 +364,9 @@ def repository_checks(container) -> list[Check]:
 # the suggestion (confirm(question) -> bool).
 
 
-def _update_kit(container, confirm) -> str:
+def _update_files(container, confirm) -> str:
     notes = container.init_repository().execute(False, True)
-    return "orch init --update-kit" + (f": {notes[1]}" if len(notes) > 1 else "")
+    return "orch init --update-files" + (f": {notes[1]}" if len(notes) > 1 else "")
 
 
 def _init_claude(container, confirm) -> str:
@@ -386,9 +391,9 @@ def _sprint(container, confirm) -> str | None:
 
 
 FIXES = {
-    "kit": _update_kit,
-    "hooks": _update_kit,
-    "subagents": _update_kit,
+    "files": _update_files,
+    "hooks": _update_files,
+    "subagents": _update_files,
     "agents-md": _init_claude,
     "claude-md": _init_claude,
     "mod": _mod,

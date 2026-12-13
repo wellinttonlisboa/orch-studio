@@ -33,7 +33,6 @@ from ..infrastructure.filesystem import (
     JsonlEventLog,
 )
 from ..infrastructure.http import GitLabMergeRequestGateway
-from ..infrastructure.kit import PackagedKit
 from ..infrastructure.markdown import MarkdownParser
 from ..infrastructure.orchestration import (
     CommandAgentRunner,
@@ -43,6 +42,7 @@ from ..infrastructure.orchestration import (
     TimeSleeper,
     WebhookNotifier,
 )
+from ..infrastructure.project_files import PackagedProjectFiles
 from ..infrastructure.skills import FileSkillCatalog, JsonSkillRegistry
 from ..infrastructure.sqlite_store import SqliteMetricsStore
 from ..infrastructure.system import GitCli, SubprocessRunner, SystemClock
@@ -228,7 +228,7 @@ class Container:
             FileWorkspace(self.config),
             self.agents,
             self.templates,
-            PackagedKit(),
+            PackagedProjectFiles(),
             FileProjectScanner(self.config.root),
             self.clock.now()[:10],
         )

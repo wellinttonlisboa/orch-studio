@@ -1,11 +1,11 @@
 ---
 name: orch-init
 description: "Prepara o repositório para o fluxo orch (templates, skills, CI e AGENTS.md)"
-argument-hint: "[--claude] [--update-kit]"
+argument-hint: "[--claude] [--update-files]"
 disable-model-invocation: true
 allowed-tools: "Bash(orch ask *) Bash(orch init *) Bash(orch agents *) Skill"
 metadata:
-  version: 1.3.2
+  version: 1.3.3
 ---
 # /orch-init
 
@@ -16,7 +16,7 @@ metadata:
 
 Prepara o repositório atual para o fluxo.
 
-- Pergunte também, como sim ou não, se o desenvolvedor quer atualizar o kit (`--update-kit`): sobrescreve templates, skills, comandos e jobs de CI com os desta versão do orch.
+- Pergunte também, como sim ou não, se o desenvolvedor quer atualizar os arquivos do Orch Studio (`--update-files`): sobrescreve templates, skills, comandos e jobs de CI com os desta versão do orch.
 - Rode o comando com `--claude`: aqui no chat o motor não abre outra sessão do Claude, só detecta a stack e o mapa das pastas a partir dos arquivos.
 - Depois de rodar, mostre as notas do motor e rode `orch agents status`. Se sobrar bloco vazio no `AGENTS.md` (project, architecture, conventions), siga em seguida a skill `init` (ferramenta Skill, `init`), aqui mesmo, sem perguntar: ela lê o código e preenche os blocos e o `.orch/context/`. No fim, mostre o que foi preenchido.
 

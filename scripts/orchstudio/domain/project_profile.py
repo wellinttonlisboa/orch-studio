@@ -141,7 +141,7 @@ TEST_FRAMEWORKS = (
 
 def test_suites(p: ProjectProfile) -> dict:
     """Test suites for .orch/config.json from the detected commands (a fresh repository gets these instead of the
-    kit's example suites)."""
+    Orch Studio example suites)."""
     suites = {}
     for level, action in (("unit", "unit tests"), ("integration", "integration tests")):
         c = p.command(action)

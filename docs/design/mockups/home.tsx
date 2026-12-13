@@ -1,7 +1,7 @@
 import { Page, Section, Text, Callout, Table, NumberedList, Steps, Properties, Segmented, TableOfContents, useState, useEffect, useMemo, useRef, useGrokTheme, type CSSProperties, type KeyboardEvent, type ReactNode } from "grok/canvas";
 
 type Scn = "decisoes" | "agentes" | "emdia" | "erro" | "vazio" | "carregando" | "update";
-type UpdPhase = "latest" | "idle" | "down" | "kit" | "restart" | "done";
+type UpdPhase = "latest" | "idle" | "down" | "files" | "restart" | "done";
 type SK = "you" | "bad" | "agent" | "start" | "nosprint" | "ok";
 type Filter = "all" | "you" | "agent" | "start";
 interface Proj { id: string; name: string; badge: string; hue: [string, string]; stack: string; sprint: { day: number; total: number } | null; path: string; git: boolean; init: boolean; open: number; waiting: number; agents: number; openByDay: number[]; costByDay: number[]; cost: number; costBefore: number; people: string[]; err?: string }
@@ -197,10 +197,10 @@ const lab: CSSProperties = { fontSize: 12, fontWeight: 500, color: C.muted };
 const ttl: CSSProperties = { fontWeight: 650, color: C.text };
 
 
-function UpdateCenter({ phase, setPhase, kit, setKit, onClose, say, mono }: { phase: "latest" | "idle" | "down" | "kit" | "restart" | "done"; setPhase: (p: "latest" | "idle" | "down" | "kit" | "restart" | "done") => void; kit: boolean; setKit: (v: boolean) => void; onClose: () => void; say: (m: string) => void; mono: string }) {
+function UpdateCenter({ phase, setPhase, syncFiles, setSyncFiles, onClose, say, mono }: { phase: "latest" | "idle" | "down" | "files" | "restart" | "done"; setPhase: (p: "latest" | "idle" | "down" | "files" | "restart" | "done") => void; syncFiles: boolean; setSyncFiles: (v: boolean) => void; onClose: () => void; say: (m: string) => void; mono: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [pct, setPct] = useState(0);
-  const busy = phase === "down" || phase === "kit" || phase === "restart";
+  const busy = phase === "down" || phase === "files" || phase === "restart";
   useEffect(() => { const el = box.current?.querySelector<HTMLElement>("[data-first]"); const opt: FocusOptions & { focusVisible?: boolean } = { focusVisible: false }; (el ?? box.current)?.focus(opt); }, [phase === "idle", phase === "done", phase === "latest"]);
   useEffect(() => {
     if (!busy) { if (phase === "idle") setPct(0); return undefined; }
@@ -208,17 +208,17 @@ function UpdateCenter({ phase, setPhase, kit, setKit, onClose, say, mono }: { ph
     const t = setTimeout(() => {
       const n = Math.min(100, pct + (pct < 55 ? 5 : pct < 85 ? 3 : 4));
       setPct(n);
-      if (n >= 55 && phase === "down") setPhase("kit");
-      if (n >= 85 && phase === "kit") setPhase("restart");
+      if (n >= 55 && phase === "down") setPhase("files");
+      if (n >= 85 && phase === "files") setPhase("restart");
     }, 90);
     return () => clearTimeout(t);
   }, [phase, pct, busy]);
-  const steps: { k: "down" | "kit" | "restart"; t: string; d: string }[] = [
+  const steps: { k: "down" | "files" | "restart"; t: string; d: string }[] = [
     { k: "down", t: "Baixando", d: "pacote orch 2.13.0" },
-    { k: "kit", t: "Instalando", d: kit ? "CLI, studio e o kit dos 3 projetos" : "CLI e studio" },
+    { k: "files", t: "Instalando", d: syncFiles ? "CLI, studio e o arquivos do Orch Studio nos 3 projetos" : "CLI e studio" },
     { k: "restart", t: "Reiniciando", d: "o studio volta sozinho nesta aba" },
   ];
-  const order = ["down", "kit", "restart", "done"];
+  const order = ["down", "files", "restart", "done"];
   const stepState = (k: string) => order.indexOf(phase) > order.indexOf(k) ? "ok" : phase === k ? "now" : "next";
   const news: { tag: "Novo" | "Melhoria" | "Correção"; ic: string; t: string }[] = [
     { tag: "Novo", ic: "sparkle", t: "Fila de decisões de todos os projetos na home" },
@@ -263,9 +263,9 @@ function UpdateCenter({ phase, setPhase, kit, setKit, onClose, say, mono }: { ph
           </ul>
           <button type="button" className="om-up2-link" onClick={() => say("Abre o CHANGELOG completo da 2.13.0")}>Ver changelog completo<Ico n="arrow" s={13} /></button>
         </div>
-        <button type="button" role="checkbox" aria-checked={kit} className="om-up2-check" onClick={() => setKit(!kit)}>
-          <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 5, flex: "none", display: "grid", placeItems: "center", background: kit ? C.violet : "transparent", border: "1.5px solid " + (kit ? C.violet : C.line2), color: "#fff" }}>{kit && <Ico n="check" s={11} c="#fff" />}</span>
-          <span style={{ fontSize: 12.5, color: C.text2 }}>Atualizar também o kit dos 3 projetos</span>
+        <button type="button" role="checkbox" aria-checked={syncFiles} className="om-up2-check" onClick={() => setKit(!syncFiles)}>
+          <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 5, flex: "none", display: "grid", placeItems: "center", background: syncFiles ? C.violet : "transparent", border: "1.5px solid " + (syncFiles ? C.violet : C.line2), color: "#fff" }}>{syncFiles && <Ico n="check" s={11} c="#fff" />}</span>
+          <span style={{ fontSize: 12.5, color: C.text2 }}>Atualizar também o arquivos do Orch Studio nos 3 projetos</span>
         </button>
         <div style={{ display: "flex", gap: 8 }}>
           <button type="button" data-first className="om-b om-up2-primary" onClick={() => { setPct(0); setPhase("down"); }}>Atualizar agora</button>
@@ -288,7 +288,7 @@ function UpdateCenter({ phase, setPhase, kit, setKit, onClose, say, mono }: { ph
       </div>}
       {phase === "done" && <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "6px 0 2px", textAlign: "center" }}>
         <svg width={52} height={52} viewBox="0 0 52 52" aria-hidden="true"><circle className="om-up2-ring" cx="26" cy="26" r="23" fill="#4ade8014" stroke={C.ok} strokeWidth={2} pathLength={1} /><path className="om-up2-tick" d="M16 27l7 7 13-15" fill="none" stroke={C.okInk} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" pathLength={1} /></svg>
-        <div style={{ fontSize: 13, color: C.text2 }}>O studio voltou com a versão nova{kit ? ", e o kit dos 3 projetos foi atualizado" : ""}.</div>
+        <div style={{ fontSize: 13, color: C.text2 }}>O studio voltou com a versão nova{syncFiles ? ", e o arquivos do Orch Studio nos 3 projetos foi atualizado" : ""}.</div>
         <div style={{ display: "flex", gap: 8, width: "100%", marginTop: 4 }}>
           <button type="button" data-first className="om-up2-ghost" style={{ flex: 1 }} onClick={() => say("Abre as novidades da 2.13.0")}>Ver novidades</button>
           <button type="button" className="om-up2-ghost" style={{ flex: 1 }} onClick={onClose}>Fechar</button>
@@ -350,10 +350,10 @@ function Mockup() {
   const [topOpen, setTopOpen] = useState<"" | "bell" | "gear">("");
   const [onb, setOnb] = useState(0);
   const [updPhase, setUpdPhase] = useState<UpdPhase>("latest");
-  const [updKit, setUpdKit] = useState(true);
+  const [updSync, setUpdSync] = useState(true);
   const updBtn = useRef<HTMLButtonElement>(null);
   const closeUpd = () => { setUpd(false); updBtn.current?.focus(); };
-  const hasUpdate = updPhase === "idle" || updPhase === "down" || updPhase === "kit" || updPhase === "restart";
+  const hasUpdate = updPhase === "idle" || updPhase === "down" || updPhase === "files" || updPhase === "restart";
   const filterRef = useRef<HTMLInputElement>(null);
   const palRef = useRef<HTMLInputElement>(null);
 
@@ -413,7 +413,7 @@ function Mockup() {
     <span style={{ position: "relative" }}>
       <button aria-label={"Mais ações de " + p.name} onClick={(e) => { e.stopPropagation(); setMenu(menu === p.id ? null : p.id); }} style={{ width: 30, height: 30, borderRadius: 8, border: 0, background: menu === p.id ? C.raised : "transparent", color: C.muted, display: "grid", placeItems: "center" }}><Ico n="more" s={18} /></button>
       {menu === p.id && <div role="menu" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", right: 0, top: 34, zIndex: 20, minWidth: 250, background: C.raised, border: "1px solid " + C.line2, borderRadius: 12, padding: 6, boxShadow: "0 16px 40px -8px #000c" }}>
-        {["Abrir no editor", "Mostrar a pasta", "Atualizar o kit deste projeto", "Remover da lista (não apaga nada)"].map((t, i) => <button key={t} role="menuitem" className="om-row" onClick={() => { setMenu(null); say(t); }} style={{ display: "block", width: "100%", textAlign: "left", padding: "8px 10px", border: 0, borderRadius: 8, background: "transparent", fontSize: 13, color: i === 3 ? "#fca5a5" : C.text2 }}>{t}</button>)}
+        {["Abrir no editor", "Mostrar a pasta", "Atualizar os arquivos do Orch Studio neste projeto", "Remover da lista (não apaga nada)"].map((t, i) => <button key={t} role="menuitem" className="om-row" onClick={() => { setMenu(null); say(t); }} style={{ display: "block", width: "100%", textAlign: "left", padding: "8px 10px", border: 0, borderRadius: 8, background: "transparent", fontSize: 13, color: i === 3 ? "#fca5a5" : C.text2 }}>{t}</button>)}
       </div>}
     </span>
   );
@@ -662,7 +662,7 @@ function Mockup() {
           <span style={{ color: C.text2 }}><span className={agents ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{agents ? agents + " agentes trabalhando" : "Nenhum agente rodando"}</span>
           {waiting > 0 && <><span aria-hidden="true" style={{ width: 1, height: 12, background: C.line2, margin: "0 12px", flex: "none", display: "inline-block" }} /><span style={{ color: C.youInk }}>{waiting} {waiting === 1 ? "decisão espera" : "decisões esperam"} você</span></>}
           <span style={{ marginLeft: "auto" }} />{hasUpdate && <><button type="button" onClick={(e) => { e.stopPropagation(); setUpd(true); }} style={{ border: 0, background: "none", padding: 0, color: "#c4b5fd", fontSize: 12.5, fontWeight: 600 }}>Nova versão 2.13.0</button><span aria-hidden="true" style={{ width: 1, height: 12, background: C.line2, margin: "0 12px", flex: "none", display: "inline-block" }} /></>}<span style={{ color: C.faint }}>orch {updPhase === "done" ? "2.13.0" : "2.12.0"}</span>
-        {upd && <UpdateCenter phase={updPhase} setPhase={setUpdPhase} kit={updKit} setKit={setUpdKit} onClose={closeUpd} say={(m: string) => setToast(m)} mono={theme.font.mono} />}
+        {upd && <UpdateCenter phase={updPhase} setPhase={setUpdPhase} syncFiles={updSync} setKit={setUpdSync} onClose={closeUpd} say={(m: string) => setToast(m)} mono={theme.font.mono} />}
         </footer>
         {palette && (
           <div onMouseDown={(e) => { if (e.target === e.currentTarget) setPalette(false); }} style={{ position: "absolute", inset: 0, background: "#04060ccc", display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "70px 16px", zIndex: 40 }}>
@@ -715,7 +715,7 @@ export default function App() {
           ["Espaço desperdiçado", "Cartões de altura fixa (292 px) e três projetos deixam mais da metade da tela vazia, sem custo agregado, atividade ou próximos passos.", "`.pgrid`, `.pcard { height: 292px }`"],
           ["Hierarquia disputada", "O título de 34 px e a tagline ocupam a área nobre sem informar nada; a mesma mensagem “2 decisões” aparece na pílula, na barra de status e na rail.", "`projects-head`, `StatusBar`"],
         ]} />
-        <Text>Vale manter: o vocabulário único de `words.ts`, os estados de `projectState`, o chip do doctor que abre o `HealthDialog`, o filtro por desenvolvedor, a visão em lista e o banner de atualização do kit.</Text>
+        <Text>Vale manter: o vocabulário único de `words.ts`, os estados de `projectState`, o chip do doctor que abre o `HealthDialog`, o filtro por desenvolvedor, a visão em lista e o banner de atualização dos arquivos do Orch Studio.</Text>
       </Section>
 
       <Section heading="Princípios" id="principios">
@@ -778,7 +778,7 @@ export default function App() {
           ["G", "Alterna grade e lista", "Novo"],
           ["N", "Abre “Abrir projeto”", "Novo (C e S já existem dentro do projeto)"],
           ["Clique no cartão ou Enter", "Abre o projeto no lugar certo: fila de decisões, ao vivo, sprints ou início", "Novo (hoje só o ↗)"],
-          ["Menu ⋯", "Abrir no editor, mostrar a pasta, atualizar kit, remover da lista", "Existe; mantido"],
+          ["Menu ⋯", "Abrir no editor, mostrar a pasta, atualizar arquivos do Orch Studio, remover da lista", "Existe; mantido"],
         ]} />
         <Properties items={[
           { label: "Cor", value: "Mantém a identidade atual (fundo #070a16, painéis #0d1224, violeta como ação principal). Âmbar #f5a524 só para “precisa de você”, azul #60a5fa para agentes, verde #4ade80 para em dia." },

@@ -6,22 +6,22 @@ import tempfile
 import unittest
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KIT / "scripts"))
+STUDIO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.domain import renames
 from orchstudio.domain.guardrails import engine_file
 from orchstudio.domain.orchestration import history_from
 from orchstudio.infrastructure import renames as migration
-from orchstudio.infrastructure.kit import PackagedKit, outdated
+from orchstudio.infrastructure.project_files import PackagedProjectFiles, outdated
 
 
 class NamesTest(unittest.TestCase):
     def test_the_kit_ships_the_verbs_and_none_of_the_old_names(self):
-        skills = {p.name for p in (KIT / ".claude" / "skills").iterdir()}
+        skills = {p.name for p in (STUDIO_ROOT / ".claude" / "skills").iterdir()}
         self.assertTrue({"specify", "checklist", "plan", "analyze", "implement", "converge"} <= skills)
         self.assertFalse(set(renames.SKILLS) & skills)
-        lock = json.loads((KIT / ".orch" / "skills.lock.json").read_text())["skills"]
+        lock = json.loads((STUDIO_ROOT / ".orch" / "skills.lock.json").read_text())["skills"]
         self.assertFalse(set(renames.SKILLS) & set(lock))
         for name in ("checklist", "converge"):
             self.assertEqual(lock[name]["history"][0]["bump"], "initial")
@@ -80,7 +80,7 @@ class MigrationTest(unittest.TestCase):
         )
         return root
 
-    def test_update_kit_rewrites_the_repository_once(self):
+    def test_update_files_rewrites_the_repository_once(self):
         root = self.repo()
         notes = migration.migrate(root)
         skills = {p.name for p in (root / ".claude" / "skills").iterdir()}
@@ -123,10 +123,10 @@ class MigrationTest(unittest.TestCase):
 
 
 class OverridesTest(unittest.TestCase):
-    def test_the_teams_version_survives_update_kit(self):
+    def test_the_teams_version_survives_update_files(self):
         root = Path(tempfile.mkdtemp())
-        kit = PackagedKit(KIT)
-        kit.install(root, update=False)
+        packager = PackagedProjectFiles(STUDIO_ROOT)
+        packager.install(root, update=False)
         mine = root / ".orch" / "overrides" / "templates" / "feature.md"
         mine.parent.mkdir(parents=True)
         mine.write_text("---\nid: {{card}}\n---\n# nosso template\n")
@@ -136,21 +136,21 @@ class OverridesTest(unittest.TestCase):
         lock = json.loads((root / ".orch" / "skills.lock.json").read_text())
         lock["skills"]["review"]["version"] = "9.0.0"
         (root / ".orch" / "skills.lock.json").write_text(json.dumps(lock))
-        kit.install(root, update=True)
+        packager.install(root, update=True)
         self.assertEqual((root / ".orch" / "templates" / "feature.md").read_text(), mine.read_text())
         self.assertEqual((root / ".claude" / "skills" / "review" / "SKILL.md").read_text(), skill.read_text())
         self.assertEqual(
             json.loads((root / ".orch" / "skills.lock.json").read_text())["skills"]["review"]["version"], "9.0.0"
         )
-        self.assertNotIn(".orch/templates/feature.md", outdated(root, KIT))
+        self.assertNotIn(".orch/templates/feature.md", outdated(root, STUDIO_ROOT))
 
 
 class PrinciplesTest(unittest.TestCase):
     def test_only_developers_change_the_principles(self):
         self.assertIn("only by a developer", engine_file(".orch/context/principles.md") or "")
-        text = (KIT / ".orch" / "context" / "principles.md").read_text()
+        text = (STUDIO_ROOT / ".orch" / "context" / "principles.md").read_text()
         self.assertIn("**PRINCIPLE-1**", text)
-        self.assertTrue(list((KIT / ".orch" / "context" / "checklists").glob("*.md")))
+        self.assertTrue(list((STUDIO_ROOT / ".orch" / "context" / "checklists").glob("*.md")))
 
 
 if __name__ == "__main__":

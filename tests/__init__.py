@@ -5,4 +5,4 @@ import os
 import tempfile
 
 os.environ["ORCH_HOME"] = tempfile.mkdtemp(prefix="orch-home-")
-os.environ["ORCH_NO_MOD"] = "1"  # orch init --update-kit leaves the Claude Code of the machine alone
+os.environ["ORCH_NO_MOD"] = "1"  # orch init --update-files leaves the Claude Code of the machine alone

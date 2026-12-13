@@ -1,5 +1,5 @@
 // Updating orch from the studio: is there a newer orch (the banner on Projects and the status bar), and the dialog
-// that installs it, refreshes the kit of the chosen projects and waits for the studio to come back on the new code.
+// that installs it, refreshes the Orch Studio files of the chosen projects and waits for the studio to come back.
 import { locale, t as tr } from "../i18n/index.ts";
 import { useEffect, useState } from "react";
 import type { StudioApi } from "../../application/ports.ts";
@@ -75,17 +75,19 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
     check.reason === "changes"
       ? tr(
           check.changes === 1
-            ? "O kit em {path} tem 1 arquivo que ainda não foi instalado."
-            : "O kit em {path} tem {n} arquivos que ainda não foram instalados.",
+            ? "Orch Studio em {path} tem 1 arquivo que ainda não foi instalado."
+            : "Orch Studio em {path} tem {n} arquivos que ainda não foram instalados.",
           { path: check.source.path, n: check.changes },
         )
       : check.reason === "skills"
-        ? tr("{n} skill(s) do kit mudaram sem versão: a atualização libera e leva para os projetos.", {
+        ? tr("{n} skill(s) do Orch Studio mudaram sem versão: a atualização libera e leva para os projetos.", {
             n: check.skills.length,
           })
         : check.reason === "remote"
           ? tr(
-              check.behind === 1 ? "1 commit novo no repositório do kit." : "{n} commits novos no repositório do kit.",
+              check.behind === 1
+                ? "1 commit novo no repositório do Orch Studio."
+                : "{n} commits novos no repositório do Orch Studio.",
               { n: check.behind },
             )
           : tr(
@@ -137,12 +139,12 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
 }
 
 const STEP_LABEL: Record<UpdateStepId, string> = {
-  pull: "Baixar as mudanças do repositório do kit",
-  skills: "Liberar as skills que mudaram no kit",
+  pull: "Baixar as mudanças do repositório do Orch Studio",
+  skills: "Liberar as skills que mudaram no Orch Studio",
   install: "Instalar o CLI, o studio e o app",
   app: "Recompilar o app Orch Studio",
   mod: "Atualizar o mod do Claude Code",
-  kit: "Atualizar o kit dos projetos marcados",
+  files: "Atualizar os arquivos do Orch Studio nos projetos marcados",
   restart: "Reiniciar o studio",
 };
 
@@ -216,7 +218,9 @@ export function UpdateDialog({
       subtitle={
         running
           ? tr("Leva menos de um minuto. Os agentes rodando terminam antes do studio reiniciar.")
-          : tr("Instala a versão nova e, se quiser, atualiza o kit dos projetos. O studio reinicia no fim.")
+          : tr(
+              "Instala a versão nova e, se quiser, atualiza os arquivos do Orch Studio nos projetos. O studio reinicia no fim.",
+            )
       }
       icon={<Icon name="download" />}
       onClose={onClose}
@@ -290,7 +294,7 @@ export function UpdateDialog({
           <Icon name="sparkle" size={14} />
           <span>
             {tr(
-              "{n} skill(s) do kit mudaram nesta versão e são liberadas antes de instalar, como patch e no seu nome, com a nota do CHANGELOG: {names}.",
+              "{n} skill(s) do Orch Studio mudaram nesta versão e são liberadas antes de instalar, como patch e no seu nome, com a nota do CHANGELOG: {names}.",
               { n: check.skills.length, names: check.skills.join(", ") },
             )}
           </span>
@@ -298,13 +302,13 @@ export function UpdateDialog({
       )}
       {!job && (
         <fieldset className="update-projects">
-          <legend>{tr("Kit dos projetos (skills, templates, subagentes)")}</legend>
+          <legend>{tr("Arquivos do Orch Studio nos projetos (skills, templates, subagentes)")}</legend>
           {prepared.map((p) => (
             <label key={p.id} className="row" style={{ gap: 10, fontSize: 13.5, flexWrap: "nowrap" }}>
               <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
               <span style={{ flex: 1 }}>{p.name}</span>
-              <span className={p.kitOutdated ? "you" : "faint"} style={{ fontSize: 12 }}>
-                {p.kitOutdated ? tr("{n} arquivos", { n: p.kitOutdated }) : tr("recebe o que vier na versão nova")}
+              <span className={p.filesOutdated ? "you" : "faint"} style={{ fontSize: 12 }}>
+                {p.filesOutdated ? tr("{n} arquivos", { n: p.filesOutdated }) : tr("recebe o que vier na versão nova")}
               </span>
             </label>
           ))}
@@ -314,7 +318,9 @@ export function UpdateDialog({
             </span>
           )}
           <span className="faint" style={{ fontSize: 12, lineHeight: 1.5 }}>
-            {tr("Só os arquivos do kit mudam. O contexto, a configuração e os cards de cada projeto ficam como estão.")}
+            {tr(
+              "Só os arquivos do Orch Studio mudam. O contexto, a configuração e os cards de cada projeto ficam como estão.",
+            )}
           </span>
         </fieldset>
       )}

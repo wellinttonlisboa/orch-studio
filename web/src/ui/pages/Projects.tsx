@@ -321,23 +321,23 @@ function useProjectActions(p: Project) {
       studio.toast("error", e instanceof Error ? e.message : String(e));
     }
   };
-  const updateKit = () =>
+  const updateProjectFiles = () =>
     act(async () => {
       setUpdating(true);
       try {
-        await studio.api.updateKit(p.id);
+        await studio.api.updateProjectFiles(p.id);
         await studio.loadProjects();
-        studio.toast("ok", "Kit de {name} atualizado", undefined, { name: p.name });
+        studio.toast("ok", "Arquivos do Orch Studio de {name} atualizados", undefined, { name: p.name });
       } finally {
         setUpdating(false);
       }
     });
-  return { act, updateKit, updating };
+  return { act, updateProjectFiles, updating };
 }
 
 function ProjectMenu({ project: p }: { project: Project }) {
   const studio = useStudio();
-  const { act, updateKit } = useProjectActions(p);
+  const { act, updateProjectFiles } = useProjectActions(p);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -367,7 +367,7 @@ function ProjectMenu({ project: p }: { project: Project }) {
         aria-haspopup="menu"
         aria-expanded={open}
         data-hint={tr("Mais ações")}
-        data-hint-sub={tr("Abrir no editor, mostrar a pasta, atualizar o kit, tirar da lista")}
+        data-hint-sub={tr("Abrir no editor, mostrar a pasta, atualizar os arquivos do Orch Studio, tirar da lista")}
         onClick={(e) => {
           e.stopPropagation();
           setOpen(!open);
@@ -404,13 +404,13 @@ function ProjectMenu({ project: p }: { project: Project }) {
               className="menu-item"
               onClick={() => {
                 setOpen(false);
-                void updateKit();
+                void updateProjectFiles();
               }}
             >
               <span className="menu-mark">
                 <Icon name="refresh" size={14} />
               </span>
-              {tr("Atualizar o kit deste projeto")}
+              {tr("Atualizar os arquivos do Orch Studio neste projeto")}
             </button>
           )}
           <div className="menu-sep" />

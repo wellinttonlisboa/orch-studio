@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from ..domain.identity import developer_id
-from .kit import KIT_SOURCE_MESSAGE, is_kit_source
+from .project_files import STUDIO_SOURCE_MESSAGE, is_studio_source
 
 MAX_FILE_BYTES = 1_000_000
 
@@ -142,7 +142,7 @@ class ProjectRegistry:
     def _parse_project_list(self, data: object) -> list[Project]:
         out = []
         for item in data if isinstance(data, list) else []:
-            if is_kit_source(Path(str(item.get("path", "")))):
+            if is_studio_source(Path(str(item.get("path", "")))):
                 continue  # the orch-studio folder is never a project (it was opened as one before 1.31.1)
             try:
                 out.append(
@@ -213,8 +213,8 @@ class ProjectRegistry:
         root = Path(path).expanduser().resolve()
         if not root.is_dir():
             raise ValueError(f"folder not found: {root}")
-        if is_kit_source(root):
-            raise ValueError(KIT_SOURCE_MESSAGE.format(path=root))
+        if is_studio_source(root):
+            raise ValueError(STUDIO_SOURCE_MESSAGE.format(path=root))
         owner = developer_id(owner)
         owner_name = (owner_name or "").strip()
         before = self._existing_by_path(root)
@@ -284,8 +284,8 @@ class ProjectRegistry:
         target = Path(new_path).expanduser().resolve()
         if not target.is_dir():
             raise ValueError(f"folder not found: {target}")
-        if is_kit_source(target):
-            raise ValueError(KIT_SOURCE_MESSAGE.format(path=target))
+        if is_studio_source(target):
+            raise ValueError(STUDIO_SOURCE_MESSAGE.format(path=target))
         known = self._load()
         current = self.get(pid)
         if not current:

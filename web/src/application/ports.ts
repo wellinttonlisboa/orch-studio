@@ -66,7 +66,7 @@ export interface StudioApi {
   projects(): Promise<Project[]>;
   openProject(path: string): Promise<Project>;
   forgetProject(pid: string): Promise<void>;
-  updateKit(pid: string): Promise<Project>;
+  updateProjectFiles(pid: string): Promise<Project>;
   revealProject(pid: string): Promise<void>;
   checkUpdate(refresh?: boolean): Promise<UpdateCheck>;
   startUpdate(projects: string[]): Promise<UpdateJob | null>;

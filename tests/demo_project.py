@@ -80,7 +80,7 @@ def seed(repo, env):
     )
     sprints(root)
     configure(root)
-    r.commit("kit")
+    r.commit("orch-files")
     o = lambda *a, **k: r.orch(*a, env={**env, **k.pop("env", {})}, **k)
     # 33 · release: the whole flow up to the developer's validation in homologação
     o("new", "33", "--type", "feature", "--title", "Pagamento por Pix")

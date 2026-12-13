@@ -1,4 +1,4 @@
-"""How the kit fits Claude Code's .claude directory: skills, CLAUDE.md, rules, ignores and plugins."""
+"""How Orch Studio files fit Claude Code's .claude directory: skills, CLAUDE.md, rules, ignores and plugins."""
 
 import json
 import os
@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KIT / "scripts"))
+STUDIO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.application.use_cases.repository_setup import plugins_for
 from orchstudio.infrastructure import markdown
@@ -18,7 +18,7 @@ from orchstudio.infrastructure.skills import FileSkillCatalog, with_version
 
 class SkillFrontmatterTest(unittest.TestCase):
     def test_no_skill_loads_by_itself_and_versions_live_in_metadata(self):
-        for skill in sorted((KIT / ".claude" / "skills").glob("*/SKILL.md")):
+        for skill in sorted((STUDIO_ROOT / ".claude" / "skills").glob("*/SKILL.md")):
             fm, _ = markdown.split(skill.read_text(encoding="utf-8"))
             self.assertIn("disable-model-invocation: true", fm, skill.parent.name)  # the engine reads SKILL.md itself
             self.assertNotRegex(fm, r"(?m)^version:", skill.parent.name)  # Claude Code ignores it, claude.ai refuses it
@@ -50,7 +50,7 @@ class ProjectSetupTest(unittest.TestCase):
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
         env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "ORCH_AGENT")}
         subprocess.run(
-            [sys.executable, str(KIT / "scripts" / "orch.py"), "init", "--no-input", "--no-analysis"],
+            [sys.executable, str(STUDIO_ROOT / "scripts" / "orch.py"), "init", "--no-input", "--no-analysis"],
             cwd=root,
             env={**env, "ORCH_NO_INDEX": "1"},
             capture_output=True,

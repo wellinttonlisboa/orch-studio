@@ -58,12 +58,12 @@ const health = healthSchema.parse({
       scope: "machine",
     },
     {
-      key: "kit",
-      name: "kit files",
+      key: "files",
+      name: "Orch Studio files",
       ok: false,
       required: true,
       detail: "2 files",
-      fix: "orch init --update-kit",
+      fix: "orch init --update-files",
       how: "auto",
       fixed: "",
       scope: "repo",
@@ -80,13 +80,13 @@ test("pending items come first in each scope, then warnings, then what is fine",
   );
   assert.deepEqual(
     ordered(health.checks, "repo").map((c) => c.key),
-    ["kit", "odd"],
+    ["files", "odd"],
   );
   assert.deepEqual(health.checks.map(state), ["ok", "warn", "fail", "fail", "ok"]);
 });
 
 test("only what orch fixes alone goes to the automatic button", () => {
-  assert.deepEqual(automatic(health), ["mod", "kit"]);
+  assert.deepEqual(automatic(health), ["mod", "files"]);
   assert.equal(health.checks[4]!.how, "manual"); // unknown values fall back instead of breaking the screen
 });
 

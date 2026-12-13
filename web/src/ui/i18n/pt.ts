@@ -39,7 +39,7 @@ export const pt: Record<string, string> = {
   "git user": "Usuário do git",
   "orch-studio mod": "Mod orch-studio",
   repository: "Repositório",
-  "kit files": "Arquivos do kit",
+  "Orch Studio files": "Arquivos do Orch Studio",
   "Claude Code hooks": "Hooks do Claude Code",
   "review subagents": "Subagentes de revisão",
   "skill releases": "Versões das skills",

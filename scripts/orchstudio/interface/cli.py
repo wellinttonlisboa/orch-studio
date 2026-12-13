@@ -173,18 +173,18 @@ def print_report(data: dict, task_id: str | None) -> None:
 
 
 def cmd_init(c: Container, a) -> int:
-    from ..infrastructure.kit import KIT_SOURCE_MESSAGE, is_kit_source
+    from ..infrastructure.project_files import STUDIO_SOURCE_MESSAGE, is_studio_source
 
-    if is_kit_source(c.config.root):
-        raise FlowError(KIT_SOURCE_MESSAGE.format(path=c.config.root))
-    for note in c.init_repository().execute(a.claude, a.update_kit):
+    if is_studio_source(c.config.root):
+        raise FlowError(STUDIO_SOURCE_MESSAGE.format(path=c.config.root))
+    for note in c.init_repository().execute(a.claude, a.update_files):
         print(note)
     me = c.resolve_identity().current()
     if me.user:
         print(f"user: {me.user} (this terminal: {me.client[:8]}); every record is attributed to it - orch whoami")
     else:
         print('user: none - git has no user.email: git config --global user.email "you@company.com"')
-    if a.update_kit and not c.env.get("ORCH_AGENT"):
+    if a.update_files and not c.env.get("ORCH_AGENT"):
         _refresh_mod(c)
     if not c.sprints().calendar().sprints:
         print("sprints: none yet; every card needs one - orch sprint add --start YYYY-MM-DD --days 10")
@@ -202,7 +202,7 @@ def cmd_init(c: Container, a) -> int:
 
 
 def _refresh_mod(c: Container) -> None:
-    """orch init --update-kit also brings the orch-studio mod of Claude Code to this orch version (when Claude Code is
+    """orch init --update-files also brings the orch-studio mod of Claude Code to this orch version (when Claude Code is
     here and the mod is older), so one command updates the project and the terminal."""
     import shutil
 
@@ -744,7 +744,7 @@ def cmd_serve(c: Container | None, a) -> int:
 
 def cmd_update(c: Container | None, a) -> int:
     """Where updates come from (install.sh records it) and whether there is a newer orch. The update itself runs
-    from Orch Studio (Projects), which also refreshes the kit of each project and restarts on the new code."""
+    from Orch Studio (Projects), which also refreshes Orch Studio of each project and restarts on the new code."""
     import os
 
     from ..infrastructure import updates, workspace
@@ -1444,7 +1444,8 @@ def cmd_doctor(c: Container, a) -> int:
             return False
         return input(f"  {question} [Y/n] ").strip().lower() in ("", "y", "yes", "s", "sim")
 
-    report = c.health().check(fix=a.fix, confirm=confirm)
+    only = set(a.fix_only) if a.fix_only else None
+    report = c.health().check(fix=a.fix, confirm=confirm, only=only)
     if a.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report["ok"] else 1
@@ -1504,7 +1505,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="also create a CLAUDE.md that points to AGENTS.md and the /orch-* commands",
     )
     s.add_argument(
-        "--update-kit",
+        "--update-files",
         action="store_true",
         help="also overwrite templates, skills and CI jobs with the ones of this orch version",
     )
@@ -1850,6 +1851,12 @@ def build_parser() -> argparse.ArgumentParser:
         "doctor", cmd_doctor, "check this machine and repository; orch runs nothing else while something is pending"
     )
     s.add_argument("--fix", action="store_true", help="solve what orch can (asks before what it only suggests)")
+    s.add_argument(
+        "fix_only",
+        nargs="*",
+        metavar="CHECK",
+        help="with --fix: only these checks (for example: files hooks subagents mod)",
+    )
     s.add_argument("--yes", action="store_true", help="with --fix: accept the suggestions too (the first sprint)")
     s.add_argument("--json", action="store_true")
 
@@ -1937,9 +1944,9 @@ def _refresh_index(c: Container, args) -> None:
         return
     if not c.config.orch_dir.is_dir():
         return
-    from ..infrastructure.kit import is_kit_source
+    from ..infrastructure.project_files import is_studio_source
 
-    if is_kit_source(c.config.root):  # the kit is not a project: no index of cards ships with it
+    if is_studio_source(c.config.root):  # Orch Studio is not a project: no index of cards ships with it
         return
     try:
         c.rebuild_index().execute()

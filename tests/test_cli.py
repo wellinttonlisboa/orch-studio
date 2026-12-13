@@ -12,8 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KIT / "scripts"))
+STUDIO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.infrastructure import compound
 from orchstudio.infrastructure.filesystem import FileTaskRepository
@@ -102,23 +102,23 @@ raise SystemExit(1 if failing else 0)
 
 
 class Repo:
-    """A throwaway repository with the kit installed."""
+    """A throwaway repository with Orch Studio files installed."""
 
     def __init__(self, base: Path, name: str = "repo", user: str = "Ana Dev"):
         self.path = base / name
         self.path.mkdir()
-        shutil.copytree(KIT / ".orch", self.path / ".orch")
-        # Tests must not inherit developers from the kit checkout's team.json.
+        shutil.copytree(STUDIO_ROOT / ".orch", self.path / ".orch")
+        # Tests must not inherit developers from the Orch Studio checkout's team.json.
         (self.path / ".orch" / "team.json").write_text(
             json.dumps({"users": {}, "clients": {}}),
             encoding="utf-8",
         )
-        shutil.copytree(KIT / ".claude", self.path / ".claude")
+        shutil.copytree(STUDIO_ROOT / ".claude", self.path / ".claude")
         (self.path / ".orch" / "ci").mkdir(exist_ok=True)
         shutil.copy(
-            KIT / "ci" / "gitlab-ci.yml", self.path / ".orch" / "ci" / "gitlab-ci.yml"
+            STUDIO_ROOT / "ci" / "gitlab-ci.yml", self.path / ".orch" / "ci" / "gitlab-ci.yml"
         )  # as orch init installs it
-        shutil.copytree(KIT / "scripts", self.path / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(STUDIO_ROOT / "scripts", self.path / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
         self.git("init", "-q")
         self.git("config", "user.name", user)
         self.git("config", "user.email", "ana@example.com")
@@ -687,7 +687,7 @@ class SkillVersioningTest(CliTestCase):
 
 
 class StackFitTest(CliTestCase):
-    """The kit's defaults serve several stacks: what a repository lacks is left out, and a runner without JUnit
+    """Orch Studio defaults serve several stacks: what a repository lacks is left out, and a runner without JUnit
     reports still records results."""
 
     def test_requires_leaves_out_what_the_repository_lacks_and_exit_code_records_results(self):
@@ -752,7 +752,7 @@ class InitDetectionTest(unittest.TestCase):
             (src / "Wallet.java").write_text("package walletddd;\nclass Wallet {}\n", encoding="utf-8")
             kit_orch = lambda: (
                 subprocess.run(
-                    [sys.executable, str(KIT / "scripts" / "orch.py"), "init", "--claude", "--no-analysis"],
+                    [sys.executable, str(STUDIO_ROOT / "scripts" / "orch.py"), "init", "--claude", "--no-analysis"],
                     cwd=root,
                     capture_output=True,
                     text=True,
@@ -760,8 +760,8 @@ class InitDetectionTest(unittest.TestCase):
                     timeout=120,
                 ).stdout
             )
-            (root / ".orch").mkdir(exist_ok=True)  # a fresh repository: the kit's own config
-            shutil.copy(KIT / ".orch" / "config.json", root / ".orch" / "config.json")
+            (root / ".orch").mkdir(exist_ok=True)  # a fresh repository: the Orch Studio default config
+            shutil.copy(STUDIO_ROOT / ".orch" / "config.json", root / ".orch" / "config.json")
             out = kit_orch()
             detected = next(line for line in out.splitlines() if line.startswith("detected:"))
             self.assertIn("Java", detected)

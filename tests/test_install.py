@@ -9,10 +9,10 @@ import unittest
 import venv
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KIT / "scripts"))
+STUDIO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
-from orchstudio.infrastructure.kit import PackagedKit, iter_assets, unreleased_skills
+from orchstudio.infrastructure.project_files import PackagedProjectFiles, iter_assets, unreleased_skills
 from orchstudio.interface import completion
 from orchstudio.interface.cli import build_parser
 
@@ -31,39 +31,39 @@ class KitFilesTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def _kit_copy(self) -> Path:
-        """The kit's skills and registry, as the kit had them at its last release of every skill."""
+    def _studio_files_copy(self) -> Path:
+        """Orch Studio skills and registry, as Orch Studio had them at its last release of every skill."""
         import json
 
-        kit = self.tmp / "kit"
-        shutil.copytree(KIT / ".claude" / "skills", kit / ".claude" / "skills")
-        (kit / ".orch").mkdir(parents=True)
-        shutil.copy(KIT / ".orch" / "skills.lock.json", kit / ".orch" / "skills.lock.json")
+        studio_copy = self.tmp / "studio-copy"
+        shutil.copytree(STUDIO_ROOT / ".claude" / "skills", studio_copy / ".claude" / "skills")
+        (studio_copy / ".orch").mkdir(parents=True)
+        shutil.copy(STUDIO_ROOT / ".orch" / "skills.lock.json", studio_copy / ".orch" / "skills.lock.json")
         from orchstudio.infrastructure.skills import FileSkillCatalog
 
-        lock = json.loads((kit / ".orch" / "skills.lock.json").read_text(encoding="utf-8"))
-        catalog = FileSkillCatalog(kit / ".claude" / "skills")
+        lock = json.loads((studio_copy / ".orch" / "skills.lock.json").read_text(encoding="utf-8"))
+        catalog = FileSkillCatalog(studio_copy / ".claude" / "skills")
         for name, entry in lock["skills"].items():
             files = catalog.files(name)
             if files is not None:
                 for release in (entry, *entry.get("history", [])[-1:]):
                     release["sha256"], release["version"] = files.sha256, files.version
-        (kit / ".orch" / "skills.lock.json").write_text(json.dumps(lock), encoding="utf-8")
-        return kit
+        (studio_copy / ".orch" / "skills.lock.json").write_text(json.dumps(lock), encoding="utf-8")
+        return studio_copy
 
-    def test_a_kit_skill_changed_without_a_release_is_named_before_any_update(self):
-        kit = self._kit_copy()
-        self.assertEqual(unreleased_skills(kit), [])
-        skill = kit / ".claude" / "skills" / "plan" / "SKILL.md"
+    def test_a_studio_skill_changed_without_a_release_is_named_before_any_update(self):
+        studio_copy = self._studio_files_copy()
+        self.assertEqual(unreleased_skills(studio_copy), [])
+        skill = studio_copy / ".claude" / "skills" / "plan" / "SKILL.md"
         skill.write_text(skill.read_text(encoding="utf-8") + "\nUma linha nova.\n", encoding="utf-8")
-        self.assertEqual(unreleased_skills(kit), ["plan"])
-        self.assertEqual(PackagedKit(kit).unreleased(), ["plan"])
+        self.assertEqual(unreleased_skills(studio_copy), ["plan"])
+        self.assertEqual(PackagedProjectFiles(studio_copy).unreleased(), ["plan"])
 
-    def test_the_kit_update_refuses_skills_the_kit_did_not_release(self):
+    def test_update_files_refuses_skills_not_released_in_studio(self):
         from orchstudio.application.errors import FlowError
         from orchstudio.application.use_cases.repository_setup import InitRepository
 
-        class Kit:
+        class StubFiles:
             def unreleased(self):
                 return ["plan"]
 
@@ -73,23 +73,23 @@ class KitFilesTest(unittest.TestCase):
             def original(self, target, repo_root=None):
                 return None
 
-        with self.assertRaisesRegex(FlowError, r"1 skill\(s\) changed without a release \(plan\)"):
-            InitRepository(None, None, None, Kit()).execute(False, update_kit=True)
+        with self.assertRaisesRegex(FlowError, r"Orch Studio has 1 skill\(s\) changed without a release \(plan\)"):
+            InitRepository(None, None, None, StubFiles()).execute(False, update_files=True)
 
     def test_releasing_in_the_kit_leaves_no_project_files_behind(self):
-        """install.sh releases the kit's changed skills in the kit folder itself: no card index, no team file."""
-        kit = _git_repo(self._kit_copy())
-        shutil.copy(KIT / ".orch" / "config.json", kit / ".orch" / "config.json")
+        """install.sh releases Orch Studio changed skills in the Orch Studio folder itself: no card index, no team file."""
+        studio_copy = _git_repo(self._studio_files_copy())
+        shutil.copy(STUDIO_ROOT / ".orch" / "config.json", studio_copy / ".orch" / "config.json")
         for name in ("install.sh", "setup.py", "scripts/orchstudio/__init__.py"):
-            (kit / name).parent.mkdir(parents=True, exist_ok=True)
-            (kit / name).write_text("", encoding="utf-8")
-        skill = kit / ".claude" / "skills" / "plan" / "SKILL.md"
+            (studio_copy / name).parent.mkdir(parents=True, exist_ok=True)
+            (studio_copy / name).write_text("", encoding="utf-8")
+        skill = studio_copy / ".claude" / "skills" / "plan" / "SKILL.md"
         skill.write_text(skill.read_text(encoding="utf-8") + "\nUma linha nova.\n", encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if k not in ("ORCH_AGENT", "CLAUDECODE", "CI")}
         env["ORCH_HOME"] = str(self.tmp / "home")
         run = lambda *a: subprocess.run(
-            [sys.executable, str(KIT / "scripts" / "orch.py"), *a],
-            cwd=kit,
+            [sys.executable, str(STUDIO_ROOT / "scripts" / "orch.py"), *a],
+            cwd=studio_copy,
             env=env,
             capture_output=True,
             text=True,
@@ -99,15 +99,15 @@ class KitFilesTest(unittest.TestCase):
         out = run("skills", "release", "--note", "Linha nova.", "--yes")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("1 skill(s) released as patch", out.stdout)
-        self.assertEqual(unreleased_skills(kit), [])
-        self.assertFalse((kit / ".orch" / "orch.db").exists())
-        self.assertFalse((kit / ".orch" / "team.json").exists())
+        self.assertEqual(unreleased_skills(studio_copy), [])
+        self.assertFalse((studio_copy / ".orch" / "orch.db").exists())
+        self.assertFalse((studio_copy / ".orch" / "team.json").exists())
 
     def test_init_copies_missing_files_and_never_overwrites_the_repository_ones(self):
         repo = self.tmp / "repo"
         (repo / ".orch").mkdir(parents=True)
         (repo / ".orch" / "config.json").write_text('{"cards_dir": "tasks"}', encoding="utf-8")
-        added, updated = PackagedKit(KIT).install(repo, update=False)
+        added, updated = PackagedProjectFiles(STUDIO_ROOT).install(repo, update=False)
         self.assertIn(".orch/templates/feature.md", added)
         self.assertIn(".claude/skills/review/SKILL.md", added)
         self.assertIn(".orch/ci/gitlab-ci.yml", added)
@@ -115,17 +115,17 @@ class KitFilesTest(unittest.TestCase):
         self.assertEqual('{"cards_dir": "tasks"}', (repo / ".orch" / "config.json").read_text(encoding="utf-8"))
         self.assertEqual([], updated)
 
-    def test_update_kit_refreshes_shared_files_only(self):
+    def test_update_files_refreshes_shared_files_only(self):
         repo = self.tmp / "repo"
-        PackagedKit(KIT).install(repo, update=False)
+        PackagedProjectFiles(STUDIO_ROOT).install(repo, update=False)
         (repo / ".orch" / "templates" / "review.md").write_text("old", encoding="utf-8")
         (repo / ".orch" / "context" / "stack.md").write_text("ours", encoding="utf-8")
-        _, updated = PackagedKit(KIT).install(repo, update=True)
+        _, updated = PackagedProjectFiles(STUDIO_ROOT).install(repo, update=True)
         self.assertEqual([".orch/templates/review.md"], updated)
         self.assertEqual("ours", (repo / ".orch" / "context" / "stack.md").read_text(encoding="utf-8"))
 
     def test_every_asset_exists_in_the_kit(self):
-        targets = [t for _, t in iter_assets(KIT)]
+        targets = [t for _, t in iter_assets(STUDIO_ROOT)]
         self.assertGreater(len(targets), 40)
         self.assertEqual(len(targets), len(set(targets)))
 
@@ -192,15 +192,15 @@ class InstalledCliTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp())
-        source = cls.tmp / "kit"
+        source = cls.tmp / "studio-copy"
         top_level = {"build", "dist", ".git"}
         shutil.copytree(
-            KIT,
+            STUDIO_ROOT,
             source,
             ignore=lambda folder, names: [
                 n
                 for n in names
-                if n == "__pycache__" or n.endswith(".egg-info") or (Path(folder) == KIT and n in top_level)
+                if n == "__pycache__" or n.endswith(".egg-info") or (Path(folder) == STUDIO_ROOT and n in top_level)
             ],
         )
         env_dir = cls.tmp / "venv"
@@ -246,7 +246,7 @@ class InstalledCliTest(unittest.TestCase):
     def test_installed_cli_prepares_an_empty_repository_and_runs_the_flow(self):
         repo = _git_repo(self.tmp / "app")
         self.assertIn("not an orch repository", self.orch(repo, "next", "1", expect=2))
-        self.assertIn("kit: ", self.orch(repo, "init"))
+        self.assertIn("Orch Studio files: ", self.orch(repo, "init"))
         for path in (
             ".orch/templates/feature.md",
             ".claude/skills/implement/SKILL.md",
@@ -281,9 +281,9 @@ class UninstallScriptTest(unittest.TestCase):
     def test_uninstall_script_leaves_nothing_behind(self):
         tmp = Path(tempfile.mkdtemp())
         try:
-            source = tmp / "kit"
+            source = tmp / "studio-copy"
             shutil.copytree(
-                KIT,
+                STUDIO_ROOT,
                 source,
                 ignore=lambda folder, names: [
                     n for n in names if n in ("__pycache__", "build", "dist", ".git") or n.endswith(".egg-info")
@@ -341,9 +341,9 @@ class SubagentPathsTest(unittest.TestCase):
 
         from orchstudio.domain.flows import DOCUMENTS
 
-        kit = Path(__file__).resolve().parents[1]
+        root = Path(__file__).resolve().parents[1]
         known = set(DOCUMENTS.values()) | {"prompts/*"}
-        for agent in sorted((kit / ".claude" / "agents").glob("*.md")):
+        for agent in sorted((root / ".claude" / "agents").glob("*.md")):
             for glob in re.findall(r"--allow-write '([^']+)'", agent.read_text(encoding="utf-8")):
                 folder, _, rest = glob.partition("/*/")
                 self.assertEqual(folder, "specs", f"{agent.name}: {glob}")

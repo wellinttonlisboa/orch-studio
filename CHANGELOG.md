@@ -4,6 +4,20 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.13.0
+
+O produto deixa de se chamar "kit" no código, na CLI, no doctor, no studio e na documentação ativa. O repositório e
+o pacote continuam sendo o **Orch Studio**; o que cada projeto instala (skills, templates, subagentes, hooks, CI)
+passa a ser **arquivos do Orch Studio**. Referências históricas em entradas antigas deste changelog e menções a
+**spec-kit** (projeto externo) não mudam.
+
+- `orch init --update-kit` virou `orch init --update-files`.
+- No doctor, a verificação `kit` virou `files` (rótulo "Orch Studio files"); `orch doctor --fix files` atualiza só
+  esses arquivos nos projetos.
+- API do studio: `POST /api/projects/{id}/kit` virou `.../files`; campo `kit_outdated` virou `files_outdated`.
+- Migração única em `~/.config/orch/orch.db`: histórico do doctor com chave `kit` vira `files`.
+- Módulo `infrastructure/kit.py` renomeado para `project_files.py` (`PackagedProjectFiles`, `is_studio_source`, etc.).
+
 ## 2.12.0
 
 Ajustes de interface pedidos nos cards de revisão, aplicados em todas as telas parecidas.

@@ -137,7 +137,7 @@ class AppConfig:
         merged = {**DEFAULTS["orchestrator"], **self.raw.get("orchestrator", {})}
         merged["agent"] = {**DEFAULTS["orchestrator"]["agent"], **merged.get("agent", {})}
         models = (self.raw.get("orchestrator", {}).get("agent") or {}).get("models")
-        if isinstance(models, dict):  # a project's rules go over the kit's, one table at a time
+        if isinstance(models, dict):  # a project's rules go over Orch Studio's, one table at a time
             base = DEFAULTS["orchestrator"]["agent"]["models"]
             merged["agent"]["models"] = {
                 k: ({**base[k], **(models.get(k) or {})} if isinstance(base[k], dict) else models.get(k, base[k]))
@@ -168,7 +168,7 @@ class AppConfig:
 
     def applies(self, entry: dict) -> bool:
         """An entry with "requires" (paths such as "mvnw" or "web/package.json") applies only when all of them exist
-        in the repository: the kit's defaults serve several stacks and each repository uses the ones it has."""
+        in the repository: Orch Studio's defaults serve several stacks and each repository uses the ones it has."""
         requires = entry.get("requires") or []
         return all((self.root / str(path)).exists() for path in ([requires] if isinstance(requires, str) else requires))
 

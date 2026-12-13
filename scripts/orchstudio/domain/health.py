@@ -1,7 +1,7 @@
 """What orch doctor finds: each check, where it applies and how it gets fixed.
 
 - scope: "machine" applies to every repository of this terminal (Python, git, the git user, Claude Code, the mod)
-  and is fixed once; "repo" belongs to one repository (kit files, hooks, sprint, test suites).
+  and is fixed once; "repo" belongs to one repository (Orch Studio files, hooks, sprint, test suites).
 - required: a required check that fails is a pending item, and orch runs no command until it is fixed.
 - how: "auto" (orch fixes it with --fix), "partial" (orch fixes it after the developer confirms what it suggests, such as
   the dates of the first sprint), "manual" (the developer runs the command in `fix`), "" (nothing to fix).

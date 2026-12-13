@@ -13,9 +13,9 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KIT / "scripts"))
-sys.path.insert(0, str(KIT / "tests"))
+STUDIO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
+sys.path.insert(0, str(STUDIO_ROOT / "tests"))
 
 from orchstudio.application.errors import FlowError
 from orchstudio.interface.server import Studio, make_handler, serve

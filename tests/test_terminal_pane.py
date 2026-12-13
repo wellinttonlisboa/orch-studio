@@ -8,9 +8,9 @@ import sys
 import unittest
 import urllib.request
 
-from tests.test_cli import KIT, CliTestCase
+from tests.test_cli import STUDIO_ROOT, CliTestCase
 
-sys.path.insert(0, str(KIT / "scripts"))
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.interface.claude_mod.pane import age, bars, initials, status_line
 
@@ -115,7 +115,7 @@ class PaneCliTest(CliTestCase):
         )
 
     def test_open_goes_to_the_app_only_on_a_mac_that_has_it(self):
-        sys.path.insert(0, str(KIT / "scripts"))
+        sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
         from orchstudio.interface.claude_mod import pane
         from orchstudio.interface.container import Container
 

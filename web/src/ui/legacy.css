@@ -8819,7 +8819,7 @@ span.pround {
   color: var(--you);
 }
 
-/* the update releases the kit's changed skills first */
+/* the update releases Orch Studio skills that changed first */
 .update-skills {
   display: flex;
   gap: 10px;

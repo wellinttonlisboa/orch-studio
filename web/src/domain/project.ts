@@ -73,9 +73,9 @@ export interface Project {
   initialized: boolean;
   git: boolean;
   branch: string;
-  kitOutdated: number;
+  filesOutdated: number;
   owner: string; // who opened it in the studio (git e-mail): a project always belongs to someone
-  ownerName: string; // kit files (skills, templates, subagents) older than this orch's
+  ownerName: string; // Orch Studio files (skills, templates, subagents) older than this orch's
 }
 
 /** Is there a newer orch, and where updates come from (how install.sh installed it). */
@@ -87,13 +87,13 @@ export interface UpdateCheck {
   behind: number;
   changes: number;
   notes: string[]; // what the new version brings, the new commits, or the files that changed
-  skills: string[]; // the kit's skills changed without a release: the update releases them first
+  skills: string[]; // Orch Studio skills changed without a release: the update releases them first
   ts: number; // when the check ran (seconds)
   source: { kind: "checkout" | "index" | "unknown"; path: string; index: string };
   error: string;
 }
 
-export type UpdateStepId = "pull" | "skills" | "install" | "app" | "mod" | "kit" | "restart";
+export type UpdateStepId = "pull" | "skills" | "install" | "app" | "mod" | "files" | "restart";
 export interface UpdateStep {
   id: UpdateStepId;
   status: "pending" | "running" | "done" | "failed" | "skipped";

@@ -9,9 +9,9 @@ import threading
 import unittest
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KIT / "scripts"))
-sys.path.insert(0, str(KIT / "tests"))
+STUDIO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
+sys.path.insert(0, str(STUDIO_ROOT / "tests"))
 
 from fastapi.testclient import TestClient
 
