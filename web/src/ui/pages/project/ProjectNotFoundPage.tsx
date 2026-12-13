@@ -176,7 +176,7 @@ export function ProjectNotFoundPage({ kind, pid, project }: ProjectNotFoundPageP
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-[13.5px] font-semibold text-text">{c.name}</span>
-                    <span className="block truncate font-mono text-[11.5px] text-faint">{c.path}</span>
+                    <span className="block truncate font-mono text-xs text-faint">{c.path}</span>
                   </span>
                   <span className="truncate text-[12px] text-muted">{c.reason}</span>
                 </button>
