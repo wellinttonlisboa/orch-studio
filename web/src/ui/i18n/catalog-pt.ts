@@ -1775,7 +1775,6 @@ export const catalogPt = {
   "ui.attention.sheet.load.error": "Não foi possível carregar este card",
   "ui.attention.open.review": "Abrir revisão completa",
   "ui.shell.more": "Mais",
-  "ui.shell.tab.attention": "Para você",
   "ui.shell.section.general": "Geral",
   "ui.shell.swipe.hint": "Deslize para o lado",
   "ui.shells.and.claude.code.in.tabs": "Shells e Claude Code, em abas",

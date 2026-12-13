@@ -1764,7 +1764,6 @@ export const catalogEn = {
   "ui.attention.sheet.load.error": "Could not load this card",
   "ui.attention.open.review": "Open full review",
   "ui.shell.more": "More",
-  "ui.shell.tab.attention": "Needs you",
   "ui.shell.section.general": "General",
   "ui.shell.swipe.hint": "Swipe sideways",
   "ui.shells.and.claude.code.in.tabs": "Shells and Claude Code, in tabs",

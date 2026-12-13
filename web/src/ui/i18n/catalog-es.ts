@@ -1780,7 +1780,6 @@ export const catalogEs = {
   "ui.attention.page.error.detail": "Comprueba la conexión e inténtalo de nuevo.",
   "ui.attention.sheet.load.error": "No se pudo cargar esta tarjeta",
   "ui.attention.open.review": "Abrir revisión completa",
-  "ui.shell.tab.attention": "Te necesita",
   "ui.shell.more": "Más",
   "ui.shell.section.general": "General",
   "ui.shell.swipe.hint": "Desliza hacia el lado",

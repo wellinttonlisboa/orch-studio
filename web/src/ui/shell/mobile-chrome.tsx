@@ -135,11 +135,11 @@ export function MobileTopBar({
 
 const TAB_DEF: {
   id: MobileTabId;
-  labelKey: "ui.home" | "ui.shell.tab.attention" | "ui.board" | "ui.sprints" | "ui.shell.more";
+  labelKey: "ui.home" | "ui.needs.you" | "ui.board" | "ui.sprints" | "ui.shell.more";
   icon: DsIconName;
 }[] = [
   { id: "home", labelKey: "ui.home", icon: "home" },
-  { id: "attention", labelKey: "ui.shell.tab.attention", icon: "hand" },
+  { id: "attention", labelKey: "ui.needs.you", icon: "hand" },
   { id: "board", labelKey: "ui.board", icon: "split" },
   { id: "sprints", labelKey: "ui.sprints", icon: "calendar" },
   { id: "more", labelKey: "ui.shell.more", icon: "list" },
@@ -181,21 +181,22 @@ export function MobileBottomTabBar({
 
   return (
     <nav
-      className="mobile-tabbar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-rail px-1 pb-[env(safe-area-inset-bottom)] pt-0.5 md:hidden"
+      className="mobile-tabbar mobile-tabbar-cols fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-rail px-0.5 pb-[env(safe-area-inset-bottom)] pt-0.5 md:hidden"
       aria-label={t("ui.main.navigation")}
     >
       {TAB_DEF.map((tab) => {
         const isMore = tab.id === "more";
         const on = isMore ? moreOpen : active === tab.id;
+        const isAttention = tab.id === "attention";
         const inner = (
           <>
-            <span className={cnTabIcon(on, isMore)}>
+            <span className={cnTabIcon(on, isMore, isAttention)}>
               <DsIcon name={tab.icon} size={22} />
               {tab.id === "attention" && waiting > 0 && (
                 <span className="mobile-tab-badge">{waiting > 9 ? "9+" : waiting}</span>
               )}
             </span>
-            <span className="max-w-[4.75rem] truncate text-[12px] font-medium leading-none">{t(tab.labelKey)}</span>
+            <span className={cnTabLabel(isAttention)}>{t(tab.labelKey)}</span>
           </>
         );
         if (isMore) {
@@ -222,12 +223,19 @@ function cnTabRoot(on: boolean) {
   ].join(" ");
 }
 
-function cnTabIcon(on: boolean, isMore?: boolean) {
+function cnTabLabel(attention: boolean) {
+  const base = "w-full text-center text-[12px] font-medium leading-[14px] tracking-[-0.02em]";
+  if (attention) return `${base} whitespace-nowrap px-0`;
+  return `${base} min-w-0 truncate px-0.5`;
+}
+
+function cnTabIcon(on: boolean, isMore?: boolean, attention?: boolean) {
+  const width = attention ? "max-w-[5.75rem]" : "max-w-[4.25rem]";
   if (isMore && on) {
-    return "relative grid h-[30px] w-full max-w-[4.5rem] place-items-center rounded-[10px] text-[#c4b5fd]";
+    return `relative grid h-[30px] w-full ${width} place-items-center rounded-[10px] text-[#c4b5fd]`;
   }
   return [
-    "relative grid h-[30px] w-full max-w-[4.5rem] place-items-center rounded-[10px]",
+    `relative grid h-[30px] w-full ${width} place-items-center rounded-[10px]`,
     on ? "bg-[#c4b5fd22] text-[#c4b5fd]" : "",
   ].join(" ");
 }

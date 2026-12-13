@@ -253,6 +253,10 @@ html[data-theme="light"] .color-scheme-dark {
     min-width: 44px;
   }
 
+  .mobile-tabbar-cols {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.36fr) minmax(0, 0.88fr) minmax(0, 0.96fr) minmax(0, 0.88fr);
+  }
+
   .mobile-tab-badge {
     @apply absolute -top-1 right-1 min-w-[18px] rounded-full bg-you px-1 text-center text-[12px] font-bold leading-[18px] text-[#1a1206] tabular-nums;
     box-shadow: 0 0 0 2px var(--color-rail);
