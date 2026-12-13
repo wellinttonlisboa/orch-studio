@@ -862,6 +862,9 @@ export const catalogEn = {
   "ui.knowledge.mobile.edit_on_desktop.text":
     "On your phone you can review suggestions and accept them. Editing files in the repo and removing entries stays on the computer.",
   "ui.knowledge.mobile.edit_on_desktop.title": "Fine edits stay on the computer",
+  "ui.terminal.mobile.shell_on_desktop.text":
+    "On your phone you can watch live output and browse the journal. Typing in the shell stays on the computer.",
+  "ui.terminal.mobile.shell_on_desktop.title": "The interactive shell stays on the computer",
   "ui.files.optional": "Files (optional)",
   "ui.files.show.up.here.once.this": "Files show up here once this task's implementation starts.",
   "ui.files.that.changed.without.being.in":

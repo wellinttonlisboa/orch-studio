@@ -51,6 +51,11 @@ export class TerminalHub {
   count(): number {
     return this.items.length;
   }
+  runningCount(): number {
+    let n = 0;
+    for (const t of this.list()) if (this.running(t.id)) n++;
+    return n;
+  }
 
   /** What the server has (terminals keep running when the page reloads), each with its reading loop. */
   async load(): Promise<void> {

@@ -4119,128 +4119,6 @@ body::before {
 }
 
 /* ---------------------------------------------------------------- Terminal */
-.term-page {
-  max-width: none;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-bottom: 16px;
-}
-.term-head {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-}
-.term-head h1 {
-  font-size: 28px;
-  font-weight: 700;
-}
-.btn.on {
-  background: #18203d;
-  border-color: #34406a;
-  color: var(--text);
-}
-.term-area {
-  flex: 1;
-  min-height: 360px;
-  display: flex;
-  flex-direction: column;
-}
-.term-tabs {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  padding: 0 4px;
-  overflow-x: auto;
-}
-.term-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 8px 0 12px;
-  min-width: 150px;
-  max-width: 240px;
-  border-radius: 10px 10px 0 0;
-  font-size: 12.5px;
-  color: var(--muted);
-  cursor: pointer;
-  user-select: none;
-  border: 1px solid transparent;
-  border-bottom: 0;
-}
-.term-tab:hover {
-  color: var(--text);
-  background: #0f1530;
-}
-.term-tab.on {
-  color: var(--text);
-  background: #0b1022;
-  border-color: var(--line-2);
-  font-weight: 600;
-  margin-bottom: -1px;
-  z-index: 1;
-}
-.term-tab-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.term-ended {
-  font-size: 11px;
-  color: var(--faint);
-}
-.term-live {
-  width: 7px;
-  height: 7px;
-  border-radius: 4px;
-  background: var(--agent);
-  box-shadow: 0 0 8px var(--agent);
-  flex: none;
-}
-.term-x {
-  border: 0;
-  background: none;
-  color: var(--faint);
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.term-x:hover {
-  color: var(--text);
-  background: #ffffff12;
-}
-.term-plus {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 1px;
-}
-.term-plus:hover {
-  color: var(--text);
-  background: #18203d;
-}
-.term-panel {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  border-radius: 0 14px 14px 14px;
-  border: 1px solid var(--line-2);
-  background: #0a0e1ef0;
-  overflow: hidden;
-}
 .term-bar {
   display: flex;
   align-items: center;
@@ -4258,10 +4136,6 @@ body::before {
   place-items: center;
   background: #16a34a22;
   color: var(--ok);
-}
-.term-cwd {
-  font-weight: 600;
-  font-size: 13px;
 }
 .term-btn {
   width: 30px;
@@ -4286,24 +4160,6 @@ body::before {
   width: 1px;
   height: 18px;
   background: var(--line-2);
-}
-.term-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
-.term-body.split > * {
-  flex: 1;
-  min-width: 0;
-}
-.term-second {
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid var(--line);
-}
-.term-second-bar {
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--line);
 }
 .term-screen {
   position: relative;
@@ -4338,11 +4194,6 @@ body::before {
   visibility: hidden;
   white-space: pre;
   font: inherit;
-}
-.term-empty {
-  flex: 1;
-  display: grid;
-  place-items: center;
 }
 .term-pick-icon {
   width: 28px;
@@ -4587,23 +4438,6 @@ body::before {
   }
 }
 
-/* Terminal tabs: the selected one stands out (Journal included) */
-.term-tab.on {
-  color: #fff;
-  background: #151c38;
-  border-color: #2b3560;
-  box-shadow: inset 0 2px 0 var(--violet);
-}
-.term-tab.on svg {
-  color: #b9adff;
-}
-.term-plus {
-  border-radius: 8px;
-}
-.term-plus:hover {
-  color: var(--text);
-  background: #ffffff0d;
-}
 .btn.on {
   background: #8b7bff1f;
   border-color: #4c3f8f;
@@ -4759,9 +4593,6 @@ body::before {
 }
 
 /* Journal: a view of its own, in the place of the terminals */
-.journal-area {
-  border-radius: 14px;
-}
 .journal-bar {
   gap: 10px;
 }

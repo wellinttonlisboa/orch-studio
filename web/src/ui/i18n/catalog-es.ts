@@ -871,6 +871,9 @@ export const catalogEs = {
   "ui.knowledge.mobile.edit_on_desktop.text":
     "En el móvil puedes revisar sugerencias y aceptarlas. Editar archivos en el repositorio y quitar entradas sigue en el ordenador.",
   "ui.knowledge.mobile.edit_on_desktop.title": "Los ajustes finos siguen en el ordenador",
+  "ui.terminal.mobile.shell_on_desktop.text":
+    "En el móvil puedes ver la salida en vivo y revisar el journal. Escribir en el shell queda en el computador.",
+  "ui.terminal.mobile.shell_on_desktop.title": "El shell interactivo queda en el computador",
   "ui.files.optional": "Archivos (opcional)",
   "ui.files.show.up.here.once.this": "Los archivos aparecen aquí cuando empiece la implementación de esta task.",
   "ui.files.that.changed.without.being.in":
