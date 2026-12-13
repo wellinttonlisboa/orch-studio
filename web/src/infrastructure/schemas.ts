@@ -876,3 +876,11 @@ export const journalRow = z.object({
 export const journal = z.object({ rows: list(journalRow) });
 
 export const anything = z.unknown();
+
+export const sessionInfo = z
+  .object({
+    version: z.string(),
+    port: z.number().int(),
+    editor: z.string().optional().default(""),
+  })
+  .passthrough();

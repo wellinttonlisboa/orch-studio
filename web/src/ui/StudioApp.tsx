@@ -22,6 +22,7 @@ import { SessionsPage } from "./pages/Sessions.tsx";
 import { FilesPage } from "./pages/Files.tsx";
 import { HomePage } from "./pages/Home.tsx";
 import { ProjectsPage } from "./pages/Projects.tsx";
+import { SplashScreen } from "./pages/SplashScreen.tsx";
 import { href, navigate, routePid, useRoute } from "./router/index.ts";
 import { Empty } from "./components/common.tsx";
 import { usePrefs } from "./prefs.ts";
@@ -74,8 +75,18 @@ export function StudioApp() {
   }, [route.name, setNotificationsOpen]);
 
   useEffect(() => {
-    const homeish = route.name === "projects" || route.name === "splash";
-    if (homeish && projects.length === 1 && projects[0]?.initialized && !sessionStorage.getItem("orch-studio-seen")) {
+    if (route.name === "splash") {
+      navigate(href.projects(), true);
+    }
+  }, [route.name]);
+
+  useEffect(() => {
+    if (
+      route.name === "projects" &&
+      projects.length === 1 &&
+      projects[0]?.initialized &&
+      !sessionStorage.getItem("orch-studio-seen")
+    ) {
       sessionStorage.setItem("orch-studio-seen", "1");
       navigate(href.home(projects[0].id), true);
     }
@@ -107,23 +118,18 @@ export function StudioApp() {
       </div>
     );
   } else if (route.name === "connection-error") {
-    page = (
-      <div className="page">
-        <Empty
-          fill
-          icon="warn"
-          tone="bad"
-          title={tr("Sem conexão com o orch serve")}
-          text={tr("Confira se o servidor ainda está rodando no terminal e abra de novo o link com a chave da sessão.")}
-        />
-      </div>
+    return (
+      <SplashScreen
+        mode="error"
+        stepIndex={1}
+        stepsDone={false}
+        version=""
+        reducedMotion={false}
+        replayKey={0}
+        onRetry={() => window.location.reload()}
+      />
     );
-  } else if (
-    route.name === "splash" ||
-    route.name === "projects" ||
-    route.name === "settings" ||
-    route.name === "notifications"
-  ) {
+  } else if (route.name === "projects" || route.name === "settings" || route.name === "notifications") {
     page = <ProjectsPage />;
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
   else if (showDoctor) page = <HealthPage project={project} health={health} />;
