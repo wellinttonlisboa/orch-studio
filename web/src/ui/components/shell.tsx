@@ -6,10 +6,19 @@ import { Dialog } from "./common.tsx";
 import { Children, Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { PHASE_LABEL, pendingDecision, type CardSummary } from "../../domain/card.ts";
 import type { Project } from "../../domain/project.ts";
-import { useStudio, useStudioState } from "../context.tsx";
+import {
+  useBoard,
+  useProfile,
+  useProjectHealth,
+  useProjects,
+  useSessionVersion,
+  useStudio,
+  useStudioState,
+  useSummariesMap,
+} from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { RailTip } from "./rail-tip.tsx";
-import { href, Link, navigate, routePid, useRoute, type Route } from "../router.tsx";
+import { href, Link, navigate, routePid, useRoute, type Route } from "../router/index.ts";
 import { OPEN_PROJECT_EVENT } from "../pages/Projects.tsx";
 import { HealthDialog } from "./health.tsx";
 import { Notifications } from "./notifications.tsx";
@@ -51,14 +60,13 @@ export function Rail({
   onAbout: () => void;
 }) {
   const [update] = useUpdateCheck();
-  const board = useStudioState((s) => s.board);
-  const projects = useStudioState((s) => s.projects);
+  const projects = useProjects();
   // On the terminal (a screen of the studio, not of a project) the rail keeps the sections of the last project.
   const here = routePid(route);
   // Projects closes the project: the terminal opened from there keeps the rail without project sections.
   try {
     if (here) sessionStorage.setItem(LAST_PROJECT, here);
-    else if (route.name === "projects") sessionStorage.removeItem(LAST_PROJECT);
+    else if (route.name === "projects" || route.name === "splash") sessionStorage.removeItem(LAST_PROJECT);
   } catch {
     /* per tab only */
   }
@@ -73,6 +81,7 @@ export function Rail({
         })()
       : null;
   const pid = here ?? (last && projects.some((p) => p.id === last && p.initialized) ? last : null);
+  const { board } = useBoard(pid ?? undefined);
   const waiting = board.filter((c) => pendingDecision(c)).length; // the same count as "Precisa de você" on Home
   const item = (to: string, label: string, icon: IconName, on: boolean, sub: string, badge?: number) => (
     <Link to={to} className={`rail-btn ${on ? "on" : ""}`} aria-label={label} aria-current={on ? "page" : undefined}>
@@ -87,7 +96,13 @@ export function Rail({
         <img src="/mark.svg" alt="" width={42} height={42} />
       </Link>
       <span className="rail-sep" aria-hidden="true" />
-      {item("/", tr("Projetos"), "nav-projects", route.name === "projects", tr("Todos os projetos desta máquina"))}
+      {item(
+        "/",
+        tr("Projetos"),
+        "nav-projects",
+        route.name === "projects" || route.name === "splash",
+        tr("Todos os projetos desta máquina"),
+      )}
       {pid &&
         item(
           href.home(pid),
@@ -188,9 +203,9 @@ export function TopBar({
   onPalette: () => void;
   onProfile: () => void;
 }) {
-  const board = useStudioState((s) => s.board);
-  const profile = useStudioState((s) => s.profile);
-  const health = useStudioState((s) => (project ? s.health[project.id] : undefined));
+  const { board } = useBoard(project?.id);
+  const profile = useProfile();
+  const health = useProjectHealth(project?.id);
   const [doctor, setDoctor] = useState(false);
   const pending = health?.pending.length ?? 0;
   const tone = healthTone(health);
@@ -355,8 +370,8 @@ export function Palette({
   onSettings: () => void;
 }) {
   const studio = useStudio();
-  const board = useStudioState((s) => s.board);
-  const projects = useStudioState((s) => s.projects);
+  const projects = useProjects();
+  const { board } = useBoard(project?.id);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -502,7 +517,7 @@ export function Palette({
 
 /** The project name opens a menu: the projects already open, and a way to open another. */
 function ProjectMenu({ project }: { project: Project | null }) {
-  const projects = useStudioState((s) => s.projects);
+  const projects = useProjects();
   const route = useRoute();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -607,16 +622,17 @@ function ProjectMenu({ project }: { project: Project | null }) {
 
 /** A thin bar at the bottom: connection, branch, what the agents do, what waits for you (the version is in About). */
 export function StatusBar({ project, onAbout }: { project: Project | null; onAbout: () => void }) {
-  const board = useStudioState((s) => s.board);
+  const pid = project?.id;
+  const { board } = useBoard(pid);
   const connected = useStudioState((s) => s.connected);
   const [update] = useUpdateCheck();
   const working = board.filter((c) => c.situation === "agent");
   const waiting = board.filter((c) => c.situation === "you");
   const blocked = board.filter((c) => c.situation === "blocked");
-  const pid = project?.id;
-  const stopped = useStudioState((s) => (pid ? s.health[pid]?.ok === false : false));
-  const projects = useStudioState((s) => s.projects);
-  const summaries = Object.values(useStudioState((s) => s.summaries));
+  const health = useProjectHealth(pid);
+  const stopped = pid ? health?.ok === false : false;
+  const projects = useProjects();
+  const summaries = Object.values(useSummariesMap(projects.filter((p) => p.initialized && p.exists).map((p) => p.id)));
   if (!pid) {
     // Projects: every project at once
     const agents = summaries.reduce((n, x) => n + x.agents, 0);
@@ -749,8 +765,8 @@ export function SettingsDialog({
 }) {
   const { lang, codeTheme, autoContinue, startOnCreate } = usePrefs();
   const [open, setOpen] = useState<SettingsSection>(section);
-  const profile = useStudioState((s) => s.profile);
-  const version = useStudioState((s) => s.version);
+  const profile = useProfile();
+  const version = useSessionVersion();
   const nav: { key: SettingsSection; icon: IconName; label: string; badge?: number }[] = [
     { key: "profile", icon: "user", label: tr("Perfil") },
     { key: "ui", icon: "palette", label: tr("Interface") },

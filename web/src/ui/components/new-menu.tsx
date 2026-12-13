@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { RailTip } from "./rail-tip.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { workBlock } from "../../domain/health.ts";
-import { useStudioState } from "../context.tsx";
-import { href, navigate } from "../router.tsx";
+import { useProjectHealth } from "../context.tsx";
+import { href, navigate } from "../router/index.ts";
 import { SplitButton } from "./split-button.tsx";
 
 export type NewKind = "card" | "session";
@@ -51,7 +51,7 @@ const OPTIONS: { kind: NewKind; icon: IconName; title: string; short: string; te
 
 /** Why nothing new may start in the project now (a pending item, or the project's context), or null. */
 export function useWorkBlock(pid: string | null): string | null {
-  const health = useStudioState((s) => (pid ? s.health[pid] : undefined));
+  const health = useProjectHealth(pid ?? undefined);
   const check = workBlock(health);
   if (!check) return null;
   return check.key === "context"

@@ -1,8 +1,9 @@
-// Use cases of Orch Studio. Each one talks to the ports and keeps the store in step; the UI only calls these.
+// Use cases of Orch Studio. Mutações e SSE; leituras HTTP ficam no TanStack Query.
+import type { QueryClient } from "@tanstack/react-query";
 import { TerminalHub } from "./terminals.ts";
-import type { CardDetail, CardSummary } from "../domain/card.ts";
+import type { CardSummary } from "../domain/card.ts";
 import type { Project, ProjectSummary } from "../domain/project.ts";
-import { NO_KNOWLEDGE, type Knowledge, type KnowledgeAction } from "../domain/knowledge.ts";
+import type { KnowledgeAction } from "../domain/knowledge.ts";
 import {
   ApiError,
   type CardAction,
@@ -15,6 +16,17 @@ import {
 import { Store } from "./store.ts";
 import type { Health } from "../domain/health.ts";
 import type { Profile } from "../domain/profile.ts";
+import { queryKeys } from "../infrastructure/query/keys.ts";
+import {
+  boardQueryOptions,
+  cardQueryOptions,
+  healthQueryOptions,
+  knowledgeQueryOptions,
+  profileQueryOptions,
+  projectsQueryOptions,
+  sessionQueryOptions,
+  summaryQueryOptions,
+} from "../infrastructure/query/options.ts";
 
 export interface Toast {
   id: number;
@@ -25,40 +37,22 @@ export interface Toast {
 }
 
 export interface StudioState {
-  projects: Project[];
-  board: CardSummary[];
-  boardLoading: boolean;
-  cards: Record<string, CardDetail>;
   live: Record<string, LiveItem[]>; // agent output per card, newest last
   connected: boolean;
   busy: string | null; // the action in flight, to disable its button
   toasts: Toast[];
-  version: string; // of the orch behind this studio
-  knowledge: Knowledge; // ADRs, rules and memories of the open project
-  summaries: Record<string, ProjectSummary>; // per project: the numbers of its card on the Projects screen
-  health: Record<string, Health>; // per project: orch doctor's latest view (orch runs nothing while it is not ok)
   locked: number; // when the server last refused an action for pending items (423)
-  profile: Profile | null; // the developer, from git, and the avatar
 }
 
 const MAX_LIVE = 800;
 
 export class Studio {
   readonly store = new Store<StudioState>({
-    projects: [],
-    board: [],
-    boardLoading: false,
-    cards: {},
     live: {},
     connected: false,
     busy: null,
     toasts: [],
-    version: "",
-    knowledge: NO_KNOWLEDGE,
-    health: {},
-    summaries: {},
     locked: 0,
-    profile: null,
   });
   private toastId = 0;
   private refreshTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -67,6 +61,7 @@ export class Studio {
   constructor(
     readonly api: StudioApi,
     private readonly events: LiveEvents,
+    private readonly queryClient: QueryClient,
   ) {
     this.terminals = new TerminalHub(api);
   }
@@ -74,14 +69,14 @@ export class Studio {
   // ------------------------------------------------------------------------------------------- projects
   async loadSession(): Promise<void> {
     try {
-      this.store.set({ version: (await this.api.session()).version });
+      await this.queryClient.fetchQuery(sessionQueryOptions(this.api));
     } catch {
       /* shown as unknown */
     }
   }
 
   async loadProjects(): Promise<void> {
-    this.store.set({ projects: await this.api.projects() });
+    await this.queryClient.fetchQuery(projectsQueryOptions(this.api));
   }
 
   async openProject(path: string): Promise<Project | null> {
@@ -118,20 +113,16 @@ export class Studio {
 
   // ------------------------------------------------------------------------------------------- board and cards
   async loadBoard(pid: string): Promise<void> {
-    this.store.set({ boardLoading: true });
     try {
-      this.store.set({ board: await this.api.board(pid) });
+      await this.queryClient.fetchQuery(boardQueryOptions(this.api, pid));
     } catch (error) {
       this.fail(error);
-    } finally {
-      this.store.set({ boardLoading: false });
     }
   }
 
   async loadCard(pid: string, card: string): Promise<void> {
     try {
-      const detail = await this.api.card(pid, card);
-      this.store.set((s) => ({ cards: { ...s.cards, [card]: detail } }));
+      await this.queryClient.fetchQuery(cardQueryOptions(this.api, pid, card));
     } catch (error) {
       this.fail(error);
     }
@@ -171,8 +162,8 @@ export class Studio {
     this.refreshTimers.set(
       key,
       setTimeout(() => {
-        if (watching) void this.loadCard(pid, watching);
-        else void this.loadBoard(pid);
+        if (watching) void this.queryClient.invalidateQueries({ queryKey: queryKeys.card(pid, watching) });
+        else void this.queryClient.invalidateQueries({ queryKey: queryKeys.board(pid) });
         void changed;
       }, 400),
     );
@@ -310,7 +301,7 @@ export class Studio {
   // ------------------------------------------------------------------------------------------- knowledge
   async loadKnowledge(pid: string): Promise<void> {
     try {
-      this.store.set({ knowledge: await this.api.knowledge(pid) });
+      await this.queryClient.fetchQuery(knowledgeQueryOptions(this.api, pid));
     } catch (error) {
       this.fail(error);
     }
@@ -324,7 +315,8 @@ export class Studio {
     vars?: Record<string, string | number>,
   ): Promise<boolean> {
     const done = await this.attempt(`knowledge:${action}`, async () => {
-      this.store.set({ knowledge: await this.api.knowledgeAction(pid, action, body) });
+      const knowledge = await this.api.knowledgeAction(pid, action, body);
+      this.queryClient.setQueryData(queryKeys.knowledge(pid), knowledge);
       if (message) this.toast("ok", message, undefined, vars);
       return true;
     });
@@ -345,9 +337,7 @@ export class Studio {
   // ------------------------------------------------------------------------------------------- health and profile
   async loadSummary(pid: string): Promise<ProjectSummary | null> {
     try {
-      const summary = await this.api.summary(pid);
-      this.store.set((s) => ({ summaries: { ...s.summaries, [pid]: summary } }));
-      return summary;
+      return await this.queryClient.fetchQuery(summaryQueryOptions(this.api, pid));
     } catch {
       return null;
     }
@@ -355,9 +345,7 @@ export class Studio {
 
   async loadHealth(pid: string): Promise<Health | null> {
     try {
-      const health = await this.api.health(pid);
-      this.store.set((s) => ({ health: { ...s.health, [pid]: health } }));
-      return health;
+      return await this.queryClient.fetchQuery(healthQueryOptions(this.api, pid));
     } catch {
       return null;
     }
@@ -367,7 +355,7 @@ export class Studio {
   async checkHealth(pid: string, fix = false, only?: string[], accept?: string[]): Promise<Health | null> {
     return this.attempt(fix ? `health-fix:${(only ?? []).join(",")}` : "health-check", async () => {
       const health = await this.api.checkHealth(pid, { fix, only, accept });
-      this.store.set((s) => ({ health: { ...s.health, [pid]: health } }));
+      this.queryClient.setQueryData(queryKeys.health(pid), health);
       if (health.ok) this.toast("ok", "Nenhuma pendência: o orch voltou a rodar");
       return health;
     });
@@ -375,9 +363,7 @@ export class Studio {
 
   async loadProfile(pid: string | null): Promise<Profile | null> {
     try {
-      const profile = await this.api.profile(pid);
-      this.store.set({ profile });
-      return profile;
+      return await this.queryClient.fetchQuery(profileQueryOptions(this.api, pid));
     } catch {
       return null;
     }
@@ -386,7 +372,7 @@ export class Studio {
   async saveProfile(body: Record<string, unknown>): Promise<Profile | null> {
     return this.attempt("profile", async () => {
       const profile = await this.api.changeProfile(body);
-      this.store.set({ profile });
+      this.queryClient.setQueryData(queryKeys.profile(null), profile);
       this.toast("ok", "Perfil salvo");
       return profile;
     });

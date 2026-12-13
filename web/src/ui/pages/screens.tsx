@@ -23,7 +23,7 @@ import { Icon, type IconName } from "../icons.tsx";
 import type { ScreenProps } from "./CardPage.tsx";
 import { QuestionWizard } from "./Refine.tsx";
 import { CriterionGist, DocSections, DocumentReader, RefChip, TestRail } from "../components/blocks.tsx";
-import { href, Link, navigate } from "../router.tsx";
+import { href, Link, navigate } from "../router/index.ts";
 import { CommitPanel } from "../components/commit.tsx";
 
 // ------------------------------------------------------------------------------------------- shared pieces

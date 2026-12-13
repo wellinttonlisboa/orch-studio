@@ -4,7 +4,7 @@ import { locale, t as tr } from "../i18n/index.ts";
 import { useEffect, useState } from "react";
 import type { StudioApi } from "../../application/ports.ts";
 import type { Project, UpdateCheck, UpdateJob, UpdateStepId } from "../../domain/project.ts";
-import { useStudio, useStudioState } from "../context.tsx";
+import { useProjects, useSessionVersion, useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 import { Dialog } from "./common.tsx";
 
@@ -348,11 +348,8 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
   const [check, recheck] = useUpdateCheck();
   const [checking, setChecking] = useState(false);
   const [updating, setUpdating] = useState(false);
-  const projects = useStudioState((s) => s.projects);
-  const version = useStudioState((s) => s.version);
-  useEffect(() => {
-    void studio.loadProjects();
-  }, [studio]);
+  const projects = useProjects();
+  const version = useSessionVersion();
   const again = async () => {
     setChecking(true);
     try {

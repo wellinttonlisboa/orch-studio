@@ -1,7 +1,7 @@
 import { t as tr } from "../i18n/index.ts";
 import { useEffect, useRef, useState } from "react";
 import { EMAIL, initials, type Profile } from "../../domain/profile.ts";
-import { useStudio, useStudioState } from "../context.tsx";
+import { useProfile, useStudio, useStudioState } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 
 /** The developer's photo, or the initials when there is none. */
@@ -72,7 +72,7 @@ async function shrink(file: File): Promise<string> {
 /** Settings › Perfil: name and e-mail of the global git config (every repository of this machine) and the avatar. */
 export function ProfileSettings() {
   const studio = useStudio();
-  const profile = useStudioState((s) => s.profile);
+  const profile = useProfile();
   const busy = useStudioState((s) => s.busy);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -80,9 +80,6 @@ export function ProfileSettings() {
   const [error, setError] = useState("");
   const file = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    void studio.loadProfile(null);
-  }, []);
   useEffect(() => {
     if (profile) {
       setName(profile.name);

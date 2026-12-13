@@ -19,12 +19,12 @@ import { Dialog, Empty, Field, Markdown } from "../components/common.tsx";
 import type { TrackerCard } from "../../application/ports.ts";
 import { openSprints, sprintLabel, type SprintReport, type Sprints } from "../../domain/sprint.ts";
 import { SprintDialog } from "../components/sprints.tsx";
-import { useStudio, useStudioState } from "../context.tsx";
+import { useBoard, useStudio, useStudioState } from "../context.tsx";
 import { ProjectSetup } from "../components/project-setup.tsx";
 import { usePrefs } from "../prefs.ts";
 import { NewButton, useWorkBlock } from "../components/new-menu.tsx";
 import { Icon, type IconName } from "../icons.tsx";
-import { href, Link, navigate } from "../router.tsx";
+import { href, Link, navigate } from "../router/index.ts";
 import { BoardColumn as BoardColumnPane, Tile } from "../components/board.tsx";
 
 const COLUMNS: { key: BoardColumn; title: string; icon: IconName; color: string; empty: string }[] = [
@@ -56,9 +56,8 @@ export function HomePage({
   sprint?: string | null;
 }) {
   const studio = useStudio();
-  const board = useStudioState((s) => s.board);
-  const loading = useStudioState((s) => s.boardLoading);
   const pid = project.id;
+  const { board, loading } = useBoard(pid);
   const created = new URLSearchParams(window.location.search).get("created");
   const blocked = useWorkBlock(pid);
   useEffect(() => {
@@ -69,10 +68,7 @@ export function HomePage({
     }
   }, [newCard, blocked, pid, studio]);
 
-  useEffect(() => {
-    void studio.loadBoard(pid);
-    return studio.watch(pid, null);
-  }, [pid, studio]);
+  useEffect(() => studio.watch(pid, null), [pid, studio]);
 
   const inbox = board.filter((c) => pendingDecision(c));
   const running = board.filter((c) => c.situation === "agent");

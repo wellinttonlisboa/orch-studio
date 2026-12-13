@@ -33,7 +33,7 @@ import { byFolder } from "../../domain/change.ts";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 import { usePrefs } from "../prefs.ts";
-import { href, Link, navigate } from "../router.tsx";
+import { href, Link, navigate } from "../router/index.ts";
 
 type At = { section: string | null; layer: string | null; file: string | null };
 const ALL = "all";

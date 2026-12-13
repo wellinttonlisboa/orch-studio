@@ -19,7 +19,7 @@ import {
   type SprintReport,
 } from "../../domain/sprint.ts";
 import { useStudio } from "../context.tsx";
-import { href, Link, navigate } from "../router.tsx";
+import { href, Link, navigate } from "../router/index.ts";
 import { Icon } from "../icons.tsx";
 import {
   Burndown,

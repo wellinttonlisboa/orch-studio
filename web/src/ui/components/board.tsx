@@ -20,7 +20,7 @@ import {
 } from "../../domain/card.ts";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
-import { href, Link, navigate } from "../router.tsx";
+import { href, Link, navigate } from "../router/index.ts";
 
 /** The four parts of the journey; the nine steps (STEP_KEYS) are drawn in these groups. */
 export const STEP_GROUPS: { label: string; size: number }[] = [

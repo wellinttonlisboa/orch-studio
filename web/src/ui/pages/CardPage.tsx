@@ -22,9 +22,9 @@ import {
 } from "../../domain/card.ts";
 import type { Project } from "../../domain/project.ts";
 import { Dialog, Empty } from "../components/common.tsx";
-import { useStudio, useStudioState } from "../context.tsx";
+import { useCardDetail, useStudio, useStudioState } from "../context.tsx";
 import { Icon } from "../icons.tsx";
-import { href, Link, navigate } from "../router.tsx";
+import { href, Link, navigate } from "../router/index.ts";
 import { ReviewView } from "./Review.tsx";
 import { usePrefs } from "../prefs.ts";
 import { LiveView } from "./Live.tsx";
@@ -67,15 +67,11 @@ export function CardPage({
   live?: boolean;
 }) {
   const studio = useStudio();
-  const card = useStudioState((s) => s.cards[cardId]);
   const pid = project.id;
+  const card = useCardDetail(pid, cardId);
   const [selected, setSelected] = useState<string[]>([]);
 
-  useEffect(() => {
-    void studio.loadCard(pid, cardId);
-    void studio.loadBoard(pid);
-    return studio.watch(pid, cardId);
-  }, [pid, cardId, studio]);
+  useEffect(() => studio.watch(pid, cardId), [pid, cardId, studio]);
 
   if (!card)
     return (

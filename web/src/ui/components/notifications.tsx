@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { t as tr } from "../i18n/index.ts";
 import { pendingDecision } from "../../domain/card.ts";
 import type { Project } from "../../domain/project.ts";
-import { useStudioState } from "../context.tsx";
+import { useBoard, useProjects, useSummariesMap } from "../context.tsx";
+import { useChromeStore } from "../chrome-store.ts";
 import { Icon } from "../icons.tsx";
-import { href, navigate } from "../router.tsx";
+import { href, navigate } from "../router/index.ts";
 
 const CLEARED_KEY = "orch:notifications:cleared";
 
@@ -30,10 +31,19 @@ function readCleared(): string[] {
  * "Limpar tudo" hides what is there now; a new decision (another card or another step) shows up again.
  */
 export function Notifications({ project }: { project: Project | null }) {
-  const board = useStudioState((s) => s.board);
-  const projects = useStudioState((s) => s.projects);
-  const summaries = useStudioState((s) => s.summaries);
+  const projects = useProjects();
+  const summaries = useSummariesMap(projects.map((p) => p.id));
+  const { board } = useBoard(project?.id);
+  const routeOpen = useChromeStore((s) => s.notificationsOpen);
+  const setRouteOpen = useChromeStore((s) => s.setNotificationsOpen);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (routeOpen) setOpen(true);
+  }, [routeOpen]);
+  const close = () => {
+    setOpen(false);
+    setRouteOpen(false);
+  };
   const [cleared, setCleared] = useState<string[]>(readCleared);
   const box = useRef<HTMLDivElement>(null);
 
@@ -111,7 +121,7 @@ export function Notifications({ project }: { project: Project | null }) {
         aria-haspopup="dialog"
         data-hint={open ? undefined : tr("Notificações")}
         data-hint-sub={open ? undefined : sub}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (open ? close() : setOpen(true))}
       >
         <Icon name="bell" size={18} />
         {visible.length > 0 && <span className="top-dot" />}
@@ -139,7 +149,7 @@ export function Notifications({ project }: { project: Project | null }) {
                     type="button"
                     className="notif-item"
                     onClick={() => {
-                      setOpen(false);
+                      close();
                       navigate(n.to);
                     }}
                   >

@@ -18,7 +18,7 @@ import {
 import { InlineMarkdown, Markdown, markdownHtml } from "./common.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon } from "../icons.tsx";
-import { href, Link, navigate, useRoute } from "../router.tsx";
+import { href, Link, navigate, useRoute } from "../router/index.ts";
 
 // ------------------------------------------------------------------------------------------- references
 
