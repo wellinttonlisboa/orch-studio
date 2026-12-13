@@ -44,10 +44,14 @@ describe("parseRoute", () => {
     expect(parseRoute("/settings", "?section=profile")).toEqual({ name: "settings", section: "profile" });
     expect(parseRoute("/notifications", "")).toEqual({ name: "notifications" });
     expect(parseRoute("/p/x/doctor", "")).toEqual({ name: "doctor", pid: "x" });
+    expect(parseRoute("/more", "")).toEqual({ name: "more", pid: null });
+    expect(parseRoute("/p/wallet-a1/more", "")).toEqual({ name: "more", pid: "wallet-a1" });
     expect(parseRoute("/rota-desconhecida", "")).toEqual({ name: "not-found" });
   });
 
   it("href gera os mesmos caminhos", () => {
+    expect(href.more()).toBe("/more");
+    expect(href.more("p")).toBe("/p/p/more");
     expect(href.home("p")).toBe("/p/p");
     expect(href.card("p", "1", "plan", "test-design")).toBe("/p/p/c/1/plan?step=test-design");
     expect(routePid(parseRoute("/p/p", ""))).toBe("p");

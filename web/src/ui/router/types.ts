@@ -20,4 +20,5 @@ export type Route =
   | { name: "knowledge"; pid: string; tab: string | null }
   | { name: "sessions"; pid: string; session: string | null }
   | { name: "terminal"; journal: boolean; term: string | null }
+  | { name: "more"; pid: string | null }
   | { name: "not-found" };

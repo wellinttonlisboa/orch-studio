@@ -1880,6 +1880,8 @@ export const catalogPt = {
   "ui.several.modules.data.or.contracts": "vários módulos, dados ou contratos",
   "ui.severity": "Severidade",
   "ui.shell.more": "Mais",
+  "ui.shell.more.sub": "Rotas secundárias e configurações do estúdio.",
+  "ui.shell.section.project": "Este projeto",
   "ui.shell.section.general": "Geral",
   "ui.shell.swipe.hint": "Deslize para o lado",
   "ui.shells.and.claude.code.in.tabs": "Shells e Claude Code, em abas",

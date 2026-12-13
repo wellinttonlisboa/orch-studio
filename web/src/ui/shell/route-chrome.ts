@@ -28,6 +28,7 @@ export function isMobileDetailRoute(route: Route): boolean {
       return route.newCard;
     case "projects":
     case "knowledge":
+    case "more":
       return false;
     default:
       return false;
@@ -39,6 +40,7 @@ export function mobileTabForRoute(route: Route): MobileTabId | null {
   if (route.name === "attention") return "attention";
   if (route.name === "home" && !route.newCard) return "board";
   if (route.name === "sprints" && !route.sprint) return "sprints";
+  if (route.name === "more") return "more";
   return null;
 }
 

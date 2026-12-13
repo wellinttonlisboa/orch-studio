@@ -2,13 +2,11 @@ import type { ReactNode } from "react";
 import { pendingDecision } from "../../domain/card.ts";
 import { initials } from "../../domain/profile.ts";
 import type { Project } from "../../domain/project.ts";
-import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
 import { StatusChip } from "../../shared/ui/ds/status-chip.tsx";
 import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
 import { useAttention, useBoard, useProfile, useProjects } from "../context.tsx";
 import { t } from "../i18n/index.ts";
 import { href, Link, navigate, type Route } from "../router/index.ts";
-import { useChromeStore } from "../chrome-store.ts";
 import { isMobileDetailRoute, mobileTabForRoute, showMobileFab, type MobileTabId } from "./route-chrome.ts";
 
 const LAST_PROJECT = "orch:last-project";
@@ -48,6 +46,7 @@ function routeTitle(route: Route): string | null {
   if (route.name === "knowledge") return t("ui.project.knowledge");
   if (route.name === "files") return t("ui.project.files");
   if (route.name === "sessions") return t("ui.sessions.with.the.agent");
+  if (route.name === "more") return t("ui.shell.more");
   if (route.name === "card" || route.name === "live" || route.name === "review") return route.card;
   if (route.name === "sprints" && route.sprint) return t("ui.sprint.3", { id: route.sprint });
   if (route.name === "home" && route.newCard) return t("ui.new.card");
@@ -156,21 +155,13 @@ function tabHref(id: MobileTabId, pid: string | null): string {
     case "sprints":
       return pid ? href.sprints(pid) : href.projects();
     case "more":
-      return "#more";
+      return pid ? href.more(pid) : href.more();
     default:
       return href.projects();
   }
 }
 
-export function MobileBottomTabBar({
-  route,
-  onMore,
-  moreOpen = false,
-}: {
-  route: Route;
-  onMore: () => void;
-  moreOpen?: boolean;
-}) {
+export function MobileBottomTabBar({ route }: { route: Route }) {
   const projects = useProjects();
   const attention = useAttention();
   const pid = resolveProjectId(route, projects);
@@ -186,7 +177,7 @@ export function MobileBottomTabBar({
     >
       {TAB_DEF.map((tab) => {
         const isMore = tab.id === "more";
-        const on = isMore ? moreOpen : active === tab.id;
+        const on = active === tab.id;
         const isAttention = tab.id === "attention";
         const inner = (
           <>
@@ -199,13 +190,6 @@ export function MobileBottomTabBar({
             <span className={cnTabLabel(isAttention)}>{t(tab.labelKey)}</span>
           </>
         );
-        if (isMore) {
-          return (
-            <button key={tab.id} type="button" className={cnTabRoot(on)} aria-expanded={moreOpen} onClick={onMore}>
-              {inner}
-            </button>
-          );
-        }
         return (
           <Link key={tab.id} to={tabHref(tab.id, pid)} className={cnTabRoot(on)} aria-current={on ? "page" : undefined}>
             {inner}
@@ -303,62 +287,6 @@ export function TabletNavRail({ route }: { route: Route }) {
       <span className="mt-auto" />
       {item(href.terminal(), t("ui.terminal"), "term", route.name === "terminal")}
     </nav>
-  );
-}
-
-export function MobileMoreSheet({
-  open,
-  onClose,
-  project,
-}: {
-  open: boolean;
-  onClose: () => void;
-  project: Project | null;
-}) {
-  const openSettings = useChromeStore((s) => s.openSettings);
-  const pid = project?.id;
-
-  const row = (icon: DsIconName, label: string, to: string) => (
-    <Link
-      to={to}
-      className="flex min-h-11 items-center gap-3 border-b border-line py-2 text-[14.5px] font-semibold text-text-2 last:border-0"
-      onClick={onClose}
-    >
-      <DsIcon name={icon} size={18} className="text-muted" />
-      {label}
-    </Link>
-  );
-
-  return (
-    <Sheet open={open} onOpenChange={(v) => !v && onClose()} title={t("ui.shell.more")}>
-      {pid && (
-        <>
-          <p className="mb-2 text-[12.5px] font-medium text-muted">{project?.name}</p>
-          <div className="mb-4 rounded-[14px] border border-line bg-panel px-3">
-            {row("chat", t("ui.sessions.with.the.agent"), href.sessions(pid))}
-            {row("book", t("ui.project.knowledge"), href.knowledge(pid))}
-            {row("branch", t("ui.project.files"), href.files(pid))}
-            {row("term", t("ui.terminal"), href.terminal())}
-            {row("pulse", t("ui.project.health"), href.doctor(pid))}
-          </div>
-        </>
-      )}
-      <p className="mb-2 text-[12.5px] font-medium text-muted">{t("ui.shell.section.general")}</p>
-      <div className="rounded-[14px] border border-line bg-panel px-3">
-        {row("bell", t("ui.notifications"), href.notifications())}
-        <button
-          type="button"
-          className="flex min-h-11 w-full items-center gap-3 border-b border-line py-2 text-left text-[14.5px] font-semibold text-text-2"
-          onClick={() => {
-            onClose();
-            openSettings("ui");
-          }}
-        >
-          <DsIcon name="gear" size={18} className="text-muted" />
-          {t("ui.settings")}
-        </button>
-      </div>
-    </Sheet>
   );
 }
 

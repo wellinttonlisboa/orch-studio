@@ -1,7 +1,7 @@
 import { HintLayer } from "./components/hint.tsx";
 import { TerminalPage } from "./pages/Terminal.tsx";
 import { t } from "./i18n/index.ts";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { ToastStack } from "./components/toast-stack.tsx";
 import { DoctorPage } from "./pages/doctor/index.ts";
 import { SprintDetailPage, SprintsListPage } from "./pages/sprints/index.ts";
@@ -34,11 +34,11 @@ import { AttentionPage } from "./pages/attention/index.ts";
 import {
   MobileBottomTabBar,
   MobileContentChrome,
-  MobileMoreSheet,
   MobileNewCardFab,
   MobileTopBar,
   TabletNavRail,
 } from "./shell/mobile-chrome.tsx";
+import { MoreMobilePage } from "./shell/MoreMobilePage.tsx";
 
 export function StudioApp() {
   const route = useRoute();
@@ -66,8 +66,6 @@ export function StudioApp() {
   const closePalette = useChromeStore((s) => s.closePalette);
   const togglePalette = useChromeStore((s) => s.togglePalette);
   const setNotificationsOpen = useChromeStore((s) => s.setNotificationsOpen);
-  const [moreOpen, setMoreOpen] = useState(false);
-
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -116,7 +114,9 @@ export function StudioApp() {
     projectShell && project.initialized && (route.name === "doctor" || (health !== undefined && !health.ok));
 
   let page: ReactNode;
-  if (route.name === "not-found") {
+  if (route.name === "more") {
+    page = <MoreMobilePage project={project} />;
+  } else if (route.name === "not-found") {
     page = (
       <div className="page">
         <Empty
@@ -228,10 +228,9 @@ export function StudioApp() {
         <div className="hidden lg:block">
           <StatusBar project={project} onAbout={openAbout} />
         </div>
-        <MobileBottomTabBar route={route} moreOpen={moreOpen} onMore={() => setMoreOpen(true)} />
+        <MobileBottomTabBar route={route} />
         <MobileNewCardFab route={route} pid={shellPid} />
       </div>
-      <MobileMoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} project={project} />
       {palette && (
         <CommandPaletteDialog
           project={project}
