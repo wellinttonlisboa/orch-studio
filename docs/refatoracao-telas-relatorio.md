@@ -126,3 +126,71 @@ ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp
 # Manual: orch serve → / (home)
 # Capturas: npx ladle serve --host 127.0.0.1 --port 61024 &  →  cd web && node scripts/capture-home.mjs
 ```
+
+---
+
+## Projeto / kanban (`ProjectMockup` → rota `/p/:pid`)
+
+### Objetivo
+
+Substituir o antigo `Home.tsx` monolítico pelo quadro aprovado na proposta: KPIs, fila “Precisa de você”, **ControlBar** compartilhado com a home (situação + filtros), escopo Meus/Todos, agrupamento por estado ou tipo (feature / bug / hotfix), vista quadro ou lista, painel lateral, estado **Preparando** (stepper de quatro etapas, sem tela `Preparar projeto` separada), Commitar âmbar com pendências no git, skeleton de carregamento e vazio “Sem cards seus”.
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| Página | `web/src/ui/pages/project/ProjectKanbanPage.tsx` (rota `/p/:pid` via `Home.tsx` reexportando `HomePage`). |
+| Domínio | `web/src/domain/kanban.ts` — faixa visual, filtros, colunas fixas por estado e por tipo. |
+| UI | `KanbanCard.tsx` (256×160 px, faixa 3 px neutra), `ProjectSetupPanel.tsx`, `new-card-dialog.tsx`. |
+| Compartilhado | `web/src/ui/components/control-bar.tsx` usado em `ProjectsHome` e no kanban (sem duplicar markup). |
+| Dados | TanStack Query: `GET /api/projects/:pid/cards`, `summary`, `git`, `init`; validação Zod em `cardSummary`. |
+| Estilos | Blocos `kanban-*` e setup em `web/src/ui/styles.css`. |
+| Shell | Menu do projeto: pasta/branch, pasta ausente desativada, **Ver todos os projetos**. |
+| Catálogo | `web/.ladle/project-kanban.stories.tsx` e `web/scripts/capture-project-kanban.mjs`. |
+| Testes | `web/test/project-kanban.test.tsx` — domínio, UI (KPIs, Commitar, loading, vazio, Ver todos); MSW em `/cards`. |
+
+### O que foi removido
+
+- Implementação anterior em `pages/Home.tsx` (~900 linhas) e `components/project-setup.tsx`.
+- `Tile`, `CardDetails` e demais peças exclusivas do board antigo em `board.tsx` (mantidos `BoardColumn`, `StepBar`, etc., para outras rotas).
+
+### Decisões tomadas
+
+1. **ControlBar idêntico à home** — mesma fileira de situação (faixa 3 px) e popover de filtros; no kanban, fileira extra com Meus/Todos, estado/tipo e quadro/lista.
+2. **Rótulo “Entregue”** — filtro `ok` no quadro (não “Em dia” da home de projetos).
+3. **Preparando** — painel com quatro passos; `NewButton` bloqueado via `useWorkBlock` enquanto init/health exigem ação.
+4. **Commitar** — `variant="you"` no `PageHead` quando `pendingCount(git) > 0`; navega para o painel git.
+5. **Doctor parado** — continua no fluxo global (`StudioApp` → saúde); não duplicado no kanban.
+6. **API do quadro** — cliente usa `GET …/cards` (nome `board()` no port).
+
+### Pendências
+
+| Item | Notas |
+| --- | --- |
+| Detalhes do card (popover ⋯) | PR de popovers / lote 3. |
+| `components/kpi.tsx` legado | Ainda usado em Sprints, Review e telas de tela cheia; substituir quando essas rotas forem refeitas. |
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Com decisões | `docs/design/screenshots/projeto-com-decisoes.png` |
+| Agentes rodando | `docs/design/screenshots/projeto-agentes.png` |
+| Tudo entregue | `docs/design/screenshots/projeto-em-dia.png` |
+| Com erro no card | `docs/design/screenshots/projeto-com-erro.png` |
+| Sem cards meus | `docs/design/screenshots/projeto-sem-cards-meus.png` |
+| Preparando (ligar) | `docs/design/screenshots/projeto-preparando.png` |
+| Preparando (sem Claude) | `docs/design/screenshots/projeto-preparando-claude.png` |
+| Carregando | `docs/design/screenshots/projeto-carregando.png` |
+| Commitar pendente | `docs/design/screenshots/projeto-commitar.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → /p/:pid
+# Capturas: cd web && node scripts/capture-project-kanban.mjs
+```

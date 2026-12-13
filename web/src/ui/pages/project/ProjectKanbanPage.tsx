@@ -87,10 +87,7 @@ const COL_ICON: Record<string, DsIconName> = {
   zap: "bolt",
 };
 
-function developerName(
-  email: string,
-  developers: { user: string; name: string }[] | undefined,
-): string {
+function developerName(email: string, developers: { user: string; name: string }[] | undefined): string {
   const hit = developers?.find((d) => d.user.toLowerCase() === email.toLowerCase());
   return hit?.name || email;
 }
@@ -248,7 +245,8 @@ export function ProjectKanbanPage({
   const done = board.filter((c) => c.situation === "done");
 
   const columns = group === "estado" ? KANBAN_STATE_COLUMNS : KANBAN_TYPE_COLUMNS;
-  const columnCards = (key: string) => filtered.filter((c) => columnForCard(c, group === "estado" ? "state" : "type") === key);
+  const columnCards = (key: string) =>
+    filtered.filter((c) => columnForCard(c, group === "estado" ? "state" : "type") === key);
 
   const noMine =
     ownerScope === "mine" && !loading && board.length > 0 && !board.some((c) => kanbanIsMine(c, profileEmail));
@@ -296,12 +294,7 @@ export function ProjectKanbanPage({
         <Button variant="ghost" size={36} icon="code" onClick={() => studio.openInEditor(pid)}>
           {tr("Abrir no editor")}
         </Button>
-        <Button
-          variant={gitPending ? "you" : "ghost"}
-          size={36}
-          icon="branch"
-          onClick={() => navigate(href.git(pid))}
-        >
+        <Button variant={gitPending ? "you" : "ghost"} size={36} icon="branch" onClick={() => navigate(href.git(pid))}>
           {gitPending ? tr("Commitar ({n})", { n: gitPending }) : tr("Commitar")}
         </Button>
         <NewButton pid={pid} />
@@ -377,9 +370,7 @@ export function ProjectKanbanPage({
                 )[0];
                 if (!first) return;
                 const d = pendingDecision(first)!;
-                navigate(
-                  d.kind !== "blocked" ? href.card(pid, first.id, d.screen) : href.card(pid, first.id),
-                );
+                navigate(d.kind !== "blocked" ? href.card(pid, first.id, d.screen) : href.card(pid, first.id));
               }}
             />
           )}
@@ -426,7 +417,12 @@ export function ProjectKanbanPage({
                     value={ownerScope}
                     onChange={(k) => pickOwner(k)}
                     items={[
-                      { k: "mine", label: tr("Meus cards"), icon: <DsIcon name="user" size={13} />, count: ownerCounts.mine },
+                      {
+                        k: "mine",
+                        label: tr("Meus cards"),
+                        icon: <DsIcon name="user" size={13} />,
+                        count: ownerCounts.mine,
+                      },
                       { k: "all", label: tr("Todos"), count: ownerCounts.all },
                     ]}
                   />
@@ -507,9 +503,14 @@ export function ProjectKanbanPage({
                 {colleagueBad.length > 0 && (
                   <span className="text-bad-ink">
                     <span className="kanban-note-dot kanban-note-dot--bad" aria-hidden />
-                    {tr(colleagueBad.length === 1 ? "1 card de colega com erro na sprint" : "{n} cards de colegas com erro na sprint", {
-                      n: colleagueBad.length,
-                    })}
+                    {tr(
+                      colleagueBad.length === 1
+                        ? "1 card de colega com erro na sprint"
+                        : "{n} cards de colegas com erro na sprint",
+                      {
+                        n: colleagueBad.length,
+                      },
+                    )}
                   </span>
                 )}
                 {colleagueBad.length > 0 && colleagueYou.length > 0 && <span className="text-faint">·</span>}
@@ -537,7 +538,11 @@ export function ProjectKanbanPage({
                 ))}
               </div>
             ) : noMine ? (
-              <EmptyState icon="user" title={tr("Sem cards seus")} text={tr("Nenhum card deste projeto foi criado por você com os filtros atuais.")}>
+              <EmptyState
+                icon="user"
+                title={tr("Sem cards seus")}
+                text={tr("Nenhum card deste projeto foi criado por você com os filtros atuais.")}
+              >
                 <Button variant="ghost" size={36} onClick={() => pickOwner("all")}>
                   {tr("Ver todos os cards")}
                 </Button>
@@ -610,7 +615,9 @@ export function ProjectKanbanPage({
                 </ul>
               ) : (
                 <p className="m-0 text-[13px] text-muted">
-                  {tr("Nenhum agente rodando. Quando um card estiver em andamento, a ação mais recente do agente aparece aqui.")}
+                  {tr(
+                    "Nenhum agente rodando. Quando um card estiver em andamento, a ação mais recente do agente aparece aqui.",
+                  )}
                 </p>
               )}
             </Panel>
@@ -721,7 +728,11 @@ function KanbanAttentionQueue({
                 {relative(c.updatedAt)}
               </span>
               <span className="grid place-items-center text-muted" aria-hidden>
-                <DsIcon name="chev" size={16} className={open ? "rotate-90 transition-transform" : "transition-transform"} />
+                <DsIcon
+                  name="chev"
+                  size={16}
+                  className={open ? "rotate-90 transition-transform" : "transition-transform"}
+                />
               </span>
             </div>
             {open && (
@@ -732,9 +743,7 @@ function KanbanAttentionQueue({
                 <Button
                   variant="you"
                   size={32}
-                  onClick={() =>
-                    navigate(d.kind !== "blocked" ? href.card(pid, c.id, d.screen) : href.card(pid, c.id))
-                  }
+                  onClick={() => navigate(d.kind !== "blocked" ? href.card(pid, c.id, d.screen) : href.card(pid, c.id))}
                 >
                   {tr(decisionLabel(d))}
                 </Button>
@@ -763,32 +772,26 @@ function KanbanList({
     <DataTable>
       <DataTableHead
         className="kanban-list-head"
-        columns={[
-          tr("Card"),
-          tr("Situação"),
-          tr("Etapa"),
-          tr("Dono"),
-          tr("Testes"),
-          tr("Custo"),
-          tr("Atualizado"),
-        ]}
+        columns={[tr("Card"), tr("Situação"), tr("Etapa"), tr("Dono"), tr("Testes"), tr("Custo"), tr("Atualizado")]}
       />
       {cards.map((c) => {
         const kind = kanbanKind(c);
         const tone =
-          kind === "you" ? "you" : kind === "bad" ? "bad" : kind === "agent" ? "agent" : kind === "ok" ? "ok" : "neutral";
+          kind === "you"
+            ? "you"
+            : kind === "bad"
+              ? "bad"
+              : kind === "agent"
+                ? "agent"
+                : kind === "ok"
+                  ? "ok"
+                  : "neutral";
         const f = c.facts;
         return (
           <DataTableRow
             key={c.id}
             className="kanban-list-row"
-            onClick={() =>
-              navigate(
-                c.situation === "agent"
-                  ? href.live(pid, c.id)
-                  : href.card(pid, c.id),
-              )
-            }
+            onClick={() => navigate(c.situation === "agent" ? href.live(pid, c.id) : href.card(pid, c.id))}
           >
             <span className="flex min-w-0 items-center gap-2">
               <TypeChip type={c.type} />
@@ -798,9 +801,7 @@ function KanbanList({
             <StatusChip tone={tone}>{tr(SITUATION_LABELS[kind])}</StatusChip>
             <span className="truncate text-sm text-muted">{tr(PHASE_LABEL[c.phase])}</span>
             <span className="truncate text-sm">{developerName(f.createdBy, developers)}</span>
-            <span className="tabular-nums text-sm">
-              {f.tests.total ? `${f.tests.passed}/${f.tests.total}` : "–"}
-            </span>
+            <span className="tabular-nums text-sm">{f.tests.total ? `${f.tests.passed}/${f.tests.total}` : "–"}</span>
             <span className="tabular-nums text-sm">{money(c.cost)}</span>
             <span className="text-sm text-faint tabular-nums">{relative(c.updatedAt)}</span>
           </DataTableRow>

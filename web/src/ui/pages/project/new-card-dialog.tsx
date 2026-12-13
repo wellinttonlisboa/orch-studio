@@ -46,7 +46,6 @@ export function NewCardDialog({
     { key: "bug", label: "Bug", text: "Defeito sem urgência", icon: "bug" },
     { key: "hotfix", label: "Hotfix", text: "Produção parada ou dado em risco", icon: "bolt" },
   ];
-  const path = journey(type, "medium");
   const size = files.reduce((n, f) => n + f.size, 0);
   const tooBig = size > 20 * 1024 * 1024;
 

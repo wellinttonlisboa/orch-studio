@@ -1,11 +1,4 @@
-import {
-  boardColumn,
-  pendingDecision,
-  tileView,
-  type BoardColumn,
-  type CardSummary,
-  type CardType,
-} from "./card.ts";
+import { boardColumn, pendingDecision, tileView, type BoardColumn, type CardSummary, type CardType } from "./card.ts";
 
 /** Visual kind for kanban cards (faixa lateral de 3 px). */
 export type KanbanKind = "you" | "bad" | "agent" | "ok" | "idle";
@@ -62,10 +55,7 @@ export function filterKanbanCards(
   },
 ): CardSummary[] {
   let out = cards.filter(
-    (c) =>
-      kanbanMatchesQuery(c, opts.query) &&
-      kanbanMatchesType(c, opts.type) &&
-      kanbanMatchesOwners(c, opts.owners),
+    (c) => kanbanMatchesQuery(c, opts.query) && kanbanMatchesType(c, opts.type) && kanbanMatchesOwners(c, opts.owners),
   );
   if (opts.ownerScope === "mine") {
     out = out.filter((c) => kanbanIsMine(c, opts.profileEmail));

@@ -109,11 +109,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
           : tr("Preparar o projeto para os agentes");
 
   const badge =
-    now >= 4
-      ? tr("4 de 4")
-      : status?.running
-        ? tr("etapa 2 de 4")
-        : tr("etapa {n} de 4", { n: Math.min(now + 1, 4) });
+    now >= 4 ? tr("4 de 4") : status?.running ? tr("etapa 2 de 4") : tr("etapa {n} de 4", { n: Math.min(now + 1, 4) });
 
   const steps: {
     icon: "bot" | "sparkle" | "pulse" | "rocket";
@@ -128,9 +124,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
       title: tr("Ligar ao Claude Code"),
       detail: semclaude
         ? tr("O Claude Code não está instalado nesta máquina. Instale com: {cmd}", { cmd: INSTALL_CMD })
-        : tr(
-            "Cria o CLAUDE.md e a pasta .claude/ com as skills, os subagentes e as permissões do fluxo.",
-          ),
+        : tr("Cria o CLAUDE.md e a pasta .claude/ com as skills, os subagentes e as permissões do fluxo."),
       cta: semclaude ? tr("Verificar de novo") : tr("Ligar ao Claude Code"),
       done: tr("CLAUDE.md e .claude/ criados"),
       next: tr("criar o CLAUDE.md"),
@@ -139,9 +133,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
       icon: "sparkle",
       title: tr("Analisar o projeto"),
       detail: status?.running
-        ? tr(
-            "A skill init está lendo o código e preenche o AGENTS.md e o .orch/context/. Leva alguns minutos.",
-          )
+        ? tr("A skill init está lendo o código e preenche o AGENTS.md e o .orch/context/. Leva alguns minutos.")
         : tr("Preenche o AGENTS.md (arquitetura, convenções) para os agentes entenderem o projeto antes de escrever."),
       cta: status?.running ? tr("Ver o que está lendo") : tr("Analisar o projeto"),
       done: tr("AGENTS.md e contexto prontos"),
@@ -226,12 +218,9 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
       </div>
       <ol className="kanban-setup-steps" aria-label={tr("Etapas do preparo")}>
         {steps.map((st, i) => {
-          const state: StepState =
-            semclaude && i === 0 ? "bad" : i < now ? "done" : i === now ? "now" : "next";
+          const state: StepState = semclaude && i === 0 ? "bad" : i < now ? "done" : i === now ? "now" : "next";
           const primaryDisabled =
-            busy ||
-            (i === 0 && false) ||
-            (i === 1 && !status?.running && (!status?.agent || !status?.claude));
+            busy || (i === 0 && false) || (i === 1 && !status?.running && (!status?.agent || !status?.claude));
           return (
             <li
               key={st.title}
@@ -290,7 +279,12 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
                         </Button>
                       )}
                       {state === "now" && status?.running && i === 1 && (
-                        <Button variant="ghost" size={32} disabled={busy} onClick={() => act(() => studio.api.stopAnalysis(pid))}>
+                        <Button
+                          variant="ghost"
+                          size={32}
+                          disabled={busy}
+                          onClick={() => act(() => studio.api.stopAnalysis(pid))}
+                        >
                           {tr("Parar")}
                         </Button>
                       )}

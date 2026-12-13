@@ -1,0 +1,272 @@
+/** @vitest-environment jsdom */
+import type { ReactNode } from "react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { HomePage } from "../src/ui/pages/Home.tsx";
+import { StudioProvider } from "../src/ui/context.tsx";
+import type { Studio } from "../src/application/studio.ts";
+import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
+import { HttpStudioApi } from "../src/infrastructure/http.ts";
+import { filterKanbanCards, kanbanKind, kanbanSituationCounts } from "../src/domain/kanban.ts";
+import { NO_FACTS, type CardSummary } from "../src/domain/card.ts";
+import { cardSummary } from "../src/infrastructure/schemas.ts";
+import { setLang } from "../src/ui/i18n/index.ts";
+
+const profile = { owner: "dev@test", name: "Wellintton", email: "dev@test", avatar: "", shortcuts: {} };
+const project = {
+  id: "demo",
+  name: "orch-demo",
+  path: "/tmp/demo",
+  initialized: true,
+  exists: true,
+  git: true,
+  branch: "main",
+  filesOutdated: 0,
+  owner: "dev@test",
+  ownerName: "Wellintton",
+};
+
+const summary = {
+  today: "2026-12-13",
+  days: [],
+  open: 2,
+  waiting: 1,
+  agents: 1,
+  blocked: 0,
+  openByDay: [1, 2, 2, 2, 2, 2, 2],
+  costByDay: [0, 0.02, 0, 0, 0, 0, 0],
+  cost: 0.05,
+  costBefore: 0.03,
+  developers: [
+    { user: "dev@test", name: "Wellintton", initials: "WL" },
+    { user: "col@test", name: "Colega", initials: "CO" },
+  ],
+  sprint: { id: "S1", day: 3, workingDays: 10 },
+  stack: "Python",
+  findingsOpen: 0,
+  lastActivityAt: "",
+  live: null,
+  doctorPending: 0,
+};
+
+const baseGate = {
+  name: "feature",
+  choice: "approve",
+  reason: "",
+  command: null,
+  waiting: [{ target: "feature", what: "" }],
+  openQuestions: [],
+  proposedVerdict: null,
+};
+
+function fixture(over: Partial<CardSummary> = {}): CardSummary {
+  return {
+    id: "11",
+    dir: "",
+    title: "Minha feature",
+    type: "feature",
+    size: "medium",
+    stage: "tasks",
+    phase: "tasks",
+    phaseIndex: 3,
+    situation: "you",
+    gate: baseGate,
+    blocked: null,
+    blockedDetail: null,
+    cost: 0.01,
+    tokens: { in: 0, out: 0, cacheRead: 0, cacheWrite: 0 },
+    runningBy: null,
+    updatedAt: new Date().toISOString(),
+    facts: { ...NO_FACTS, createdBy: "dev@test", tests: { total: 2, passed: 2, failed: 0, levels: {} } },
+    live: null,
+    ...over,
+  };
+}
+
+const cardMineYou = fixture();
+const cardColAgent = fixture({
+  id: "22",
+  title: "Card do colega",
+  situation: "agent",
+  gate: null,
+  facts: { ...NO_FACTS, createdBy: "col@test" },
+  live: { event: "text", text: "Implementando", skill: "implement", started: Date.now() },
+});
+const cardDone = fixture({
+  id: "33",
+  title: "Entregue",
+  situation: "done",
+  phase: "production",
+  gate: null,
+  facts: { ...NO_FACTS, createdBy: "col@test" },
+});
+
+const gitDirty = {
+  branch: "main",
+  upstream: "",
+  ahead: 0,
+  behind: 0,
+  head: null,
+  staged: [{ path: "a.py", code: "M" }],
+  changed: [],
+  untracked: [],
+  log: [],
+};
+
+const gitClean = { ...gitDirty, staged: [], changed: [], untracked: [] };
+
+const initPrepared = {
+  prepared: true,
+  claude: true,
+  empty: [],
+  needed: false,
+  agent: true,
+  running: false,
+  log: "",
+};
+
+let boardPayload = [cardMineYou, cardColAgent, cardDone];
+let gitPayload = gitClean;
+let boardDelay = false;
+
+const server = setupServer(
+  http.get("/api/session", () => HttpResponse.json({ version: "2.13.0", port: 4317, editor: "" })),
+  http.get("/api/profile", () => HttpResponse.json(profile)),
+  http.get("/api/projects", () => HttpResponse.json([project])),
+  http.get("/api/projects/demo/summary", () => HttpResponse.json(summary)),
+  http.get("/api/projects/demo/health", () => HttpResponse.json({ ok: true, checks: [], pending: [] })),
+  http.get("/api/projects/demo/init", () => HttpResponse.json(initPrepared)),
+  http.get("/api/projects/demo/git", () => HttpResponse.json(gitPayload)),
+  http.get("/api/projects/demo/cards", async () => {
+    if (boardDelay) await new Promise((r) => setTimeout(r, 120));
+    return HttpResponse.json(boardPayload);
+  }),
+);
+
+beforeAll(() => {
+  setLang("pt");
+  localStorage.setItem("orch-studio-lang", "pt");
+  server.listen({ onUnhandledRequest: "error" });
+});
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+  boardPayload = [cardMineYou, cardColAgent, cardDone];
+  gitPayload = gitClean;
+  boardDelay = false;
+  localStorage.clear();
+  localStorage.setItem("orch-studio-lang", "pt");
+  setLang("pt");
+});
+afterAll(() => server.close());
+
+function wrap(ui: ReactNode) {
+  const api = new HttpStudioApi("test");
+  const queryClient = createStudioQueryClient();
+  const studio = {
+    api,
+    queryClient,
+    store: {
+      get: () => ({ busy: null, locked: 0, live: {}, knowledge: {} }),
+      set: () => {},
+      sub: () => () => {},
+    },
+    toast: () => {},
+    watch: () => {},
+    openInEditor: async () => {},
+    checkHealth: async () => {},
+    createCard: async () => null,
+    prepareProject: async () => true,
+    loadHealth: async () => {},
+  } as unknown as Studio;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <StudioProvider studio={studio}>{ui}</StudioProvider>
+    </QueryClientProvider>
+  );
+}
+
+describe("kanban domain", () => {
+  it("classifica faixa e filtra por situação", () => {
+    expect(kanbanKind(cardMineYou)).toBe("you");
+    expect(kanbanKind(cardColAgent)).toBe("agent");
+    const counts = kanbanSituationCounts([cardMineYou, cardColAgent, cardDone]);
+    expect(counts.you).toBe(1);
+    expect(counts.agent).toBe(1);
+    expect(counts.ok).toBe(1);
+    const mine = filterKanbanCards([cardMineYou, cardColAgent], {
+      query: "",
+      type: "all",
+      owners: [],
+      ownerScope: "mine",
+      profileEmail: "dev@test",
+      situation: "all",
+    });
+    expect(mine).toHaveLength(1);
+    expect(mine[0]!.id).toBe("11");
+  });
+
+  it("valida board com zod", () => {
+    for (const c of boardPayload) {
+      expect(cardSummary.safeParse(c).success).toBe(true);
+    }
+  });
+});
+
+describe("ProjectKanbanPage", () => {
+  it("mostra KPIs, fila de decisões e colunas", async () => {
+    localStorage.setItem("orch:kanban-owner", "all");
+    render(wrap(<HomePage project={project} newCard={false} />));
+    expect(await screen.findByRole("heading", { name: "orch-demo" })).toBeTruthy();
+    expect(await screen.findByText("Minha feature")).toBeTruthy();
+    expect(screen.getAllByText("Precisa de você").length).toBeGreaterThan(0);
+    expect(screen.getByText("Card do colega")).toBeTruthy();
+  });
+
+  it("Commitar fica âmbar com mudanças no git", async () => {
+    gitPayload = gitDirty;
+    render(wrap(<HomePage project={project} newCard={false} />));
+    await screen.findByRole("heading", { name: "orch-demo" });
+    const commit = await screen.findByRole("button", { name: /Commitar/i });
+    expect(commit.getAttribute("data-variant") ?? commit.className).toMatch(/you|attention/i);
+  });
+
+  it("estado carregando mostra esqueletos e depois cards", async () => {
+    boardDelay = true;
+    render(wrap(<HomePage project={project} newCard={false} />));
+    await waitFor(() => expect(document.querySelector(".animate-shimmer")).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText("Minha feature").length).toBeGreaterThan(0), { timeout: 3000 });
+  });
+
+  it("sem cards meus mostra vazio ao filtrar", async () => {
+    boardPayload = [cardColAgent, cardDone];
+    localStorage.setItem("orch:kanban-owner", "mine");
+    render(wrap(<HomePage project={project} newCard={false} />));
+    expect(await screen.findByText("Sem cards seus")).toBeTruthy();
+  });
+
+  it("Ver todos ao aviso de colegas", async () => {
+    boardPayload = [
+      fixture({ id: "10", title: "Meu parado", situation: "ready", gate: null }),
+      fixture({
+        id: "22",
+        title: "Card do colega",
+        situation: "blocked",
+        blocked: "erro",
+        gate: null,
+        facts: { ...NO_FACTS, createdBy: "col@test" },
+      }),
+    ];
+    localStorage.setItem("orch:kanban-owner", "mine");
+    const user = userEvent.setup();
+    render(wrap(<HomePage project={project} newCard={false} />));
+    await screen.findByRole("heading", { name: "orch-demo" });
+    const link = await screen.findByRole("button", { name: "Ver todos" });
+    await user.click(link);
+    expect(screen.getAllByText("Card do colega").length).toBeGreaterThan(0);
+  });
+});
