@@ -99,9 +99,10 @@ function hue(name: string) {
 
 function greetingName(profileName: string | undefined) {
   const h = new Date().getHours();
-  const part = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-  const name = profileName?.trim() || "você";
-  return `${part}, ${name}`;
+  const key =
+    h < 12 ? "ui.greeting.morning" : h < 18 ? "ui.greeting.afternoon" : ("ui.greeting.evening" as const);
+  const name = profileName?.trim() || t("ui.greeting.you");
+  return t(key, { name });
 }
 
 function stripTone(strip: HomeStrip): StatusTone {
@@ -340,7 +341,7 @@ export function ProjectsPage() {
       <PageHead title={greetingName(profile?.name)} sub={subtitle} />
 
       <div className={hasSide ? "home-layout home-layout--side" : "home-layout"}>
-        <div className="min-w-0 flex flex-col gap-[18px]">
+        <div className="flex w-full min-w-0 flex-col gap-[18px]">
           {loading ? (
             <HomeLoadingSkeleton />
           ) : projects.length === 0 ? (
@@ -685,7 +686,7 @@ function KpiRow({
       : `${costDelta > 0 ? "+" : ""}${costDelta}% vs. semana anterior`;
 
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex w-full flex-wrap gap-3">
       <button
         type="button"
         className="min-w-0 flex-[1_1_180px] cursor-pointer border-0 bg-transparent p-0 text-left"

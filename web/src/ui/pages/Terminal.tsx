@@ -173,30 +173,30 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
       ) : (
         <section className="term-area" aria-label={t("ui.terminals.2")}>
           <div className="term-tabs" role="tablist" aria-label={t("ui.open.terminals")}>
-            {list.map((t) => (
+            {list.map((term) => (
               <div
-                key={t.id}
+                key={term.id}
                 role="tab"
-                aria-selected={showing === t.id}
-                className={`term-tab ${showing === t.id ? "on" : ""}`}
-                onClick={() => setActive(t.id)}
+                aria-selected={showing === term.id}
+                className={`term-tab ${showing === term.id ? "on" : ""}`}
+                onClick={() => setActive(term.id)}
                 onAuxClick={(e) => {
-                  if (e.button === 1) ask(t);
+                  if (e.button === 1) ask(term);
                 }}
               >
-                {hub.running(t.id) && t.title.startsWith("Claude") && <span className="term-live" />}
-                <Icon name={kindIcon(t)} size={13} />
-                <span className="term-tab-title" title={t.cwd}>
-                  {t.title}
+                {hub.running(term.id) && term.title.startsWith("Claude") && <span className="term-live" />}
+                <Icon name={kindIcon(term)} size={13} />
+                <span className="term-tab-title" title={term.cwd}>
+                  {term.title}
                 </span>
-                {!hub.running(t.id) && <span className="term-ended">{t("ui.ended.3")}</span>}
+                {!hub.running(term.id) && <span className="term-ended">{t("ui.ended.3")}</span>}
                 <button
                   type="button"
                   className="term-x"
-                  aria-label={t("ui.close.4", { name: t.title })}
+                  aria-label={t("ui.close.4", { name: term.title })}
                   onClick={(e) => {
                     e.stopPropagation();
-                    ask(t);
+                    ask(term);
                   }}
                 >
                   <Icon name="close" size={11} />

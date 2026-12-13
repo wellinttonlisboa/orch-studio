@@ -6,7 +6,7 @@ import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
 import { STATUS_TONE, type StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { relative, StepBar } from "../../components/board.tsx";
-import { money, t as tr, type I18nKey } from "../../i18n/index.ts";
+import { money, t, type I18nKey } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import type { KeyboardEvent } from "react";
 
@@ -26,8 +26,8 @@ const KIND_NAME: Record<KanbanKind, I18nKey> = {
   idle: "ui.idle.or.waiting",
 };
 
-function say(msg: { id: I18nKey; vars?: Record<string, string | number> }) {
-  return tr(msg.id, msg.vars);
+function say(msg: { id: I18nKey | string; vars?: Record<string, string | number> }) {
+  return t(msg.id, msg.vars);
 }
 
 export function KanbanCard({
@@ -64,8 +64,8 @@ export function KanbanCard({
     <article
       className={`kanban-card${fresh ? " kanban-card--fresh" : ""}`}
       tabIndex={0}
-      aria-label={tr("ui.card.3", { id: card.id, title: card.title })}
-      title={tr("ui.lane", { kind: tr(KIND_NAME[kind]) })}
+      aria-label={t("ui.card.3", { id: card.id, title: card.title })}
+      title={t("ui.lane", { kind: t(KIND_NAME[kind]) })}
       style={{ ["--kanban-strip" as string]: strip }}
       onClick={() => navigate(to)}
       onKeyDown={onKey}
@@ -75,7 +75,7 @@ export function KanbanCard({
         <span className="font-mono text-xs text-text-2">{card.id}</span>
         <span className="kanban-card-top-end">
           {working && (
-            <span className="kanban-card-agent" title={tr("ui.agent.working.2")}>
+            <span className="kanban-card-agent" title={t("ui.agent.working.2")}>
               <DsIcon name="bot" size={13} />
             </span>
           )}
@@ -90,11 +90,11 @@ export function KanbanCard({
         <div className="kanban-card-status" style={{ color: STATUS_TONE[tone].ink }}>
           {kind === "you" ? (
             <StatusChip tone="you" noBar>
-              {tr("ui.needs.you")}
+              {t("ui.needs.you")}
             </StatusChip>
           ) : kind === "bad" ? (
             <StatusChip tone="bad" noBar>
-              {tr("ui.with.errors")}
+              {t("ui.with.errors")}
             </StatusChip>
           ) : kind === "agent" ? (
             <span className="kanban-card-pulse" aria-hidden />
@@ -107,20 +107,20 @@ export function KanbanCard({
       <div className="kanban-card-foot">
         <span
           className="kanban-card-metric"
-          title={tr("ui.tests")}
+          title={t("ui.tests")}
           style={{ color: f.tests.total && f.tests.passed === f.tests.total ? STATUS_TONE.ok.ink : undefined }}
         >
           <DsIcon name="testtube" size={13} />
           {f.tests.total ? `${f.tests.passed}/${f.tests.total}` : "–"}
         </span>
-        <span className="kanban-card-metric" title={tr("ui.acceptance.criteria")}>
+        <span className="kanban-card-metric" title={t("ui.acceptance.criteria")}>
           <DsIcon name="target" size={13} />
           {f.criteria || "–"}
         </span>
-        <span className="kanban-card-metric kanban-card-metric--grow" title={tr("ui.last.activity")}>
+        <span className="kanban-card-metric kanban-card-metric--grow" title={t("ui.last.activity")}>
           {relative(card.updatedAt)}
         </span>
-        <span className="kanban-card-cost tabular-nums" title={tr("ui.ai.cost")}>
+        <span className="kanban-card-cost tabular-nums" title={t("ui.ai.cost")}>
           {money(card.cost)}
         </span>
       </div>

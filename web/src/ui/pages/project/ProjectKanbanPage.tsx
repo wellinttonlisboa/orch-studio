@@ -282,7 +282,7 @@ export function ProjectKanbanPage({
   };
 
   return (
-    <div className="kanban-page flex flex-col gap-5 px-6 pb-10 pt-1.5 outline-none" tabIndex={0} onKeyDown={onPageKey}>
+    <div className="kanban-page flex w-full flex-col gap-5 px-6 pb-10 pt-1.5 outline-none" tabIndex={0} onKeyDown={onPageKey}>
       <PageHead title={project.name} sub={sub || project.path} eyebrow={eyebrow}>
         <Button variant="ghost" size={36} icon="code" onClick={() => studio.openInEditor(pid)}>
           {t("ui.open.in.editor")}
@@ -295,7 +295,7 @@ export function ProjectKanbanPage({
 
       <ProjectSetupPanel pid={pid} />
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex w-full flex-wrap gap-3">
         {loading ? (
           [0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="min-w-0 flex-[1_1_150px]">

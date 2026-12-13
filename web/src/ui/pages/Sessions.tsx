@@ -443,18 +443,18 @@ function CodeArea({
   return (
     <div className="session-code-inner">
       <div className="code-tabs">
-        {tabs.map((t) => (
-          <div key={t} className={`code-tab ${t === active ? "on" : ""}`} title={t}>
-            <button className="code-tab-name" onClick={() => setActive(t)}>
-              {t.split("/").pop()}
-              {(status[t] || changes.some((c) => c.path === t)) && (
+        {tabs.map((tabPath) => (
+          <div key={tabPath} className={`code-tab ${tabPath === active ? "on" : ""}`} title={tabPath}>
+            <button className="code-tab-name" onClick={() => setActive(tabPath)}>
+              {tabPath.split("/").pop()}
+              {(status[tabPath] || changes.some((c) => c.path === tabPath)) && (
                 <span className="code-tab-dot" aria-label={t("ui.modified")} />
               )}
             </button>
             <button
               className="code-tab-close"
-              aria-label={t("ui.close.4", { name: t })}
-              onClick={() => closeTab(t)}
+              aria-label={t("ui.close.4", { name: tabPath })}
+              onClick={() => closeTab(tabPath)}
             >
               <Icon name="close" size={10} />
             </button>

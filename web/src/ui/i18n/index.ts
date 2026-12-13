@@ -48,8 +48,9 @@ export function setLang(next: Lang): void {
 }
 
 /** Localize a catalog key; missing entries fall back to pt-BR, then English. */
-export function t(key: I18nKey, vars?: Record<string, string | number>): string {
-  let text = DICTS[current][key] ?? DICTS.pt[key] ?? catalogEn[key] ?? key;
+export function t(key: I18nKey | (string & {}), vars?: Record<string, string | number>): string {
+  const k = key as I18nKey;
+  let text = DICTS[current][k] ?? DICTS.pt[k] ?? catalogEn[k] ?? key;
   if (text.includes("|") && vars && typeof vars.n === "number") {
     const [one, other] = text.split("|");
     text = new Intl.PluralRules(locale()).select(vars.n) === "one" ? one! : (other ?? one!);

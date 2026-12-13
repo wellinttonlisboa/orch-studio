@@ -141,14 +141,16 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
         style={{ alignSelf: "flex-start" }}
         value={current.key}
         onChange={(k) => navigate(href.knowledge(pid, k), true)}
-        options={TABS.map((t) => ({
-          value: t.key,
-          icon: t.icon,
-          label: t(t.label),
+        options={TABS.map((tab) => ({
+          value: tab.key,
+          icon: tab.icon,
+          label: t(tab.label),
           after: (
             <>
-              <span className="faint">{count(t.key)}</span>
-              {pending(t.key) > 0 && <span className="chip you">{t("ui.suggestion.suggestions", { n: pending(t.key) })}</span>}
+              <span className="faint">{count(tab.key)}</span>
+              {pending(tab.key) > 0 && (
+                <span className="chip you">{t("ui.suggestion.suggestions", { n: pending(tab.key) })}</span>
+              )}
             </>
           ),
         }))}
@@ -411,10 +413,10 @@ function TypeSwitch({ type, onType }: { type: KnowledgeKind; onType: (t: Knowled
       style={{ alignSelf: "flex-start" }}
       value={type}
       onChange={onType}
-      options={TABS.map((t) => ({
-        value: t.key,
-        icon: t.icon,
-        label: t(t.key === "adr" ? "ADR" : t.key === "rule" ? "Regra" : "Memória"),
+      options={TABS.map((tab) => ({
+        value: tab.key,
+        icon: tab.icon,
+        label: t(tab.key === "adr" ? "ADR" : tab.key === "rule" ? "Regra" : "Memória"),
       }))}
     />
   );

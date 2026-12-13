@@ -3,6 +3,7 @@ import { decisionsForHome } from "./attention.ts";
 import { type CardSummary, PHASE_LABEL, pendingDecision } from "./card.ts";
 import type { Project } from "./project.ts";
 import type { DsIconName } from "../shared/ui/icons/index.ts";
+import { t } from "../ui/i18n/index.ts";
 
 export type PaletteTone = "you" | "agent" | "neutral";
 
@@ -67,7 +68,7 @@ export function buildPaletteItems(opts: {
 }): PaletteItem[] {
   const q = opts.query.trim().toLowerCase();
   const { project, projects, board, attention, workBlock, searchRows, tr } = opts;
-  const lock = workBlock ? tr("ui.analyze.the.project.first") : undefined;
+  const lock = workBlock ? t("ui.analyze.the.project.first") : undefined;
 
   if (q.length > 0) {
     const fromApi = searchRows.map(mapSearchRow);
@@ -76,8 +77,8 @@ export function buildPaletteItems(opts: {
       staticRows.push(
         {
           id: "new-card",
-          group: tr("ui.actions"),
-          label: tr("ui.new.card"),
+          group: t("ui.actions"),
+          label: t("ui.new.card"),
           hint: "C",
           icon: "card",
           action: "new-card",
@@ -86,8 +87,8 @@ export function buildPaletteItems(opts: {
         },
         {
           id: "new-session",
-          group: tr("ui.actions"),
-          label: tr("ui.new.session"),
+          group: t("ui.actions"),
+          label: t("ui.new.session"),
           hint: "S",
           icon: "chat",
           action: "new-session",
@@ -110,7 +111,7 @@ export function buildPaletteItems(opts: {
     if (project && it.pid !== project.id) continue;
     out.push({
       id: `attn:${it.pid}:${it.card}`,
-      group: tr("ui.waiting.on.you.2"),
+      group: t("ui.waiting.on.you.2"),
       groupTone: "you",
       label: `${it.card} · ${it.title}`,
       hint: it.ask,
@@ -125,8 +126,8 @@ export function buildPaletteItems(opts: {
     out.push(
       {
         id: "new-card",
-        group: tr("ui.actions"),
-        label: tr("ui.new.card"),
+        group: t("ui.actions"),
+        label: t("ui.new.card"),
         hint: "C",
         icon: "plus",
         action: "new-card",
@@ -135,8 +136,8 @@ export function buildPaletteItems(opts: {
       },
       {
         id: "new-session",
-        group: tr("ui.actions"),
-        label: tr("ui.new.session"),
+        group: t("ui.actions"),
+        label: t("ui.new.session"),
         hint: "S",
         icon: "chat",
         action: "new-session",
@@ -145,16 +146,16 @@ export function buildPaletteItems(opts: {
       },
       {
         id: "editor",
-        group: tr("ui.actions"),
-        label: tr("ui.open.project.in.editor"),
+        group: t("ui.actions"),
+        label: t("ui.open.project.in.editor"),
         hint: "",
         icon: "ext",
         action: "editor",
       },
       {
         id: "nav-files",
-        group: tr("ui.go.to"),
-        label: tr("ui.project.files"),
+        group: t("ui.go.to"),
+        label: t("ui.project.files"),
         hint: "G A",
         icon: "filecode",
         href: `/p/${encodeURIComponent(pid)}/files`,
@@ -162,8 +163,8 @@ export function buildPaletteItems(opts: {
       },
       {
         id: "nav-sprints",
-        group: tr("ui.go.to"),
-        label: tr("ui.sprints"),
+        group: t("ui.go.to"),
+        label: t("ui.sprints"),
         hint: "G S",
         icon: "flag",
         href: `/p/${encodeURIComponent(pid)}/sprints`,
@@ -176,9 +177,9 @@ export function buildPaletteItems(opts: {
       const agent = c.situation === "agent";
       out.push({
         id: `card-${c.id}`,
-        group: tr("ui.cards"),
+        group: t("ui.cards"),
         label: `${c.id} · ${c.title}`,
-        hint: d ? tr("ui.waiting.for.you") : agent ? tr("ui.agents.working.2") : t(PHASE_LABEL[c.phase]),
+        hint: d ? t("ui.waiting.for.you") : agent ? t("ui.agents.working.2") : t(PHASE_LABEL[c.phase]),
         icon: "card",
         href: `/p/${encodeURIComponent(pid)}/c/${encodeURIComponent(c.id)}`,
         tone: d ? "you" : agent ? "agent" : undefined,
@@ -189,8 +190,8 @@ export function buildPaletteItems(opts: {
   for (const p of projects.filter((x) => x.exists && x.git && x.initialized)) {
     out.push({
       id: `p-${p.id}`,
-      group: tr("ui.projects"),
-      label: tr("ui.project", { name: p.name }),
+      group: t("ui.projects"),
+      label: t("ui.project", { name: p.name }),
       hint: p.path,
       icon: "folder",
       href: `/p/${encodeURIComponent(p.id)}`,
@@ -198,17 +199,17 @@ export function buildPaletteItems(opts: {
   }
   out.push({
     id: "open-projects",
-    group: tr("ui.projects"),
-    label: tr("ui.open.another.project"),
+    group: t("ui.projects"),
+    label: t("ui.open.another.project"),
     hint: "",
     icon: "folder",
     action: "open-projects",
   });
   out.push({
     id: "settings",
-    group: tr("ui.studio"),
-    label: tr("ui.settings"),
-    hint: tr("ui.language.code.theme.flow"),
+    group: t("ui.studio"),
+    label: t("ui.settings"),
+    hint: t("ui.language.code.theme.flow"),
     icon: "gear",
     action: "settings",
   });

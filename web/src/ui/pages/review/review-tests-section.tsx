@@ -77,13 +77,15 @@ export function Tests({ review }: { review: CardReview }) {
           {review.criteria.flatMap((c) => {
             const tests = c.tests.map((id) => byId.get(id)).filter((t): t is ReviewTest => !!t);
             if (tests.length) {
-              return tests.map((t) => (
-                <DataTableRow key={`${c.id}-${t.id}`} className="grid-cols-[120px_90px_110px_minmax(0,1fr)_120px]">
-                  <span className="font-mono text-xs">{t.id}</span>
-                  <span className="text-xs text-muted">{t.level ? t(LEVEL_LABEL[t.level] ?? t.level) : "—"}</span>
+              return tests.map((test) => (
+                <DataTableRow key={`${c.id}-${test.id}`} className="grid-cols-[120px_90px_110px_minmax(0,1fr)_120px]">
+                  <span className="font-mono text-xs">{test.id}</span>
+                  <span className="text-xs text-muted">
+                    {test.level ? t(LEVEL_LABEL[test.level] ?? test.level) : "—"}
+                  </span>
                   <span className="font-mono text-xs">{c.id}</span>
-                  <span className="truncate text-[13px]">{t.scenario}</span>
-                  <StatusChip tone={testStatusTone(t.status)}>{statusLabel(t.status)}</StatusChip>
+                  <span className="truncate text-[13px]">{test.scenario}</span>
+                  <StatusChip tone={testStatusTone(test.status)}>{statusLabel(test.status)}</StatusChip>
                 </DataTableRow>
               ));
             }

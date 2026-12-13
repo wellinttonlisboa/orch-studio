@@ -72,27 +72,29 @@ export function TestList({ tests }: { tests: ReviewTest[] }) {
         className="grid-cols-[100px_80px_minmax(0,1fr)_100px_1fr] normal-case"
         columns={[t("ui.test"), t("ui.level"), t("ui.scenario"), t("ui.result"), ""]}
       />
-      {tests.map((t) => (
-        <TestExpandRow key={t.id} t={t} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} />
+      {tests.map((row) => (
+        <TestExpandRow key={row.id} test={row} open={open === row.id} onToggle={() => setOpen(open === row.id ? null : row.id)} />
       ))}
     </DataTable>
   );
 }
 
-function TestExpandRow({ t, open, onToggle }: { t: ReviewTest; open: boolean; onToggle: () => void }) {
+function TestExpandRow({ test, open, onToggle }: { test: ReviewTest; open: boolean; onToggle: () => void }) {
   return (
     <div className="border-t border-line first:border-t-0">
       <DataTableRow
         className="grid-cols-[100px_80px_minmax(0,1fr)_100px_24px] min-h-[48px]"
-        onClick={t.log ? onToggle : undefined}
+        onClick={test.log ? onToggle : undefined}
       >
-        <span className="font-mono text-xs text-faint">{t.id}</span>
-        <span className="text-xs text-muted">{t.level ? t(LEVEL_LABEL[t.level] ?? t.level.toUpperCase()) : "—"}</span>
-        <span className="truncate text-[13px] text-text">{t.scenario}</span>
-        <StatusChip tone={testStatusTone(t.status)} noBar>
-          {statusLabel(t.status)}
+        <span className="font-mono text-xs text-faint">{test.id}</span>
+        <span className="text-xs text-muted">
+          {test.level ? t(LEVEL_LABEL[test.level] ?? test.level.toUpperCase()) : "—"}
+        </span>
+        <span className="truncate text-[13px] text-text">{test.scenario}</span>
+        <StatusChip tone={testStatusTone(test.status)} noBar>
+          {statusLabel(test.status)}
         </StatusChip>
-        {t.log ? (
+        {test.log ? (
           <span className="grid place-items-center text-faint">
             <DsIcon name={open ? "chevdown" : "chev"} size={14} />
           </span>
@@ -100,9 +102,9 @@ function TestExpandRow({ t, open, onToggle }: { t: ReviewTest; open: boolean; on
           <span />
         )}
       </DataTableRow>
-      {open && t.log && <CodeLog>{t.log}</CodeLog>}
-      {(t.suite || t.ranAt) && (
-        <div className="px-4 pb-2 text-[11.5px] text-faint">{[t.suite, when(t.ranAt)].filter(Boolean).join(" · ")}</div>
+      {open && test.log && <CodeLog>{test.log}</CodeLog>}
+      {(test.suite || test.ranAt) && (
+        <div className="px-4 pb-2 text-[11.5px] text-faint">{[test.suite, when(test.ranAt)].filter(Boolean).join(" · ")}</div>
       )}
     </div>
   );

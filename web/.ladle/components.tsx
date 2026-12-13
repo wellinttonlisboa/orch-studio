@@ -1,4 +1,5 @@
 import type { GlobalProvider } from "@ladle/react";
+import { useLayoutEffect } from "react";
 import { setLang, type Lang } from "../src/ui/i18n/index.ts";
 import "../src/ui/styles.css";
 
@@ -10,8 +11,20 @@ function langFromUrl(): Lang {
   return "pt";
 }
 
-setLang(langFromUrl());
+const previewCanvas =
+  typeof window !== "undefined" && new URLSearchParams(window.location.search).get("mode") === "preview";
 
-export const Provider: GlobalProvider = ({ children }) => (
-  <div className="min-h-screen bg-bg p-8 font-sans text-text">{children}</div>
-);
+export const Provider: GlobalProvider = ({ children }) => {
+  const search = typeof window !== "undefined" ? window.location.search : "";
+  useLayoutEffect(() => {
+    setLang(langFromUrl());
+  }, [search]);
+
+  return (
+    <div
+      className={`min-h-screen bg-bg font-sans text-text ${previewCanvas ? "min-w-[1440px] p-0" : "p-8"}`}
+    >
+      {children}
+    </div>
+  );
+};

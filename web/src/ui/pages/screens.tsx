@@ -453,11 +453,12 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             {card.tasks.filter((t) => t.status === "done").length} de {card.tasks.length} prontas
           </span>
         </h2>
-        {card.tasks.map((t) => {
-          const now = card.running && t.status !== "done" && card.tasks.find((x) => x.status !== "done")?.id === t.id;
+        {card.tasks.map((task) => {
+          const now =
+            card.running && task.status !== "done" && card.tasks.find((x) => x.status !== "done")?.id === task.id;
           return (
             <div
-              key={t.id}
+              key={task.id}
               className="row"
               style={{
                 flexWrap: "nowrap",
@@ -478,22 +479,22 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                   display: "grid",
                   placeItems: "center",
                   marginTop: 1,
-                  border: `1.5px solid ${t.status === "done" ? "var(--text-2)" : now ? "var(--agent)" : "#3f3f46"}`,
-                  background: t.status === "done" ? "var(--text-2)" : undefined,
+                  border: `1.5px solid ${task.status === "done" ? "var(--text-2)" : now ? "var(--agent)" : "#3f3f46"}`,
+                  background: task.status === "done" ? "var(--text-2)" : undefined,
                   color: "var(--bg)",
                 }}
               >
-                {t.status === "done" && <Icon name="check" size={10} stroke={3.5} />}
+                {task.status === "done" && <Icon name="check" size={10} stroke={3.5} />}
               </span>
               <div className="col" style={{ gap: 2 }}>
                 <span className="faint" style={{ fontSize: 11.5 }}>
                   <span className="mono" style={{ color: "var(--text-2)" }}>
-                    {t.id}
+                    {task.id}
                   </span>
-                  {t.evidence ? " · verificada" : now ? " · agora" : ""}
+                  {task.evidence ? " · verificada" : now ? " · agora" : ""}
                 </span>
                 <span style={{ fontSize: 13 }}>
-                  {/^\(converge\)/i.test(t.title) && (
+                  {/^\(converge\)/i.test(task.title) && (
                     <span
                       className="chip agent"
                       title={t("ui.gap.found.by.converge.a.criterion")}
@@ -502,7 +503,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                       converge
                     </span>
                   )}
-                  {t.title.replace(/^\(converge\)\s*/i, "").slice(0, 120)}
+                  {task.title.replace(/^\(converge\)\s*/i, "").slice(0, 120)}
                 </span>
               </div>
             </div>
