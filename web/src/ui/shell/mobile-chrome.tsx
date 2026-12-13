@@ -105,7 +105,7 @@ export function MobileTopBar({
       </div>
       <button
         type="button"
-        className="mobile-touch grid size-11 shrink-0 place-items-center rounded-xl text-text-2"
+        className="mobile-touch grid size-11 shrink-0 place-items-center rounded-xl border border-line-2 bg-transparent text-text-2"
         aria-label={t("ui.search")}
         onClick={onPalette}
       >
@@ -113,7 +113,7 @@ export function MobileTopBar({
       </button>
       <button
         type="button"
-        className="mobile-touch relative grid size-11 shrink-0 place-items-center rounded-xl text-text-2"
+        className="mobile-touch relative grid size-11 shrink-0 place-items-center rounded-xl border border-line-2 bg-transparent text-text-2"
         aria-label={t("ui.notifications")}
         onClick={() => navigate(href.notifications())}
       >
@@ -121,11 +121,11 @@ export function MobileTopBar({
       </button>
       <button
         type="button"
-        className="mobile-touch grid size-11 shrink-0 place-items-center rounded-xl text-[#c4b5fd]"
+        className="mobile-touch grid size-11 shrink-0 place-items-center rounded-xl bg-transparent text-[#c4b5fd]"
         aria-label={t("ui.profile")}
         onClick={onProfile}
       >
-        <span className="grid size-8 place-items-center rounded-full border border-text text-[12px] font-semibold">
+        <span className="grid size-8 place-items-center rounded-full border border-white bg-transparent text-[12px] font-semibold text-[#c4b5fd]">
           {avatar}
         </span>
       </button>
@@ -162,7 +162,15 @@ function tabHref(id: MobileTabId, pid: string | null): string {
   }
 }
 
-export function MobileBottomTabBar({ route, onMore }: { route: Route; onMore: () => void }) {
+export function MobileBottomTabBar({
+  route,
+  onMore,
+  moreOpen = false,
+}: {
+  route: Route;
+  onMore: () => void;
+  moreOpen?: boolean;
+}) {
   const projects = useProjects();
   const attention = useAttention();
   const pid = resolveProjectId(route, projects);
@@ -173,31 +181,27 @@ export function MobileBottomTabBar({ route, onMore }: { route: Route; onMore: ()
 
   return (
     <nav
-      className="mobile-tabbar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-rail px-1 pb-[env(safe-area-inset-bottom)] pt-0.5 md:hidden"
+      className="mobile-tabbar mobile-tabbar-cols fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-rail px-0.5 pb-[env(safe-area-inset-bottom)] pt-0.5 md:hidden"
       aria-label={t("ui.main.navigation")}
     >
       {TAB_DEF.map((tab) => {
-        const on = tab.id === "more" ? false : active === tab.id;
         const isMore = tab.id === "more";
+        const on = isMore ? moreOpen : active === tab.id;
+        const isAttention = tab.id === "attention";
         const inner = (
           <>
-            <span className={cnTabIcon(on)}>
+            <span className={cnTabIcon(on, isMore, isAttention)}>
               <DsIcon name={tab.icon} size={22} />
               {tab.id === "attention" && waiting > 0 && (
                 <span className="mobile-tab-badge">{waiting > 9 ? "9+" : waiting}</span>
               )}
             </span>
-            <span className="text-[12px] font-medium">{t(tab.labelKey)}</span>
+            <span className={cnTabLabel(isAttention)}>{t(tab.labelKey)}</span>
           </>
         );
         if (isMore) {
           return (
-            <button
-              key={tab.id}
-              type="button"
-              className="mobile-touch flex flex-col items-center justify-center gap-1 py-1.5 text-faint"
-              onClick={onMore}
-            >
+            <button key={tab.id} type="button" className={cnTabRoot(on)} aria-expanded={moreOpen} onClick={onMore}>
               {inner}
             </button>
           );
@@ -214,13 +218,26 @@ export function MobileBottomTabBar({ route, onMore }: { route: Route; onMore: ()
 
 function cnTabRoot(on: boolean) {
   return [
-    "mobile-touch flex flex-col items-center justify-center gap-1 py-1.5",
-    on ? "font-semibold text-text" : "text-faint",
+    "mobile-touch flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5",
+    on ? "font-semibold text-[#c4b5fd]" : "text-faint",
   ].join(" ");
 }
 
-function cnTabIcon(on: boolean) {
-  return ["relative grid h-[30px] w-14 place-items-center rounded-[10px]", on ? "bg-raised" : ""].join(" ");
+function cnTabLabel(attention: boolean) {
+  const base = "w-full text-center text-[12px] font-medium leading-[14px] tracking-[-0.02em]";
+  if (attention) return `${base} whitespace-nowrap px-0`;
+  return `${base} min-w-0 truncate px-0.5`;
+}
+
+function cnTabIcon(on: boolean, isMore?: boolean, attention?: boolean) {
+  const width = attention ? "max-w-[5.75rem]" : "max-w-[4.25rem]";
+  if (isMore && on) {
+    return `relative grid h-[30px] w-full ${width} place-items-center rounded-[10px] text-[#c4b5fd]`;
+  }
+  return [
+    `relative grid h-[30px] w-full ${width} place-items-center rounded-[10px]`,
+    on ? "bg-[#c4b5fd22] text-[#c4b5fd]" : "",
+  ].join(" ");
 }
 
 export function MobileNewCardFab({ route, pid }: { route: Route; pid: string | null }) {

@@ -63,6 +63,11 @@ export function useAttention(): AttentionResponse {
   return useQuery(attentionQueryOptions(studio.api)).data ?? { projects: [], items: [], total: 0 };
 }
 
+export function useAttentionQuery() {
+  const studio = useStudio();
+  return useQuery(attentionQueryOptions(studio.api));
+}
+
 export function useProfile(): Profile | null {
   const studio = useStudio();
   return useQuery(profileQueryOptions(studio.api, null)).data ?? null;

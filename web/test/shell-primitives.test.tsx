@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SwipeTabs } from "../src/shared/ui/primitives/swipe-tabs.tsx";
 import { Sheet } from "../src/shared/ui/primitives/sheet.tsx";
 import { isMobileDetailRoute, mobileTabForRoute } from "../src/ui/shell/route-chrome.ts";
+import { setLang, t } from "../src/ui/i18n/index.ts";
 
 afterEach(() => cleanup());
 
@@ -54,6 +55,17 @@ describe("SwipeTabs", () => {
     );
     fireEvent.click(screen.getByRole("tab", { name: /Beta/i }));
     expect(onChange).toHaveBeenCalledWith("b");
+  });
+});
+
+describe("Shell tab labels", () => {
+  it("uses the approved attention tab copy in pt-BR, en, and es", () => {
+    setLang("pt");
+    expect(t("ui.needs.you")).toBe("Precisa de você");
+    setLang("en");
+    expect(t("ui.needs.you")).toBe("Needs you");
+    setLang("es");
+    expect(t("ui.needs.you")).toBe("Te necesita");
   });
 });
 

@@ -50,6 +50,7 @@ export function SwipeTabs({
   onChange,
   label,
   stretch,
+  mobileShell,
   className,
 }: {
   items: SwipeTabItem[];
@@ -58,6 +59,8 @@ export function SwipeTabs({
   label: string;
   /** Distribute segment buttons evenly when there are few tabs. */
   stretch?: boolean;
+  /** Mobile shell segment palette (#151c36 / #1c2444, border #6b77a3). */
+  mobileShell?: boolean;
   className?: string;
 }) {
   const uid = useId();
@@ -131,7 +134,10 @@ export function SwipeTabs({
         ref={segRef}
         role="tablist"
         aria-label={label}
-        className="flex h-11 shrink-0 gap-0.5 overflow-x-auto rounded-[10px] border border-line bg-rail p-[3px] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "flex h-11 shrink-0 gap-0.5 overflow-x-auto rounded-[10px] border border-line bg-rail p-[3px] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          mobileShell && "max-md:border-[#6b77a3] max-md:bg-[#151c36]",
+        )}
         onKeyDown={onKeyDown}
       >
         {items.map((it, i) => {
@@ -150,6 +156,8 @@ export function SwipeTabs({
               className={cn(
                 "inline-flex h-9 min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[14px] font-medium whitespace-nowrap text-muted",
                 active && "bg-raised font-semibold text-text",
+                mobileShell && active && "max-md:bg-[#1c2444] max-md:text-text",
+                mobileShell && !active && "max-md:bg-transparent",
                 fill && "flex-1",
               )}
               onClick={() => go(i)}

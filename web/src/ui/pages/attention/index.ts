@@ -1,1 +1,1 @@
-export { AttentionPlaceholderPage } from "./AttentionPlaceholderPage.tsx";
+export { AttentionPage } from "./AttentionPage.tsx";
