@@ -398,8 +398,7 @@ html[data-theme="light"] .color-scheme-dark {
 }
 
 .home-list-grid {
-  grid-template-columns:
-    minmax(0, 2.1fr) minmax(176px, 1.6fr) minmax(0, 1.25fr) 104px 100px 76px 64px 222px;
+  grid-template-columns: minmax(0, 2.1fr) minmax(176px, 1.6fr) minmax(0, 1.25fr) 104px 100px 76px 64px 222px;
 }
 
 .home-list .home-list-grid > span:nth-child(n) {

@@ -139,8 +139,7 @@ function projectTargetHref(
 }
 
 function stripLabel(p: Project, strip: HomeStrip, s: ProjectSummary | undefined, doctorPending: number): string {
-  if (strip === "you")
-    return tr("{n} decisão(ões) esperando você", { n: s?.waiting ?? 0 });
+  if (strip === "you") return tr("{n} decisão(ões) esperando você", { n: s?.waiting ?? 0 });
   if (strip === "agent") return tr("{n} agente(s) trabalhando", { n: s?.agents ?? 0 });
   if (strip === "bad")
     return doctorPending > 0
@@ -192,15 +191,12 @@ export function ProjectsPage() {
   const filterRef = useRef<HTMLInputElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
 
-  const initIds = useMemo(
-    () => projects.filter((p) => p.initialized && p.exists).map((p) => p.id),
-    [projects],
-  );
+  const initIds = useMemo(() => projects.filter((p) => p.initialized && p.exists).map((p) => p.id), [projects]);
   const summaryQueries = useQueries({
     queries: initIds.map((id) => summaryQueryOptions(studio.api, id)),
   });
-  const summariesLoading = summaryQueries.some((q) => q.isLoading || q.isFetching);
-  const loading = projectsQuery.isLoading || summariesLoading;
+  const summariesPending = initIds.length > 0 && summaryQueries.some((q) => !q.data && !q.isError);
+  const loading = projectsQuery.isLoading || summariesPending;
 
   const health = useHealthMap(initIds);
   const summaries = useSummariesMap(initIds);
@@ -263,8 +259,7 @@ export function ProjectsPage() {
   const openCards = ready.reduce((n, p) => n + (summaries[p.id]?.open ?? 0), 0);
   const costTotal = ready.reduce((n, p) => n + (summaries[p.id]?.cost ?? 0), 0);
   const costBefore = ready.reduce((n, p) => n + (summaries[p.id]?.costBefore ?? 0), 0);
-  const costDelta =
-    costBefore > 0 ? Math.round(((costTotal - costBefore) / costBefore) * 100) : null;
+  const costDelta = costBefore > 0 ? Math.round(((costTotal - costBefore) / costBefore) * 100) : null;
   const costDays = [0, 1, 2, 3, 4, 5, 6].map((i) =>
     ready.reduce((n, p) => n + (summaries[p.id]?.costByDay[i] ?? 0), 0),
   );
@@ -329,16 +324,14 @@ export function ProjectsPage() {
   };
 
   const peopleToken =
-    team.length > 0
-      ? `Time: ${team.map((id) => peopleMap.find((x) => x.id === id)?.name ?? id).join(", ")}`
-      : "";
+    team.length > 0 ? `Time: ${team.map((id) => peopleMap.find((x) => x.id === id)?.name ?? id).join(", ")}` : "";
 
   const hasSide = !loading && projects.length > 0;
 
   return (
     <div
       ref={pageRef}
-      className="page projects-page flex flex-col gap-5 outline-none"
+      className="home-page flex flex-col gap-5 px-6 pb-10 pt-1.5 outline-none"
       tabIndex={0}
       onKeyDown={onPageKey}
     >
@@ -371,9 +364,7 @@ export function ProjectsPage() {
                   openId={openDecision}
                   onToggle={(id) => setOpenDecision((cur) => (cur === id ? null : id))}
                   onReviewSequence={() => {
-                    const first = [...decisions].sort(
-                      (a, b) => (a.ageSeconds ?? 0) - (b.ageSeconds ?? 0),
-                    )[0];
+                    const first = [...decisions].sort((a, b) => (a.ageSeconds ?? 0) - (b.ageSeconds ?? 0))[0];
                     if (first?.href.startsWith("/")) navigate(first.href);
                   }}
                 />
@@ -401,9 +392,7 @@ export function ProjectsPage() {
                       },
                     ]}
                     tokens={[
-                      ...(team.length
-                        ? [{ id: "time", label: peopleToken, onRemove: () => setTeam([]) }]
-                        : []),
+                      ...(team.length ? [{ id: "time", label: peopleToken, onRemove: () => setTeam([]) }] : []),
                       ...(order !== "priority"
                         ? [
                             {
@@ -570,10 +559,7 @@ export function ProjectsPage() {
                       key={`${l.pid}-${l.card}`}
                       className="flex gap-2.5 border-t border-line py-2 first:border-t-0 first:pt-0"
                     >
-                      <span
-                        className="mt-1.5 size-2 shrink-0 animate-pulse rounded-full bg-agent"
-                        aria-hidden
-                      />
+                      <span className="mt-1.5 size-2 shrink-0 animate-pulse rounded-full bg-agent" aria-hidden />
                       <button
                         type="button"
                         className="min-w-0 border-0 bg-transparent p-0 text-left text-[13px] text-text hover:underline"
@@ -652,9 +638,7 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
       <ol className="m-0 grid w-full max-w-[640px] list-none gap-3 p-0 sm:grid-cols-2">
         {ONBOARD_STEPS.map((s, i) => (
           <li key={s.title} className="rounded-xl border border-line-2 bg-raised p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-faint">
-              Passo {i + 1}
-            </div>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-faint">Passo {i + 1}</div>
             <div className="mt-1 font-semibold text-text">{s.title}</div>
             <p className="mt-1 mb-0 text-[12.5px] leading-snug text-muted">{s.detail}</p>
           </li>
@@ -820,21 +804,11 @@ function AttentionQueue({
             </div>
             {open && (
               <div className="home-dec-detail flex flex-wrap items-center gap-2 px-[18px] py-2">
-                <span className="min-w-0 flex-[1_1_260px] text-[13px] leading-5 text-text-2">
-                  {d.ask}
-                </span>
-                <Button
-                  variant="you"
-                  size={32}
-                  onClick={() => d.href.startsWith("/") && navigate(d.href)}
-                >
+                <span className="min-w-0 flex-[1_1_260px] text-[13px] leading-5 text-text-2">{d.ask}</span>
+                <Button variant="you" size={32} onClick={() => d.href.startsWith("/") && navigate(d.href)}>
                   Abrir revisão
                 </Button>
-                <Button
-                  variant="ghost"
-                  size={32}
-                  onClick={() => navigate(href.card(d.pid, d.card))}
-                >
+                <Button variant="ghost" size={32} onClick={() => navigate(href.card(d.pid, d.card))}>
                   Abrir card
                 </Button>
               </div>
@@ -846,21 +820,12 @@ function AttentionQueue({
   );
 }
 
-function ProjectPeople({
-  project,
-  list,
-}: {
-  project: Project;
-  list: ProjectSummary["developers"];
-}) {
+function ProjectPeople({ project, list }: { project: Project; list: ProjectSummary["developers"] }) {
   const others = list.filter((x) => x.user !== project.owner);
   return (
     <span className="inline-flex">
       {project.owner && (
-        <span
-          className="avatar initials owner z-[1]"
-          title={project.ownerName || project.owner}
-        >
+        <span className="avatar initials owner z-[1]" title={project.ownerName || project.owner}>
           {initials(project.ownerName, project.owner)}
         </span>
       )}
@@ -925,7 +890,12 @@ function ProjectMenu({ project: p }: { project: Project }) {
       {open && (
         <div className="menu" role="menu" style={{ right: 0, left: "auto", minWidth: 280 }}>
           {p.exists && (
-            <button type="button" role="menuitem" className="menu-item" onClick={() => run(() => studio.openInEditor(p.id))}>
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-item"
+              onClick={() => run(() => studio.openInEditor(p.id))}
+            >
               <span className="menu-mark">
                 <DsIcon name="edit" size={14} />
               </span>
@@ -973,7 +943,12 @@ function ProjectMenu({ project: p }: { project: Project }) {
             </button>
           )}
           <div className="menu-sep" />
-          <button type="button" role="menuitem" className="menu-item bad" onClick={() => run(() => studio.forgetProject(p.id))}>
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item bad"
+            onClick={() => run(() => studio.forgetProject(p.id))}
+          >
             <span className="menu-mark">
               <DsIcon name="x" size={14} />
             </span>
@@ -1060,9 +1035,7 @@ function ProjectCard({
       </div>
 
       <div className="flex min-h-[26px] flex-nowrap items-center gap-2">
-        {strip !== "ok" && (
-          <StatusChip tone={tone}>{stripLabel(p, strip, s, doctorPending)}</StatusChip>
-        )}
+        {strip !== "ok" && <StatusChip tone={tone}>{stripLabel(p, strip, s, doctorPending)}</StatusChip>}
         {doctorPending > 0 && strip !== "bad" && (
           <button
             type="button"
@@ -1108,9 +1081,7 @@ function ProjectCard({
           {s?.sprint ? (
             <div className="min-h-[44px]">
               <div className="mb-1.5 flex justify-between text-[11.5px] font-semibold tracking-wide text-faint uppercase">
-                <span>
-                  {tr("Sprint {id}", { id: s.sprint.id })}
-                </span>
+                <span>{tr("Sprint {id}", { id: s.sprint.id })}</span>
                 <span className="tabular-nums">
                   dia {s.sprint.day} de {s.sprint.workingDays}
                 </span>
@@ -1130,11 +1101,7 @@ function ProjectCard({
             <Metric
               label={tr(WORD.inProgress)}
               value={String(s?.open ?? "–")}
-              extra={
-                s ? (
-                  <Spark values={s.openByDay} color="var(--faint)" width={56} height={32} />
-                ) : undefined
-              }
+              extra={s ? <Spark values={s.openByDay} color="var(--faint)" width={56} height={32} /> : undefined}
             />
             <Metric
               label={tr(WORD.you)}
@@ -1224,12 +1191,7 @@ function CardCta({
             ? "Resolver"
             : "Abrir projeto";
   return (
-    <Button
-      variant={variant}
-      size={32}
-      iconRight="arrow"
-      onClick={() => navigate(target)}
-    >
+    <Button variant={variant} size={32} iconRight="arrow" onClick={() => navigate(target)}>
       {strip === "agent" && (
         <span className="mr-1 inline-block size-2 animate-pulse rounded-full bg-agent" aria-hidden />
       )}
@@ -1258,10 +1220,7 @@ function ProjectListRow({
   const ready = strip !== "start" && strip !== "gone";
 
   return (
-    <DataTableRow
-      className="home-list-grid relative cursor-pointer"
-      onClick={() => target && navigate(target)}
-    >
+    <DataTableRow className="home-list-grid relative cursor-pointer" onClick={() => target && navigate(target)}>
       <span
         aria-hidden
         className="pointer-events-none absolute top-0 bottom-0 left-0 w-[3px]"
@@ -1282,9 +1241,7 @@ function ProjectListRow({
         </span>
       </span>
       <span>
-        {strip !== "ok" ? (
-          <StatusChip tone={tone}>{stripLabel(p, strip, s, doctorPending)}</StatusChip>
-        ) : null}
+        {strip !== "ok" ? <StatusChip tone={tone}>{stripLabel(p, strip, s, doctorPending)}</StatusChip> : null}
       </span>
       <span className="truncate text-[13px] text-text-2 tabular-nums">
         {ready && s?.sprint ? (
@@ -1300,13 +1257,11 @@ function ProjectListRow({
           dash
         )}
       </span>
-      <span className="text-right text-base font-bold tabular-nums">{ready ? s?.open ?? dash : dash}</span>
+      <span className="text-right text-base font-bold tabular-nums">{ready ? (s?.open ?? dash) : dash}</span>
       <span className="text-right text-base font-bold tabular-nums text-you">
-        {ready ? s?.waiting ?? dash : dash}
+        {ready ? (s?.waiting ?? dash) : dash}
       </span>
-      <span className="text-right text-sm font-semibold tabular-nums">
-        {ready && s ? money(s.cost) : dash}
-      </span>
+      <span className="text-right text-sm font-semibold tabular-nums">{ready && s ? money(s.cost) : dash}</span>
       <span>
         <ProjectPeople project={p} list={s?.developers ?? []} />
       </span>
@@ -1407,16 +1362,8 @@ function OpenProject({ onClose }: { onClose: () => void }) {
             <button type="button" className="tree-row h-9 flex-1" onClick={() => browse(f.path)}>
               <DsIcon name="folder" size={14} />
               {f.name}
-              {f.orch && (
-                <span className="chip ok ml-2">
-                  {tr("orch")}
-                </span>
-              )}
-              {!f.orch && f.git && (
-                <span className="chip ml-2">
-                  {tr("git")}
-                </span>
-              )}
+              {f.orch && <span className="chip ok ml-2">{tr("orch")}</span>}
+              {!f.orch && f.git && <span className="chip ml-2">{tr("git")}</span>}
             </button>
             {f.git && (
               <button type="button" className="btn sm" onClick={() => open(f.path)}>

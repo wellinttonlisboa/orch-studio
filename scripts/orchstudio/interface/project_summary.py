@@ -74,6 +74,7 @@ def summary(c, stack: bool = True) -> dict:
 
     waiting = [x for x in cards if x["situation"] == "you"]
     agents = [x for x in cards if x["situation"] == "agent"]
+    blocked_n = sum(1 for s in board if s.get("situation") == "blocked")
     developers: dict[str, dict] = {}
     for x in cards:
         if x["situation"] != "done" and x["owner"]:
@@ -85,6 +86,7 @@ def summary(c, stack: bool = True) -> dict:
         "open": sum(x["situation"] != "done" for x in cards),
         "waiting": len(waiting),
         "agents": len(agents),
+        "blocked": blocked_n,
         "openByDay": [open_on(d) for d in days],
         "costByDay": [round(cost_by_day[d], 4) for d in days],
         "cost": round(sum(cost_by_day.values()), 2),

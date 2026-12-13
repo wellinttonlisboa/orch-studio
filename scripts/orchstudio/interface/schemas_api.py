@@ -63,6 +63,7 @@ class LiveActivity(BaseModel):
 class ProjectSummaryExtra(BaseModel):
     """Campos novos em GET /api/projects/{pid}/summary (além dos já existentes)."""
 
+    blocked: int = 0
     findingsOpen: int = 0
     lastActivityAt: str = ""
     live: LiveActivity | None = None

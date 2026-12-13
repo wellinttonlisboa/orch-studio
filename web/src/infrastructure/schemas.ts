@@ -835,6 +835,7 @@ export const projectSummary = z.object({
   open: count,
   waiting: count,
   agents: count,
+  blocked: count,
   openByDay: list(z.number()),
   costByDay: list(z.number()),
   cost: count,
@@ -842,6 +843,38 @@ export const projectSummary = z.object({
   developers: list(z.object({ user: text, name: text, initials: text })),
   sprint: z.object({ id: text, day: count, workingDays: count }).nullable().catch(null),
   stack: text,
+  findingsOpen: count,
+  lastActivityAt: text,
+  live: z
+    .object({ card: z.string(), text: text })
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  doctorPending: count,
+});
+
+export const attentionItem = z.object({
+  pid: z.string(),
+  projectName: text,
+  card: text,
+  title: text,
+  type: text,
+  phase: text,
+  kind: z.enum(["decision", "failure", "wait", "workflow", "project", "doctor"]),
+  ask: text,
+  since: text,
+  ageSeconds: z
+    .number()
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  href: z.string(),
+});
+
+export const attentionResponse = z.object({
+  projects: z.array(z.object({ pid: z.string(), projectName: text, count: count })),
+  items: z.array(attentionItem),
+  total: count,
 });
 
 export const terminal = z.object({
