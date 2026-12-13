@@ -206,7 +206,7 @@ export function ProjectNotFoundPage({ kind, pid, project }: ProjectNotFoundPageP
                   onClick={() => navigate(p.initialized ? href.home(p.id) : href.projects())}
                 >
                   <span
-                    className="grid size-7 place-items-center rounded-lg text-[11px] font-bold text-white"
+                    className="grid size-7 place-items-center rounded-lg text-xs font-bold text-white"
                     style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}
                   >
                     {(p.name.slice(0, 2) || "?").toUpperCase()}
