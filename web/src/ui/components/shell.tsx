@@ -67,7 +67,7 @@ export function Rail({
   // Projects closes the project: the terminal opened from there keeps the rail without project sections.
   try {
     if (here) sessionStorage.setItem(LAST_PROJECT, here);
-    else if (route.name === "projects" || route.name === "splash") sessionStorage.removeItem(LAST_PROJECT);
+    else if (route.name === "projects") sessionStorage.removeItem(LAST_PROJECT);
   } catch {
     /* per tab only */
   }
@@ -102,13 +102,7 @@ export function Rail({
         <OrchMark size={36} />
       </Link>
       <span className="rail-sep" aria-hidden="true" />
-      {item(
-        "/",
-        tr("Projetos"),
-        "folder",
-        route.name === "projects" || route.name === "splash",
-        tr("Todos os projetos desta máquina"),
-      )}
+      {item("/", tr("Projetos"), "folder", route.name === "projects", tr("Todos os projetos desta máquina"))}
       {pid &&
         item(
           href.home(pid),

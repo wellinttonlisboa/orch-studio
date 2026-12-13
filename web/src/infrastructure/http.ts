@@ -69,9 +69,8 @@ export class HttpStudioApi implements StudioApi {
   projects() {
     return this.request("GET", "/api/projects", schema.project.array());
   }
-  async session() {
-    const out = (await this.request("GET", "/api/session", null)) as { version?: string; editor?: string };
-    return { version: String(out.version ?? ""), editor: String(out.editor ?? "") };
+  session() {
+    return this.request("GET", "/api/session", schema.sessionInfo);
   }
   openProject(path: string) {
     return this.request("POST", "/api/projects", schema.project, { path });
