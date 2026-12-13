@@ -300,14 +300,6 @@ h3 {
   font-size: 12px;
   border-radius: 7px;
 }
-.kbd {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  border: 1px solid #3a4468;
-  opacity: 0.75;
-}
 .field {
   display: flex;
   flex-direction: column;
@@ -1457,18 +1449,6 @@ a.journey-pill:hover {
   background: #1c1810;
   color: var(--text);
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
-}
-.choice .kbd {
-  min-width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  opacity: 1;
-  color: var(--muted);
-}
-.choice.on .kbd {
-  border-color: var(--you);
-  color: var(--you-ink);
 }
 .choice-text {
   flex: 1;

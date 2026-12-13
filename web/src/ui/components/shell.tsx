@@ -17,6 +17,7 @@ import { Icon } from "../icons.tsx";
 import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
 import { TopActions } from "../../shared/ui/ds/top-actions.tsx";
 import { Button as DsButton } from "../../shared/ui/ds/button.tsx";
+import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import { RailTip } from "./rail-tip.tsx";
 import { href, Link, navigate, routePid, type Route } from "../router/index.ts";
 import { OPEN_PROJECT_EVENT } from "../pages/Projects.tsx";
@@ -294,9 +295,7 @@ export function TopBar({
           <span className="shell-topbar-search-text tb-search-t">
             {project ? t("ui.search.card.file.or.action") : t("ui.search.project.card.or.action")}
           </span>
-          <span className="kbd shell-topbar-kbd tb-kbd" style={{ marginLeft: "auto" }}>
-            {t("ui.k.2")}
-          </span>
+          <Kbd className="shell-topbar-kbd tb-kbd ml-auto">{t("ui.k.2")}</Kbd>
         </button>
       </div>
       <div className="shell-topbar-right tb-r">
