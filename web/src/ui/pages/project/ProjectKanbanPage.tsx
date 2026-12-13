@@ -759,9 +759,7 @@ function KanbanAttentionQueue({
                 <span className="truncate">{c.title}</span>
               </span>
               <span className="truncate text-xs text-muted">{t(PHASE_LABEL[c.phase])}</span>
-              <span
-                className={`truncate text-[13px] font-medium ${bad ? "text-bad-ink" : "text-you-ink"}`}
-              >
+              <span className={`truncate text-[13px] font-medium ${bad ? "text-bad-ink" : "text-you-ink"}`}>
                 {d.reason ? t(d.reason, d.vars) : t(decisionLabel(d))}
               </span>
               <span className="text-right text-xs text-faint tabular-nums whitespace-nowrap">
