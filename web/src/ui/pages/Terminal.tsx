@@ -402,7 +402,7 @@ function TerminalView({
       hub.resize(id, cols, rows);
       onSize?.({ cols, rows });
     };
-    it();
+    fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
