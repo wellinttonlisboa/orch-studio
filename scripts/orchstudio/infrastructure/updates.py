@@ -1,10 +1,10 @@
 """Updating orch itself from the studio: is there a newer orch, and the job that installs it.
 
 Where a new version comes from depends on how orch was installed, which install.sh records in <config>/install.json:
-- checkout: install.sh ran from a copy of the kit. New code arrives in that folder (git pull when it has a remote,
-  or files copied in); the update reinstalls from it, which also rebuilds the Orch Studio app on macOS.
+- checkout: install.sh ran from an Orch Studio checkout. New code arrives in that folder (git pull when it has a
+  remote, or files copied in); the update reinstalls from it, which also rebuilds the Orch Studio app on macOS.
 - index: install.sh ran with ORCH_KIT_INDEX (the GitLab package registry); the update upgrades the package from it.
-Then each chosen project gets the new kit files (orch init --update-kit) and the studio restarts on the new code.
+Then each chosen project gets the new Orch Studio files (orch init --update-files) and the studio restarts on the new code.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import VERSION
-from . import kit
+from . import project_files
 
 INSTALL_FILE = "install.json"
 CHECK_FILE = "update-check.json"
@@ -40,7 +40,7 @@ def version_key(version: str) -> tuple:
 @dataclass(frozen=True)
 class Source:
     kind: str  # checkout | index | unknown
-    path: str = ""  # checkout: the kit folder
+    path: str = ""  # checkout: the Orch Studio folder
     index: str = ""  # index: the registry's simple index
     spec: str = "orch-studio"
 
@@ -57,8 +57,10 @@ def source(home: Path) -> Source:
         return Source("index", index=str(data["index"]), spec=str(data.get("spec") or "orch-studio"))
     if data.get("source") == "checkout" and data.get("path"):
         return Source("checkout", path=str(data["path"]))
-    if (kit.CHECKOUT / "install.sh").is_file() and (kit.CHECKOUT / "scripts" / "orchstudio").is_dir():
-        return Source("checkout", path=str(kit.CHECKOUT))  # running straight from a checkout
+    if (project_files.CHECKOUT / "install.sh").is_file() and (
+        project_files.CHECKOUT / "scripts" / "orchstudio"
+    ).is_dir():
+        return Source("checkout", path=str(project_files.CHECKOUT))
     return Source("unknown")
 
 
@@ -149,7 +151,7 @@ def _git(path: Path, *args: str, timeout: int = 20) -> subprocess.CompletedProce
 def _check_checkout(path: Path, env: dict) -> dict:
     init = path / "scripts" / "orchstudio" / "__init__.py"
     if not init.is_file():
-        return {"error": f"the kit folder is gone: {path}"}
+        return {"error": f"the Orch Studio folder is gone: {path}"}
     latest = _version_in(init.read_text(encoding="utf-8")) or VERSION
     behind, notes = 0, []
     if (path / ".git").exists() and _git(path, "rev-parse", "--abbrev-ref", "@{u}").returncode == 0:
@@ -165,7 +167,7 @@ def _check_checkout(path: Path, env: dict) -> dict:
         notes = changelog(path, latest)
     differences = _differences(path)
     newer = version_key(latest) > version_key(VERSION)
-    skills = kit.unreleased_skills(path)  # the update releases them first, in the developer's name
+    skills = project_files.unreleased_skills(path)  # the update releases them first, in the developer's name
     reason = "remote" if behind else "version" if newer else "changes" if differences else "skills" if skills else ""
     return {
         "latest": latest,
@@ -179,7 +181,7 @@ def _check_checkout(path: Path, env: dict) -> dict:
 
 
 def changelog(checkout: Path, version: str, since: str = VERSION) -> list[str]:
-    """The entries of the kit's CHANGELOG.md newer than `since` up to `version` (what "What changed" shows)."""
+    """The entries of Orch Studio's CHANGELOG.md newer than `since` up to `version` (what "What changed" shows)."""
     try:
         text = (checkout / "CHANGELOG.md").read_text(encoding="utf-8")
     except OSError:
@@ -202,7 +204,7 @@ def changelog(checkout: Path, version: str, since: str = VERSION) -> list[str]:
 
 
 def release_note(checkout: Path) -> str:
-    """The note of skills released by the update: the kit version they came with, where its CHANGELOG says why."""
+    """The note of skills released by the update: the Orch Studio version they came with, where its CHANGELOG says why."""
     latest = (
         _version_in((checkout / "scripts" / "orchstudio" / "__init__.py").read_text(encoding="utf-8"))
         if (checkout / "scripts" / "orchstudio" / "__init__.py").is_file()
@@ -212,7 +214,7 @@ def release_note(checkout: Path) -> str:
 
 
 def _differences(checkout: Path) -> list[str]:
-    """Files of the checkout that the installed orch does not have yet (code, studio, app, kit files)."""
+    """Files of the checkout that the installed orch does not have yet (code, studio, app, Orch Studio files)."""
     own = checkout / "scripts" / "orchstudio"
     if PACKAGE.resolve() == own.resolve():
         return []  # this orch runs from the checkout itself: nothing to install
@@ -229,9 +231,9 @@ def _differences(checkout: Path) -> list[str]:
                 out.append(f"scripts/orchstudio/{rel.as_posix()}")
         except OSError:
             out.append(f"scripts/orchstudio/{rel.as_posix()}")
-    if kit.PACKAGED.is_dir():
-        packaged = {target: source for source, target in kit.iter_assets(kit.PACKAGED)}
-        for source, target in kit.iter_assets(checkout):
+    if project_files.PACKAGED.is_dir():
+        packaged = {target: source for source, target in project_files.iter_assets(project_files.PACKAGED)}
+        for source, target in project_files.iter_assets(checkout):
             mine = packaged.get(target)
             if mine is None or mine.read_bytes() != source.read_bytes():
                 out.append(target)
@@ -337,7 +339,7 @@ class Updater:
                     + (["app"] if sys.platform == "darwin" else [])
                     + (["mod"] if shutil.which("claude") else [])
                 )
-            ids += (["kit"] if projects else []) + ["restart"]
+            ids += (["files"] if projects else []) + ["restart"]
             checked = check(self._home, self._env)
             self.job = UpdateJob([Step(i) for i in ids], projects, target=checked.get("latest"))
             threading.Thread(target=self._run, args=(self.job, src), daemon=True).start()
@@ -379,11 +381,11 @@ class Updater:
         self._sh(job, ["git", "-C", src.path, "pull", "--ff-only"], env=env)
 
     def _step_skills(self, job, step, src: Source, env) -> None:
-        """The kit's skills that changed with this version, released before the package is built: clicking Update is
+        """Orch Studio skills that changed with this version, released before the package is built: clicking Update is
         the developer's decision, and the release carries their git name. Without it the projects would get skills
-        their registry does not describe (orch init --update-kit refuses them)."""
+        their registry does not describe (orch init --update-files refuses them)."""
         path = Path(src.path)
-        pending = kit.unreleased_skills(path)
+        pending = project_files.unreleased_skills(path)
         if not pending:
             step.status, step.detail = "skipped", ""
             return
@@ -436,14 +438,14 @@ class Updater:
     def _step_mod(self, job, step, src, env) -> None:
         self._sh(job, [sys.executable, "-c", CLI, "mod", "install"], env={**env, "PYTHONPATH": PACKAGE_PARENT})
 
-    def _step_kit(self, job, step, src, env) -> None:
+    def _step_files(self, job, step, src, env) -> None:
         for project in job.projects:
-            if kit.is_kit_source(Path(project["path"])):
-                continue  # never write project files into the kit itself: the next install would ship them
+            if project_files.is_studio_source(Path(project["path"])):
+                continue  # never write project files into Orch Studio itself: the next install would ship them
             step.detail = project["name"]
             self._sh(
                 job,
-                [sys.executable, "-c", CLI, "init", "--update-kit", "--no-input"],
+                [sys.executable, "-c", CLI, "init", "--update-files", "--no-input"],
                 cwd=Path(project["path"]),
                 env={**env, "PYTHONPATH": PACKAGE_PARENT},
             )

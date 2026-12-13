@@ -1,7 +1,7 @@
-# Kit do fluxo de desenvolvimento com skills
+# Orch Studio
 
 O guia completo está no livro "Guia de desenvolvimento com skills: do backlog ao parecer final".
-Este kit traz a parte executável: templates, contexto do projeto, o motor `orch`, testes e CI.
+O Orch Studio traz a parte executável: templates, contexto do projeto, o motor `orch`, testes e CI.
 
 ## Pré-requisitos: Claude Code
 
@@ -28,7 +28,7 @@ Precisa de Python 3.10+ e git. Não tem dependências fora da biblioteca padrão
 # do registro de pacotes do GitLab (recomendado, versão fixa)
 pipx install --index-url "$ORCH_KIT_INDEX" orch-studio==1.0.0
 
-# ou de um checkout do kit: instala e liga o autocompletar do seu shell
+# ou de um checkout do Orch Studio: instala e liga o autocompletar do seu shell
 ./install.sh            # macOS, Linux, WSL, Git Bash
 .\install.ps1           # Windows PowerShell
 
@@ -36,8 +36,8 @@ orch --version
 orch completion bash --install     # ou zsh, fish; idempotente
 ```
 
-`ORCH_KIT_INDEX` é o endereço do registro PyPI do projeto do kit no GitLab
-(`https://<gitlab>/api/v4/projects/<id>/packages/pypi/simple`). Uma tag `vX.Y.Z` no kit publica a versão nova.
+`ORCH_KIT_INDEX` é o endereço do registro PyPI do projeto do Orch Studio no GitLab
+(`https://<gitlab>/api/v4/projects/<id>/packages/pypi/simple`). Uma tag `vX.Y.Z` no Orch Studio publica a versão nova.
 Sem pipx, `python -m pip install --user` funciona igual. Para atualizar: `pipx upgrade orch-studio`.
 
 O comando do Python muda de máquina para máquina: os instaladores usam o primeiro Python 3.10+ que acharem entre
@@ -88,10 +88,10 @@ aberto), a foto recortada em quadrado de 256 px, e os dados deste terminal. A fo
 
 Depois de instalar ou atualizar o orch, nenhum comando roda antes do `orch doctor`, e nenhum roda enquanto houver uma
 pendência obrigatória. O doctor separa o que é **desta máquina** (Python, git, o usuário do git, Claude Code, o mod:
-vale para todos os repositórios e se resolve uma vez) do que é **do repositório** (arquivos do kit, hooks,
+vale para todos os repositórios e se resolve uma vez) do que é **do repositório** (arquivos do Orch Studio, hooks,
 subagentes, skills, sprint, repositório git). Cada item diz como sai:
 
-- **Automática:** o `orch doctor --fix` resolve sozinho (atualizar o kit, instalar o mod, ligar o CLAUDE.md).
+- **Automática:** o `orch doctor --fix` resolve sozinho (atualizar os arquivos do Orch Studio, instalar o mod, ligar o CLAUDE.md).
 - **Parcial:** o orch sugere e você confirma (a sprint: começa hoje, com a duração da anterior; `--yes` aceita).
 - **Você faz:** o comando aparece pronto para copiar (instalar o Python, `git config --global user.email ...`).
 
@@ -103,7 +103,7 @@ orch doctor --fix      # resolve o que pode; pergunta antes do que só sugere
 Cada verificação fica guardada no banco deste terminal (`~/.config/orch/orch.db`): o que falhou, o que foi resolvido,
 como e por quem. As da máquina valem até a próxima versão do orch ou do Python; as do repositório, até a próxima
 versão do orch ou o próximo `orch doctor`. O instalador roda `orch doctor --fix` (a parte da máquina) e o `orch init` e o
-`orch init --update-kit` rodam o doctor do repositório. Enquanto houver pendência, um comando recusado lista o que
+`orch init --update-files` rodam o doctor do repositório. Enquanto houver pendência, um comando recusado lista o que
 falta e sai com código 3; o studio mostra a tela de pendências no lugar do projeto, e o painel do mod mostra as
 pendências no topo do Board (`x` resolve o que pode). Ficam de fora o próprio `doctor`, `whoami`, `init`, `sprint`,
 `skills`, `mod`, `serve` e os hooks do Claude Code. No CI (com `CI` definido) não há a trava: o pipeline faz as
@@ -139,7 +139,7 @@ O `AGENTS.md` e o `.orch/context/` são preenchidos em duas camadas:
    ferramenta de build, frameworks, comandos de build e teste), o mapa das pastas, o `.orch/context/stack.md`, o
    `.orch/context/testing.md` e as suítes de `test_suites`. Reconhece Maven, Gradle, npm, yarn, pnpm, Python, Go,
    .NET, Make e Java compilado com `javac` (acha a classe de teste com `main` e usa `results: exit_code`). Só escreve
-   onde ainda está o texto do kit ou o bloco vazio: o que o time ou a skill init escreveram fica.
+   onde ainda está o texto padrão do Orch Studio ou o bloco vazio: o que o time ou a skill init escreveram fica.
 2. **Leitura do código pela skill `init`:** o que a detecção não sabe (o que o sistema faz, arquitetura,
    convenções, glossário) e a confirmação dos comandos, executando-os. No terminal, `orch init --claude` roda a
    skill numa sessão própria do Claude Code quando há código e blocos vazios (alguns minutos; `--no-analysis`
@@ -153,12 +153,12 @@ exclusivas do Claude Code podem ir abaixo dessas linhas. O guia de testes (`test
 
 Os comandos funcionam de qualquer pasta dentro do repositório; fora de um, o `orch` avisa e pede `orch init`.
 
-Ao atualizar o CLI, `orch init --update-kit` traz os templates, as skills, os subagentes e os jobs de CI da versão
+Ao atualizar o CLI, `orch init --update-files` traz os templates, as skills, os subagentes e os jobs de CI da versão
 nova e mescla no `.claude/settings.json` os hooks e permissões que faltarem.
 Configuração, contexto e registro de versões continuam os do repositório. Skill que mudar aparece em
 `orch skills check` e é liberada por um desenvolvedor com `orch skills release`, como qualquer mudança de skill.
 
-## Conteúdo do kit
+## Conteúdo do Orch Studio
 
 ```
 pyproject.toml, setup.py  pacote do CLI (o build embute templates, contexto, skills e CI)
@@ -168,7 +168,7 @@ scripts/orchstudio/         o motor (Python 3.10+, só biblioteca padrão, códi
 scripts/orch.py          atalho para rodar do checkout sem instalar: python scripts/orch.py <comando>
 .orch/, .claude/skills/  a fonte dos arquivos que o init copia
 ci/gitlab-ci.yml        jobs para os repositórios (copiado para .orch/ci/)
-.gitlab-ci.yml          pipeline do próprio kit: testes e publicação do pacote nas tags
+.gitlab-ci.yml          pipeline do próprio Orch Studio: testes e publicação do pacote nas tags
 tests/                  testes unitários, ponta a ponta e de instalação do CLI
 examples/integration/   compose, Keycloak, WireMock, testes RestAssured e Playwright com a aplicação de pé
 ```
@@ -196,16 +196,16 @@ Os documentos do card seguem o spec-kit: `spec.md`, `plan.md` (Análise técnica
 mais `review.md` e `release.md`. O gate 1 aprova o `spec` e o gate 2 aprova o `plan` (plan.md e tasks.md juntos).
 
 Specify, clarify e checklist deixam o card pronto para o gate 1, inclusive quando quem escreve é quem define o
-produto. Ao atualizar (`orch init --update-kit`), o repositório migra para esses nomes de uma vez: pastas das skills,
+produto. Ao atualizar (`orch init --update-files`), o repositório migra para esses nomes de uma vez: pastas das skills,
 registro, `design.md` que vira `plan.md`, front matter (`design:` vira `analysis:`), chaves de atividade e
 artefatos dos logs, regras de modelo, permissões e templates.
 
 **Princípios do projeto.** `.orch/context/principles.md` é a constituição: poucas regras verificáveis, versionadas.
 Só desenvolvedores o mudam (o hook recusa a edição de um agente); o plan e o analyze conferem cada princípio.
 
-**Overrides.** O `--update-kit` sobrescreve templates, skills, subagentes e jobs de CI com os do kit, menos o que o
+**Overrides.** O `--update-files` sobrescreve templates, skills, subagentes e jobs de CI com os do Orch Studio, menos o que o
 time guardou em `.orch/overrides/`: `.orch/overrides/templates/feature.md` vale no lugar de `.orch/templates/feature.md`,
-`.orch/overrides/skills/review/SKILL.md` no lugar da skill do kit (que mantém a versão do repositório no registro).
+`.orch/overrides/skills/review/SKILL.md` no lugar da skill do Orch Studio (que mantém a versão do repositório no registro).
 
 ## Tipos de card
 
@@ -238,7 +238,7 @@ Outras regras para gastar menos em qualquer trilha:
 
 | Comando | Para quê |
 | --- | --- |
-| `orch init [--claude] [--update-kit]` | Prepara o repositório, cria ou atualiza o `AGENTS.md` e instala templates, skills, subagentes, configurações do Claude Code e jobs de CI |
+| `orch init [--claude] [--update-files]` | Prepara o repositório, cria ou atualiza o `AGENTS.md` e instala templates, skills, subagentes, configurações do Claude Code e jobs de CI |
 | `orch doctor [--fix] [--yes] [--json]` | Confere a máquina e o repositório, guarda o resultado e, com `--fix`, resolve o que pode; com pendência, nenhum outro comando roda |
 | `orch agents status` / `orch agents set <bloco> --file x.md` | Blocos do `AGENTS.md` |
 | `orch new <card> --type feature\|bug\|hotfix --title "..." [--severity S1-S4] [--sprint <id>]` | Cria o card (`--type` obrigatório) na sprint escolhida ou na atual, e mostra o próximo comando: `orch run <card>`. Sem sprint aberta, o card não é criado |
@@ -310,7 +310,7 @@ O resto do que um desenvolvedor faz no fluxo virou comando do mod (abaixo): roda
 
 Um mod é código que roda dentro do próprio Claude Code (v2.1.287 ou mais novo). O `install.sh` instala o nosso,
 `orch-studio`, para o seu usuário (`orch mod install`; `ORCH_NO_MOD=1` pula), e a atualização pelo studio e o
-`orch init --update-kit` o atualizam junto. Numa sessão já aberta, `/reload-plugins` carrega a versão nova.
+`orch init --update-files` o atualizam junto. Numa sessão já aberta, `/reload-plugins` carrega a versão nova.
 
 | Comando ou peça | O que faz |
 | --- | --- |
@@ -374,7 +374,7 @@ nega escrever em `.orch/grants/` e nega editar à mão respostas, aprovações, 
 aprovação sem `approved_by` de um desenvolvedor. Liberar versão de skill continua sendo no terminal.
 
 Os hooks chamam `orch hook`, então o `orch` precisa estar no PATH (o `pipx install` resolve). Num repositório que já
-tinha `.claude/settings.json`, o `init` só acrescenta as entradas do kit; o `orch doctor` avisa se faltar alguma.
+tinha `.claude/settings.json`, o `init` só acrescenta as entradas do Orch Studio; o `orch doctor` avisa se faltar alguma.
 
 ### Sprints
 
@@ -420,7 +420,7 @@ as skills.
 `orch serve` abre o Orch Studio, o app do fluxo inteiro no navegador, do card até produção, sem terminal:
 
 - **Projetos:** abre qualquer pasta de repositório (com navegador de pastas), troca de projeto pelo menu ou pelo
-  ⌘K. "Preparar para o orch" faz o mesmo que `orch init --claude`: cria o kit, liga o projeto ao Claude Code
+  ⌘K. "Preparar para o orch" faz o mesmo que `orch init --claude`: instala os arquivos do Orch Studio, liga o projeto ao Claude Code
   (`CLAUDE.md`, `.claude/`) e, se houver código, a skill de init lê o projeto em segundo plano e preenche o
   `AGENTS.md` e o `.orch/context/`. O Início mostra o andamento (dá para parar) e oferece "Analisar o projeto"
   enquanto faltar contexto. O custo dessa análise não entra no custo de IA do projeto, que soma só os cards.
@@ -468,13 +468,13 @@ Como se conecta:
 ### Atualizar o orch pelo studio
 
 A tela de Projetos avisa quando há um orch mais novo e tem o botão **Atualizar agora**. Ele instala a versão nova
-(CLI, studio e, no Mac, o app), atualiza o kit dos projetos que você marcar (skills, templates e subagentes, como
-`orch init --update-kit`) e reinicia o studio na versão nova. Agentes rodando terminam antes do reinício. Cada
-cartão de projeto mostra se o kit dele está em dia e tem **Atualizar kit** para atualizar só aquele projeto.
+(CLI, studio e, no Mac, o app), atualiza os arquivos do Orch Studio nos projetos que você marcar (skills, templates e subagentes, como
+`orch init --update-files`) e reinicia o studio na versão nova. Agentes rodando terminam antes do reinício. Cada
+cartão de projeto mostra se o arquivos dele está em dia e tem **Atualizar arquivos** para atualizar só aquele projeto.
 
 De onde vem a versão nova depende de como você instalou, e o `./install.sh` registra isso:
 
-- **De um checkout do kit:** o studio compara o checkout com o orch instalado e, se o checkout tem remoto, também
+- **De um checkout do Orch Studio:** o studio compara o checkout com o orch instalado e, se o checkout tem remoto, também
   busca os commits novos (`git pull`). A atualização roda o `./install.sh` de novo.
 - **Do registro do GitLab** (`ORCH_KIT_INDEX` e `ORCH_KIT_PIP`): o studio lê as versões publicadas e roda
   `pipx upgrade`.
@@ -507,7 +507,7 @@ ORCH_NO_APP=1 ./install.sh     # instala o CLI sem o app
 Cada execução de skill escolhe o modelo pela regra mais específica de `orchestrator.agent.models` no
 `.orch/config.json`: prefixo da atividade (`by_activity`, por exemplo `"implement:fix-review": "sonnet"`), depois a skill
 (`by_skill`), depois a fase (`by_phase`) e por fim `default`. Vazio quer dizer o modelo padrão do agente. Vale alias
-(`opus`, `sonnet`, `haiku`) ou o id completo do modelo. O padrão do kit põe o modelo mais forte onde um erro custa
+(`opus`, `sonnet`, `haiku`) ou o id completo do modelo. O padrão do Orch Studio põe o modelo mais forte onde um erro custa
 mais:
 
 | Fase | Skills | Modelo padrão |
@@ -665,7 +665,7 @@ automatizado. Feature exige casos automatizados de `unit` e `integration`; bug e
 | `logs` | não | Comando que captura os logs da aplicação quando algo falha |
 | `env` / `cwd` / `timeout` | não | Variáveis, pasta e limite de tempo de cada comando (padrão 900 s) |
 
-Os padrões do kit (Maven, Docker Compose, a pasta `web/`) trazem `requires`, então um repositório sem Maven não tenta
+Os padrões do Orch Studio (Maven, Docker Compose, a pasta `web/`) trazem `requires`, então um repositório sem Maven não tenta
 rodar `./mvnw`: o `orch doctor` lista o que ficou de fora. Se um comando configurado não existir ("No such file",
 "command not found"), o `orch run` para na hora com o motivo, em vez de tentar três vezes. Exemplo para um projeto Java
 sem Maven, com testes num `main`:

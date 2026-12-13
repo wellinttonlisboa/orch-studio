@@ -1,7 +1,7 @@
-"""Rewrite a repository to the names of 1.21.0, 1.22.0 and 2.0.0 (domain/renames.py). Idempotent: run by --update-kit.
+"""Rewrite a repository to the names of 1.21.0, 1.22.0 and 2.0.0 (domain/renames.py). Idempotent: run by --update-files.
 
 2.0.0: sdd-kit became Orch Studio. move_home() and move_repository() move what the old names left on disk the first
-time orch runs (~/.config/sdd, .sdd/); migrate() then renames skills, subagents and settings with the kit update."""
+time orch runs (~/.config/sdd, .sdd/); migrate() then renames skills, subagents and settings with Orch Studio update."""
 
 from __future__ import annotations
 
@@ -231,7 +231,7 @@ def _settings(root: Path) -> list[str]:
 
 
 def _without_sdd(text: str) -> str:
-    """Permission rules and hooks of the old `sdd` command go: the kit adds the same ones for `orch`."""
+    """Permission rules and hooks of the old `sdd` command go: Orch Studio adds the same ones for `orch`."""
     try:
         data = json.loads(text)
     except ValueError:
@@ -254,7 +254,7 @@ def _without_sdd(text: str) -> str:
 
 
 def _agents(root: Path) -> list[str]:
-    """The kit's subagents under their old name go (the kit adds the new ones)."""
+    """Orch Studio subagents under their old name go (Orch Studio adds the new ones)."""
     notes = []
     for old, new in renames.AGENTS.items():
         legacy = root / ".claude" / "agents" / f"{old}.md"
@@ -265,7 +265,7 @@ def _agents(root: Path) -> list[str]:
 
 
 def _templates(root: Path) -> list[str]:
-    """The kit's own templates under their old name go (the kit adds the new ones); the team's overrides move."""
+    """Orch Studio own templates under their old name go (Orch Studio adds the new ones); the team's overrides move."""
     notes = []
     for old, new in renames.TEMPLATES.items():
         legacy = root / ".orch" / "templates" / old

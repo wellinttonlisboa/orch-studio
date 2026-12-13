@@ -439,7 +439,7 @@ function DoctorMockup() {
     ["Usuário do git", "Wellintton Lisboa <wlisboa@outlook.com>", "ok", "", "obrigatória"],
     ["Claude Code", "2.1.332", "ok", "", "recomendada"],
     ["Mod sdd-studio", "sdd-studio@sdd-kit 1.29.1", "ok", "", "recomendada"],
-    ["Kit do orch", scn === "parado" ? "skills/triage 1.8.1 no disco; 1.8.2 liberada" : "skills e templates na 2.12.0", scn === "parado" ? "bad" : "ok", "auto", "obrigatória"],
+    ["Arquivos do Orch Studio", scn === "parado" ? "skills/triage 1.8.1 no disco; 1.8.2 liberada" : "skills e templates na 2.12.0", scn === "parado" ? "bad" : "ok", "auto", "obrigatória"],
     ["Contexto do projeto", scn === "contexto" ? "AGENTS.md sem arquitetura e convenções" : "lido há 9 dias", scn === "contexto" ? "bad" : "warn", "analyze", scn === "contexto" ? "bloqueia cards e sessões" : "não bloqueia"],
     ["Sprint de hoje", "nenhuma sprint cobre 12/12", "warn", "sprint", "não bloqueia"],
   ];
@@ -450,11 +450,11 @@ function DoctorMockup() {
   const table = (dlg: boolean) => <div style={{ ...panel, padding: 0, overflow: "hidden" }}>
     <div className="ox-th" style={{ gridTemplateColumns: "30px 170px minmax(0,1fr) 150px 170px" }}><span /><span>Verificação</span><span>Detalhe</span><span>Situação</span><span style={{ textAlign: "right" }}>Ação</span></div>
     {CHECKS.map(([n, d, s, act, req]) => <div key={n} className="ox-row" style={{ gridTemplateColumns: "30px 170px minmax(0,1fr) 150px 170px" }}>
-      {scn === "verificando" ? <Check s={n === "Kit do orch" || n === "Contexto do projeto" || n === "Sprint de hoje" ? "run" : "ok"} /> : <Check s={s} />}
+      {scn === "verificando" ? <Check s={n === "Arquivos do Orch Studio" || n === "Contexto do projeto" || n === "Sprint de hoje" ? "run" : "ok"} /> : <Check s={s} />}
       <b style={{ fontSize: 13.5, fontWeight: 600 }}>{n}</b>
       <span className="om-ell" style={{ fontFamily: mono, fontSize: 12, color: C.muted }}>{d}</span>
-      <span>{scn === "verificando" && (n === "Kit do orch" || n === "Contexto do projeto" || n === "Sprint de hoje") ? <Pill t="agent" pulse>verificando</Pill> : s === "ok" ? <Pill t="ok">em dia</Pill> : s === "bad" ? <Pill t="bad">pendente · {req === "obrigatória" ? "bloqueia" : "bloqueia"}</Pill> : <Pill t="you">aviso</Pill>}</span>
-      <span style={{ display: "flex", justifyContent: "flex-end" }}>{scn !== "verificando" && s !== "ok" && (act === "auto" ? <Btn k="primary" icon="wrench" onClick={() => say("Roda orch kit sync")}>Resolver</Btn> : act === "analyze" ? <Btn k={s === "bad" ? "primary" : "outline"} icon="sparkle" onClick={() => say("Começa a análise do projeto")}>Analisar</Btn> : act === "sprint" ? <Btn k="outline" icon="calendar" onClick={() => say("Abre a Sprint 3 começando hoje")}>Abrir a Sprint 3</Btn> : null)}</span>
+      <span>{scn === "verificando" && (n === "Arquivos do Orch Studio" || n === "Contexto do projeto" || n === "Sprint de hoje") ? <Pill t="agent" pulse>verificando</Pill> : s === "ok" ? <Pill t="ok">em dia</Pill> : s === "bad" ? <Pill t="bad">pendente · {req === "obrigatória" ? "bloqueia" : "bloqueia"}</Pill> : <Pill t="you">aviso</Pill>}</span>
+      <span style={{ display: "flex", justifyContent: "flex-end" }}>{scn !== "verificando" && s !== "ok" && (act === "auto" ? <Btn k="primary" icon="wrench" onClick={() => say("Roda orch init --update-files")}>Resolver</Btn> : act === "analyze" ? <Btn k={s === "bad" ? "primary" : "outline"} icon="sparkle" onClick={() => say("Começa a análise do projeto")}>Analisar</Btn> : act === "sprint" ? <Btn k="outline" icon="calendar" onClick={() => say("Abre a Sprint 3 começando hoje")}>Abrir a Sprint 3</Btn> : null)}</span>
     </div>)}
   </div>;
   return <div>
@@ -470,7 +470,7 @@ function DoctorMockup() {
           {scn === "contexto" && <Btn k="primary" icon="sparkle" onClick={() => say("Começa a análise")}>Analisar o projeto</Btn>}
           {scn === "primeira" && <Btn k="primary" icon="shield" onClick={() => setScn("verificando")}>Verificar agora</Btn>}
         </div>
-        {scn === "primeira" ? <Empty icon="shield" title="Nenhuma verificação ainda" text="O doctor confere Python, git, Claude Code, o kit do orch e o contexto do projeto. Depois, só volta a rodar quando o orch ou o Python mudarem." /> : table(false)}
+        {scn === "primeira" ? <Empty icon="shield" title="Nenhuma verificação ainda" text="O doctor confere Python, git, Claude Code, os arquivos do Orch Studio e o contexto do projeto. Depois, só volta a rodar quando o orch ou o Python mudarem." /> : table(false)}
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: C.faint }}><I n="term" s={14} />ou rode <span style={{ fontFamily: mono, color: C.text2, padding: "2px 8px", border: "1px solid " + C.line2, borderRadius: 6 }}>orch doctor --fix</span> no terminal<button type="button" className="ox-link" onClick={(e) => { e.stopPropagation(); say("Comando copiado"); }}><I n="copy" s={13} />Copiar</button></div>
       </>}
     </ProjShell>

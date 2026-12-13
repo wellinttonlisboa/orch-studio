@@ -1,16 +1,15 @@
-"""The files a repository receives from the kit: templates, context, configuration, the skills (flow skills and
-the /orch-* skills developers call in Claude Code), the review subagents, the Claude Code settings (hooks and
-permissions) and the CI jobs.
+"""Orch Studio files a repository receives: templates, context, configuration, flow skills, /orch-* skills,
+review subagents, Claude Code settings (hooks and permissions) and CI jobs.
 
-Installed with pip, they ship inside the package (orchstudio/assets). Run from a checkout of the kit, they are read
-straight from the kit's own folders, so there is a single source of truth.
+Installed with pip, they ship inside the package (orchstudio/assets). From a checkout of Orch Studio they are read
+from the repository's own folders, so there is a single source of truth.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-# relative path in the kit -> relative path in the target repository
+# relative path in Orch Studio -> relative path in the target repository
 ASSET_ROOTS: dict[str, str] = {
     ".orch/config.json": ".orch/config.json",
     ".orch/skills.lock.json": ".orch/skills.lock.json",
@@ -22,17 +21,14 @@ ASSET_ROOTS: dict[str, str] = {
     "ci/gitlab-ci.yml": ".orch/ci/gitlab-ci.yml",
 }
 
-# Updated by "orch init --update-kit": shared by every repository. Configuration, context and the skill
+# Updated by "orch init --update-files": shared by every repository. Configuration, context and the skill
 # registry belong to the repository and are never overwritten.
 UPDATABLE = (".orch/templates/", ".claude/skills/", ".claude/agents/", ".orch/ci/")
 
-# Merged, never overwritten: the repository keeps its own entries and gains the ones of the kit.
+# Merged, never overwritten: the repository keeps its own entries and gains the ones from Orch Studio.
 MERGED = (".claude/settings.json",)
 
-# The team's own versions of kit files: --update-kit installs these instead of the kit's, so a template or a skill
-# the team changed survives every update. `.orch/overrides/<folder>/<path>` stands for `<installed folder>/<path>`:
-# .orch/overrides/templates/feature.md replaces .orch/templates/feature.md, .orch/overrides/skills/review/SKILL.md
-# replaces .claude/skills/review/SKILL.md. A skill with an override keeps the repository's own version in the lock.
+# The team's own versions of Orch Studio files: --update-files installs these instead of the packaged ones.
 OVERRIDES = ".orch/overrides"
 OVERRIDE_ROOTS = {
     ".orch/templates/": "templates/",
@@ -55,8 +51,6 @@ def overridden_skills(repo_root: Path) -> set[str]:
     return {p.name for p in folder.iterdir() if p.is_dir()} if folder.is_dir() else set()
 
 
-# Kit skills that left the kit: --update-kit removes them from the repository (and from its skill registry).
-# They are commands of the orch-studio mod now: they run without a turn of Claude, so they spend no tokens.
 RETIRED_SKILLS = (
     "sdd-next",
     "sdd-lint",
@@ -87,9 +81,8 @@ def source_root() -> Path | None:
     return None
 
 
-def is_kit_source(path: Path) -> bool:
-    """A copy of orch-studio itself (the folder install.sh runs from), not a project: orch init never writes into it, or
-    the project files it writes (stack, settings, team) would ship to every project in the next install."""
+def is_studio_source(path: Path) -> bool:
+    """A copy of Orch Studio itself (the folder install.sh runs from), not a project: orch init never writes into it."""
     path = Path(path)
     return (
         (path / "scripts" / "orchstudio" / "__init__.py").is_file()
@@ -98,15 +91,13 @@ def is_kit_source(path: Path) -> bool:
     )
 
 
-KIT_SOURCE_MESSAGE = (
-    "{path} is the orch-studio itself (where install.sh runs), not a project: orch init does not run "
+STUDIO_SOURCE_MESSAGE = (
+    "{path} is Orch Studio itself (where install.sh runs), not a project: orch init does not run "
     "here. Open or prepare the repositories of your applications instead"
 )
 
 
 def _shipped_skills(root: Path) -> set[str] | None:
-    """The skills the kit ships: the ones of its registry. A folder left in a copy of the kit by an older version
-    (a copy made over another keeps the files that left) is not a kit skill and never reaches a repository."""
     import json
 
     try:
@@ -115,7 +106,7 @@ def _shipped_skills(root: Path) -> set[str] | None:
         return None
 
 
-def _left_the_kit(root: Path, target: str, skills: set[str] | None) -> bool:
+def _left_studio(root: Path, target: str, skills: set[str] | None) -> bool:
     from ..domain import renames
 
     if target.startswith(".claude/skills/"):
@@ -129,9 +120,6 @@ def _left_the_kit(root: Path, target: str, skills: set[str] | None) -> bool:
 
 
 def unreleased_skills(root: Path) -> list[str]:
-    """The kit's skills whose files differ from the kit's own registry: changed and not released yet. An update would
-    hand them to every repository with a registry that does not describe them, and the next update would take back
-    whatever a repository released on top of them."""
     import json
 
     from .skills import FileSkillCatalog
@@ -144,14 +132,14 @@ def unreleased_skills(root: Path) -> list[str]:
     out = []
     for name, entry in sorted(lock.items()):
         files = catalog.files(name)
-        current = (entry.get("history") or [entry])[-1]  # the registry's current release is the last of its history
+        current = (entry.get("history") or [entry])[-1]
         if files is not None and (files.sha256 != current.get("sha256") or files.version != current.get("version")):
             out.append(name)
     return out
 
 
 def iter_assets(root: Path):
-    """Yield (path inside the kit, path in the target repository) for every kit file."""
+    """Yield (path inside Orch Studio, path in the target repository) for every shipped file."""
     skills = _shipped_skills(root)
     for source, target in ASSET_ROOTS.items():
         path = root / source
@@ -162,19 +150,19 @@ def iter_assets(root: Path):
                 p for p in path.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"
             ):
                 destination = f"{target}/{file.relative_to(path).as_posix()}"
-                if not _left_the_kit(root, destination, skills):
+                if not _left_studio(root, destination, skills):
                     yield file, destination
 
 
-def merge_settings(current: str, kit: str) -> str | None:
-    """Add the kit's permission rules and hook groups to a Claude Code settings file. None when nothing changes."""
+def merge_settings(current: str, bundled: str) -> str | None:
+    """Add Orch Studio permission rules and hook groups to a Claude Code settings file. None when nothing changes."""
     import json
 
     try:
         mine = json.loads(current)
     except json.JSONDecodeError:
-        return None  # a broken file is the team's to fix; orch doctor reports it
-    theirs, before = json.loads(kit), json.dumps(mine, sort_keys=True)
+        return None
+    theirs, before = json.loads(bundled), json.dumps(mine, sort_keys=True)
     mine.setdefault("$schema", theirs.get("$schema"))
     permissions = mine.setdefault("permissions", {})
     for kind, rules in theirs.get("permissions", {}).items():
@@ -193,8 +181,6 @@ LOCK = ".orch/skills.lock.json"
 
 
 def prune_skill_permissions(repo_root: Path) -> str | None:
-    """Skill(x) rules of .claude/settings.json for skills the repository no longer has (left the kit or renamed),
-    and repeated rules, go. Plugin skills (plugin:skill) and the rest of the file stay."""
     import json
 
     path = repo_root / ".claude" / "settings.json"
@@ -228,17 +214,11 @@ def prune_skill_permissions(repo_root: Path) -> str | None:
     )
 
 
-def merge_lock(current: str, kit: str, update: bool, keep: set[str] = frozenset()) -> str | None:
-    """Bring the kit's skill releases into the repository lock (dropping retired kit skills on update).
-    None when nothing changes.
-
-    Skills the repository lacks always get the kit's entry (their files are always added). With --update-kit, whose
-    skill files are overwritten by the kit's, each kit skill also takes the kit's current version, and the kit
-    releases missing from its history are appended, so the history keeps the repository's own releases too."""
+def merge_lock(current: str, bundled: str, update: bool, keep: set[str] = frozenset()) -> str | None:
     import json
 
     try:
-        mine, theirs = json.loads(current), json.loads(kit)
+        mine, theirs = json.loads(current), json.loads(bundled)
     except json.JSONDecodeError:
         return None
     before = json.dumps(mine, sort_keys=True)
@@ -260,15 +240,13 @@ def merge_lock(current: str, kit: str, update: bool, keep: set[str] = frozenset(
     return None if after == before else json.dumps(mine, ensure_ascii=False, indent=2) + "\n"
 
 
-class PackagedKit:
-    """Copies the kit files into a repository: missing files always, shared files on request."""
+class PackagedProjectFiles:
+    """Copies Orch Studio files into a repository: missing files always, shared files on request."""
 
     def __init__(self, root: Path | None = None):
         self._root = root if root is not None else source_root()
 
     def original(self, target: str, repo_root: Path | None = None) -> str | None:
-        """The kit's own text of a file the kit installs (to tell an untouched file from one the team edited).
-        None when the kit lives inside the repository itself: then there is no separate original to compare."""
         for source, path in iter_assets(self._root):
             if path == target:
                 if repo_root is not None and source.resolve() == (repo_root / target).resolve():
@@ -286,7 +264,7 @@ class PackagedKit:
         if update:
             from . import renames
 
-            updated += renames.migrate(repo_root)  # the skill names of 1.21.0, before the kit's files land
+            updated += renames.migrate(repo_root)
         for source, target in iter_assets(self._root):
             destination = repo_root / target
             override = override_for(repo_root, target)
@@ -330,8 +308,7 @@ class PackagedKit:
 
 
 def outdated(repo_root: Path, root: Path | None = None) -> list[str]:
-    """The kit files of a repository that differ from this kit's (or are missing): what orch init --update-kit
-    would write. Configuration, context and the merged files are the repository's and never count."""
+    """Orch Studio files in a repository that differ from this version (what orch init --update-files would write)."""
     root = root if root is not None else source_root()
     if root is None:
         return []

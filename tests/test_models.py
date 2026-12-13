@@ -7,10 +7,10 @@ import sys
 import unittest
 from pathlib import Path
 
-from tests.test_cli import KIT
+from tests.test_cli import STUDIO_ROOT
 from tests.test_orchestrator import FakeAgentCase
 
-sys.path.insert(0, str(KIT / "scripts"))
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.application.ports import AgentRequest
 from orchstudio.domain.models import Choice, ModelLayers, ModelPolicy

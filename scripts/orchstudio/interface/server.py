@@ -30,7 +30,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 from .. import VERSION
 from ..application.errors import Blocked, FlowError, NotFound
 from ..domain.enums import ArtifactKind
-from ..infrastructure import kit, updates, workspace
+from ..infrastructure import project_files, updates, workspace
 from ..infrastructure.git_panel import GitError, GitPanel
 from ..infrastructure.live_feed import LiveFeed, last_action
 from ..infrastructure.live_feed import history as live_history
@@ -483,7 +483,7 @@ class Studio:
                     [
                         {"id": p.id, "name": p.name, "path": p.path}
                         for p in chosen
-                        if (Path(p.path) / ".orch").is_dir() and not kit.is_kit_source(Path(p.path))
+                        if (Path(p.path) / ".orch").is_dir() and not project_files.is_studio_source(Path(p.path))
                     ]
                 )
             except RuntimeError as error:
@@ -547,8 +547,8 @@ class Studio:
             return {"editor": used}
         if rest == ["init"]:
             return self._init(pid, root)
-        if rest == ["kit"]:
-            return self._update_kit(pid, root)
+        if rest == ["files"]:
+            return self._update_files(pid, root)
         if rest == ["reveal"]:
             try:
                 return {"opened": workspace.reveal(root)}
@@ -798,19 +798,19 @@ class Studio:
             return {}
 
     def project_view(self, project: workspace.Project) -> dict:
-        """A project for the list: where it is, and how many kit files an update would bring."""
+        """A project for the list: where it is, and how many Orch Studio files an update would bring."""
         view = project.to_dict()
         root = Path(project.path)
-        view["kit_outdated"] = len(kit.outdated(root)) if view["initialized"] else 0
+        view["files_outdated"] = len(project_files.outdated(root)) if view["initialized"] else 0
         return view
 
-    def _update_kit(self, pid: str, root: Path) -> dict:
-        """orch init --update-kit in one project: its skills, templates and subagents become this orch's."""
+    def _update_files(self, pid: str, root: Path) -> dict:
+        """orch init --update-files in one project: its skills, templates and subagents become this orch's."""
         if not (root / ".orch").is_dir():
             raise FlowError("prepare the project for orch first")
         code = "import sys; from orchstudio.interface.cli import main; sys.exit(main())"
         proc = subprocess.run(
-            [sys.executable, "-c", code, "init", "--update-kit", "--no-input"],
+            [sys.executable, "-c", code, "init", "--update-files", "--no-input"],
             cwd=root,
             capture_output=True,
             text=True,
@@ -818,7 +818,7 @@ class Studio:
             env={**self.env, "ORCH_NO_INDEX": "1", "PYTHONPATH": str(Path(__file__).resolve().parents[2])},
         )
         if proc.returncode != 0:
-            raise FlowError((proc.stderr or proc.stdout).strip()[-2000:] or "orch init --update-kit failed")
+            raise FlowError((proc.stderr or proc.stdout).strip()[-2000:] or "orch init --update-files failed")
         return self.project_view(self.project(pid))
 
     def restart(self) -> None:
@@ -1209,14 +1209,14 @@ class StudioHTTPServer(ThreadingHTTPServer):
         super().handle_error(request, client_address)
 
 
-# What the studio may still do while orch doctor has pending items: fix them (health, init, kit, sprints), and the
+# What the studio may still do while orch doctor has pending items: fix them (health, init, files, sprints), and the
 # housekeeping that runs no flow command.
 UNGATED_POSTS = (
     ["health"],
     ["init"],
     ["init", "analyze"],
     ["init", "stop"],
-    ["kit"],
+    ["files"],
     ["forget"],
     ["editor"],
     ["reveal"],

@@ -47,7 +47,7 @@ export const PART_COLOR: Record<StepModel["part"], string> = {
   Learn: "#22d3ee",
 };
 
-/** What each step does (the skill of the kit it runs), to choose its model knowing the work. */
+/** What each step does (the skill it runs), to choose its model knowing the work. */
 export const STEP_INFO: Record<string, string> = {
   specify: "Transforma o card do backlog no spec.md: critérios Dado/Quando/Então e requisitos não funcionais.",
   triage: "Diagnostica bug ou incidente: reprodução, impacto, severidade e causa raiz; também o postmortem.",

@@ -6,9 +6,9 @@ import json
 import sys
 import unittest
 
-from tests.test_cli import KIT, CliTestCase
+from tests.test_cli import STUDIO_ROOT, CliTestCase
 
-sys.path.insert(0, str(KIT / "scripts"))
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.domain.sprints import Sprint, SprintCalendar
 
@@ -110,7 +110,7 @@ class SprintCliTest(CliTestCase):
         r = self.repo
         r.orch("new", "80", "--type", "feature", "--title", "Um")
         r.orch("new", "81", "--type", "bug", "--title", "Dois")
-        sys.path.insert(0, str(KIT / "scripts"))
+        sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
         import os
 
         from orchstudio.interface.container import Container
@@ -138,7 +138,7 @@ if __name__ == "__main__":
 
 class SprintTeamTest(unittest.TestCase):
     def test_the_team_has_who_created_cards_and_who_decided_on_them(self):
-        sys.path.insert(0, str(KIT / "scripts"))
+        sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
         from orchstudio.interface.sprint_report import _deciders, _developers
 
         events = [

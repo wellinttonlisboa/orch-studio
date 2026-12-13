@@ -11,9 +11,9 @@ import time
 import unittest
 from pathlib import Path
 
-from tests.test_cli import FAKE_SUITE, KIT, CliTestCase
+from tests.test_cli import FAKE_SUITE, STUDIO_ROOT, CliTestCase
 
-sys.path.insert(0, str(KIT / "scripts"))
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.domain.orchestration import Completion, History, history_from
 
@@ -60,7 +60,7 @@ class FakeAgentCase(CliTestCase):
             "agent.log\nreports/\ntarget/\n.orch/orch.db\n.orch/cache/\n", encoding="utf-8"
         )
         self.configure()
-        r.commit("kit")
+        r.commit("orch-files")
 
     def configure(self, **orchestrator):
         cfg = self.repo.path / ".orch" / "config.json"

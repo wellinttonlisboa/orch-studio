@@ -719,8 +719,8 @@
       ]
     },
     "orch-init": {
-      "version": "1.3.2",
-      "sha256": "c4e1503a040642041085244f180248f7fdf73fddb3f85905d51e845f61de17db",
+      "version": "1.3.3",
+      "sha256": "ab598cdccef56b0300c7b80ce1f3d1d99a0554cf4820b68b37aefe71c9cca886",
       "history": [
         {
           "version": "1.0.0",
@@ -791,6 +791,16 @@
           "note": "o texto fala do desenvolvedor em vez de pessoa",
           "commit": "",
           "previous": "1.3.1"
+        },
+        {
+          "version": "1.3.3",
+          "sha256": "ab598cdccef56b0300c7b80ce1f3d1d99a0554cf4820b68b37aefe71c9cca886",
+          "released_at": "2026-12-13T05:16:04+00:00",
+          "released_by": "Wellintton Lisboa",
+          "bump": "patch",
+          "note": "Renomeia --update-kit para --update-files nos textos",
+          "commit": "3a47e3f",
+          "previous": "1.3.2"
         }
       ]
     },

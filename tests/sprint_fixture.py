@@ -35,9 +35,9 @@ def pass_doctor(root: Path, env: dict | None = None) -> str:
     import subprocess
     import sys
 
-    kit = Path(__file__).resolve().parents[1]
+    repo = Path(__file__).resolve().parents[1]
     proc = subprocess.run(
-        [sys.executable, str(kit / "scripts" / "orch.py"), "doctor", "--fix", "--yes", "--no-input"],
+        [sys.executable, str(repo / "scripts" / "orch.py"), "doctor", "--fix", "--yes", "--no-input"],
         cwd=root,
         capture_output=True,
         text=True,

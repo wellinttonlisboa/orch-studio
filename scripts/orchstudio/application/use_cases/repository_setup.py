@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ...domain import project_profile as profile_text
 from ..errors import FlowError
-from ..ports import AgentsGuide, KitInstaller, ProjectScanner, TemplateCatalog, VersionControl, Workspace
+from ..ports import AgentsGuide, ProjectFilesInstaller, ProjectScanner, TemplateCatalog, VersionControl, Workspace
 
 FLOW_TEMPLATE = "agents-flow.md"
 PROJECT_BLOCKS = ("project", "stack", "map", "architecture", "conventions")
@@ -54,31 +54,36 @@ class InitRepository:
         workspace: Workspace,
         agents: AgentsGuide,
         templates: TemplateCatalog,
-        kit: KitInstaller | None = None,
+        project_files: ProjectFilesInstaller | None = None,
         scanner: ProjectScanner | None = None,
         today: str = "",
     ):
-        self._workspace, self._agents, self._templates, self._kit = workspace, agents, templates, kit
+        self._workspace, self._agents, self._templates, self._project_files = (
+            workspace,
+            agents,
+            templates,
+            project_files,
+        )
         self._scanner, self._today = scanner, today
 
-    def execute(self, link_claude: bool, update_kit: bool = False) -> list[str]:
-        if update_kit and self._kit is not None and (pending := self._kit.unreleased()):
-            # The kit is the source of every repository's skills: what reaches them must be released in the kit first.
+    def execute(self, link_claude: bool, update_files: bool = False) -> list[str]:
+        if update_files and self._project_files is not None and (pending := self._project_files.unreleased()):
             raise FlowError(
-                f"the kit has {len(pending)} skill(s) changed without a release ({', '.join(pending)}): "
-                f"release them in the orch-studio folder first (orch skills release <skill> --bump patch "
-                f'--note "..."), then update the kit'
+                f"Orch Studio has {len(pending)} skill(s) changed without a release ({', '.join(pending)}): "
+                f"release them in the Orch Studio repository first (orch skills release <skill> --bump patch "
+                f'--note "..."), then update the project files'
             )
         notes = self._workspace.prepare()
-        if self._kit is not None:
-            added, updated = self._kit.install(self._workspace.root, update_kit)
+        if self._project_files is not None:
+            added, updated = self._project_files.install(self._workspace.root, update_files)
             if added:
                 notes.append(
-                    f"kit: {len(added)} file(s) added (templates, context, skills, subagents, Claude Code settings, CI jobs)"
+                    f"Orch Studio files: {len(added)} added (templates, context, skills, subagents, "
+                    f"Claude Code settings, CI jobs)"
                 )
             if updated:
                 notes.append(
-                    f"kit: {len(updated)} shared file(s) updated; review the diff and release "
+                    f"Orch Studio files: {len(updated)} shared file(s) updated; review the diff and release "
                     f"changed skills with orch skills release"
                 )
                 notes += [f"  {path}" for path in updated]
@@ -90,7 +95,7 @@ class InitRepository:
 
     def _detect(self) -> list[str]:
         """What the files tell, written where nobody wrote yet: AGENTS.md stack and map, .orch/context/stack.md and
-        testing.md while they are the kit's examples, and test suites while .orch/config.json has the kit's."""
+        testing.md while they are Orch Studio's examples, and test suites while .orch/config.json has Orch Studio's."""
         profile = self._scanner.scan()
         if profile.empty:
             return ["no source code found: the init skill fills AGENTS.md and .orch/context/ when there is code"]
@@ -112,7 +117,7 @@ class InitRepository:
         ):
             target = f".orch/context/{name}"
             path = root / target
-            original = self._kit.original(target, root) if self._kit else None
+            original = self._project_files.original(target, root) if self._project_files else None
             if path.exists() and original is not None and path.read_text(encoding="utf-8") == original:
                 path.write_text(text, encoding="utf-8")
                 notes.append(f"{target}: filled from the files")
@@ -145,14 +150,16 @@ class InitRepository:
     def _suites(self, profile) -> list[str]:
         suites = profile_text.test_suites(profile)
         path = self._workspace.root / ".orch" / "config.json"
-        original = self._kit.original(".orch/config.json", self._workspace.root) if self._kit else None
+        original = (
+            self._project_files.original(".orch/config.json", self._workspace.root) if self._project_files else None
+        )
         if not suites or not path.exists() or original is None:
             return []
         try:
-            config, kit = json.loads(path.read_text(encoding="utf-8")), json.loads(original)
+            config, bundled = json.loads(path.read_text(encoding="utf-8")), json.loads(original)
         except ValueError:
             return []
-        if config.get("test_suites") != kit.get("test_suites"):
+        if config.get("test_suites") != bundled.get("test_suites"):
             return []  # the team already set its suites
         config["test_suites"] = suites
         path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

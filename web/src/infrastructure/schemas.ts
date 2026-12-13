@@ -285,11 +285,11 @@ export const project = z
     initialized: z.boolean().catch(false),
     git: z.boolean().catch(false),
     branch: z.string().catch(""),
-    kit_outdated: z.number().catch(0),
+    files_outdated: z.number().catch(0),
     owner: z.string().catch(""),
     owner_name: z.string().catch(""),
   })
-  .transform(({ kit_outdated, owner_name, ...p }) => ({ ...p, kitOutdated: kit_outdated, ownerName: owner_name }));
+  .transform(({ files_outdated, owner_name, ...p }) => ({ ...p, filesOutdated: files_outdated, ownerName: owner_name }));
 
 export const updateCheck = z.object({
   current: z.string().catch(""),
@@ -314,7 +314,7 @@ export const updateJob = z
     log: text,
     steps: list(
       z.object({
-        id: z.enum(["pull", "skills", "install", "app", "mod", "kit", "restart"]),
+        id: z.enum(["pull", "skills", "install", "app", "mod", "files", "restart"]),
         status: z.enum(["pending", "running", "done", "failed", "skipped"]).catch("pending"),
         seconds: z.number().catch(0),
         detail: text,

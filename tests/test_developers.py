@@ -9,9 +9,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.test_cli import KIT, CliTestCase
+from tests.test_cli import STUDIO_ROOT, CliTestCase
 
-sys.path.insert(0, str(KIT / "scripts"))
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.domain.identity import Identity, developer_id, register
 from orchstudio.domain.sprints import Sprint, SprintCalendar, add_working_days, card_sprint
@@ -178,7 +178,7 @@ class PeopleAndSprintsCliTest(CliTestCase):
         subprocess.run(["git", "init", "-q"], cwd=outside, check=True)
         subprocess.run(["git", "config", "user.email", "bia@example.com"], cwd=outside, check=True)
         proc = subprocess.run(
-            [sys.executable, str(KIT / "scripts" / "orch.py"), "whoami", "--setup"],
+            [sys.executable, str(STUDIO_ROOT / "scripts" / "orch.py"), "whoami", "--setup"],
             cwd=outside,
             capture_output=True,
             text=True,

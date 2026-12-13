@@ -70,10 +70,10 @@ class JsonTeamFile:
         self.path = orch_dir / "team.json"
 
     def available(self) -> bool:
-        from .kit import is_kit_source
+        from .project_files import is_studio_source
 
-        # only inside a project with orch: the kit itself (where its skills are released) is not one
-        return self._orch_dir.is_dir() and not is_kit_source(self._orch_dir.parent)
+        # only inside a project with orch: Orch Studio itself (where its skills are released) is not one
+        return self._orch_dir.is_dir() and not is_studio_source(self._orch_dir.parent)
 
     def load(self) -> dict:
         data = _read_json(self.path, {})

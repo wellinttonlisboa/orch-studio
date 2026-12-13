@@ -82,7 +82,7 @@ Clone/cópia: `tests/test_f4b_projection.py::F4bCloneTest` — projeto copiado +
 | D5 | Ingestão incremental da projeção (evitar rebuild completo a cada `board()`) |
 | D6 | Settings no banco global |
 | D7 | UTC consistente em timestamps da projeção |
-| — | Renomear “kit” (PR dedicado, fora do escopo F4b) |
+| — | Renomear produto/arquivos (2.13.0, ver `docs/relatorio-rename-orch-studio-2.13.md`) |
 | — | Endpoint CLI/API público para `ReassignCardOwner` (use case já existe) |
 
 ## Arquivos principais

@@ -7,9 +7,9 @@ The skill is also the name of its stage (flows.PRODUCER), so stages follow. Sinc
 spec-kit too: spec.md, plan.md (the technical analysis and the test plan, once design.md), tasks.md. The analysis
 is the artifact `analysis` (once `design`); gate 1 approves `spec`, gate 2 approves `plan` (once `spec`).
 
-`orch init --update-kit` rewrites a repository once (infrastructure/renames.py): skill folders, the skill registry,
+`orch init --update-files` rewrites a repository once (infrastructure/renames.py): skill folders, the skill registry,
 card files, front matter, activity keys, skills and artifacts in the event logs, the model rules of the config, the
-skill permissions and the kit templates.
+skill permissions and Orch Studio templates.
 """
 
 from __future__ import annotations

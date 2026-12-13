@@ -95,7 +95,7 @@ CATALOG = (
     {"name": "fable", "label": "Fable", "cost": 4, "for": "o mais capaz"},
 )
 NAMES = tuple(m["name"] for m in CATALOG)
-# The steps an agent runs (the skills of the kit that run on a card or on the project), in the order of the journey,
+# The steps an agent runs (the skills of Orch Studio that run on a card or on the project), in the order of the journey,
 # each in its part. The skills a developer runs in the chat (orch, orch-approve, orch-init, init) have no model here.
 PARTS = ("Refine", "Plan", "Build", "Ship", "Learn")
 STEPS = (

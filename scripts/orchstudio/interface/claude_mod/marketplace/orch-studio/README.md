@@ -1,7 +1,7 @@
 # orch-studio
 
 O mod do orch-studio para o Claude Code no terminal (v2.1.287 ou mais novo). Instale com `orch mod install` (o
-`install.sh` do kit já faz isso; a atualização pelo studio e o `orch init --update-kit` também).
+`install.sh` do Orch Studio já faz isso; a atualização pelo studio e o `orch init --update-files` também).
 
 - `/orch-studio` abre o painel Orch Studio, com as abas Board, Card, Runs, Commit e Usage (teclas 1 a 5). Decide
   gates, roda agentes, faz stage, commit e push, e mostra os tokens por período, sem um turno do Claude. A tecla `o`

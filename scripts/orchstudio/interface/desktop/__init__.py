@@ -26,7 +26,7 @@ BUNDLE_ID = "dev.orchstudio.studio"
 EXECUTABLE = "OrchStudio"
 DEFAULT_DIR = Path.home() / "Applications"
 URL_SCHEME = "orchstudio"
-# Runs the CLI with the Python that runs this one (pipx venv or checkout), so the app follows the installed kit.
+# Runs the CLI with the Python that runs this one (pipx venv or checkout), so the app follows the installed Orch Studio.
 CLI = "import sys; from orchstudio.interface.cli import main; sys.exit(main())"
 
 

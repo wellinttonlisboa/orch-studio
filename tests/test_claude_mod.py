@@ -8,16 +8,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KIT / "scripts"))
+STUDIO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio import VERSION
 from orchstudio.domain.guardrails import forbidden_command
-from orchstudio.infrastructure.kit import RETIRED_SKILLS, PackagedKit, iter_assets
+from orchstudio.infrastructure.project_files import RETIRED_SKILLS, PackagedProjectFiles, iter_assets
 from orchstudio.interface import claude_mod
 from tests.sprint_fixture import open_sprint, pass_doctor
 
-ORCH = [sys.executable, str(KIT / "scripts" / "orch.py")]
+ORCH = [sys.executable, str(STUDIO_ROOT / "scripts" / "orch.py")]
 PLUGIN = claude_mod.MARKETPLACE_DIR / "orch-studio"
 
 
@@ -119,33 +119,33 @@ class ModPackageTest(unittest.TestCase):
         self.assertEqual(json.loads((PLUGIN / "hooks" / "hooks.json").read_text())["modules"], ["./register.js"])
 
     def test_retired_skills_are_gone_from_the_kit_and_from_its_registry(self):
-        lock = json.loads((KIT / ".orch" / "skills.lock.json").read_text())["skills"]
+        lock = json.loads((STUDIO_ROOT / ".orch" / "skills.lock.json").read_text())["skills"]
         for name in RETIRED_SKILLS:
-            self.assertFalse((KIT / ".claude" / "skills" / name).exists(), name)
+            self.assertFalse((STUDIO_ROOT / ".claude" / "skills" / name).exists(), name)
             self.assertNotIn(name, lock)
 
-    def test_update_kit_removes_retired_skills_from_a_repository(self):
+    def test_update_files_removes_retired_skills_from_a_repository(self):
         repo = Path(tempfile.mkdtemp())
         old = repo / ".claude" / "skills" / "sdd-next"
         old.mkdir(parents=True)
         (old / "SKILL.md").write_text("---\nname: sdd-next\n---\n")
         (repo / ".orch").mkdir()
         (repo / ".orch" / "skills.lock.json").write_text(json.dumps({"skills": {"sdd-next": {"version": "1.0.0"}}}))
-        PackagedKit(KIT).install(repo, update=True)
+        PackagedProjectFiles(STUDIO_ROOT).install(repo, update=True)
         self.assertFalse(old.exists())
         self.assertNotIn("sdd-next", json.loads((repo / ".orch" / "skills.lock.json").read_text())["skills"])
 
     def test_a_kit_copied_over_an_older_one_ships_none_of_the_files_that_left(self):
         import shutil
 
-        kit = Path(tempfile.mkdtemp()) / "kit"
-        shutil.copytree(KIT / ".orch", kit / ".orch")
-        shutil.copytree(KIT / ".claude", kit / ".claude")
+        studio_copy = Path(tempfile.mkdtemp()) / "studio-copy"
+        shutil.copytree(STUDIO_ROOT / ".orch", studio_copy / ".orch")
+        shutil.copytree(STUDIO_ROOT / ".claude", studio_copy / ".claude")
         for name in ("sdd-run", "build", "brief"):  # retired, renamed, and one the registry does not know
-            (kit / ".claude" / "skills" / name).mkdir()
-            (kit / ".claude" / "skills" / name / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
-        (kit / ".orch" / "templates" / "design.md").write_text("# velho\n")
-        targets = {target for _, target in iter_assets(kit)}
+            (studio_copy / ".claude" / "skills" / name).mkdir()
+            (studio_copy / ".claude" / "skills" / name / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
+        (studio_copy / ".orch" / "templates" / "design.md").write_text("# velho\n")
+        targets = {target for _, target in iter_assets(studio_copy)}
         self.assertIn(".claude/skills/review/SKILL.md", targets)
         self.assertFalse({t for t in targets if t.split("/")[2:3] in (["sdd-run"], ["build"], ["brief"])})
         self.assertNotIn(".orch/templates/design.md", targets)
@@ -170,7 +170,7 @@ class ModPackageTest(unittest.TestCase):
                 }
             )
         )
-        PackagedKit(kit).install(repo, update=True)
+        PackagedProjectFiles(studio_copy).install(repo, update=True)
         skills = {p.name for p in (repo / ".claude" / "skills").iterdir()}
         self.assertFalse({"sdd-run", "build", "brief"} & skills)
         self.assertIn("implement", skills)

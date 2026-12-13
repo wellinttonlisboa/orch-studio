@@ -471,7 +471,7 @@ function SetupSteps({ scn, say, mono }: { scn: "ligar" | "semclaude" | "setup" |
   const S: { ic: string; t: string; d: string; cta: string; done: string; next: string }[] = [
     { ic: "bot", t: "Ligar ao Claude Code", d: scn === "semclaude" ? "O Claude Code não está instalado nesta máquina. Instale com: curl -fsSL https://claude.ai/install.sh | bash" : "Cria o CLAUDE.md e a pasta .claude/ com as skills, os subagentes e as permissões do fluxo.", cta: scn === "semclaude" ? "Verificar de novo" : "Ligar ao Claude Code", done: "CLAUDE.md e .claude/ criados", next: "criar o CLAUDE.md" },
     { ic: "sparkle", t: "Analisar o projeto", d: scn === "setup" ? "A skill init está lendo o código e preenche o AGENTS.md e o .orch/context/. Leva alguns minutos." : "Preenche o AGENTS.md (arquitetura, convenções) para os agentes entenderem o projeto antes de escrever.", cta: "Ver o que está lendo", done: "AGENTS.md e contexto prontos", next: "ler o código" },
-    { ic: "pulse", t: "Conferir a saúde", d: "O doctor confere git, versões do kit e o contexto. Pendências obrigatórias travam os agentes.", cta: "Rodar o doctor", done: "Doctor em dia", next: "rodar o doctor" },
+    { ic: "pulse", t: "Conferir a saúde", d: "O doctor confere git, arquivos do Orch Studio e o contexto. Pendências obrigatórias travam os agentes.", cta: "Rodar o doctor", done: "Doctor em dia", next: "rodar o doctor" },
     { ic: "rocket", t: "Pronto para os agentes", d: "Cards e sessões liberados. O primeiro card pode começar pelo refinamento.", cta: "Criar o primeiro card", done: "Cards e sessões liberados", next: "criar o primeiro card" },
   ];
   return (
@@ -646,11 +646,11 @@ function ProjectMockup() {
                   <span style={{ width: 36, height: 36, borderRadius: 10, display: "grid", placeItems: "center", background: C.raised, color: "#fca5a5", border: "1px solid #f8717150", flex: "none" }}><Ico n="alert" s={18} /></span>
                   <div><div style={{ ...ttl, fontSize: 16 }}>O orch está parado neste projeto</div><div style={{ fontSize: 13, color: C.muted }}>1 pendência obrigatória. Os agentes voltam assim que ela for resolvida.</div></div>
                 </div>
-                {[["ok", "Repositório git", "branch main, sem mudanças pendentes"], ["ok", "Claude Code ligado ao projeto", "hooks do orch instalados"], ["bad", "Kit do orch desatualizado", "skills e templates na 2.11; o studio está na 2.12.0"], ["warn", "Contexto do projeto com 9 dias", "recomendado reler o código; não bloqueia"]].map(([k, t, d]) => (
+                {[["ok", "Repositório git", "branch main, sem mudanças pendentes"], ["ok", "Claude Code ligado ao projeto", "hooks do orch instalados"], ["bad", "Arquivos do Orch Studio desatualizados", "skills e templates na 2.11; o studio está na 2.12.0"], ["warn", "Contexto do projeto com 9 dias", "recomendado reler o código; não bloqueia"]].map(([k, t, d]) => (
                   <div key={t} style={{ display: "grid", gridTemplateColumns: "20px minmax(0,1fr) auto", alignItems: "center", columnGap: 10, padding: "10px 12px", borderRadius: 10, border: "1px solid " + C.line, background: C.panel2 }}>
                     <span style={{ color: k === "ok" ? C.okInk : k === "bad" ? "#fca5a5" : C.youInk, display: "grid" }}><Ico n={k === "ok" ? "check" : k === "bad" ? "x" : "alert"} s={16} /></span>
                     <span style={{ minWidth: 0 }}><span style={{ fontWeight: 600 }}>{t}</span><span style={{ display: "block", fontSize: 12, color: C.faint }}>{d}</span></span>
-                    {k === "bad" ? <button type="button" className="om-b" onClick={() => say("Roda orch doctor --fix kit")} style={bs("linear-gradient(135deg," + C.violet + "," + C.violet2 + ")", "#fff", { height: 32 })}>Atualizar o kit</button> : k === "warn" ? <button type="button" className="om-b" onClick={() => say("Roda a skill init em segundo plano")} style={bs("transparent", C.text, { height: 32, border: "1px solid " + C.line2 })}>Reler o código</button> : <span />}
+                    {k === "bad" ? <button type="button" className="om-b" onClick={() => say("Roda orch doctor --fix files")} style={bs("linear-gradient(135deg," + C.violet + "," + C.violet2 + ")", "#fff", { height: 32 })}>Atualizar arquivos do Orch Studio</button> : k === "warn" ? <button type="button" className="om-b" onClick={() => say("Roda a skill init em segundo plano")} style={bs("transparent", C.text, { height: 32, border: "1px solid " + C.line2 })}>Reler o código</button> : <span />}
                   </div>
                 ))}
               </div>

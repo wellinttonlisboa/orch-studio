@@ -10,9 +10,9 @@ import unittest
 import urllib.request
 from pathlib import Path
 
-from tests.test_cli import FAKE_SUITE, KIT, CliTestCase
+from tests.test_cli import FAKE_SUITE, STUDIO_ROOT, CliTestCase
 
-sys.path.insert(0, str(KIT / "scripts"))
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.domain.testing import ExecutedTest, aggregate, case_ids_in_test_name
 from orchstudio.infrastructure.markdown import parse, upsert_table_rows

@@ -9,14 +9,14 @@ import subprocess
 import sys
 import unittest
 
-from tests.test_cli import KIT, CliTestCase
+from tests.test_cli import STUDIO_ROOT, CliTestCase
 
-sys.path.insert(0, str(KIT / "scripts"))
+sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 
 from orchstudio.application.use_cases.developers import ManageSprints
 from orchstudio.application.use_cases.integrations import DescribeCard
 from orchstudio.domain.sprints import Sprint
-from orchstudio.infrastructure.kit import RETIRED_SKILLS
+from orchstudio.infrastructure.project_files import RETIRED_SKILLS
 from orchstudio.infrastructure.trackers import RedmineTracker
 from orchstudio.interface.questions import FIELDS, Questionnaire, equivalent, interactive_session
 
@@ -40,7 +40,7 @@ FIXED_CLOCK = type("Clock", (), {"now": lambda _self: "2026-12-09T10:00:00-03:00
 class FakeContainer:
     """Only what the questions of `orch new` read: the branch, the card in the tracker, the sprints, the root."""
 
-    def __init__(self, branch="feature/4821-agenda-csv", card=None, root=KIT):
+    def __init__(self, branch="feature/4821-agenda-csv", card=None, root=STUDIO_ROOT):
         self.vcs = type("Vcs", (), {"branch": lambda _self: branch})()
         self._card, self.config = card or {}, FakeConfig(root)
         self.clock = FIXED_CLOCK
@@ -153,7 +153,7 @@ class CardSuggestionTest(unittest.TestCase):
         from orchstudio.interface.questions import card_from_branch
 
         c = FakeContainer(branch="feature/APP-12-agenda")
-        c.config = FakeConfig(KIT, r"([A-Z][A-Z0-9]+-\d+)")
+        c.config = FakeConfig(STUDIO_ROOT, r"([A-Z][A-Z0-9]+-\d+)")
         self.assertEqual("APP-12", card_from_branch(c, None))
 
     def test_offline_or_unknown_tracker_means_no_suggestion(self):
@@ -264,7 +264,7 @@ class ClaudeCodeHarnessTest(CliTestCase):
         # A developer's command is a skill when it needs Claude (a conversation); the others are commands of the mod
         # (register.js), which ask in Claude Code dialogs and run without a turn of Claude.
         mod = (
-            KIT
+            STUDIO_ROOT
             / "scripts"
             / "orchstudio"
             / "interface"
@@ -442,20 +442,20 @@ class ClaudeCodeHarnessTest(CliTestCase):
         )
 
     def test_init_merges_the_kit_settings_into_the_team_settings(self):
-        from orchstudio.infrastructure.kit import merge_settings
+        from orchstudio.infrastructure.project_files import merge_settings
 
-        kit = (KIT / ".claude" / "settings.json").read_text(encoding="utf-8")
+        bundled = (STUDIO_ROOT / ".claude" / "settings.json").read_text(encoding="utf-8")
         team = json.dumps(
             {
                 "permissions": {"allow": ["Bash(make *)"]},
                 "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "make fmt"}]}]},
             }
         )
-        merged = json.loads(merge_settings(team, kit))
+        merged = json.loads(merge_settings(team, bundled))
         self.assertIn("Bash(make *)", merged["permissions"]["allow"])
         self.assertIn("Bash(orch ask *)", merged["permissions"]["allow"])
         self.assertEqual(["make fmt", "orch hook stop"], [g["hooks"][0]["command"] for g in merged["hooks"]["Stop"]])
-        self.assertIsNone(merge_settings(json.dumps(merged), kit))
+        self.assertIsNone(merge_settings(json.dumps(merged), bundled))
 
     def test_doctor_reports_each_check_with_a_fix(self):
         report = json.loads(self.repo.orch("doctor", "--json", expect=None))
@@ -466,7 +466,7 @@ class ClaudeCodeHarnessTest(CliTestCase):
             "git-user",
             "claude",
             "repository",
-            "kit",
+            "files",
             "hooks",
             "subagents",
             "skills",
@@ -474,7 +474,7 @@ class ClaudeCodeHarnessTest(CliTestCase):
         ):
             self.assertIn(name, checks)
         self.assertEqual({"machine"}, {checks[k]["scope"] for k in ("python", "git", "git-user", "claude")})
-        self.assertEqual({"repo"}, {checks[k]["scope"] for k in ("kit", "hooks", "skills", "sprint")})
+        self.assertEqual({"repo"}, {checks[k]["scope"] for k in ("files", "hooks", "skills", "sprint")})
         self.assertTrue(checks["hooks"]["ok"] and checks["subagents"]["ok"] and checks["skills"]["ok"])
         if not checks["claude"]["ok"]:
             self.assertIn("brew install --cask claude-code", checks["claude"]["fix"])
@@ -521,10 +521,10 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class KitUpdateTest(CliTestCase):
-    """A repository prepared with an older kit gets the new skills, hooks and releases with orch init --update-kit."""
+class FilesUpdateTest(CliTestCase):
+    """A repository prepared with an older Orch Studio files get the new skills, hooks and releases with orch init --update-files."""
 
-    def test_update_kit_brings_new_skills_settings_and_their_releases(self):
+    def test_update_files_brings_new_skills_settings_and_their_releases(self):
         import shutil
 
         r = self.repo
@@ -548,7 +548,7 @@ class KitUpdateTest(CliTestCase):
         settings.write_text(json.dumps(data), encoding="utf-8")
 
         proc = subprocess.run(
-            [sys.executable, str(KIT / "scripts" / "orch.py"), "init", "--update-kit", "--no-input"],
+            [sys.executable, str(STUDIO_ROOT / "scripts" / "orch.py"), "init", "--update-files", "--no-input"],
             cwd=r.path,
             capture_output=True,
             text=True,
@@ -561,10 +561,12 @@ class KitUpdateTest(CliTestCase):
         self.assertTrue((r.path / ".claude" / "skills" / "converge" / "SKILL.md").is_file())
         self.assertIn("UserPromptSubmit", json.loads(settings.read_text(encoding="utf-8"))["hooks"])
         lock = json.loads(lock_path.read_text(encoding="utf-8"))["skills"]
-        kit = json.loads((KIT / ".orch" / "skills.lock.json").read_text(encoding="utf-8"))["skills"]["orch-approve"]
-        self.assertEqual(kit["version"], lock["orch-approve"]["version"])
+        entry = json.loads((STUDIO_ROOT / ".orch" / "skills.lock.json").read_text(encoding="utf-8"))["skills"][
+            "orch-approve"
+        ]
+        self.assertEqual(entry["version"], lock["orch-approve"]["version"])
         self.assertEqual(
-            ["1.0.0"] + [h["version"] for h in kit["history"][1:]],
+            ["1.0.0"] + [h["version"] for h in entry["history"][1:]],
             [h["version"] for h in lock["orch-approve"]["history"]],
         )
         self.assertIn("converge", lock)

@@ -79,8 +79,8 @@ export class HttpStudioApi implements StudioApi {
   async forgetProject(pid: string) {
     await this.request("POST", `${this.p(pid)}/forget`, null, {});
   }
-  updateKit(pid: string) {
-    return this.request("POST", `${this.p(pid)}/kit`, schema.project, {});
+  updateProjectFiles(pid: string) {
+    return this.request("POST", `${this.p(pid)}/files`, schema.project, {});
   }
   async revealProject(pid: string) {
     await this.request("POST", `${this.p(pid)}/reveal`, null, {});
