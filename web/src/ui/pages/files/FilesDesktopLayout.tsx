@@ -12,6 +12,7 @@ import { FilesTreeNode } from "./files-tree.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
+import { selectClassName } from "../../../shared/ui/ds/legacy-choice.tsx";
 
 export type FilesGitAt = { change: string | null; commit: string | null };
 
@@ -165,7 +166,7 @@ export function FilesDesktopLayout({
                 />
               )}
               <select
-                className="select h-9 rounded-lg border border-line-2 bg-panel px-2 text-xs"
+                className={selectClassName("h-9 border-line-2")}
                 aria-label={t("ui.code.theme")}
                 value={codeTheme}
                 onChange={(e) => prefs.setCodeTheme(e.target.value as CodeTheme)}

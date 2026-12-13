@@ -11,6 +11,12 @@ export { EmptyState } from "./empty-state.tsx";
 export { Skeleton } from "./skeleton.tsx";
 export { Kbd } from "./kbd.tsx";
 export { inputClassName } from "./input.tsx";
+export {
+  checkChoiceClassName,
+  optionChoiceClassName,
+  radioChoiceClassName,
+  selectClassName,
+} from "./legacy-choice.tsx";
 export { Count } from "./count.tsx";
 export { ProgressBar } from "./progress-bar.tsx";
 export { KpiCard } from "./kpi-card.tsx";
