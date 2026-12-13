@@ -8,21 +8,11 @@ import { pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const TRANSLATIONS_PATH = path.join(import.meta.dirname, "orphan-translations.json");
-const SCAN_ROOTS = [
-  path.join(ROOT, "src"),
-  path.join(ROOT, "test"),
-  path.join(ROOT, ".ladle"),
-];
+const SCAN_ROOTS = [path.join(ROOT, "src"), path.join(ROOT, "test"), path.join(ROOT, ".ladle")];
 
-const { catalogEn: existingEn } = await import(
-  pathToFileURL(path.join(ROOT, "src/ui/i18n/catalog-en.ts")).href,
-);
-const { catalogPt: existingPt } = await import(
-  pathToFileURL(path.join(ROOT, "src/ui/i18n/catalog-pt.ts")).href,
-);
-const { catalogEs: existingEs } = await import(
-  pathToFileURL(path.join(ROOT, "src/ui/i18n/catalog-es.ts")).href,
-);
+const { catalogEn: existingEn } = await import(pathToFileURL(path.join(ROOT, "src/ui/i18n/catalog-en.ts")).href);
+const { catalogPt: existingPt } = await import(pathToFileURL(path.join(ROOT, "src/ui/i18n/catalog-pt.ts")).href);
+const { catalogEs: existingEs } = await import(pathToFileURL(path.join(ROOT, "src/ui/i18n/catalog-es.ts")).href);
 
 const translations = JSON.parse(fs.readFileSync(TRANSLATIONS_PATH, "utf8"));
 const usedKeys = new Set(Object.keys(existingEn));
@@ -157,8 +147,8 @@ const stillOrphan = [];
 const re2 = /\b(?:t|tr)\(\s*("((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)')/g;
 for (const file of files) {
   const text = fs.readFileSync(file, "utf8");
-  let m;
-  while ((m = re2.exec(text))) {
+  let m = re2.exec(text);
+  while (m) {
     const raw = m[2] ?? m[3];
     const quote = m[2] !== undefined ? '"' : "'";
     let id;
@@ -169,6 +159,7 @@ for (const file of files) {
     }
     if (id.startsWith("ui.") || id.startsWith("overlay.") || id.startsWith("api.")) continue;
     if (!stillOrphan.includes(id)) stillOrphan.push(id);
+    m = re2.exec(text);
   }
 }
 

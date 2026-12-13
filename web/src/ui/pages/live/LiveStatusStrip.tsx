@@ -108,9 +108,7 @@ export function LiveStatusStrip({
             {notice ? t(notice.title.id, notice.title.vars) : t("ui.the.agent.stopped.with.an.error")}
           </div>
           <div className="text-[12.5px] text-faint">
-            {limit
-              ? t("ui.nothing.was.lost.when.the.limit")
-              : notice?.detail || card.blockedDetail || card.blocked}
+            {limit ? t("ui.nothing.was.lost.when.the.limit") : notice?.detail || card.blockedDetail || card.blocked}
           </div>
         </div>
         {decision && decision.kind !== "blocked" ? (

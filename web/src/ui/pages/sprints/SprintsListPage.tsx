@@ -77,11 +77,7 @@ export function SprintsListPage({ project }: { project: Project }) {
     return (
       <div className="sprints-stack">
         <PageHead title={t("ui.sprints")} sub={t("ui.team.cycles.every.card.starts.in")} />
-        <EmptyState
-          icon="flag"
-          title={t("ui.no.sprints.yet")}
-          text={t("ui.create.the.first.sprint.to.start")}
-        >
+        <EmptyState icon="flag" title={t("ui.no.sprints.yet")} text={t("ui.create.the.first.sprint.to.start")}>
           <Button variant="primary" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
             {t("ui.new.sprint")}
           </Button>
@@ -99,12 +95,7 @@ export function SprintsListPage({ project }: { project: Project }) {
 
   return (
     <div className="sprints-stack">
-      <PageHead
-        title={t("ui.sprints")}
-        sub={t(
-          "ui.global.settings.apply.to.every.project",
-        )}
-      >
+      <PageHead title={t("ui.sprints")} sub={t("ui.global.settings.apply.to.every.project")}>
         <SegGroup
           label={t("ui.which.sprints")}
           value={filter}

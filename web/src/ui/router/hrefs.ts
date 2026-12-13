@@ -12,6 +12,7 @@ export const href = {
   connectionError: () => "/connection-error",
   settings: (section?: string) => `/settings${section ? `?section=${encodeURIComponent(section)}` : ""}`,
   notifications: () => "/notifications",
+  attention: () => "/attention",
   doctor: (pid: string) => `/p/${encodeURIComponent(pid)}/doctor`,
   sessions: (pid: string, session?: string) =>
     `/p/${encodeURIComponent(pid)}/sessions${session ? `/${encodeURIComponent(session)}` : ""}`,
@@ -55,6 +56,7 @@ export function parseRoute(pathname: string, search: string): Route {
     };
   }
   if (parts[0] === "notifications") return { name: "notifications" };
+  if (parts[0] === "attention") return { name: "attention" };
 
   if (parts[0] === "p" && parts[1]) {
     const pid = parts[1];

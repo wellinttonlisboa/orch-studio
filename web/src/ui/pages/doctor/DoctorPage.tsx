@@ -108,13 +108,7 @@ export function DoctorPage({ project }: { project: Project }) {
     <div className="doctor-stack">
       <DoctorHeadBanner health={health} checking={checking} done={done} total={total} actions={actions} />
       {unchecked && rows.length === 0 ? (
-        <EmptyState
-          icon="shield"
-          title={t("ui.no.checks.yet")}
-          text={t(
-            "ui.doctor.checks.python.git.claude.code",
-          )}
-        />
+        <EmptyState icon="shield" title={t("ui.no.checks.yet")} text={t("ui.doctor.checks.python.git.claude.code")} />
       ) : (
         <DoctorChecksTable pid={project.id} health={health} checking={checking} />
       )}

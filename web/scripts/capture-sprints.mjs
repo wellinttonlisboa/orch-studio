@@ -1,5 +1,3 @@
-/** Sprint screen screenshots (delegates to the shared design capture pipeline). */
-import { pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 
 const child = spawn(process.execPath, ["scripts/capture-design-screenshots.mjs", "sprints-"], {

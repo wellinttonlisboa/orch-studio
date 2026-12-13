@@ -476,7 +476,7 @@ export function blockedReason(raw: string): { reason: string; vars?: Record<stri
       vars: { activity: failed[1]!, n: Number(failed[2]) },
     };
   const budget = /budget of ([\d.]+) USD reached/i.exec(raw);
-  if (budget) return { reason: "O orçamento de ${budget} do card acabou", vars: { budget: budget[1]! } };
+  if (budget) return { reason: "O orçamento de {budget} do card acabou", vars: { budget: budget[1]! } };
   if (/cancelled|stopped by/i.test(raw)) return { reason: "Parado pelo desenvolvedor" };
   return { reason: raw };
 }
@@ -601,7 +601,7 @@ export function documentSections(body: string): { title: string; text: string }[
   for (const line of readableBody(body).split("\n")) {
     const heading = /^##\s+(.+?)\s*$/.exec(line);
     if (heading) out.push({ title: heading[1]!, text: "" });
-    else if (out.length) out[out.length - 1]!.text += line + "\n";
+    else if (out.length) out[out.length - 1]!.text += `${line}\n`;
   }
   return out.map((s) => ({ title: s.title, text: s.text.trim() }));
 }
@@ -671,7 +671,9 @@ export function tileView(card: CardSummary): TileView {
       tone: "bad",
       attention: true,
       context: taskContext ?? phase,
-      status: f.tests.failed ? { id: "ui.test.failing.tests.failing", vars: { n: f.tests.failed } } : { id: "ui.blocked.3" },
+      status: f.tests.failed
+        ? { id: "ui.test.failing.tests.failing", vars: { n: f.tests.failed } }
+        : { id: "ui.blocked.3" },
     };
   }
   const homolog = card.phase === "homolog" || card.phase === "production";
@@ -793,7 +795,7 @@ export function traceItems(section: string): TraceItem[] | null {
     if (!line.trim()) continue;
     const head = TRACE_HEAD.exec(line.trim());
     if (head && !/^\s{2,}/.test(raw)) items.push({ id: (head[1] ?? head[2])!, rest: head[3]! });
-    else if (items.length && /^\s/.test(raw)) items[items.length - 1]!.rest += " " + line.trim();
+    else if (items.length && /^\s/.test(raw)) items[items.length - 1]!.rest += ` ${line.trim()}`;
     else return null; // prose or a bullet without an id: keep the markdown as written
   }
   if (!items.length) return null;
@@ -841,7 +843,7 @@ export function bulletItems(section: string): string[] | null {
     if (!raw.trim()) continue;
     const head = /^[-*]\s+(.*)$/.exec(raw);
     if (head) items.push(head[1]!.trim());
-    else if (items.length && /^\s{2,}/.test(raw)) items[items.length - 1] += " " + raw.trim();
+    else if (items.length && /^\s{2,}/.test(raw)) items[items.length - 1] += ` ${raw.trim()}`;
     else return null;
   }
   return items.length ? items : null;

@@ -96,7 +96,7 @@ export function isAvailable(settings: ModelSettings, name: string): boolean | nu
 
 /** "78%" of first-time approvals, or "" without decisions yet. */
 export function firstTime(stat: StepStat | undefined): string {
-  return stat && stat.decided ? Math.round((stat.first / stat.decided) * 100) + "%" : "";
+  return stat?.decided ? `${Math.round((stat.first / stat.decided) * 100)}%` : "";
 }
 
 /** A model id as people say it: "claude-opus-4-1-20250805" → "Opus 4.1"; an alias ("opus") → "Opus". Unknown ids stay. */

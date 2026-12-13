@@ -1,5 +1,5 @@
 // One screen per part of the journey. Each shows the work of the agents and the decision of the developer.
-import { money, t, when } from "../i18n/index.ts";
+import { money, t } from "../i18n/index.ts";
 import { NextStep } from "../components/next-step.tsx";
 import { Kpi } from "../components/kpi.tsx";
 import { Segmented } from "../components/segmented.tsx";
@@ -17,14 +17,14 @@ import {
   cardDir,
 } from "../../domain/card.ts";
 import type { LiveItem } from "../../application/ports.ts";
-import { Empty, Field, Markdown, QuestionCard } from "../components/common.tsx";
+import { Empty, Field, QuestionCard } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import type { ScreenProps } from "./card/screen-props.ts";
 import { QuestionWizard } from "./Refine.tsx";
 import { CriterionGist, DocSections, DocumentReader, RefChip, TestRail } from "../components/blocks.tsx";
-import { href, Link, navigate } from "../router/index.ts";
+import { href, Link } from "../router/index.ts";
 import { CommitPanel } from "../components/commit.tsx";
 
 // ------------------------------------------------------------------------------------------- shared pieces
@@ -40,8 +40,7 @@ function DocumentView({
   card: CardDetail;
   pid: string;
 }) {
-  if (!doc)
-    return <Empty icon="read" title={empty} text={t("ui.the.agent.writes.this.document.when")} />;
+  if (!doc) return <Empty icon="read" title={empty} text={t("ui.the.agent.writes.this.document.when")} />;
   return (
     <article className="col doc" style={{ gap: 14 }}>
       <div className="row faint doc-meta" style={{ fontSize: 12.5 }}>
@@ -405,7 +404,11 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
                 </span>
                 <span style={{ fontSize: 13.5, fontWeight: 500 }}>{task?.title.slice(0, 90) ?? p.file}</span>
                 <span style={{ fontSize: 11.5 }} className={p.status === "approved" ? "ok" : canPick ? "you" : "faint"}>
-                  {p.status === "approved" ? t("ui.approved.2") : canPick ? t("ui.awaits.your.approval") : t("ui.draft")}
+                  {p.status === "approved"
+                    ? t("ui.approved.2")
+                    : canPick
+                      ? t("ui.awaits.your.approval")
+                      : t("ui.draft")}
                 </span>
               </button>
             </div>
@@ -571,11 +574,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                   </div>
                 ))
               ) : (
-                <Empty
-                  icon="play"
-                  title={t("ui.no.runs.yet")}
-                  text={t("ui.when.agents.run.each.step.shows")}
-                />
+                <Empty icon="play" title={t("ui.no.runs.yet")} text={t("ui.when.agents.run.each.step.shows")} />
               ))}
           </div>
         </section>
@@ -628,7 +627,7 @@ function detail(e: LiveItem): string {
 // ------------------------------------------------------------------------------------------- quality
 
 export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
-  const studio = useStudio();
+  const _studio = useStudio();
   const busy = useStudioState((s) => s.busy);
   const verdictStep = step === "verdict";
   const docs = documentsOf(card, "quality").filter((d) => (verdictStep ? d.name === "signoff" : d.name !== "signoff"));
@@ -654,7 +653,9 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
         compact
         label={t("ui.tests")}
         value={t("ui.of", { done: passed, total: card.tests.length })}
-        sub={card.tests.some((t) => t.result === "failed") ? t("ui.there.are.failing.cases") : t("ui.unit.and.integration")}
+        sub={
+          card.tests.some((t) => t.result === "failed") ? t("ui.there.are.failing.cases") : t("ui.unit.and.integration")
+        }
         tone={passed === card.tests.length && passed ? "ok" : "you"}
       />
       <Kpi
@@ -728,11 +729,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
             <FindingCard key={f.id} pid={pid} card={card} finding={f} busy={busy} />
           ))}
           {!card.findings.length && (
-            <Empty
-              icon="check"
-              title={t("ui.no.findings")}
-              text={t("ui.the.review.hasn.t.run.yet")}
-            />
+            <Empty icon="check" title={t("ui.no.findings")} text={t("ui.the.review.hasn.t.run.yet")} />
           )}
           {card.tests.length > 0 && (
             <>

@@ -35,12 +35,7 @@ export function ToastStack({ className }: { className?: string }) {
               </span>
             ))}
           </div>
-          <IconButton
-            icon="x"
-            label={t("overlay.toast.dismiss")}
-            size={32}
-            onClick={() => studio.dismiss(toast.id)}
-          />
+          <IconButton icon="x" label={t("overlay.toast.dismiss")} size={32} onClick={() => studio.dismiss(toast.id)} />
         </div>
       ))}
     </div>

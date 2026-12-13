@@ -14,6 +14,7 @@ import type { KnowledgeAction } from "../domain/knowledge.ts";
 
 const TOKEN_KEY = "orch-studio-token";
 
+// biome-ignore lint/complexity/noStaticOnlyClass: browser token persistence with a stable import path
 export class TokenStore {
   /** Reads #token=... once, keeps it for this browser and cleans the address bar. */
   static take(): string | null {

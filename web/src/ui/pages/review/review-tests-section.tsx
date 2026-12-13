@@ -4,7 +4,7 @@ import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
 import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
-import { RefChip, RichText } from "../../components/blocks.tsx";
+import { RichText } from "../../components/blocks.tsx";
 import { LEVEL_LABEL } from "../../components/blocks.tsx";
 import { t, when } from "../../i18n/index.ts";
 import { criterionMark, TestList, testStatusTone, statusLabel } from "./review-shared.tsx";
@@ -12,13 +12,7 @@ import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 
 export function Tests({ review }: { review: CardReview }) {
   if (!review.tests.length && !review.criteria.length) {
-    return (
-      <EmptyState
-        icon="check"
-        title={t("ui.no.tests.yet")}
-        text={t("ui.tests.show.up.once.the.test")}
-      />
-    );
+    return <EmptyState icon="check" title={t("ui.no.tests.yet")} text={t("ui.tests.show.up.once.the.test")} />;
   }
 
   const byId = new Map(review.tests.map((t) => [t.id, t]));

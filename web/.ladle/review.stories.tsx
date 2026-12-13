@@ -1,6 +1,6 @@
 import type { Story } from "@ladle/react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import type { Studio } from "../src/application/studio.ts";
 import { NO_FACTS } from "../src/domain/card.ts";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";

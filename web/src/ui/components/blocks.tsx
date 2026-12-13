@@ -562,9 +562,7 @@ export function TestRail({ card }: { card: CardDetail }) {
           head={
             <>
               <span className="tl-id">{t.id}</span>
-              {t.level && (
-                <span className={`chip level-${t.level}`}>{LEVEL_LABEL[t.level] ?? t.level}</span>
-              )}
+              {t.level && <span className={`chip level-${t.level}`}>{LEVEL_LABEL[t.level] ?? t.level}</span>}
               {!t.automated && <span className="chip you">MANUAL</span>}
               {t.result && (
                 <span
@@ -759,9 +757,7 @@ export function DocumentReader({ doc, card, pid }: { doc: Document; card: CardDe
         return (
           <section key={x.title} className="reader-section">
             <h4 className="reader-heading">
-              {tr(
-                (isQuestions ? "ui.questions.and.answers" : x.title) as import("../i18n/index.ts").I18nKey,
-              )}
+              {tr((isQuestions ? "ui.questions.and.answers" : x.title) as import("../i18n/index.ts").I18nKey)}
               {countOf(x, card) != null && !isQuestions && <span className="reader-count">{countOf(x, card)}</span>}
             </h4>
             {isQuestions ? (

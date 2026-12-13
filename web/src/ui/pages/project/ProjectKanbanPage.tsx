@@ -282,7 +282,11 @@ export function ProjectKanbanPage({
   };
 
   return (
-    <div className="kanban-page flex w-full flex-col gap-5 px-6 pb-10 pt-1.5 outline-none" tabIndex={0} onKeyDown={onPageKey}>
+    <div
+      className="kanban-page flex w-full flex-col gap-5 px-6 pb-10 pt-1.5 outline-none"
+      tabIndex={0}
+      onKeyDown={onPageKey}
+    >
       <PageHead title={project.name} sub={sub || project.path} eyebrow={eyebrow}>
         <Button variant="ghost" size={36} icon="code" onClick={() => studio.openInEditor(pid)}>
           {t("ui.open.in.editor")}
@@ -441,7 +445,13 @@ export function ProjectKanbanPage({
                     ]}
                     tokens={[
                       ...(typeFilter !== "all"
-                        ? [{ id: "tipo", label: `${t("ui.type")}: ${typeFilter}`, onRemove: () => setTypeFilter("all") }]
+                        ? [
+                            {
+                              id: "tipo",
+                              label: `${t("ui.type")}: ${typeFilter}`,
+                              onRemove: () => setTypeFilter("all"),
+                            },
+                          ]
                         : []),
                       ...(owners.length ? [{ id: "dono", label: peopleToken, onRemove: () => setOwners([]) }] : []),
                     ]}
@@ -607,11 +617,7 @@ export function ProjectKanbanPage({
                   ))}
                 </ul>
               ) : (
-                <p className="m-0 text-[13px] text-muted">
-                  {t(
-                    "ui.no.agents.running.when.a.card",
-                  )}
-                </p>
+                <p className="m-0 text-[13px] text-muted">{t("ui.no.agents.running.when.a.card")}</p>
               )}
             </Panel>
             {summary?.sprint && (
@@ -767,7 +773,15 @@ function KanbanList({
     <DataTable>
       <DataTableHead
         className="kanban-list-head"
-        columns={[t("ui.card.2"), t("ui.status"), t("ui.step"), t("ui.owner"), t("ui.tests"), t("ui.cost.2"), t("ui.updated")]}
+        columns={[
+          t("ui.card.2"),
+          t("ui.status"),
+          t("ui.step"),
+          t("ui.owner"),
+          t("ui.tests"),
+          t("ui.cost.2"),
+          t("ui.updated"),
+        ]}
       />
       {cards.map((c) => {
         const kind = kanbanKind(c);

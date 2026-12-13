@@ -31,13 +31,7 @@ export function Costs({ review }: { review: CardReview }) {
   const s = review.costs.summary;
   const term = review.costs.terminal;
   if (!s.runs && !term.turns) {
-    return (
-      <EmptyState
-        icon="scale"
-        title={t("ui.no.runs.yet")}
-        text={t("ui.cost.shows.up.once.agents.start")}
-      />
-    );
+    return <EmptyState icon="scale" title={t("ui.no.runs.yet")} text={t("ui.cost.shows.up.once.agents.start")} />;
   }
   const causes = Object.fromEntries(Object.entries(s.causes).map(([k, v]) => [k, { ...v, rework: v.cost }]));
   const recent = [...review.costs.activities].reverse().slice(0, 30);
@@ -116,11 +110,7 @@ export function Costs({ review }: { review: CardReview }) {
             <KpiCard label={t("ui.cache.read")} value={num(term.cacheRead)} sub=" " tone="neutral" icon="eye" />
             <KpiCard label={t("ui.cache.written")} value={num(term.cacheWrite)} sub=" " tone="neutral" icon="edit" />
           </div>
-          <p className="mt-3 text-xs text-faint">
-            {t(
-              "ui.your.claude.code.conversations.on.this",
-            )}
-          </p>
+          <p className="mt-3 text-xs text-faint">{t("ui.your.claude.code.conversations.on.this")}</p>
         </Panel>
       )}
 

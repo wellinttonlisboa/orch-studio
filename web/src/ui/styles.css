@@ -247,6 +247,39 @@ html[data-theme="light"] .color-scheme-dark {
     animation: none !important;
     transition: none !important;
   }
+
+  .mobile-touch {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .mobile-tab-badge {
+    @apply absolute -top-1 right-1 min-w-[18px] rounded-full bg-you px-1 text-center text-[12px] font-bold leading-[18px] text-[#1a1206] tabular-nums;
+    box-shadow: 0 0 0 2px var(--color-rail);
+  }
+
+  .orch-card-container {
+    container-type: inline-size;
+    container-name: orch-card;
+  }
+
+  .tablet-rail-btn.on::before {
+    content: "";
+    @apply pointer-events-none absolute -left-0.5 top-1/2 h-[22px] w-1 -translate-y-1/2 rounded-r bg-gradient-to-b from-[#6c57ff] to-[#4e61ff];
+  }
+}
+
+@media (max-width: 1023px) {
+  html[data-theme="dark"] {
+    --color-violet: #6c57ff;
+    --color-violet-2: #4e61ff;
+  }
+}
+
+@container orch-card (max-width: 340px) {
+  .orch-card-container {
+    gap: 6px;
+  }
 }
 
 @keyframes splash-studio-brush {

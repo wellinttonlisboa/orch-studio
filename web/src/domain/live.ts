@@ -80,7 +80,7 @@ export function touchedFiles(events: LiveEvent[], root = ""): { path: string; ki
     if (kind !== "read" && kind !== "edit") continue;
     let path = String(e.detail ?? "");
     if (!path || path.includes(" ")) continue;
-    if (root && path.startsWith(root + "/")) path = path.slice(root.length + 1);
+    if (root && path.startsWith(`${root}/`)) path = path.slice(root.length + 1);
     const before = seen.get(path);
     seen.delete(path);
     seen.set(path, before === "edit" || kind === "edit" ? "edit" : "read");

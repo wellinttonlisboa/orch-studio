@@ -11,7 +11,7 @@ import { chromium } from "playwright";
 const require = createRequire(import.meta.url);
 const { PNG } = require("pngjs");
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const _here = path.dirname(fileURLToPath(import.meta.url));
 
 export const LOCALES = [
   { id: "pt-BR", lang: "pt" },
@@ -70,16 +70,7 @@ const LOCALE_TEXT_PROBES = {
     "Orch Studio",
     "Orch",
   ],
-  en: [
-    "Needs you",
-    "AI cost",
-    "Agents working",
-    "Good morning",
-    "Good afternoon",
-    "Starting",
-    "Orch Studio",
-    "Orch",
-  ],
+  en: ["Needs you", "AI cost", "Agents working", "Good morning", "Good afternoon", "Starting", "Orch Studio", "Orch"],
   es: ["Te necesita", "Costo de IA", "Buenos días", "Buenas tardes", "Iniciando", "Orch Studio", "Orch"],
 };
 
@@ -100,8 +91,7 @@ export async function assertStylesApplied(page) {
     const flexProbe = root.querySelector(".flex, .home-page, .kanban-page");
     const flexOk = !flexProbe || /flex|grid/.test(getComputedStyle(flexProbe).display);
     const layout = root.querySelector(".home-layout, .kanban-scroll");
-    const layoutOk =
-      !layout || /grid|flex/.test(getComputedStyle(layout).display);
+    const layoutOk = !layout || /grid|flex/.test(getComputedStyle(layout).display);
     return {
       ok: fontOk && themeOk && flexOk && layoutOk,
       why: { font, themeBg, fontOk, themeOk, flexOk, layoutOk },
@@ -115,16 +105,16 @@ export async function assertLocaleVisible(page, lang, { optional = false } = {})
   try {
     await page.waitForFunction(
       (want) => {
-        const text = document.getElementById("ladle-root")?.innerText ?? "";
+        const text = document.getElementById("ladle-root")?.textContent ?? "";
         return want.some((s) => text.includes(s));
       },
       probes,
       { timeout: optional ? 6_000 : 25_000 },
     );
   } catch (error) {
-  const storageLang = await page.evaluate(() => localStorage.getItem("orch-studio-lang"));
-  if (storageLang !== lang) throw error;
-  if (!optional) throw error;
+    const storageLang = await page.evaluate(() => localStorage.getItem("orch-studio-lang"));
+    if (storageLang !== lang) throw error;
+    if (!optional) throw error;
   }
 }
 
@@ -208,6 +198,8 @@ export async function captureStoryFrame(
     lang = "pt",
     localeOptional = false,
     viewport = { width: 1440, height: 900 },
+    screenshotSelector = null,
+    minCanvasWidth = 1200,
   },
 ) {
   await page.setViewportSize(viewport);
@@ -222,10 +214,16 @@ export async function captureStoryFrame(
   await waitForStory(page, selector);
   await assertStylesApplied(page);
   await assertLocaleVisible(page, lang, { optional: localeOptional });
-  const root = page.locator("#ladle-root");
-  const box = await root.boundingBox();
-  if (!box || box.width < 1200) throw new Error(`Preview canvas too narrow (${box?.width ?? 0}px)`);
-  await root.screenshot({ path: outPath, animations: "disabled" });
+  const shotSel = screenshotSelector ?? selector;
+  const target = shotSel ? page.locator(shotSel.split(",")[0].trim()).first() : page.locator("#ladle-root");
+  const box = await target.boundingBox();
+  if (!shotSel && (!box || box.width < minCanvasWidth)) {
+    throw new Error(`Preview canvas too narrow (${box?.width ?? 0}px)`);
+  }
+  if (shotSel && (!box || box.width < 200 || box.height < 200)) {
+    throw new Error(`Shot target too small (${box?.width ?? 0}x${box?.height ?? 0}px): ${shotSel}`);
+  }
+  await target.screenshot({ path: outPath, animations: "disabled" });
   await assertPngQuality(outPath);
 }
 

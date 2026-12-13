@@ -83,9 +83,7 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
             <input className="input mono" value={message} onChange={(e) => setMessage(e.target.value)} />
           </label>
           <span className="faint" style={{ fontSize: 12 }}>
-            {t(
-              "ui.nothing.enters.the.git.history.without",
-            )}
+            {t("ui.nothing.enters.the.git.history.without")}
           </span>
         </div>
         {!adjusting && (
@@ -116,10 +114,7 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
             session={session}
             compact
             start={{ card: card.id, task, title: t("ui.adjustment.of", { what: pending.scope }) }}
-            placeholder={t(
-              "ui.what.should.change.in.for.example",
-              { what: pending.scope },
-            )}
+            placeholder={t("ui.what.should.change.in.for.example", { what: pending.scope })}
             onOpened={setSession}
             onTurn={() => {
               setStamp((n) => n + 1);

@@ -150,9 +150,7 @@ export function LiveTranscript({
                         .join(" · ")}
                     </div>
                     {!b.ok && limit && (
-                      <p className="mt-1 text-[12.5px] text-faint">
-                        {t("ui.nothing.was.lost.when.the.limit")}
-                      </p>
+                      <p className="mt-1 text-[12.5px] text-faint">{t("ui.nothing.was.lost.when.the.limit")}</p>
                     )}
                   </div>
                 </div>

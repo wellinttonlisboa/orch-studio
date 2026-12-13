@@ -13,6 +13,7 @@ const shellRoutes = [
   createRoute({ getParentRoute: () => rootRoute, path: "/connection-error", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/notifications", component: app }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/attention", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/terminal", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/p/$pid", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/p/$pid/new", component: app }),

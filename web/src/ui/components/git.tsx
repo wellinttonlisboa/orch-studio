@@ -288,21 +288,13 @@ export function GitPanel({
         onToggle={() => toggle("staged")}
         actions={
           status.staged.length > 0 && (
-            <IconAction
-              icon="minus"
-              label={t("ui.unstage.all")}
-              onClick={() => void act("unstage", { all: true })}
-            />
+            <IconAction icon="minus" label={t("ui.unstage.all")} onClick={() => void act("unstage", { all: true })} />
           )
         }
       >
         {files(status.staged, (f) => (
           <Row key={f.path} file={f} on={selected.change === f.path} onOpen={() => open(f.path)} tree={view === "tree"}>
-            <IconAction
-              icon="minus"
-              label={t("ui.unstage")}
-              onClick={() => void act("unstage", { paths: [f.path] })}
-            />
+            <IconAction icon="minus" label={t("ui.unstage")} onClick={() => void act("unstage", { paths: [f.path] })} />
           </Row>
         ))}
       </Group>
@@ -314,11 +306,7 @@ export function GitPanel({
         actions={
           changes.length > 0 && (
             <>
-              <IconAction
-                icon="undo"
-                label={t("ui.discard.all")}
-                onClick={() => discard(changes.map((f) => f.path))}
-              />
+              <IconAction icon="undo" label={t("ui.discard.all")} onClick={() => discard(changes.map((f) => f.path))} />
               <IconAction
                 icon="plus"
                 label={t("ui.stage.all")}
@@ -540,12 +528,7 @@ export function GitViewer({
 
   if (!at.commit && !at.change) {
     return (
-      <Empty
-        fill
-        icon="branch"
-        title={t("ui.pick.a.change.or.a.commit")}
-        text={t("ui.the.diff.shows.here.like.vs")}
-      />
+      <Empty fill icon="branch" title={t("ui.pick.a.change.or.a.commit")} text={t("ui.the.diff.shows.here.like.vs")} />
     );
   }
   if (files === null)
@@ -581,11 +564,7 @@ export function GitViewer({
       ) : selected ? (
         <FileDiff key={selected.path} pid={pid} file={selected} theme={codeTheme} findings={[]} plan={false} />
       ) : (
-        <Empty
-          icon="files"
-          title={t("ui.no.diff.to.show")}
-          text={t("ui.the.file.has.no.text.change")}
-        />
+        <Empty icon="files" title={t("ui.no.diff.to.show")} text={t("ui.the.file.has.no.text.change")} />
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import { HintLayer } from "./components/hint.tsx";
 import { TerminalPage } from "./pages/Terminal.tsx";
 import { t } from "./i18n/index.ts";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ToastStack } from "./components/toast-stack.tsx";
 import { DoctorPage } from "./pages/doctor/index.ts";
 import { SprintDetailPage, SprintsListPage } from "./pages/sprints/index.ts";
@@ -30,6 +30,15 @@ import { Empty } from "./components/common.tsx";
 import { usePrefs } from "./prefs.ts";
 import { useChromeStore } from "./chrome-store.ts";
 import { NotificationsPage } from "./pages/notifications/index.ts";
+import { AttentionPlaceholderPage } from "./pages/attention/index.ts";
+import {
+  MobileBottomTabBar,
+  MobileContentChrome,
+  MobileMoreSheet,
+  MobileNewCardFab,
+  MobileTopBar,
+  TabletNavRail,
+} from "./shell/mobile-chrome.tsx";
 
 export function StudioApp() {
   const route = useRoute();
@@ -57,6 +66,7 @@ export function StudioApp() {
   const closePalette = useChromeStore((s) => s.closePalette);
   const togglePalette = useChromeStore((s) => s.togglePalette);
   const setNotificationsOpen = useChromeStore((s) => s.setNotificationsOpen);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -133,6 +143,8 @@ export function StudioApp() {
         onRetry={() => window.location.reload()}
       />
     );
+  } else if (route.name === "attention") {
+    page = <AttentionPlaceholderPage />;
   } else if (route.name === "notifications") {
     page = <NotificationsPage />;
   } else if (route.name === "projects" || route.name === "settings") {
@@ -186,22 +198,40 @@ export function StudioApp() {
     page = <CardPage key={route.card} project={project} cardId={route.card} screen={route.screen} step={route.step} />;
   else page = <HomePage project={project} newCard={false} sprint={null} />;
 
+  const shellPid = routePid(route);
+
   return (
-    <div className="app" key={lang}>
-      <Rail route={route} />
-      <div className="main">
-        <TopBar
+    <div className="app orch-app-shell flex h-dvh max-lg:min-h-dvh max-lg:flex-col" key={lang}>
+      <div className="hidden lg:contents">
+        <Rail route={route} />
+      </div>
+      <TabletNavRail route={route} />
+      <div className="main flex min-h-0 min-w-0 flex-1 flex-col max-lg:max-h-dvh">
+        <div className="max-md:hidden">
+          <TopBar
+            route={route}
+            project={project}
+            tabs={tabs}
+            closeTab={closeTab}
+            onPalette={openPalette}
+            onProfile={() => openSettings("profile")}
+            onSettings={(section) => openSettings(section)}
+          />
+        </div>
+        <MobileTopBar
           route={route}
           project={project}
-          tabs={tabs}
-          closeTab={closeTab}
           onPalette={openPalette}
           onProfile={() => openSettings("profile")}
-          onSettings={(section) => openSettings(section)}
         />
-        <main className="content">{page}</main>
-        <StatusBar project={project} onAbout={openAbout} />
+        <MobileContentChrome route={route}>{page}</MobileContentChrome>
+        <div className="hidden lg:block">
+          <StatusBar project={project} onAbout={openAbout} />
+        </div>
+        <MobileBottomTabBar route={route} onMore={() => setMoreOpen(true)} />
+        <MobileNewCardFab route={route} pid={shellPid} />
       </div>
+      <MobileMoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} project={project} />
       {palette && (
         <CommandPaletteDialog
           project={project}

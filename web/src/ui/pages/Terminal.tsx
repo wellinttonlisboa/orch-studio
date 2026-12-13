@@ -109,11 +109,7 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
       <div className="term-head">
         <div className="col" style={{ gap: 2, flex: 1 }}>
           <h1>{t("ui.terminal")}</h1>
-          <span className="muted">
-            {t(
-              "ui.shells.in.your.home.folder.projects",
-            )}
-          </span>
+          <span className="muted">{t("ui.shells.in.your.home.folder.projects")}</span>
         </div>
         {journal ? (
           <button
@@ -237,7 +233,11 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
                     onClick={() => hub.interrupt(current.id)}
                     disabled={!hub.running(current.id)}
                   />
-                  <BarButton icon="plus" label={t("ui.new.terminal.in.this.folder")} onClick={() => void again(current)} />
+                  <BarButton
+                    icon="plus"
+                    label={t("ui.new.terminal.in.this.folder")}
+                    onClick={() => void again(current)}
+                  />
                   <BarButton
                     icon="split"
                     label={split ? t("ui.unsplit") : t("ui.split.side.by.side")}
@@ -402,7 +402,7 @@ function TerminalView({
       hub.resize(id, cols, rows);
       onSize?.({ cols, rows });
     };
-    fit();
+    it();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
@@ -902,9 +902,7 @@ function JournalView({
             </div>
           ) : !shown.length ? (
             <div className="faint" style={{ padding: 16 }}>
-              {t(
-                "ui.nothing.in.the.journal.yet.commands",
-              )}
+              {t("ui.nothing.in.the.journal.yet.commands")}
             </div>
           ) : (
             shown.map((r, i) => (
@@ -973,9 +971,7 @@ function JournalView({
           ) : null;
         })()}
       </div>
-      <div className="journal-foot faint">
-        {t("ui.row.s.click.a.row.to", { n: shown.length })}
-      </div>
+      <div className="journal-foot faint">{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>
     </div>
   );
 }
@@ -1146,13 +1142,7 @@ function JournalDetail({
         {row.card && <Fact label={t("ui.card.2")} value={`#${row.card}`} />}
       </>
     );
-    note = (
-      <p className="jd-note">
-        {t(
-          "ui.the.journal.keeps.what.you.typed",
-        )}
-      </p>
-    );
+    note = <p className="jd-note">{t("ui.the.journal.keeps.what.you.typed")}</p>;
     const again: OpenTerminalBody = row.project
       ? row.card
         ? { project: row.project, where: "card", card: row.card }

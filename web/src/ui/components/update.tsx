@@ -1,10 +1,10 @@
 // Updating orch from the studio: is there a newer orch (the banner on Projects and the status bar), and the dialog
 // that installs it, refreshes the Orch Studio files of the chosen projects and waits for the studio to come back.
-import { locale, t } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { useEffect, useState } from "react";
 import type { StudioApi } from "../../application/ports.ts";
 import type { Project, UpdateCheck, UpdateJob, UpdateStepId } from "../../domain/project.ts";
-import { useProjects, useSessionVersion, useStudio } from "../context.tsx";
+import { useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
@@ -92,9 +92,7 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
                 : "{n} commits novos no repositório do Orch Studio.",
               { n: check.behind },
             )
-          : t(
-              "ui.updates.the.cli.the.studio.and",
-            );
+          : t("ui.updates.the.cli.the.studio.and");
   return (
     <>
       <section className="update-banner" aria-label={t("ui.orch.update")}>
@@ -178,7 +176,7 @@ export function UpdateDialog({
   }, [studio]);
 
   useEffect(() => {
-    if (!job || job.state !== "running") return;
+    if (job?.state !== "running") return;
     const id = setInterval(async () => {
       try {
         const next = await studio.api.updateJob();
@@ -217,13 +215,7 @@ export function UpdateDialog({
   return (
     <Dialog
       title={target ? t("ui.update.orch.to", { v: target }) : t("ui.update.orch")}
-      subtitle={
-        running
-          ? t("ui.takes.less.than.a.minute.running")
-          : t(
-              "ui.installs.the.new.version.and.if",
-            )
-      }
+      subtitle={running ? t("ui.takes.less.than.a.minute.running") : t("ui.installs.the.new.version.and.if")}
       icon={<Icon name="download" />}
       onClose={onClose}
       footer={
@@ -294,10 +286,7 @@ export function UpdateDialog({
         <div className="update-skills">
           <Icon name="sparkle" size={14} />
           <span>
-            {t(
-              "ui.orch.studio.skill.s.changed.in.2",
-              { n: check.skills.length, names: check.skills.join(", ") },
-            )}
+            {t("ui.orch.studio.skill.s.changed.in.2", { n: check.skills.length, names: check.skills.join(", ") })}
           </span>
         </div>
       )}
@@ -309,7 +298,9 @@ export function UpdateDialog({
               <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
               <span style={{ flex: 1 }}>{p.name}</span>
               <span className={p.filesOutdated ? "you" : "faint"} style={{ fontSize: 12 }}>
-                {p.filesOutdated ? t("ui.files.2", { n: p.filesOutdated }) : t("ui.gets.whatever.the.new.version.brings")}
+                {p.filesOutdated
+                  ? t("ui.files.2", { n: p.filesOutdated })
+                  : t("ui.gets.whatever.the.new.version.brings")}
               </span>
             </label>
           ))}
@@ -319,9 +310,7 @@ export function UpdateDialog({
             </span>
           )}
           <span className="faint" style={{ fontSize: 12, lineHeight: 1.5 }}>
-            {t(
-              "ui.only.orch.studio.files.change.each",
-            )}
+            {t("ui.only.orch.studio.files.change.each")}
           </span>
         </fieldset>
       )}
@@ -330,7 +319,7 @@ export function UpdateDialog({
           {error}
         </span>
       )}
-      {job && job.log && (
+      {job?.log && (
         <div className="col" style={{ gap: 8 }}>
           <button className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setLog(!log)}>
             <Icon name="down" size={12} />

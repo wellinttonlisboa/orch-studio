@@ -54,9 +54,7 @@ export function LiveToolBlock({
               </span>
               <div className="min-w-0 pt-0.5">
                 <div className="font-semibold text-text">{permission ? t("ui.no.permission") : t("ui.failed.3")}</div>
-                <div className="text-faint">
-                  {permission ? t("ui.the.command.is.not.allowed.for") : text}
-                </div>
+                <div className="text-faint">{permission ? t("ui.the.command.is.not.allowed.for") : text}</div>
               </div>
             </div>
           );
@@ -64,7 +62,7 @@ export function LiveToolBlock({
         const tool = String(e.tool ?? "");
         const kind = toolKind(tool);
         let detail = String(e.detail ?? "");
-        if (root && detail.startsWith(root + "/")) detail = detail.slice(root.length + 1);
+        if (root && detail.startsWith(`${root}/`)) detail = detail.slice(root.length + 1);
         const file = (kind === "read" || kind === "edit") && detail && !detail.includes(" ");
         return (
           <div key={i} className="grid min-h-7 grid-cols-[28px_minmax(0,1fr)] items-start gap-2.5 text-[12.5px]">

@@ -9,6 +9,7 @@ export type Route =
   | { name: "connection-error" }
   | { name: "settings"; section: SettingsRouteSection | null }
   | { name: "notifications" }
+  | { name: "attention" }
   | { name: "home"; pid: string; newCard: boolean; sprint: string | null }
   | { name: "doctor"; pid: string }
   | { name: "sprints"; pid: string; sprint: string | null }

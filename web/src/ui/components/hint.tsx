@@ -53,7 +53,7 @@ export function HintLayer() {
       window.clearTimeout(timer);
     };
   }, []);
-  if (!shown || !shown.label) return null;
+  if (!shown?.label) return null;
   return (
     <div className={`hint ${shown.side}`} role="tooltip" style={{ left: shown.x, top: shown.y }}>
       <b>{shown.label}</b>
