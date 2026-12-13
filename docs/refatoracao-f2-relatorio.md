@@ -107,3 +107,48 @@ python3 -m pytest -q
 cd web && npm ci && npm run lint && npm run test && npm run build
 ORCH_HOME=$(mktemp -d) orch serve   # porta 4317; abrir/fechar projetos no studio
 ```
+
+## Complemento F2 — dono por máquina, soft delete e pragmas (migração `003`)
+
+### Regra de negócio do dono
+
+- Cada pasta aberta no Orch Studio tem **um único dono** (e-mail Git em minúsculas), gravado só no banco global desta máquina (`~/.config/orch/orch.db`, tabela `open_projects`). O dono **não** vai para arquivos do repositório nem para o git do projeto.
+- **Abrir** (ou reabrir) a mesma pasta: atualiza `opened_at` e restaura a linha se estava removida da lista; o **dono não muda**, mesmo que outro desenvolvedor esteja logado no Git nesta máquina.
+- **Abrir sem identidade** (sem `user.email` no Git do projeto nem globalmente, sem `identity.json` nem perfil local): falha com mensagem em português pedindo `git config --global user.email`.
+- Ordem de resolução da identidade ao abrir: `git -C <pasta> config`, Git global, `identity.json`, último perfil em `profiles`.
+
+### Migração `003_open_projects_owner_soft_delete.sql`
+
+| Coluna / objeto | Efeito |
+| --- | --- |
+| `owner` | `NOT NULL` + `CHECK (trim(owner) <> '')`; valores sempre em minúsculas |
+| `removed_at` | `REAL` opcional; preenchido em **forget** (remoção lógica) |
+| Trigger `open_projects_owner_immutable` | `UPDATE` que altera `owner` é rejeitado |
+| Backfill (Python, antes do SQL) | Linhas com `owner` vazio recebem identidade da máquina (mesma lógica do `claim()`); se não houver identidade, `legacy@orch.sem-identidade` (preserva a linha; `claim()` ou reabrir com Git configurado corrige depois) |
+
+### Soft delete (`forget`)
+
+- **forget** não apaga a linha: define `removed_at`.
+- Projetos com `removed_at` não entram em `list_open_projects`, na API `/api/projects` nem no espelho `projects.json` (com sync ativo).
+- Reabrir a mesma pasta zera `removed_at` e mantém o dono original.
+
+### Pragmas SQLite (`LocalDatabase` e runner de migrações)
+
+Toda conexão aplica:
+
+| PRAGMA | Valor |
+| --- | --- |
+| `journal_mode` | `WAL` |
+| `foreign_keys` | `ON` |
+| `busy_timeout` | `5000` (ms) |
+
+### Geração dupla `projects.json`
+
+Inalterada: com `ORCH_PROJECTS_JSON_SYNC=1` (padrão), o JSON lista apenas projetos **ativos** (`removed_at IS NULL`); fallback e importação seguem iguais.
+
+### Reversão deste complemento
+
+1. Reverter o PR no git (código volta à migração `002` e forget físico).
+2. **Dados:** antes do revert, com sync ligado, `projects.json` reflete só ativos; para manter histórico de removidos, exporte `open_projects` completo do SQLite.
+3. **Voltar só o esquema** (avançado): restaure backup de `orch.db` ou recrie `open_projects` sem `removed_at` e sem `CHECK` (perde removidos lógicos). Preferível restaurar backup feito antes da migração `003`.
+4. Linhas com dono `legacy@orch.sem-identidade` podem ser corrigidas manualmente no SQLite ou abrindo o projeto com Git configurado e usando fluxos que respeitam o dono existente (não alteram dono válido).

@@ -368,8 +368,10 @@ class ServerTest(unittest.TestCase):
         (older / "projects.json").write_text(
             json.dumps([{"id": "a", "name": "a", "path": str(folder), "opened_at": 1}])
         )
-        ProjectRegistry(older).claim("ana@x.com", "Ana")
-        self.assertEqual("ana@x.com", ProjectRegistry(older).all()[0].owner)  # opened before owners: the developer's
+        imported = ProjectRegistry(older)
+        self.assertEqual("ana@example.com", imported.all()[0].owner)  # import sem dono: git desta máquina
+        imported.claim("ana@x.com", "Ana")
+        self.assertEqual("ana@example.com", ProjectRegistry(older).all()[0].owner)  # dono não troca no claim
 
     def test_start_project_on_a_folder_without_git(self):
         folder = Path(tempfile.mkdtemp()) / "calculator"

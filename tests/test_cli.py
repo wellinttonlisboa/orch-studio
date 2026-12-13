@@ -763,7 +763,8 @@ class InitDetectionTest(unittest.TestCase):
             (root / ".orch").mkdir(exist_ok=True)  # a fresh repository: the kit's own config
             shutil.copy(KIT / ".orch" / "config.json", root / ".orch" / "config.json")
             out = kit_orch()
-            self.assertIn("detected: Java", out.replace("Python, Java", "Java"))
+            detected = next(line for line in out.splitlines() if line.startswith("detected:"))
+            self.assertIn("Java", detected)
             agents = (root / "AGENTS.md").read_text(encoding="utf-8")
             self.assertIn("java -cp bin walletddd.WalletTest", agents)
             self.assertIn("`src/walletddd/`", agents)

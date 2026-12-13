@@ -13,9 +13,15 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from ..domain.identity import developer_id
 from .kit import KIT_SOURCE_MESSAGE, is_kit_source
 
 MAX_FILE_BYTES = 1_000_000
+
+MISSING_GIT_IDENTITY_MESSAGE = (
+    "Não foi possível abrir o projeto: configure o e-mail do Git nesta máquina "
+    '(git config --global user.email "voce@empresa.com") e tente de novo.'
+)
 MAX_TREE = 8000
 
 
@@ -94,7 +100,7 @@ class ProjectRegistry:
         if not rows:
             return
         try:
-            self._save_db(rows)
+            self._save_db(self._fill_missing_owners(rows))
         except sqlite3.Error:
             pass
 
@@ -104,6 +110,23 @@ class ProjectRegistry:
         except (OSError, json.JSONDecodeError):
             return []
         return self._parse_project_list(data)
+
+    def _fill_missing_owners(self, projects: list[Project]) -> list[Project]:
+        if not any(not p.owner for p in projects):
+            return projects
+        from .migrations import LEGACY_OWNER_FALLBACK, LEGACY_OWNER_NAME_FALLBACK, resolve_machine_owner
+
+        con = sqlite3.connect(self._home / "orch.db")
+        try:
+            email, name = resolve_machine_owner(con, self._home, env=self._env)
+        finally:
+            con.close()
+        if not email:
+            email, name = LEGACY_OWNER_FALLBACK, LEGACY_OWNER_NAME_FALLBACK
+        return [
+            p if p.owner else Project(p.id, p.name, p.path, p.opened_at, developer_id(email), name or p.owner_name)
+            for p in projects
+        ]
 
     def _parse_project_list(self, data: object) -> list[Project]:
         out = []
@@ -132,18 +155,18 @@ class ProjectRegistry:
     def _save_db(self, projects: list[Project]) -> None:
         self._db.replace_open_projects([asdict(p) for p in projects])
 
+    def _row_to_project(self, r: dict) -> Project:
+        return Project(
+            str(r["id"]),
+            str(r["name"]),
+            str(r["path"]),
+            float(r.get("opened_at") or 0),
+            developer_id(str(r.get("owner") or "")),
+            str(r.get("owner_name") or ""),
+        )
+
     def _load_db(self) -> list[Project]:
-        return [
-            Project(
-                str(r["id"]),
-                str(r["name"]),
-                str(r["path"]),
-                float(r.get("opened_at") or 0),
-                str(r.get("owner") or ""),
-                str(r.get("owner_name") or ""),
-            )
-            for r in self._db.list_open_projects()
-        ]
+        return [self._row_to_project(r) for r in self._db.list_open_projects()]
 
     def _load(self) -> list[Project]:
         try:
@@ -167,6 +190,13 @@ class ProjectRegistry:
     def get(self, pid: str) -> Project | None:
         return next((p for p in self._load() if p.id == pid), None)
 
+    def _existing_by_path(self, root: Path) -> Project | None:
+        try:
+            row = self._db.get_open_project_by_path(str(root))
+            return self._row_to_project(row) if row else None
+        except sqlite3.Error:
+            return None
+
     def open(self, path: str, owner: str = "", owner_name: str = "") -> Project:
         """Opens (or opens again) a folder as a project. The one who opened it first stays its owner."""
         root = Path(path).expanduser().resolve()
@@ -174,27 +204,69 @@ class ProjectRegistry:
             raise ValueError(f"folder not found: {root}")
         if is_kit_source(root):
             raise ValueError(KIT_SOURCE_MESSAGE.format(path=root))
-        known = self._load()
-        before = next((p for p in known if Path(p.path) == root), None)
-        projects = [p for p in known if Path(p.path) != root]
+        owner = developer_id(owner)
+        owner_name = (owner_name or "").strip()
+        before = self._existing_by_path(root)
         if before and before.owner:
             owner, owner_name = before.owner, before.owner_name
-        project = Project(project_id(root), root.name, str(root), time.time(), owner.lower(), owner_name)
-        self._save([project, *projects])
+        elif not owner:
+            from .migrations import git_identity_at, resolve_machine_owner
+
+            email, git_name = git_identity_at(root, self._env)
+            owner = developer_id(email)
+            owner_name = owner_name or git_name
+            if not owner:
+                con = sqlite3.connect(self._home / "orch.db")
+                try:
+                    email, git_name = resolve_machine_owner(con, self._home, env=self._env, project_path=root)
+                finally:
+                    con.close()
+                owner = developer_id(email)
+                owner_name = owner_name or git_name
+            if not owner:
+                raise ValueError(MISSING_GIT_IDENTITY_MESSAGE)
+        project = Project(project_id(root), root.name, str(root), time.time(), owner, owner_name)
+        db_ok = False
+        try:
+            self._db.restore_or_insert_open_project(asdict(project), preserve_owner=True)
+            db_ok = True
+        except sqlite3.Error as exc:
+            if "owner" in str(exc).lower():
+                raise ValueError(MISSING_GIT_IDENTITY_MESSAGE) from exc
+            raise
+        if db_ok and projects_json_sync_enabled(self._env):
+            self._save_json(self._load())
+        elif not db_ok:
+            known = self._load_json()
+            self._save_json([project, *[p for p in known if Path(p.path) != root]])
         return project
 
     def claim(self, owner: str, owner_name: str) -> None:
         """Projects opened before they had an owner become the developer's of this machine (who opened them)."""
-        if not owner:
+        if not developer_id(owner):
             return
+        try:
+            self._db.claim_unowned_open_projects(owner, owner_name)
+        except sqlite3.Error:
+            pass
         known = self._load()
         if any(not p.owner for p in known):
             self._save(
-                [p if p.owner else Project(p.id, p.name, p.path, p.opened_at, owner.lower(), owner_name) for p in known]
+                [
+                    p if p.owner else Project(p.id, p.name, p.path, p.opened_at, developer_id(owner), owner_name)
+                    for p in known
+                ]
             )
 
     def forget(self, pid: str) -> None:
-        self._save([p for p in self._load() if p.id != pid])
+        """Remove da lista sem apagar o registro: reabrir a mesma pasta restaura com o mesmo dono."""
+        try:
+            self._db.mark_open_project_removed(pid)
+        except sqlite3.Error:
+            self._save([p for p in self._load() if p.id != pid])
+            return
+        if projects_json_sync_enabled(self._env):
+            self._save_json(self._load())
 
 
 def list_folders(path: str | None) -> dict:
