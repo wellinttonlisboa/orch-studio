@@ -33,7 +33,11 @@ def parse_frontmatter(text: str) -> dict:
             data[key] = None
         else:
             value = value.strip("\"'")
-            data[key] = int(value) if re.fullmatch(r"-?\d+", value) else value
+            # Commit shas are numeric-looking but must stay strings (leading zeros).
+            if key == "commits" or not re.fullmatch(r"-?\d+", value):
+                data[key] = value
+            else:
+                data[key] = int(value)
     return data
 
 

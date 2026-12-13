@@ -18,7 +18,7 @@ from orchstudio.domain.policies import ApprovalPolicy, FlowPolicy
 from orchstudio.domain.security import Redactor
 from orchstudio.domain.task import Task
 from orchstudio.infrastructure.http import GitLabMergeRequestGateway
-from orchstudio.infrastructure.markdown import parse
+from orchstudio.infrastructure.markdown import parse, parse_frontmatter
 from orchstudio.infrastructure.trackers import GitLabIssuesTracker, JiraTracker, RedmineTracker, build_tracker
 
 NOW = "2026-11-28T12:00:00-03:00"
@@ -261,6 +261,11 @@ class TraceIdNamesTest(unittest.TestCase):
         )
         self.assertEqual([], ids_in("REQ-1 DEC-2 STEP-3 DEV-4 FIND-5"))
         self.assertEqual(["DEFECT-1", "DEVIATION-2", "DECISION-3"], ids_in("DEFECT-1 DEVIATION-2 DECISION-3"))
+
+
+class MarkdownFrontmatterTest(unittest.TestCase):
+    def test_numeric_looking_commit_shas_stay_strings(self):
+        self.assertEqual(parse_frontmatter("commits: 0531686\n")["commits"], "0531686")
 
 
 if __name__ == "__main__":
