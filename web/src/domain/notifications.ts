@@ -1,5 +1,4 @@
 /** Aggregated notifications (GET /api/notifications). */
-import type { I18nKey } from "../ui/i18n/index.ts";
 import { t } from "../ui/i18n/index.ts";
 
 export type NotificationKind = "you" | "bad" | "ok";
