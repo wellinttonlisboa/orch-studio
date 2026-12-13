@@ -11,7 +11,7 @@ from pathlib import Path
 from orchstudio.infrastructure.global_sprints import GlobalSprintStore
 from orchstudio.infrastructure.local_db import LocalDatabase
 from orchstudio.infrastructure.migrations import run_migrations
-from orchstudio.infrastructure.studio_projection import PROJECTION_VERSION, StudioProjectionStore
+from orchstudio.infrastructure.studio_projection import PROJECTION_VERSION
 from orchstudio.interface.container import Container
 from tests.sprint_fixture import open_sprint
 from tests.test_cli import Repo
