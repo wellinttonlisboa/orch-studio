@@ -868,6 +868,9 @@ export const catalogEs = {
   "ui.files.changes.tab": "Cambios",
   "ui.files.mobile.commit_on_desktop.text": "En el móvil puedes revisar archivos y diffs.",
   "ui.files.mobile.commit_on_desktop.title": "Commit y push quedan en el computador",
+  "ui.knowledge.mobile.edit_on_desktop.text":
+    "En el móvil puedes revisar sugerencias y aceptarlas. Editar archivos en el repositorio y quitar entradas sigue en el ordenador.",
+  "ui.knowledge.mobile.edit_on_desktop.title": "Los ajustes finos siguen en el ordenador",
   "ui.files.optional": "Archivos (opcional)",
   "ui.files.show.up.here.once.this": "Los archivos aparecen aquí cuando empiece la implementación de esta task.",
   "ui.files.that.changed.without.being.in":
