@@ -5,8 +5,6 @@ import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
-import { generatePwaIcons } from "./scripts/generate-pwa-icons.mjs";
-
 const here = dirname(fileURLToPath(import.meta.url));
 const out = resolve(here, "../scripts/orchstudio/interface/web");
 const icons = ["icon.svg", "icon-256.png", "mark.svg", "orch-logo.png"];
