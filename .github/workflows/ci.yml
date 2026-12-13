@@ -28,6 +28,8 @@ jobs:
         run: npm run test
       - name: Build
         run: npm run build
+      - name: Build catálogo Ladle
+        run: npm run ladle:build
 
   python:
     runs-on: ubuntu-latest

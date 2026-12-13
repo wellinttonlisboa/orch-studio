@@ -1,4 +1,5 @@
 // Build de produção em scripts/orchstudio/interface/web (orch serve). Dev com proxy de /api para 4317.
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -55,7 +56,7 @@ function orchStudioPackage(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), orchStudioPackage()],
+  plugins: [react(), tailwindcss(), orchStudioPackage()],
   server: {
     port: 5173,
     strictPort: true,
@@ -86,6 +87,8 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["test/**/*.test.ts"],
+    include: ["test/**/*.test.ts", "test/**/*.test.tsx"],
+    environment: "node",
+    setupFiles: ["./test/setup.ts"],
   },
 });
