@@ -7,7 +7,10 @@ import {
   sessionQueryOptions,
 } from "../../infrastructure/query/options.ts";
 import { parseRoute, routePid } from "../router/hrefs.ts";
+import { t, type I18nKey } from "../i18n/index.ts";
 import type { SplashStepKey } from "./steps.ts";
+
+export const CONNECTION_ERROR_STORAGE_KEY = "orch-studio-connection-error";
 
 export type BootstrapContext = {
   pathname: string;
@@ -84,6 +87,33 @@ function enrichConnectionError(cause: unknown): Error {
 }
 
 export function formatBootstrapError(err: unknown): string {
-  const msg = err instanceof Error ? err.message : String(err);
-  return `GET /api/session → ${msg}\ntentativas: 3\n\nNo terminal do projeto, rode:\n  orch serve\ne abra o link que ele mostrar.`;
+  const raw = err instanceof Error ? err.message : String(err);
+  const msg = raw.startsWith("ui.") ? t(raw as I18nKey) : raw;
+  return t("ui.bootstrap.error.detail", { msg });
+}
+
+export function rememberConnectionErrorDetail(detail: string): void {
+  try {
+    sessionStorage.setItem(CONNECTION_ERROR_STORAGE_KEY, detail);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function takeConnectionErrorDetail(): string | undefined {
+  try {
+    const value = sessionStorage.getItem(CONNECTION_ERROR_STORAGE_KEY);
+    if (value) sessionStorage.removeItem(CONNECTION_ERROR_STORAGE_KEY);
+    return value ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function peekConnectionErrorDetail(): string | undefined {
+  try {
+    return sessionStorage.getItem(CONNECTION_ERROR_STORAGE_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
 }

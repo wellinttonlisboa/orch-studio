@@ -23,7 +23,7 @@ export type SplashScreenProps = {
   onRetry?: () => void;
 };
 
-function usePrefersReducedMotion(): boolean {
+export function usePrefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
 }
 

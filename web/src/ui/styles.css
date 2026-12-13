@@ -199,7 +199,7 @@ html[data-theme="light"] .color-scheme-dark {
   }
 
   .splash-foot {
-    @apply absolute inset-x-0 bottom-3.5 text-center text-[11.5px] text-faint;
+    @apply absolute inset-x-0 bottom-3.5 text-center text-xs text-faint;
     animation: splash-fade-in 0.3s 1.1s both;
   }
 

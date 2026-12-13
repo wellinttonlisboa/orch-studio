@@ -8,7 +8,7 @@ import { StudioProvider } from "../context.tsx";
 import { SplashScreen } from "../pages/SplashScreen.tsx";
 import { lang } from "../i18n/index.ts";
 import { router } from "../router/tanstack-tree.tsx";
-import { formatBootstrapError, runSplashBootstrap } from "./run-bootstrap.ts";
+import { formatBootstrapError, rememberConnectionErrorDetail, runSplashBootstrap } from "./run-bootstrap.ts";
 import { SPLASH_STEPS } from "./steps.ts";
 
 type Phase = "token" | "booting" | "error" | "ready";
@@ -55,7 +55,9 @@ export function BootstrapRoot({ token }: { token: string | null }) {
         await new Promise((r) => setTimeout(r, reducedMotion ? 120 : 450));
         setPhase("ready");
       } catch (e) {
-        setErrorDetail(formatBootstrapError(e));
+        const detail = formatBootstrapError(e);
+        setErrorDetail(detail);
+        rememberConnectionErrorDetail(detail);
         setPhase("error");
       }
     },

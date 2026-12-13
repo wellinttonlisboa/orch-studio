@@ -26,7 +26,7 @@ import { SessionsPage } from "./pages/Sessions.tsx";
 import { FilesPage } from "./pages/Files.tsx";
 import { HomePage } from "./pages/Home.tsx";
 import { ProjectsPage } from "./pages/Projects.tsx";
-import { SplashScreen } from "./pages/SplashScreen.tsx";
+import { ConnectionErrorSplash } from "./splash/ConnectionErrorSplash.tsx";
 import { href, navigate, routePid, useRoute } from "./router/index.ts";
 import { Empty } from "./components/common.tsx";
 import { ProjectNotFoundPage } from "./pages/project/ProjectNotFoundPage.tsx";
@@ -132,17 +132,7 @@ export function StudioApp() {
   } else if (route.name === "not-found") {
     page = <ProjectNotFoundPage kind="page" />;
   } else if (route.name === "connection-error") {
-    return (
-      <SplashScreen
-        mode="error"
-        stepIndex={1}
-        stepsDone={false}
-        version=""
-        reducedMotion={false}
-        replayKey={0}
-        onRetry={() => window.location.reload()}
-      />
-    );
+    return <ConnectionErrorSplash />;
   } else if (route.name === "attention") {
     page = <AttentionPage />;
   } else if (route.name === "notifications") {
