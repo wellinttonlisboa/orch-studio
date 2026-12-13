@@ -114,7 +114,7 @@ class Studio:
         self.port, self.token = port, token
         self.desktop = False
         self.home = workspace.config_home(base)
-        self.projects = workspace.ProjectRegistry(self.home)
+        self.projects = workspace.ProjectRegistry(self.home, self.env)
         self.runs = Runs()
         from ..infrastructure.terminals import Terminals
 

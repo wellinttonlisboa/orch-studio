@@ -21,13 +21,14 @@ orch = "orchstudio.interface.cli:main"
 
 [tool.setuptools]
 package-dir = { "" = "scripts" }
-include-package-data = false
+include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["scripts"]
 include = ["orchstudio*"]
 
 [tool.setuptools.package-data]
+"orchstudio.infrastructure" = ["migrations/*.sql"]
 "orchstudio.interface.web" = ["*.html", "*.svg", "*.png", "assets/*"]
 "orchstudio.interface.desktop" = ["main.swift", "AppIcon.icns"]
 "orchstudio.interface.claude_mod" = ["marketplace/.claude-plugin/*.json", "marketplace/orch-studio/.claude-plugin/*.json",
