@@ -5,7 +5,7 @@ const rootRoute = createRootRoute({
   component: Outlet,
 });
 
-const app = () => StudioApp;
+const app = StudioApp;
 
 const shellRoutes = [
   createRoute({ getParentRoute: () => rootRoute, path: "/", component: app }),
