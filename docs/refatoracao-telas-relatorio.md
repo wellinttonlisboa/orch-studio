@@ -42,7 +42,6 @@ Substituir o aviso sem chave em texto simples (`main.tsx`) pela **splash animada
 
 | Item | Notas |
 | --- | --- |
-| Home redesenhada | Próxima tela na ordem da proposta. |
 | Sincronizar `/splash` com URL durante o bootstrap | Opcional: mostrar `/splash` na barra de endereço antes do app (hoje o pathname do deep link é preservado). |
 | E2E da splash no CI | Gravar fluxo com `orch serve` + Playwright (semelhante a `navigation.spec.ts`). |
 
@@ -64,4 +63,66 @@ ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
 ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
 # Manual: orch serve → link com #token= → splash → projetos
 # Capturas Ladle: cd web && node scripts/capture-splash.mjs
+```
+
+---
+
+## Home (`Mockup` → rota `/`)
+
+### Objetivo
+
+Substituir a lista legada de projetos pela **home** aprovada na proposta: KPIs, fila de decisões (`GET /api/attention`), barra de filtros (situação, busca com tokens, equipe), legenda com faixa de 3 px, cartões em grade (340 px) ou lista, painel lateral, onboarding e skeleton — com tokens e componentes compartilhados.
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| Página | `web/src/ui/pages/home/ProjectsHome.tsx` (rota `/` via `Projects.tsx`). |
+| Dados | `ProjectSummary` ganhou `blocked`, `findingsOpen`, `lastActivityAt`, `live`, `doctorPending`; cliente `attention()` + Zod (`attentionResponse`, `attentionItem`). |
+| Backend | `scripts/orchstudio/interface/project_summary.py` e OpenAPI (`blocked` em `ProjectSummaryExtra`). |
+| DS | `LegendButton` (`legend-button.tsx`); `DataTableRow` aceita `onClick` para a lista. |
+| Estilos | Layout e fila de decisões em `web/src/ui/styles.css` (`home-*`); removidos blocos `.projects-page` / `.pcard` de `legacy.css` (banner de atualização permanece para `update.tsx`). |
+| Catálogo | `web/.ladle/home.stories.tsx` — estados para captura e revisão visual. |
+| Testes | `web/test/home-screen.test.tsx` — domínio (`homeStrip`, filtros), UI (KPIs, fila, skeleton, vazio, grade) e Zod da API; MSW. |
+
+### O que foi removido
+
+- Implementação anterior da lista de projetos (classes `projects-page`, `pcard`, `pgrid`, etc.) e CSS associado em `legacy.css`.
+- Dependência de estilos legados na home (classe `home-page` + Tailwind tokens).
+
+### Decisões tomadas
+
+1. **Barra de controles da proposta Home** — `SegGroup` de situação (Todos / Precisa de você / Com erro / Agentes / Em dia / Parados), `FilterField` e `PeopleCombo` no popover de Filtros, como no `Mockup` — não o par Meus cards/Todos do kanban (que pertence ao quadro do projeto).
+2. **Faixa lateral 3 px** — Prioridade visual: você → erro (`blocked` ou `doctorPending`) → agente ao vivo → iniciar / sem sprint → em dia; âmbar fixo para “Precisa de você”; vermelho na legenda para erro, parados e achados mesmo com contagem 0.
+3. **Doctor e atualização** — Ícone do Doctor e popover “Atualizar também os arquivos do Orch Studio” ficam no shell (`TopActions` / rail), como na proposta; a home consome `filesOutdated` por projeto no menu do cartão.
+4. **`/api/attention`** — Fila de decisões agregada; cartões de projeto continuam usando `summary` por pid (TanStack Query em paralelo).
+5. **Carregamento** — Skeleton só enquanto não há lista de projetos (`!data && !error`), não a cada refetch.
+
+### Pendências
+
+| Item | Notas |
+| --- | --- |
+| Estado “Atualização disponível” na home | Visual do popover de update no rail; captura pode vir do story do shell quando o PR de popovers fechar o loop. |
+| Ordenação “recentes” | Campo `lastActivityAt` já no schema; desempate fino quando o backend popular com consistência. |
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Com decisões | `docs/design/screenshots/home-com-decisoes.png` |
+| Agentes rodando | `docs/design/screenshots/home-agentes.png` |
+| Tudo em dia | `docs/design/screenshots/home-em-dia.png` |
+| Com erro | `docs/design/screenshots/home-com-erro.png` |
+| Primeiro uso | `docs/design/screenshots/home-primeiro-uso.png` |
+| Carregando | `docs/design/screenshots/home-carregando.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → / (home)
+# Capturas: npx ladle serve --host 127.0.0.1 --port 61024 &  →  cd web && node scripts/capture-home.mjs
 ```

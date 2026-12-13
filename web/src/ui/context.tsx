@@ -7,7 +7,9 @@ import type { Knowledge } from "../domain/knowledge.ts";
 import { NO_KNOWLEDGE } from "../domain/knowledge.ts";
 import type { Profile } from "../domain/profile.ts";
 import type { Project, ProjectSummary } from "../domain/project.ts";
+import type { AttentionResponse } from "../domain/attention.ts";
 import {
+  attentionQueryOptions,
   boardQueryOptions,
   cardQueryOptions,
   healthQueryOptions,
@@ -49,6 +51,16 @@ export function useSessionVersion(): string {
 export function useProjects(): Project[] {
   const studio = useStudio();
   return useQuery(projectsQueryOptions(studio.api)).data ?? [];
+}
+
+export function useProjectsQuery() {
+  const studio = useStudio();
+  return useQuery(projectsQueryOptions(studio.api));
+}
+
+export function useAttention(): AttentionResponse {
+  const studio = useStudio();
+  return useQuery(attentionQueryOptions(studio.api)).data ?? { projects: [], items: [], total: 0 };
 }
 
 export function useProfile(): Profile | null {

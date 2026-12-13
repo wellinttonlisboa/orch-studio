@@ -16,4 +16,5 @@ export { KpiCard } from "./kpi-card.tsx";
 export { PageHead } from "./page-head.tsx";
 export { Panel } from "./panel.tsx";
 export { DataTable, DataTableHead, DataTableRow } from "./data-table.tsx";
+export { LegendButton, type LegendItem } from "./legend-button.tsx";
 export { STATUS_TONE, type StatusTone } from "./tones.ts";

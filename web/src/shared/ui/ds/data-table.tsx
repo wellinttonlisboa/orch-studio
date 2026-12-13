@@ -20,11 +20,33 @@ export function DataTableHead({ columns, className }: { columns: ReactNode[]; cl
   );
 }
 
-export function DataTableRow({ className, children }: { className?: string; children: ReactNode }) {
+export function DataTableRow({
+  className,
+  children,
+  onClick,
+}: {
+  className?: string;
+  children: ReactNode;
+  onClick?: () => void;
+}) {
   return (
     <div
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
       className={cn(
         "grid min-h-[52px] items-center gap-3 border-t border-line px-4 text-text first:border-t-0 hover:bg-white/[0.03]",
+        onClick && "cursor-pointer",
         className,
       )}
     >

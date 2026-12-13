@@ -19,6 +19,14 @@ export function projectsQueryOptions(api: StudioApi) {
   });
 }
 
+export function attentionQueryOptions(api: StudioApi) {
+  return queryOptions({
+    queryKey: queryKeys.attention,
+    queryFn: () => api.attention(),
+    staleTime: 5_000,
+  });
+}
+
 export function profileQueryOptions(api: StudioApi, pid: string | null) {
   return queryOptions({
     queryKey: queryKeys.profile(pid),

@@ -20,6 +20,7 @@ export interface InitStatus {
   running: boolean;
   log: string;
 }
+import type { AttentionResponse } from "../domain/attention.ts";
 import type { FileContent, FileTree, FolderListing, Project, UpdateCheck, UpdateJob } from "../domain/project.ts";
 import type { SprintReport, Sprints } from "../domain/sprint.ts";
 
@@ -63,6 +64,7 @@ export interface Deploy {
 
 export interface StudioApi {
   session(): Promise<{ version: string; editor: string }>;
+  attention(): Promise<AttentionResponse>;
   projects(): Promise<Project[]>;
   openProject(path: string): Promise<Project>;
   forgetProject(pid: string): Promise<void>;

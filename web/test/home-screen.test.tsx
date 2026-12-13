@@ -1,0 +1,186 @@
+/** @vitest-environment jsdom */
+import type { ReactNode } from "react";
+import { cleanup, render, screen } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { ProjectsPage } from "../src/ui/pages/Projects.tsx";
+import { StudioProvider } from "../src/ui/context.tsx";
+import type { Studio } from "../src/application/studio.ts";
+import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
+import { HttpStudioApi } from "../src/infrastructure/http.ts";
+import * as schema from "../src/infrastructure/schemas.ts";
+import { homeFilterMatch, homeStrip } from "../src/domain/project.ts";
+
+const profile = {
+  owner: "dev@test",
+  name: "Wellintton",
+  email: "dev@test",
+  avatar: "",
+  shortcuts: {},
+};
+
+const summaryReady = {
+  today: "2026-12-13",
+  days: [],
+  open: 3,
+  waiting: 2,
+  agents: 1,
+  blocked: 0,
+  openByDay: [1, 2, 3, 3, 3, 3, 3],
+  costByDay: [0, 0, 0.1, 0, 0, 0, 0],
+  cost: 0.1,
+  costBefore: 0.08,
+  developers: [{ user: "dev@test", name: "Wellintton", initials: "WL" }],
+  sprint: { id: "S1", day: 2, workingDays: 10 },
+  stack: "Python",
+  findingsOpen: 0,
+  lastActivityAt: "",
+  live: { card: "OD-1", text: "Implementando" },
+  doctorPending: 0,
+};
+
+const projectReady = {
+  id: "demo",
+  name: "orch-demo",
+  path: "/tmp/demo",
+  initialized: true,
+  exists: true,
+  git: true,
+  branch: "main",
+  filesOutdated: 0,
+  owner: "dev@test",
+  ownerName: "Wellintton",
+};
+
+const attentionPayload = {
+  projects: [{ pid: "demo", projectName: "orch-demo", count: 1 }],
+  total: 1,
+  items: [
+    {
+      pid: "demo",
+      projectName: "orch-demo",
+      card: "OD-12",
+      title: "Exportação CSV",
+      type: "feature",
+      phase: "tasks",
+      kind: "decision",
+      ask: "Aprovar o plano",
+      since: "",
+      ageSeconds: 720,
+      href: "/p/demo/c/OD-12",
+    },
+  ],
+};
+
+const server = setupServer(
+  http.get("/api/session", () => HttpResponse.json({ version: "2.13.0", port: 4317, editor: "" })),
+  http.get("/api/profile", () => HttpResponse.json(profile)),
+  http.get("/api/projects", () => HttpResponse.json([projectReady])),
+  http.get("/api/attention", () => HttpResponse.json(attentionPayload)),
+  http.get("/api/projects/demo/summary", () => HttpResponse.json(summaryReady)),
+  http.get("/api/projects/demo/health", () => HttpResponse.json({ ok: true, checks: [], pending: [] })),
+);
+
+beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+});
+afterAll(() => server.close());
+
+function wrap(ui: ReactNode) {
+  const api = new HttpStudioApi("test");
+  const queryClient = createStudioQueryClient();
+  const studio = {
+    api,
+    queryClient,
+    store: {
+      get: () => ({ busy: null, locked: 0, live: {}, knowledge: {} }),
+      subscribe: () => () => {},
+    },
+    toast: () => {},
+    loadProjects: async () => {},
+    openProject: async () => projectReady,
+    forgetProject: async () => {},
+    prepareProject: async () => true,
+    loadHealth: async () => {},
+    openInEditor: async () => {},
+  } as unknown as Studio;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <StudioProvider studio={studio}>{ui}</StudioProvider>
+    </QueryClientProvider>
+  );
+}
+
+describe("homeStrip e filtros", () => {
+  it("prioriza espera você sobre agente", () => {
+    expect(homeStrip(projectReady, { ...summaryReady, waiting: 1, agents: 2 }, 0)).toBe("you");
+  });
+
+  it("conta erro antes de agente", () => {
+    expect(homeStrip(projectReady, { ...summaryReady, waiting: 0, blocked: 1, agents: 1 }, 0)).toBe("bad");
+  });
+
+  it("filtra situação Precisa de você", () => {
+    expect(homeFilterMatch(projectReady, summaryReady, 0, "you")).toBe(true);
+    expect(homeFilterMatch(projectReady, { ...summaryReady, waiting: 0 }, 0, "you")).toBe(false);
+  });
+});
+
+describe("ProjectsPage (home)", () => {
+  beforeEach(() => {
+    try {
+      localStorage.removeItem("orch:projects-view");
+      localStorage.removeItem("orch:home-order");
+    } catch {
+      /* jsdom */
+    }
+  });
+
+  it("mostra saudação e KPIs com dados reais", async () => {
+    render(wrap(<ProjectsPage />));
+    expect(await screen.findByRole("heading", { level: 2, name: /Wellintton/i })).toBeInTheDocument();
+    expect(screen.getByText("Precisa de você")).toBeInTheDocument();
+    expect(screen.getAllByText("2").length).toBeGreaterThan(0);
+  });
+
+  it("mostra fila de decisões", async () => {
+    render(wrap(<ProjectsPage />));
+    expect(await screen.findByText("Exportação CSV")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /Fila de decisões/i })).toBeInTheDocument();
+  });
+
+  it("mostra skeleton ao carregar projetos", async () => {
+    server.use(
+      http.get("/api/projects", async () => {
+        await new Promise((r) => setTimeout(r, 200));
+        return HttpResponse.json([projectReady]);
+      }),
+    );
+    render(wrap(<ProjectsPage />));
+    expect(document.querySelector(".animate-shimmer")).toBeTruthy();
+  });
+
+  it("mostra onboarding sem projetos", async () => {
+    server.use(http.get("/api/projects", () => HttpResponse.json([])));
+    render(wrap(<ProjectsPage />));
+    expect(await screen.findByText(/Comece pelo seu primeiro projeto/i)).toBeInTheDocument();
+  });
+
+  it("renderiza cartão do projeto na grade", async () => {
+    render(wrap(<ProjectsPage />));
+    expect(await screen.findByRole("heading", { name: "orch-demo" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: /Situação/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Legenda das cores da faixa/i })).toBeInTheDocument();
+  });
+});
+
+describe("attention Zod", () => {
+  it("valida resposta da API", () => {
+    const parsed = schema.attentionResponse.parse(attentionPayload);
+    expect(parsed.items[0]?.kind).toBe("decision");
+  });
+});

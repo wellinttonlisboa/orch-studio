@@ -69,6 +69,9 @@ export class HttpStudioApi implements StudioApi {
   projects() {
     return this.request("GET", "/api/projects", schema.project.array());
   }
+  attention() {
+    return this.request("GET", "/api/attention", schema.attentionResponse);
+  }
   session() {
     return this.request("GET", "/api/session", schema.sessionInfo);
   }

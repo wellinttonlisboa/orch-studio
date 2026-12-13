@@ -7,6 +7,7 @@ export interface ProjectSummary {
   open: number;
   waiting: number;
   agents: number;
+  blocked: number;
   openByDay: number[];
   costByDay: number[];
   cost: number;
@@ -14,7 +15,16 @@ export interface ProjectSummary {
   developers: { user: string; name: string; initials: string }[];
   sprint: { id: string; day: number; workingDays: number } | null;
   stack: string;
+  findingsOpen: number;
+  lastActivityAt: string;
+  live: { card: string; text: string } | null;
+  doctorPending: number;
 }
+
+/** Faixa lateral na home (proposta Mockup). */
+export type HomeStrip = "you" | "bad" | "agent" | "ok" | "start" | "nosprint" | "gone";
+
+export type HomeSituationFilter = "all" | "you" | "bad" | "agent" | "ok" | "idle";
 
 export type ProjectState = "you" | "agent" | "health" | "nosprint" | "ok" | "start" | "gone";
 
@@ -43,6 +53,67 @@ export function inState(
   if (k === "agent") return !!s?.agents;
   if (k === "nosprint") return !!s && !s.sprint;
   return projectState(p, s, pending) === k;
+}
+
+/** Classificação visual da home; prioridade: você → erro → agente → iniciar → sem sprint → em dia. */
+export function homeStrip(
+  p: { exists: boolean; git: boolean; initialized: boolean },
+  s?: ProjectSummary | null,
+  doctorPending = 0,
+): HomeStrip {
+  if (!p.exists) return "gone";
+  if (!p.git || !p.initialized) return "start";
+  if (s?.waiting) return "you";
+  if ((s?.blocked ?? 0) > 0 || doctorPending > 0) return "bad";
+  if (s?.agents) return "agent";
+  if (s && !s.sprint) return "nosprint";
+  return "ok";
+}
+
+const HOME_STRIP_RANK: Record<HomeStrip, number> = {
+  you: 0,
+  bad: 1,
+  agent: 2,
+  start: 3,
+  nosprint: 4,
+  gone: 5,
+  ok: 6,
+};
+
+export function homeStripRank(strip: HomeStrip): number {
+  return HOME_STRIP_RANK[strip];
+}
+
+export function homeFilterMatch(
+  p: { exists: boolean; git: boolean; initialized: boolean },
+  s: ProjectSummary | undefined | null,
+  doctorPending: number,
+  filter: HomeSituationFilter,
+): boolean {
+  if (filter === "all") return true;
+  const strip = homeStrip(p, s, doctorPending);
+  if (filter === "you") return !!s?.waiting;
+  if (filter === "bad") return (s?.blocked ?? 0) > 0 || doctorPending > 0;
+  if (filter === "agent") return !!s?.agents;
+  if (filter === "ok") return strip === "ok";
+  if (filter === "idle") return strip === "start" || strip === "nosprint" || strip === "gone";
+  return true;
+}
+
+/** Tags de situação para filtros (um projeto pode entrar em mais de um). */
+export function stateTags(
+  p: { exists: boolean; git: boolean; initialized: boolean },
+  s: ProjectSummary | undefined | null,
+  doctorPending: number,
+): HomeSituationFilter[] {
+  const tags: HomeSituationFilter[] = [];
+  if (!p.exists || !p.git || !p.initialized) tags.push("idle");
+  if (s?.waiting) tags.push("you");
+  if ((s?.blocked ?? 0) > 0 || doctorPending > 0) tags.push("bad");
+  if (s?.agents) tags.push("agent");
+  if (homeStrip(p, s, doctorPending) === "ok") tags.push("ok");
+  if (!tags.length) tags.push("idle");
+  return tags;
 }
 
 export function projectState(
