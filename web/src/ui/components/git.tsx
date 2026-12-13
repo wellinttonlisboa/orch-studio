@@ -536,11 +536,11 @@ export function GitViewer({
       </div>
     );
   return (
-    <div className="col git-viewer" style={{ gap: 12 }}>
+    <div className="flex flex-col gap-2.5 git-viewer" style={{ gap: 12 }}>
       {commit && (
         <div className="git-viewer-head">
           <Icon name="commit" size={15} />
-          <div className="col" style={{ gap: 2, minWidth: 0 }}>
+          <div className="flex flex-col gap-2.5" style={{ gap: 2, minWidth: 0 }}>
             <b style={{ fontSize: 14 }}>{commit.subject}</b>
             <span className="text-faint" style={{ fontSize: 12 }}>
               <span className="font-mono">{commit.short}</span> · {commit.author} ·{" "}

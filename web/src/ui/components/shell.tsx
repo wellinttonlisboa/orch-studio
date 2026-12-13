@@ -252,8 +252,11 @@ export function TopBar({
                 const on =
                   (route.name === "card" || route.name === "review" || route.name === "live") && route.card === id;
                 return (
-                  <span key={id} className={`shell-topbar-tab tb-tab row ${on ? "on tb-tab-on" : ""}`}>
-                    <Link to={href.card(pid, id)} className="row" style={{ gap: 8 }}>
+                  <span
+                    key={id}
+                    className={`shell-topbar-tab tb-tab flex flex-wrap items-center gap-2.5 ${on ? "on tb-tab-on" : ""}`}
+                  >
+                    <Link to={href.card(pid, id)} className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
                       <span className="dot" style={{ background: color(card) }} />
                       <span className="font-mono" style={{ fontSize: 12 }}>
                         {id}

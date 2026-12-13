@@ -42,8 +42,8 @@ function DocumentView({
 }) {
   if (!doc) return <Empty icon="read" title={empty} text={t("ui.the.agent.writes.this.document.when")} />;
   return (
-    <article className="col doc" style={{ gap: 14 }}>
-      <div className="row text-faint doc-meta" style={{ fontSize: 12.5 }}>
+    <article className="flex flex-col gap-2.5 doc" style={{ gap: 14 }}>
+      <div className="flex flex-wrap items-center gap-2.5 text-faint doc-meta" style={{ fontSize: 12.5 }}>
         <span className="font-mono" style={{ color: "var(--text-2)" }}>
           {doc.file}
         </span>
@@ -77,8 +77,8 @@ function QuestionsPanel({
   const open = openQuestions(card, targets);
   if (!all.length) return null;
   return (
-    <section className="card pad you col" style={{ gap: 12 }}>
-      <div className="row">
+    <section className="card pad you flex flex-col gap-2.5" style={{ gap: 12 }}>
+      <div className="flex flex-wrap items-center gap-2.5">
         <span className="dot" style={{ background: "var(--you)" }} />
         <h2>{title}</h2>
         <span className="ml-auto" style={{ fontSize: 12, color: "#b9a67f" }}>
@@ -99,8 +99,8 @@ function QuestionsPanel({
 
 function Panel({ title, children, icon }: { title: string; children: ReactNode; icon?: IconName }) {
   return (
-    <section className="card pad col" style={{ gap: 12 }}>
-      <h3 className="row" style={{ gap: 8 }}>
+    <section className="card pad flex flex-col gap-2.5" style={{ gap: 12 }}>
+      <h3 className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
         {icon && <Icon name={icon} size={14} />}
         {title}
       </h3>
@@ -187,10 +187,10 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
     };
 
   return (
-    <div className="col" style={{ gap: 18 }}>
+    <div className="flex flex-col gap-2.5" style={{ gap: 18 }}>
       <NextStep pid={pid} card={card} next={next} />
       <div className="split">
-        <div className="wide col" style={{ gap: 14 }}>
+        <div className="wide flex flex-col gap-2.5" style={{ gap: 14 }}>
           {open.length > 0 && (
             <QuestionWizard
               pid={pid}
@@ -216,9 +216,9 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
             />
           )}
         </div>
-        <aside className="narrow col" style={{ gap: 14 }}>
-          <section className="card pad col" style={{ gap: 10 }}>
-            <h3 className="row" style={{ gap: 8 }}>
+        <aside className="narrow flex flex-col gap-2.5" style={{ gap: 14 }}>
+          <section className="card pad flex flex-col gap-2.5" style={{ gap: 10 }}>
+            <h3 className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
               <Icon name="read" size={14} />
               {t("ui.documents")}
             </h3>
@@ -293,8 +293,8 @@ function Coverage({ card }: { card: CardDetail }) {
   }));
   const gaps = rows.filter((r) => (card.tasks.length && !r.tasks.length) || (card.tests.length && !r.tests.length));
   return (
-    <section className="card pad col" style={{ gap: 10 }}>
-      <div className="row" style={{ gap: 8 }}>
+    <section className="card pad flex flex-col gap-2.5" style={{ gap: 10 }}>
+      <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
         <Icon name="check" size={14} />
         <h3>{t("ui.criteria.coverage")}</h3>
         <span className={`chip ${gaps.length ? "you" : "ok"}`} style={{ marginLeft: "auto" }}>
@@ -306,7 +306,10 @@ function Coverage({ card }: { card: CardDetail }) {
       </span>
       {rows.map(({ c, tasks, tests }) => (
         <div key={c.id} className="cov-row">
-          <div className="row" style={{ gap: 8, alignItems: "flex-start", flexWrap: "nowrap" }}>
+          <div
+            className="flex flex-wrap items-center gap-2.5"
+            style={{ gap: 8, alignItems: "flex-start", flexWrap: "nowrap" }}
+          >
             <RefChip id={c.id} />
             <CriterionGist id={c.id} text={c.text} gist={criterionGist(c.text)} />
           </div>
@@ -358,8 +361,8 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
   }
   return (
     <div className="split">
-      <div className="narrow col" style={{ gap: 6, maxWidth: 420 }}>
-        <div className="row">
+      <div className="narrow flex flex-col gap-2.5" style={{ gap: 6, maxWidth: 420 }}>
+        <div className="flex flex-wrap items-center gap-2.5">
           <h2>{t("ui.prompts")}</h2>
           <span className="text-faint" style={{ fontSize: 12 }}>
             um por task · {selected.length} marcado(s)
@@ -372,7 +375,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
           return (
             <div
               key={p.name}
-              className="row"
+              className="flex flex-wrap items-center gap-2.5"
               style={{
                 flexWrap: "nowrap",
                 alignItems: "flex-start",
@@ -392,7 +395,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
                 {on && <Icon name="check" size={11} stroke={3.5} />}
               </button>
               <button
-                className="col"
+                className="flex flex-col gap-2.5"
                 style={{ gap: 3, flex: 1, textAlign: "left", background: "none", border: 0, padding: 0 }}
                 onClick={() => setOpen(p.name)}
               >
@@ -452,7 +455,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
   if (card.commit && !card.running) return <CommitPanel pid={pid} root={root} card={card} />;
   return (
     <div className="split">
-      <div className="narrow col" style={{ gap: 6, maxWidth: 360 }}>
+      <div className="narrow flex flex-col gap-2.5" style={{ gap: 6, maxWidth: 360 }}>
         <h2>
           {t("ui.tasks")}{" "}
           <span className="text-faint" style={{ fontWeight: 400 }}>
@@ -465,7 +468,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
           return (
             <div
               key={task.id}
-              className="row"
+              className="flex flex-wrap items-center gap-2.5"
               style={{
                 flexWrap: "nowrap",
                 alignItems: "flex-start",
@@ -492,7 +495,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
               >
                 {task.status === "done" && <Icon name="check" size={10} stroke={3.5} />}
               </span>
-              <div className="col" style={{ gap: 2 }}>
+              <div className="flex flex-col gap-2.5" style={{ gap: 2 }}>
                 <span className="text-faint" style={{ fontSize: 11.5 }}>
                   <span className="font-mono" style={{ color: "var(--text-2)" }}>
                     {task.id}
@@ -521,9 +524,12 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
           </span>
         )}
       </div>
-      <div className="wide col" style={{ gap: 14 }}>
-        <section className="card col" style={{ gap: 0 }}>
-          <div className="row" style={{ padding: "12px 18px", borderBottom: "1px solid var(--line)" }}>
+      <div className="wide flex flex-col gap-2.5" style={{ gap: 14 }}>
+        <section className="card flex flex-col gap-2.5" style={{ gap: 0 }}>
+          <div
+            className="flex flex-wrap items-center gap-2.5"
+            style={{ padding: "12px 18px", borderBottom: "1px solid var(--line)" }}
+          >
             <span
               className={`dot ${card.running ? "pulse" : ""}`}
               style={{ background: card.running ? "var(--agent)" : "#52525b" }}
@@ -533,13 +539,16 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
               {card.workflow.runs} execução(ões) · {money(card.cost)}
             </span>
           </div>
-          <div className="col" style={{ gap: 4, padding: "10px 12px", maxHeight: 460, overflow: "auto" }}>
+          <div
+            className="flex flex-col gap-2.5"
+            style={{ gap: 4, padding: "10px 12px", maxHeight: 460, overflow: "auto" }}
+          >
             {live.map((e, i) => (
               <div key={i} className={`event ${i === live.length - 1 && card.running ? "now" : ""}`}>
                 <span className="ico">
                   <Icon name={EVENT_ICON[String(e.event)] ?? "dot"} size={13} />
                 </span>
-                <div className="col" style={{ gap: 2, minWidth: 0 }}>
+                <div className="flex flex-col gap-2.5" style={{ gap: 2, minWidth: 0 }}>
                   <span style={{ fontSize: 13.5 }}>{describe(e)}</span>
                   {detail(e) && (
                     <span className="font-mono text-faint" style={{ fontSize: 12, overflowWrap: "anywhere" }}>
@@ -559,7 +568,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                     >
                       <Icon name={a.ok === false ? "alert" : "check"} size={13} />
                     </span>
-                    <div className="col" style={{ gap: 2 }}>
+                    <div className="flex flex-col gap-2.5" style={{ gap: 2 }}>
                       <span className="font-mono" style={{ fontSize: 12.5 }}>
                         {a.key}
                       </span>
@@ -686,7 +695,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
           <span className="verdict-icon">
             <Icon name={card.verdict === "approved" ? "check" : card.verdict ? "alert" : "question"} size={18} />
           </span>
-          <div className="col" style={{ gap: 4, flex: 1 }}>
+          <div className="flex flex-col gap-2.5" style={{ gap: 4, flex: 1 }}>
             <span className="label">{t("ui.verdict")}</span>
             <h2 style={{ fontSize: 20 }}>{card.verdict ? t(verdictLabel(card.verdict)) : t("ui.no.verdict.yet")}</h2>
             <span className="text-muted" style={{ fontSize: 13 }}>
@@ -700,7 +709,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
         </section>
         {kpis}
         <div className="split">
-          <div className="wide col" style={{ gap: 14 }}>
+          <div className="wide flex flex-col gap-2.5" style={{ gap: 14 }}>
             {docs.length > 0 ? (
               <DocumentView doc={docs[0]} card={card} pid={pid} empty="" />
             ) : (
@@ -711,7 +720,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
               />
             )}
           </div>
-          <div className="narrow col" style={{ gap: 14 }}>
+          <div className="narrow flex flex-col gap-2.5" style={{ gap: 14 }}>
             {decision?.kind === "verdict" && (
               <VerdictPanel pid={pid} card={card} proposed={card.gate?.proposedVerdict ?? null} />
             )}
@@ -726,7 +735,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
     <>
       {kpis}
       <div className="split">
-        <div className="wide col" style={{ gap: 14 }}>
+        <div className="wide flex flex-col gap-2.5" style={{ gap: 14 }}>
           <h2>{t("ui.code.review.findings")}</h2>
           {card.findings.map((f) => (
             <FindingCard key={f.id} pid={pid} card={card} finding={f} busy={busy} />
@@ -757,9 +766,12 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
             </>
           )}
         </div>
-        <div className="narrow col" style={{ gap: 14 }}>
+        <div className="narrow flex flex-col gap-2.5" style={{ gap: 14 }}>
           {decision?.kind === "verdict" && (
-            <Link className="card pad col verdict-cta" to={href.card(pid, card.id, "quality", "verdict")}>
+            <Link
+              className="card pad flex flex-col gap-2.5 verdict-cta"
+              to={href.card(pid, card.id, "quality", "verdict")}
+            >
               <b>{t("ui.choose.the.verdict")}</b>
               <span className="text-faint" style={{ fontSize: 12.5 }}>
                 {t("ui.the.code.review.is.done.the")}
@@ -788,8 +800,8 @@ function FindingCard({
   const [reason, setReason] = useState("");
   const open = finding.status === "open";
   return (
-    <div className={`card pad col ${open ? "you" : ""}`} style={{ gap: 10 }}>
-      <div className="row" style={{ gap: 8 }}>
+    <div className={`card pad flex flex-col gap-2.5 ${open ? "you" : ""}`} style={{ gap: 10 }}>
+      <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
         <span className="font-mono" style={{ fontSize: 12 }}>
           {finding.id}
         </span>
@@ -810,7 +822,7 @@ function FindingCard({
       </div>
       <span style={{ fontSize: 14 }}>{finding.text}</span>
       {open && (
-        <div className="row" style={{ gap: 6 }}>
+        <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 6 }}>
           <input
             className="input"
             style={{ flex: "1 1 240px", height: 32 }}
@@ -852,8 +864,8 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
     ["rejected", t("ui.rejected"), t("ui.goes.back.to.build.with.what")],
   ];
   return (
-    <section className="card pad you col" style={{ gap: 10 }}>
-      <div className="row">
+    <section className="card pad you flex flex-col gap-2.5" style={{ gap: 10 }}>
+      <div className="flex flex-wrap items-center gap-2.5">
         <span className="dot" style={{ background: "var(--you)" }} />
         <h2>{t("ui.verdict")}</h2>
       </div>
@@ -865,7 +877,7 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
           style={{ alignItems: "flex-start" }}
         >
           <span className="radio" style={{ marginTop: 3 }} />
-          <span className="col" style={{ gap: 2 }}>
+          <span className="flex flex-col gap-2.5" style={{ gap: 2 }}>
             <span style={{ fontWeight: 600 }}>
               {label}
               {key === proposed && (
@@ -915,9 +927,12 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
   const canDeploy = decision?.kind === "deploy-homolog" || (!!homolog && decision?.kind === "validate");
   return (
     <div className="split">
-      <div className="narrow col" style={{ gap: 14 }}>
-        <section className={`card pad col ${decision?.kind === "deploy-homolog" ? "you" : ""}`} style={{ gap: 12 }}>
-          <div className="row">
+      <div className="narrow flex flex-col gap-2.5" style={{ gap: 14 }}>
+        <section
+          className={`card pad flex flex-col gap-2.5 ${decision?.kind === "deploy-homolog" ? "you" : ""}`}
+          style={{ gap: 12 }}
+        >
+          <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-faint" style={{ fontSize: 12 }}>
               1
             </span>
@@ -953,7 +968,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   placeholder={t("ui.v1.3.0.rc.1")}
                 />
               </Field>
-              <div className="row" style={{ flexWrap: "nowrap" }}>
+              <div className="flex flex-wrap items-center gap-2.5" style={{ flexWrap: "nowrap" }}>
                 <Field label={t("ui.flag.on")}>
                   <input
                     className="input font-mono"
@@ -989,9 +1004,12 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
           </span>
         </section>
       </div>
-      <div className="wide col" style={{ gap: 14 }}>
-        <section className={`card pad col ${decision?.kind === "validate" ? "you" : ""}`} style={{ gap: 12 }}>
-          <div className="row">
+      <div className="wide flex flex-col gap-2.5" style={{ gap: 14 }}>
+        <section
+          className={`card pad flex flex-col gap-2.5 ${decision?.kind === "validate" ? "you" : ""}`}
+          style={{ gap: 12 }}
+        >
+          <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-faint" style={{ fontSize: 12 }}>
               2
             </span>
@@ -1010,7 +1028,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             return (
               <div
                 key={i.item}
-                className="row"
+                className="flex flex-wrap items-center gap-2.5"
                 style={{
                   flexWrap: "nowrap",
                   alignItems: "flex-start",
@@ -1029,7 +1047,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 >
                   {(on || i.state === "ok") && <Icon name="check" size={11} stroke={3.5} />}
                 </button>
-                <div className="col" style={{ gap: 3, flex: 1 }}>
+                <div className="flex flex-col gap-2.5" style={{ gap: 3, flex: 1 }}>
                   <span className="font-mono" style={{ fontSize: 11.5, color: "#b9a67f" }}>
                     {i.item === "REGRESSION" ? t("ui.regression") : i.item}
                   </span>
@@ -1057,7 +1075,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             </span>
           )}
           {homolog && pending.length > 0 && (
-            <div className="col" style={{ gap: 8 }}>
+            <div className="flex flex-col gap-2.5" style={{ gap: 8 }}>
               <Field label={t("ui.evidence.project.file.or.link")}>
                 <input
                   className="input"
@@ -1074,7 +1092,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   placeholder={t("ui.the.whole.flow.with.a.test")}
                 />
               </Field>
-              <div className="row">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <button className="btn" onClick={() => setPicked(pending.map((p) => p.item))}>
                   {t("ui.mark.all")}
                 </button>
@@ -1111,7 +1129,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
 
 function Info({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="col" style={{ gap: 2 }}>
+    <div className="flex flex-col gap-2.5" style={{ gap: 2 }}>
       <span className="text-faint">{label}</span>
       <span className={mono ? "font-mono" : ""}>{value}</span>
     </div>
@@ -1131,9 +1149,9 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
   const ready = decision?.kind === "deploy-production";
   return (
     <div className="split">
-      <div className="wide col" style={{ gap: 14 }}>
-        <section className={`card pad col ${ready ? "you" : ""}`} style={{ gap: 12 }}>
-          <div className="row">
+      <div className="wide flex flex-col gap-2.5" style={{ gap: 14 }}>
+        <section className={`card pad flex flex-col gap-2.5 ${ready ? "you" : ""}`} style={{ gap: 12 }}>
+          <div className="flex flex-wrap items-center gap-2.5">
             <h2>{t("ui.deploy.to.production")}</h2>
             <span className={`ml-auto ${production ? "ok" : ready ? "you" : "text-faint"}`} style={{ fontSize: 12 }}>
               {production
@@ -1159,7 +1177,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
           </div>
           {ready && (
             <>
-              <div className="row" style={{ flexWrap: "nowrap" }}>
+              <div className="flex flex-wrap items-center gap-2.5" style={{ flexWrap: "nowrap" }}>
                 <Field label={t("ui.production.version")}>
                   <input
                     className="input font-mono"
@@ -1177,7 +1195,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                   />
                 </Field>
               </div>
-              <div className="row" style={{ gap: 6 }}>
+              <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 6 }}>
                 <span className="text-faint" style={{ fontSize: 12.5 }}>
                   {t("ui.released.to")}
                 </span>
@@ -1215,14 +1233,18 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
           <DocumentView key={d.name} doc={d} card={card} pid={pid} empty="" />
         ))}
       </div>
-      <div className="narrow col" style={{ gap: 14 }}>
+      <div className="narrow flex flex-col gap-2.5" style={{ gap: 14 }}>
         <QuestionsPanel pid={pid} card={card} targets={release.map((d) => d.name)} />
         <Panel title={t("ui.from.card.to.production")} icon="rocket">
           {card.timeline
             .filter((e) => ["approve", "deploy", "validate", "verdict", "reject"].includes(String(e.type)))
             .slice(-12)
             .map((e, i) => (
-              <div key={i} className="row" style={{ fontSize: 12.5, flexWrap: "nowrap", gap: 8 }}>
+              <div
+                key={i}
+                className="flex flex-wrap items-center gap-2.5"
+                style={{ fontSize: 12.5, flexWrap: "nowrap", gap: 8 }}
+              >
                 <span className="text-faint font-mono" style={{ fontSize: 11.5, width: 110 }}>
                   {e.ts?.slice(5, 16).replace("T", " ")}
                 </span>

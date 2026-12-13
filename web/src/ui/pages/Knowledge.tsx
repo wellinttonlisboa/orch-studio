@@ -177,7 +177,7 @@ function SimpleEntryDialog({
         </>
       }
     >
-      <div className="col" style={{ gap: 14 }}>
+      <div className="flex flex-col gap-2.5" style={{ gap: 14 }}>
         <TypeSwitch type={type} onType={onType} />
         <span className="text-muted" style={{ fontSize: 12.5 }}>
           {t(TABS.find((t) => t.key === type)!.what)}
@@ -305,7 +305,7 @@ function AdrInterview({
         </>
       }
     >
-      <div className="col" style={{ gap: 14 }}>
+      <div className="flex flex-col gap-2.5" style={{ gap: 14 }}>
         <TypeSwitch type="adr" onType={onType} />
         <div className="wizard-bar">
           <span style={{ width: `${(step / questions.length) * 100}%` }} />
@@ -338,7 +338,7 @@ function AdrInterview({
             )}
           </Field>
         ) : (
-          <div className="col" style={{ gap: 10 }}>
+          <div className="flex flex-col gap-2.5" style={{ gap: 10 }}>
             <Field label={t("ui.does.this.adr.replace.another.one")}>
               <span className="text-faint" style={{ fontSize: 12 }}>
                 {t("ui.the.old.one.is.marked.superseded")}
@@ -356,12 +356,12 @@ function AdrInterview({
                 ))}
               </select>
             </Field>
-            <section className="card pad col" style={{ gap: 6 }}>
+            <section className="card pad flex flex-col gap-2.5" style={{ gap: 6 }}>
               <b style={{ fontSize: 13.5 }}>{answers.title || t("ui.untitled")}</b>
               {questions.slice(1).map(
                 (x) =>
                   answers[x.key].trim() && (
-                    <div key={x.key} className="col" style={{ gap: 2 }}>
+                    <div key={x.key} className="flex flex-col gap-2.5" style={{ gap: 2 }}>
                       <span className="ref-label">{t(x.ask)}</span>
                       <span style={{ fontSize: 13 }}>{answers[x.key]}</span>
                     </div>
@@ -399,7 +399,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
         </>
       }
     >
-      <div className="col" style={{ gap: 12 }}>
+      <div className="flex flex-col gap-2.5" style={{ gap: 12 }}>
         <span className="text-muted" style={{ fontSize: 13 }}>
           {t("ui.the.knowledge.skill.reads.the.code")}
         </span>

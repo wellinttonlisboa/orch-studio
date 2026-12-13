@@ -64,13 +64,16 @@ export function Empty({
   fill?: boolean; // alone in a content area (a screen, a viewer, a tab): it takes the area and sits in its middle
 }) {
   return (
-    <div className={`empty col ${large ? "lg" : ""} ${fill ? "fill" : ""}`} style={{ alignItems: "center", gap: 8 }}>
+    <div
+      className={`empty flex flex-col gap-2.5 ${large ? "lg" : ""} ${fill ? "fill" : ""}`}
+      style={{ alignItems: "center", gap: 8 }}
+    >
       <span className={`empty-icon ${tone ?? ""}`}>
         <Icon name={icon} size={large ? 22 : 16} />
       </span>
       <strong className="empty-title">{title}</strong>
       {text && <span className="empty-text">{text}</span>}
-      {action && <div className="row empty-actions">{action}</div>}
+      {action && <div className="flex flex-wrap items-center gap-2.5 empty-actions">{action}</div>}
       {note && <span className="empty-note">{note}</span>}
     </div>
   );
@@ -91,7 +94,7 @@ export function QuestionCard({
   const answered = question.status !== "open";
   const value = typed.trim() || picked;
   return (
-    <div className="col" style={{ gap: 8, paddingTop: 12, borderTop: "1px solid #2a2414" }}>
+    <div className="flex flex-col gap-2.5" style={{ gap: 8, paddingTop: 12, borderTop: "1px solid #2a2414" }}>
       <span className="font-mono" style={{ fontSize: 11.5, color: "#b9a67f" }}>
         {question.id} · {question.document}
       </span>
@@ -125,7 +128,7 @@ export function QuestionCard({
             onChange={(e) => setTyped(e.target.value)}
             aria-label={t("ui.answer.to", { id: question.id })}
           />
-          <div className="row">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button className="btn sm primary" disabled={!value || busy} onClick={() => value && onAnswer(value)}>
               {t("ui.answer")}
             </button>

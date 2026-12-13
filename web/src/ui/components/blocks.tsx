@@ -270,7 +270,7 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
   return (
     <div className="wizard-answer">
       <Icon name="check" size={14} />
-      <div className="col" style={{ gap: 4, flex: 1, minWidth: 0 }}>
+      <div className="flex flex-col gap-2.5" style={{ gap: 4, flex: 1, minWidth: 0 }}>
         <span className="label">{tr("ui.your.answer")}</span>
         <Markdown text={a.text} />
         {(a.by || a.day) && (
@@ -690,8 +690,8 @@ export function DocSections({
     }
   }, [focus, doc.name]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className="card col review-list">
-      <header className="row" style={{ padding: "14px 18px", gap: 8 }}>
+    <section className="card flex flex-col gap-2.5 review-list">
+      <header className="flex flex-wrap items-center gap-2.5" style={{ padding: "14px 18px", gap: 8 }}>
         <h3>{title}</h3>
         <span className={`chip ${doc.status === "approved" ? "ok" : "you"}`}>
           {doc.status === "approved" ? tr("ui.approved.2") : tr("ui.draft")}

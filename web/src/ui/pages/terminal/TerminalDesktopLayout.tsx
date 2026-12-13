@@ -59,7 +59,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
   const unavailable = (
     <div className={pageShell}>
       <div className="flex items-end gap-2.5">
-        <div className="col flex flex-1 flex-col gap-0.5">
+        <div className="flex flex-1 flex-col gap-0.5">
           <h1 className="text-[28px] font-bold">{t("ui.terminal")}</h1>
           <span className="text-muted">{t("ui.shells.in.your.home.folder.projects")}</span>
         </div>
@@ -79,7 +79,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
   return (
     <div className={pageShell}>
       <div className="flex items-end gap-2.5">
-        <div className="col flex flex-1 flex-col gap-0.5">
+        <div className="flex flex-1 flex-col gap-0.5">
           <h1 className="text-[28px] font-bold">{t("ui.terminal")}</h1>
           <span className="text-muted">{t("ui.shells.in.your.home.folder.projects")}</span>
         </div>
@@ -137,7 +137,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                       onAuxClick={(e) => e.button === 1 && ask(termInfo)}
                     >
                       {hub.running(termInfo.id) && <RunningDot />}
-                      <span className="col flex min-w-0 flex-1 flex-col gap-0 leading-tight">
+                      <span className="flex min-w-0 flex-1 flex-col gap-0 leading-tight">
                         <b className="min-w-0 truncate font-semibold">{nameOf(termInfo.project)}</b>
                         <span className="font-mono text-faint truncate text-xs">{termInfo.title}</span>
                       </span>

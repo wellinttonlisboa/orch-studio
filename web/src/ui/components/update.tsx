@@ -94,8 +94,8 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
         <span className="update-mark" aria-hidden="true">
           <Icon name="arrowup" size={19} />
         </span>
-        <div className="col" style={{ gap: 4, flex: "1 1 300px", minWidth: 0 }}>
-          <div className="row" style={{ gap: 8 }}>
+        <div className="flex flex-col gap-2.5" style={{ gap: 4, flex: "1 1 300px", minWidth: 0 }}>
+          <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
             <b style={{ fontSize: 15 }}>
               {check.latest && check.latest !== check.current
                 ? t("ui.new.orch.version", { v: check.latest })
@@ -116,7 +116,7 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
             </ul>
           )}
         </div>
-        <div className="row" style={{ gap: 8 }}>
+        <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
           {check.notes.length > 0 && (
             <button className="btn update-ghost" onClick={() => setNotes(!notes)}>
               {notes ? t("ui.hide") : t("ui.what.changed")}
@@ -289,7 +289,11 @@ export function UpdateDialog({
         <fieldset className="update-projects">
           <legend>{t("ui.orch.studio.files.in.projects.skills")}</legend>
           {prepared.map((p) => (
-            <label key={p.id} className="row" style={{ gap: 10, fontSize: 13.5, flexWrap: "nowrap" }}>
+            <label
+              key={p.id}
+              className="flex flex-wrap items-center gap-2.5"
+              style={{ gap: 10, fontSize: 13.5, flexWrap: "nowrap" }}
+            >
               <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
               <span style={{ flex: 1 }}>{p.name}</span>
               <span className={p.filesOutdated ? "you" : "text-faint"} style={{ fontSize: 12 }}>
@@ -315,7 +319,7 @@ export function UpdateDialog({
         </span>
       )}
       {job?.log && (
-        <div className="col" style={{ gap: 8 }}>
+        <div className="flex flex-col gap-2.5" style={{ gap: 8 }}>
           <button className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setLog(!log)}>
             <Icon name="down" size={12} />
             {log ? t("ui.hide.progress") : t("ui.see.progress")}

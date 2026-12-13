@@ -77,7 +77,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
             ? t("ui.see.what.happened.live.then.try")
             : block.detail,
       action: (
-        <div className="row" style={{ gap: 8 }}>
+        <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
           <Link className="btn" to={href.live(pid, card.id)}>
             <Icon name="play" size={13} />
             {t("ui.see.what.happened")}
@@ -158,11 +158,11 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
   }
 
   return (
-    <div className="col" style={{ gap: 18 }}>
+    <div className="flex flex-col gap-2.5" style={{ gap: 18 }}>
       <NextStep pid={pid} card={card} next={next} />
 
       <div className="split">
-        <div className="wide col" style={{ gap: 14 }}>
+        <div className="wide flex flex-col gap-2.5" style={{ gap: 14 }}>
           {!doc ? (
             <Empty
               icon="read"
@@ -181,10 +181,10 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
             <ReviewChecklist pid={pid} doc={doc} card={card} questions={questions} onRead={() => setReading(true)} />
           )}
         </div>
-        <aside className="narrow col" style={{ gap: 14 }}>
+        <aside className="narrow flex flex-col gap-2.5" style={{ gap: 14 }}>
           {doc && <DocumentCard pid={pid} card={card} doc={doc} onRead={() => setReading(true)} />}
-          <section className="card pad col" style={{ gap: 10 }}>
-            <h3 className="row" style={{ gap: 8 }}>
+          <section className="card pad flex flex-col gap-2.5" style={{ gap: 10 }}>
+            <h3 className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
               <Icon name="check" size={14} />
               {t("ui.acceptance.criteria")}
               <span className="text-faint" style={{ fontWeight: 400, marginLeft: "auto", fontSize: 12 }}>
@@ -240,8 +240,8 @@ function DocumentCard({
 }) {
   const studio = useStudio();
   return (
-    <section className="card pad col" style={{ gap: 10 }}>
-      <div className="row" style={{ gap: 8 }}>
+    <section className="card pad flex flex-col gap-2.5" style={{ gap: 10 }}>
+      <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
         <Icon name="read" size={14} />
         <b style={{ fontSize: 13 }}>{card.type === "feature" ? t("ui.refined.card") : t("ui.diagnosis")}</b>
         <span
@@ -258,7 +258,7 @@ function DocumentCard({
       <span className="text-faint" style={{ fontSize: 12 }}>
         {t("ui.everything.the.agent.wrote.with.your")}
       </span>
-      <div className="row" style={{ gap: 6 }}>
+      <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 6 }}>
         <button className="btn sm" onClick={onRead}>
           <Icon name="read" size={13} />
           {t("ui.read.document")}
@@ -345,7 +345,7 @@ export function QuestionWizard({
   return (
     <section className="card wizard" aria-label={t("ui.refinement.questions")}>
       <header className="wizard-head">
-        <div className="row" style={{ gap: 10 }}>
+        <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 10 }}>
           <span className="label">{t("ui.question.of", { n: index + 1, total: questions.length })}</span>
           <span className="text-faint ml-auto" style={{ fontSize: 12 }}>
             {t("ui.of.answered", { done: answered, total: questions.length })}
@@ -380,7 +380,7 @@ export function QuestionWizard({
         </div>
 
         {isOpen ? (
-          <div className="col" style={{ gap: 8 }} role="radiogroup">
+          <div className="flex flex-col gap-2.5" style={{ gap: 8 }} role="radiogroup">
             {q.options.map((option, i) => (
               <button
                 key={option}
@@ -487,8 +487,8 @@ function ReviewChecklist({
     }
   }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className="card col review-list">
-      <header className="row" style={{ padding: "14px 18px", gap: 8 }}>
+    <section className="card flex flex-col gap-2.5 review-list">
+      <header className="flex flex-wrap items-center gap-2.5" style={{ padding: "14px 18px", gap: 8 }}>
         <h3>{t("ui.what.to.check")}</h3>
         <button className="btn sm ml-auto" onClick={onRead}>
           <Icon name="read" size={13} />
@@ -537,8 +537,8 @@ function ReviewChecklist({
 function SizeCard({ card }: { card: CardDetail }) {
   const d = card.facts.size;
   return (
-    <section className="card pad col" style={{ gap: 8 }}>
-      <div className="row" style={{ gap: 8 }}>
+    <section className="card pad flex flex-col gap-2.5" style={{ gap: 8 }}>
+      <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
         <Icon name="bars" size={14} />
         <b style={{ fontSize: 13 }}>{t("ui.size")}</b>
         <span style={{ marginLeft: "auto" }}>
