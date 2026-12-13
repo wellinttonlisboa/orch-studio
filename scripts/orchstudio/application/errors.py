@@ -11,6 +11,15 @@ class FlowError(Exception):
         self.details = details or []
 
 
+class CodedError(FlowError):
+    """Flow error with a stable code and params for client-side i18n (no user-facing prose in the API)."""
+
+    def __init__(self, code: str, params: dict | None = None, details: list[str] | None = None):
+        super().__init__(code, details)
+        self.code = code
+        self.params = params or {}
+
+
 class NotFound(FlowError):
     pass
 

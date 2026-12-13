@@ -1,6 +1,6 @@
 import { t as tr } from "../i18n/index.ts";
 import { prefs, usePrefs } from "../prefs.ts";
-import { Children, Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Children, Fragment, useEffect, useState, type ReactNode } from "react";
 import { pendingDecision, type CardSummary } from "../../domain/card.ts";
 import type { Project } from "../../domain/project.ts";
 import {
@@ -18,7 +18,7 @@ import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.t
 import { TopActions } from "../../shared/ui/ds/top-actions.tsx";
 import { Button as DsButton } from "../../shared/ui/ds/button.tsx";
 import { RailTip } from "./rail-tip.tsx";
-import { href, Link, navigate, routePid, useRoute, type Route } from "../router/index.ts";
+import { href, Link, navigate, routePid, type Route } from "../router/index.ts";
 import { OPEN_PROJECT_EVENT } from "../pages/Projects.tsx";
 import { HealthDialog } from "../pages/doctor/index.ts";
 import type { SettingsSection } from "../pages/settings/index.ts";
@@ -26,6 +26,8 @@ import { NotificationsBell } from "../pages/notifications/index.ts";
 import { useTerminals } from "../pages/Terminal.tsx";
 import { useUpdateCheck } from "./update.tsx";
 import { NewRailButton } from "./new-menu.tsx";
+import { ProjectSwitcher } from "../overlays/project-switcher.tsx";
+import { UpdateRailPopover } from "../overlays/update-rail-popover.tsx";
 
 const TABS_KEY = "orch-studio-tabs";
 const LAST_PROJECT = "orch:last-project";
@@ -49,15 +51,7 @@ export function useOpenTabs(route: Route): [string[], (card: string) => void] {
   return [tabs, (card) => save(tabs.filter((t) => t !== card))];
 }
 
-export function Rail({
-  route,
-  onAbout,
-}: {
-  route: Route;
-  onSettings?: (section?: SettingsSection) => void;
-  onAbout: () => void;
-}) {
-  const [update] = useUpdateCheck();
+export function Rail({ route }: { route: Route }) {
   const projects = useProjects();
   // On the terminal (a screen of the studio, not of a project) the rail keeps the sections of the last project.
   const here = routePid(route);
@@ -145,14 +139,7 @@ export function Rail({
       <span className="rail-sep" aria-hidden="true" />
       <TerminalRailButton on={route.name === "terminal"} />
       <div className="rail-spacer" />
-      <button type="button" className="rail-btn" aria-label={tr("Sobre o Orch Studio")} onClick={onAbout}>
-        <DsIcon name="update" size={21} />
-        <RailTip
-          label={tr("Sobre o Orch Studio")}
-          sub={update?.available ? tr("Há versão nova para instalar") : tr("Versão, novidades e atualização")}
-        />
-        {update?.available && <span className="rail-dot" aria-hidden="true" />}
-      </button>
+      <UpdateRailPopover />
     </nav>
   );
 }
@@ -232,7 +219,7 @@ export function TopBar({
           />
         </Link>
         {project && <span className="sep tb-div" />}
-        {project && <ProjectMenu project={project} />}
+        {project && <ProjectSwitcher project={project} />}
         {pid && (
           <>
             <span className="sep tb-div" />
@@ -340,111 +327,6 @@ export function TopBar({
         )}
       </div>
     </header>
-  );
-}
-
-/** The project name opens a menu: the projects already open, and a way to open another. */
-function ProjectMenu({ project }: { project: Project | null }) {
-  const projects = useProjects();
-  const route = useRoute();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: MouseEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const key = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", down);
-    window.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("mousedown", down);
-      window.removeEventListener("keydown", key);
-    };
-  }, [open]);
-  const go = (to: string) => {
-    setOpen(false);
-    navigate(to);
-  };
-  return (
-    <div className="menu-anchor" ref={box}>
-      <button
-        type="button"
-        className="tab project-btn"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <Icon name="folder" size={14} />
-        {project?.name ?? tr("Projetos")}
-        <Icon name="down" size={12} />
-      </button>
-      {open && (
-        <div className="menu" role="menu">
-          <span className="menu-label">{tr("Projetos abertos")}</span>
-          {projects.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              role="menuitem"
-              className={`menu-item ${p.id === project?.id ? "on" : ""}`}
-              disabled={!p.exists}
-              onClick={() => go(p.initialized ? href.home(p.id) : "/")}
-            >
-              <span className="menu-mark">
-                {p.id === project?.id ? <Icon name="check" size={13} stroke={2.6} /> : <Icon name="folder" size={13} />}
-              </span>
-              <span className="col" style={{ gap: 1, minWidth: 0 }}>
-                <span>{p.name}</span>
-                <span
-                  className="faint mono"
-                  style={{ fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-                >
-                  {p.path}
-                </span>
-              </span>
-              {p.branch && (
-                <span className="menu-branch mono">
-                  <Icon name="branch" size={11} />
-                  {p.branch}
-                </span>
-              )}
-            </button>
-          ))}
-          {!projects.length && (
-            <span className="faint" style={{ padding: "6px 10px", fontSize: 12.5 }}>
-              {tr("Nenhum projeto aberto ainda")}
-            </span>
-          )}
-          <div className="menu-sep" />
-          <button
-            type="button"
-            role="menuitem"
-            className="menu-item"
-            onClick={() => {
-              setOpen(false);
-              if (route.name === "projects") window.dispatchEvent(new Event(OPEN_PROJECT_EVENT));
-              else navigate("/?open=1");
-            }}
-          >
-            <span className="menu-mark">
-              <Icon name="plus" size={13} />
-            </span>
-            {tr("Abrir outro projeto…")}
-          </button>
-          {route.name !== "projects" && ( // on the projects page this is where you already are
-            <button type="button" role="menuitem" className="menu-item" onClick={() => go("/")}>
-              <span className="menu-mark">
-                <Icon name="gear" size={13} />
-              </span>
-              {tr("Ver todos os projetos")}
-            </button>
-          )}
-        </div>
-      )}
-    </div>
   );
 }
 

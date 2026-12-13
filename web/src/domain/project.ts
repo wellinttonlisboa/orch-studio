@@ -161,7 +161,7 @@ export interface UpdateCheck {
   skills: string[]; // Orch Studio skills changed without a release: the update releases them first
   ts: number; // when the check ran (seconds)
   source: { kind: "checkout" | "index" | "unknown"; path: string; index: string };
-  error: string;
+  error: { code: string; params: Record<string, string | number> } | null;
 }
 
 export type UpdateStepId = "pull" | "skills" | "install" | "app" | "mod" | "files" | "restart";

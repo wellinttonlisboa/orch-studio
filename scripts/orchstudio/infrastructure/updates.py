@@ -88,6 +88,10 @@ def _ttl(cached: dict) -> float:
     return 600 if (cached.get("source") or {}).get("kind") == "checkout" else CHECK_TTL
 
 
+def _err(code: str, **params: str) -> dict:
+    return {"error": {"code": code, "params": params}}
+
+
 def forget_check(home: Path) -> None:
     try:
         (home / CHECK_FILE).unlink()
@@ -118,7 +122,7 @@ def check(home: Path, env: dict, refresh: bool = False) -> dict:
         "changes": 0,
         "notes": [],
         "source": src.to_dict(),
-        "error": "",
+        "error": None,
         "ts": time.time(),
         "installed": _installed_stamp(),
     }
@@ -128,9 +132,9 @@ def check(home: Path, env: dict, refresh: bool = False) -> dict:
         elif src.kind == "index":
             result.update(_check_index(src, env))
         else:
-            result["error"] = "unknown install: run ./install.sh once so the studio knows where updates come from"
-    except Exception as error:  # a check never breaks the studio: it says why it could not tell
-        result["error"] = str(error)[:300]
+            result.update(_err("update.check.unknown_install"))
+    except Exception:  # a check never breaks the studio: it reports a stable code only
+        result.update(_err("update.check.failed"))
     try:
         home.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(result), encoding="utf-8")
@@ -151,7 +155,7 @@ def _git(path: Path, *args: str, timeout: int = 20) -> subprocess.CompletedProce
 def _check_checkout(path: Path, env: dict) -> dict:
     init = path / "scripts" / "orchstudio" / "__init__.py"
     if not init.is_file():
-        return {"error": f"the Orch Studio folder is gone: {path}"}
+        return _err("update.check.checkout_gone", path=str(path))
     latest = _version_in(init.read_text(encoding="utf-8")) or VERSION
     behind, notes = 0, []
     if (path / ".git").exists() and _git(path, "rev-parse", "--abbrev-ref", "@{u}").returncode == 0:
@@ -250,7 +254,7 @@ def _check_index(src: Source, env: dict) -> dict:
         page = response.read().decode("utf-8", "replace")
     versions = set(re.findall(r"orch[-_]studio-(\d+\.\d+\.\d+)(?:\.tar\.gz|-py3|-py2|\.zip|\.whl)", page))
     if not versions:
-        return {"error": "the registry lists no orch-studio version"}
+        return _err("update.check.index_empty")
     latest = max(versions, key=version_key)
     newer = version_key(latest) > version_key(VERSION)
     return {"latest": latest, "available": newer, "reason": "version" if newer else ""}

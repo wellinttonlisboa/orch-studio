@@ -10,7 +10,8 @@ import { usePrefs } from "../prefs.ts";
 import { href, navigate } from "../router/index.ts";
 import { Empty } from "./common.tsx";
 import { FileDiff, FileList } from "./diff.tsx";
-import { SplitButton } from "./split-button.tsx";
+import { MenuContent, MenuItem, MenuRoot, MenuSeparator, MenuTrigger } from "../../shared/ui/ds/menu.tsx";
+import { SplitButton } from "../../shared/ui/ds/split-button.tsx";
 
 const CODE_LABEL: Record<string, string> = {
   M: "modificado",
@@ -192,56 +193,32 @@ export function GitPanel({
           />
           <IconAction icon="check" label={tr("Commitar")} onClick={() => void commit()} />
           <IconAction icon="refresh" label={tr("Atualizar")} onClick={() => reload()} />
-          <span className="menu-anchor">
-            <IconAction icon="more" label={tr("Mais ações")} onClick={() => setMenu(menu === "more" ? null : "more")} />
-            {menu === "more" && (
-              <div className="menu git-menu" role="menu">
-                <button
-                  role="menuitem"
-                  className="menu-item"
-                  disabled={!changes.length}
-                  onClick={() => void act("stage", { all: true })}
-                >
-                  <span className="menu-mark">
-                    <Icon name="plus" size={13} />
-                  </span>
-                  {tr("Pôr tudo no stage")}
-                </button>
-                <button
-                  role="menuitem"
-                  className="menu-item"
-                  disabled={nothingStaged}
-                  onClick={() => void act("unstage", { all: true })}
-                >
-                  <span className="menu-mark">
-                    <Icon name="minus" size={13} />
-                  </span>
-                  {tr("Tirar tudo do stage")}
-                </button>
-                <button
-                  role="menuitem"
-                  className="menu-item bad"
-                  disabled={!changes.length}
-                  onClick={() => {
-                    setMenu(null);
-                    discard(changes.map((f) => f.path));
-                  }}
-                >
-                  <span className="menu-mark">
-                    <Icon name="undo" size={13} />
-                  </span>
-                  {tr("Descartar todas as alterações")}
-                </button>
-                <div className="menu-sep" />
-                <button role="menuitem" className="menu-item" onClick={() => void act("push", {}, "{branch} enviada")}>
-                  <span className="menu-mark">
-                    <Icon name="push" size={13} />
-                  </span>
-                  {tr("Enviar (push)")}
-                </button>
-              </div>
-            )}
-          </span>
+          <MenuRoot open={menu === "more"} onOpenChange={(o) => setMenu(o ? "more" : null)}>
+            <MenuTrigger asChild>
+              <span>
+                <IconAction icon="more" label={tr("Mais ações")} onClick={() => undefined} />
+              </span>
+            </MenuTrigger>
+            <MenuContent align="end" className="min-w-[240px]">
+              <MenuItem disabled={!changes.length} onSelect={() => void act("stage", { all: true })}>
+                <Icon name="plus" size={13} />
+                {tr("Pôr tudo no stage")}
+              </MenuItem>
+              <MenuItem disabled={nothingStaged} onSelect={() => void act("unstage", { all: true })}>
+                <Icon name="minus" size={13} />
+                {tr("Tirar tudo do stage")}
+              </MenuItem>
+              <MenuItem danger disabled={!changes.length} onSelect={() => discard(changes.map((f) => f.path))}>
+                <Icon name="undo" size={13} />
+                {tr("Descartar todas as alterações")}
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem onSelect={() => void act("push", {}, "{branch} enviada")}>
+                <Icon name="push" size={13} />
+                {tr("Enviar (push)")}
+              </MenuItem>
+            </MenuContent>
+          </MenuRoot>
         </span>
       </div>
 
@@ -285,63 +262,23 @@ export function GitPanel({
           disabled={busy || !message.trim() || !anything}
           label={nothingStaged && anything ? tr("Commitar tudo") : tr("Commitar")}
           hint={nothingStaged && anything ? tr("Commitar tudo") : tr("Commitar o que está no stage")}
-          hintSub={nothingStaged && anything ? tr("Nada no stage: o commit leva todas as mudanças") : undefined}
           menuLabel={tr("Outras formas de commitar")}
-          menuClassName="git-menu"
-          menu={(close) => (
-            <>
-              <button
-                type="button"
-                role="menuitem"
-                className="menu-item"
-                disabled={!message.trim() || nothingStaged}
-                onClick={() => {
-                  close();
-                  void commit({ all: false });
-                }}
-              >
-                {tr("Commitar o que está no stage")}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="menu-item"
-                disabled={!message.trim() || !anything}
-                onClick={() => {
-                  close();
-                  void commit({ all: true });
-                }}
-              >
-                {tr("Commitar tudo")}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="menu-item"
-                disabled={!message.trim()}
-                onClick={() => {
-                  close();
-                  void commit({ amend: true, all: false });
-                }}
-              >
-                {tr("Commitar (amend)")}
-              </button>
-              <div className="menu-sep" />
-              <button
-                type="button"
-                role="menuitem"
-                className="menu-item"
-                disabled={!message.trim() || !anything}
-                onClick={() => {
-                  close();
-                  void commit({ push: true });
-                }}
-              >
-                {tr("Commitar e enviar (push)")}
-              </button>
-            </>
-          )}
-        />
+          menuWidth={280}
+        >
+          <MenuItem disabled={!message.trim() || nothingStaged} onSelect={() => void commit({ all: false })}>
+            {tr("Commitar o que está no stage")}
+          </MenuItem>
+          <MenuItem disabled={!message.trim() || !anything} onSelect={() => void commit({ all: true })}>
+            {tr("Commitar tudo")}
+          </MenuItem>
+          <MenuItem disabled={!message.trim()} onSelect={() => void commit({ amend: true, all: false })}>
+            {tr("Commitar (amend)")}
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem disabled={!message.trim() || !anything} onSelect={() => void commit({ push: true })}>
+            {tr("Commitar e enviar (push)")}
+          </MenuItem>
+        </SplitButton>
       </form>
 
       <Group

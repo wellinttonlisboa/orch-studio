@@ -2,6 +2,8 @@
 // English and Spanish come from the dictionaries; a missing entry falls back to the Portuguese text.
 import { en } from "./en.ts";
 import { es } from "./es.ts";
+import { apiErrorEn, apiErrorEs, apiErrorPt } from "./api-errors.ts";
+import { overlayEn, overlayEs, overlayPt } from "./overlay.ts";
 import { pt } from "./pt.ts";
 
 export type Lang = "pt" | "en" | "es";
@@ -11,7 +13,11 @@ export const LANGS: { key: Lang; label: string }[] = [
   { key: "es", label: "Español" },
 ];
 const KEY = "orch-studio-lang";
-const DICTS: Record<Lang, Record<string, string>> = { pt, en, es };
+const DICTS: Record<Lang, Record<string, string>> = {
+  pt: { ...pt, ...overlayPt, ...apiErrorPt },
+  en: { ...en, ...overlayEn, ...apiErrorEn },
+  es: { ...es, ...overlayEs, ...apiErrorEs },
+};
 
 function initial(): Lang {
   const saved = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;

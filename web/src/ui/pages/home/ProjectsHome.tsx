@@ -45,7 +45,8 @@ import {
   useStudioState,
   useSummariesMap,
 } from "../../context.tsx";
-import { Dialog } from "../../components/common.tsx";
+import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
+import { ProjectCardMenu } from "../../overlays/project-card-menu.tsx";
 import { HealthDialog } from "../doctor/index.ts";
 import { Spark } from "../../components/spark.tsx";
 import { money, t as tr } from "../../i18n/index.ts";
@@ -848,123 +849,6 @@ function ProjectPeople({ project, list }: { project: Project; list: ProjectSumma
   );
 }
 
-function ProjectMenu({ project: p }: { project: Project }) {
-  const studio = useStudio();
-  const [open, setOpen] = useState(false);
-  const [updating, setUpdating] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: MouseEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const key = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", down);
-    window.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("mousedown", down);
-      window.removeEventListener("keydown", key);
-    };
-  }, [open]);
-
-  const act = async (fn: () => Promise<unknown>) => {
-    try {
-      await fn();
-    } catch (e) {
-      studio.toast("error", e instanceof Error ? e.message : String(e));
-    }
-  };
-
-  const run = (fn: () => Promise<unknown>) => {
-    setOpen(false);
-    void act(fn);
-  };
-
-  return (
-    <div className="menu-anchor relative" ref={box} onClick={(e) => e.stopPropagation()}>
-      <IconButton
-        icon="more"
-        label={tr("Mais ações de {name}", { name: p.name })}
-        open={open}
-        size={32}
-        onClick={() => setOpen(!open)}
-      />
-      {open && (
-        <div className="menu" role="menu" style={{ right: 0, left: "auto", minWidth: 280 }}>
-          {p.exists && (
-            <button
-              type="button"
-              role="menuitem"
-              className="menu-item"
-              onClick={() => run(() => studio.openInEditor(p.id))}
-            >
-              <span className="menu-mark">
-                <DsIcon name="edit" size={14} />
-              </span>
-              {tr("Abrir no editor")}
-            </button>
-          )}
-          {p.exists && (
-            <button
-              type="button"
-              role="menuitem"
-              className="menu-item"
-              onClick={() => run(() => studio.api.revealProject(p.id))}
-            >
-              <span className="menu-mark">
-                <DsIcon name="eye" size={14} />
-              </span>
-              {tr("Mostrar a pasta")}
-            </button>
-          )}
-          {p.initialized && (
-            <button
-              type="button"
-              role="menuitem"
-              className="menu-item"
-              onClick={() => {
-                setOpen(false);
-                void act(async () => {
-                  setUpdating(true);
-                  try {
-                    await studio.api.updateProjectFiles(p.id);
-                    await studio.loadProjects();
-                    studio.toast("ok", "Arquivos do Orch Studio de {name} atualizados", undefined, {
-                      name: p.name,
-                    });
-                  } finally {
-                    setUpdating(false);
-                  }
-                });
-              }}
-            >
-              <span className="menu-mark">
-                <DsIcon name="refresh" size={14} />
-              </span>
-              {updating ? tr("Atualizando…") : tr("Atualizar os arquivos do Orch Studio neste projeto")}
-            </button>
-          )}
-          <div className="menu-sep" />
-          <button
-            type="button"
-            role="menuitem"
-            className="menu-item bad"
-            onClick={() => run(() => studio.forgetProject(p.id))}
-          >
-            <span className="menu-mark">
-              <DsIcon name="x" size={14} />
-            </span>
-            {tr("Remover da lista (não apaga nada)")}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function StartButton({ project: p }: { project: Project }) {
   const studio = useStudio();
   const busy = useStudioState((x) => x.busy);
@@ -1036,7 +920,7 @@ function ProjectCard({
             {strip === "start" ? "Ainda não é um projeto do orch" : subline(p, s)}
           </div>
         </div>
-        <ProjectMenu project={p} />
+        <ProjectCardMenu project={p} />
       </div>
 
       <div className="flex min-h-[26px] flex-nowrap items-center gap-2">
@@ -1272,7 +1156,7 @@ function ProjectListRow({
       </span>
       <span className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
         {strip === "start" && <StartButton project={p} />}
-        <ProjectMenu project={p} />
+        <ProjectCardMenu project={p} />
         {target && (
           <Link to={target} className="icon-btn" aria-label={tr("Abrir {name}", { name: p.name })}>
             <DsIcon name="arrow" size={17} />

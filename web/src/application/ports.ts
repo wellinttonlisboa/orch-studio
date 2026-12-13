@@ -205,6 +205,8 @@ export class ApiError extends Error {
     readonly detail: string[] = [],
     readonly status = 400,
     readonly data: unknown = null,
+    readonly code?: string,
+    readonly params: Record<string, string | number> = {},
   ) {
     super(message);
   }

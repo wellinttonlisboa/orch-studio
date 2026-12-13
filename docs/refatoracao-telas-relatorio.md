@@ -703,3 +703,61 @@ ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp
 # Manual: orch serve → ícone Configurações ou ⌘,
 # Capturas: cd web && node scripts/capture-settings.mjs
 ```
+
+---
+
+## Popovers and modals (`PopoversMockup` → shared DS)
+
+### Goal
+
+Standardize **menus, popovers, dialogs, and toasts** on the Radix + `cva` kit under `web/src/shared/ui/ds/`, replace scattered legacy (`.menu`, `.overlay`, `.dialog`, `split-button.tsx`, `common.tsx` Dialog/Toasts), and align with the approved mockup: project menu, New menu, card details/update, WL account menu, Doctor, plus existing command palette and Settings dialogs on shared primitives.
+
+### What changed
+
+| Area | Detail |
+| --- | --- |
+| DS | `menu.tsx`, `popover.tsx`, Radix `dialog.tsx`, `split-button.tsx`; `top-actions.tsx` uses Menu/Popover. |
+| Overlays | `web/src/ui/overlays/` — `project-switcher.tsx`, `project-card-menu.tsx`, `update-rail-popover.tsx`, `update-about.tsx`, `about-dialog.tsx`. |
+| Shell | `ProjectSwitcher` in the top bar; update on the rail via popover; `NewRailButton` / `NewButton` on the DS menu. |
+| Toasts | `toast-stack.tsx` replaces legacy `Toasts`. |
+| i18n | `overlay.ts` — UI keys (`overlay.*`); `api-errors.ts` + `resolve-api-message.ts` — stable API codes for pt-BR, en, es (no raw backend prose in overlays/toasts). |
+| Migration | `Knowledge`, `Terminal`, `Refine`, `screens`, home, `git`, `Sessions`, `update.tsx` → DS `Dialog`. |
+| Tests | `web/test/overlays-ds.test.tsx` — menu open/action/Esc, popover Esc, dialog Esc. |
+| Catalog | `web/.ladle/popovers.stories.tsx`, `web/scripts/capture-popovers.mjs`. |
+
+### Removed
+
+- `web/src/ui/components/split-button.tsx`; `Dialog`/`Toasts` from `common.tsx`.
+- `.overlay`, `.dialog*`, `.toasts`, `.menu*`, `.new-menu`, `.split-btn` in `legacy.css`; `.menu-item-ds` in `styles.css`.
+- Monolithic `AboutDialog` in `update.tsx` (shared panel + popover/dialog).
+
+### Decisions
+
+1. **Project menu** — 48 px rows, branch on the right; “View all projects” uses the folder icon only (mockup).
+2. **Rail update** — Popover with `UpdateAboutPanel`; status bar opens the same panel in a centered dialog.
+3. **Destructive actions** — `MenuItem` `danger`; neutral-outline buttons with red icon (no filled red/blue primaries).
+4. **WL avatar** — Transparent fill, white ring, initials `#c4b5fd` semibold.
+5. **Palette & Settings** — Keep screen-specific dialogs; share Radix primitives and tokens only.
+
+### Screenshots (PR)
+
+| State | File |
+| --- | --- |
+| New menu | `docs/design/screenshots/popovers-menu-novo.png` |
+| Project menu | `docs/design/screenshots/popovers-menu-projeto.png` |
+| Account menu (WL) | `docs/design/screenshots/popovers-menu-conta.png` |
+| Update (rail) | `docs/design/screenshots/popovers-atualizacao.png` |
+| Card details | `docs/design/screenshots/popovers-detalhes-card.png` |
+| Destructive confirm | `docs/design/screenshots/popovers-confirmar.png` |
+| Toast | `docs/design/screenshots/popovers-toast.png` |
+
+### How to validate
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → New, project, account, rail update menus
+# Screenshots: cd web && npm run ladle:build && node scripts/capture-popovers.mjs
+```

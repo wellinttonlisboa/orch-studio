@@ -55,9 +55,23 @@ export class HttpStudioApi implements StudioApi {
     });
     const data: unknown = await response.json().catch(() => null);
     if (!response.ok) {
-      const error = (data ?? {}) as { error?: string; detail?: string[] };
+      const error = (data ?? {}) as {
+        error?: string | { code: string; params?: Record<string, string | number> };
+        detail?: string[];
+      };
       if (response.status === 403) TokenStore.forget();
-      throw new ApiError(error.error ?? `HTTP ${response.status}`, error.detail ?? [], response.status, data);
+      let code: string | undefined;
+      let params: Record<string, string | number> = {};
+      let message = `HTTP ${response.status}`;
+      const raw = error.error;
+      if (typeof raw === "object" && raw?.code) {
+        code = raw.code;
+        params = raw.params ?? {};
+        message = code;
+      } else if (typeof raw === "string" && raw) {
+        message = raw;
+      }
+      throw new ApiError(message, error.detail ?? [], response.status, data, code, params);
     }
     return parse ? parse.parse(data) : (data as z.output<T>);
   }

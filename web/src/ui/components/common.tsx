@@ -1,9 +1,8 @@
 import { t as tr } from "../i18n/index.ts";
 import DOMPurify from "dompurify";
 import { Marked } from "marked";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { readableBody, type Question } from "../../domain/card.ts";
-import { useStudio, useStudioState } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 import { highlight } from "../code.ts";
 import { usePrefs } from "../prefs.ts";
@@ -42,90 +41,6 @@ export function Markdown({ text }: { text: string }) {
     [text, lang],
   );
   return <div className="md" dangerouslySetInnerHTML={{ __html: html }} />;
-}
-
-export function Dialog({
-  title,
-  subtitle,
-  icon,
-  onClose,
-  footer,
-  children,
-  wide,
-}: {
-  title: string;
-  subtitle?: string;
-  icon?: ReactNode;
-  onClose: () => void;
-  footer?: ReactNode;
-  children: ReactNode;
-  wide?: boolean;
-}) {
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
-  return (
-    <div
-      className="overlay"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        style={wide ? { maxWidth: 920 } : undefined}
-      >
-        <div className="dialog-head">
-          {icon && <span className="dialog-icon">{icon}</span>}
-          <div className="col" style={{ gap: 3, flex: 1, justifyContent: "center", minHeight: 34 }}>
-            <h2 style={{ fontSize: 17 }}>{title}</h2>
-            {subtitle && (
-              <span className="muted" style={{ fontSize: 12.5 }}>
-                {subtitle}
-              </span>
-            )}
-          </div>
-          <button className="btn ghost sm" onClick={onClose} aria-label={tr("Fechar")}>
-            <Icon name="close" />
-          </button>
-        </div>
-        <div className="dialog-body">{children}</div>
-        {footer && <div className="dialog-foot">{footer}</div>}
-      </div>
-    </div>
-  );
-}
-
-export function Toasts() {
-  const studio = useStudio();
-  const toasts = useStudioState((s) => s.toasts);
-  return (
-    <div className="toasts" role="status" aria-live="polite">
-      {toasts.map((t) => (
-        <div key={t.id} className={`toast ${t.tone}`}>
-          <Icon name={t.tone === "error" ? "alert" : "check"} className={t.tone === "error" ? "bad" : "ok"} />
-          <div className="col" style={{ gap: 4, flex: 1 }}>
-            <span>{tr(t.text, t.vars)}</span>
-            {t.detail?.slice(0, 6).map((d) => (
-              <span key={d} className="mono faint" style={{ fontSize: 11.5 }}>
-                {d}
-              </span>
-            ))}
-          </div>
-          <button className="btn ghost sm" onClick={() => studio.dismiss(t.id)} aria-label={tr("Fechar aviso")}>
-            <Icon name="close" size={12} />
-          </button>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 /** The message of a screen with nothing to show, or that cannot be used yet: what it is and the way out. */

@@ -17,7 +17,8 @@ import {
   type Question,
   cardDir,
 } from "../../domain/card.ts";
-import { Dialog, Empty, InlineMarkdown, Markdown } from "../components/common.tsx";
+import { Empty, InlineMarkdown, Markdown } from "../components/common.tsx";
+import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import {
   AnswerCard,
   AnswerRail,
