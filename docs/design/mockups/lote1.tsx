@@ -169,7 +169,7 @@ const bs = (bg: string, fg: string, x?: CSSProperties): CSSProperties => ({ heig
 const panel: CSSProperties = { background: C.panel, border: "1px solid " + C.line, borderRadius: 16 };
 const lab: CSSProperties = { fontSize: 12, fontWeight: 500, color: C.muted };
 const ttl: CSSProperties = { fontWeight: 650, color: C.text };
-const PRAIL: [string, string, string][] = [["folder", "Projetos", "Todos os projetos desta máquina"], ["home", "Início e cards", "O quadro do projeto e o que espera você"], ["flag", "Sprints", "A sprint de hoje e as anteriores"], ["filecode", "Arquivos do projeto", "O código, as mudanças e o git"], ["chat", "Sessões com o agente", "Conversas com o Claude Code fora de um card"], ["book", "Conhecimento do projeto", "ADRs, regras e memórias"]];
+const PRAIL: [string, string, string][] = [["folder", "Projects", "All projects on this machine"], ["home", "Home and cards", "The project's board and what waits for you"], ["flag", "Sprints", "Today's sprint and the previous ones"], ["filecode", "Project files", "The code, the changes and git"], ["chat", "Sessions with the agent", "Conversations with Claude Code outside a card"], ["book", "Project knowledge", "ADRs, rules and memories"]];
 const PJ_CSS = ".om .pj-switch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 6px;border-radius:10px;border:1px solid transparent;background:transparent;color:#f7f8fc;font-weight:600;font-size:13.5px;cursor:pointer}.om .pj-switch:hover{background:#ffffff0d;border-color:#2e3860}.om .pj-badge{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6d5dfc,#5b4bd6)}.om .pj-tab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:9px;font-size:13px;color:#c5cbe0;cursor:pointer;white-space:nowrap}.om .pj-tab:hover{background:#ffffff0d;color:#f7f8fc}.om .pj-tab-on{background:#1c2444;color:#f7f8fc;font-weight:600}.om .pj-search{display:flex;align-items:center;gap:8px;width:180px;height:34px;padding:0 10px;border-radius:10px;border:1px solid #3a4570;background:#0b1020;color:#b4bcd6;font-size:13px;cursor:pointer}.om .pj-doctor{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #2e3860;background:transparent;color:#e3e7f3;font-size:12.5px;font-weight:550;cursor:pointer}.om .pj-doctor:hover{background:#ffffff0d}.om .pj-type{font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:1px 6px;border-radius:6px;border:1px solid #3a4570;color:#c5cbe0;flex:none}.om .pj-tile:focus-visible{outline:2px solid #a3a9c2;outline-offset:2px}.om .pj-dec-top{grid-template-columns:52px minmax(0,1.5fr) 120px minmax(0,1.3fr) 72px 24px!important}.om .pj-list{container-type:inline-size}.om .pj-tr{display:grid;grid-template-columns:40px minmax(0,2.3fr) minmax(120px,1.1fr) minmax(0,1.3fr) 52px 72px 76px 108px;column-gap:12px;align-items:center;padding:0 14px 0 16px}.om .pj-th{height:40px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#b4bcd6;border-bottom:1px solid #2e3860;white-space:nowrap}.om .pj-row{min-height:60px;border-bottom:1px solid #2e3860;cursor:pointer}.om .pj-row:last-child{border-bottom:0}.om .pj-row:hover{background:#ffffff08}.om .pj-num{text-align:right;justify-self:end;white-space:nowrap}.om .pj-act{min-width:96px;justify-content:center}.om .pj-link{margin-top:10px;display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:#c4b5fd;font-size:12.5px;font-weight:600;cursor:pointer}@container (max-width:760px){.om .pj-tr{grid-template-columns:40px minmax(0,2fr) minmax(0,1.4fr) 76px 112px}.om .pj-tr>:nth-child(3),.om .pj-tr>:nth-child(5),.om .pj-tr>:nth-child(7){display:none}}";
 
 const TB_CSS = ".om{container:om/inline-size}.om .tb-h{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;height:64px;padding:0 20px;box-sizing:border-box;border-bottom:1px solid #2e3860;overflow:hidden;position:relative;z-index:5}.om .tb-l{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0;}.om .tb-c{flex:1 1 200px;min-width:38px;max-width:420px;margin:0 auto}.om .tb-r{display:flex;align-items:center;gap:8px;flex:none}.om .tb-tabs{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}.om .tb-tab{flex:none}.om .tb-search-t{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}.om .tb-i{display:inline-flex;align-items:center;justify-content:center;flex:none}@container om (max-width:1040px){.om .tb-doc-t,.om .tb-kbd{display:none}.om .tb-c{flex:0 1 260px}.om .tb-doc{padding:0!important;width:36px;justify-content:center}.om .tb-tab-t{max-width:90px!important}}@container om (max-width:940px){.om .tb-search-t{display:none}.om .tb-c{flex:0 0 38px;margin:0 0 0 auto}.om .tb-search{padding:0!important;justify-content:center}.om .tb-sw-t{display:none!important}}@container om (max-width:860px){.om .tb-tab-t{display:none!important}.om .tb-logo-t{display:none!important}.om .tb-tab{padding:0 8px!important}.om .tb-sw{padding:0 4px!important}}@container om (max-width:720px){.om .tb-search-t{display:none}.om .tb-c{flex:0 0 38px;margin:0 0 0 auto}.om .tb-search{padding:0!important;justify-content:center}.om .tb-h{padding:0 12px;gap:6px}.om .tb-tabs .tb-tab:not(.tb-tab-on){display:none}}@container om (max-width:520px){.om .tb-tabs,.om .tb-div{display:none}}";
@@ -194,26 +194,26 @@ function TopBar({ mono, say, open, onOpen, project, badge, tabs = [], homeOn = t
         </span>
         {isP && <>
           <span className="tb-div" aria-hidden="true" style={{ width: 1, height: 20, background: C.line2, margin: "0 4px", flex: "none" }} />
-          <div role="button" {...press(() => say("Abre o menu do projeto: trocar, abrir no editor, esquecer"))} className="tb-sw" aria-label={"Projeto " + project} style={{ ...flat, gap: 8, height: 36, padding: "0 10px 0 6px", borderRadius: 10, color: C.text, fontWeight: 600, fontSize: 13.5, flex: "none" }}>
+          <div role="button" {...press(() => say("Opens the project menu: switch, open in editor, forget"))} className="tb-sw" aria-label={"Project " + project} style={{ ...flat, gap: 8, height: 36, padding: "0 10px 0 6px", borderRadius: 10, color: C.text, fontWeight: 600, fontSize: 13.5, flex: "none" }}>
             <span style={{ width: 24, height: 24, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 10.5, fontWeight: 700, color: "#fff", background: C.violet2, flex: "none" }}>{badge || project.slice(0, 2).toUpperCase()}</span>
             <span className="tb-sw-t">{project}</span><Ico n="chevdown" s={14} />
           </div>
           <div className="tb-tabs" role="tablist" aria-label="Abas">
-            <div className={"tb-tab" + (homeOn ? " tb-tab-on" : "")} role="tab" aria-selected={homeOn} {...press(() => say("Vai para Início"))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: homeOn ? C.text : C.muted, fontWeight: homeOn ? 600 : 400, background: homeOn ? C.raised : "transparent" }}><Ico n="home" s={14} /><span className="tb-tab-t">Início</span></div>
-            {tabs.map((t) => <div key={t.id} className={"tb-tab" + (t.on ? " tb-tab-on" : "")} role="tab" aria-selected={!!t.on} {...press(() => say("Abre o card " + t.id))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: t.on ? C.text : C.muted, fontWeight: t.on ? 600 : 400, background: t.on ? C.raised : "transparent", overflow: "hidden" }}>
+            <div className={"tb-tab" + (homeOn ? " tb-tab-on" : "")} role="tab" aria-selected={homeOn} {...press(() => say("Go to Home"))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: homeOn ? C.text : C.muted, fontWeight: homeOn ? 600 : 400, background: homeOn ? C.raised : "transparent" }}><Ico n="home" s={14} /><span className="tb-tab-t">Home</span></div>
+            {tabs.map((t) => <div key={t.id} className={"tb-tab" + (t.on ? " tb-tab-on" : "")} role="tab" aria-selected={!!t.on} {...press(() => say("Opens o card " + t.id))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: t.on ? C.text : C.muted, fontWeight: t.on ? 600 : 400, background: t.on ? C.raised : "transparent", overflow: "hidden" }}>
               <span style={{ width: 7, height: 7, borderRadius: 4, background: t.dot, flex: "none" }} /><span style={{ fontFamily: mono, fontSize: 12, flex: "none" }}>{t.id}</span><span className="tb-tab-t om-ell" style={{ maxWidth: 130 }}>{t.title}</span><Ico n="x" s={12} /></div>)}
           </div>
         </>}
       </div>
       <div className="tb-c">
-        <button type="button" className="tb-search" onClick={(e) => { e.stopPropagation(); say("Abre a paleta ⌘K"); }} aria-label="Buscar (⌘K)" style={{ width: "100%", height: 38, borderRadius: 12, border: "1px solid " + C.line2, background: C.rail, color: C.faint, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", fontSize: 13, boxSizing: "border-box", cursor: "pointer" }}>
-          <Ico n="search" s={16} /><span className="tb-search-t">{isP ? "Buscar card, arquivo ou ação" : "Buscar projeto, card ou ação"}</span><span className="tb-kbd" style={{ marginLeft: "auto", fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", flex: "none" }}>⌘K</span>
+        <button type="button" className="tb-search" onClick={(e) => { e.stopPropagation(); say("Opens the ⌘K palette"); }} aria-label="Search (⌘K)" style={{ width: "100%", height: 38, borderRadius: 12, border: "1px solid " + C.line2, background: C.rail, color: C.faint, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", fontSize: 13, boxSizing: "border-box", cursor: "pointer" }}>
+          <Ico n="search" s={16} /><span className="tb-search-t">{isP ? "Search card, file or action" : "Search project, card, or action"}</span><span className="tb-kbd" style={{ marginLeft: "auto", fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", flex: "none" }}>⌘K</span>
         </button>
       </div>
       <div className="tb-r">
-        {isP && <div role="button" {...press(() => say("Abre a saúde do projeto"))} className="tb-doc" aria-label={doctor === "bad" ? "Doctor: 1 pendência" : doctor === "setup" ? "Doctor: lendo o código" : "Doctor em dia"} style={{ ...flat, gap: 8, height: 36, padding: "0 14px", borderRadius: 18, border: "1px solid " + C.line, color: C.text2, fontSize: 12.5, fontWeight: 550, whiteSpace: "nowrap", flex: "none" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: dTone, flex: "none" }} /><span className="tb-doc-t">{doctor === "bad" ? "1 pendência" : doctor === "setup" ? "Preparando" : "Doctor em dia"}</span></div>}
-        {ib("bell", "Notificações")}{ib("gear", "Configurações")}
-        <button type="button" className="om-av" aria-label="Seu perfil: Wellintton Lisboa" title="Wellintton Lisboa" onClick={(e) => { e.stopPropagation(); onOpen(""); say("Abre Configurações › Perfil"); }}>WL</button>
+        {isP && <div role="button" {...press(() => say("Opens project health"))} className="tb-doc" aria-label={doctor === "bad" ? "Doctor: 1 pending item" : doctor === "setup" ? "Doctor: reading the code" : "Doctor up to date"} style={{ ...flat, gap: 8, height: 36, padding: "0 14px", borderRadius: 18, border: "1px solid " + C.line, color: C.text2, fontSize: 12.5, fontWeight: 550, whiteSpace: "nowrap", flex: "none" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: dTone, flex: "none" }} /><span className="tb-doc-t">{doctor === "bad" ? "1 pending item" : doctor === "setup" ? "Preparing" : "Doctor up to date"}</span></div>}
+        {ib("bell", "Notifications")}{ib("gear", "Settings")}
+        <button type="button" className="om-av" aria-label="Your profile: Wellintton Lisboa" title="Wellintton Lisboa" onClick={(e) => { e.stopPropagation(); onOpen(""); say("Opens Settings › Profile"); }}>WL</button>
       </div>
     </header>
   );
@@ -308,7 +308,7 @@ function ErrBox({ title, text, onRetry }: { title: string; text: string; onRetry
   return <div role="alert" style={{ ...panel, borderColor: "#f8717150", padding: 18, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
     <span style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: C.raised, border: "1px solid #f8717150", color: "#fca5a5", flex: "none" }}><I n="alert" s={20} /></span>
     <div style={{ flex: "1 1 260px", minWidth: 0 }}><div style={{ ...ttl, fontSize: 15 }}>{title}</div><div style={{ fontSize: 13, color: C.muted }}>{text}</div></div>
-    <Btn k="primary" icon="refresh" onClick={onRetry}>Tentar de novo</Btn>
+    <Btn k="primary" icon="refresh" onClick={onRetry}>Try again</Btn>
   </div>;
 }
 function Seg<T extends string>({ options, value, onChange, label }: { options: { v: T; l: string; n?: number; icon?: string; tone?: Tone }[]; value: T; onChange: (v: T) => void; label: string }) {
@@ -320,7 +320,7 @@ function Dialog({ title, sub, icon, onClose, children, foot, w = 560, iconTone =
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 18px", borderBottom: "1px solid " + C.line }}>
         <span style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", background: TONE[iconTone].bg, border: "1px solid " + TONE[iconTone].bd, color: TONE[iconTone].ink, flex: "none" }}><I n={icon} s={18} /></span>
         <div style={{ flex: 1, minWidth: 0 }}><div style={{ ...ttl, fontSize: 16 }}>{title}</div>{sub && <div style={{ fontSize: 12.5, color: C.faint }}>{sub}</div>}</div>
-        <button type="button" className="om-ib" aria-label="Fechar" onClick={onClose}><I n="x" s={18} /></button>
+        <button type="button" className="om-ib" aria-label="Close" onClick={onClose}><I n="x" s={18} /></button>
       </div>
       <div style={{ padding: 18, display: "flex", flexDirection: "column", gap: 14 }}>{children}</div>
       {foot && <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, padding: "12px 18px", borderTop: "1px solid " + C.line, background: C.rail }}>{foot}</div>}
@@ -343,21 +343,21 @@ interface TabT { id: string; title: string; t: Tone; on?: boolean }
 function ProjShell({ rail = 1, tabs = [], doctor = "ok", agents = 0, waiting = 0, children, overlay, say, toast, bleed, mono }: { rail?: number; tabs?: TabT[]; doctor?: "ok" | "bad" | "setup"; agents?: number; waiting?: number; children: ReactNode; overlay?: ReactNode; say: (m: string) => void; toast: string; bleed?: boolean; mono: string }) {
   const [top, setTop] = useState<TopOpen>("");
   return <div className="om" onClick={() => setTop("")} style={{ position: "relative", background: "radial-gradient(60% 35% at 85% -8%, #8b7bff26, transparent)," + C.bg, color: C.text, border: "1px solid " + C.line, borderRadius: 18, overflow: "hidden", colorScheme: "dark", fontSize: 14, lineHeight: 1.5 }}>
-    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Abre as notificações (lote de modais)"); if (k === "gear") say("Abre as configurações (lote de modais)"); }} project="orch-demo" badge="OD" homeOn={rail === 1 && !tabs.some((t) => t.on)} tabs={tabs.map((t) => ({ id: t.id, title: t.title, dot: TONE[t.t].dot, on: t.on }))} doctor={doctor} waiting={waiting} />
+    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Opens notifications (modal batch)"); if (k === "gear") say("Opens settings (modal batch)"); }} project="orch-demo" badge="OD" homeOn={rail === 1 && !tabs.some((t) => t.on)} tabs={tabs.map((t) => ({ id: t.id, title: t.title, dot: TONE[t.t].dot, on: t.on }))} doctor={doctor} waiting={waiting} />
     <div style={{ display: "flex", alignItems: "stretch", minHeight: 640 }}>
-      <nav aria-label="Navegação principal" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
-        {PRAIL.map(([ic, label, sub], i) => <span key={ic} onClick={(e) => { e.stopPropagation(); say("Vai para " + label); }} className={"om-rail-item" + (i === rail ? " om-rail-on" : "")} aria-label={label} title={label + " · " + sub} aria-current={i === rail ? "page" : undefined}
+      <nav aria-label="Main navigation" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
+        {PRAIL.map(([ic, label, sub], i) => <span key={ic} onClick={(e) => { e.stopPropagation(); say("Go to " + label); }} className={"om-rail-item" + (i === rail ? " om-rail-on" : "")} aria-label={label} title={label + " · " + sub} aria-current={i === rail ? "page" : undefined}
           style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", position: "relative", cursor: "pointer", color: i === rail ? "#fff" : C.faint, background: i === rail ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />
           {i === 1 && waiting > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.you, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{waiting}</span>}</span>)}
-        <span className="om-rail-item" aria-label="Novo card ou sessão" title="Novo (C ou S)" style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", color: C.faint, border: "1px dashed " + C.line2 }}><Ico n="plus" s={16} /></span>
+        <span className="om-rail-item" aria-label="New card or session" title="New (C or S)" style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", color: C.faint, border: "1px dashed " + C.line2 }}><Ico n="plus" s={16} /></span>
         <span aria-hidden="true" style={{ width: 22, height: 1, background: C.line, margin: "4px 0" }} />
         <span className="om-rail-item" aria-label="Terminal" style={{ width: 36, height: 36, display: "grid", placeItems: "center", color: C.faint, position: "relative" }}><Ico n="term" s={18} /></span>
-        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Atualização do orch: versão 2.13.0 disponível" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Abre o painel de atualização (o mesmo da home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
+        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Orch update: version 2.13.0 available" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Opens the update panel (same as on home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
       </nav>
       <div style={{ flex: "1 1 0", minWidth: 0, padding: bleed ? 0 : "22px 24px 26px", display: "flex", flexDirection: "column", gap: 20 }}>{children}</div>
     </div>
     <footer style={{ display: "flex", alignItems: "center", flexWrap: "wrap", padding: "8px 20px", borderTop: "1px solid " + C.line, fontSize: 12.5, color: C.muted, background: "#0a0e1d" }}>
-      <b style={{ color: C.text2, fontWeight: 600 }}>orch-demo</b>{sepEl}<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><I n="branch" s={12} />main</span>{sepEl}<span><span className={agents ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{agents ? agents + (agents === 1 ? " agente trabalhando" : " agentes trabalhando") : "Nenhum agente rodando"}</span>{sepEl}<span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.you, marginRight: 6 }} /><span style={{ color: C.youInk }}>{waiting}</span> {waiting === 1 ? "decisão espera você" : "decisões esperam você"}</span>
+      <b style={{ color: C.text2, fontWeight: 600 }}>orch-demo</b>{sepEl}<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><I n="branch" s={12} />main</span>{sepEl}<span><span className={agents ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{agents ? agents + (agents === 1 ? "agent working" : " agentes trabalhando") : "No agent running"}</span>{sepEl}<span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.you, marginRight: 6 }} /><span style={{ color: C.youInk }}>{waiting}</span> {waiting === 1 ? "decision waiting for you" : "decisions waiting for you"}</span>
       <span style={{ marginLeft: "auto", fontFamily: mono, color: C.faint }}>orch 2.12.0</span>
     </footer>
     {overlay}
@@ -402,19 +402,19 @@ const DIFF: [string, string][] = [[" ", "def pagar_pix(conta, valor, qr):"], ["-
 
 function GlobalShell({ rail, children, overlay, say, toast, mono, running = 0 }: { rail: "proj" | "term" | ""; children: ReactNode; overlay?: ReactNode; say: (m: string) => void; toast: string; mono: string; running?: number }) {
   const [top, setTop] = useState<TopOpen>("");
-  const item = (k: "proj" | "term", ic: string, label: string) => <span onClick={(e) => { e.stopPropagation(); say("Vai para " + label); }} className={"om-rail-item" + (rail === k ? " om-rail-on" : "")} aria-label={label} title={label} style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", cursor: "pointer", position: "relative", color: rail === k ? "#fff" : C.faint, background: rail === k ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />{k === "term" && running > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.agent, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{running}</span>}</span>;
+  const item = (k: "proj" | "term", ic: string, label: string) => <span onClick={(e) => { e.stopPropagation(); say("Go to " + label); }} className={"om-rail-item" + (rail === k ? " om-rail-on" : "")} aria-label={label} title={label} style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", cursor: "pointer", position: "relative", color: rail === k ? "#fff" : C.faint, background: rail === k ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />{k === "term" && running > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.agent, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{running}</span>}</span>;
   return <div className="om" onClick={() => setTop("")} style={{ position: "relative", background: "radial-gradient(60% 35% at 85% -8%, #8b7bff26, transparent)," + C.bg, color: C.text, border: "1px solid " + C.line, borderRadius: 18, overflow: "hidden", colorScheme: "dark", fontSize: 14, lineHeight: 1.5 }}>
-    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Abre as notificações"); if (k === "gear") say("Abre as configurações"); }} />
+    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Opens notifications"); if (k === "gear") say("Opens settings"); }} />
     <div style={{ display: "flex", alignItems: "stretch", minHeight: 600 }}>
-      <nav aria-label="Navegação principal" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
-        {item("proj", "folder", "Projetos")}
+      <nav aria-label="Main navigation" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
+        {item("proj", "folder", "Projects")}
         {item("term", "term", "Terminal")}
-        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Atualização do orch: versão 2.13.0 disponível" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Abre o painel de atualização (o mesmo da home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
+        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Orch update: version 2.13.0 available" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Opens the update panel (same as on home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
       </nav>
       <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column" }}>{children}</div>
     </div>
     <footer style={{ display: "flex", alignItems: "center", padding: "8px 20px", borderTop: "1px solid " + C.line, fontSize: 12.5, color: C.muted, background: "#0a0e1d" }}>
-      <b style={{ color: C.text2, fontWeight: 600 }}>Orch Studio</b>{sepEl}<span>3 projetos</span>{sepEl}<span><span className={running ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{running ? running + (running === 1 ? " terminal rodando" : " terminais rodando") : "Nenhum comando rodando"}</span>
+      <b style={{ color: C.text2, fontWeight: 600 }}>Orch Studio</b>{sepEl}<span>3 projects</span>{sepEl}<span><span className={running ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{running ? running + (running === 1 ? " terminal rodando" : " terminais rodando") : "No command running"}</span>
       <span style={{ marginLeft: "auto", fontFamily: mono, color: C.faint }}>orch 2.12.0</span>
     </footer>
     {overlay}
@@ -422,12 +422,12 @@ function GlobalShell({ rail, children, overlay, say, toast, mono, running = 0 }:
   </div>;
 }
 
-const STAGES = ["Refinamento", "Planejamento", "Prompts", "Implementação", "Qualidade", "Homologação", "Produção"];
+const STAGES = ["Refinement", "Planning", "Prompts", "Implementation", "Quality", "Staging", "Production"];
 type SState = "done" | "you" | "agent" | "next";
 function Journey({ states, active, onPick }: { states: SState[]; active: number; onPick: (i: number) => void }) {
-  const sub: Record<SState, string> = { done: "concluída", you: "espera você", agent: "agente", next: "a seguir" };
+  const sub: Record<SState, string> = { done: "done", you: "waiting for you", agent: "agent", next: "up next" };
   const col: Record<SState, string> = { done: C.ok, you: C.you, agent: C.agent, next: C.line2 };
-  return <nav aria-label="Etapas do card" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0,1fr))", gap: 6 }}>
+  return <nav aria-label="Card steps" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0,1fr))", gap: 6 }}>
     {STAGES.map((s, i) => { const st = states[i] ?? "next"; const on = i === active; return (
       <button key={s} type="button" onClick={(e) => { e.stopPropagation(); onPick(i); }} aria-current={on ? "step" : undefined}
         style={{ height: 60, borderRadius: 12, border: "1px solid " + (on ? C.line2 : C.line), background: on ? C.raised : C.panel, padding: "0 12px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 3, textAlign: "left", position: "relative", overflow: "hidden", minWidth: 0 }}>
@@ -443,15 +443,15 @@ type CNav = "etapas" | "live" | "review" | "files";
 function CardHead({ id, type, title, nav, onNav, mono, say, size = "medium" }: { id: string; type: string; title: string; nav: CNav; onNav: (n: CNav) => void; mono: string; say: (m: string) => void; size?: string }) {
   return <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 14px" }}>
     <div style={{ flex: "1 1 340px", minWidth: 0 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, ...lab }}><span className="pj-type">{type}</span><span style={{ fontFamily: mono, color: C.text2 }}>#{id}</span>·<span>Sprint 1</span>·<span>criado por Ana Dev</span>·<span title="O modelo sugeriu no refinamento">tamanho {size}</span></div>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, ...lab }}><span className="pj-type">{type}</span><span style={{ fontFamily: mono, color: C.text2 }}>#{id}</span>·<span>Sprint 1</span>·<span>criado por Ana Dev</span>·<span title="O modelo sugeriu no refinement">tamanho {size}</span></div>
       <h2 style={{ margin: "2px 0 0", fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em" }}>{title}</h2>
     </div>
     <Btn k="ghost" icon="branch" onClick={() => say("Copia a branch card/" + id)}><span style={{ fontFamily: mono, fontSize: 12 }}>card/{id}</span><I n="copy" s={13} /></Btn>
-    <Seg<CNav> label="Visão do card" value={nav} onChange={onNav} options={[{ v: "etapas", l: "Etapas", icon: "route" }, { v: "live", l: "Ao vivo", icon: "pulse" }, { v: "review", l: "Revisão", icon: "eye" }, { v: "files", l: "Arquivos", icon: "filecode" }]} />
+    <Seg<CNav> label="Card view" value={nav} onChange={onNav} options={[{ v: "etapas", l: "Steps", icon: "route" }, { v: "live", l: "Live", icon: "pulse" }, { v: "review", l: "Review", icon: "eye" }, { v: "files", l: "Files", icon: "filecode" }]} />
   </div>;
 }
 
-type CardScn = "ref" | "plan" | "prompts" | "impl" | "qual" | "homolog" | "prod" | "devolver" | "chat" | "loading" | "erro";
+type CardScn = "ref" | "plan" | "prompts" | "impl" | "qual" | "homolog" | "prod" | "devolver" | "chat" | "loading" | "error";
 const STAGE_OF: Record<string, number> = { ref: 0, plan: 1, prompts: 2, impl: 3, qual: 4, homolog: 5, prod: 6, devolver: 1, chat: 3 };
 function CardMockup() {
   const theme = useGrokTheme(); const mono = theme.font.mono;
@@ -462,154 +462,154 @@ function CardMockup() {
   const isRef = scn === "ref";
   const states: SState[] = STAGES.map((_, i) => isRef ? (i === 0 ? "you" : "next") : scn === "prod" ? "done" : i < st ? "done" : i === st ? (scn === "impl" || scn === "chat" ? "agent" : "you") : "next");
   const pickStage = (i: number) => setScn((["ref", "plan", "prompts", "impl", "qual", "homolog", "prod"] as CardScn[])[i]);
-  const id = isRef ? "31" : "33"; const title = isRef ? "Somar dois números" : "Pagamento por Pix";
+  const id = isRef ? "31" : "33"; const title = isRef ? "Add two numbers" : "Pix payment";
   const waiting = scn === "impl" || scn === "chat" ? 1 : scn === "prod" ? 0 : 2;
   let body: ReactNode = null;
   if (scn === "ref") body = <>
     <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 320px", gap: 16, alignItems: "stretch" }}>
-      <Panel title="Dúvidas do refinamento" icon="help" sub="O agente leu o card e o contexto do projeto" right={<Pill t="you">0 de 2 respondidas</Pill>}>
+      <Panel title="Refinement questions" icon="help" sub="The agent read the card and the project context" right={<Pill t="you">0 de 2 respondidas</Pill>}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}><span style={{ height: 4, borderRadius: 2, background: C.you }} /><span style={{ height: 4, borderRadius: 2, background: C.line2 }} /></div>
-        <div style={{ ...lab }}>Dúvida 1 de 2</div>
-        <div style={{ fontSize: 18, fontWeight: 650, lineHeight: 1.35 }}>A soma aceita números negativos?</div>
-        <div style={{ fontSize: 13, color: C.muted }}>O pedido fala em “dois números”, mas não diz se valores negativos entram. Isso muda os critérios e os testes.</div>
-        {["Sim: qualquer número, negativo ou positivo", "Não: só números maiores ou iguais a zero", "Outra resposta"].map((o, i) => <button key={o} type="button" onClick={(e) => { e.stopPropagation(); setAns(i); }} style={{ height: 52, display: "flex", alignItems: "center", gap: 12, padding: "0 14px", borderRadius: 12, border: "1px solid " + (ans === i ? C.you : C.line2), background: ans === i ? "#f5a52410" : C.rail, textAlign: "left" }}>
+        <div style={{ ...lab }}>Doubt 1 of 2</div>
+        <div style={{ fontSize: 18, fontWeight: 650, lineHeight: 1.35 }}>Does the sum accept negative numbers?</div>
+        <div style={{ fontSize: 13, color: C.muted }}>The request speaks in “two numbers”, but does not say if negative values enter. That changes the criteria and the tests.</div>
+        {["Yes: any number, negative or positive", "No: only numbers greater than or equal to zero", "Another answer"].map((o, i) => <button key={o} type="button" onClick={(e) => { e.stopPropagation(); setAns(i); }} style={{ height: 52, display: "flex", alignItems: "center", gap: 12, padding: "0 14px", borderRadius: 12, border: "1px solid " + (ans === i ? C.you : C.line2), background: ans === i ? "#f5a52410" : C.rail, textAlign: "left" }}>
           <span style={{ width: 22, height: 22, borderRadius: 6, display: "grid", placeItems: "center", fontSize: 12, fontFamily: mono, border: "1px solid " + C.line2, color: C.muted, flex: "none" }}>{i + 1}</span>
           <span style={{ flex: 1, fontSize: 13.5 }}>{o}</span>{i === 0 && <Pill t="violet" noDot>sugerida</Pill>}</button>)}
-        {ans === 2 && <textarea className="om-ctl" placeholder="Escreva a resposta como explicaria para o time" />}
+        {ans === 2 && <textarea className="om-ctl" placeholder="Write the answer as you'd explain it to the team" />}
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: "auto", paddingTop: 4, flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, color: C.faint, marginRight: "auto" }}>1–9 escolhe · Enter responde · ← → navega</span>
-          <Btn k="outline" disabled>Voltar</Btn><Btn k="you" iconRight="arrow" onClick={() => say("Grava a resposta e abre a dúvida 2")}>Responder e seguir</Btn>
+          <Btn k="outline" disabled>Voltar</Btn><Btn k="you" iconRight="arrow" onClick={() => say("Save the answer and open the question 2")}>Responder e seguir</Btn>
         </div>
       </Panel>
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <Panel title="Tamanho" icon="layers" sub="Define quanto documento o card gera">
-          <Seg<string> label="Tamanho" value={size} onChange={setSize} options={[{ v: "small", l: "small" }, { v: "medium", l: "medium" }, { v: "large", l: "large" }]} />
-          <span style={{ fontSize: 12, color: C.faint }}>Sugerido pelo agente specify: medium. Você confirma ao aprovar.</span>
+        <Panel title="Size" icon="layers" sub="Define quanto documento o card gera">
+          <Seg<string> label="Size" value={size} onChange={setSize} options={[{ v: "small", l: "small" }, { v: "medium", l: "medium" }, { v: "large", l: "large" }]} />
+          <span style={{ fontSize: 12, color: C.faint }}>Suggested by agent specify: medium. You confirm when you approve.</span>
         </Panel>
         <Panel title="spec.md" icon="file" sub="rascunho · 312 palavras" right={<Pill t="neutral">rascunho</Pill>}>
-          <div style={{ fontSize: 13, color: C.muted }}>Somar dois números informados pelo usuário e mostrar o resultado com duas casas decimais.</div>
-          <div style={{ display: "flex", gap: 8 }}><Btn k="outline" icon="eye" onClick={() => say("Abre o leitor do spec.md")}>Ler documento</Btn><Btn k="ghost" icon="ext" title="Abrir no editor" onClick={() => say("Abre no editor")} /></div>
+          <div style={{ fontSize: 13, color: C.muted }}>Add two numbers informed by the user and show the result with two decimal places.</div>
+          <div style={{ display: "flex", gap: 8 }}><Btn k="outline" icon="eye" onClick={() => say("Opens o leitor do spec.md")}>Ler documento</Btn><Btn k="ghost" icon="ext" title="Open in editor" onClick={() => say("Open in editor")} /></div>
         </Panel>
       </div>
     </div>
-    <ActionBar t="you" icon="help" msg="Responda 2 dúvidas antes de aprovar" sub="Cada resposta muda o escopo ou o tamanho; depois você confere o resumo e aprova."><Btn k="outline" icon="undo" onClick={() => setScn("devolver")}>Devolver</Btn><Btn k="you" icon="check" disabled>Aprovar</Btn></ActionBar>
+    <ActionBar t="you" icon="help" msg="Answer 2 questions before approving" sub="Each answer shapes scope or size; then you check the summary and approve."><Btn k="outline" icon="undo" onClick={() => setScn("devolver")}>Devolver</Btn><Btn k="you" icon="check" disabled>Aprovar</Btn></ActionBar>
   </>;
   if (scn === "plan" || scn === "devolver") body = <>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 16 }}>
-      {[["Análise técnica", "plan", "640", "Decisões ligadas aos critérios, impactos e riscos. DECISION-1: validar o limite no serviço [ADR].", "ok", "aprovado"], ["Plano de testes", "test-design", "410", "Um TEST por critério: TEST-1 (unit) regra do limite; TEST-2 (integração) API bloqueia.", "you", "espera você"], ["Plano de desenvolvimento", "tasks", "520", "3 tasks do tamanho de um commit, com dependências, flag pix_pagamento e rollback.", "you", "espera você"]].map(([t, sk, w, d, tone, pl]) => (
-        <Panel key={t} title={t} icon="file" sub={"escrito pelo agente " + sk + " · " + w + " palavras"} style={{ height: 230 }}>
+      {[["Technical analysis", "plan", "640", "Decisions relating to criteria, impacts and risks. DECISION-1: validate the service limit [  P19  ].", "ok", "approved"], ["Test plan", "test-design", "410", "A TEST by criterion: TEST-1 (unit) limit rule; TEST-2 (integration) API blocks.", "you", "waiting for you"], ["Development plan", "tasks", "520", "3 tasks do tamanho de um commit, com dependências, flag pix_pagamento e rollback.", "you", "waiting for you"]].map(([t, sk, w, d, tone, pl]) => (
+        <Panel key={t} title={t} icon="file" sub={"written by the staff member" + sk + " · " + w + " palavras"} style={{ height: 230 }}>
           <div style={{ fontSize: 13, color: C.muted, flex: 1 }}>{d}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Pill t={tone as Tone}>{pl}</Pill><span style={{ flex: 1 }} /><Btn k="outline" icon="eye" onClick={() => say("Abre " + t)}>Ler</Btn></div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Pill t={tone as Tone}>{pl}</Pill><span style={{ flex: 1 }} /><Btn k="outline" icon="eye" onClick={() => say("Opens " + t)}>Ler</Btn></div>
         </Panel>))}
     </div>
-    <Panel title="Cobertura dos critérios" icon="target" sub="Cada critério precisa de uma task que o construa e de um teste que o prove" right={<Pill t="you">1 lacuna</Pill>} pad={0}>
-      <div className="ox-th" style={{ gridTemplateColumns: "120px minmax(0,1fr) 150px 150px 130px" }}><span>Critério</span><span>O que garante</span><span>Tasks</span><span>Testes</span><span>Situação</span></div>
-      {[["CRITERION-1", "Dado limite, quando excede, então bloqueia.", "TASK-1", "TEST-1, TEST-2", "ok"], ["CRITERION-2", "Dado QR expirado, quando paga, então recusa.", "TASK-3", "sem teste", "you"]].map(([c, g, t, ts, tone]) => (
-        <div key={c} className="ox-row" style={{ gridTemplateColumns: "120px minmax(0,1fr) 150px 150px 130px" }}><span style={{ fontFamily: mono, fontSize: 12.5 }}>{c}</span><span className="om-ell" style={{ fontSize: 13 }}>{g}</span><span style={{ fontFamily: mono, fontSize: 12.5 }}>{t}</span><span style={{ fontFamily: mono, fontSize: 12.5, color: tone === "you" ? C.youInk : C.text2 }}>{ts}</span><span><Pill t={tone as Tone}>{tone === "ok" ? "completa" : "lacuna"}</Pill></span></div>))}
+    <Panel title="Criteria coverage" icon="target" sub="Each criterion needs a task that builds it and a test that proves it." right={<Pill t="you">1 lacuna</Pill>} pad={0}>
+      <div className="ox-th" style={{ gridTemplateColumns: "120px minmax(0,1fr) 150px 150px 130px" }}><span>Criteria</span><span>O que garante</span><span>Tasks</span><span>Testes</span><span>Situation</span></div>
+      {[["CRITERION-1", "Given the limit, when it exceeds, then it blocks.", "TASK-1", "TEST-1, TEST-2", "ok"], ["CRITERION-2", "QR data expired, when you pay, then you refuse.", "TASK-3", "no test", "you"]].map(([c, g, t, ts, tone]) => (
+        <div key={c} className="ox-row" style={{ gridTemplateColumns: "120px minmax(0,1fr) 150px 150px 130px" }}><span style={{ fontFamily: mono, fontSize: 12.5 }}>{c}</span><span className="om-ell" style={{ fontSize: 13 }}>{g}</span><span style={{ fontFamily: mono, fontSize: 12.5 }}>{t}</span><span style={{ fontFamily: mono, fontSize: 12.5, color: tone === "you" ? C.youInk : C.text2 }}>{ts}</span><span><Pill t={tone as Tone}>{tone === "ok" ? "complete" : "lacuna"}</Pill></span></div>))}
     </Panel>
-    <ActionBar t="you" icon="checks" msg="Confira os dois planos e aprove" sub="Ao aprovar, os agentes seguem para os prompts (muda em Configurações › Fluxo)."><Btn k="outline" icon="undo" onClick={() => setScn("devolver")}>Devolver</Btn><Btn k="you" icon="check" onClick={() => say("Aprova os 2 documentos")}>Aprovar 2</Btn></ActionBar>
+    <ActionBar t="you" icon="checks" msg="Confira os dois planos e aprove" sub="Ao aprovar, os agentes seguem para os prompts (muda em Settings › Fluxo)."><Btn k="outline" icon="undo" onClick={() => setScn("devolver")}>Devolver</Btn><Btn k="you" icon="check" onClick={() => say("Aprova os 2 documentos")}>Aprovar 2</Btn></ActionBar>
   </>;
-  if (scn === "prompts") { const P = [["TASK-1", "Validar limite no serviço", "ok", "aprovado"], ["TASK-2", "Gerar QR Code Pix", "you", "espera você"], ["TASK-3", "Expirar QR depois de 30 min", "neutral", "rascunho"]]; const cur = P[prompt]; body = <>
+  if (scn === "prompts") { const P = [["TASK-1", "Validate limit in the service", "ok", "approved"], ["TASK-2", "Gerar QR Code Pix", "you", "waiting for you"], ["TASK-3", "Expirar QR depois de 30 min", "neutral", "draft"]]; const cur = P[prompt]; body = <>
     <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "300px minmax(0,1fr)", gap: 16 }}>
       <Panel title="Prompts" icon="list" sub="Um por task do plano" pad={8}>
         {P.map(([k, t, tone, pl], i) => <button key={k} type="button" onClick={(e) => { e.stopPropagation(); setPrompt(i); }} style={{ height: 60, display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 8, padding: "0 10px", borderRadius: 10, border: 0, textAlign: "left", background: i === prompt ? C.raised : "transparent", boxShadow: i === prompt ? "inset 3px 0 0 " + C.violet : "none" }}>
           <span style={{ minWidth: 0 }}><span style={{ display: "block", fontFamily: mono, fontSize: 12, color: C.faint }}>{k}</span><span className="om-ell" style={{ display: "block", fontSize: 13.5, fontWeight: 600 }}>{t}</span></span><Pill t={tone as Tone}>{pl}</Pill></button>)}
       </Panel>
-      <Panel title={cur[0] + " · " + cur[1]} icon="sparkle" sub="Prompt autocontido: contexto mínimo, testes a passar e critério de pronto" right={<Pill t={cur[2] as Tone}>{cur[3]}</Pill>}>
-        {[["Contexto", "O pagamento por Pix já valida o limite (TASK-1). Gere o QR Code no formato BR Code a partir de valor e chave, em src/pix/qrcode.py."], ["Testes que precisam passar", "TEST-3 (unit) payload BR Code com CRC16 válido · TEST-4 (integração) GET /pix/qr devolve imagem PNG."], ["Pronto quando", "Os dois testes passam, nenhum arquivo fora de src/pix/ muda e o lint fica limpo."]].map(([h, t]) => <div key={h} style={{ display: "grid", gridTemplateColumns: "180px 1fr", gap: 12, padding: "10px 0", borderTop: "1px solid " + C.line }}><b style={{ fontSize: 13, color: C.text2 }}>{h}</b><span style={{ fontSize: 13, color: C.muted }}>{t}</span></div>)}
+      <Panel title={cur[0] + " · " + cur[1]} icon="sparkle" sub="Self-contained prompt: minimum context, passing tests and ready-to-go criteria" right={<Pill t={cur[2] as Tone}>{cur[3]}</Pill>}>
+        {[["Contexto", "Payment by   P6   already validates the limit (TASK-1). Generate QR Code in   P5   format Boid value and key in src/pix/qrcode.py."], ["Testes que precisam passar", "libra TEST-3 (unit) payload   P5   with   P20   valid \u00b7 TEST-4 (integration) GET /pix/qr returns image   P21  ."], ["Ready when", "The two tests pass, no files out of src/pix/ change and lint gets clean."]].map(([h, t]) => <div key={h} style={{ display: "grid", gridTemplateColumns: "180px 1fr", gap: 12, padding: "10px 0", borderTop: "1px solid " + C.line }}><b style={{ fontSize: 13, color: C.text2 }}>{h}</b><span style={{ fontSize: 13, color: C.muted }}>{t}</span></div>)}
       </Panel>
     </div>
-    <ActionBar t="you" icon="sparkle" msg="1 prompt espera a sua aprovação" sub="Card medium: cada task roda a partir do prompt aprovado."><Btn k="outline" icon="undo" onClick={() => setScn("devolver")}>Devolver</Btn><Btn k="you" icon="check" onClick={() => say("Aprova o prompt TASK-2")}>Aprovar</Btn></ActionBar>
+    <ActionBar t="you" icon="sparkle" msg="1 prompt awaits your approval" sub="Card medium: cada task roda a partir do prompt aprovado."><Btn k="outline" icon="undo" onClick={() => setScn("devolver")}>Devolver</Btn><Btn k="you" icon="check" onClick={() => say("Aprova o prompt TASK-2")}>Aprovar</Btn></ActionBar>
   </>; }
   if (scn === "impl" || scn === "chat") body = <>
     <div style={{ ...panel, borderColor: "#60a5fa50", padding: "12px 16px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", minHeight: 64 }}>
       <span className="om-pulse" style={{ width: 10, height: 10, borderRadius: 5, background: C.agent }} />
-      <div style={{ flex: "1 1 260px", minWidth: 0 }}><div style={{ fontWeight: 600 }}>Agente trabalhando agora</div><div style={{ fontSize: 12.5, color: C.faint }}>implement · TASK-2 Gerar QR Code Pix · Sonnet · há 2 min · 14 ações</div></div>
-      <Btn k="outline" icon="pulse" onClick={() => say("Abre /c/33/live")}>Ver ao vivo</Btn><Btn k="danger" icon="stop" onClick={() => say("Para o agente")}>Parar</Btn>
+      <div style={{ flex: "1 1 260px", minWidth: 0 }}><div style={{ fontWeight: 600 }}>Officer working now.</div><div style={{ fontSize: 12.5, color: C.faint }}>implementation · TASK-2 Generate QR Code Pix · Sonnet · 2 min · 14 actions</div></div>
+      <Btn k="outline" icon="pulse" onClick={() => say("Opens /c/33/live")}>Ver ao vivo</Btn><Btn k="danger" icon="stop" onClick={() => say("For the agent")}>Parar</Btn>
     </div>
     <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "minmax(0,0.9fr) minmax(0,1.1fr)", gap: 16 }}>
       <Panel title="Tasks" icon="checks" sub="1 de 3 commitada" pad={0}>
-        {[["TASK-1", "Validar limite no serviço", "you", "esperando o seu commit"], ["TASK-2", "Gerar QR Code Pix", "agent", "agente trabalhando"], ["TASK-3", "Expirar QR depois de 30 min", "neutral", "na fila"]].map(([k, t, tone, s]) => <div key={k} className="ox-row" style={{ gridTemplateColumns: "64px minmax(0,1fr) auto" }}><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{k}</span><span className="om-ell" style={{ fontWeight: 600, fontSize: 13.5 }}>{t}</span><Pill t={tone as Tone} pulse={tone === "agent"}>{s}</Pill></div>)}
+        {[["TASK-1", "Validate limit in the service", "you", "esperando o seu commit"], ["TASK-2", "Gerar QR Code Pix", "agent", "agent working"], ["TASK-3", "Expirar QR depois de 30 min", "neutral", "na fila"]].map(([k, t, tone, s]) => <div key={k} className="ox-row" style={{ gridTemplateColumns: "64px minmax(0,1fr) auto" }}><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{k}</span><span className="om-ell" style={{ fontWeight: 600, fontSize: 13.5 }}>{t}</span><Pill t={tone as Tone} pulse={tone === "agent"}>{s}</Pill></div>)}
       </Panel>
-      <Panel title="TASK-1 pronta, esperando o seu commit" icon="commit" sub="2 arquivos · nada entra no git sem você" style={{ borderColor: "#f5a52455" }}>
+      <Panel title="TASK-1 pronta, esperando o seu commit" icon="commit" sub="2 arquivos · nada entra no git sem you" style={{ borderColor: "#f5a52455" }}>
         {[["src/pix/limite.py", "+24", "−3"], ["tests/test_limite.py", "+41", "−0"]].map(([f, a, d]) => <div key={f} style={{ display: "grid", gridTemplateColumns: "18px 1fr 44px 36px", alignItems: "center", gap: 8, height: 30, fontSize: 12.5 }}><I n="file" s={14} /><span style={{ fontFamily: mono }}>{f}</span><span style={{ color: C.okInk, fontFamily: mono, textAlign: "right" }}>{a}</span><span style={{ color: "#fca5a5", fontFamily: mono, textAlign: "right" }}>{d}</span></div>)}
-        <Field label="Mensagem do commit"><input className="om-ctl" defaultValue="#33 TASK-1: Validar limite no serviço" /></Field>
+        <Field label="Commit message"><input className="om-ctl" defaultValue="#33 TASK-1prazo Validate service limit" /></Field>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}><Btn k="outline" icon="chat" onClick={() => setScn("chat")}>Pedir ajuste</Btn><Btn k="you" icon="commit" onClick={() => say("Commita em card/33")}>Commitar</Btn></div>
       </Panel>
     </div>
-    <ActionBar t="you" icon="commit" msg="Leia o diff de TASK-1: commite, ou peça um ajuste ao agente antes." sub="O agente segue na TASK-2 enquanto isso." />
+    <ActionBar t="you" icon="commit" msg="Read TASK-1 diff: commit, or ask the agent for an adjustment before." sub="Agent's on TASK-2 in the meantime." />
   </>;
   if (scn === "qual") body = <>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 12 }}>
-      <Kpi label="Achados abertos" value="0" sub="3 de 3 resolvidos no code review" t="bad" icon="bug" />
-      <Kpi label="Testes" value="2 de 2" sub="unit e integration passando" t="ok" icon="testtube" />
-      <Kpi label="Rastreio" value="1 de 1" sub="critérios com teste aprovado" t="ok" icon="target" />
-      <Kpi label="Custo de IA" value={usd(0.11)} sub="0% de retrabalho" t="neutral" icon="coin" />
+      <Kpi label="Open findings" value="0" sub="3 de 3 resolvidos no code review" t="bad" icon="bug" />
+      <Kpi label="Tests" value="2 of 2" sub="unit and integration passing" t="ok" icon="testtube" />
+      <Kpi label="Traceability" value="1 of 1" sub="criteria with passing test" t="ok" icon="target" />
+      <Kpi label="AI cost" value={usd(0.11)} sub="0% de retrabalho" t="neutral" icon="coin" />
     </div>
-    <Panel title="Veredito" icon="scale" sub="O motor propôs; você escolhe. Vai para o signoff.">
+    <Panel title="Verdict" icon="scale" sub="O motor propôs; you escolhe. Go to signoff.">
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 10 }}>
-        {[["Aprovado", "Tudo provado, sem ressalvas", "ok"], ["Aprovado com ressalvas", "Fica registrado o que foi aceito", "you"], ["Reprovado", "Volta para o build com o que falta", "bad"]].map(([t, d, tone], i) => <button key={t} type="button" onClick={(e) => { e.stopPropagation(); setVerdict(i); }} style={{ height: 92, borderRadius: 12, padding: "0 14px", textAlign: "left", border: "1px solid " + (verdict === i ? TONE[tone as Tone].dot : C.line2), background: verdict === i ? TONE[tone as Tone].bg : C.rail, display: "flex", flexDirection: "column", justifyContent: "center", gap: 4 }}>
+        {[["Approved", "Everything proven, no caveats", "ok"], ["Approved with caveats", "What was accepted is recorded", "you"], ["Rejected", "Goes back to build with what's missing", "bad"]].map(([t, d, tone], i) => <button key={t} type="button" onClick={(e) => { e.stopPropagation(); setVerdict(i); }} style={{ height: 92, borderRadius: 12, padding: "0 14px", textAlign: "left", border: "1px solid " + (verdict === i ? TONE[tone as Tone].dot : C.line2), background: verdict === i ? TONE[tone as Tone].bg : C.rail, display: "flex", flexDirection: "column", justifyContent: "center", gap: 4 }}>
           <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 650 }}><span style={{ width: 16, height: 16, borderRadius: 8, border: "1.5px solid " + (verdict === i ? TONE[tone as Tone].dot : C.line2), display: "grid", placeItems: "center" }}>{verdict === i && <span style={{ width: 8, height: 8, borderRadius: 4, background: TONE[tone as Tone].dot }} />}</span>{t}</span>
           <span style={{ fontSize: 12.5, color: C.muted }}>{d}</span>{i === 0 && <span style={{ fontSize: 11.5, color: C.text2, fontWeight: 600 }}>proposto pelo motor</span>}</button>)}
       </div>
-      <Field label="Por quê (vai para o signoff)" hint="Opcional no Aprovado; obrigatório nos outros dois."><textarea className="om-ctl" placeholder="Motivo do veredito" /></Field>
+      <Field label="Why (goes into the signoff)" hint="Optional in Approved; mandatory in the other two."><textarea className="om-ctl" placeholder="Verdict reason" /></Field>
     </Panel>
-    <ActionBar t="you" icon="scale" msg="O code review terminou; registre o veredito" sub="O veredito é a sua decisão sobre o card ir para homologação."><Btn k="outline" icon="bug" onClick={() => say("Abre o code review")}>Ver o code review</Btn><Btn k="you" icon="check" onClick={() => say("Registra o veredito")}>Registrar veredito</Btn></ActionBar>
+    <ActionBar t="you" icon="scale" msg="Code review finished; record the verdict" sub="The verdict is your decision on whether the card moves to staging."><Btn k="outline" icon="bug" onClick={() => say("Opens o code review")}>Ver o code review</Btn><Btn k="you" icon="check" onClick={() => say("Registra o veredito")}>Registrar veredito</Btn></ActionBar>
   </>;
   if (scn === "homolog") body = <>
     <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 16 }}>
-      <Panel title="Publicado em homologação" icon="rocket" right={<Pill t="ok">publicado</Pill>}>
-        {[["Versão", "v1.3.0-rc.1"], ["Quando", "hoje, 14:32"], ["Por", "Ana Dev"], ["Flag", "pix_pagamento ligada"], ["Pipeline", "ci/orch-demo #212"]].map(([k, v]) => <div key={k} style={{ display: "grid", gridTemplateColumns: "110px 1fr", height: 32, alignItems: "center", borderTop: "1px solid " + C.line, fontSize: 13 }}><span style={{ color: C.faint }}>{k}</span><span style={{ fontFamily: k === "Versão" || k === "Pipeline" ? mono : undefined }}>{v}</span></div>)}
-        <button type="button" className="ox-link" onClick={(e) => { e.stopPropagation(); say("Abre o formulário de nova versão"); }}>Publicou de novo? Nova versão<I n="chev" s={13} /></button>
+      <Panel title="Deployed to staging" icon="rocket" right={<Pill t="ok">publicado</Pill>}>
+        {[["Version", "v1.3.0-rc.1"], ["When", "hoje, 14:32"], ["By", "Ana Dev"], ["Flag", "pix_pagamento ligada"], ["Pipeline", "ci/orch-demo #212"]].map(([k, v]) => <div key={k} style={{ display: "grid", gridTemplateColumns: "110px 1fr", height: 32, alignItems: "center", borderTop: "1px solid " + C.line, fontSize: 13 }}><span style={{ color: C.faint }}>{k}</span><span style={{ fontFamily: k === "Version" || k === "Pipeline" ? mono : undefined }}>{v}</span></div>)}
+        <button type="button" className="ox-link" onClick={(e) => { e.stopPropagation(); say("Opens the new version form"); }}>Did you run it again? New version<I n="chev" s={13} /></button>
       </Panel>
       <Panel title="O que validar" icon="checks" sub="Do plano de testes, os casos manuais">
-        {["Gerar o QR Code no app de homologação", "Pagar com um banco de teste e ver o saldo", "Tentar pagar acima do limite e ver a recusa"].map((t) => <div key={t} style={{ display: "flex", alignItems: "center", gap: 10, height: 36, borderTop: "1px solid " + C.line, fontSize: 13 }}><span style={{ width: 16, height: 16, borderRadius: 5, border: "1.5px solid " + C.line2 }} />{t}</div>)}
+        {["Gerar o QR Code no app de staging", "Pagar com um banco de teste e ver o saldo", "Tentar pagar acima do limite e ver a recusa"].map((t) => <div key={t} style={{ display: "flex", alignItems: "center", gap: 10, height: 36, borderTop: "1px solid " + C.line, fontSize: 13 }}><span style={{ width: 16, height: 16, borderRadius: 5, border: "1.5px solid " + C.line2 }} />{t}</div>)}
       </Panel>
     </div>
-    <ActionBar t="you" icon="rocket" msg="Valide em homologação" sub="Depois da validação, o card segue para produção."><Btn k="outline" icon="undo" onClick={() => setScn("devolver")}>Devolver com motivo</Btn><Btn k="you" icon="check" onClick={() => say("Valida a homologação")}>Validar homologação</Btn></ActionBar>
+    <ActionBar t="you" icon="rocket" msg="Validate in staging" sub="After validation, the card moves to production."><Btn k="outline" icon="undo" onClick={() => setScn("devolver")}>Devolver com motivo</Btn><Btn k="you" icon="check" onClick={() => say("Validate staging")}>Validar staging</Btn></ActionBar>
   </>;
   if (scn === "prod") body = <>
     <div style={{ ...panel, borderColor: "#4ade8048", padding: 20, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
       <span style={{ width: 44, height: 44, borderRadius: 13, display: "grid", placeItems: "center", background: "#4ade8018", border: "1px solid #4ade8048", color: C.okInk }}><I n="check" s={22} /></span>
-      <div style={{ flex: "1 1 260px" }}><div style={{ ...ttl, fontSize: 17 }}>Card em produção e fechado</div><div style={{ fontSize: 13, color: C.muted }}>v1.3.0 em produção hoje, 16:05, por Ana Dev. Rollback: desligar a flag pix_pagamento.</div></div>
-      <Btn k="outline" icon="eye" onClick={() => say("Abre a revisão")}>Ver a revisão</Btn>
+      <div style={{ flex: "1 1 260px" }}><div style={{ ...ttl, fontSize: 17 }}>Card em production e fechado</div><div style={{ fontSize: 13, color: C.muted }}>v1.3.0 em production hoje, 16:05, por Ana Dev. Rollback: desligar a flag pix_pagamento.</div></div>
+      <Btn k="outline" icon="eye" onClick={() => say("Opens review")}>View revision</Btn>
     </div>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 12 }}>
-      <Kpi label="Lead time" value="2 h 10" sub="do card criado à entrega" t="neutral" icon="clock" />
-      <Kpi label="Testes" value="2 de 2" sub="passando em produção" t="ok" icon="testtube" />
-      <Kpi label="Retrabalho" value="0%" sub="certo de primeira" t="neutral" icon="refresh" />
-      <Kpi label="Custo de IA" value={usd(0.11)} sub="15 atividades" t="neutral" icon="coin" />
+      <Kpi label="Lead time" value="2 h 10" sub="from card created to shipped" t="neutral" icon="clock" />
+      <Kpi label="Tests" value="2 of 2" sub="passing in production" t="ok" icon="testtube" />
+      <Kpi label="Rework" value="0%" sub="certo de primeira" t="neutral" icon="refresh" />
+      <Kpi label="AI cost" value={usd(0.11)} sub="15 atividades" t="neutral" icon="coin" />
     </div>
   </>;
   const loading = scn === "loading";
   return <div>
     <style>{CSS + PJ_CSS + SX}</style>
-    <Switcher<CardScn> note="Clique nas etapas da jornada também. Card 31 (refinamento) e 33 (Pix) vêm do banco do orch-demo; textos dos documentos são ilustrativos."
-      value={scn} onChange={setScn} options={[{ value: "ref", label: "Refinamento" }, { value: "plan", label: "Planejamento" }, { value: "prompts", label: "Prompts" }, { value: "impl", label: "Implementação" }, { value: "qual", label: "Qualidade" }, { value: "homolog", label: "Homologação" }, { value: "prod", label: "Produção" }, { value: "devolver", label: "Devolver" }, { value: "chat", label: "Pedir ajuste" }, { value: "loading", label: "Carregando" }, { value: "erro", label: "Erro" }]} />
+    <Switcher<CardScn> note="Click on the journey steps asngue. Card 31 (refinement) and 33 (  P6  ) come from   P2   bank; document texts are illustrative."
+      value={scn} onChange={setScn} options={[{ value: "ref", label: "Refinement" }, { value: "plan", label: "Planning" }, { value: "prompts", label: "Prompts" }, { value: "impl", label: "Implementation" }, { value: "qual", label: "Quality" }, { value: "homolog", label: "Staging" }, { value: "prod", label: "Production" }, { value: "devolver", label: "Send back" }, { value: "chat", label: "Ask for an adjustment" }, { value: "loading", label: "Loading" }, { value: "error", label: "Erro" }]} />
     <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={waiting} agents={scn === "impl" || scn === "chat" ? 1 : 0} tabs={[{ id: id, title: title, t: scn === "impl" || scn === "chat" ? "agent" : scn === "prod" ? "ok" : "you", on: true }]}
       overlay={<>
-        {scn === "devolver" && <Dialog title="Devolver com motivo" sub="O agente refaz a etapa lendo o seu motivo" icon="undo" iconTone="neutral" onClose={() => setScn("plan")} foot={<><Btn k="outline" onClick={() => setScn("plan")}>Cancelar</Btn><Btn k="you" icon="undo" onClick={() => { setScn("plan"); say("Devolve o plano de testes"); }}>Devolver</Btn></>}>
-          <Field label="O que volta"><select className="om-ctl" defaultValue="t"><option value="t">Plano de testes</option><option value="d">Plano de desenvolvimento</option><option value="a">Análise técnica</option></select></Field>
-          <Field label="Motivo" hint="Use os IDs quando ajudar."><textarea className="om-ctl" defaultValue="CRITERION-2 não tem teste: falta o caso do QR expirado." /></Field>
+        {scn === "devolver" && <Dialog title="Send back with reason" sub="The agent redoes the stage by reading his motive" icon="undo" iconTone="neutral" onClose={() => setScn("plan")} foot={<><Btn k="outline" onClick={() => setScn("plan")}>Cancelar</Btn><Btn k="you" icon="undo" onClick={() => { setScn("plan"); say("Devolve o plano de testes"); }}>Devolver</Btn></>}>
+          <Field label="What goes back"><select className="om-ctl" defaultValue="t"><option value="t">Plano de testes</option><option value="d">Plano de desenvolvimento</option><option value="a">Technical analysis</option></select></Field>
+          <Field label="Reason" hint="Use the IDs when you help bre."><textarea className="om-ctl" defaultValue="CRITERION-2 does not have teste: falta o caso do QR expirado." /></Field>
         </Dialog>}
         {scn === "chat" && <div onClick={(e) => e.stopPropagation()} className="ox-pop" style={{ position: "absolute", top: 61, right: 0, bottom: 37, width: 380, background: C.panel2, borderLeft: "1px solid " + C.line2, boxShadow: "-20px 0 50px -20px #000", display: "flex", flexDirection: "column", zIndex: 30 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, height: 56, padding: "0 16px", borderBottom: "1px solid " + C.line }}><I n="chat" s={16} /><div style={{ flex: 1 }}><div style={{ ...ttl, fontSize: 14 }}>Conversa com o agente</div><div style={{ fontSize: 12, color: C.faint }}>card 33 · TASK-1</div></div><button type="button" className="om-ib" aria-label="Fechar" onClick={() => setScn("impl")}><I n="x" s={16} /></button></div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, height: 56, padding: "0 16px", borderBottom: "1px solid " + C.line }}><I n="chat" s={16} /><div style={{ flex: 1 }}><div style={{ ...ttl, fontSize: 14 }}>Talk to the agent</div><div style={{ fontSize: 12, color: C.faint }}>card 33 · TASK-1</div></div><button type="button" className="om-ib" aria-label="Close" onClick={() => setScn("impl")}><I n="x" s={16} /></button></div>
           <div style={{ flex: 1, padding: 16, display: "flex", flexDirection: "column", gap: 12, overflow: "auto" }}>
-            <div style={{ alignSelf: "flex-end", maxWidth: "85%", background: C.raised, border: "1px solid " + C.line2, borderRadius: "12px 12px 4px 12px", padding: "8px 12px", fontSize: 13 }}>Extraia a checagem do limite para um método e renomeie <span style={{ fontFamily: mono, color: C.text2 }}>@limite.py</span> para limites.py</div>
-            <div style={{ maxWidth: "90%", fontSize: 13, color: C.text2 }}><span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.agentInk, marginBottom: 4 }}><span className="om-pulse" style={{ width: 7, height: 7, borderRadius: 4, background: C.agent }} />O agente está trabalhando</span>Movi a regra para <span style={{ fontFamily: mono }}>verificar_limite()</span> e atualizei os imports. Rodando os testes…</div>
+            <div style={{ alignSelf: "flex-end", maxWidth: "85%", background: C.raised, border: "1px solid " + C.line2, borderRadius: "12px 12px 4px 12px", padding: "8px 12px", fontSize: 13 }}>Extract limit check for a method and rename<span style={{ fontFamily: mono, color: C.text2 }}>@limite.py</span> para limites.py</div>
+            <div style={{ maxWidth: "90%", fontSize: 13, color: C.text2 }}><span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.agentInk, marginBottom: 4 }}><span className="om-pulse" style={{ width: 7, height: 7, borderRadius: 4, background: C.agent }} />The agent's working.</span>Movi a regra para <span style={{ fontFamily: mono }}>verificar_limite()</span> e atualizei os imports. Rodando os testes…</div>
           </div>
           <div style={{ padding: 12, borderTop: "1px solid " + C.line, display: "flex", flexDirection: "column", gap: 8 }}>
-            <textarea className="om-ctl" placeholder="Escreva o pedido (⌘↵ envia)" style={{ minHeight: 64 }} />
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontSize: 12, color: C.faint, marginRight: "auto" }}>O agente nunca commita.</span><Btn k="danger" icon="stop">Parar</Btn><Btn k="primary" icon="send">Enviar</Btn></div>
+            <textarea className="om-ctl" placeholder="Write your request (⌘↵ sends)" style={{ minHeight: 64 }} />
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontSize: 12, color: C.faint, marginRight: "auto" }}>The agent never commits.</span><Btn k="danger" icon="stop">Parar</Btn><Btn k="primary" icon="send">Enviar</Btn></div>
           </div>
         </div>}
       </>}>
-      {scn === "erro" ? <><ErrBox title="Não deu para abrir o card 33" text="O orch serve não respondeu. Os outros cards continuam no Início." onRetry={() => setScn("plan")} /><Empty icon="card" title="Card não encontrado?" text="Se o card foi apagado ou a pasta specs/33 saiu do projeto, ele some do quadro."><Btn k="outline" icon="home" onClick={() => say("Vai para o Início")}>Voltar ao Início</Btn></Empty></> : loading ? <>
+      {scn === "error" ? <><ErrBox title="Could not open card 33" text="O orch serve did not respond. Os outros cards continuam no Home." onRetry={() => setScn("plan")} /><Empty icon="card" title="Card not found?" text="Se o card foi apagado ou a pasta specs/33 saiu do project, ele some do quadro."><Btn k="outline" icon="home" onClick={() => say("Go to Home")}>Back to Home</Btn></Empty></> : loading ? <>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}><Skel h={14} w={260} /><Skel h={30} w={340} /></div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 6 }}>{STAGES.map((s) => <Skel key={s} h={60} r={12} />)}</div>
         <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 320px", gap: 16 }}><Skel h={320} r={16} /><Skel h={320} r={16} /></div>
       </> : <>
-        <CardHead id={id} type={isRef ? "feature" : "feature"} title={title} nav="etapas" onNav={(n) => say(n === "etapas" ? "Já está nas etapas" : "Abre a aba " + n + " (telas abaixo)")} mono={mono} say={say} size={isRef ? "a definir" : "medium"} />
+        <CardHead id={id} type={isRef ? "feature" : "feature"} title={title} nav="etapas" onNav={(n) => say(n === "etapas" ? "Already at these steps" : "Opens a aba " + n + " (telas abaixo)")} mono={mono} say={say} size={isRef ? "a definir" : "medium"} />
         <Journey states={states} active={isRef ? 0 : st} onPick={pickStage} />
         {body}
       </>}
@@ -617,72 +617,72 @@ function CardMockup() {
   </div>;
 }
 
-type RvScn = "geral" | "guiada" | "testes" | "tempo" | "custos" | "vazio" | "loading" | "erro";
+type RvScn = "geral" | "guiada" | "tests" | "tempo" | "custos" | "vazio" | "loading" | "error";
 function ReviewMockup() {
   const theme = useGrokTheme(); const mono = theme.font.mono;
   const [scn, setScn] = useState<RvScn>("geral");
   const [toast, say] = useToast();
   const [done, setDone] = useState(false);
-  const sec = (["geral", "guiada", "testes", "tempo", "custos"] as RvScn[]).includes(scn) ? scn : "geral";
-  const NAV: { v: RvScn; l: string; icon: string; n?: string }[] = [{ v: "geral", l: "Visão geral", icon: "grid" }, { v: "guiada", l: "Revisão guiada", icon: "layers", n: "0/3" }, { v: "testes", l: "Testes", icon: "testtube", n: "2" }, { v: "tempo", l: "Linha do tempo", icon: "history" }, { v: "custos", l: "Custos", icon: "coin" }];
+  const sec = (["geral", "guiada", "tests", "tempo", "custos"] as RvScn[]).includes(scn) ? scn : "geral";
+  const NAV: { v: RvScn; l: string; icon: string; n?: string }[] = [{ v: "geral", l: "Overview", icon: "grid" }, { v: "guiada", l: "Guided review", icon: "layers", n: "0/3" }, { v: "tests", l: "Tests", icon: "testtube", n: "2" }, { v: "tempo", l: "Timeline", icon: "history" }, { v: "custos", l: "Costs", icon: "coin" }];
   let body: ReactNode = null;
   if (sec === "geral") body = <>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 12 }}>
-      <Kpi label="Arquivos" value="4" sub="1 fora do plano" t="neutral" icon="file" />
-      <Kpi label="Critérios provados" value="1 de 2" sub="CRITERION-2 sem teste" t="ok" icon="target" />
-      <Kpi label="Testes" value="2 de 2" sub="passando" t="ok" icon="testtube" />
-      <Kpi label="Achados abertos" value="0" sub="3 resolvidos" t="bad" icon="bug" />
-      <Kpi label="Lead time" value="2 h 10" sub="15 min de espera por você" t="neutral" icon="clock" />
-      <Kpi label="Custo de IA" value={usd(0.11)} sub="0% retrabalho" t="neutral" icon="coin" />
+      <Kpi label="Files" value="4" sub="1 fora do plano" t="neutral" icon="file" />
+      <Kpi label="Criteria proven" value="1 of 2" sub="CRITERION-2 sem teste" t="ok" icon="target" />
+      <Kpi label="Tests" value="2 of 2" sub="passing" t="ok" icon="testtube" />
+      <Kpi label="Open findings" value="0" sub="3 resolvidos" t="bad" icon="bug" />
+      <Kpi label="Lead time" value="2 h 10" sub="15 min de espera por you" t="neutral" icon="clock" />
+      <Kpi label="AI cost" value={usd(0.11)} sub="0% retrabalho" t="neutral" icon="coin" />
     </div>
-    <Panel title="Precisa da sua atenção" icon="hand" style={{ borderColor: "#f5a52455" }} pad={0}>
-      {[["CRITERION-2 sem teste que o prove", "Veja na revisão guiada a TASK-3", "guiada"], ["src/pix/config.py mudou fora do plano", "Confira se devia mudar ou se algo escapou do plano", "guiada"]].map(([t, d, go]) => <div key={t} className="ox-row" style={{ gridTemplateColumns: "10px minmax(0,1fr) auto" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: C.you }} /><span style={{ minWidth: 0 }}><b style={{ fontSize: 13.5, fontWeight: 600 }}>{t}</b><span className="om-ell" style={{ display: "block", fontSize: 12, color: C.faint }}>{d}</span></span><Btn k="outline" iconRight="chev" onClick={() => setScn(go as RvScn)}>Ver</Btn></div>)}
+    <Panel title="Needs your attention" icon="hand" style={{ borderColor: "#f5a52455" }} pad={0}>
+      {[["CRITERION-2 sem teste que o prove", "See TASK-3 Guided Review", "guiada"], ["src/pix/config.py mudou fora do plano", "Confira se devia mudar ou se algo escapou do plano", "guiada"]].map(([t, d, go]) => <div key={t} className="ox-row" style={{ gridTemplateColumns: "10px minmax(0,1fr) auto" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: C.you }} /><span style={{ minWidth: 0 }}><b style={{ fontSize: 13.5, fontWeight: 600 }}>{t}</b><span className="om-ell" style={{ display: "block", fontSize: 12, color: C.faint }}>{d}</span></span><Btn k="outline" iconRight="chev" onClick={() => setScn(go as RvScn)}>Ver</Btn></div>)}
     </Panel>
   </>;
   if (sec === "guiada") body = <div className="rs-a" style={{ display: "grid", gridTemplateColumns: "250px minmax(0,1fr)", gap: 16 }}>
-    <Panel title="Camadas" icon="layers" sub={(done ? 1 : 0) + " de 3 revisadas"} pad={8}>
-      {[["TASK-1", "Validar limite no serviço", done], ["TASK-2", "Gerar QR Code Pix", false], ["TASK-3", "Expirar QR depois de 30 min", false], ["", "Fora do plano · 1 arquivo", false]].map(([k, t, ok], i) => <div key={i} style={{ height: 52, display: "grid", gridTemplateColumns: "22px 1fr", alignItems: "center", gap: 8, padding: "0 8px", borderRadius: 10, background: i === 0 ? C.raised : "transparent", boxShadow: i === 0 ? "inset 3px 0 0 " + C.violet : "none" }}>
+    <Panel title="Layers" icon="layers" sub={(done ? 1 : 0) + " de 3 revisadas"} pad={8}>
+      {[["TASK-1", "Validate limit in the service", done], ["TASK-2", "Gerar QR Code Pix", false], ["TASK-3", "Expirar QR depois de 30 min", false], ["", "Out of plan \u00b7 1 file", false]].map(([k, t, ok], i) => <div key={i} style={{ height: 52, display: "grid", gridTemplateColumns: "22px 1fr", alignItems: "center", gap: 8, padding: "0 8px", borderRadius: 10, background: i === 0 ? C.raised : "transparent", boxShadow: i === 0 ? "inset 3px 0 0 " + C.violet : "none" }}>
         <span style={{ color: ok ? C.ok : i === 3 ? C.you : C.faint, display: "grid" }}>{ok ? <I n="check" s={16} /> : <span style={{ width: 14, height: 14, borderRadius: 7, border: "1.5px solid currentColor" }} />}</span>
         <span style={{ minWidth: 0 }}>{k && <span style={{ display: "block", fontFamily: mono, fontSize: 11.5, color: C.faint }}>{k as string}</span>}<span className="om-ell" style={{ display: "block", fontSize: 13, fontWeight: 600, color: i === 3 ? C.youInk : C.text }}>{t as string}</span></span></div>)}
     </Panel>
     <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 10 }}>
-        {[["O que prova", "CRITERION-1 · bloqueia acima do limite"], ["Como foi feita", "1 execução · 0 correções pedidas"], ["Testes", "TEST-1, TEST-2 passando"]].map(([h, t]) => <div key={h} style={{ ...panel, borderRadius: 12, padding: "10px 12px", height: 66 }}><div style={{ ...lab }}>{h}</div><div className="om-ell" style={{ fontSize: 13, fontWeight: 600 }}>{t}</div></div>)}
+        {[["What it proves", "CRITERION-1 · bloqueia acima do limite"], ["How it was done", "1 dum = 0 corrections requested"], ["Tests", "TEST-1, TEST-2 passando"]].map(([h, t]) => <div key={h} style={{ ...panel, borderRadius: 12, padding: "10px 12px", height: 66 }}><div style={{ ...lab }}>{h}</div><div className="om-ell" style={{ fontSize: 13, fontWeight: 600 }}>{t}</div></div>)}
       </div>
       <DiffView mono={mono} file="src/pix/limite.py" lines={DIFF} />
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontSize: 12, color: C.faint, marginRight: "auto" }}>Só para você saber onde parou: não aprova nada. J/K troca de camada.</span><Btn k="outline" icon={done ? "x" : "check"} onClick={() => setDone(!done)}>{done ? "Desmarcar" : "Marcar como revisada"}</Btn><Btn k="outline" iconRight="chev" onClick={() => say("Próxima camada")}>Próxima</Btn></div>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontSize: 12, color: C.faint, marginRight: "auto" }}>Just so you know where you left off: doesn't approve anything. J/K layer change.</span><Btn k="outline" icon={done ? "x" : "check"} onClick={() => setDone(!done)}>{done ? "Unmark" : "Mark as reviewed"}</Btn><Btn k="outline" iconRight="chev" onClick={() => say("Next layer")}>Next</Btn></div>
     </div>
   </div>;
-  if (sec === "testes") body = <Panel title="Testes por critério" icon="testtube" sub="2 testes · última execução hoje, 18:22" pad={0}>
-    <div className="ox-th" style={{ gridTemplateColumns: "120px 90px 110px minmax(0,1fr) 120px" }}><span>Teste</span><span>Nível</span><span>Critério</span><span>Cenário</span><span>Resultado</span></div>
-    {[["TEST-1", "unit", "CRITERION-1", "regra do limite", "ok"], ["TEST-2", "integration", "CRITERION-1", "API bloqueia acima do limite", "ok"], ["—", "—", "CRITERION-2", "Nenhum teste prova este critério", "you"]].map(([a, b, c, d, t]) => <div key={a + c} className="ox-row" style={{ gridTemplateColumns: "120px 90px 110px minmax(0,1fr) 120px" }}><span style={{ fontFamily: mono, fontSize: 12.5 }}>{a}</span><span style={{ fontSize: 12.5, color: C.muted }}>{b}</span><span style={{ fontFamily: mono, fontSize: 12.5 }}>{c}</span><span className="om-ell" style={{ fontSize: 13, color: t === "you" ? C.youInk : C.text }}>{d}</span><span><Pill t={t as Tone}>{t === "ok" ? "passou" : "sem teste"}</Pill></span></div>)}
+  if (sec === "tests") body = <Panel title="Tests by criterion" icon="testtube" sub="2 tests \u00b7 last execution today, 18:22" pad={0}>
+    <div className="ox-th" style={{ gridTemplateColumns: "120px 90px 110px minmax(0,1fr) 120px" }}><span>Teste</span><span>Level</span><span>Criteria</span><span>Scene</span><span>Resultado</span></div>
+    {[["TEST-1", "unit", "CRITERION-1", "regra do limite", "ok"], ["TEST-2", "integration", "CRITERION-1", "API bloqueia acima do limite", "ok"], ["—", "—", "CRITERION-2", "No test proves this criterion", "you"]].map(([a, b, c, d, t]) => <div key={a + c} className="ox-row" style={{ gridTemplateColumns: "120px 90px 110px minmax(0,1fr) 120px" }}><span style={{ fontFamily: mono, fontSize: 12.5 }}>{a}</span><span style={{ fontSize: 12.5, color: C.muted }}>{b}</span><span style={{ fontFamily: mono, fontSize: 12.5 }}>{c}</span><span className="om-ell" style={{ fontSize: 13, color: t === "you" ? C.youInk : C.text }}>{d}</span><span><Pill t={t as Tone}>{t === "ok" ? "passed" : "no test"}</Pill></span></div>)}
   </Panel>;
-  if (sec === "tempo") body = <Panel title="Linha do tempo" icon="history" sub="Quem fez o quê, do card criado à entrega">
-    {[["18:22", "Ana Dev registrou o veredito", "Aprovado", "ok"], ["18:21", "Agente review terminou o code review", "3 achados, 3 resolvidos", "neutral"], ["18:14", "Ana Dev commitou TASK-1", "b689c54", "neutral"], ["18:02", "Ana Dev aprovou o planejamento", "3 documentos", "ok"], ["17:48", "Ana Dev respondeu 2 dúvidas", "Dúvidas respondidas", "neutral"], ["17:40", "Card criado", "por Ana Dev, na Sprint 1", "neutral"]].map(([h, t, d, tone], i) => <div key={i} style={{ display: "grid", gridTemplateColumns: "52px 20px minmax(0,1fr)", alignItems: "start", gap: 10, minHeight: 50 }}>
+  if (sec === "tempo") body = <Panel title="Timeline" icon="history" sub="Who did what, from card creation to delivery">
+    {[["18:22", "Ana Dev registrou o veredito", "Approved", "ok"], ["18:21", "Agent review finished code review", "3 achados, 3 resolvidos", "neutral"], ["18:14", "Ana Dev commitou TASK-1", "b689c54", "neutral"], ["18:02", "Ana Dev aprovou o planejamento", "3 documentos", "ok"], ["17:48", "Ana Dev answered 2 questions", "Questions answered", "neutral"], ["17:40", "Card created", "por Ana Dev, na Sprint 1", "neutral"]].map(([h, t, d, tone], i) => <div key={i} style={{ display: "grid", gridTemplateColumns: "52px 20px minmax(0,1fr)", alignItems: "start", gap: 10, minHeight: 50 }}>
       <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, paddingTop: 2 }}>{h}</span>
       <span style={{ display: "flex", flexDirection: "column", alignItems: "center", height: "100%" }}><span style={{ width: 10, height: 10, borderRadius: 5, marginTop: 5, background: TONE[tone as Tone].dot }} />{i < 5 && <span style={{ flex: 1, width: 1, background: C.line2, marginTop: 4 }} />}</span>
       <span><b style={{ fontSize: 13.5, fontWeight: 600 }}>{t}</b><span style={{ display: "block", fontSize: 12.5, color: C.faint }}>{d}</span></span></div>)}
   </Panel>;
-  if (sec === "custos") { const rows: [string, number, number][] = [["Refinamento", 0.01, 0], ["Planejamento", 0.03, 0], ["Implementação", 0.04, 0], ["Code review e testes", 0.03, 0]]; const max = 0.04; body = <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 16 }}>
-    <Panel title="Por fase" icon="coin" sub="Primeira passada e retrabalho">
+  if (sec === "custos") { const rows: [string, number, number][] = [["Refinement", 0.01, 0], ["Planning", 0.03, 0], ["Implementation", 0.04, 0], ["Code review and tests", 0.03, 0]]; const max = 0.04; body = <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 16 }}>
+    <Panel title="By phase" icon="coin" sub="First pass and rework">
       {rows.map(([n, v, rw]) => <div key={n} style={{ display: "grid", gridTemplateColumns: "150px minmax(0,1fr) 70px", alignItems: "center", gap: 10, height: 28 }}><span style={{ fontSize: 13 }}>{n}</span><span style={{ height: 10, borderRadius: 5, background: C.rail, overflow: "hidden", display: "flex" }}><span style={{ width: (v / max) * 100 + "%", background: C.violet }} /><span style={{ width: (rw / max) * 100 + "%", background: C.you }} /></span><span className="om-n" style={{ textAlign: "right", fontSize: 12.5 }}>{usd(v)}</span></div>)}
       <div style={{ display: "flex", gap: 14, fontSize: 12, color: C.faint }}><span><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 2, background: C.violet, marginRight: 6 }} />primeira passada</span><span><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 2, background: C.you, marginRight: 6 }} />retrabalho</span></div>
     </Panel>
-    <Panel title="Por modelo" icon="sparkle" sub="Nos planos Pro e Max é estimativa a preço de API">
+    <Panel title="By model" icon="sparkle" sub="On Pro and Max plans this is an API-cost estimate">
       {[["Sonnet", 0.08, "11 atividades"], ["Opus", 0.02, "1 atividade"], ["Haiku", 0.01, "3 atividades"]].map(([n, v, d]) => <div key={n as string} style={{ display: "grid", gridTemplateColumns: "90px minmax(0,1fr) 110px 70px", alignItems: "center", gap: 10, height: 28 }}><span style={{ fontSize: 13 }}>{n}</span><span style={{ height: 10, borderRadius: 5, background: C.rail, overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: ((v as number) / 0.08) * 100 + "%", background: C.violet }} /></span><span style={{ fontSize: 12, color: C.faint }}>{d}</span><span className="om-n" style={{ textAlign: "right", fontSize: 12.5 }}>{usd(v as number)}</span></div>)}
     </Panel>
   </div>; }
   return <div>
     <style>{CSS + PJ_CSS + SX}</style>
-    <Switcher<RvScn> note="Clique também nas seções à esquerda. Testes, critério, commit b689c54 e custo vêm do banco do orch-demo; o resto é ilustrativo." value={scn} onChange={setScn}
-      options={[{ value: "geral", label: "Visão geral" }, { value: "guiada", label: "Revisão guiada" }, { value: "testes", label: "Testes" }, { value: "tempo", label: "Linha do tempo" }, { value: "custos", label: "Custos" }, { value: "vazio", label: "Nada para revisar" }, { value: "loading", label: "Carregando" }, { value: "erro", label: "Erro" }]} />
-    <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={2} tabs={[{ id: "33", title: "Pagamento por Pix", t: "you", on: true }]}>
-      {scn === "erro" ? <ErrBox title="Não deu para montar a revisão" text="O diff do card não pôde ser lido. Confira se a branch card/33 ainda existe." onRetry={() => setScn("geral")} /> : <>
-        <CardHead id="33" type="feature" title="Pagamento por Pix" nav="review" onNav={(n) => say("Abre a aba " + n)} mono={mono} say={say} />
-        {scn === "vazio" ? <Empty icon="eye" title="Nada para revisar ainda" text="A revisão guiada começa quando a implementação mudar arquivos: cada task vira uma camada, com o diff, os testes e os achados dela."><Btn k="outline" icon="route" onClick={() => say("Vai para as etapas")}>Ver as etapas</Btn></Empty>
+    <Switcher<RvScn> note="Also click on the sections on the left. Tests, criteria, b689c54 commitMembro and cost come from   P2  bank; the rest is illustrative." value={scn} onChange={setScn}
+      options={[{ value: "geral", label: "Overview" }, { value: "guiada", label: "Guided review" }, { value: "tests", label: "Tests" }, { value: "tempo", label: "Timeline" }, { value: "custos", label: "Costs" }, { value: "vazio", label: "Nada para revisar" }, { value: "loading", label: "Loading" }, { value: "error", label: "Erro" }]} />
+    <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={2} tabs={[{ id: "33", title: "Pix payment", t: "you", on: true }]}>
+      {scn === "error" ? <ErrBox title="Couldn't build the review" text="O diff do card could not ser lido. Confira se a branch card/33 ainda existe." onRetry={() => setScn("geral")} /> : <>
+        <CardHead id="33" type="feature" title="Pix payment" nav="review" onNav={(n) => say("Opens a aba " + n)} mono={mono} say={say} />
+        {scn === "vazio" ? <Empty icon="eye" title="Nothing to review yet" text="The guided review starts once the implementation changes files: each task becomes a layer, with its diff, tests and findings."><Btn k="outline" icon="route" onClick={() => say("Go to as etapas")}>Ver as etapas</Btn></Empty>
         : scn === "loading" ? <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "210px minmax(0,1fr)", gap: 16 }}><Skel h={260} r={16} /><div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>{[1, 2, 3, 4, 5, 6].map((k) => <Skel key={k} h={98} r={16} />)}</div></div>
         : <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "210px minmax(0,1fr)", gap: 16, alignItems: "start" }}>
-          <nav className="ox-nav" aria-label="Seções da revisão" style={{ ...panel, padding: 8, display: "flex", flexDirection: "column", gap: 2 }}>
+          <nav className="ox-nav" aria-label="Review sections" style={{ ...panel, padding: 8, display: "flex", flexDirection: "column", gap: 2 }}>
             {NAV.map((n) => <button key={n.v} type="button" className={sec === n.v ? "on" : ""} onClick={(e) => { e.stopPropagation(); setScn(n.v); }}><I n={n.icon} s={15} /><span style={{ flex: 1 }}>{n.l}</span>{n.n && <span className="ox-n">{n.n}</span>}</button>)}
           </nav>
           <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>{body}</div>
@@ -692,56 +692,56 @@ function ReviewMockup() {
   </div>;
 }
 
-type LvScn = "rodando" | "terminou" | "erro" | "nenhuma" | "loading";
+type LvScn = "running" | "terminou" | "error" | "nenhuma" | "loading";
 function LiveMockup() {
   const theme = useGrokTheme(); const mono = theme.font.mono;
-  const [scn, setScn] = useState<LvScn>("rodando");
+  const [scn, setScn] = useState<LvScn>("running");
   const [toast, say] = useToast();
-  const run = scn === "rodando";
+  const run = scn === "running";
   const EV: [string, string, string, string, string?][] = [
-    ["16:02", "bot", "Sessão do Claude iniciada", "implement · TASK-2 · Sonnet"],
+    ["16:02", "bot", "Claude session started", "implement · TASK-2 · Sonnet"],
     ["16:02", "eye", "Leu src/pix/qrcode.py", "e mais 2 arquivos do plano"],
     ["16:03", "edit", "Editou src/pix/qrcode.py", "+18 −2", "def gerar_br_code(chave, valor):\n    payload = montar_payload(chave, valor)\n    return payload + crc16(payload)"],
     ["16:03", "term", "Rodou pytest tests/test_qrcode.py -q", "3 passed in 0.41s", "...\n3 passed in 0.41s"],
-    ["16:04", "lock", "Sem permissão: git push", "o comando não está liberado para o agente; ele segue por outro caminho"],
+    ["16:04", "lock", "No permission: git push", "the command is not allowed for the agent; it goes another way"],
   ];
   const side = <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-    <Panel title="Tarefas do agente" icon="checks" sub="3 de 5 feitas" pad={10}>
-      {[["Ler o prompt e o plano", 1], ["Escrever TEST-3", 1], ["Implementar gerar_br_code", 1], ["Rodar a verificação", run ? 2 : scn === "terminou" ? 1 : 3], ["Atualizar tasks.md", scn === "terminou" ? 1 : 0]].map(([t, s]) => <div key={t as string} style={{ display: "flex", alignItems: "center", gap: 10, height: 30, fontSize: 13 }}>
+    <Panel title="Agent's tasks" icon="checks" sub="3 de 5 feitas" pad={10}>
+      {[["Ler o prompt e o plano", 1], ["Escrever TEST-3", 1], ["Implementar gerar_br_code", 1], ["Rotate verification", run ? 2 : scn === "terminou" ? 1 : 3], ["Atualizar tasks.md", scn === "terminou" ? 1 : 0]].map(([t, s]) => <div key={t as string} style={{ display: "flex", alignItems: "center", gap: 10, height: 30, fontSize: 13 }}>
         <span style={{ color: s === 1 ? C.ok : s === 2 ? C.agent : s === 3 ? C.bad : C.faint, display: "grid", width: 16 }}>{s === 1 ? <I n="check" s={15} /> : s === 2 ? <span className="om-pulse" style={{ width: 9, height: 9, borderRadius: 5, background: C.agent }} /> : s === 3 ? <I n="x" s={15} /> : <span style={{ width: 12, height: 12, borderRadius: 6, border: "1.5px solid currentColor" }} />}</span>
         <span style={{ color: s === 0 ? C.muted : C.text }}>{t}</span></div>)}
     </Panel>
-    <Panel title="Arquivos tocados" icon="file" pad={10}>
-      {[["src/pix/qrcode.py", "editou"], ["tests/test_qrcode.py", "editou"], ["src/pix/limite.py", "leu"]].map(([f, k]) => <div key={f} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 56px", alignItems: "center", height: 28, fontSize: 12.5 }}><span className="om-ell" style={{ fontFamily: mono }}>{f}</span><span style={{ color: k === "editou" ? C.text2 : C.faint, textAlign: "right" }}>{k}</span></div>)}
+    <Panel title="Files touched" icon="file" pad={10}>
+      {[["src/pix/qrcode.py", "edited"], ["tests/test_qrcode.py", "edited"], ["src/pix/limite.py", "read"]].map(([f, k]) => <div key={f} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 56px", alignItems: "center", height: 28, fontSize: 12.5 }}><span className="om-ell" style={{ fontFamily: mono }}>{f}</span><span style={{ color: k === "edited" ? C.text2 : C.faint, textAlign: "right" }}>{k}</span></div>)}
     </Panel>
-    <Panel title="Atividades" icon="history" pad={10}>
-      {[["implement", run ? "rodando" : scn === "erro" ? "falhou" : "ok", "4 min", 0.03], ["prompt", "ok", "1 min", 0.01], ["analyze", "ok", "40 s", 0.01]].map(([k, s, d, c]) => <div key={k as string} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 84px 64px", alignItems: "center", height: 32, fontSize: 12.5, whiteSpace: "nowrap" }}><span style={{ fontFamily: mono }}>{k}</span><Pill t={s === "rodando" ? "agent" : s === "falhou" ? "bad" : "ok"} pulse={s === "rodando"}>{s as string}</Pill><span className="om-n" style={{ textAlign: "right", color: C.faint }}>{usd(c as number)}</span></div>)}
+    <Panel title="Activities" icon="history" pad={10}>
+      {[["implement", run ? "running" : scn === "error" ? "failed" : "ok", "4 min", 0.03], ["prompt", "ok", "1 min", 0.01], ["analyze", "ok", "40 s", 0.01]].map(([k, s, d, c]) => <div key={k as string} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 84px 64px", alignItems: "center", height: 32, fontSize: 12.5, whiteSpace: "nowrap" }}><span style={{ fontFamily: mono }}>{k}</span><Pill t={s === "running" ? "agent" : s === "failed" ? "bad" : "ok"} pulse={s === "running"}>{s as string}</Pill><span className="om-n" style={{ textAlign: "right", color: C.faint }}>{usd(c as number)}</span></div>)}
     </Panel>
   </div>;
   const strip = run ? <div style={{ ...panel, borderColor: "#60a5fa50", padding: "12px 16px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", minHeight: 64 }}>
       <span className="om-pulse" style={{ width: 10, height: 10, borderRadius: 5, background: C.agent }} />
-      <div style={{ flex: "1 1 260px", minWidth: 0 }}><div style={{ fontWeight: 600 }}>Agente trabalhando agora</div><div style={{ fontSize: 12.5, color: C.faint }}>implement · TASK-2 Gerar QR Code Pix · Sonnet · há 2 min · 14 ações · {usd(0.03)}</div></div>
-      <Btn k="danger" icon="stop" onClick={() => say("Para o agente; o que ele fez fica")}>Parar</Btn></div>
-    : scn === "terminou" ? <ActionBar t="you" icon="commit" msg="Atividade concluída: TASK-2 pronta para o seu commit" sub="12 turnos · 4 min · US$ 0,03"><Btn k="you" icon="commit" onClick={() => say("Abre o commit da TASK-2")}>Ir para o commit</Btn></ActionBar>
-    : <div role="alert" style={{ ...panel, borderColor: "#f8717150", padding: "12px 16px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", minHeight: 64 }}><span style={{ color: "#fca5a5", display: "grid" }}><I n="alert" s={18} /></span><div style={{ flex: "1 1 260px" }}><div style={{ fontWeight: 600 }}>O agente parou: limite de uso do Claude atingido</div><div style={{ fontSize: 12.5, color: C.faint }}>Nada se perdeu: quando o limite voltar, tente de novo e o agente continua de onde parou.</div></div><Btn k="primary" icon="refresh" onClick={() => say("Tenta de novo")}>Tentar de novo</Btn></div>;
+      <div style={{ flex: "1 1 260px", minWidth: 0 }}><div style={{ fontWeight: 600 }}>Officer working now.</div><div style={{ fontSize: 12.5, color: C.faint }}>implement · TASK-2 Generate Pix QR Code · Sonnet · 2 min ago · 14 actions · {usd(0.03)}</div></div>
+      <Btn k="danger" icon="stop" onClick={() => say("For the agent; what he did stays")}>Parar</Btn></div>
+    : scn === "terminou" ? <ActionBar t="you" icon="commit" msg="Activity completed: TASK-2 ready for your commit" sub="12 turnos · 4 min · US$ 0,03"><Btn k="you" icon="commit" onClick={() => say("Opens o commit da TASK-2")}>Ir para o commit</Btn></ActionBar>
+    : <div role="alert" style={{ ...panel, borderColor: "#f8717150", padding: "12px 16px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", minHeight: 64 }}><span style={{ color: "#fca5a5", display: "grid" }}><I n="alert" s={18} /></span><div style={{ flex: "1 1 260px" }}><div style={{ fontWeight: 600 }}>The agent stopped: limit of use of Claude hit</div><div style={{ fontSize: 12.5, color: C.faint }}>Nothing got lost: when the limit comes back, try again and the agent continues where he left off.</div></div><Btn k="primary" icon="refresh" onClick={() => say("Try again.")}>Try again</Btn></div>;
   return <div>
     <style>{CSS + PJ_CSS + SX}</style>
-    <Switcher<LvScn> note="Atividades e custos seguem o banco do orch-demo; a transcrição é ilustrativa." value={scn} onChange={setScn} options={[{ value: "rodando", label: "Agente rodando" }, { value: "terminou", label: "Terminou" }, { value: "erro", label: "Parou com erro" }, { value: "nenhuma", label: "Sem execução" }, { value: "loading", label: "Carregando" }]} />
-    <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={scn === "terminou" ? 3 : 2} agents={run ? 1 : 0} tabs={[{ id: "33", title: "Pagamento por Pix", t: run ? "agent" : scn === "erro" ? "bad" : "you", on: true }]}>
-      <CardHead id="33" type="feature" title="Pagamento por Pix" nav="live" onNav={(n) => say("Abre a aba " + n)} mono={mono} say={say} />
-      {scn === "nenhuma" ? <Empty icon="pulse" title="Nenhuma execução ainda" text="Quando os agentes rodarem, cada passo aparece aqui em tempo real."><Btn k="primary" icon="play" onClick={() => say("Continua com os agentes")}>Continuar com os agentes</Btn></Empty>
+    <Switcher<LvScn> note="Activities and costs follow the   P2  bank; transcription is illustrative." value={scn} onChange={setScn} options={[{ value: "running", label: "Agent running" }, { value: "terminou", label: "Done" }, { value: "error", label: "Parou with errors" }, { value: "nenhuma", label: "No run" }, { value: "loading", label: "Loading" }]} />
+    <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={scn === "terminou" ? 3 : 2} agents={run ? 1 : 0} tabs={[{ id: "33", title: "Pix payment", t: run ? "agent" : scn === "error" ? "bad" : "you", on: true }]}>
+      <CardHead id="33" type="feature" title="Pix payment" nav="live" onNav={(n) => say("Opens a aba " + n)} mono={mono} say={say} />
+      {scn === "nenhuma" ? <Empty icon="pulse" title="No runs yet" text="When agents run, each step shows here in real time."><Btn k="primary" icon="play" onClick={() => say("Continua com os agentes")}>Continuar com os agentes</Btn></Empty>
       : scn === "loading" ? <><Skel h={64} r={16} /><div className="rs-b" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 300px", gap: 16 }}><Skel h={380} r={16} /><Skel h={380} r={16} /></div></>
       : <>{strip}
         <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 300px", gap: 16, alignItems: "start" }}>
-          <Panel title="Transcrição" icon="scroll" sub="O que o agente faz, passo a passo" pad={0}>
+          <Panel title="Transcript" icon="scroll" sub="What the agent does, step by step" pad={0}>
             {EV.map(([h, ic, t, d, out], i) => <div key={i} style={{ display: "grid", gridTemplateColumns: "48px 30px minmax(0,1fr)", gap: 10, padding: "12px 16px", borderTop: i ? "1px solid " + C.line : "none", alignItems: "start" }}>
               <span style={{ fontFamily: mono, fontSize: 12, color: C.faint, paddingTop: 5 }}>{h}</span>
               <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: C.rail, border: "1px solid " + C.line, color: ic === "lock" ? C.muted : C.text2 }}><I n={ic} s={14} /></span>
               <div style={{ minWidth: 0 }}><div style={{ fontSize: 13.5, fontWeight: 600 }}>{t}</div><div style={{ fontSize: 12.5, color: C.faint }}>{d}</div>
                 {out && <pre style={{ margin: "8px 0 0", padding: "8px 10px", borderRadius: 10, background: C.bg, border: "1px solid " + C.line, fontFamily: mono, fontSize: 12, color: C.text2, whiteSpace: "pre-wrap" }}>{out}</pre>}</div>
             </div>)}
-            {run && <div style={{ display: "grid", gridTemplateColumns: "48px 30px minmax(0,1fr)", gap: 10, padding: "12px 16px", borderTop: "1px solid " + C.line, alignItems: "center" }}><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>agora</span><span className="om-pulse" style={{ width: 10, height: 10, borderRadius: 5, background: C.agent, justifySelf: "center" }} /><span style={{ fontSize: 13, color: C.agentInk }}>O agente está pensando…</span></div>}
-            {scn === "erro" && <div style={{ display: "grid", gridTemplateColumns: "48px 30px minmax(0,1fr)", gap: 10, padding: "12px 16px", borderTop: "1px solid " + C.line, alignItems: "center" }}><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>16:05</span><span style={{ color: "#fca5a5", justifySelf: "center", display: "grid" }}><I n="alert" s={16} /></span><span style={{ fontSize: 13, color: "#fca5a5" }}>Atividade terminou com erro: usage limit</span></div>}
+            {run && <div style={{ display: "grid", gridTemplateColumns: "48px 30px minmax(0,1fr)", gap: 10, padding: "12px 16px", borderTop: "1px solid " + C.line, alignItems: "center" }}><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>agora</span><span className="om-pulse" style={{ width: 10, height: 10, borderRadius: 5, background: C.agent, justifySelf: "center" }} /><span style={{ fontSize: 13, color: C.agentInk }}>The agent is thinking...</span></div>}
+            {scn === "error" && <div style={{ display: "grid", gridTemplateColumns: "48px 30px minmax(0,1fr)", gap: 10, padding: "12px 16px", borderTop: "1px solid " + C.line, alignItems: "center" }}><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>16:05</span><span style={{ color: "#fca5a5", justifySelf: "center", display: "grid" }}><I n="alert" s={16} /></span><span style={{ fontSize: 13, color: "#fca5a5" }}>Atividade terminou with errors: usage limit</span></div>}
           </Panel>
           {side}
         </div></>}
@@ -751,52 +751,52 @@ function LiveMockup() {
 
 export default function App() {
   return (
-    <Page title="Orch Studio · Lote 1: card, revisão e ao vivo" width="wide" summary="As três telas por onde um card passa depois de criado: a jornada pelas etapas, a revisão do que mudou e o agente trabalhando ao vivo. Mesma moldura, ícones e cores da home e da tela do projeto. Proposta para aprovar antes de qualquer código.">
-      <Callout lead="Como aprovar">Cada tela tem a sua seção, com mockup interativo e as decisões. Dá para aprovar uma e pedir ajuste em outra. As três compartilham o cabeçalho do card (com as abas Etapas, Ao vivo, Revisão e Arquivos), a jornada de 7 etapas e a barra de ação.</Callout>
+    <Page title="Orchid Studio \u00b7 Lot 1: card, review and live" width="wide" summary="The three screens where a card passes after being created: the journey through the steps, the review of what has changed and the agent working live. Same frame, icons and colors of the home and project screen. Proposal to approve before any code.">
+      <Callout lead="How to approve">Each screen has its own section, with interactive mockup and decisions. You can approve one and ask for adjustment to another. The three share the card header (with Steps tabs, Live, Review and Files), the 7-step journey and the action bar.</Callout>
       <Section heading="1. Card · jornada" id="card">
-        <Text>Rota /p/:pid/c/:card/:tela. Hoje: CardPage.tsx, screens.tsx e Refine.tsx (1.175 linhas). A jornada substitui o stepper de 10 fases por 7 etapas que o desenvolvedor reconhece. A barra de ação no fim diz sempre o que falta e quem age.</Text>
+        <Text>Route /p'/:pid/c/:card/:screen. Today: CardPage.tsx, screens. tsx and Refine.tsx (1,175 lines). The journey replaces the 10 phase stepper with 7 steps that the developer recognizes. The action bar's always saying what's missing and who's acting.</Text>
         <CardMockup />
-        <Table columns={["Decisão", "Por quê"]} rows={[
-          ["Jornada em 7 colunas fixas, com 60 px de altura", "Cada etapa mostra o estado pela cor da faixa: verde concluída, âmbar espera você, azul agente trabalhando. Nada muda de lugar entre os cards."],
-          ["Uma barra de ação no rodapé de cada etapa", "Junta o que hoje está espalhado (ActionBar, NextStep, avisos): a mensagem à esquerda e os botões à direita. Aprovar é âmbar porque depende de você; Devolver é contorno."],
-          ["Dúvidas do refinamento uma por vez, com atalhos", "O assistente de dúvidas tem opções de 52 px numeradas (1–9), com a sugestão do agente marcada. Tamanho e documento ficam numa coluna fixa de 320 px."],
-          ["Cobertura dos critérios como tabela", "Critério, tasks, testes e situação em colunas fixas; a lacuna aparece em âmbar e é contada no selo do painel."],
-          ["Pedir ajuste abre um painel lateral, não outra tela", "A conversa com o agente fica ao lado do commit, e o agente nunca commita."],
+        <Table columns={["Decision", "Why"]} rows={[
+          ["Jornada em 7 colunas fixas, com 60 px de altura", "Each step shows the state by track color: green completed, amber waiting you, blue agent working. Nothing changes between the cards."],
+          ["An action bar at ICC footer of each step", "Adds what is now spread (ActionBar, NextStep, warnings): the message on the adop\u00e7\u00e3o left and the buttons on the right. Approving is amber because it depends on you; Returning is outline."],
+          ["One-by-one re-relief, with a little bit of short-cutness.", "The doubt wizard has 52 px options numbered (1\u20139), with the agent's suggestion marked. Size and document are in a fixed column of 320 px."],
+          ["Coverage of criteria as table", "Criteria, tasks, tests and situation in fixed columns; the gap appears in amber and is counted on the panel seal."],
+          ["Ask adjustment opens a side panel, not another screen", "The conversation with the agent is next to the commit, and the agent never commits."],
         ]} />
       </Section>
-      <Section heading="2. Revisão" id="revisao">
-        <Text>Rota /p/:pid/c/:card/review. Hoje: Review.tsx (676 linhas, 7 abas). A proposta deixa 5 seções numa lista lateral fixa de 210 px; Achados e Commits entram na visão geral e na revisão guiada, sem abas próprias.</Text>
+      <Section heading="2. Review" id="revisao">
+        <Text>Route /p/:pid/c/:card/review. Today: Review.tsx (676 lines, 7 tabs). The proposal leaves 5 sections on a fixed side list of 210 px; Findings and Committees enter the overview and guided review, without their own tabs.</Text>
         <ReviewMockup />
-        <Table columns={["Decisão", "Por quê"]} rows={[
-          ["Seis números fixos na visão geral", "Arquivos, critérios, testes, achados abertos, lead time e custo, cada um com a sua cor fixa. Achados abertos fica sempre em vermelho, mesmo zerado, como o âmbar do Esperam por você."],
-          ["“Precisa da sua atenção” com link direto", "Cada pendência leva à camada certa da revisão guiada."],
-          ["Revisão guiada em camadas", "Uma task por vez: o que ela prova, como foi feita e o diff. Marcar como revisada só guarda onde você parou."],
+        <Table columns={["Decision", "Why"]} rows={[
+          ["Six numbers fixed in the overview", "Files, criteria, tests, open findings, lead time and cost, each with its fixed color. Open finds are always red, even red, like the amber of Wait for you."],
+          ["\u201cNeed your attention\u201d with direct link", "Each to-do leads to the right layer of the guided review."],
+          ["Layer Guided Review", "One task at a time: what it proves, how it was done and diff. Mark as revised only keeps where you stopped."],
           ["Custos por fase e por modelo", "A barra separa a primeira passada (violeta) do retrabalho (âmbar)."],
         ]} />
       </Section>
-      <Section heading="3. Agente ao vivo" id="aovivo">
-        <Text>Rota /p/:pid/c/:card/live. Hoje: Live.tsx (301 linhas). Transcrição à esquerda e uma coluna fixa de 300 px com tarefas, arquivos e atividades.</Text>
+      <Section heading="3. Live agent" id="aovivo">
+        <Text>Route /p/:pid/c/:card/live. Today: Live.tsx (301 lines). Left transcript and a fixed column of 300 px with tasks, files and activities.</Text>
         <LiveMockup />
-        <Table columns={["Decisão", "Por quê"]} rows={[
-          ["Faixa de estado no topo, com uma cor por situação", "Azul pulsando: rodando. Âmbar: terminou e o commit espera você. Vermelho: parou com erro, com Tentar de novo."],
-          ["Transcrição em 3 colunas fixas", "Hora, ícone e o que aconteceu; a saída de comandos aparece num bloco de terminal."],
-          ["Sem permissão não é erro", "Um comando bloqueado aparece neutro, com o cadeado, porque o agente segue por outro caminho."],
+        <Table columns={["Decision", "Why"]} rows={[
+          ["Status range at the top, with one color per situation", "Blue pulsing, spinning. Amber: finished and the commit awaits you. Red: stopped with errors, with Try again."],
+          ["Transcription in 3 fixed columns", "Time, icon and what happened; command output appears in a terminal block."],
+          ["No permission is no mistake", "A locked command appears neutral, with the lock, because the agent follows another path."],
         ]} />
       </Section>
       <Section heading="Componentes compartilhados deste lote" id="compartilhados">
-        <Table columns={["Componente", "Onde aparece"]} rows={[
-          ["ProjShell (barra superior, rail do projeto e barra de status)", "As três telas, iguais à tela do projeto já publicada."],
-          ["CardHead (tipo, número, título, branch e abas do card)", "Card, Revisão e Ao vivo."],
-          ["Journey (7 etapas)", "Card; a mesma régua vira a StepBar dos cards do quadro."],
-          ["ActionBar, Pill, Kpi, Panel, Seg, Dialog, Empty, ErrBox, Skel", "Todas as telas dos próximos lotes."],
-          ["DiffView", "Revisão, Arquivos e git, Sessões e o commit do card."],
+        <Table columns={["Componente", "Where it N\u00e4o appears"]} rows={[
+          ["ProjShell (barra superior, rail do project e barra de status)", "The three screens, equal to the screen of the project already published."],
+          ["CardHead (type, number, title, branch and card tabs)", "Card, Review and Live."],
+          ["Journey (7 etapas)", "Card; the same ruler turns the StepBar from the cards in thenh."],
+          ["ActionBar, Pill, Kpi, Panel, Seg, Dialog, Empty, ErrBox, Skel", "All screens of the next batches."],
+          ["DiffView", "Review, Files and git, Sessions and the card commit."],
         ]} />
       </Section>
-      <Section heading="Dúvidas para você" id="duvidas">
-        <Table columns={["Dúvida", "O que propus"]} rows={[
-          ["Botões de ação destrutiva (Parar, Descartar)", "Contorno neutro, como os outros botões, com só o ícone em vermelho. A cor vermelha fica para o erro, não para a ação."],
+      <Section heading="Questions for you" id="duvidas">
+        <Table columns={["Question", "O que propus"]} rows={[
+          ["Destructive action buttons (Stop, Discard)", "Neutral contour, like the other buttons, with only the red icon. The red color stays for error, not action."],
           ["Achados abertos zerado em vermelho", "Segui a regra de cor fixa por significado. Se preferir, o zero pode ficar neutro."],
-          ["Abas Achados e Commits da revisão", "Entraram na visão geral e na revisão guiada. Se você usa muito, voltam como seções."],
+          ["Review Found & Commits tabs", "They went into the overview and the guided review. If you use too much, they come back as sections."],
         ]} />
       </Section>
     </Page>
