@@ -61,7 +61,7 @@ export function NotificationRow({
       </span>
       <span className="flex flex-col items-end gap-1.5">
         {item.unread ? (
-          <span className="size-[7px] rounded-full bg-violet-2" aria-label="Não lida" />
+          <span className="size-[7px] rounded-full bg-violet-2" aria-label="ui.notification.unread" />
         ) : (
           <span className="size-[7px]" aria-hidden />
         )}

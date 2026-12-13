@@ -20,7 +20,7 @@ function activityLabel(act: Activity, running: boolean, index: number, total: nu
   const live = running && index === total - 1 && !act.result;
   if (live) return "rodando";
   if (!act.result) return "…";
-  return act.result.ok ? "ok" : "falhou";
+  return act.result.ok ? "ok" : "ui.failed";
 }
 
 export function LiveSidebar({

@@ -1,140 +1,140 @@
-# Referência de design do Orch Studio
+# Orch Studio design reference
 
-Este diretório guarda as propostas de redesign das telas do Orch Studio que foram aprovadas, para servir de referência fiel na implementação. Aqui estão o código-fonte publicado de cada página de proposta, capturas de tela das telas principais e as regras de design combinadas.
+This directory holds approved Orch Studio screen redesign proposals as faithful reference during implementation: published proposal page source, screenshots of key screens, and agreed design rules.
 
-> **Os mockups são referência, não código de produção.** Os arquivos `.tsx` são páginas feitas para o ambiente de Pages (importam de `grok/canvas`) e não fazem parte do build do app. Use-os para consultar layout, estados, textos, cores e comportamento. A implementação deve seguir a stack nova (Vite, Tailwind v4 e os tokens), com componentes próprios.
+> **Mockups are reference material, not production code.** The `.tsx` files are pages built for the Pages environment (they import from `grok/canvas`) and are not part of the app build. Use them for layout, states, copy, colors, and behavior. Implementation should follow the new stack (Vite, Tailwind v4, tokens) with project components.
 
-## Páginas aprovadas
+## Approved pages
 
-| Página | Conteúdo | Link |
+| Page | Contents | Link |
 | --- | --- | --- |
-| Proposta da home | Projetos (home), com todos os estados, o painel de atualização e a faixa lateral nos cards | [abrir](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/79bcfb88-0c83-46f0-b7bc-39398e2f7893) |
-| Inventário, splash e tela do projeto | Inventário de telas e rotas, splash, tela do projeto e quadro de cards (kanban) | [abrir](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/b88385f2-bacd-474d-aeae-6efb1b45af62) |
-| Lote 1 | Jornada do card, revisão e agente ao vivo | [abrir](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/6cf85f31-38c3-4985-8438-fdb93f83a3ed) |
-| Lote 2 | Doctor, novo card e sprints | [abrir](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/4ca9b7e5-17d0-4fb6-b918-d4f6fac86b30) |
-| Lote 3 | Paleta ⌘K, configurações e popovers (notificações, menu Novo, detalhes do card e atualização) | [abrir](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/b9575975-1a53-4ef8-accf-5c57557da1d5) |
-| Lote 4 | Arquivos e git, sessões e conhecimento | [abrir](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/587684b1-18d4-49f9-b753-c25aeb30abff) |
-| Lote 5 | Terminal e projeto não encontrado | [abrir](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/dbb7126f-2d5c-4662-84ef-e26d81dcb7fb) |
+| Home proposal | Projects (home), all states, update panel, side rail on cards | [open](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/79bcfb88-0c83-46f0-b7bc-39398e2f7893) |
+| Inventory, splash, and project screen | Screen/route inventory, splash, project screen and kanban | [open](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/b88385f2-bacd-474d-aeae-6efb1b45af62) |
+| Batch 1 | Card journey, review, live agent | [open](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/6cf85f31-38c3-4985-8438-fdb93f83a3ed) |
+| Batch 2 | Doctor, new card, sprints | [open](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/4ca9b7e5-17d0-4fb6-b918-d4f6fac86b30) |
+| Batch 3 | ⌘K palette, settings, popovers (notifications, New menu, card details, update) | [open](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/b9575975-1a53-4ef8-accf-5c57557da1d5) |
+| Batch 4 | Files and git, sessions, knowledge | [open](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/587684b1-18d4-49f9-b753-c25aeb30abff) |
+| Batch 5 | Terminal and project not found | [open](https://cursor.com/canvas/store-7cbb63b8-9ac6-4d13-b799-acfba61a5ac1/dbb7126f-2d5c-4662-84ef-e26d81dcb7fb) |
 
-## Arquivos
+## Files
 
-Os arquivos em `mockups/` são o código exatamente como está publicado em cada página. Cada um é autocontido (não importa partes externas), por isso não há pasta `parts/`.
+Files in `mockups/` are the code exactly as published on each page. Each file is self-contained (no external partials), so there is no `parts/` folder.
 
-| Arquivo | Página de origem |
+| File | Source page |
 | --- | --- |
-| `mockups/home.tsx` | Proposta da home |
-| `mockups/splash-projeto-kanban.tsx` | Inventário, splash e tela do projeto |
-| `mockups/lote1.tsx` | Lote 1 |
-| `mockups/lote2.tsx` | Lote 2 |
-| `mockups/lote3.tsx` | Lote 3 |
-| `mockups/lote4.tsx` | Lote 4 |
-| `mockups/lote5.tsx` | Lote 5 |
+| `mockups/home.tsx` | Home proposal |
+| `mockups/splash-projeto-kanban.tsx` | Inventory, splash, and project screen |
+| `mockups/lote1.tsx` | Batch 1 |
+| `mockups/lote2.tsx` | Batch 2 |
+| `mockups/lote3.tsx` | Batch 3 |
+| `mockups/lote4.tsx` | Batch 4 |
+| `mockups/lote5.tsx` | Batch 5 |
 
-As capturas em `screenshots/` foram geradas a partir desse código publicado, com as animações desligadas (estado final), em 1440 px de largura.
+Screenshots in `screenshots/` were generated from published code with animations off (final state), at 1440px width.
 
-## Inventário de telas
+## Screen inventory
 
-| Tela | Rota | Arquivo atual | Mockup |
+| Screen | Route | Current file | Mockup |
 | --- | --- | --- | --- |
-| Splash e chave da sessão | antes do app | `web/src/ui/main.tsx` | `mockups/splash-projeto-kanban.tsx` |
-| Projetos (home) | `/` | `pages/Projects.tsx` | `mockups/home.tsx` |
-| Início do projeto e quadro de cards | `/p/:pid` | `pages/Home.tsx`, `board.tsx`, `kpi.tsx` | `mockups/splash-projeto-kanban.tsx` |
-| Novo card (diálogo) | `/p/:pid/new?sprint=` | `Home.tsx` · `NewCardDialog` | `mockups/lote2.tsx` |
-| Doctor bloqueando | qualquer `/p/:pid` com `health.ok` falso | `components/health.tsx` | `mockups/lote2.tsx` |
-| Preparar projeto (fundido no estado Preparando) | dentro do Início | `components/project-setup.tsx` | `mockups/splash-projeto-kanban.tsx` |
-| Card · jornada | `/p/:pid/c/:card/:tela?step=` | `CardPage.tsx`, `screens.tsx`, `Refine.tsx`, `journey.tsx` | `mockups/lote1.tsx` |
-| Agente ao vivo | `/p/:pid/c/:card/live` | `pages/Live.tsx` | `mockups/lote1.tsx` |
-| Revisão | `/p/:pid/c/:card/review?s=&layer=&file=` | `pages/Review.tsx` | `mockups/lote1.tsx` |
+| Splash and session key | before the app | `web/src/ui/main.tsx` | `mockups/splash-projeto-kanban.tsx` |
+| Projects (home) | `/` | `pages/Projects.tsx` | `mockups/home.tsx` |
+| Project home and card board | `/p/:pid` | `pages/Home.tsx`, `board.tsx`, `kpi.tsx` | `mockups/splash-projeto-kanban.tsx` |
+| New card (dialog) | `/p/:pid/new?sprint=` | `Home.tsx` · `NewCardDialog` | `mockups/lote2.tsx` |
+| Blocking doctor | any `/p/:pid` with `health.ok` false | `components/health.tsx` | `mockups/lote2.tsx` |
+| Prepare project (merged into Preparing) | within project home | `components/project-setup.tsx` | `mockups/splash-projeto-kanban.tsx` |
+| Card · journey | `/p/:pid/c/:card/:tela?step=` | `CardPage.tsx`, `screens.tsx`, `Refine.tsx`, `journey.tsx` | `mockups/lote1.tsx` |
+| Live agent | `/p/:pid/c/:card/live` | `pages/Live.tsx` | `mockups/lote1.tsx` |
+| Review | `/p/:pid/c/:card/review?s=&layer=&file=` | `pages/Review.tsx` | `mockups/lote1.tsx` |
 | Sprints | `/p/:pid/sprints[/:id]` | `Sprints.tsx`, `components/sprints.tsx` | `mockups/lote2.tsx` |
-| Arquivos e git | `/p/:pid/files?path=` ou `?panel=git` | `Files.tsx`, `git.tsx`, `diff.tsx`, `commit.tsx` | `mockups/lote4.tsx` |
-| Sessões | `/p/:pid/sessions[/:id]` | `Sessions.tsx`, `chat.tsx` | `mockups/lote4.tsx` |
-| Conhecimento | `/p/:pid/knowledge?tab=` | `pages/Knowledge.tsx` | `mockups/lote4.tsx` |
+| Files and git | `/p/:pid/files?path=` or `?panel=git` | `Files.tsx`, `git.tsx`, `diff.tsx`, `commit.tsx` | `mockups/lote4.tsx` |
+| Sessions | `/p/:pid/sessions[/:id]` | `Sessions.tsx`, `chat.tsx` | `mockups/lote4.tsx` |
+| Knowledge | `/p/:pid/knowledge?tab=` | `pages/Knowledge.tsx` | `mockups/lote4.tsx` |
 | Terminal | `/terminal?view=journal&term=` | `pages/Terminal.tsx` | `mockups/lote5.tsx` |
-| Paleta ⌘K | sobreposta | `components/shell.tsx` | `mockups/lote3.tsx` |
-| Configurações (inclui a seção Sobre) | sobreposta | `shell.tsx` · `SettingsDialog`, `profile.tsx`, `models.tsx` | `mockups/lote3.tsx` |
-| Atualização | sobreposta | `components/update.tsx` | `mockups/home.tsx` e `mockups/lote3.tsx` |
-| Notificações, menu Novo, detalhes do card | sobrepostas | `notifications.tsx`, `new-menu.tsx`, `board.tsx` · `CardDetails` | `mockups/lote3.tsx` |
-| Projeto não encontrado | `/p/:pid` inválido | `App.tsx` | `mockups/lote5.tsx` |
+| ⌘K palette | overlay | `components/shell.tsx` | `mockups/lote3.tsx` |
+| Settings (includes About) | overlay | `shell.tsx` · `SettingsDialog`, `profile.tsx`, `models.tsx` | `mockups/lote3.tsx` |
+| Update | overlay | `components/update.tsx` | `mockups/home.tsx` and `mockups/lote3.tsx` |
+| Notifications, New menu, card details | overlays | `notifications.tsx`, `new-menu.tsx`, `board.tsx` · `CardDetails` | `mockups/lote3.tsx` |
+| Project not found | invalid `/p/:pid` | `App.tsx` | `mockups/lote5.tsx` |
 
-## Ordem de implementação das telas
+## Screen implementation order
 
-As telas entram depois da base técnica (stack, tokens e componentes compartilhados). Cada tela substitui a antiga por completo, sem deixar legado.
+Screens land after the technical foundation (stack, tokens, shared components). Each screen fully replaces the old one with no legacy left behind.
 
-1. Projetos (home)
+1. Projects (home)
 2. Splash
-3. Início do projeto e quadro de cards (kanban)
-4. Card · jornada
-5. Revisão
-6. Agente ao vivo
-7. Doctor bloqueando (Preparar projeto já está fundido no estado Preparando)
+3. Project home and kanban
+4. Card · journey
+5. Review
+6. Live agent
+7. Blocking doctor (Prepare project merged into Preparing)
 8. Sprints
-9. Modais: Novo card, Paleta ⌘K, Configurações e Atualização
-10. Arquivos e git, e Sessões
-11. Conhecimento
+9. Modals: New card, ⌘K palette, Settings, Update
+10. Files and git, and Sessions
+11. Knowledge
 12. Terminal
-13. Projeto não encontrado
+13. Project not found
 
-## Regras de design
+## Design rules
 
 ### Tokens
 
-| Token | Valor | Uso |
+| Token | Value | Use |
 | --- | --- | --- |
-| Superfície do card | `#151c36` | Cards, KPIs, fila, painel lateral, campos |
-| Borda | `#2e3860` | Contorno sutil dos cards e campos |
-| Texto primário | `#f7f8fc` | Títulos e números |
-| Texto secundário | `#e3e7f3` | Texto de apoio |
-| Rótulos | `#c5cbe0` | Rótulos de métricas, subtítulos, chips inativos |
-| Metadados | `#b4bcd6` | Datas, caminhos, textos auxiliares |
-| Barra de status | `#0a0e1d` | Fundo da barra de status |
+| Card surface | `#151c36` | Cards, KPIs, queue, side panel, fields |
+| Border | `#2e3860` | Subtle card and field outline |
+| Primary text | `#f7f8fc` | Titles and numbers |
+| Secondary text | `#e3e7f3` | Supporting copy |
+| Labels | `#c5cbe0` | Metric labels, subtitles, inactive chips |
+| Metadata | `#b4bcd6` | Dates, paths, helper text |
+| Status bar | `#0a0e1d` | Status bar background |
 
 ### Cards
 
-- Cards de projeto e de card são **neutros**; só o estado ganha cor, nas pílulas, nos pontos e na faixa lateral.
-- **Faixa lateral de 3 px** em todo card de item (home e kanban), com a cor da classificação do estado.
-- Todos os cards do kanban têm as mesmas dimensões (256 × 160 px).
-- O tipo do card (feature, bug, hotfix) aparece num chip pequeno e neutro com ícone, e nunca muda a cor da faixa.
-- Uma legenda das cores da faixa fica perto dos filtros.
+- Project and item cards are **neutral**; only state gets color—in pills, dots, and the side rail.
+- **3px side rail** on every item card (home and kanban), using state classification color.
+- All kanban cards share dimensions (256 × 160px).
+- Card type (feature, bug, hotfix) appears in a small neutral chip with icon; it never changes rail color.
+- A rail color legend sits near filters.
 
-### Cores por significado (fixas, não mudam com o valor)
+### Colors by meaning (fixed, not value-dependent)
 
-| Significado | Cor | Observação |
+| Meaning | Color | Note |
 | --- | --- | --- |
-| Espera você | Âmbar `#f5a524` (texto `#f5c46a`) | O número "Esperam por você" é sempre âmbar, mesmo zerado |
-| Erro | Vermelho `#f87171` (texto `#fca5a5`) | |
-| Status informativo | Azul `#60a5fa` (texto `#93c5fd`) | Só para status (agente rodando, ao vivo); **nunca em ações** |
-| Concluído ou saudável | Verde `#4ade80` (texto `#86efac`) | |
-| Totais e neutros | Neutro `#8a93b8` | Cards em andamento, custo, parado ou sem atividade |
+| Needs you | Amber `#f5a524` (text `#f5c46a`) | The “Needs you” count is always amber, even at zero |
+| Error | Red `#f87171` (text `#fca5a5`) | |
+| Informational status | Blue `#60a5fa` (text `#93c5fd`) | Status only (agent running, live); **never on actions** |
+| Complete or healthy | Green `#4ade80` (text `#86efac`) | |
+| Totals and neutrals | Neutral `#8a93b8` | In-progress cards, cost, stopped or idle |
 
-Faixa lateral: âmbar espera você, vermelho erro, azul agente rodando, verde em dia ou entregue, neutro parado ou sem atividade.
+Side rail: amber needs you, red error, blue running agent, green on track or shipped, neutral stopped or idle.
 
-### Botões
+### Buttons
 
-- **Âmbar**: quando a ação espera você (por exemplo, revisar uma decisão; Commitar com alterações pendentes).
-- **Violeta**: ação principal ou de preparação (Novo projeto, Novo card, Preparar projeto, Atualizar).
-- **Contorno neutro**: navegação.
-- **Destrutivo**: contorno neutro com ícone vermelho.
+- **Amber:** when the action needs you (e.g. review a decision; Commit with pending changes).
+- **Violet:** primary or preparation action (New project, New card, Prepare project, Update).
+- **Neutral outline:** navigation.
+- **Destructive:** neutral outline with red icon.
 
-### Campos, ícones e barra superior
+### Fields, icons, and top bar
 
-- Campos de busca e selects são **escuros**, com fundo `#151c36`, borda `#2e3860` e `color-scheme: dark`.
-- Botões de ícone abertos (sino, configurações, atualização) ficam com **fundo branco** e o ícone em **`#4338ca` gravado no próprio SVG**, para não sumir. Só um fica aberto por vez.
-- Avatar: fundo transparente, **borda branca** e iniciais WL em **`#c4b5fd`**.
-- **TopBar única e compartilhada**, com **64 px** fixos e uma linha só; em larguras menores, esconde os itens secundários por *container queries* em vez de quebrar.
-- Ícones modernos no estilo Lucide; o ícone de Terminal mantém o desenho anterior.
-- Animações respeitam `prefers-reduced-motion`.
-- Um componente vira compartilhado assim que uma segunda tela passa a usá-lo.
+- Search fields and selects are **dark**, background `#151c36`, border `#2e3860`, `color-scheme: dark`.
+- Open icon buttons (bell, settings, update) use a **white** background and **`#4338ca` icon baked into the SVG** so they stay visible. Only one stays open at a time.
+- Avatar: transparent fill, **white ring**, WL initials in **`#c4b5fd`**.
+- **Single shared TopBar**, fixed **64px**, one row; on narrow widths, secondary items hide via *container queries* instead of wrapping.
+- Modern Lucide-style icons; Terminal keeps the previous icon shape.
+- Animations respect `prefers-reduced-motion`.
+- A component becomes shared once a second screen uses it.
 
-## Decisões de produto
+## Product decisions
 
-- O diálogo **Sobre** foi removido: a versão fica no painel de atualização e os créditos viram uma seção **Sobre** dentro de Configurações.
-- **Commitar** fica **âmbar** quando há alterações esperando commit e **desabilitado** quando não há.
-- **Preparar projeto** foi fundido ao estado **Preparando** da tela do projeto, numa tela só com o fluxo de passos ligados.
-- Tipos de card: apenas **feature**, **bug** e **hotfix**.
-- O **limite de WIP** por coluna e o **arrasto** de cards no kanban são **propostas**; hoje o app não tem nenhum dos dois.
+- The **About** dialog was removed: version lives in the update panel and credits are an **About** section inside Settings.
+- **Commit** is **amber** when changes are waiting to commit and **disabled** when there are none.
+- **Prepare project** merged into the project **Preparing** state on one screen with a linked step flow.
+- Card types: only **feature**, **bug**, and **hotfix**.
+- Per-column **WIP limit** and kanban **drag** are **proposals**; the app has neither today.
 
-## Necessidades novas do back-end
+## New back-end needs
 
-- **Contagem de erros por projeto**: o resumo do projeto precisa trazer quantos cards estão com erro, para a classificação e a faixa vermelha na home.
-- **Endpoint "Localizar pasta"**: para a tela de projeto não encontrado com pasta movida, procurando o repositório pelo remote.
-- **Evento de notificações "Recentes"**: hoje o sino mostra só decisões; a seção Recentes pede um evento a mais no orch serve.
+- **Error count per project:** project summary should include how many cards are in error, for classification and red rail on home.
+- **“Locate folder” endpoint:** for project not found when the folder moved, finding the repo by remote.
+- **“Recent” notifications event:** the bell today shows only decisions; Recent needs an additional event on orch serve.

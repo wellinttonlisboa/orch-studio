@@ -48,7 +48,7 @@ function fixture(mode: Mode) {
       pending: [
         {
           key: "files",
-          name: "Arquivos do Orch Studio",
+          name: "ui.orch.studio.files",
           ok: false,
           required: true,
           detail: "skills/triage 1.8.1 no disco; 1.8.2 liberada",
@@ -84,7 +84,7 @@ function fixture(mode: Mode) {
         },
         {
           key: "files",
-          name: "Arquivos do Orch Studio",
+          name: "ui.orch.studio.files",
           ok: false,
           required: true,
           detail: "skills/triage 1.8.1 no disco; 1.8.2 liberada",
@@ -95,10 +95,10 @@ function fixture(mode: Mode) {
         },
         {
           key: "contexto",
-          name: "Contexto do projeto",
+          name: "ui.project.context",
           ok: true,
           required: false,
-          detail: "lido há 9 dias",
+          detail: "ui.read.9.days.ago",
           fix: "",
           how: "manual",
           fixed: "",
@@ -130,10 +130,10 @@ function fixture(mode: Mode) {
         },
         {
           key: "context",
-          name: "Contexto do projeto",
+          name: "ui.project.context",
           ok: false,
           required: false,
-          detail: "AGENTS.md sem arquitetura e convenções",
+          detail: "ui.demo.agents.md.no.architecture",
           fix: "",
           how: "manual",
           fixed: "",
@@ -176,10 +176,10 @@ function fixture(mode: Mode) {
         },
         {
           key: "context",
-          name: "Contexto do projeto",
+          name: "ui.project.context",
           ok: false,
           required: false,
-          detail: "lido há 9 dias",
+          detail: "ui.read.9.days.ago",
           fix: "",
           how: "manual",
           fixed: "",
@@ -221,7 +221,7 @@ function fixture(mode: Mode) {
       },
       {
         key: "files",
-        name: "Arquivos do Orch Studio",
+        name: "ui.orch.studio.files",
         ok: true,
         required: true,
         detail: "skills e templates na 2.12.0",

@@ -11,6 +11,7 @@ import { StudioProvider } from "../src/ui/context.tsx";
 import { RemoveSprintDialog } from "../src/ui/pages/sprints/SprintDialogs.tsx";
 import { SprintDetailPage } from "../src/ui/pages/sprints/SprintDetailPage.tsx";
 import { SprintsListPage } from "../src/ui/pages/sprints/SprintsListPage.tsx";
+import { t } from "../src/ui/i18n/index.ts";
 
 type Mode = "lista" | "detalhe" | "vazio" | "sem-hoje" | "carregando" | "erro" | "remover";
 
@@ -63,7 +64,7 @@ function baseReport() {
         name: "Sprint 1",
         start: "2026-11-30",
         end: "2026-12-14",
-        goal: "Pix em produção",
+        goal: "ui.ladle.example.pix.production",
         off: [],
         closed_at: "",
         workingDays: 11,
@@ -96,7 +97,7 @@ function baseReport() {
         items: [
           {
             id: "31",
-            title: "Somar dois números",
+            title: "ui.ladle.example.sum.two.numbers",
             type: "feature",
             situation: "you",
             part: "define",
@@ -171,7 +172,7 @@ function Shell({ mode, children }: { mode: Mode; children: ReactNode }) {
   }
   if (mode === "erro") {
     qc.setQueryData(queryKeys.sprintReport("demo"), () => {
-      throw new Error("Servidor não responde");
+      throw new Error(t("ui.server.not.responding"));
     });
   }
   const studio = { api } as unknown as Studio;

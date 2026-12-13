@@ -76,7 +76,8 @@ export async function runSplashBootstrap(
 }
 
 function enrichConnectionError(cause: unknown): Error {
-  const base = cause instanceof Error ? cause.message : typeof cause === "string" ? cause : "Falha de conexão";
+  const base =
+    cause instanceof Error ? cause.message : typeof cause === "string" ? cause : "ui.bootstrap.connection.failure";
   const err = new Error(base);
   err.name = "BootstrapConnectionError";
   return err;

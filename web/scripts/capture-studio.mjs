@@ -5,13 +5,13 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const outDir = resolve(here, "../../docs/refatoracao-f3/screenshots");
+const outDir = resolve(here, "../../docs/refactor-f3/screenshots");
 mkdirSync(outDir, { recursive: true });
 
 const url = process.argv[2];
 const file = process.argv[3];
 if (!url || !file) {
-  console.error("Uso: node capture-studio.mjs <url> <arquivo.png>");
+  console.error("Usage: node capture-studio.mjs <url> <file.png>");
   process.exit(1);
 }
 

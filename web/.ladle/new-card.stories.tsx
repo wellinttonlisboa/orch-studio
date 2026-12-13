@@ -21,7 +21,7 @@ const sprints = {
       day: 10,
       state: "current" as const,
       cards: ["31"],
-      goal: "Pix em produção",
+      goal: "ui.ladle.example.pix.production",
       off: [],
     },
     {
@@ -43,7 +43,7 @@ const board = [
   {
     id: "31",
     dir: "specs/31",
-    title: "Somar dois números",
+    title: "ui.ladle.example.sum.two.numbers",
     type: "feature" as const,
     size: "small" as const,
     stage: "specify",
@@ -76,7 +76,7 @@ function mockStudio(mode: Mode): Studio {
         ? [
             { id: "212", key: "ORCH-212", title: "Pagamento por Pix com QR dinâmico", type: "feature" as const },
             { id: "219", key: "ORCH-219", title: "Pix: estorno parcial", type: "feature" as const },
-            { id: "224", key: "ORCH-224", title: "QR do Pix não abre no iOS", type: "bug" as const },
+            { id: "224", key: "ORCH-224", title: "ui.demo.pix.ios.qr", type: "bug" as const },
           ]
         : [],
     }),
@@ -84,7 +84,7 @@ function mockStudio(mode: Mode): Studio {
       if (mode === "enviando") {
         await new Promise((r) => setTimeout(r, 120_000));
       }
-      if (createFail) throw new Error("orch serve não respondeu");
+      if (createFail) throw new Error("ui.ladle.orch.serve.did.not.respond");
       if (mode === "sucesso") {
         await new Promise((r) => setTimeout(r, 400));
       }
@@ -111,7 +111,7 @@ function mockStudio(mode: Mode): Studio {
 
 function Preview({ mode }: { mode: Mode }) {
   const studio = mockStudio(mode);
-  const blocked = mode === "bloqueado" ? "Analise o projeto antes: sem o contexto, cards e sessões não começam." : null;
+  const blocked = mode === "bloqueado" ? "ui.demo.analyze.project.first" : null;
   return (
     <QueryClientProvider client={studio.queryClient}>
       <StudioProvider studio={studio}>
@@ -143,9 +143,9 @@ function Shell({ mode, label }: { mode: Mode; label: string }) {
 
 export const Escrever: Story = () => <Shell mode="escrever" label="Escrever o card" />;
 export const Bug: Story = () => <Shell mode="bug" label="Bug com severidade" />;
-export const Tracker: Story = () => <Shell mode="tracker" label="Buscar no tracker" />;
+export const Tracker: Story = () => <Shell mode="tracker" label="ui.fetch.from.tracker" />;
 export const Bloqueado: Story = () => <Shell mode="bloqueado" label="Projeto sem contexto" />;
-export const Erro: Story = () => <Shell mode="erro" label="Erro ao criar (clique Criar e começar)" />;
+export const Erro: Story = () => <Shell mode="erro" label="ui.demo.create.error" />;
 export const Enviando: Story = () => <AutoSubmitShell mode="enviando" label="Enviando" title="Pagamento por Pix" />;
 export const Sucesso: Story = () => <AutoSubmitShell mode="sucesso" label="Sucesso" title="Pagamento por Pix" />;
 
@@ -178,7 +178,7 @@ export const Galeria: Story = () => {
             ["escrever", "Escrever"],
             ["bug", "Bug"],
             ["tracker", "Tracker"],
-            ["bloqueado", "Bloqueado"],
+            ["bloqueado", "ui.blocked.3"],
             ["erro", "Erro"],
           ] as const
         ).map(([k, l]) => (

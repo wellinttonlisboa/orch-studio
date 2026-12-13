@@ -168,7 +168,7 @@ function Workspace({
                 when(summary.createdAt),
                 summary.cost > 0 ? money(summary.cost) : "",
                 summary.commits.length
-                  ? t(summary.commits.length === 1 ? "1 commit" : "{n} commits", { n: summary.commits.length })
+                  ? t(summary.commits.length === 1 ? "ui.1.commit" : "ui.commits.2", { n: summary.commits.length })
                   : "",
               ]
                 .filter(Boolean)
@@ -287,10 +287,10 @@ function SessionSwitcher({
   const state = (s: SessionSummary) =>
     s.running ? "running" : s.status === "closed" ? "closed" : s.commits.length ? "committed" : "open";
   const label: Record<string, string> = {
-    running: "trabalhando",
-    open: "aberta",
-    committed: "commitada",
-    closed: "encerrada",
+    running: "ui.working",
+    open: "ui.open.6",
+    committed: "ui.committed.2",
+    closed: "ui.ended",
   };
   return (
     <MenuRoot open={open} onOpenChange={setOpen}>
@@ -489,7 +489,7 @@ function CodeArea({
                   setSel(null);
                 }}
               >
-                {t(sel.from === sel.to ? "Pedir mudança na linha {from}" : "Pedir mudança nas linhas {from}–{to}", sel)}
+                {t(sel.from === sel.to ? "ui.ask.for.a.change.in.line" : "ui.ask.for.a.change.in.lines", sel)}
               </button>
               <button
                 className="btn sm"

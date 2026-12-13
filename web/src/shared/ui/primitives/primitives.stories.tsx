@@ -1,5 +1,6 @@
 import type { Story } from "@ladle/react";
 import { useState } from "react";
+import { t } from "../../../ui/i18n/index.ts";
 import {
   Avatar,
   AvatarFallback,
@@ -85,12 +86,12 @@ export const ButtonDisabled: Story = () => (
 );
 
 export const IconButtonClosed: Story = () => (
-  <IconButton label="Configurações">
+  <IconButton label={t("ui.settings")}>
     <GearIcon />
   </IconButton>
 );
 export const IconButtonOpen: Story = () => (
-  <IconButton tone="open" label="Configurações abertas">
+  <IconButton tone="open" label={t("ui.settings.open")}>
     <GearIcon />
   </IconButton>
 );
@@ -99,7 +100,7 @@ export const IconButtonSizes: Story = () => (
     <IconButton size="sm" label="Pequeno">
       <GearIcon />
     </IconButton>
-    <IconButton size="md" label="Médio">
+    <IconButton size="md" label="ui.size.medium">
       <GearIcon />
     </IconButton>
   </div>
@@ -189,7 +190,7 @@ export const MenuDefault: Story = () => (
       <MenuItem>Novo card</MenuItem>
       <MenuItem>Novo sprint</MenuItem>
       <MenuSeparator />
-      <MenuItem>Configurações</MenuItem>
+      <MenuItem>{t("ui.settings")}</MenuItem>
     </MenuContent>
   </Menu>
 );
@@ -211,10 +212,10 @@ export const SegmentedDefault: Story = () => {
   const [value, setValue] = useState("list");
   return (
     <Segmented type="single" value={value} onValueChange={(v) => v && setValue(v)}>
-      <SegmentedItem value="list" aria-label="Lista">
+      <SegmentedItem value="list" aria-label="ui.list">
         Lista
       </SegmentedItem>
-      <SegmentedItem value="grid" aria-label="Grade">
+      <SegmentedItem value="grid" aria-label="ui.grid">
         Grade
       </SegmentedItem>
     </Segmented>

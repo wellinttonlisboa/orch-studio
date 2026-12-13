@@ -106,7 +106,10 @@ export function NewCardDialog({
         const errors: Record<string, string> = {};
         for (const issue of parsed.error.issues) {
           const key = String(issue.path[0] ?? "form");
-          errors[key] = issue.message;
+          errors[key] =
+            issue.message.startsWith("ui.") || issue.message.startsWith("overlay.")
+              ? t(issue.message as import("../../i18n/index.ts").I18nKey)
+              : issue.message;
         }
         setFieldErrors(errors);
         throw new z.ZodError(parsed.error.issues);
@@ -140,7 +143,7 @@ export function NewCardDialog({
       setPhase("success");
       void queryClient.invalidateQueries({ queryKey: queryKeys.board(pid) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sprints(pid) });
-      studio.toast("ok", start ? "{id} criado; o refinamento começou" : "{id} criado", undefined, { id: created.id });
+      studio.toast("ok", start ? "ui.created.refinement.started" : "ui.created", undefined, { id: created.id });
       const dest = start ? href.card(pid, created.id) : `${href.home(pid)}?created=${encodeURIComponent(created.id)}`;
       window.setTimeout(() => navigate(dest, true), 400);
     },

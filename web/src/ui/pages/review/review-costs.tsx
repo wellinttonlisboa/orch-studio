@@ -11,20 +11,20 @@ import { money, t, when } from "../../i18n/index.ts";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 
 const PHASE_NAME: Record<string, string> = {
-  planning: "Planejamento",
-  implementation: "Implementação",
-  quality: "Qualidade",
-  release: "Release",
-  other: "Outros",
+  planning: "ui.planning",
+  implementation: "ui.implementation",
+  quality: "ui.quality",
+  release: "ui.release.2",
+  other: "ui.other.2",
 };
 const CAUSE_LABEL: Record<string, string> = {
-  review: "correções do review",
-  defects: "correções de testes",
-  retry: "nova tentativa",
-  failure: "execução que falhou",
-  rejected: "documento devolvido",
-  answers: "dúvidas respondidas",
-  rerun: "rodou de novo",
+  review: "ui.review.fixes",
+  defects: "ui.test.fixes",
+  retry: "ui.retry",
+  failure: "ui.failed.run",
+  rejected: "ui.document.sent.back",
+  answers: "ui.questions.answered.2",
+  rerun: "ui.ran.again",
 };
 
 export function Costs({ review }: { review: CardReview }) {

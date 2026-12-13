@@ -6,32 +6,32 @@ export const HOME_LEGEND: LegendItem[] = [
   {
     color: STATUS_TONE.you.dot,
     ink: STATUS_TONE.you.ink,
-    title: "Espera você",
-    detail: "Há uma decisão pendente. O projeto precisa de você para seguir.",
+    title: "ui.home.legend.you.title",
+    detail: "ui.home.legend.you.detail",
   },
   {
     color: STATUS_TONE.bad.dot,
     ink: STATUS_TONE.bad.ink,
-    title: "Com erro",
-    detail: "Um agente parou com erro ou há pendência do doctor bloqueando o fluxo.",
+    title: "ui.with.errors",
+    detail: "ui.home.legend.bad.detail",
   },
   {
     color: STATUS_TONE.agent.dot,
     ink: STATUS_TONE.agent.ink,
-    title: "Agente rodando",
-    detail: "Há agentes trabalhando e nada espera você.",
+    title: "ui.agent.running",
+    detail: "ui.home.legend.agent.detail",
   },
   {
     color: STATUS_TONE.ok.dot,
     ink: STATUS_TONE.ok.ink,
-    title: "Em dia",
-    detail: "Projeto pronto, com sprint e sem pendência.",
+    title: "ui.up.to.date",
+    detail: "ui.home.legend.ok.detail",
   },
   {
     color: STATUS_TONE.neutral.dot,
     ink: STATUS_TONE.neutral.ink,
-    title: "Parado ou sem atividade",
-    detail: "Para iniciar, ou sem sprint hoje.",
+    title: "ui.home.legend.neutral.title",
+    detail: "ui.home.legend.neutral.detail",
   },
 ];
 
