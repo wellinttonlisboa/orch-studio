@@ -37,7 +37,5 @@ class ReassignCardOwner:
                 "note": reason.strip(),
             },
         )
-        self._repo.update_frontmatter(
-            card, task.entry_kind.value, {"owner": new_owner}
-        )
+        self._repo.update_frontmatter(card, task.entry_kind.value, {"owner": new_owner})
         return previous

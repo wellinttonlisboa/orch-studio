@@ -35,6 +35,7 @@ def _gate_ask(summary: dict) -> str:
         return "Fazer commit do trabalho"
     return "Decisão pendente"
 
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS projection_meta (
   key TEXT PRIMARY KEY,
@@ -100,9 +101,7 @@ class StudioProjectionStore:
             rebuild()
             return
         with closing(self._connect()) as con:
-            row = con.execute(
-                "SELECT value FROM projection_meta WHERE key='version'"
-            ).fetchone()
+            row = con.execute("SELECT value FROM projection_meta WHERE key='version'").fetchone()
             if not row or row[0] != PROJECTION_VERSION:
                 rebuild()
                 return
@@ -126,24 +125,18 @@ class StudioProjectionStore:
             return out
         with closing(self._connect()) as con:
             placeholders = ",".join("?" * len(days))
-            for row in con.execute(
-                f"SELECT day, cost FROM cost_daily WHERE day IN ({placeholders})", days
-            ):
+            for row in con.execute(f"SELECT day, cost FROM cost_daily WHERE day IN ({placeholders})", days):
                 out[str(row["day"])] = float(row["cost"])
         return out
 
     def cost_before(self, first_day: str) -> float:
         with closing(self._connect()) as con:
-            row = con.execute(
-                "SELECT COALESCE(SUM(cost), 0) FROM cost_daily WHERE day < ?", (first_day,)
-            ).fetchone()
+            row = con.execute("SELECT COALESCE(SUM(cost), 0) FROM cost_daily WHERE day < ?", (first_day,)).fetchone()
         return float(row[0] or 0)
 
     def project_cards(self) -> list[dict]:
         with closing(self._connect()) as con:
-            return [dict(r) for r in con.execute(
-                "SELECT id, owner, owner_name, sprint_id, summary_json FROM cards"
-            )]
+            return [dict(r) for r in con.execute("SELECT id, owner, owner_name, sprint_id, summary_json FROM cards")]
 
     def rebuild(
         self,
@@ -168,9 +161,7 @@ class StudioProjectionStore:
             ev = events.read(card)
             task = queries._repo.load(card)
             entry_fm = task.entry.frontmatter if task.entry else {}
-            owner = resolve_owner(
-                entry_fm, ev, repo_root=repo_root, card=card, env=self._env
-            )
+            owner = resolve_owner(entry_fm, ev, repo_root=repo_root, card=card, env=self._env)
             if owner and task.entry and not entry_fm.get("owner"):
                 backfill_entry_owner(queries._repo, card, owner)
                 task = queries._repo.load(card)
@@ -311,13 +302,9 @@ class StudioProjectionStore:
                         json.dumps(summary, ensure_ascii=False),
                     ),
                 )
-            con.executemany(
-                "INSERT INTO pending_decisions VALUES (?,?,?,?,?)", pending_rows
-            )
+            con.executemany("INSERT INTO pending_decisions VALUES (?,?,?,?,?)", pending_rows)
             con.executemany("INSERT INTO agent_runs VALUES (?,?,?,?,?,?,?,?)", agent_rows)
-            con.executemany(
-                "INSERT INTO cost_daily VALUES (?,?)", list(cost_rows.items())
-            )
+            con.executemany("INSERT INTO cost_daily VALUES (?,?)", list(cost_rows.items()))
             con.execute(
                 "INSERT OR REPLACE INTO projection_meta VALUES ('version', ?)",
                 (PROJECTION_VERSION,),
