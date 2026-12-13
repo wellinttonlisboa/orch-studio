@@ -187,7 +187,10 @@ test("a tile says what happens now, in one line", () => {
       },
     }),
   );
-  assert.deepEqual([asking.tone, asking.status], ["you", { id: "ui.answer.question.answer.questions", vars: { n: 6 } }]);
+  assert.deepEqual(
+    [asking.tone, asking.status],
+    ["you", { id: "ui.answer.question.answer.questions", vars: { n: 6 } }],
+  );
   const working = tileView(
     summary({
       situation: "agent",

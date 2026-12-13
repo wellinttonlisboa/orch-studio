@@ -242,12 +242,7 @@ export function FilesPage({ project, path, git }: { project: Project; path: stri
             )}
           </>
         ) : (
-          <Empty
-            fill
-            icon="files"
-            title={t("ui.pick.a.file")}
-            text={t("ui.content.shows.here.to.edit.open")}
-          />
+          <Empty fill icon="files" title={t("ui.pick.a.file")} text={t("ui.content.shows.here.to.edit.open")} />
         )}
       </section>
     </div>

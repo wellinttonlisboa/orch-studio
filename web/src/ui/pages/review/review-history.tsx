@@ -4,7 +4,7 @@ import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
-import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { RichText } from "../../components/blocks.tsx";
 import { locale, money, t } from "../../i18n/index.ts";
 import { useState } from "react";

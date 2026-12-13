@@ -2,22 +2,20 @@
 // The full feature.md stays one click away (reader or editor), but the screen shows only what needs doing.
 import { t } from "../i18n/index.ts";
 import { NextStep } from "../components/next-step.tsx";
-import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import {
   blockNotice,
   criterionGist,
   documentSections,
-  scenarioOf,
   traceItems,
   documentsOf,
   PHASE_LABEL,
-  splitAnswer,
   type CardDetail,
   type Document,
   type Question,
   cardDir,
 } from "../../domain/card.ts";
-import { Empty, InlineMarkdown, Markdown } from "../components/common.tsx";
+import { Empty, Markdown } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import {
   AnswerCard,
@@ -108,9 +106,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
       icon: "play",
       tone: "",
       title: t("ui.refinement.hasn.t.run.yet"),
-      text: card.facts.size.set
-        ? t("ui.the.agent.will.read.the.card")
-        : t("ui.the.agent.will.read.the.card.2"),
+      text: card.facts.size.set ? t("ui.the.agent.will.read.the.card") : t("ui.the.agent.will.read.the.card.2"),
       action: (
         <button className="btn primary" disabled={busy === "run"} onClick={() => studio.run(pid, card.id)}>
           <Icon name="play" size={13} />
@@ -252,7 +248,11 @@ function DocumentCard({
           className={`chip ${doc.status === "approved" ? "ok" : card.facts.refined ? "you" : ""}`}
           style={{ marginLeft: "auto" }}
         >
-          {doc.status === "approved" ? t("ui.approved.2") : card.facts.refined ? t("ui.draft") : t("ui.waiting.for.the.agent")}
+          {doc.status === "approved"
+            ? t("ui.approved.2")
+            : card.facts.refined
+              ? t("ui.draft")
+              : t("ui.waiting.for.the.agent")}
         </span>
       </div>
       <span className="faint" style={{ fontSize: 12 }}>
@@ -408,7 +408,9 @@ export function QuestionWizard({
               <span className="kbd">
                 <Icon name="edit" size={11} />
               </span>
-              <span className="choice-text muted">{q.options.length ? t("ui.another.answer") : t("ui.your.answer")}</span>
+              <span className="choice-text muted">
+                {q.options.length ? t("ui.another.answer") : t("ui.your.answer")}
+              </span>
             </button>
             {other && (
               <textarea
@@ -554,9 +556,7 @@ function SizeCard({ card }: { card: CardDetail }) {
         </>
       ) : (
         <span className="faint" style={{ fontSize: 12.5 }}>
-          {t(
-            "ui.nobody.set.it.yet.the.model",
-          )}
+          {t("ui.nobody.set.it.yet.the.model")}
         </span>
       )}
       <span className="faint" style={{ fontSize: 11.5 }}>

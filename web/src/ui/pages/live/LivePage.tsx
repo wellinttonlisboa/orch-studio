@@ -95,11 +95,7 @@ export function LivePage({ project, card }: { project: Project; card: CardDetail
         </div>
       )}
       {empty ? (
-        <EmptyState
-          icon="pulse"
-          title={t("ui.no.runs.yet")}
-          text={t("ui.when.agents.run.each.step.shows")}
-        >
+        <EmptyState icon="pulse" title={t("ui.no.runs.yet")} text={t("ui.when.agents.run.each.step.shows")}>
           <Button variant="primary" icon="play" disabled={busy === "run"} onClick={() => void studio.run(pid, card.id)}>
             {t("ui.continue.with.agents")}
           </Button>

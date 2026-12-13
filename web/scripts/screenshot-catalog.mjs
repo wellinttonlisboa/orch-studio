@@ -4,7 +4,12 @@ export const SCREENSHOTS = [
   { story: "splash--splash-iniciando", file: "splash-starting", selector: ".splash-screen", localeOptional: true },
   { story: "splash--splash-erro", file: "splash-server-error", selector: ".splash-screen", localeOptional: true },
   { story: "splash--splash-sem-chave", file: "splash-missing-token", selector: ".splash-screen", localeOptional: true },
-  { story: "splash--splash-movimento-reduzido", file: "splash-reduced-motion", selector: ".splash-screen", localeOptional: true },
+  {
+    story: "splash--splash-movimento-reduzido",
+    file: "splash-reduced-motion",
+    selector: ".splash-screen",
+    localeOptional: true,
+  },
 
   // Home
   { story: "home--home-com-decisoes", file: "home-with-decisions", selector: ".home-page" },
@@ -15,15 +20,51 @@ export const SCREENSHOTS = [
   { story: "home--home-carregando", file: "home-loading", selector: ".animate-shimmer, .home-page" },
 
   // Project kanban
-  { story: "project-kanban--projeto-com-decisoes", file: "project-kanban-with-decisions", selector: ".kanban-page, .project-kanban" },
-  { story: "project-kanban--projeto-agentes", file: "project-kanban-agents", selector: ".kanban-page, .project-kanban" },
-  { story: "project-kanban--projeto-em-dia", file: "project-kanban-shipped", selector: ".kanban-page, .project-kanban" },
-  { story: "project-kanban--projeto-com-erro", file: "project-kanban-error", selector: ".kanban-page, .project-kanban" },
-  { story: "project-kanban--projeto-sem-cards-meus", file: "project-kanban-no-my-cards", selector: ".kanban-page, .project-kanban" },
-  { story: "project-kanban--projeto-preparando", file: "project-kanban-preparing", selector: ".kanban-setup, .kanban-page" },
-  { story: "project-kanban--projeto-preparando-claude", file: "project-kanban-preparing-no-claude", selector: ".kanban-setup, .kanban-page" },
-  { story: "project-kanban--projeto-carregando", file: "project-kanban-loading", selector: ".animate-shimmer, .kanban-page" },
-  { story: "project-kanban--projeto-commitar", file: "project-kanban-commit", selector: ".kanban-page, .project-kanban" },
+  {
+    story: "project-kanban--projeto-com-decisoes",
+    file: "project-kanban-with-decisions",
+    selector: ".kanban-page, .project-kanban",
+  },
+  {
+    story: "project-kanban--projeto-agentes",
+    file: "project-kanban-agents",
+    selector: ".kanban-page, .project-kanban",
+  },
+  {
+    story: "project-kanban--projeto-em-dia",
+    file: "project-kanban-shipped",
+    selector: ".kanban-page, .project-kanban",
+  },
+  {
+    story: "project-kanban--projeto-com-erro",
+    file: "project-kanban-error",
+    selector: ".kanban-page, .project-kanban",
+  },
+  {
+    story: "project-kanban--projeto-sem-cards-meus",
+    file: "project-kanban-no-my-cards",
+    selector: ".kanban-page, .project-kanban",
+  },
+  {
+    story: "project-kanban--projeto-preparando",
+    file: "project-kanban-preparing",
+    selector: ".kanban-setup, .kanban-page",
+  },
+  {
+    story: "project-kanban--projeto-preparando-claude",
+    file: "project-kanban-preparing-no-claude",
+    selector: ".kanban-setup, .kanban-page",
+  },
+  {
+    story: "project-kanban--projeto-carregando",
+    file: "project-kanban-loading",
+    selector: ".animate-shimmer, .kanban-page",
+  },
+  {
+    story: "project-kanban--projeto-commitar",
+    file: "project-kanban-commit",
+    selector: ".kanban-page, .project-kanban",
+  },
 
   // Card journey
   { story: "card-journey--refinamento", file: "card-refinement", selector: ".card-journey, .card-page" },

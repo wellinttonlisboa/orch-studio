@@ -6,20 +6,16 @@ import { mkdir, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SCREENSHOTS } from "./screenshot-catalog.mjs";
-import {
-  LOCALES,
-  captureStoryFrame,
-  storyUrl,
-  webRootFrom,
-  withLadleCapture,
-} from "./capture-ladle-lib.mjs";
+import { LOCALES, captureStoryFrame, storyUrl, webRootFrom, withLadleCapture } from "./capture-ladle-lib.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const _here = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = webRootFrom(import.meta.url);
 const OUT = path.resolve(webRoot, "../docs/design/screenshots");
 const port = Number(process.env.LADLE_PORT || 61240);
 const prefix = process.argv[2]?.trim() || "";
-const localeFilter = process.env.LOCALES?.split(",").map((s) => s.trim()).filter(Boolean);
+const localeFilter = process.env.LOCALES?.split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 async function removeLegacyPngs() {
   const names = await readdir(OUT);
@@ -34,9 +30,7 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   if (!prefix) await removeLegacyPngs();
 
-  const locales = localeFilter?.length
-    ? LOCALES.filter((l) => localeFilter.includes(l.id))
-    : LOCALES;
+  const locales = localeFilter?.length ? LOCALES.filter((l) => localeFilter.includes(l.id)) : LOCALES;
 
   await withLadleCapture(webRoot, port, async ({ page, base }) => {
     for (const shot of shots) {

@@ -17,7 +17,6 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
-import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
 import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
 import { LegendButton } from "../../../shared/ui/ds/legend-button.tsx";
@@ -99,8 +98,7 @@ function hue(name: string) {
 
 function greetingName(profileName: string | undefined) {
   const h = new Date().getHours();
-  const key =
-    h < 12 ? "ui.greeting.morning" : h < 18 ? "ui.greeting.afternoon" : ("ui.greeting.evening" as const);
+  const key = h < 12 ? "ui.greeting.morning" : h < 18 ? "ui.greeting.afternoon" : ("ui.greeting.evening" as const);
   const name = profileName?.trim() || t("ui.greeting.you");
   return t(key, { name });
 }
@@ -950,22 +948,14 @@ function ProjectCard({
         <div className="flex flex-1 flex-col gap-3">
           <span className="text-xs text-faint">{p.path}</span>
           <p className="m-0 text-[13px] text-muted">
-            {p.git
-              ? t(
-                  "ui.start.creates.orch.the.agents.and",
-                )
-              : t(
-                  "ui.the.folder.has.no.git.yet.2",
-                )}
+            {p.git ? t("ui.start.creates.orch.the.agents.and") : t("ui.the.folder.has.no.git.yet.2")}
           </p>
           <div onClick={(e) => e.stopPropagation()}>
             <StartButton project={p} />
           </div>
         </div>
       ) : strip === "gone" ? (
-        <p className="m-0 text-[13px] text-muted">
-          {t("ui.the.folder.is.no.longer.at")}
-        </p>
+        <p className="m-0 text-[13px] text-muted">{t("ui.the.folder.is.no.longer.at")}</p>
       ) : (
         <>
           {s?.sprint ? (

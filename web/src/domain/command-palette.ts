@@ -67,7 +67,7 @@ export function buildPaletteItems(opts: {
   tr: (s: string, vars?: Record<string, string | number>) => string;
 }): PaletteItem[] {
   const q = opts.query.trim().toLowerCase();
-  const { project, projects, board, attention, workBlock, searchRows, tr } = opts;
+  const { project, projects, board, attention, workBlock, searchRows } = opts;
   const lock = workBlock ? t("ui.analyze.the.project.first") : undefined;
 
   if (q.length > 0) {

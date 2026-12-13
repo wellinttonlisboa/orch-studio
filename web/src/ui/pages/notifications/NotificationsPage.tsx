@@ -81,10 +81,7 @@ export function NotificationsPage({
 
   return (
     <div className="notif-page">
-      <PageHead
-        title={t("ui.notifications")}
-        sub={t("ui.what.agents.need.from.you.and")}
-      >
+      <PageHead title={t("ui.notifications")} sub={t("ui.what.agents.need.from.you.and")}>
         <Button
           variant="neutral"
           size={36}
@@ -123,13 +120,7 @@ export function NotificationsPage({
         <EmptyState
           icon="inbox"
           title={all.length === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
-          text={
-            all.length === 0
-              ? t(
-                  "ui.nothing.needs.your.decision.when.an",
-                )
-              : t("ui.change.the.filter.to.see.the")
-          }
+          text={all.length === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
         >
           {all.length > 0 ? (
             <Button variant="primary" size={36} onClick={() => setFilter("todas")}>

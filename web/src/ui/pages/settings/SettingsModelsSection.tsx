@@ -113,10 +113,7 @@ function ModelsBody({
         ? t("ui.one.model.for.every.stage")
         : t("ui.any.stage.you.leave.unchanged.keeps");
 
-  const scopeHint =
-    scope === "mine"
-      ? t("ui.only.on.this.machine.config.orch")
-      : t("ui.in.orch.config.json.in.git");
+  const scopeHint = scope === "mine" ? t("ui.only.on.this.machine.config.orch") : t("ui.in.orch.config.json.in.git");
 
   const segMode: "auto" | "fixo" | "etapa" = mode === "fixed" ? "fixo" : mode === "auto" ? "auto" : "etapa";
 

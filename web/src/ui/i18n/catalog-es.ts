@@ -90,13 +90,16 @@ export const catalogEs = {
   "ui.4.of.4": "4 de 4",
   "ui.4.of.4.2": "4 de 4",
   "ui.7.days": "{what} · 7 días",
-  "ui.a.card.goes.from.refinement.to": "Un card va del refinamiento a producción. Los agentes hacen el trabajo; tú decides en cada etapa.",
+  "ui.a.card.goes.from.refinement.to":
+    "Un card va del refinamiento a producción. Los agentes hacen el trabajo; tú decides en cada etapa.",
   "ui.a.card.s.folder": "Carpeta de un card…",
   "ui.a.decision.that.holds.beyond.this": "Decisión que vale más allá de este card: se vuelve un ADR del proyecto",
-  "ui.a.decision.that.holds.beyond.this.2": "Decisión que vale más allá de este card: puede volverse un ADR del proyecto (Conocimiento)",
+  "ui.a.decision.that.holds.beyond.this.2":
+    "Decisión que vale más allá de este card: puede volverse un ADR del proyecto (Conocimiento)",
   "ui.a.developer": "un desarrollador",
   "ui.a.new.version.is.ready.to": "Hay una versión nueva para instalar",
-  "ui.a.one.off.change.or.refactor": "Un cambio puntual o refactorización conversando con el agente. Sin tarjeta, con trazabilidad y commit aprobado por ti.",
+  "ui.a.one.off.change.or.refactor":
+    "Un cambio puntual o refactorización conversando con el agente. Sin tarjeta, con trazabilidad y commit aprobado por ti.",
   "ui.a.one.off.change.without.a": "Cambio puntual sin card, con trazabilidad",
   "ui.a.small.local.change": "un cambio pequeño y localizado",
   "ui.a.step.this.card.doesn.t": "Etapa que este card no usa",
@@ -113,7 +116,8 @@ export const catalogEs = {
   "ui.acceptance.criteria.they.come.from.refinement": "Criterios de aceptación: salen del refinamiento",
   "ui.acceptance.criteria.what.the.card.has": "Criterios de aceptación: lo que el card debe entregar",
   "ui.acceptance.criterion": "Criterio de aceptación",
-  "ui.acceptance.criterion.what.the.card.has": "{n} criterio de aceptación: lo que el card debe entregar|{n} criterios de aceptación: lo que el card debe entregar",
+  "ui.acceptance.criterion.what.the.card.has":
+    "{n} criterio de aceptación: lo que el card debe entregar|{n} criterios de aceptación: lo que el card debe entregar",
   "ui.accepted": "{finding} aceptado",
   "ui.accepted.2": "aceptado",
   "ui.accepted.3": "{who} aceptó {id}",
@@ -121,7 +125,8 @@ export const catalogEs = {
   "ui.accepted.it.now.holds.for.the": "Aceptado: ahora vale para el proyecto",
   "ui.action": "Acción",
   "ui.action.actions": "{n} acción|{n} acciones",
-  "ui.action.plan.commit.sized.tasks.with": "Plan de acción: tasks del tamaño de un commit, con dependencias, flag y rollback.",
+  "ui.action.plan.commit.sized.tasks.with":
+    "Plan de acción: tasks del tamaño de un commit, con dependencias, flag y rollback.",
   "ui.actions": "Acciones",
   "ui.activities": "Actividades",
   "ui.activities.2": "{n} actividades",
@@ -135,7 +140,8 @@ export const catalogEs = {
   "ui.activity.finished": "Actividad terminada",
   "ui.actual": "real",
   "ui.added": "agregado",
-  "ui.adjust.by.talking.until.it.s": "Ajusta conversando hasta que quede bien y haz commit desde la pestaña Git, como en el explorador. El mensaje ya trae #SESSION-n para la trazabilidad.",
+  "ui.adjust.by.talking.until.it.s":
+    "Ajusta conversando hasta que quede bien y haz commit desde la pestaña Git, como en el explorador. El mensaje ya trae #SESSION-n para la trazabilidad.",
   "ui.adjust.filters.or.clear.the.search": "Ajusta los filtros o limpia la búsqueda para ver más proyectos.",
   "ui.adjust.filters.or.clear.the.search.2": "Ajusta los filtros o limpia la búsqueda para ver más proyectos.",
   "ui.adjustment.of": "Ajuste de {what}",
@@ -148,11 +154,13 @@ export const catalogEs = {
   "ui.adrs.rules.and.memories": "ADRs, reglas y memorias",
   "ui.affected.components.and.files": "Componentes y archivos afectados",
   "ui.after": "después de {deps}",
-  "ui.after.installing.or.updating.orch.the": "Después de instalar o actualizar orch, el doctor se ejecuta una vez antes de cualquier comando. Tarda unos segundos.",
+  "ui.after.installing.or.updating.orch.the":
+    "Después de instalar o actualizar orch, el doctor se ejecuta una vez antes de cualquier comando. Tarda unos segundos.",
   "ui.after.refinement": "después del refinamiento",
   "ui.after.staging.is.validated": "después de validar homologación",
   "ui.after.staging.is.validated.2": "Después de validar la homologación",
-  "ui.after.the.last.task.checks.each": "Tras la última task, revisa cada criterio contra el código y agrega lo que falta.",
+  "ui.after.the.last.task.checks.each":
+    "Tras la última task, revisa cada criterio contra el código y agrega lo que falta.",
   "ui.after.the.verdict": "después del veredicto",
   "ui.after.validation.the.card.moves.to": "Tras la validación, el card pasa a producción.",
   "ui.after.validation.the.card.moves.to.2": "Tras la validación, el card pasa a producción.",
@@ -215,27 +223,33 @@ export const catalogEs = {
   "ui.analyze.the.project": "Analizar el proyecto",
   "ui.analyze.the.project.first": "Analiza el proyecto primero",
   "ui.analyze.the.project.first.2": "Analiza el proyecto primero",
-  "ui.analyze.the.project.first.without.its": "Analiza el proyecto antes: sin el contexto, tarjetas y sesiones no empiezan",
+  "ui.analyze.the.project.first.without.its":
+    "Analiza el proyecto antes: sin el contexto, tarjetas y sesiones no empiezan",
   "ui.analyzing": "Analizando…",
   "ui.analyzing.2": "Analizando…",
   "ui.analyzing.follow.it.on.the.project": "Analizando: síguelo en el inicio del proyecto",
   "ui.another.answer": "Otra respuesta",
   "ui.answer": "Responder",
   "ui.answer.and.continue": "Responder y seguir",
-  "ui.answer.planning.question.answer.planning.questions": "Responde {n} duda de la planificación|Responde {n} dudas de la planificación",
+  "ui.answer.planning.question.answer.planning.questions":
+    "Responde {n} duda de la planificación|Responde {n} dudas de la planificación",
   "ui.answer.question.answer.questions": "Responder {n} duda|Responder {n} dudas",
-  "ui.answer.question.before.approving.answer.questions": "Responde {n} duda antes de aprobar|Responde {n} dudas antes de aprobar",
-  "ui.answer.question.to.close.refinement.answer": "Responde {n} duda para cerrar el refinamiento|Responde {n} dudas para cerrar el refinamiento",
+  "ui.answer.question.before.approving.answer.questions":
+    "Responde {n} duda antes de aprobar|Responde {n} dudas antes de aprobar",
+  "ui.answer.question.to.close.refinement.answer":
+    "Responde {n} duda para cerrar el refinamiento|Responde {n} dudas para cerrar el refinamiento",
   "ui.answer.to": "Respuesta a {id}",
   "ui.answered": "Respondida: {answer}",
   "ui.answered.2": "respondidas",
   "ui.answered.3": "respondida",
   "ui.answered.4": "{who} respondió {id}",
-  "ui.answers.apply.to.the.analysis.and": "Las respuestas valen para el análisis y los dos planes; luego revisas y apruebas.",
+  "ui.answers.apply.to.the.analysis.and":
+    "Las respuestas valen para el análisis y los dos planes; luego revisas y apruebas.",
   "ui.any.stage.you.leave.unchanged.keeps": "La etapa que no cambies usará la sugerida.",
   "ui.any.stage.you.leave.unchanged.keeps.2": "La etapa que no cambies usará la sugerida.",
   "ui.applies.only.to.these.files": "Vale solo para estos archivos",
-  "ui.applies.to.every.project.on.this": "Vale para todos los proyectos de esta máquina (~/.config/orch), fuera de git. Un proyecto con reglas del equipo (.orch/config.json) usa esta elección por encima de ellas.",
+  "ui.applies.to.every.project.on.this":
+    "Vale para todos los proyectos de esta máquina (~/.config/orch), fuera de git. Un proyecto con reglas del equipo (.orch/config.json) usa esta elección por encima de ellas.",
   "ui.applies.to.every.repository.fix.it": "vale para todos los repositorios · se resuelve una vez",
   "ui.applies.to.every.repository.on.this": "vale para todos los repositorios de esta máquina",
   "ui.applies.to.this.run.only.and": "#{card} · vale solo para esta ejecución y queda registrado en ella",
@@ -262,13 +276,15 @@ export const catalogEs = {
   "ui.approved.with.caveats": "Aprobado con salvedades",
   "ui.architecture": "arquitectura",
   "ui.architecture.and.integrations": "Arquitectura e integraciones",
-  "ui.architecture.decisions.for.the.whole.project": "Decisiones de arquitectura para todo el proyecto, con contexto y consecuencias. Claude ve el índice en toda sesión y lee el ADR cuando aparece el tema.",
+  "ui.architecture.decisions.for.the.whole.project":
+    "Decisiones de arquitectura para todo el proyecto, con contexto y consecuencias. Claude ve el índice en toda sesión y lee el ADR cuando aparece el tema.",
   "ui.artifact": "Artefacto",
   "ui.ask.for.a.change.cite.files": "Pide un cambio. Cita archivos desde el código a la izquierda (⌘↵ envía)",
   "ui.ask.for.a.change.in.line": "Pedir un cambio en la línea {from}",
   "ui.ask.for.a.change.in.lines": "Pedir un cambio en las líneas {from}–{to}",
   "ui.ask.for.an.adjustment": "Pedir ajuste",
-  "ui.ask.for.the.change.here.the": "Pide el cambio aquí. El agente edita los archivos y lo que cambió aparece en la pestaña Git, con el diff.",
+  "ui.ask.for.the.change.here.the":
+    "Pide el cambio aquí. El agente edita los archivos y lo que cambió aparece en la pestaña Git, con el diff.",
   "ui.ask.for.the.model.at.each": "Preguntar el modelo en cada ejecución",
   "ui.asked.to.fix": "{who} pidió corregir {ids}",
   "ui.attach": "Adjuntar",
@@ -290,7 +306,8 @@ export const catalogEs = {
   "ui.back.to.the.open.terminals": "Vuelve a los terminales abiertos",
   "ui.back.to.the.terminals": "Volver a los terminales",
   "ui.became.a.project.adr": "{id} se volvió ADR del proyecto",
-  "ui.becomes.a.project.adr.with.this": "Se vuelve un ADR del proyecto con este card como origen; Claude lo sigue en todos los cards",
+  "ui.becomes.a.project.adr.with.this":
+    "Se vuelve un ADR del proyecto con este card como origen; Claude lo sigue en todos los cards",
   "ui.before": "Antes",
   "ui.binary.file": "Archivo binario",
   "ui.blocked": "Bloqueado: {reason}",
@@ -304,8 +321,10 @@ export const catalogEs = {
   "ui.board.2": "Tablero",
   "ui.branch": "Branch",
   "ui.break.in.the.chain.breaks.in": "{n} quiebre en la cadena|{n} quiebres en la cadena",
-  "ui.brings.title.type.and.description.the": "Trae título, tipo y descripción; el agente también lee el card en el tracker.",
-  "ui.browse.the.files.on.the.left": "Navega por los archivos a la izquierda, modificados o no. Cita un archivo o haz clic en los números de línea para citar solo una parte.",
+  "ui.brings.title.type.and.description.the":
+    "Trae título, tipo y descripción; el agente también lee el card en el tracker.",
+  "ui.browse.the.files.on.the.left":
+    "Navega por los archivos a la izquierda, modificados o no. Cita un archivo o haz clic en los números de línea para citar solo una parte.",
   "ui.bug.diagnosis": "Diagnóstico del bug",
   "ui.build": "Construcción",
   "ui.build.2": "Construir",
@@ -356,8 +375,10 @@ export const catalogEs = {
   "ui.cards.3": "{n} cards",
   "ui.cards.and.sessions.unlocked": "Cards y sesiones desbloqueados",
   "ui.cards.and.sessions.unlocked.2": "Cards y sesiones desbloqueados",
-  "ui.cards.and.sessions.unlocked.the.first": "Cards y sesiones desbloqueados. El primer card puede empezar por el refinamiento.",
-  "ui.cards.and.sessions.unlocked.the.first.2": "Cards y sesiones desbloqueados. El primer card puede empezar por el refinamiento.",
+  "ui.cards.and.sessions.unlocked.the.first":
+    "Cards y sesiones desbloqueados. El primer card puede empezar por el refinamiento.",
+  "ui.cards.and.sessions.unlocked.the.first.2":
+    "Cards y sesiones desbloqueados. El primer card puede empezar por el refinamiento.",
   "ui.cards.cost": "tarjetas · costo",
   "ui.cards.delivered": "cards entregados",
   "ui.cards.in.progress": "tarjetas en curso",
@@ -380,7 +401,8 @@ export const catalogEs = {
   "ui.changes.only.the.order.no.project": "Cambia solo el orden: ningún proyecto queda fuera",
   "ui.changes.triage.order": "Cambia el orden en triaje",
   "ui.changes.triage.order.2": "Cambia el orden en triaje",
-  "ui.changing.the.e.mail.changes.who": "Cambiar el e-mail cambia quién eres en orch: los registros antiguos siguen con el e-mail anterior. Los commits nuevos salen con el e-mail nuevo.",
+  "ui.changing.the.e.mail.changes.who":
+    "Cambiar el e-mail cambia quién eres en orch: los registros antiguos siguen con el e-mail anterior. Los commits nuevos salen con el e-mail nuevo.",
   "ui.chat.with.the.agent": "Conversación con el agente",
   "ui.chat.with.the.agent.2": "Chat con el agente",
   "ui.check.again": "Verificar de nuevo",
@@ -398,9 +420,11 @@ export const catalogEs = {
   "ui.checking": "Verificando…",
   "ui.checklist": "Checklist",
   "ui.checkout.at": "checkout en {path}",
-  "ui.checks.are.kept.they.run.again": "Las verificaciones se guardan: solo se repiten con la próxima versión de orch o Python.",
+  "ui.checks.are.kept.they.run.again":
+    "Las verificaciones se guardan: solo se repiten con la próxima versión de orch o Python.",
   "ui.checks.the.machine.and.the.project": "revisa la máquina y el proyecto",
-  "ui.checks.the.spec.against.the.domain": "Revisa el spec contra los checklists de dominio (seguridad, datos personales) y convierte las lagunas en dudas.",
+  "ui.checks.the.spec.against.the.domain":
+    "Revisa el spec contra los checklists de dominio (seguridad, datos personales) y convierte las lagunas en dudas.",
   "ui.choose.files": "Elegir archivos",
   "ui.choose.the.project": "Elige el proyecto",
   "ui.choose.the.verdict": "Elegir el veredicto",
@@ -430,9 +454,12 @@ export const catalogEs = {
   "ui.clear.all": "Limpiar todo",
   "ui.clear.filters": "Limpiar filtros",
   "ui.clear.the.selection": "Limpiar la selección",
-  "ui.click.a.day.to.exclude.it": "Haz clic en un día para excluirlo (festivo). Se guarda globalmente en orch y aplica a todos los proyectos.",
-  "ui.click.a.day.to.exclude.it.2": "Haz clic en un día para excluirlo (festivo). Se guarda globalmente en orch y aplica a todos los proyectos.",
-  "ui.click.a.day.to.leave.it": "Haz clic en un día para sacarlo de la cuenta (feriado). Todo queda en .orch/sprints.json, en git.",
+  "ui.click.a.day.to.exclude.it":
+    "Haz clic en un día para excluirlo (festivo). Se guarda globalmente en orch y aplica a todos los proyectos.",
+  "ui.click.a.day.to.exclude.it.2":
+    "Haz clic en un día para excluirlo (festivo). Se guarda globalmente en orch y aplica a todos los proyectos.",
+  "ui.click.a.day.to.leave.it":
+    "Haz clic en un día para sacarlo de la cuenta (feriado). Todo queda en .orch/sprints.json, en git.",
   "ui.click.to.collapse": "Haz clic para contraer",
   "ui.clicking.new.creates.the.same.as": "Hacer clic en Nuevo crea lo mismo que la última vez ({kind}).",
   "ui.close": "Cerrar",
@@ -451,7 +478,8 @@ export const catalogEs = {
   "ui.close.the.sprint": "Cerrar el sprint",
   "ui.close.the.terminal": "¿Cerrar el terminal?",
   "ui.close.the.terminal.2": "Cerrar el terminal",
-  "ui.closing.ends.the.shell.and.whatever": "Cerrar termina el shell y lo que corra en él. El journal conserva los comandos.",
+  "ui.closing.ends.the.shell.and.whatever":
+    "Cerrar termina el shell y lo que corra en él. El journal conserva los comandos.",
   "ui.code": "Código",
   "ui.code.colors.in.files.code.and": "Colores del código en Archivos, Código y en los bloques de los documentos.",
   "ui.code.colors.in.files.review.and": "Colores del código en Archivos, Revisión y los bloques de los documentos.",
@@ -462,7 +490,8 @@ export const catalogEs = {
   "ui.code.review.findings": "Hallazgos del code review",
   "ui.code.review.finished.record.the.verdict": "El code review terminó; registra el veredicto",
   "ui.code.review.finished.record.the.verdict.2": "El code review terminó; registra el veredicto",
-  "ui.code.review.of.the.whole.diff": "Code review del diff completo en sesión nueva: diseño, seguridad, pruebas y convenciones.",
+  "ui.code.review.of.the.whole.diff":
+    "Code review del diff completo en sesión nueva: diseño, seguridad, pruebas y convenciones.",
   "ui.code.review.recorded.no.findings.here": "El code review no registró hallazgos aquí.",
   "ui.code.review.recorded.no.findings.here.2": "El code review no registró hallazgos aquí.",
   "ui.code.theme": "Tema del código",
@@ -505,13 +534,16 @@ export const catalogEs = {
   "ui.continue.after.approve": "Seguir después de aprobar",
   "ui.continue.after.approve.2": "Seguir después de aprobar",
   "ui.continue.with.agents": "Continuar con los agentes",
-  "ui.continue.with.agents.and.orch.run": "Continuar con los agentes y /orch-run preguntan antes de ejecutar, sugiriendo el automático. Apagado: cambias cuando quieras con la tecla m en el panel de la terminal.",
+  "ui.continue.with.agents.and.orch.run":
+    "Continuar con los agentes y /orch-run preguntan antes de ejecutar, sugiriendo el automático. Apagado: cambias cuando quieras con la tecla m en el panel de la terminal.",
   "ui.continue.with.the.agents.to.refine": "Continúa con los agentes para refinar el card.",
-  "ui.continue.with.the.agents.to.refine.2": "Continúa con los agentes para refinar el card otra vez con tus respuestas.",
+  "ui.continue.with.the.agents.to.refine.2":
+    "Continúa con los agentes para refinar el card otra vez con tus respuestas.",
   "ui.contract": "contrato",
   "ui.conventions": "Convenciones",
   "ui.conventions.2": "convenciones",
-  "ui.conventions.every.agent.follows.without.files": "Convenciones que todo agente sigue. Sin archivos valen en toda sesión; con archivos (src/**/*.java), solo cuando Claude los toca.",
+  "ui.conventions.every.agent.follows.without.files":
+    "Convenciones que todo agente sigue. Sin archivos valen en toda sesión; con archivos (src/**/*.java), solo cuando Claude los toca.",
   "ui.convergence": "Convergencia",
   "ui.conversations.with.claude.code.outside.a": "Conversaciones con Claude Code fuera de una tarjeta",
   "ui.copied": "copiado",
@@ -528,8 +560,10 @@ export const catalogEs = {
   "ui.cost.shows.up.once.agents.start": "El costo aparece cuando los agentes empiecen a trabajar en el card.",
   "ui.costs": "Costos",
   "ui.could.not.copy": "No se pudo copiar",
-  "ui.could.not.create.the.card.the": "No se pudo crear el card: el servidor orch no respondió. Lo que escribiste sigue aquí.",
-  "ui.could.not.create.the.card.the.2": "No se pudo crear el card: el servidor orch no respondió. Lo que escribiste sigue aquí.",
+  "ui.could.not.create.the.card.the":
+    "No se pudo crear el card: el servidor orch no respondió. Lo que escribiste sigue aquí.",
+  "ui.could.not.create.the.card.the.2":
+    "No se pudo crear el card: el servidor orch no respondió. Lo que escribiste sigue aquí.",
   "ui.could.not.load.models": "No se pudieron cargar los modelos",
   "ui.could.not.load.models.2": "No se pudieron cargar los modelos",
   "ui.could.not.load.notifications": "No fue posible cargar las notificaciones",
@@ -568,12 +602,15 @@ export const catalogEs = {
   "ui.create.the.first.card.2": "crear el primer card",
   "ui.create.the.first.card.3": "Crear el primer card",
   "ui.create.the.first.card.4": "crear el primer card",
-  "ui.create.the.first.sprint.to.start": "Crea la primera para empezar a crear cards. Empieza hoy y cuenta solo días laborables.",
-  "ui.create.the.first.sprint.to.start.2": "Crea la primera para empezar a crear cards. Empieza hoy y cuenta solo días laborables.",
+  "ui.create.the.first.sprint.to.start":
+    "Crea la primera para empezar a crear cards. Empieza hoy y cuenta solo días laborables.",
+  "ui.create.the.first.sprint.to.start.2":
+    "Crea la primera para empezar a crear cards. Empieza hoy y cuenta solo días laborables.",
   "ui.created": "{id} creado",
   "ui.created.2": "Creado",
   "ui.created.refinement.started": "{id} creado; el refinamiento empezó",
-  "ui.creates.claude.md.and.the.claude": "Crea CLAUDE.md y la carpeta .claude/ con las skills, los subagentes y los permisos del flujo.",
+  "ui.creates.claude.md.and.the.claude":
+    "Crea CLAUDE.md y la carpeta .claude/ con las skills, los subagentes y los permisos del flujo.",
   "ui.creating": "Creando…",
   "ui.creating.2": "Creando…",
   "ui.criteria": "Criterios",
@@ -588,8 +625,10 @@ export const catalogEs = {
   "ui.criterion.2": "Criterio",
   "ui.criterion.task.test": "Criterio → task → prueba",
   "ui.criterion.task.test.2": "Criterio → task → prueba",
-  "ui.criterion.task.test.hover.to.see": "Criterio → task → prueba. Pasa el ratón para ver el flujo; haz clic para abrir.",
-  "ui.criterion.task.test.hover.to.see.2": "Criterio → task → prueba. Pasa el ratón para ver el flujo; haz clic para abrir.",
+  "ui.criterion.task.test.hover.to.see":
+    "Criterio → task → prueba. Pasa el ratón para ver el flujo; haz clic para abrir.",
+  "ui.criterion.task.test.hover.to.see.2":
+    "Criterio → task → prueba. Pasa el ratón para ver el flujo; haz clic para abrir.",
   "ui.criterion.without.a.task": "Criterio sin task",
   "ui.criterion.without.a.test": "Criterio sin prueba",
   "ui.critical.function.degraded": "función crítica degradada",
@@ -648,7 +687,8 @@ export const catalogEs = {
   "ui.developers.and.agents": "Desarrolladores y agentes",
   "ui.development.plan": "Plan de desarrollo",
   "ui.deviations": "Desvíos",
-  "ui.diagnoses.a.bug.or.incident.reproduction": "Diagnostica bug o incidente: reproducción, impacto, severidad y causa raíz; también el postmortem.",
+  "ui.diagnoses.a.bug.or.incident.reproduction":
+    "Diagnostica bug o incidente: reproducción, impacto, severidad y causa raíz; también el postmortem.",
   "ui.diagnosis": "Diagnóstico",
   "ui.diff": "Diff",
   "ui.differences.in": "Diferencias de {path}",
@@ -659,10 +699,14 @@ export const catalogEs = {
   "ui.discard.the.changes.in.files.this": "¿Descartar los cambios de {n} archivos? No se puede deshacer.",
   "ui.discard.the.changes.in.this.can": "¿Descartar los cambios de {path}? No se puede deshacer.",
   "ui.discarded.alternatives": "Alternativas descartadas",
-  "ui.doctor.checks.git.orch.studio.version": "Doctor comprueba git, la versión de Orch Studio y el contexto. Los pendientes obligatorios bloquean a los agentes.",
-  "ui.doctor.checks.git.orch.studio.version.2": "Doctor comprueba git, la versión de Orch Studio y el contexto. Los pendientes obligatorios bloquean a los agentes.",
-  "ui.doctor.checks.python.git.claude.code": "Doctor comprueba Python, git, Claude Code, los archivos de Orch Studio y el contexto del proyecto. Luego solo vuelve a ejecutarse cuando cambian orch o Python.",
-  "ui.doctor.checks.python.git.claude.code.2": "Doctor comprueba Python, git, Claude Code, los archivos de Orch Studio y el contexto del proyecto. Luego solo vuelve a ejecutarse cuando cambian orch o Python.",
+  "ui.doctor.checks.git.orch.studio.version":
+    "Doctor comprueba git, la versión de Orch Studio y el contexto. Los pendientes obligatorios bloquean a los agentes.",
+  "ui.doctor.checks.git.orch.studio.version.2":
+    "Doctor comprueba git, la versión de Orch Studio y el contexto. Los pendientes obligatorios bloquean a los agentes.",
+  "ui.doctor.checks.python.git.claude.code":
+    "Doctor comprueba Python, git, Claude Code, los archivos de Orch Studio y el contexto del proyecto. Luego solo vuelve a ejecutarse cuando cambian orch o Python.",
+  "ui.doctor.checks.python.git.claude.code.2":
+    "Doctor comprueba Python, git, Claude Code, los archivos de Orch Studio y el contexto del proyecto. Luego solo vuelve a ejecutarse cuando cambian orch o Python.",
   "ui.doctor.issues": "{n} pendientes del doctor",
   "ui.doctor.issues.2": "Pendientes del doctor",
   "ui.doctor.up.to.date": "Doctor al día",
@@ -685,13 +729,17 @@ export const catalogEs = {
   "ui.drop.files.here": "Arrastra archivos aquí",
   "ui.e.g.error.handling.tests.domain": "ej.: manejo de errores, pruebas, capa de dominio",
   "ui.e.mail": "E-mail",
-  "ui.each.acceptance.criterion.needs.a.task": "Cada criterio de aceptación necesita una task que lo construya y una prueba que lo demuestre.",
-  "ui.each.alternative.and.why.it.was": "Cada alternativa y por qué quedó fuera. Así nadie (ni la IA) la propone de nuevo.",
+  "ui.each.acceptance.criterion.needs.a.task":
+    "Cada criterio de aceptación necesita una task que lo construya y una prueba que lo demuestre.",
+  "ui.each.alternative.and.why.it.was":
+    "Cada alternativa y por qué quedó fuera. Así nadie (ni la IA) la propone de nuevo.",
   "ui.each.answer.changes.scope.or.size": "Cada respuesta cambia el alcance o el tamaño.",
   "ui.each.answer.changes.scope.or.size.2": "Cada respuesta cambia el alcance o el tamaño.",
-  "ui.each.answer.shapes.scope.or.size": "Cada respuesta cambia el alcance o el tamaño; después revisas el resumen y apruebas.",
+  "ui.each.answer.shapes.scope.or.size":
+    "Cada respuesta cambia el alcance o el tamaño; después revisas el resumen y apruebas.",
   "ui.each.plan.task.is.already.runnable": "Cada task del plan ya se ejecuta sin prompt.",
-  "ui.each.step.uses.the.model.that": "Cada etapa usa el modelo que le corresponde: Opus planifica y revisa, Sonnet escribe código, Haiku publica.",
+  "ui.each.step.uses.the.model.that":
+    "Cada etapa usa el modelo que le corresponde: Opus planifica y revisa, Sonnet escribe código, Haiku publica.",
   "ui.earlier": "Antes de esta pantalla",
   "ui.edit": "Editar",
   "ui.edit.2": "Editar {name}",
@@ -716,7 +764,8 @@ export const catalogEs = {
   "ui.every.card.belongs.to.a.sprint.2": "Toda tarjeta pertenece a un sprint, y ninguno está abierto.",
   "ui.every.criterion.has.a.task": "Todo criterio tiene task",
   "ui.every.file.of.the.card.at": "Todos los archivos del card a la vez, como un diff común.",
-  "ui.every.open.card.needs.a.sprint": "Toda tarjeta abierta necesita un sprint: llévalas todas o mueve las otras antes desde la tarjeta.",
+  "ui.every.open.card.needs.a.sprint":
+    "Toda tarjeta abierta necesita un sprint: llévalas todas o mueve las otras antes desde la tarjeta.",
   "ui.every.repository": "Todos los repositorios",
   "ui.every.session": "toda sesión",
   "ui.everyday.code": "código del día a día",
@@ -728,7 +777,8 @@ export const catalogEs = {
   "ui.examples": "Ejemplos",
   "ui.execution.log": "Registro de ejecución",
   "ui.expected.behavior": "Comportamiento esperado",
-  "ui.explain.the.request.as.you.would": "Explica el pedido como lo harías al equipo: el problema, a quién afecta, ejemplos, reglas, qué queda fuera…",
+  "ui.explain.the.request.as.you.would":
+    "Explica el pedido como lo harías al equipo: el problema, a quién afecta, ejemplos, reglas, qué queda fuera…",
   "ui.extract.the.statement.validation.into.its": "Extrae la validación del extracto a un método propio, con prueba",
   "ui.failed": "falló",
   "ui.failed.2": "{n} falló",
@@ -743,7 +793,8 @@ export const catalogEs = {
   "ui.failure.recorded": "Fallo registrado",
   "ui.fast.and.cheap": "rápido y barato",
   "ui.feature.bug.or.hotfix": "Feature, bug o hotfix",
-  "ui.feature.bug.or.hotfix.goes.through": "Feature, bug o hotfix. Pasa por el flujo: refinamiento, planificación, implementación, revisión y release, con tus aprobaciones.",
+  "ui.feature.bug.or.hotfix.goes.through":
+    "Feature, bug o hotfix. Pasa por el flujo: refinamiento, planificación, implementación, revisión y release, con tus aprobaciones.",
   "ui.feature.flag": "Feature flag",
   "ui.fetch": "Buscar {id}",
   "ui.fetch.from.tracker": "Buscar en el tracker",
@@ -758,11 +809,14 @@ export const catalogEs = {
   "ui.files.and.git": "Archivos y Git",
   "ui.files.optional": "Archivos (opcional)",
   "ui.files.show.up.here.once.this": "Los archivos aparecen aquí cuando empiece la implementación de esta task.",
-  "ui.files.that.changed.without.being.in": "Archivos que cambiaron sin estar en el plan de ninguna task: revisa si debían cambiar o si algo escapó del plan.",
+  "ui.files.that.changed.without.being.in":
+    "Archivos que cambiaron sin estar en el plan de ninguna task: revisa si debían cambiar o si algo escapó del plan.",
   "ui.files.touched": "Archivos tocados",
   "ui.files.up.to.date": "Archivos al día",
-  "ui.fills.agents.md.architecture.conventions.so": "Rellena AGENTS.md (arquitectura, convenciones) para que los agentes entiendan el proyecto antes de escribir.",
-  "ui.fills.agents.md.architecture.conventions.so.2": "Rellena AGENTS.md (arquitectura, convenciones) para que los agentes entiendan el proyecto antes de escribir.",
+  "ui.fills.agents.md.architecture.conventions.so":
+    "Rellena AGENTS.md (arquitectura, convenciones) para que los agentes entiendan el proyecto antes de escribir.",
+  "ui.fills.agents.md.architecture.conventions.so.2":
+    "Rellena AGENTS.md (arquitectura, convenciones) para que los agentes entiendan el proyecto antes de escribir.",
   "ui.filter.by.status": "Filtrar por situación",
   "ui.filter.by.status.2": "Filtrar por situación",
   "ui.filter.files": "Filtrar archivos",
@@ -806,8 +860,10 @@ export const catalogEs = {
   "ui.for": "hace {t}",
   "ui.for.size": "según el tamaño {size}",
   "ui.for.the.size.you.chose": "según el tamaño que elegiste",
-  "ui.four.stages.meanwhile.cards.and.sessions": "Cuatro etapas. Mientras tanto, cards y sesiones esperan; el resto del studio funciona.",
-  "ui.four.stages.meanwhile.cards.and.sessions.2": "Cuatro etapas. Mientras tanto, cards y sesiones esperan; el resto del studio funciona.",
+  "ui.four.stages.meanwhile.cards.and.sessions":
+    "Cuatro etapas. Mientras tanto, cards y sesiones esperan; el resto del studio funciona.",
+  "ui.four.stages.meanwhile.cards.and.sessions.2":
+    "Cuatro etapas. Mientras tanto, cards y sesiones esperan; el resto del studio funciona.",
   "ui.from": "de {source}",
   "ui.from.2": "de",
   "ui.from.another.sprint": "{n} de otro sprint",
@@ -842,8 +898,10 @@ export const catalogEs = {
   "ui.global.all.projects.card.s.total.2": "Global, todos los proyectos · {n} card(s) en total",
   "ui.global.all.projects.follows.numbering.sprint": "Global, todos los proyectos · sigue la numeración: Sprint {id}",
   "ui.global.all.projects.follows.numbering.sprint.2": "Global, todos los proyectos · sigue la numeración: Sprint {id}",
-  "ui.global.settings.apply.to.every.project": "Globales: aplican a todos los proyectos de esta máquina. Todo card nace en una sprint; una sprint sin cards puede eliminarse.",
-  "ui.global.settings.apply.to.every.project.2": "Globales: aplican a todos los proyectos de esta máquina. Todo card nace en una sprint; una sprint sin cards puede eliminarse.",
+  "ui.global.settings.apply.to.every.project":
+    "Globales: aplican a todos los proyectos de esta máquina. Todo card nace en una sprint; una sprint sin cards puede eliminarse.",
+  "ui.global.settings.apply.to.every.project.2":
+    "Globales: aplican a todos los proyectos de esta máquina. Todo card nace en una sprint; una sprint sin cards puede eliminarse.",
   "ui.go": "Ir",
   "ui.go.to": "Ir a",
   "ui.go.to.2": "Ir a",
@@ -886,8 +944,10 @@ export const catalogEs = {
   "ui.hover.a.card.s.lane.to.2": "Pasa el ratón sobre el carril de un card para ver el estado.",
   "ui.hover.to.see.the.chain.click": "Pasa el mouse para ver la cadena; haz clic para abrir.",
   "ui.how.a.session.works": "Cómo funciona una sesión",
-  "ui.how.agents.move.through.the.card": "Cómo avanzan los agentes por el card. Ninguna de las dos aprueba nada por ti.",
-  "ui.how.agents.move.through.the.card.2": "Cómo avanzan los agentes por el card. Ninguna de las dos aprueba nada por ti.",
+  "ui.how.agents.move.through.the.card":
+    "Cómo avanzan los agentes por el card. Ninguna de las dos aprueba nada por ti.",
+  "ui.how.agents.move.through.the.card.2":
+    "Cómo avanzan los agentes por el card. Ninguna de las dos aprueba nada por ti.",
   "ui.how.it.was.done": "Cómo se hizo",
   "ui.how.to.reproduce": "Cómo reproducir",
   "ui.how.to.show": "Cómo mostrar",
@@ -895,11 +955,13 @@ export const catalogEs = {
   "ui.how.to.work.in.this.repository": "Cómo trabajar en este repositorio",
   "ui.ideal": "ideal",
   "ui.idle.or.waiting": "Parado o en espera",
-  "ui.if.something.is.off.send.it": "Si algo no está bien, devuélvelo con el motivo: el agente lo rehace leyendo lo que escribiste.",
+  "ui.if.something.is.off.send.it":
+    "Si algo no está bien, devuélvelo con el motivo: el agente lo rehace leyendo lo que escribiste.",
   "ui.impact": "Impacto",
   "ui.implementation": "Implementación",
   "ui.in.lines.of": "En las líneas {from}–{to} de {name}: ",
-  "ui.in.orch.config.json.in.git": "En .orch/config.json, en git: vale para todos y se vuelve un cambio para que hagas commit.",
+  "ui.in.orch.config.json.in.git":
+    "En .orch/config.json, en git: vale para todos y se vuelve un cambio para que hagas commit.",
   "ui.in.out": "{i} entrada · {o} salida",
   "ui.in.out.2": "{in} entrada · {out} salida",
   "ui.in.production": "En producción",
@@ -912,7 +974,8 @@ export const catalogEs = {
   "ui.in.sprint.2": "en la sprint",
   "ui.in.staging": "En homologación",
   "ui.in.the.same.folder.as.this": "En la misma carpeta de este comando",
-  "ui.in.the.technical.analysis.decisions.marked": "En el análisis técnico, las decisiones marcadas ADR tienen el botón Promover a ADR: la decisión se vuelve un ADR con su card de origen.",
+  "ui.in.the.technical.analysis.decisions.marked":
+    "En el análisis técnico, las decisiones marcadas ADR tienen el botón Promover a ADR: la decisión se vuelve un ADR con su card de origen.",
   "ui.in.the.terminal": "en la terminal",
   "ui.in.this.repository": "En este repositorio",
   "ui.in.your.home.folder.a.project": "En tu carpeta personal, un proyecto o una tarjeta",
@@ -921,15 +984,18 @@ export const catalogEs = {
   "ui.install.claude.code.to.run.the": "Instala Claude Code para hacer el análisis.",
   "ui.install.the.cli.the.studio.and": "Instalar el CLI, el studio y la app",
   "ui.installed.from": "Instalado desde",
-  "ui.installs.the.new.version.and.if": "Instala la versión nueva y, si quieres, actualiza los archivos de Orch Studio en los proyectos. El studio se reinicia al final.",
+  "ui.installs.the.new.version.and.if":
+    "Instala la versión nueva y, si quieres, actualiza los archivos de Orch Studio en los proyectos. El studio se reinicia al final.",
   "ui.integration": "integración",
   "ui.integration.environment": "Entorno de integración",
   "ui.interface": "Interfaz",
-  "ui.it.fills.agents.md.and.orch": "Llena AGENTS.md y .orch/context/ (qué hace el sistema, arquitectura, convenciones). Tarda unos minutos; puedes seguir usando el studio.",
+  "ui.it.fills.agents.md.and.orch":
+    "Llena AGENTS.md y .orch/context/ (qué hace el sistema, arquitectura, convenciones). Tarda unos minutos; puedes seguir usando el studio.",
   "ui.it.has.no.cards.in.any": "No tiene cards en ningún proyecto",
   "ui.it.has.no.cards.in.any.2": "No tiene cards en ningún proyecto",
   "ui.it.is.your.id.in.orch": "es tu id en orch",
-  "ui.it.leaves.the.team.s.calendar": "Sale del calendario del equipo. El cambio queda en .orch/sprints.json para que hagas commit.",
+  "ui.it.leaves.the.team.s.calendar":
+    "Sale del calendario del equipo. El cambio queda en .orch/sprints.json para que hagas commit.",
   "ui.it.starts.after.refinement.is.approved": "Empieza después de aprobar el refinamiento.",
   "ui.it.stays.with.the.card.and": "Queda junto al card y el agente lo lee antes de refinar.",
   "ui.item.validated.items.validated": "{n} ítem validado|{n} ítems validados",
@@ -980,7 +1046,8 @@ export const catalogEs = {
   "ui.loading.your.projects.2": "Cargando tus proyectos…",
   "ui.low.need": "necesidad baja",
   "ui.machine": "Máquina",
-  "ui.machine.and.repository.checked.cards.and": "Máquina y repositorio verificados: tarjetas y sesiones pueden empezar.",
+  "ui.machine.and.repository.checked.cards.and":
+    "Máquina y repositorio verificados: tarjetas y sesiones pueden empezar.",
   "ui.main.navigation": "Navegación principal",
   "ui.makes.a.minimal.call.to.each": "Hace una llamada mínima a cada modelo",
   "ui.manage.projects": "Gestionar proyectos",
@@ -1000,7 +1067,8 @@ export const catalogEs = {
   "ui.minimal.context": "Contexto mínimo",
   "ui.missing.from.agents.md": "Falta en AGENTS.md: {missing}.",
   "ui.missing.from.agents.md.2": "Falta en AGENTS.md: {missing}.",
-  "ui.missing.in.agents.md.with.it": "Falta en AGENTS.md: {missing}. Con eso los agentes entienden el proyecto antes de escribir.",
+  "ui.missing.in.agents.md.with.it":
+    "Falta en AGENTS.md: {missing}. Con eso los agentes entienden el proyecto antes de escribir.",
   "ui.model": "Modelo",
   "ui.model.choice": "Elección del modelo",
   "ui.model.for": "Modelo de {skill}",
@@ -1058,8 +1126,10 @@ export const catalogEs = {
   "ui.no.activity.recorded.yet": "Ninguna actividad registrada aún.",
   "ui.no.activity.recorded.yet.2": "Ninguna actividad registrada aún.",
   "ui.no.agent.running": "Ningún agente ejecutándose",
-  "ui.no.agents.running.when.a.card": "Ningún agente en ejecución. Cuando un card esté en curso, la acción más reciente del agente aparece aquí.",
-  "ui.no.agents.running.when.a.card.2": "Ningún agente en ejecución. Cuando un card esté en curso, la acción más reciente del agente aparece aquí.",
+  "ui.no.agents.running.when.a.card":
+    "Ningún agente en ejecución. Cuando un card esté en curso, la acción más reciente del agente aparece aquí.",
+  "ui.no.agents.running.when.a.card.2":
+    "Ningún agente en ejecución. Cuando un card esté en curso, la acción más reciente del agente aparece aquí.",
   "ui.no.answer": "sin respuesta",
   "ui.no.card": "ninguna tarjeta",
   "ui.no.card.2": "Ningún card",
@@ -1102,7 +1172,8 @@ export const catalogEs = {
   "ui.no.sessions.yet": "Ninguna sesión aún.",
   "ui.no.sprint.covers.today": "Ninguna sprint cubre hoy",
   "ui.no.sprint.covers.today.2": "Ninguna sprint cubre hoy",
-  "ui.no.sprint.covers.today.new.cards": "Ningún sprint cubre hoy: las tarjetas nuevas necesitan uno. Crea el próximo en Nuevo sprint.",
+  "ui.no.sprint.covers.today.new.cards":
+    "Ningún sprint cubre hoy: las tarjetas nuevas necesitan uno. Crea el próximo en Nuevo sprint.",
   "ui.no.sprint.create.the.next.one": "Sin sprint: crea la próxima",
   "ui.no.sprint.in.this.filter": "Ningún sprint en este filtro.",
   "ui.no.sprint.today": "sin sprint hoy",
@@ -1121,7 +1192,8 @@ export const catalogEs = {
   "ui.no.tests.linked.to.this.layer": "Ninguna prueba ligada a esta capa",
   "ui.no.tests.yet": "Aún sin pruebas",
   "ui.no.verdict.yet": "Aún sin veredicto",
-  "ui.nobody.set.it.yet.the.model": "Nadie lo definió aún: el modelo lo sugiere en el refinamiento y tú lo confirmas al aprobar. Hasta entonces el flujo usa medium.",
+  "ui.nobody.set.it.yet.the.model":
+    "Nadie lo definió aún: el modelo lo sugiere en el refinamiento y tú lo confirmas al aprobar. Hasta entonces el flujo usa medium.",
   "ui.non.functional.requirements": "Requisitos no funcionales",
   "ui.non.urgent.defect": "Defecto sin urgencia",
   "ui.none": "ninguno",
@@ -1130,7 +1202,8 @@ export const catalogEs = {
   "ui.none.yet": "ninguno aún",
   "ui.none.yet.2": "ninguno aún",
   "ui.not.an.orch.project.yet": "Todavía no es un proyecto de orch",
-  "ui.not.an.orch.project.yet.preparing": "Todavía no es un proyecto de orch. Preparar crea .orch/, los agentes y las skills y lee el stack.",
+  "ui.not.an.orch.project.yet.preparing":
+    "Todavía no es un proyecto de orch. Preparar crea .orch/, los agentes y las skills y lee el stack.",
   "ui.not.checked.yet": "Aún no verificado.",
   "ui.not.checked.yet.2": "Aún no verificado",
   "ui.not.deployed": "no publicado",
@@ -1150,23 +1223,29 @@ export const catalogEs = {
   "ui.not.yet": "aún no",
   "ui.nothing.awaiting.a.decision": "Nada esperando decisión",
   "ui.nothing.being.validated": "nada validándose ahora",
-  "ui.nothing.blocks.the.work.the.warnings": "Nada bloquea el trabajo. Los avisos de abajo mejoran lo que hacen los agentes.",
-  "ui.nothing.changed.yet.when.the.agent": "Nada cambió aún. Cuando el agente modifique un archivo, el diff aparece aquí.",
+  "ui.nothing.blocks.the.work.the.warnings":
+    "Nada bloquea el trabajo. Los avisos de abajo mejoran lo que hacen los agentes.",
+  "ui.nothing.changed.yet.when.the.agent":
+    "Nada cambió aún. Cuando el agente modifique un archivo, el diff aparece aquí.",
   "ui.nothing.delivered.yet": "Nada entregado aún",
-  "ui.nothing.enters.the.git.history.without": "Nada entra en el historial de git sin ti. ¿No te gustó? Pide un ajuste: el agente cambia los archivos aquí al lado y haces commit después.",
+  "ui.nothing.enters.the.git.history.without":
+    "Nada entra en el historial de git sin ti. ¿No te gustó? Pide un ajuste: el agente cambia los archivos aquí al lado y haces commit después.",
   "ui.nothing.found": "Nada encontrado",
   "ui.nothing.found.for": "Nada encontrado para “{q}”.",
   "ui.nothing.found.for.2": "Nada encontrado para “{q}”.",
   "ui.nothing.here.yet": "Nada aquí todavía",
   "ui.nothing.in.staging": "Nada en homologación",
-  "ui.nothing.in.the.journal.yet.commands": "Nada en el journal todavía: los comandos aparecen aquí cuando presionas Enter en un terminal o un agente termina una etapa.",
+  "ui.nothing.in.the.journal.yet.commands":
+    "Nada en el journal todavía: los comandos aparecen aquí cuando presionas Enter en un terminal o un agente termina una etapa.",
   "ui.nothing.in.this.filter": "Nada en este filtro",
   "ui.nothing.in.this.filter.2": "Nada en este filtro",
   "ui.nothing.in.validation": "nada en validación",
   "ui.nothing.in.validation.2": "nada en validación",
   "ui.nothing.is.waiting.for.you.agents": "Nada te espera: los agentes pueden seguir.",
-  "ui.nothing.needs.your.decision.when.an": "Ninguna decisión te espera. Cuando un agente te necesite o un card se detenga, aparece aquí y en la campana.",
-  "ui.nothing.needs.your.decision.when.an.2": "Ninguna decisión te espera. Cuando un agente te necesite o un card se detenga, aparece aquí y en la campana.",
+  "ui.nothing.needs.your.decision.when.an":
+    "Ninguna decisión te espera. Cuando un agente te necesite o un card se detenga, aparece aquí y en la campana.",
+  "ui.nothing.needs.your.decision.when.an.2":
+    "Ninguna decisión te espera. Cuando un agente te necesite o un card se detenga, aparece aquí y en la campana.",
   "ui.nothing.on.its.way.to.production": "Nada camino a producción",
   "ui.nothing.open": "nada abierto",
   "ui.nothing.pending": "nada pendiente",
@@ -1181,7 +1260,8 @@ export const catalogEs = {
   "ui.nothing.to.review.yet": "Nada para revisar aún",
   "ui.nothing.waiting": "nada esperando",
   "ui.nothing.waiting.for.you": "Nada esperándote",
-  "ui.nothing.was.lost.when.the.limit": "No se perdió nada: cuando vuelva el límite, intenta de nuevo y el agente sigue donde se quedó.",
+  "ui.nothing.was.lost.when.the.limit":
+    "No se perdió nada: cuando vuelva el límite, intenta de nuevo y el agente sigue donde se quedó.",
   "ui.notifications": "Notificaciones",
   "ui.now": "ahora",
   "ui.now.2": " · ahora",
@@ -1209,7 +1289,8 @@ export const catalogEs = {
   "ui.of.the.total": "{p}% del total",
   "ui.of.validated": "{done} de {total} validados",
   "ui.off": "{n} libres",
-  "ui.off.the.card.is.created.on": "Desactivado: la tarjeta queda creada en Inicio, esperando. La empiezas cuando quieras con Empezar el refinamiento en la tarjeta. Útil para crear varias tarjetas antes de poner a trabajar a los agentes o para revisar el pedido primero.",
+  "ui.off.the.card.is.created.on":
+    "Desactivado: la tarjeta queda creada en Inicio, esperando. La empiezas cuando quieras con Empezar el refinamiento en la tarjeta. Útil para crear varias tarjetas antes de poner a trabajar a los agentes o para revisar el pedido primero.",
   "ui.off.the.card.stays.on.home": "Desactivado: el card permanece en Inicio hasta que lo inicies.",
   "ui.off.the.card.stays.on.home.2": "Desactivado: el card permanece en Inicio hasta que lo inicies.",
   "ui.off.the.card.waits.until.you": "Desactivado: el card espera a que hagas clic en Continuar con los agentes.",
@@ -1217,34 +1298,48 @@ export const catalogEs = {
   "ui.offline": "sin conexión",
   "ui.offline.2": "sin conexión",
   "ui.ok": "ok",
-  "ui.on.agents.read.the.request.and": "Activado: los agentes leen el pedido y escriben la spec en cuanto nace el card.",
-  "ui.on.agents.read.the.request.and.2": "Activado: los agentes leen el pedido y escriben la spec en cuanto nace el card.",
-  "ui.on.as.soon.as.you.create": "Activado: en cuanto creas la tarjeta, los agentes leen el pedido y escriben la spec, y la tarjeta va directo al seguimiento en vivo.",
+  "ui.on.agents.read.the.request.and":
+    "Activado: los agentes leen el pedido y escriben la spec en cuanto nace el card.",
+  "ui.on.agents.read.the.request.and.2":
+    "Activado: los agentes leen el pedido y escriben la spec en cuanto nace el card.",
+  "ui.on.as.soon.as.you.create":
+    "Activado: en cuanto creas la tarjeta, los agentes leen el pedido y escriben la spec, y la tarjeta va directo al seguimiento en vivo.",
   "ui.on.pro.and.max.plans.the": "En los planes Pro y Max el costo es una estimación a precio de API.",
   "ui.on.pro.and.max.plans.this": "En los planes Pro y Max es una estimación a precio de API",
   "ui.on.pro.and.max.plans.this.2": "En los planes Pro y Max es una estimación a precio de API",
   "ui.on.this.machine": "En esta máquina",
   "ui.on.when.you.approve.a.stage": "Activado: al aprobar una etapa, los agentes empiezan la siguiente solos.",
   "ui.on.when.you.approve.a.stage.2": "Activado: al aprobar una etapa, los agentes empiezan la siguiente solos.",
-  "ui.on.when.you.approve.a.step": "Activado: al aprobar una etapa, los agentes empiezan la siguiente solos. Desactivado: el card espera a que hagas clic en Continuar con los agentes.",
-  "ui.on.windows.use.the.system.terminal": "En Windows, usa el terminal del sistema: el journal muestra lo que ejecutaron los agentes.",
+  "ui.on.when.you.approve.a.step":
+    "Activado: al aprobar una etapa, los agentes empiezan la siguiente solos. Desactivado: el card espera a que hagas clic en Continuar con los agentes.",
+  "ui.on.windows.use.the.system.terminal":
+    "En Windows, usa el terminal del sistema: el journal muestra lo que ejecutaron los agentes.",
   "ui.one.day.less": "Un día menos",
   "ui.one.decision.per.line": "una decisión por línea",
   "ui.one.decision.per.line.oldest.first": "una decisión por línea, la más antigua primero",
   "ui.one.decision.per.line.oldest.first.2": "una decisión por línea, la más antigua primero",
   "ui.one.model.for.every.stage": "Un solo modelo para todas las etapas.",
   "ui.one.model.for.every.stage.2": "Un solo modelo para todas las etapas.",
-  "ui.one.model.for.every.step.easy": "Un solo modelo para todas las etapas. Fácil de prever, pero pagas Opus donde Haiku bastaría, o al revés.",
+  "ui.one.model.for.every.step.easy":
+    "Un solo modelo para todas las etapas. Fácil de prever, pero pagas Opus donde Haiku bastaría, o al revés.",
   "ui.one.more.day": "Un día más",
-  "ui.one.off.changes.without.a.card": "Cambios puntuales sin card: conversas, el agente cambia el código, lees el diff y haces commit. Queda trazado como SESSION-n.",
-  "ui.one.self.contained.prompt.per.task": "Un prompt autocontenido por task: contexto mínimo, pruebas a pasar y criterio de terminado.",
-  "ui.one.task.at.a.time.the": "Una task por vez: el criterio que prueba, cómo la hicieron los agentes y el diff. Al terminar, márcala como revisada y sigue a la siguiente (J/K).",
-  "ui.one.task.at.a.time.the.2": "Una task a la vez: el criterio que demuestra, cómo la hicieron los agentes y el diff. J/K cambia de capa; V marca como revisada.",
-  "ui.one.task.at.a.time.the.3": "Una task a la vez: el criterio que demuestra, cómo la hicieron los agentes y el diff. J/K cambia de capa; V marca como revisada.",
-  "ui.only.on.this.machine.config.orch": "Solo en esta máquina (~/.config/orch), fuera de git. Gana sobre lo que eligió el equipo.",
-  "ui.only.orch.studio.files.change.each": "Solo cambian los archivos de Orch Studio. El contexto, la configuración y las tarjetas de cada proyecto quedan igual.",
+  "ui.one.off.changes.without.a.card":
+    "Cambios puntuales sin card: conversas, el agente cambia el código, lees el diff y haces commit. Queda trazado como SESSION-n.",
+  "ui.one.self.contained.prompt.per.task":
+    "Un prompt autocontenido por task: contexto mínimo, pruebas a pasar y criterio de terminado.",
+  "ui.one.task.at.a.time.the":
+    "Una task por vez: el criterio que prueba, cómo la hicieron los agentes y el diff. Al terminar, márcala como revisada y sigue a la siguiente (J/K).",
+  "ui.one.task.at.a.time.the.2":
+    "Una task a la vez: el criterio que demuestra, cómo la hicieron los agentes y el diff. J/K cambia de capa; V marca como revisada.",
+  "ui.one.task.at.a.time.the.3":
+    "Una task a la vez: el criterio que demuestra, cómo la hicieron los agentes y el diff. J/K cambia de capa; V marca como revisada.",
+  "ui.only.on.this.machine.config.orch":
+    "Solo en esta máquina (~/.config/orch), fuera de git. Gana sobre lo que eligió el equipo.",
+  "ui.only.orch.studio.files.change.each":
+    "Solo cambian los archivos de Orch Studio. El contexto, la configuración y las tarjetas de cada proyecto quedan igual.",
   "ui.only.so.you.know.where.you": "Solo para que sepas dónde paraste: no aprueba ni cambia nada en el card",
-  "ui.only.the.orch.studio.files.change": "Solo cambian los archivos de Orch Studio. El contexto, la configuración y las tarjetas de cada proyecto quedan igual.",
+  "ui.only.the.orch.studio.files.change":
+    "Solo cambian los archivos de Orch Studio. El contexto, la configuración y las tarjetas de cada proyecto quedan igual.",
   "ui.only.the.refined.card.and.the": "solo el card refinado y el plan",
   "ui.only.this.one": "Solo este ({name})",
   "ui.only.this.repository": "Solo este repositorio",
@@ -1259,19 +1354,23 @@ export const catalogEs = {
   "ui.open.9": "Abrir {name}",
   "ui.open.a.folder.on.this.machine": "Abrir una carpeta de esta máquina o crear una desde cero",
   "ui.open.a.git.repository.folder.if": "Abre la carpeta de un repositorio git. Si aún no usa orch, lo preparamos.",
-  "ui.open.a.project.to.pick.the": "Abre un proyecto para elegir los modelos: cada proyecto tiene las reglas de su equipo.",
+  "ui.open.a.project.to.pick.the":
+    "Abre un proyecto para elegir los modelos: cada proyecto tiene las reglas de su equipo.",
   "ui.open.a.project.to.see.its": "Abre un proyecto para ver su salud y la de la máquina.",
   "ui.open.a.shell.in.the.project": "Abre un shell en el proyecto, en la carpeta de un card o en tu carpeta personal.",
-  "ui.open.a.shell.in.your.home": "Abre un shell en tu carpeta personal, en un proyecto o en la carpeta de una tarjeta.",
+  "ui.open.a.shell.in.your.home":
+    "Abre un shell en tu carpeta personal, en un proyecto o en la carpeta de una tarjeta.",
   "ui.open.a.terminal.in": "Abrir un terminal en…",
   "ui.open.again": "{id} abierta de nuevo",
   "ui.open.another.project": "Abrir otro proyecto",
   "ui.open.another.project.2": "Abrir otro proyecto…",
-  "ui.open.any.file.on.the.left": "Abre cualquier archivo a la izquierda, modificado o no. Haz clic en los números de línea para citarlas en el chat.",
+  "ui.open.any.file.on.the.left":
+    "Abre cualquier archivo a la izquierda, modificado o no. Haz clic en los números de línea para citarlas en el chat.",
   "ui.open.card": "Abrir el card",
   "ui.open.card.2": "Abrir card",
   "ui.open.card.3": "Abrir card",
-  "ui.open.cards.move.to.another.sprint": "Las tarjetas abiertas pasan a otro sprint y cada una registra el cambio. Las entregadas y las métricas quedan aquí.",
+  "ui.open.cards.move.to.another.sprint":
+    "Las tarjetas abiertas pasan a otro sprint y cada una registra el cambio. Las entregadas y las métricas quedan aquí.",
   "ui.open.cards.move.to.another.sprint.2": "Las tarjetas abiertas pasan a otro sprint. Cada una registra el cambio.",
   "ui.open.cards.per.day": "Tarjetas abiertas por día",
   "ui.open.cards.per.day.today.of": "Tarjetas abiertas por día: hoy {n} de {total}",
@@ -1282,7 +1381,8 @@ export const catalogEs = {
   "ui.open.health": "Abrir la salud",
   "ui.open.ideal": "{day}: {n} abierta(s), ideal {ideal}",
   "ui.open.in.editor": "Abrir en el editor",
-  "ui.open.in.the.editor.show.the": "Abrir en el editor, mostrar la carpeta, actualizar los archivos de Orch Studio, quitar de la lista",
+  "ui.open.in.the.editor.show.the":
+    "Abrir en el editor, mostrar la carpeta, actualizar los archivos de Orch Studio, quitar de la lista",
   "ui.open.in.the.studio": "Abrir {file} en el studio",
   "ui.open.open": "{n} abierto|{n} abiertos",
   "ui.open.project": "Abrir proyecto",
@@ -1293,7 +1393,8 @@ export const catalogEs = {
   "ui.open.review.2": "Abrir revisión",
   "ui.open.shells.and.claude.code": "{n} abierto(s) · shells y Claude Code",
   "ui.open.terminals": "Terminales abiertos",
-  "ui.open.the.link.orch.serve.printed": "Abre el enlace que orch serve mostró en la terminal. Trae la clave de esta sesión, y solo quien inició el servidor lo tiene.",
+  "ui.open.the.link.orch.serve.printed":
+    "Abre el enlace que orch serve mostró en la terminal. Trae la clave de esta sesión, y solo quien inició el servidor lo tiene.",
   "ui.open.the.profile": "Abrir el perfil",
   "ui.open.the.project": "Abrir el proyecto",
   "ui.open.the.sprint": "Abrir el sprint",
@@ -1311,15 +1412,18 @@ export const catalogEs = {
   "ui.orch.2": "orch",
   "ui.orch.3": "orch",
   "ui.orch.commands": "Comandos de orch",
-  "ui.orch.doctor.for.this.machine.and": "El orch doctor de esta máquina y este repositorio. Con un pendiente obligatorio, orch no ejecuta nada.",
-  "ui.orch.doctor.for.this.machine.and.2": "orch doctor de esta máquina y este repositorio. Con un pendiente obligatorio, orch no ejecuta nada.",
+  "ui.orch.doctor.for.this.machine.and":
+    "El orch doctor de esta máquina y este repositorio. Con un pendiente obligatorio, orch no ejecuta nada.",
+  "ui.orch.doctor.for.this.machine.and.2":
+    "orch doctor de esta máquina y este repositorio. Con un pendiente obligatorio, orch no ejecuta nada.",
   "ui.orch.doctor.of.this.machine.and": "orch doctor de esta máquina y este repositorio",
   "ui.orch.has.new.changes": "Hay cambios nuevos en orch",
   "ui.orch.is.stopped.in.this.project": "orch está detenido en este proyecto",
   "ui.orch.is.up.to.date": "orch {v} está al día",
   "ui.orch.or.python.changed": "orch o Python cambiaron",
   "ui.orch.run.output": "Salida de orch run",
-  "ui.orch.runs.but.no.card.and": "orch funciona, pero ninguna tarjeta ni sesión empieza antes del análisis del proyecto: es lo que hace que los agentes entiendan el código antes de escribir.",
+  "ui.orch.runs.but.no.card.and":
+    "orch funciona, pero ninguna tarjeta ni sesión empieza antes del análisis del proyecto: es lo que hace que los agentes entiendan el código antes de escribir.",
   "ui.orch.stopped": "orch detenido",
   "ui.orch.studio": "Orch Studio",
   "ui.orch.studio.at.has.1.file": "Orch Studio en {path} tiene 1 archivo que aún no se instaló.",
@@ -1332,10 +1436,14 @@ export const catalogEs = {
   "ui.orch.studio.files.update.files": "Actualización de archivos de Orch Studio: {n} archivos",
   "ui.orch.studio.mod": "Mod orch-studio",
   "ui.orch.studio.projects": "Orch Studio · Proyectos",
-  "ui.orch.studio.skill.s.changed.in": "{n} skill(s) de Orch Studio cambiaron en esta versión y se liberan antes de instalar, como patch y a tu nombre, con la nota del CHANGELOG: {names}.",
-  "ui.orch.studio.skill.s.changed.in.2": "{n} skill(s) de Orch Studio cambiaron en esta versión y se liberan antes de instalar, como patch y a tu nombre, con la nota del CHANGELOG: {names}.",
-  "ui.orch.studio.skill.s.changed.without": "{n} skill(s) de Orch Studio cambiaron sin versión: la actualización las libera y las lleva a los proyectos.",
-  "ui.orch.studio.skill.s.changed.without.2": "{n} skill(s) de Orch Studio cambiaron sin versión: la actualización las libera y las lleva a los proyectos.",
+  "ui.orch.studio.skill.s.changed.in":
+    "{n} skill(s) de Orch Studio cambiaron en esta versión y se liberan antes de instalar, como patch y a tu nombre, con la nota del CHANGELOG: {names}.",
+  "ui.orch.studio.skill.s.changed.in.2":
+    "{n} skill(s) de Orch Studio cambiaron en esta versión y se liberan antes de instalar, como patch y a tu nombre, con la nota del CHANGELOG: {names}.",
+  "ui.orch.studio.skill.s.changed.without":
+    "{n} skill(s) de Orch Studio cambiaron sin versión: la actualización las libera y las lleva a los proyectos.",
+  "ui.orch.studio.skill.s.changed.without.2":
+    "{n} skill(s) de Orch Studio cambiaron sin versión: la actualización las libera y las lleva a los proyectos.",
   "ui.orch.update": "Actualización de orch",
   "ui.orch.works.on.git.repositories.run": "orch trabaja en repositorios git: ejecuta git init en la carpeta.",
   "ui.order": "Orden",
@@ -1375,7 +1483,8 @@ export const catalogEs = {
   "ui.pick.a.prompt": "Elige un prompt",
   "ui.pick.a.session.or.open.a": "Elige una sesión o abre una nueva",
   "ui.pick.the.card": "Elige el card",
-  "ui.pick.the.repository.folder.nothing.is": "Elige la carpeta del repositorio. No se copia nada: orch trabaja sobre sus archivos.",
+  "ui.pick.the.repository.folder.nothing.is":
+    "Elige la carpeta del repositorio. No se copia nada: orch trabaja sobre sus archivos.",
   "ui.pick.the.verdict.the.engine.already": "Elige el veredicto: el motor ya propuso uno",
   "ui.pipeline": "Pipeline",
   "ui.plan": "Planear",
@@ -1387,7 +1496,8 @@ export const catalogEs = {
   "ui.planning.approved": "Planificación aprobada",
   "ui.planning.hasn.t.started.yet": "La planificación aún no empezó",
   "ui.planning.in.progress": "Planificación en curso",
-  "ui.png.jpg.or.webp.the.studio": "PNG, JPG o WebP. El studio la recorta en cuadrado y la reduce a 256 px. Sin foto, quedan las iniciales.",
+  "ui.png.jpg.or.webp.the.studio":
+    "PNG, JPG o WebP. El studio la recorta en cuadrado y la reduce a 256 px. Sin foto, quedan las iniciales.",
   "ui.post.deploy.check": "Verificación post-deploy",
   "ui.postmortem": "Postmortem",
   "ui.prepare": "Preparar",
@@ -1464,15 +1574,18 @@ export const catalogEs = {
   "ui.read.the.diff.before.committing": "Lee el diff antes de hacer commit",
   "ui.read.the.diff.before.committing.2": "Lee el diff antes de hacer commit",
   "ui.read.the.diff.of.commit.it": "Lee el diff de {what}: haz commit, o pide un ajuste al agente antes.",
-  "ui.read.the.technical.analysis.test.plan": "Lee juntos el análisis técnico, el plan de pruebas y el plan de desarrollo",
+  "ui.read.the.technical.analysis.test.plan":
+    "Lee juntos el análisis técnico, el plan de pruebas y el plan de desarrollo",
   "ui.read.the.whole": "Leer {file} completo",
   "ui.read.the.whole.document": "Leer el documento completo",
   "ui.read.what.the.agent.changed.and": "Lee lo que cambió el agente y haz commit, o pide un ajuste antes",
   "ui.reading": "Lectura",
   "ui.reading.2": "Leyendo {x}",
   "ui.reading.the.code.and.the.delivered": "Leyendo el código y los cards entregados",
-  "ui.reads.all.prompts.together.answers.what": "Lee todos los prompts juntos, responde lo que el código ya responde y lleva solo decisiones al desarrollador.",
-  "ui.reads.the.code.and.delivered.cards": "Lee el código y las tarjetas entregadas y propone ADRs, reglas y memorias del proyecto.",
+  "ui.reads.all.prompts.together.answers.what":
+    "Lee todos los prompts juntos, responde lo que el código ya responde y lleva solo decisiones al desarrollador.",
+  "ui.reads.the.code.and.delivered.cards":
+    "Lee el código y las tarjetas entregadas y propone ADRs, reglas y memorias del proyecto.",
   "ui.reads.the.flow.s.numbers.and": "Lee los números del flujo y propone cambios en skills y plantillas.",
   "ui.ready.for.agents": "Listo para los agentes",
   "ui.ready.for.agents.2": "Listo para los agentes",
@@ -1493,7 +1606,8 @@ export const catalogEs = {
   "ui.record.staging.deploy": "Registrar publicación en homologación",
   "ui.record.verdict": "Registrar veredicto",
   "ui.recorded.the.verdict": "{who} registró el veredicto",
-  "ui.records.the.path.to.production.staging": "Registra el camino a producción: homologación, validación, deploy y rollback.",
+  "ui.records.the.path.to.production.staging":
+    "Registra el camino a producción: homologación, validación, deploy y rollback.",
   "ui.refine": "Refinar",
   "ui.refined.card": "Card refinado",
   "ui.refinement": "Refinamiento",
@@ -1566,8 +1680,10 @@ export const catalogEs = {
   "ui.rollout": "Rollout",
   "ui.root.cause": "Causa raíz",
   "ui.row.s.click.a.row.to": "{n} fila(s) · haz clic en una fila para ver el detalle",
-  "ui.row.s.the.journal.keeps.the": "{n} fila(s) · el journal guarda los comandos de los terminales y lo que los agentes ejecutaron en este proyecto",
-  "ui.row.s.the.journal.keeps.the.2": "{n} fila(s) · el journal guarda los comandos de los terminales y lo que los agentes ejecutaron en los proyectos",
+  "ui.row.s.the.journal.keeps.the":
+    "{n} fila(s) · el journal guarda los comandos de los terminales y lo que los agentes ejecutaron en este proyecto",
+  "ui.row.s.the.journal.keeps.the.2":
+    "{n} fila(s) · el journal guarda los comandos de los terminales y lo que los agentes ejecutaron en los proyectos",
   "ui.rule": "Regla",
   "ui.rules": "Reglas",
   "ui.run.doctor": "Ejecutar Doctor",
@@ -1589,7 +1705,8 @@ export const catalogEs = {
   "ui.save.to.git": "Guardar en git",
   "ui.saving": "Guardando…",
   "ui.saving.2": "Guardando…",
-  "ui.say.what.you.want.to.change": "Di qué quieres cambiar. El agente cambia los archivos y no hace commit: lees el diff y decides.",
+  "ui.say.what.you.want.to.change":
+    "Di qué quieres cambiar. El agente cambia los archivos y no hace commit: lees el diff y decides.",
   "ui.scenario": "Escenario",
   "ui.scenario.2": "Escenario",
   "ui.scenario.coverage": "Cobertura de escenarios",
@@ -1627,7 +1744,8 @@ export const catalogEs = {
   "ui.see.the.code.review": "Ver el code review",
   "ui.see.the.run": "Ver la ejecución",
   "ui.see.what.happened": "Ver qué pasó",
-  "ui.see.what.happened.live.then.try": "Mira lo que pasó en vivo y luego intenta de nuevo. Si hace falta, devuélvelo con lo que cambiar.",
+  "ui.see.what.happened.live.then.try":
+    "Mira lo que pasó en vivo y luego intenta de nuevo. Si hace falta, devuélvelo con lo que cambiar.",
   "ui.see.what.it.is.reading": "Ver qué está leyendo",
   "ui.see.what.it.is.reading.2": "Ver qué está leyendo",
   "ui.select.line": "Seleccionar la línea {n}",
@@ -1649,16 +1767,24 @@ export const catalogEs = {
   "ui.sessions": "Sesiones",
   "ui.sessions.with.the.agent": "Sesiones con el agente",
   "ui.set.up.for.orch": "Preparar para orch",
-  "ui.sets.how.much.documentation.the.card": "· define cuánta documentación genera el card; cámbialo en el texto si hace falta.",
+  "ui.sets.how.much.documentation.the.card":
+    "· define cuánta documentación genera el card; cámbialo en el texto si hace falta.",
   "ui.sets.how.much.documentation.the.card.2": "define cuánta documentación genera el card",
   "ui.settings": "Configuración",
   "ui.setup.stages": "Etapas de preparación",
   "ui.setup.stages.2": "Etapas de preparación",
   "ui.several.modules.data.or.contracts": "varios módulos, datos o contratos",
   "ui.severity": "Severidad",
+  "ui.attention.placeholder.body":
+    "La cola completa llega en el próximo release. Mientras tanto, abre un proyecto o revisa en inicio lo que te espera.",
+  "ui.shell.more": "Más",
+  "ui.shell.section.general": "General",
+  "ui.shell.swipe.hint": "Desliza hacia el lado",
   "ui.shells.and.claude.code.in.tabs": "Shells y Claude Code, en pestañas",
-  "ui.shells.in.your.home.folder.projects": "Shells en tu carpeta personal, en los proyectos y tarjetas, y Claude Code, en pestañas. Siguen corriendo al cambiar de pantalla.",
-  "ui.shells.of.the.project.and.its": "Shells del proyecto y de sus cards y Claude Code, en pestañas. Siguen corriendo cuando cambias de pantalla.",
+  "ui.shells.in.your.home.folder.projects":
+    "Shells en tu carpeta personal, en los proyectos y tarjetas, y Claude Code, en pestañas. Siguen corriendo al cambiar de pantalla.",
+  "ui.shells.of.the.project.and.its":
+    "Shells del proyecto y de sus cards y Claude Code, en pestañas. Siguen corriendo cuando cambias de pantalla.",
   "ui.ship": "Entregar",
   "ui.shipped": "Entregado",
   "ui.shipped.2": "Entregados",
@@ -1669,8 +1795,9 @@ export const catalogEs = {
   "ui.shipped.stay.in.it.with.metrics": "{n} entregado(s) permanece(n) en ella, con las métricas",
   "ui.shipped.stay.in.it.with.metrics.2": "{n} entregado(s) permanece(n) en ella, con las métricas",
   "ui.shipped.stay.in.it.with.the": "{n} entregada(s) quedan en él, con las métricas",
-  "ui.short.and.clear.money.is.always": "Corto y claro: \"El dinero siempre es long en centavos\".",
-  "ui.short.facts.about.the.project.that": "Hechos cortos del proyecto que evitan retrabajo: dónde está algo, qué no se toca, un paso que siempre falta.",
+  "ui.short.and.clear.money.is.always": 'Corto y claro: "El dinero siempre es long en centavos".',
+  "ui.short.facts.about.the.project.that":
+    "Hechos cortos del proyecto que evitan retrabajo: dónde está algo, qué no se toca, un paso que siempre falta.",
   "ui.show": "Mostrar",
   "ui.show.2": "Mostrar",
   "ui.show.all": "Mostrar todo",
@@ -1686,7 +1813,8 @@ export const catalogEs = {
   "ui.since": "Desde",
   "ui.since.created": "desde la creación",
   "ui.since.created.2": "{t} desde la creación",
-  "ui.since.the.last.check.orch.or": "Desde la última verificación, orch o Python cambiaron: el doctor se ejecuta de nuevo antes de cualquier comando.",
+  "ui.since.the.last.check.orch.or":
+    "Desde la última verificación, orch o Python cambiaron: el doctor se ejecuta de nuevo antes de cualquier comando.",
   "ui.size": "Tamaño",
   "ui.size.to.be.decided": "tamaño por definir",
   "ui.skill.releases": "Versiones de las skills",
@@ -1727,7 +1855,8 @@ export const catalogEs = {
   "ui.staging.and.production": "Homologación y producción",
   "ui.staging.validated.deploy.to.production": "Homologación validada: publica en producción",
   "ui.start": "Empezar",
-  "ui.start.creates.orch.the.agents.and": "Iniciar crea .orch/, los agentes y las skills, lee el stack y resuelve lo que el doctor resuelve solo.",
+  "ui.start.creates.orch.the.agents.and":
+    "Iniciar crea .orch/, los agentes y las skills, lee el stack y resuelve lo que el doctor resuelve solo.",
   "ui.start.project": "Iniciar proyecto",
   "ui.start.refinement": "Empezar el refinamiento",
   "ui.start.refinement.now": "Empezar el refinamiento ahora",
@@ -1740,7 +1869,8 @@ export const catalogEs = {
   "ui.starting": "Iniciando…",
   "ui.starts.first": "empieza primero",
   "ui.starts.on": "empieza el {date}",
-  "ui.starts.today.so.cards.can.be": "Empieza hoy para poder crear tarjetas ya. Otras fechas: orch sprint add --start AAAA-MM-DD --days N",
+  "ui.starts.today.so.cards.can.be":
+    "Empieza hoy para poder crear tarjetas ya. Otras fechas: orch sprint add --start AAAA-MM-DD --days N",
   "ui.starts.with.the.first.message": "empieza con el primer mensaje",
   "ui.state": "Estado",
   "ui.state.2": "Estado",
@@ -1770,7 +1900,8 @@ export const catalogEs = {
   "ui.suggestion": "sugerencia",
   "ui.suggestion.discarded": "Sugerencia descartada",
   "ui.suggestion.suggestions": "{n} sugerencia|{n} sugerencias",
-  "ui.suggestions.show.up.here.as.it": "Las sugerencias aparecen aquí a medida que escribe. Nada entra al proyecto sin que lo aceptes.",
+  "ui.suggestions.show.up.here.as.it":
+    "Las sugerencias aparecen aquí a medida que escribe. Nada entra al proyecto sin que lo aceptes.",
   "ui.sum.of.cards": "suma de los cards",
   "ui.sum.of.cards.2": "suma de los cards",
   "ui.sum.of.this.project.s.cards": "suma de los cards de este proyecto",
@@ -1778,10 +1909,13 @@ export const catalogEs = {
   "ui.superseded": "reemplazado",
   "ui.superseded.by": "reemplazado por {id}",
   "ui.superseded.by.a.newer.adr": "Reemplazado por un ADR más nuevo",
-  "ui.switching.changes.who.you.are.in": "Cambiar modifica quién eres en orch; los registros antiguos quedan en el correo anterior.",
-  "ui.switching.changes.who.you.are.in.2": "Cambiar modifica quién eres en orch; los registros antiguos quedan en el correo anterior.",
+  "ui.switching.changes.who.you.are.in":
+    "Cambiar modifica quién eres en orch; los registros antiguos quedan en el correo anterior.",
+  "ui.switching.changes.who.you.are.in.2":
+    "Cambiar modifica quién eres en orch; los registros antiguos quedan en el correo anterior.",
   "ui.takes.a.few.minutes.and.uses": "Toma unos minutos y usa el modelo configurado para la skill knowledge.",
-  "ui.takes.less.than.a.minute.running": "Tarda menos de un minuto. Los agentes en curso terminan antes de que el studio se reinicie.",
+  "ui.takes.less.than.a.minute.running":
+    "Tarda menos de un minuto. Los agentes en curso terminan antes de que el studio se reinicie.",
   "ui.task": "Tarea",
   "ui.task.2": "Task",
   "ui.task.3": "Task",
@@ -1796,7 +1930,8 @@ export const catalogEs = {
   "ui.team.git": "Equipo · git",
   "ui.team.notes": "Notas del equipo",
   "ui.technical.analysis": "Análisis técnico",
-  "ui.technical.analysis.reading.the.real.code": "Análisis técnico leyendo el código real: decisiones ligadas a los criterios, impactos y riesgos.",
+  "ui.technical.analysis.reading.the.real.code":
+    "Análisis técnico leyendo el código real: decisiones ligadas a los criterios, impactos y riesgos.",
   "ui.technical.checklist": "Checklist técnico",
   "ui.technical.decision": "Decisión técnica",
   "ui.terminal": "Terminal",
@@ -1850,11 +1985,14 @@ export const catalogEs = {
   "ui.the.agent.sets.it.during.diagnosis": "El agente la define en el diagnóstico, según el impacto medido",
   "ui.the.agent.started.reading.the.project": "El agente empezó a leer el proyecto",
   "ui.the.agent.stopped.with.an.error": "El agente se detuvo con un error",
-  "ui.the.agent.suggested.an.adr.for": "El agente sugirió un ADR para esta decisión: acéptalo o descártalo en Conocimiento",
+  "ui.the.agent.suggested.an.adr.for":
+    "El agente sugirió un ADR para esta decisión: acéptalo o descártalo en Conocimiento",
   "ui.the.agent.suggests.it.during.refinement": "El agente lo sugiere en el refinamiento, según lo que pide el card",
   "ui.the.agent.will.read.the.card": "El agente leerá el card y el contexto que diste, y devolverá sus dudas.",
-  "ui.the.agent.will.read.the.card.2": "El agente leerá el card y el contexto que diste, sugerirá el tamaño y devolverá sus dudas.",
-  "ui.the.agent.writes.the.signoff.after": "El agente escribe el signoff después del code review, con el veredicto propuesto.",
+  "ui.the.agent.will.read.the.card.2":
+    "El agente leerá el card y el contexto que diste, sugerirá el tamaño y devolverá sus dudas.",
+  "ui.the.agent.writes.the.signoff.after":
+    "El agente escribe el signoff después del code review, con el veredicto propuesto.",
   "ui.the.agent.writes.this.document.when": "El agente escribe este documento cuando empiece la etapa.",
   "ui.the.agents.are.planning": "Los agentes están planificando",
   "ui.the.agents.carry.on.after": "los agentes siguen después",
@@ -1863,7 +2001,8 @@ export const catalogEs = {
   "ui.the.agents.start.the.refinement.as": "Los agentes empiezan el refinamiento en cuanto se crea la tarjeta.",
   "ui.the.agents.started.again": "Los agentes empezaron de nuevo",
   "ui.the.agents.stopped": "Los agentes se detuvieron",
-  "ui.the.analysis.test.plan.and.development": "El análisis, el plan de pruebas y el plan de desarrollo aparecen aquí cuando estén listos.",
+  "ui.the.analysis.test.plan.and.development":
+    "El análisis, el plan de pruebas y el plan de desarrollo aparecen aquí cuando estén listos.",
   "ui.the.card.hasn.t.reached.this": "El card aún no llegó a esta etapa",
   "ui.the.card.is.already.in.production": "El card ya está en producción.",
   "ui.the.card.is.created.and.waits": "La tarjeta queda creada, esperando que la empieces.",
@@ -1876,10 +2015,12 @@ export const catalogEs = {
   "ui.the.card.s.folder.in.specs": "la carpeta del card en specs/",
   "ui.the.card.waits.for.you.after": "el card te espera después",
   "ui.the.code.review.is.done.the": "El code review terminó; el motor ya propuso un veredicto.",
-  "ui.the.code.review.lists.the.findings": "El code review señala los hallazgos; el veredicto es tu decisión sobre si el card va a homologación.",
+  "ui.the.code.review.lists.the.findings":
+    "El code review señala los hallazgos; el veredicto es tu decisión sobre si el card va a homologación.",
   "ui.the.code.the.changes.and.git": "El código, los cambios y git",
   "ui.the.command.is.not.allowed.for": "el comando no está permitido para el agente; sigue por otro camino",
-  "ui.the.commit.takes.everything.uncommitted.in": "El commit lleva todo lo que está sin commit en el repositorio, no solo lo que cambió esta sesión.",
+  "ui.the.commit.takes.everything.uncommitted.in":
+    "El commit lleva todo lo que está sin commit en el repositorio, no solo lo que cambió esta sesión.",
   "ui.the.constraints.and.what.prompted.the": "Las restricciones y lo que motivó la decisión ahora.",
   "ui.the.conversation.is.kept.you.can": "La conversación queda guardada; puedes abrir otra",
   "ui.the.decision.itself.with.the.main": "La decisión en sí, con el motivo principal.",
@@ -1887,33 +2028,45 @@ export const catalogEs = {
   "ui.the.diff.shows.here.like.vs": "El diff aparece aquí, como en el control de versiones de VS Code.",
   "ui.the.doctor.runs.once.before.any": "El doctor se ejecuta una vez antes de cualquier comando: verifica ahora.",
   "ui.the.drafts.are.already.here.the": "Los borradores ya están aquí; los agentes terminan el resto cuando continúes.",
-  "ui.the.end.reaches.a.sprint.without": "El fin llega a {name}. Un sprint sin tarjetas avanza con los mismos días hábiles; con tarjetas, el cambio se rechaza.",
+  "ui.the.end.reaches.a.sprint.without":
+    "El fin llega a {name}. Un sprint sin tarjetas avanza con los mismos días hábiles; con tarjetas, el cambio se rechaza.",
   "ui.the.engine.proposed.you.choose": "el motor propuso; tú eliges",
   "ui.the.fact.in.one.sentence": "El hecho, en una frase",
   "ui.the.file.has.no.text.change": "El archivo no tiene cambios de texto desde el último commit.",
   "ui.the.first.pass": "la primera pasada",
   "ui.the.flow.moves.after.each.decision": "el flujo avanza tras cada decisión",
   "ui.the.folder.has.no.git.yet": "La carpeta todavía no tiene git",
-  "ui.the.folder.has.no.git.yet.2": "La carpeta todavía no tiene git. Iniciar ejecuta git init, crea .orch/, los agentes y las skills y resuelve lo que el doctor resuelve solo.",
+  "ui.the.folder.has.no.git.yet.2":
+    "La carpeta todavía no tiene git. Iniciar ejecuta git init, crea .orch/, los agentes y las skills y resuelve lo que el doctor resuelve solo.",
   "ui.the.folder.is.no.longer.at": "La carpeta ya no está en esta ruta. Quítala de la lista desde el menú ⋯.",
-  "ui.the.guided.review.starts.once.the": "La revisión guiada empieza cuando la implementación cambie archivos: cada task se vuelve una capa, con su diff, pruebas y hallazgos.",
-  "ui.the.init.skill.is.reading.the": "La skill init está leyendo el código y rellena AGENTS.md y .orch/context/. Tarda unos minutos.",
-  "ui.the.init.skill.is.reading.the.2": "La skill init está leyendo el código y rellena AGENTS.md y .orch/context/. Tarda unos minutos.",
-  "ui.the.interface.changes.right.away.card": "La interfaz cambia al instante. Los documentos de los cards siguen en el idioma del proyecto.",
-  "ui.the.journal.keeps.what.you.typed": "El journal guarda lo que escribiste y enviaste con Enter. La salida queda solo en el terminal: nada de lo que apareció en pantalla se graba en disco.",
-  "ui.the.knowledge.skill.reads.the.code": "La skill knowledge lee el código, el AGENTS.md y las decisiones marcadas [ADR] de los cards entregados, y sugiere ADRs, reglas y memorias. Cada sugerencia trae su evidencia; nada entra al proyecto sin que lo aceptes.",
+  "ui.the.guided.review.starts.once.the":
+    "La revisión guiada empieza cuando la implementación cambie archivos: cada task se vuelve una capa, con su diff, pruebas y hallazgos.",
+  "ui.the.init.skill.is.reading.the":
+    "La skill init está leyendo el código y rellena AGENTS.md y .orch/context/. Tarda unos minutos.",
+  "ui.the.init.skill.is.reading.the.2":
+    "La skill init está leyendo el código y rellena AGENTS.md y .orch/context/. Tarda unos minutos.",
+  "ui.the.interface.changes.right.away.card":
+    "La interfaz cambia al instante. Los documentos de los cards siguen en el idioma del proyecto.",
+  "ui.the.journal.keeps.what.you.typed":
+    "El journal guarda lo que escribiste y enviaste con Enter. La salida queda solo en el terminal: nada de lo que apareció en pantalla se graba en disco.",
+  "ui.the.knowledge.skill.reads.the.code":
+    "La skill knowledge lee el código, el AGENTS.md y las decisiones marcadas [ADR] de los cards entregados, y sugiere ADRs, reglas y memorias. Cada sugerencia trae su evidencia; nada entra al proyecto sin que lo aceptes.",
   "ui.the.marked.ones.depend.on.the": "las marcadas dependen del tamaño que el modelo elija en el refinamiento",
   "ui.the.model.sets.it.during.refinement": "el modelo lo define en el refinamiento",
-  "ui.the.model.sets.the.size.during": "El modelo define el tamaño en el refinamiento; hasta entonces el flujo usa medium",
+  "ui.the.model.sets.the.size.during":
+    "El modelo define el tamaño en el refinamiento; hasta entonces el flujo usa medium",
   "ui.the.more.the.agent.knows.the": "Cuanto más sepa el agente, menos dudas devuelve.",
   "ui.the.most.capable": "el más capaz",
   "ui.the.most.capable.for.what.nothing": "el más capaz, para lo que nada más resuelve",
   "ui.the.most.common.case": "el caso más común",
   "ui.the.new.owner.will.see.the": "El nuevo responsable verá el card en Mis cards y en las notificaciones.",
   "ui.the.new.owner.will.see.the.2": "El nuevo responsable verá el card en Mis cards y en las notificaciones.",
-  "ui.the.old.one.is.marked.superseded": "El anterior queda marcado como reemplazado y apunta a este; el historial se mantiene.",
-  "ui.the.orch.server.did.not.respond": "El servidor orch no respondió o el card ya no existe. Los demás cards siguen en el tablero.",
-  "ui.the.orch.server.did.not.respond.2": "El servidor orch no respondió o el card ya no existe. Los demás cards siguen en el tablero.",
+  "ui.the.old.one.is.marked.superseded":
+    "El anterior queda marcado como reemplazado y apunta a este; el historial se mantiene.",
+  "ui.the.orch.server.did.not.respond":
+    "El servidor orch no respondió o el card ya no existe. Los demás cards siguen en el tablero.",
+  "ui.the.orch.server.did.not.respond.2":
+    "El servidor orch no respondió o el card ya no existe. Los demás cards siguen en el tablero.",
   "ui.the.plan.has.no.tasks.yet": "El plan aún no tiene tasks.",
   "ui.the.project.analysis.ended.without.filling": "El análisis del proyecto terminó sin completar todo",
   "ui.the.project.has.no.context.for": "El proyecto aún no tiene contexto para los agentes",
@@ -1929,19 +2082,25 @@ export const catalogEs = {
   "ui.the.signoff.is.not.written.yet": "El signoff aún no se escribió",
   "ui.the.size.sets.how.much.documentation": "El tamaño define cuánta documentación genera el card.",
   "ui.the.size.small.medium.large.is": "· el tamaño (small, medium, large) se sugiere en el refinamiento",
-  "ui.the.sprint.has.started.only.its": "El sprint ya empezó: solo cambian el fin, el nombre, el objetivo y los días libres.",
-  "ui.the.sprint.is.removed.from.the": "La sprint sale del almacén global y deja de aparecer en todos los proyectos. Solo puedes eliminar una sprint sin cards; si tiene cards, ciérrala y mueve los abiertos.",
-  "ui.the.sprint.is.removed.from.the.2": "La sprint sale del almacén global y deja de aparecer en todos los proyectos. Solo puedes eliminar una sprint sin cards; si tiene cards, ciérrala y mueve los abiertos.",
+  "ui.the.sprint.has.started.only.its":
+    "El sprint ya empezó: solo cambian el fin, el nombre, el objetivo y los días libres.",
+  "ui.the.sprint.is.removed.from.the":
+    "La sprint sale del almacén global y deja de aparecer en todos los proyectos. Solo puedes eliminar una sprint sin cards; si tiene cards, ciérrala y mueve los abiertos.",
+  "ui.the.sprint.is.removed.from.the.2":
+    "La sprint sale del almacén global y deja de aparecer en todos los proyectos. Solo puedes eliminar una sprint sin cards; si tiene cards, ciérrala y mueve los abiertos.",
   "ui.the.sprints.that.already.ended": "Los sprints que ya terminaron",
   "ui.the.src.wallet.module.is.legacy": "El módulo src/wallet/ es legado: no lo toques",
   "ui.the.studio.checks.by.itself.twice": "el studio verifica solo dos veces al día",
   "ui.the.studio.picks.by.work.type": "El studio elige según el tipo de trabajo y registra cuál se ejecutó.",
   "ui.the.studio.picks.by.work.type.2": "El studio elige según el tipo de trabajo y registra cuál se ejecutó.",
-  "ui.the.studio.picks.each.step.s": "El studio elige el modelo de cada etapa al ejecutarla, según el tipo de trabajo, y registra cuál se usó en la tarjeta y en el tracker.",
+  "ui.the.studio.picks.each.step.s":
+    "El studio elige el modelo de cada etapa al ejecutarla, según el tipo de trabajo, y registra cuál se usó en la tarjeta y en el tracker.",
   "ui.the.task.was.finished.without.changing": "La task se terminó sin cambiar archivos.",
-  "ui.the.team.s.cycles.every.card": "Los ciclos del equipo: toda tarjeta nace en un sprint. Un sprint sin tarjetas se puede quitar.",
+  "ui.the.team.s.cycles.every.card":
+    "Los ciclos del equipo: toda tarjeta nace en un sprint. Un sprint sin tarjetas se puede quitar.",
   "ui.the.terminal.needs.macos.or.linux": "El terminal necesita macOS o Linux",
-  "ui.the.tracker.card.has.no.description": "El card del tracker no tiene descripción. Complétalo en Escribir o adjuntar.",
+  "ui.the.tracker.card.has.no.description":
+    "El card del tracker no tiene descripción. Complétalo en Escribir o adjuntar.",
   "ui.the.update.stopped.the.progress.shows": "La actualización se detuvo. El progreso muestra el motivo.",
   "ui.the.verdict.is.your.decision.on": "El veredicto es tu decisión sobre si el card pasa a homologación.",
   "ui.the.verdict.is.your.decision.on.2": "El veredicto es tu decisión sobre si el card pasa a homologación.",
@@ -1950,12 +2109,14 @@ export const catalogEs = {
   "ui.then.2": "ENTONCES",
   "ui.then.3": "Después:",
   "ui.then.4": "Después:",
-  "ui.then.the.release.agent.writes.release": "Después el agente de release escribe release.md y confirmas la observación.",
+  "ui.then.the.release.agent.writes.release":
+    "Después el agente de release escribe release.md y confirmas la observación.",
   "ui.there.are.failing.cases": "hay casos fallando",
   "ui.there.are.no.criteria.or.tasks": "Aún no hay criterios ni tasks en el plan.",
   "ui.there.are.no.criteria.or.tasks.2": "Aún no hay criterios ni tasks en el plan.",
   "ui.there.is.no.next.sprint.to": "No hay un sprint siguiente para recibir las tarjetas: crea uno antes.",
-  "ui.there.s.no.separate.qa.whoever": "No hay QA aparte: quien implementó revisa cada criterio en homologación y registra la evidencia.",
+  "ui.there.s.no.separate.qa.whoever":
+    "No hay QA aparte: quien implementó revisa cada criterio en homologación y registra la evidencia.",
   "ui.they.come.from.the.development.plan": "Salen del plan de desarrollo, uno por task.",
   "ui.this.adr.replaces.the.previous.one": "Este ADR reemplaza al anterior, que queda marcado como reemplazado",
   "ui.this.card.is.waiting.for.you": "Este card te espera en otra etapa: {what}.",
@@ -1965,7 +2126,8 @@ export const catalogEs = {
   "ui.this.project.has.no.tracker.configured": "Este proyecto no tiene tracker configurado. Usa Escribir.",
   "ui.this.project.has.no.tracker.configured.2": "Este proyecto no tiene tracker configurado. Usa Escribir.",
   "ui.this.project.has.no.tracker.set": "Este proyecto no tiene tracker configurado. Usa Escribir o adjuntar.",
-  "ui.this.session.adjusts.card.the.commit": "Esta sesión ajusta el card {card}: el commit se hace en el gate del card.",
+  "ui.this.session.adjusts.card.the.commit":
+    "Esta sesión ajusta el card {card}: el commit se hace en el gate del card.",
   "ui.this.task.hasn.t.changed.files": "Esta task aún no cambió archivos",
   "ui.this.terminal": "Esta terminal",
   "ui.this.terminal.s.journal": "Journal de este terminal",
@@ -1994,7 +2156,8 @@ export const catalogEs = {
   "ui.try.again": "Intentar de nuevo",
   "ui.turns": "{n} turnos",
   "ui.turns.2": "Turnos",
-  "ui.turns.the.backlog.card.into.spec": "Convierte la tarjeta del backlog en spec.md: criterios Dado/Cuando/Entonces y requisitos no funcionales.",
+  "ui.turns.the.backlog.card.into.spec":
+    "Convierte la tarjeta del backlog en spec.md: criterios Dado/Cuando/Entonces y requisitos no funcionales.",
   "ui.type": "Tipo",
   "ui.type.the.card.to.fetch.it": "Escribe el card para buscarlo",
   "ui.unchanged.line.unchanged.lines": "{n} línea igual|{n} líneas iguales",
@@ -2030,12 +2193,14 @@ export const catalogEs = {
   "ui.updated": "Actualizado",
   "ui.updated.2": "Actualizado",
   "ui.updated.its.tasks": "Actualizó sus tareas",
-  "ui.updates.the.cli.the.studio.and": "Actualiza el CLI, el studio y la app. Después, los proyectos reciben las nuevas skills, plantillas y subagentes.",
+  "ui.updates.the.cli.the.studio.and":
+    "Actualiza el CLI, el studio y la app. Después, los proyectos reciben las nuevas skills, plantillas y subagentes.",
   "ui.updating": "Actualizando…",
   "ui.use.a.png.jpg.or.webp": "Usa una imagen PNG, JPG o WebP",
   "ui.use.a.valid.email": "Usa un correo válido",
   "ui.use.a.valid.email.2": "Usa un correo válido",
-  "ui.use.it.for.quick.adjustments.that": "Úsalo para ajustes rápidos que no necesitan un card: renombrar, extraer un método, corregir un detalle. Para una funcionalidad o un bug, crea un card.",
+  "ui.use.it.for.quick.adjustments.that":
+    "Úsalo para ajustes rápidos que no necesitan un card: renombrar, extraer un método, corregir un detalle. Para una funcionalidad o un bug, crea un card.",
   "ui.use.never": "- Usa ...\n- Nunca ...",
   "ui.use.the.suggested.ones": "Usar los sugeridos",
   "ui.used": "Usó {tool}",
@@ -2104,13 +2269,16 @@ export const catalogEs = {
   "ui.what.each.criterion.guarantees": "Lo que garantiza cada criterio:",
   "ui.what.else.was.considered": "¿Qué más se evaluó?",
   "ui.what.goes.back": "Qué vuelve",
-  "ui.what.holds.for.every.card.in": "Lo que vale para todos los cards, en los archivos que Claude Code carga solo. El agente sugiere; tú aceptas, escribes o quitas.",
+  "ui.what.holds.for.every.card.in":
+    "Lo que vale para todos los cards, en los archivos que Claude Code carga solo. El agente sugiere; tú aceptas, escribes o quitas.",
   "ui.what.is.the.decision.about": "¿Cuál es el tema de la decisión?",
   "ui.what.it.proves": "Lo que demuestra",
   "ui.what.needs.to.change.with.ids": "Qué debe cambiar, con IDs cuando ayude (CRITERION-2 no cubre período vacío…)",
   "ui.what.problem.was.there": "¿Qué problema había?",
-  "ui.what.should.change.for.example.rename": "¿Qué cambiar? Por ejemplo: renombra la clase Saldo a Balance en todo el módulo de cartera.",
-  "ui.what.should.change.in.for.example": "¿Qué cambiar en {what}? Por ejemplo: extrae la validación a un método y renombra las variables.",
+  "ui.what.should.change.for.example.rename":
+    "¿Qué cambiar? Por ejemplo: renombra la clase Saldo a Balance en todo el módulo de cartera.",
+  "ui.what.should.change.in.for.example":
+    "¿Qué cambiar en {what}? Por ejemplo: extrae la validación a un método y renombra las variables.",
   "ui.what.should.change.sends": "¿Qué debe cambiar? (⌘↵ envía)",
   "ui.what.the.agent.does.step.by": "Qué hace el agente, paso a paso",
   "ui.what.the.agent.does.step.by.2": "Qué hace el agente, paso a paso",
@@ -2121,17 +2289,21 @@ export const catalogEs = {
   "ui.what.to.see": "Qué ver",
   "ui.what.to.show": "Qué mostrar",
   "ui.what.was.accepted.is.recorded": "Queda registrado lo aceptado",
-  "ui.what.was.decided.and.why.context": "Qué se decidió y por qué. Contexto y consecuencias los completas en el editor.",
+  "ui.what.was.decided.and.why.context":
+    "Qué se decidió y por qué. Contexto y consecuencias los completas en el editor.",
   "ui.what.worked": "Qué funcionó",
   "ui.what.you.checked": "Qué revisaste",
-  "ui.what.you.ran.in.the.terminals": "Lo que ejecutaste en los terminales y lo que los agentes ejecutaron en las tarjetas",
+  "ui.what.you.ran.in.the.terminals":
+    "Lo que ejecutaste en los terminales y lo que los agentes ejecutaron en las tarjetas",
   "ui.when": "Cuándo",
   "ui.when.2": "CUANDO",
   "ui.when.agents.run.each.step.shows": "Cuando los agentes se ejecuten, cada paso aparece aquí en tiempo real.",
   "ui.when.an.agent.finishes.a.step": "Cuando un agente termine una etapa, la decisión aparece aquí.",
-  "ui.when.implementation.starts.each.changed.file": "Cuando empiece la implementación, cada archivo cambiado aparece aquí con el antes y el después.",
+  "ui.when.implementation.starts.each.changed.file":
+    "Cuando empiece la implementación, cada archivo cambiado aparece aquí con el antes y el después.",
   "ui.when.it.closes": "Al cerrar",
-  "ui.when.the.agent.finishes.refinement.its": "Cuando el agente termine el refinamiento, aquí aparecen las dudas y lo que revisar.",
+  "ui.when.the.agent.finishes.refinement.its":
+    "Cuando el agente termine el refinamiento, aquí aparecen las dudas y lo que revisar.",
   "ui.where": "Dónde",
   "ui.where.each.card.is.and.what": "dónde está cada card y qué te espera",
   "ui.where.the.card.comes.from": "De dónde viene la tarjeta",
@@ -2143,13 +2315,16 @@ export const catalogEs = {
   "ui.which.llm.runs.each.card.step": "Qué LLM ejecuta cada etapa de la tarjeta en Claude Code.",
   "ui.which.path.was.chosen.and.why": "¿Qué camino se eligió y por qué?",
   "ui.which.sprints": "Qué sprints",
-  "ui.while.a.required.item.is.pending": "Mientras haya un pendiente obligatorio, ningún comando de orch se ejecuta: ni en el studio, ni en la terminal, ni por los agentes.",
+  "ui.while.a.required.item.is.pending":
+    "Mientras haya un pendiente obligatorio, ningún comando de orch se ejecuta: ni en el studio, ni en la terminal, ni por los agentes.",
   "ui.who": "Quién",
   "ui.who.did.what.from.card.creation": "Quién hizo qué, del card creado a la entrega",
   "ui.who.did.what.from.card.creation.2": "Quién hizo qué, del card creado a la entrega",
   "ui.who.is.in.the.sprint": "Quién está en el sprint",
-  "ui.who.signs.every.card.decision.and": "Quién firma cada tarjeta, decisión y ejecución. Nombre y e-mail vienen de git; la foto queda en orch.",
-  "ui.who.signs.every.card.decision.and.2": "Quien firma cada card, decisión y ejecución. Nombre y e-mail vienen de git; la foto queda en Orch Studio.",
+  "ui.who.signs.every.card.decision.and":
+    "Quién firma cada tarjeta, decisión y ejecución. Nombre y e-mail vienen de git; la foto queda en orch.",
+  "ui.who.signs.every.card.decision.and.2":
+    "Quien firma cada card, decisión y ejecución. Nombre y e-mail vienen de git; la foto queda en Orch Studio.",
   "ui.whole.team": "Todo el equipo",
   "ui.why": "Por qué",
   "ui.why.goes.into.the.signoff": "Por qué (va al signoff)",
@@ -2177,7 +2352,8 @@ export const catalogEs = {
   "ui.write.the.first.one.in.new": "Escribe el primero en Nuevo o pide al agente que sugiera a partir del código.",
   "ui.write.the.message.in.the.flow": "Escribir el mensaje con el patrón del flujo, a partir del diff",
   "ui.write.your.request.sends": "Escribe el pedido (⌘↵ envía)",
-  "ui.writes.the.tests.and.code.of": "Escribe pruebas y código de una task y ejecuta la verificación; también corrige hallazgos y defectos.",
+  "ui.writes.the.tests.and.code.of":
+    "Escribe pruebas y código de una task y ejecuta la verificación; también corrige hallazgos y defectos.",
   "ui.writing": "Escribiendo {x}",
   "ui.written.by.the.agent": "escrito por el agente {skill}",
   "ui.written.straight.in.the.document.before": "Escrito directo en el documento, antes de que corriera el agente",
@@ -2191,12 +2367,14 @@ export const catalogEs = {
   "ui.you.in.the.terminal": "tú, en el terminal",
   "ui.your.answer": "Tu respuesta",
   "ui.your.answers": "Tus respuestas",
-  "ui.your.claude.code.conversations.on.this": "Tus conversaciones con Claude Code en este card, sumadas por el mod orch-studio en esta máquina. Sin valor en dólares: Claude Code no informa el costo de cada turno.",
+  "ui.your.claude.code.conversations.on.this":
+    "Tus conversaciones con Claude Code en este card, sumadas por el mod orch-studio en esta máquina. Sin valor en dólares: Claude Code no informa el costo de cada turno.",
   "ui.your.command": "Tu comando",
   "ui.your.decision": "Tu decisión",
   "ui.your.validation.in.staging": "Tu validación en homologación",
   "update.check.checkout_gone": "Falta la carpeta de Orch Studio en {path}",
   "update.check.failed": "No se pudo comprobar actualizaciones",
   "update.check.index_empty": "El registro no lista ninguna versión de orch-studio",
-  "update.check.unknown_install": "Instalación desconocida: ejecuta ./install.sh una vez para que el studio sepa de dónde vienen las actualizaciones",
+  "update.check.unknown_install":
+    "Instalación desconocida: ejecuta ./install.sh una vez para que el studio sepa de dónde vienen las actualizaciones",
 } as const;

@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Project } from "../../domain/project.ts";
 import type { KnowledgeEntry, KnowledgeKind } from "../../domain/knowledge.ts";
 import { Empty, Field } from "../components/common.tsx";
-import { Dialog, DialogField } from "../../shared/ui/ds/dialog.tsx";
+import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Rail, RailItem, RichText } from "../components/blocks.tsx";
 import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
@@ -92,9 +92,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
           <span className="label">{project.name}</span>
           <h1>{t("ui.project.knowledge")}</h1>
           <span className="muted" style={{ fontSize: 13, maxWidth: 720 }}>
-            {t(
-              "ui.what.holds.for.every.card.in",
-            )}
+            {t("ui.what.holds.for.every.card.in")}
           </span>
         </div>
         <div className="spacer row" style={{ gap: 8 }}>
@@ -260,11 +258,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
                   ))}
                 </Rail>
               ) : (
-                <Empty
-                  icon={current.icon}
-                  title={t("ui.nothing.here.yet")}
-                  text={t("ui.write.the.first.one.in.new")}
-                />
+                <Empty icon={current.icon} title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")} />
               )}
             </div>
           </section>
@@ -289,9 +283,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
               {t("ui.adr.from.a.card")}
             </h3>
             <span className="muted" style={{ fontSize: 13 }}>
-              {t(
-                "ui.in.the.technical.analysis.decisions.marked",
-              )}
+              {t("ui.in.the.technical.analysis.decisions.marked")}
             </span>
           </section>
         </aside>
@@ -330,9 +322,7 @@ function EntryItem({
             <span className="tl-id">{entry.id}</span>
           )}
           {entry.kind === "adr" && !proposal && (
-            <span className={`chip ${ADR_TONE[entry.status] ?? ""}`}>
-              {t(ADR_LABEL[entry.status] ?? entry.status)}
-            </span>
+            <span className={`chip ${ADR_TONE[entry.status] ?? ""}`}>{t(ADR_LABEL[entry.status] ?? entry.status)}</span>
           )}
           {proposal && entry.extra.need && (
             <span
@@ -469,9 +459,7 @@ function SimpleEntryDialog({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             autoFocus
-            placeholder={
-              type === "rule" ? t("ui.configuration.exceptions") : t("ui.the.src.wallet.module.is.legacy")
-            }
+            placeholder={type === "rule" ? t("ui.configuration.exceptions") : t("ui.the.src.wallet.module.is.legacy")}
           />
         </Field>
         {type === "rule" && (
@@ -684,9 +672,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
     >
       <div className="col" style={{ gap: 12 }}>
         <span className="muted" style={{ fontSize: 13 }}>
-          {t(
-            "ui.the.knowledge.skill.reads.the.code",
-          )}
+          {t("ui.the.knowledge.skill.reads.the.code")}
         </span>
         <Field label={t("ui.focus.optional")}>
           <input

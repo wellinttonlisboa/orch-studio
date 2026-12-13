@@ -39,9 +39,7 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
       wide
       footer={
         <>
-          <span className="mr-auto max-w-md text-xs text-faint">
-            {tr("ui.checks.are.kept.they.run.again")}
-          </span>
+          <span className="mr-auto max-w-md text-xs text-faint">{tr("ui.checks.are.kept.they.run.again")}</span>
           <Button
             variant="neutral"
             size={36}

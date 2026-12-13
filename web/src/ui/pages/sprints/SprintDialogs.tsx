@@ -131,12 +131,7 @@ export function SprintDialog({
             </span>
           </DialogField>
         </div>
-        <DialogField
-          label={t("ui.days.off")}
-          hint={t(
-            "ui.click.a.day.to.exclude.it",
-          )}
-        >
+        <DialogField label={t("ui.days.off")} hint={t("ui.click.a.day.to.exclude.it")}>
           <div className="grid grid-cols-6 gap-1.5">
             {calendar.slice(0, Math.min(calendar.length, days + off.length + 2)).map((iso) => {
               const out = off.includes(iso);
@@ -209,11 +204,7 @@ export function RemoveSprintDialog({
         </>
       }
     >
-      <p className="text-[13.5px] text-muted">
-        {t(
-          "ui.the.sprint.is.removed.from.the",
-        )}
-      </p>
+      <p className="text-[13.5px] text-muted">{t("ui.the.sprint.is.removed.from.the")}</p>
       {mutation.isError && (
         <div className="mt-2 text-sm text-bad-ink">
           {mutation.error instanceof Error ? mutation.error.message : String(mutation.error)}
@@ -278,9 +269,7 @@ export function CloseSprintDialog({
         </>
       }
     >
-      <p className="text-[13.5px] text-muted">
-        {t("ui.open.cards.move.to.another.sprint.2")}
-      </p>
+      <p className="text-[13.5px] text-muted">{t("ui.open.cards.move.to.another.sprint.2")}</p>
       {open.length > 0 && (
         <>
           <DialogField label={t("ui.to")}>

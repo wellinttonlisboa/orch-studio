@@ -113,7 +113,9 @@ export function QuestionCard({
             >
               <span className="radio" />
               {option}
-              {i === 0 && <span style={{ marginLeft: "auto", fontSize: 11, color: "#b9a67f" }}>{t("ui.suggested")}</span>}
+              {i === 0 && (
+                <span style={{ marginLeft: "auto", fontSize: 11, color: "#b9a67f" }}>{t("ui.suggested")}</span>
+              )}
             </button>
           ))}
           <input

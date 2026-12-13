@@ -17,7 +17,7 @@ export const STATUS: Record<ChangedFile["status"], { letter: string; cls: string
 
 export function sameFile(path: string, mention: string): boolean {
   const m = mention.replace(/^\/+|`/g, "");
-  return path === m || path.endsWith("/" + m) || m.endsWith("/" + path);
+  return path === m || path.endsWith(`/${m}`) || m.endsWith(`/${path}`);
 }
 
 export function FileList({

@@ -14,7 +14,7 @@ const legacyEs = (await import(pathToFileURL(path.join(ROOT, "src/ui/i18n/es.ts"
 const legacyPtPlural = (await import(pathToFileURL(path.join(ROOT, "src/ui/i18n/pt.ts")).href)).pt;
 const { overlayEn, overlayPt, overlayEs } = await import(pathToFileURL(path.join(ROOT, "src/ui/i18n/overlay.ts")).href);
 const { apiErrorEn, apiErrorPt, apiErrorEs } = await import(
-  pathToFileURL(path.join(ROOT, "src/ui/i18n/api-errors.ts")).href,
+  pathToFileURL(path.join(ROOT, "src/ui/i18n/api-errors.ts")).href
 );
 
 const legacyToKey = new Map();
@@ -67,8 +67,7 @@ function decodeQuoted(raw, quote) {
 }
 
 function rewriteFile(text) {
-  const re =
-    /(\b(?:t|tr)\(\s*|id:\s*)("((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)')/g;
+  const re = /(\b(?:t|tr)\(\s*|id:\s*)("((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)')/g;
   let next = text;
   next = next.replace(re, (full, prefix, _whole, dq, sq) => {
     const raw = dq ?? sq;

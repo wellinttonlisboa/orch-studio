@@ -75,13 +75,7 @@ export function Guided({
 
   if (!review.files.length) {
     return (
-      <EmptyState
-        icon="code"
-        title={t("ui.nothing.to.review.yet")}
-        text={t(
-          "ui.the.guided.review.starts.once.the",
-        )}
-      />
+      <EmptyState icon="code" title={t("ui.nothing.to.review.yet")} text={t("ui.the.guided.review.starts.once.the")} />
     );
   }
 
@@ -244,14 +238,10 @@ export function Guided({
           )}
           <p className="m-0 text-xs leading-relaxed text-faint">
             {current.id === OUTSIDE
-              ? t(
-                  "ui.files.that.changed.without.being.in",
-                )
+              ? t("ui.files.that.changed.without.being.in")
               : current.id === ALL
                 ? t("ui.every.file.of.the.card.at")
-                : t(
-                    "ui.one.task.at.a.time.the.2",
-                  )}
+                : t("ui.one.task.at.a.time.the.2")}
           </p>
         </header>
 

@@ -185,13 +185,7 @@ export function TopActions({
         </PopoverRoot>
       )}
       {notifications}
-      <IconButton
-        icon="gear"
-        label={t("overlay.top.settings")}
-        kbd="⌘ ,"
-        onClick={onSettings}
-        className="group/gear"
-      />
+      <IconButton icon="gear" label={t("overlay.top.settings")} kbd="⌘ ," onClick={onSettings} className="group/gear" />
       <span className="mx-1.5 h-5 w-px bg-line" aria-hidden />
       <MenuRoot open={acctOpen} onOpenChange={setAcctOpen}>
         <MenuTrigger asChild>

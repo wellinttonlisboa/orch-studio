@@ -73,7 +73,12 @@ export function TestList({ tests }: { tests: ReviewTest[] }) {
         columns={[t("ui.test"), t("ui.level"), t("ui.scenario"), t("ui.result"), ""]}
       />
       {tests.map((row) => (
-        <TestExpandRow key={row.id} test={row} open={open === row.id} onToggle={() => setOpen(open === row.id ? null : row.id)} />
+        <TestExpandRow
+          key={row.id}
+          test={row}
+          open={open === row.id}
+          onToggle={() => setOpen(open === row.id ? null : row.id)}
+        />
       ))}
     </DataTable>
   );
@@ -104,7 +109,9 @@ function TestExpandRow({ test, open, onToggle }: { test: ReviewTest; open: boole
       </DataTableRow>
       {open && test.log && <CodeLog>{test.log}</CodeLog>}
       {(test.suite || test.ranAt) && (
-        <div className="px-4 pb-2 text-[11.5px] text-faint">{[test.suite, when(test.ranAt)].filter(Boolean).join(" · ")}</div>
+        <div className="px-4 pb-2 text-[11.5px] text-faint">
+          {[test.suite, when(test.ranAt)].filter(Boolean).join(" · ")}
+        </div>
       )}
     </div>
   );

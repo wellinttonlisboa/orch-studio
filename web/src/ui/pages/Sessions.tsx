@@ -183,11 +183,7 @@ function Workspace({
         )}
         <span className="spacer" />
         {session && summary?.status === "open" && (
-          <button
-            className="btn sm"
-            onClick={() => void close()}
-            title={t("ui.the.conversation.is.kept.you.can")}
-          >
+          <button className="btn sm" onClick={() => void close()} title={t("ui.the.conversation.is.kept.you.can")}>
             {t("ui.end.session")}
           </button>
         )}
@@ -259,11 +255,7 @@ function Workspace({
             refs={refs}
             onRefsChange={setRefs}
             draft={draft}
-            placeholder={
-              session
-                ? t("ui.ask.for.a.change.cite.files")
-                : t("ui.what.should.change.sends")
-            }
+            placeholder={session ? t("ui.ask.for.a.change.cite.files") : t("ui.what.should.change.sends")}
             empty={<HowItWorks onPick={(text) => setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }))} />}
             onOpened={onOpened}
             onTurn={() => {
@@ -429,16 +421,7 @@ function CodeArea({
     setSel((s) => (extend && s ? { from: Math.min(s.from, n), to: Math.max(s.to, n) } : { from: n, to: n }));
 
   if (!active) {
-    return (
-      <Empty
-        fill
-        icon="files"
-        title={t("ui.pick.a.file")}
-        text={t(
-          "ui.open.any.file.on.the.left",
-        )}
-      />
-    );
+    return <Empty fill icon="files" title={t("ui.pick.a.file")} text={t("ui.open.any.file.on.the.left")} />;
   }
   return (
     <div className="session-code-inner">
@@ -494,11 +477,7 @@ function CodeArea({
           {t("ui.loading")}
         </div>
       ) : file.binary || file.tooLarge ? (
-        <Empty
-          fill
-          icon="files"
-          title={file.binary ? t("ui.binary.file") : t("ui.file.too.large.to.show.here")}
-        />
+        <Empty fill icon="files" title={file.binary ? t("ui.binary.file") : t("ui.file.too.large.to.show.here")} />
       ) : (
         <div className="code session-file" role="region" aria-label={t("ui.contents.of", { path: file.path })}>
           {sel && (
@@ -510,10 +489,7 @@ function CodeArea({
                   setSel(null);
                 }}
               >
-                {t(
-                  sel.from === sel.to ? "Pedir mudança na linha {from}" : "Pedir mudança nas linhas {from}–{to}",
-                  sel,
-                )}
+                {t(sel.from === sel.to ? "Pedir mudança na linha {from}" : "Pedir mudança nas linhas {from}–{to}", sel)}
               </button>
               <button
                 className="btn sm"
@@ -534,11 +510,7 @@ function CodeArea({
             const on = !!sel && n >= sel.from && n <= sel.to;
             return (
               <div className={`code-line ${on ? "sel" : ""}`} key={i}>
-                <button
-                  className="n"
-                  onClick={(e) => pick(n, e.shiftKey)}
-                  aria-label={t("ui.select.line", { n })}
-                >
+                <button className="n" onClick={(e) => pick(n, e.shiftKey)} aria-label={t("ui.select.line", { n })}>
                   {n}
                 </button>
                 <span dangerouslySetInnerHTML={{ __html: html || " " }} />
@@ -552,19 +524,14 @@ function CodeArea({
 }
 
 function HowItWorks({ onPick }: { onPick: (text: string) => void }) {
-  const examples = [
-    t("ui.rename.the.saldo.class.to.balance"),
-    t("ui.extract.the.statement.validation.into.its"),
-  ];
+  const examples = [t("ui.rename.the.saldo.class.to.balance"), t("ui.extract.the.statement.validation.into.its")];
   return (
     <div className="session-how">
       <b style={{ fontSize: 15 }}>{t("ui.how.a.session.works")}</b>
       <ol>
         <li>
           <span>1</span>
-          {t(
-            "ui.browse.the.files.on.the.left",
-          )}
+          {t("ui.browse.the.files.on.the.left")}
         </li>
         <li>
           <span>2</span>
@@ -572,9 +539,7 @@ function HowItWorks({ onPick }: { onPick: (text: string) => void }) {
         </li>
         <li>
           <span>3</span>
-          {t(
-            "ui.adjust.by.talking.until.it.s",
-          )}
+          {t("ui.adjust.by.talking.until.it.s")}
         </li>
       </ol>
       <div className="col" style={{ gap: 6 }}>

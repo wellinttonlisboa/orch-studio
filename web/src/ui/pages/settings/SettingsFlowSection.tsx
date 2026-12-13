@@ -10,19 +10,13 @@ export function SettingsFlowSection() {
     <>
       <div>
         <h3 className="m-0 text-xl font-semibold text-text">{t("ui.agents.flow")}</h3>
-        <p className="mt-1 text-[13px] text-muted">
-          {t("ui.how.agents.move.through.the.card")}
-        </p>
+        <p className="mt-1 text-[13px] text-muted">{t("ui.how.agents.move.through.the.card")}</p>
       </div>
 
       <SettingsRow
         icon="card"
         title={t("ui.start.refinement.when.a.card.is")}
-        description={
-          startOnCreate
-            ? t("ui.on.agents.read.the.request.and")
-            : t("ui.off.the.card.stays.on.home")
-        }
+        description={startOnCreate ? t("ui.on.agents.read.the.request.and") : t("ui.off.the.card.stays.on.home")}
       >
         <Toggle
           checked={startOnCreate}
@@ -35,11 +29,7 @@ export function SettingsFlowSection() {
       <SettingsRow
         icon="play"
         title={t("ui.keep.the.agents.going.after.approving")}
-        description={
-          autoContinue
-            ? t("ui.on.when.you.approve.a.stage")
-            : t("ui.off.the.card.waits.until.you")
-        }
+        description={autoContinue ? t("ui.on.when.you.approve.a.stage") : t("ui.off.the.card.waits.until.you")}
       >
         <Toggle
           checked={autoContinue}

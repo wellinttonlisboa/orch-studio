@@ -73,8 +73,7 @@ export function SettingsProfileSection({
       setAvatar(undefined);
       onSaved();
     } catch (e) {
-      const msg =
-        e instanceof ApiError ? e.message : e instanceof Error ? e.message : t("ui.could.not.save.profile");
+      const msg = e instanceof ApiError ? e.message : e instanceof Error ? e.message : t("ui.could.not.save.profile");
       onSaveError(msg);
     } finally {
       setSaving(false);
@@ -94,9 +93,7 @@ export function SettingsProfileSection({
     <>
       <div>
         <h3 className="m-0 text-xl font-semibold text-text">{t("ui.profile")}</h3>
-        <p className="mt-1 text-[13px] text-muted">
-          {t("ui.who.signs.every.card.decision.and.2")}
-        </p>
+        <p className="mt-1 text-[13px] text-muted">{t("ui.who.signs.every.card.decision.and.2")}</p>
       </div>
 
       <div className="flex items-center gap-4 rounded-[14px] border border-line bg-panel p-4">
@@ -131,10 +128,7 @@ export function SettingsProfileSection({
         <SettingsField label={t("ui.name")} hint={t("ui.from.git.applies.to.every.repository")}>
           <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-label={t("ui.name")} />
         </SettingsField>
-        <SettingsField
-          label={t("ui.e.mail")}
-          hint={t("ui.switching.changes.who.you.are.in")}
-        >
+        <SettingsField label={t("ui.e.mail")} hint={t("ui.switching.changes.who.you.are.in")}>
           <Input
             value={emailValue}
             type="email"
