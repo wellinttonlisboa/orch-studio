@@ -3,6 +3,7 @@ import { pendingDecision } from "../../domain/card.ts";
 import { initials } from "../../domain/profile.ts";
 import type { Project } from "../../domain/project.ts";
 import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
+import { StatusChip } from "../../shared/ui/ds/status-chip.tsx";
 import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
 import { useAttention, useBoard, useProfile, useProjects } from "../context.tsx";
 import { t } from "../i18n/index.ts";
@@ -65,9 +66,11 @@ export function MobileTopBar({
   onProfile: () => void;
 }) {
   const profile = useProfile();
+  const attention = useAttention();
   const detail = isMobileDetailRoute(route);
   const title = routeTitle(route);
   const avatar = profile ? initials(profile.name, profile.email).slice(0, 2) : "…";
+  const attentionScreen = !detail && route.name === "attention";
 
   return (
     <header className="mobile-topbar flex h-14 shrink-0 items-center gap-1 border-b border-line bg-bg px-2 pt-[env(safe-area-inset-top)] text-text md:hidden">
@@ -80,15 +83,23 @@ export function MobileTopBar({
         >
           <DsIcon name="chev" size={22} />
         </button>
-      ) : (
+      ) : attentionScreen ? null : (
         <Link to={href.projects()} className="flex shrink-0 items-center px-1.5" aria-label={t("ui.orch.studio")}>
           <img src="/orch-logo.png" alt="" className="block h-5 w-auto" height={20} width={80} />
         </Link>
       )}
       <div className="flex min-w-0 flex-1 flex-col justify-center leading-tight">
+        {attentionScreen && (
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-[16px] font-semibold text-text">{t("ui.needs.you")}</span>
+            {attention.total > 0 && <StatusChip tone="you">{attention.total}</StatusChip>}
+          </div>
+        )}
         {detail && title && <span className="truncate text-[16px] font-semibold text-text">{title}</span>}
-        {!detail && project && <span className="truncate text-[13px] font-semibold text-text">{project.name}</span>}
-        {!detail && !project && route.name === "projects" && (
+        {!detail && !attentionScreen && project && (
+          <span className="truncate text-[13px] font-semibold text-text">{project.name}</span>
+        )}
+        {!detail && !attentionScreen && !project && route.name === "projects" && (
           <span className="truncate text-[13px] font-semibold text-text">{t("ui.projects")}</span>
         )}
       </div>

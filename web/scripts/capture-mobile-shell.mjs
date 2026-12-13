@@ -1,48 +1,70 @@
 /**
- * Playwright screenshots for PR1 mobile shell (phone, tablet, desktop reference).
+ * Playwright screenshots for the mobile shell using the production Vite build.
  * Output: docs/design/screenshots/mobile-shell-*.{pt-BR,en,es}.png
  */
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { LOCALES, captureStoryFrame, storyUrl, webRootFrom, withLadleCapture } from "./capture-ladle-lib.mjs";
+import {
+  LOCALES,
+  appUrl,
+  captureViewport,
+  primeAppLocale,
+  waitForStudioReady,
+  webRootFrom,
+  withVitePreview,
+} from "./capture-app-lib.mjs";
 
 const webRoot = webRootFrom(import.meta.url);
 const OUT = path.resolve(webRoot, "../docs/design/screenshots");
-const port = Number(process.env.LADLE_PORT || 61241);
+const port = Number(process.env.PREVIEW_PORT || 4173);
 
 const SHOTS = [
-  { story: "mobile-shell--phone-shell", file: "mobile-shell-phone", width: 390, height: 844 },
-  { story: "mobile-shell--tablet-shell", file: "mobile-shell-tablet", width: 768, height: 1024 },
   {
-    story: "design-system--shell-preview--shell-preview",
+    file: "mobile-shell-phone",
+    width: 390,
+    height: 844,
+    pathname: "/attention",
+    expectTabBar: true,
+    expectDesktopRail: false,
+    tablet: false,
+  },
+  {
+    file: "mobile-shell-tablet",
+    width: 768,
+    height: 1024,
+    pathname: "/attention",
+    expectTabBar: false,
+    expectDesktopRail: false,
+    tablet: true,
+  },
+  {
     file: "mobile-shell-desktop",
     width: 1440,
     height: 900,
-    waitSelector: ".shell-topbar",
+    pathname: "/",
+    expectTabBar: false,
+    expectDesktopRail: true,
+    tablet: false,
   },
 ];
 
 async function main() {
   await mkdir(OUT, { recursive: true });
-  await withLadleCapture(webRoot, port, async ({ page, base }) => {
+  await withVitePreview(webRoot, port, async ({ page, base }) => {
     for (const shot of SHOTS) {
       for (const loc of LOCALES) {
         const file = `${shot.file}.${loc.id}.png`;
         const dest = path.join(OUT, file);
+        await primeAppLocale(page, loc.id, loc.storage);
+        const url = appUrl(base, shot.pathname);
         await page.setViewportSize({ width: shot.width, height: shot.height });
-        const url = storyUrl(base, shot.story, loc.id);
-        const frameSel = '[data-testid="mobile-shell-frame"]';
-        const isDesktop = shot.file === "mobile-shell-desktop";
-        await captureStoryFrame(page, {
-          url,
-          selector: shot.waitSelector ?? frameSel,
-          screenshotSelector: isDesktop ? "#ladle-root" : frameSel,
-          outPath: dest,
-          lang: loc.lang,
-          viewport: { width: shot.width, height: shot.height },
-          localeOptional: isDesktop,
-          minCanvasWidth: isDesktop ? 900 : 1200,
+        await page.goto(url, { waitUntil: "load", timeout: 120_000 });
+        await waitForStudioReady(page, {
+          expectTabBar: shot.expectTabBar,
+          expectDesktopRail: shot.expectDesktopRail,
+          tablet: shot.tablet,
         });
+        await captureViewport(page, { outPath: dest, width: shot.width, height: shot.height });
         console.log("ok", file);
       }
     }

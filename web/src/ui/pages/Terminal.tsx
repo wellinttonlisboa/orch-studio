@@ -394,7 +394,7 @@ function TerminalView({
     const el = box.current,
       ch = probe.current;
     if (!el || !ch) return;
-    const fit = () => {
+    const syncGrid = () => {
       const w = ch.getBoundingClientRect().width / 10 || 7.8,
         h = ch.getBoundingClientRect().height || 18;
       const cols = Math.max(20, Math.floor((el.clientWidth - 28) / w)),
@@ -402,8 +402,8 @@ function TerminalView({
       hub.resize(id, cols, rows);
       onSize?.({ cols, rows });
     };
-    fit();
-    const ro = new ResizeObserver(fit);
+    syncGrid();
+    const ro = new ResizeObserver(syncGrid);
     ro.observe(el);
     return () => ro.disconnect();
   }, [id, hub]);
