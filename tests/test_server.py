@@ -211,9 +211,7 @@ class ServerTest(unittest.TestCase):
             )[0],
             200,
         )
-        self.repo.orch(
-            "sprint", "move", "79", "2", "--reason", "ficou", env={"ORCH_HOME": str(self.tmp / "home")}
-        )
+        self.repo.orch("sprint", "move", "79", "2", "--reason", "ficou", env={"ORCH_HOME": str(self.tmp / "home")})
         moved = {s["id"]: s["cards"] for s in self.call("GET", f"/api/projects/{pid}/sprints")[1]["sprints"]}
         self.assertEqual(moved["2"], ["79", "81"])
         status, error = self.call(
