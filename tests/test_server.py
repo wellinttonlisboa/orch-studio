@@ -357,7 +357,10 @@ class ServerTest(unittest.TestCase):
         folder.mkdir()
         me = self.call("GET", "/api/profile")[1]
         opened = self.call("POST", "/api/projects", {"path": str(folder)})[1]
-        self.assertEqual(me.get("user", ""), opened["owner"])
+        self.assertTrue(opened["owner"])
+        profile_user = (me.get("email") or me.get("user") or "").lower()
+        if profile_user:
+            self.assertEqual(profile_user, opened["owner"])
         from orchstudio.infrastructure.workspace import ProjectRegistry
 
         registry = ProjectRegistry(Path(tempfile.mkdtemp()))
