@@ -15,8 +15,11 @@ import type { OpenTerminal as OpenTerminalBody } from "../../application/termina
 import { useProjects, useStudio } from "../context.tsx";
 import { Empty } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
+import { TerminalDesktopLayout } from "./terminal/TerminalDesktopLayout.tsx";
+import { TerminalMobileLayout } from "./terminal/TerminalMobileLayout.tsx";
 
 /** Redraws when the terminals change (new output, opened, closed), at most once a frame. */
 export function useTerminals() {
@@ -104,205 +107,33 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
       card: t.card || undefined,
     });
 
-  return (
-    <div className="page term-page">
-      <div className="term-head">
-        <div className="col" style={{ gap: 2, flex: 1 }}>
-          <h1>{t("ui.terminal")}</h1>
-          <span className="muted">{t("ui.shells.in.your.home.folder.projects")}</span>
-        </div>
-        {journal ? (
-          <button
-            type="button"
-            className="btn"
-            onClick={() => toTerminals()}
-            data-hint={t("ui.terminals.2")}
-            data-hint-sub={t("ui.back.to.the.open.terminals")}
-          >
-            <Icon name="terminal" size={15} />
-            {t("ui.terminals.2")}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="btn"
-            onClick={() => toJournal()}
-            data-hint={t("ui.journal")}
-            data-hint-sub={t("ui.what.you.ran.in.the.terminals")}
-          >
-            <Icon name="journal" size={15} />
-            {t("ui.journal")}
-          </button>
-        )}
-        <button
-          type="button"
-          className="btn primary glow"
-          onClick={() => setPicking(true)}
-          data-hint={t("ui.new.terminal")}
-          data-hint-sub={t("ui.in.your.home.folder.a.project")}
-        >
-          <Icon name="plus" size={16} stroke={2.2} />
-          {t("ui.new.terminal")}
-        </button>
-      </div>
+  const workspace = {
+    hub,
+    journal,
+    term,
+    list,
+    showing,
+    current,
+    split,
+    setActive,
+    setSplit,
+    setPicking,
+    nameOf,
+    toJournal,
+    toTerminals,
+    onFilterTerm: (tid: string | null) => navigate(href.terminal({ journal: true, term: tid ?? undefined }), true),
+    ask,
+    again,
+    open: (b: OpenTerminalBody) => void open(b),
+    onSize: (sz: { cols: number; rows: number }) => {
+      size.current = sz;
+    },
+  };
 
-      {!hub.available ? (
-        <div className="card">
-          <Empty
-            icon="terminal"
-            title={t("ui.the.terminal.needs.macos.or.linux")}
-            text={t("ui.on.windows.use.the.system.terminal")}
-          />
-        </div>
-      ) : journal ? (
-        <section className="term-area journal-area" aria-label={t("ui.journal")}>
-          <div className="term-panel">
-            <JournalView
-              term={term}
-              onClose={() => toTerminals()}
-              onFilterTerm={(t) => navigate(href.terminal({ journal: true, term: t ?? undefined }), true)}
-              onTerminal={(id) => toTerminals(id)}
-              onNew={(b) => void open(b)}
-            />
-          </div>
-        </section>
-      ) : (
-        <section className="term-area" aria-label={t("ui.terminals.2")}>
-          <div className="term-tabs" role="tablist" aria-label={t("ui.open.terminals")}>
-            {list.map((term) => (
-              <div
-                key={term.id}
-                role="tab"
-                aria-selected={showing === term.id}
-                className={`term-tab ${showing === term.id ? "on" : ""}`}
-                onClick={() => setActive(term.id)}
-                onAuxClick={(e) => {
-                  if (e.button === 1) ask(term);
-                }}
-              >
-                {hub.running(term.id) && term.title.startsWith("Claude") && <span className="term-live" />}
-                <Icon name={kindIcon(term)} size={13} />
-                <span className="term-tab-title" title={term.cwd}>
-                  {term.title}
-                </span>
-                {!hub.running(term.id) && <span className="term-ended">{t("ui.ended.3")}</span>}
-                <button
-                  type="button"
-                  className="term-x"
-                  aria-label={t("ui.close.4", { name: term.title })}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    ask(term);
-                  }}
-                >
-                  <Icon name="close" size={11} />
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              className="term-plus"
-              aria-label={t("ui.new.terminal")}
-              data-hint={t("ui.new.terminal")}
-              data-hint-sub={t("ui.in.your.home.folder.a.project")}
-              onClick={() => setPicking(true)}
-            >
-              <Icon name="plus" size={15} />
-            </button>
-          </div>
-          <div className="term-panel">
-            {current ? (
-              <>
-                <div className="term-bar">
-                  <span className="faint">{nameOf(current.project)}</span>
-                  <span className="term-kind">
-                    <Icon name={kindIcon(current)} size={13} />
-                  </span>
-                  <b className="term-cwd" title={current.cwd}>
-                    {shortPath(current.cwd)}
-                  </b>
-                  {current.card && current.project && (
-                    <Link to={href.card(current.project, current.card)} className="chip">
-                      #{current.card}
-                    </Link>
-                  )}
-                  <span className="spacer" />
-                  <BarButton
-                    icon="stop"
-                    label={t("ui.stop.the.command.ctrl.c")}
-                    onClick={() => hub.interrupt(current.id)}
-                    disabled={!hub.running(current.id)}
-                  />
-                  <BarButton
-                    icon="plus"
-                    label={t("ui.new.terminal.in.this.folder")}
-                    onClick={() => void again(current)}
-                  />
-                  <BarButton
-                    icon="split"
-                    label={split ? t("ui.unsplit") : t("ui.split.side.by.side")}
-                    on={!!split}
-                    onClick={() => setSplit(split ? null : (list.find((t) => t.id !== current.id)?.id ?? null))}
-                    disabled={!split && list.length < 2}
-                  />
-                  <BarButton
-                    icon="journal"
-                    label={t("ui.this.terminal.s.journal")}
-                    onClick={() => toJournal(current.id)}
-                  />
-                  <span className="term-sep" />
-                  <BarButton icon="close" label={t("ui.close.the.terminal.2")} onClick={() => ask(current)} />
-                </div>
-                <div className={`term-body ${split ? "split" : ""}`}>
-                  <TerminalView
-                    key={current.id}
-                    id={current.id}
-                    focus
-                    onSize={(sz) => {
-                      size.current = sz;
-                    }}
-                  />
-                  {split && split !== current.id && list.some((t) => t.id === split) && (
-                    <div className="term-second">
-                      <div className="term-second-bar">
-                        <select
-                          className="select"
-                          value={split}
-                          aria-label={t("ui.terminal.beside")}
-                          onChange={(e) => setSplit(e.target.value)}
-                        >
-                          {list
-                            .filter((t) => t.id !== current.id)
-                            .map((t) => (
-                              <option key={t.id} value={t.id}>
-                                {t.title}
-                              </option>
-                            ))}
-                        </select>
-                      </div>
-                      <TerminalView key={split} id={split} />
-                    </div>
-                  )}
-                </div>
-              </>
-            ) : (
-              <div className="term-empty">
-                <Empty
-                  icon="terminal"
-                  title={t("ui.no.terminal.open")}
-                  text={t("ui.open.a.shell.in.your.home")}
-                  action={
-                    <button className="btn primary" onClick={() => setPicking(true)}>
-                      <Icon name="plus" size={16} stroke={2.2} />
-                      {t("ui.new.terminal")}
-                    </button>
-                  }
-                />
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+  return (
+    <>
+      <TerminalMobileLayout {...workspace} />
+      <TerminalDesktopLayout {...workspace} />
       {picking && <OpenTerminal onPick={open} onClose={() => setPicking(false)} />}
       {closing && (
         <Dialog
@@ -328,11 +159,11 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
           </span>
         </Dialog>
       )}
-    </div>
+    </>
   );
 }
 
-function BarButton({
+export function BarButton({
   icon,
   label,
   onClick,
@@ -359,27 +190,29 @@ function BarButton({
   );
 }
 
-function kindIcon(t: TerminalInfo): IconName {
+export function kindIcon(t: TerminalInfo): IconName {
   if (t.title.startsWith("Claude")) return "sparkle";
   if (t.kind === "home") return "home";
   if (t.kind === "card") return "card";
   return "terminal";
 }
 
-function shortPath(path: string) {
+export function shortPath(path: string) {
   const home = path.match(/^\/(Users|home)\/[^/]+/)?.[0];
   return home ? `~${path.slice(home.length)}` : path;
 }
 
 /** One terminal: the screen, the keyboard and the size (in characters) of the space it has. */
-function TerminalView({
+export function TerminalView({
   id,
   focus = false,
   onSize,
+  readOnly = false,
 }: {
   id: string;
   focus?: boolean;
   onSize?: (s: { cols: number; rows: number }) => void;
+  readOnly?: boolean;
 }) {
   const hub = useTerminals();
   const box = useRef<HTMLDivElement>(null);
@@ -388,8 +221,8 @@ function TerminalView({
   const screen = hub.screen(id);
 
   useEffect(() => {
-    if (focus) box.current?.focus();
-  }, [focus, id]);
+    if (focus && !readOnly) box.current?.focus();
+  }, [focus, id, readOnly]);
   useLayoutEffect(() => {
     const el = box.current,
       ch = probe.current;
@@ -436,15 +269,21 @@ function TerminalView({
     <div
       className="term-screen"
       ref={box}
-      tabIndex={0}
-      role="textbox"
+      tabIndex={readOnly ? -1 : 0}
+      role={readOnly ? "region" : "textbox"}
       aria-label={t("ui.terminal")}
-      aria-multiline="true"
-      onKeyDown={key}
-      onPaste={(e) => {
-        e.preventDefault();
-        hub.send(id, e.clipboardData.getData("text").replace(/\r?\n/g, "\r"));
-      }}
+      aria-readonly={readOnly || undefined}
+      aria-multiline={readOnly ? undefined : "true"}
+      data-terminal-readonly={readOnly ? "" : undefined}
+      onKeyDown={readOnly ? undefined : key}
+      onPaste={
+        readOnly
+          ? undefined
+          : (e) => {
+              e.preventDefault();
+              hub.send(id, e.clipboardData.getData("text").replace(/\r?\n/g, "\r"));
+            }
+      }
       onScroll={(e) => {
         const el = e.currentTarget;
         stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
@@ -510,7 +349,7 @@ type Stage =
 
 /** Where the new terminal opens (as in a command palette): home, a project, a card's folder, or a command in a
  * project. With no project open the palette asks which one; inside a project it offers that one first. */
-function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => void; onClose: () => void }) {
+export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => void; onClose: () => void }) {
   const studio = useStudio();
   // A shell or Claude Code opens in any project of the studio; a card's folder and the orch commands need it started.
   const all = useProjects().filter((p) => p.exists !== false);
@@ -746,18 +585,22 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
 }
 
 /** Everything developers ran in the terminals and what the agents ran for the cards, of every project, newest first. */
-function JournalView({
+export function JournalView({
   term,
   onClose,
   onFilterTerm,
   onTerminal,
   onNew,
+  mobileDetail = false,
+  hideToolbar = false,
 }: {
   term: string | null;
   onClose: () => void;
   onFilterTerm: (term: string | null) => void;
   onTerminal: (id: string) => void;
   onNew: (b: OpenTerminalBody) => void;
+  mobileDetail?: boolean;
+  hideToolbar?: boolean;
 }) {
   const studio = useStudio();
   const [rows, setRows] = useState<JournalRow[] | null>(null);
@@ -811,9 +654,12 @@ function JournalView({
         : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" },
     );
   };
+  const detailRow = picked ? shown.find((r) => rowKey(r) === picked) : null;
+
   return (
+  <>
     <div className="journal">
-      <div className="term-bar journal-bar">
+      {!hideToolbar && <div className="term-bar journal-bar">
         <button
           type="button"
           className="journal-back"
@@ -885,7 +731,7 @@ function JournalView({
         </span>
         <span className="term-sep" />
         <BarButton icon="close" label={t("ui.close.the.journal")} onClick={onClose} />
-      </div>
+      </div>}
       <div className="journal-body">
         <div className="journal-table" role="table" aria-label={t("ui.journal")}>
           <div className="journal-row head" role="row">
@@ -964,15 +810,34 @@ function JournalView({
             ))
           )}
         </div>
-        {(() => {
-          const row = picked ? shown.find((r) => rowKey(r) === picked) : null;
-          return row ? (
-            <JournalDetail row={row} onClose={() => setPicked(null)} onTerminal={onTerminal} onNew={onNew} />
-          ) : null;
-        })()}
+        {detailRow && !mobileDetail ? (
+          <JournalDetail row={detailRow} onClose={() => setPicked(null)} onTerminal={onTerminal} onNew={onNew} />
+        ) : null}
       </div>
-      <div className="journal-foot faint">{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>
+      {!mobileDetail && (
+        <div className="journal-foot faint">{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>
+      )}
     </div>
+    {mobileDetail && detailRow ? (
+      <Sheet
+        open
+        onOpenChange={(open) => {
+          if (!open) setPicked(null);
+        }}
+        title={t("ui.detail")}
+        subtitle={detailRow.command}
+        fullScreen
+      >
+        <JournalDetail
+          row={detailRow}
+          onClose={() => setPicked(null)}
+          onTerminal={onTerminal}
+          onNew={onNew}
+          embedded
+        />
+      </Sheet>
+    ) : null}
+  </>
   );
 }
 
@@ -1031,11 +896,13 @@ function JournalDetail({
   onClose,
   onTerminal,
   onNew,
+  embedded = false,
 }: {
   row: JournalRow;
   onClose: () => void;
   onTerminal: (id: string) => void;
   onNew: (b: OpenTerminalBody) => void;
+  embedded?: boolean;
 }) {
   const studio = useStudio();
   const hub = useTerminals();
@@ -1174,13 +1041,15 @@ function JournalDetail({
       </>
     );
   }
-  return (
-    <aside className="journal-detail" aria-label={t("ui.detail")}>
-      <div className="jd-head">
-        <b>{t("ui.detail")}</b>
-        <span className="spacer" />
-        <BarButton icon="close" label={t("ui.close.the.detail")} onClick={onClose} />
-      </div>
+  const body = (
+    <>
+      {!embedded && (
+        <div className="jd-head">
+          <b>{t("ui.detail")}</b>
+          <span className="spacer" />
+          <BarButton icon="close" label={t("ui.close.the.detail")} onClick={onClose} />
+        </div>
+      )}
       <div className="jd-title">
         <span
           className={`jd-kind ${row.who === "agent" ? "agent" : row.origin === "decision" ? "decision" : "developer"}`}
@@ -1194,6 +1063,12 @@ function JournalDetail({
       {note}
       <span className="spacer" />
       {actions && <div className="jd-actions">{actions}</div>}
+    </>
+  );
+  if (embedded) return <div className="journal-detail-embedded flex flex-col gap-3 px-1 pb-2">{body}</div>;
+  return (
+    <aside className="journal-detail" aria-label={t("ui.detail")}>
+      {body}
     </aside>
   );
 }

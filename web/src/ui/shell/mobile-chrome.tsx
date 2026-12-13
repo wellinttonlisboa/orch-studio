@@ -7,6 +7,7 @@ import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.t
 import { useAttention, useBoard, useProfile, useProjects } from "../context.tsx";
 import { t } from "../i18n/index.ts";
 import { href, Link, navigate, type Route } from "../router/index.ts";
+import { useTerminals } from "../pages/Terminal.tsx";
 import { isMobileDetailRoute, mobileTabForRoute, showMobileFab, type MobileTabId } from "./route-chrome.ts";
 
 const LAST_PROJECT = "orch:last-project";
@@ -244,6 +245,7 @@ export function TabletNavRail({ route }: { route: Route }) {
   const { board } = useBoard(pid ?? undefined);
   const waiting = board.filter((c) => pendingDecision(c)).length;
   const attentionTotal = attention.total;
+  const termRunning = useTerminals().runningCount();
 
   const item = (to: string, label: string, icon: DsIconName, on: boolean, badge?: number) => (
     <Link
@@ -285,7 +287,7 @@ export function TabletNavRail({ route }: { route: Route }) {
       {pid && item(href.knowledge(pid), t("ui.project.knowledge"), "book", route.name === "knowledge")}
       {pid && item(href.files(pid), t("ui.project.files"), "branch", route.name === "files")}
       <span className="mt-auto" />
-      {item(href.terminal(), t("ui.terminal"), "term", route.name === "terminal")}
+      {item(href.terminal(), t("ui.terminal"), "term", route.name === "terminal", termRunning)}
     </nav>
   );
 }

@@ -150,7 +150,8 @@ function TerminalRailButton({ on }: { on: boolean }) {
   useEffect(() => {
     void hub.load();
   }, [hub]);
-  const n = hub.count();
+  const open = hub.count();
+  const running = hub.runningCount();
   return (
     <Link
       to={href.terminal()}
@@ -161,9 +162,13 @@ function TerminalRailButton({ on }: { on: boolean }) {
       <DsIcon name="term" size={21} />
       <RailTip
         label={t("ui.terminal")}
-        sub={n ? t("ui.open.shells.and.claude.code", { n }) : t("ui.shells.and.claude.code.in.tabs")}
+        sub={
+          open
+            ? t("ui.open.shells.and.claude.code", { n: open })
+            : t("ui.shells.and.claude.code.in.tabs")
+        }
       />
-      {n > 0 && <span className="rail-badge term-count">{n}</span>}
+      {running > 0 && <span className="rail-badge term-count">{running}</span>}
     </Link>
   );
 }
