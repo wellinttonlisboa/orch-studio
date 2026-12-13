@@ -1,0 +1,181 @@
+"""FastAPI front for orch serve: delegates /api to Studio.get/post; static web and SSE streams."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import secrets
+import time
+from http import HTTPStatus
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from .. import VERSION
+from ..infrastructure.live_feed import LiveFeed
+from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error
+from .schemas_api import AttentionResponse, LocateResponse, RelocateBody, SessionOut
+from .server import WEB_DIR, Studio
+
+
+def _hosts(studio: Studio) -> set[str]:
+    return {f"127.0.0.1:{studio.port}", f"localhost:{studio.port}"}
+
+
+def _trusted(studio: Studio, request: Request) -> bool:
+    host = request.headers.get("host", "")
+    if host not in _hosts(studio):
+        return False
+    token = request.headers.get("x-orch-token") or request.query_params.get("token", "")
+    return secrets.compare_digest(str(token), studio.token)
+
+
+def _static_types() -> dict[str, str]:
+    return {
+        ".js": "text/javascript",
+        ".css": "text/css",
+        ".svg": "image/svg+xml",
+        ".png": "image/png",
+        ".woff2": "font/woff2",
+        ".json": "application/json",
+        ".ico": "image/x-icon",
+    }
+
+
+def create_app(studio: Studio) -> FastAPI:
+    app = FastAPI(
+        title="Orch Studio",
+        version=VERSION,
+        description="API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
+        docs_url="/api/docs",
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+    )
+
+    @app.middleware("http")
+    async def enforce_host(request: Request, call_next):
+        if request.url.path.startswith("/api/"):
+            return await call_next(request)
+        if request.headers.get("host", "") not in _hosts(studio):
+            return Response("forbidden", status_code=HTTPStatus.FORBIDDEN)
+        return await call_next(request)
+
+    @app.get("/api/session", response_model=SessionOut, tags=["studio"])
+    async def api_session(request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/session", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/attention", response_model=AttentionResponse, tags=["studio"])
+    async def api_attention(request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/attention", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/locate", response_model=LocateResponse, tags=["projects"])
+    async def api_locate(pid: str, request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        status, data = guarded(studio, lambda: dispatch_get(studio, f"/api/projects/{pid}/locate", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/projects/{pid}/relocate", tags=["projects"])
+    async def api_relocate(pid: str, body: RelocateBody, request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/relocate", body.model_dump(), ""),
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/stream")
+    async def project_stream(pid: str, request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        card = request.query_params.get("card")
+        try:
+            c = studio.container(pid)
+            if card:
+                studio.card_id(card)
+        except Exception as error:
+            status, payload = map_api_error(error)
+            return JSONResponse(payload, status_code=status)
+
+        feed = LiveFeed(c.config.root, c.config.cards_dir, card)
+
+        async def events():
+            last_ping = time.time()
+            yield b"retry: 2000\n\n"
+            while True:
+                if await request.is_disconnected():
+                    break
+                for item in feed.poll():
+                    line = f"event: {item['kind']}\ndata: {json.dumps(item, ensure_ascii=False)}\n\n"
+                    yield line.encode()
+                if time.time() - last_ping > 15:
+                    yield b": ping\n\n"
+                    last_ping = time.time()
+                await asyncio.sleep(0.5)
+
+        return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/{path:path}")
+    async def api_get(path: str, request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        if re.fullmatch(r"projects/[^/]+/stream", path):
+            raise StarletteHTTPException(HTTPStatus.NOT_FOUND)
+        query = {k: request.query_params[k] for k in request.query_params}
+        status, data = guarded(studio, lambda: dispatch_get(studio, f"/api/{path}", query))
+        return JSONResponse(content=data, status_code=status, media_type="application/json")
+
+    @app.post("/api/{path:path}")
+    async def api_post(path: str, request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        length = min(int(request.headers.get("content-length") or 0), 30_000_000)
+        raw = await request.body()
+        if length and len(raw) > length:
+            raw = raw[:length]
+        try:
+            body = json.loads(raw or b"{}")
+        except json.JSONDecodeError:
+            return JSONResponse({"error": "invalid JSON"}, status_code=HTTPStatus.BAD_REQUEST)
+        lang = str(request.headers.get("x-orch-lang") or "").lower()[:2]
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, f"/api/{path}", body if isinstance(body, dict) else {}, lang),
+        )
+        return JSONResponse(content=data, status_code=status, media_type="application/json")
+
+    @app.get("/{full_path:path}")
+    async def static_or_index(full_path: str, request: Request):
+        path = "/" + full_path
+        if path in ("", "/") or "." not in path.rsplit("/", 1)[-1]:
+            html = studio.index_html()
+            return HTMLResponse(
+                html,
+                headers={
+                    "Content-Security-Policy": (
+                        "default-src 'self'; img-src 'self' data:; "
+                        "style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'"
+                    )
+                },
+            )
+        target = (WEB_DIR / path.lstrip("/")).resolve()
+        if WEB_DIR.resolve() not in target.parents or not target.is_file():
+            return Response("not found", status_code=HTTPStatus.NOT_FOUND)
+        headers = {"Cache-Control": "public, max-age=31536000, immutable"} if "/assets/" in path else None
+        content = target.read_bytes()
+        resp = Response(content, media_type=_static_types().get(target.suffix, "application/octet-stream"))
+        if headers:
+            for key, value in headers.items():
+                resp.headers[key] = value
+        return resp
+
+    return app

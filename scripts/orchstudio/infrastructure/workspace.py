@@ -19,6 +19,17 @@ MAX_FILE_BYTES = 1_000_000
 MAX_TREE = 8000
 
 
+def write_secret_file(path: Path, text: str) -> None:
+    """Write a small secret (studio token) with owner-only permissions."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    if os.name != "nt":
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+
+
 def config_home(env: dict | None = None) -> Path:
     env = env if env is not None else dict(os.environ)
     if env.get("ORCH_HOME"):
@@ -195,6 +206,31 @@ class ProjectRegistry:
 
     def forget(self, pid: str) -> None:
         self._save([p for p in self._load() if p.id != pid])
+
+    def relocate(self, pid: str, new_path: str) -> Project:
+        """Point an open project at a new folder; id and owner stay the same."""
+        target = Path(new_path).expanduser().resolve()
+        if not target.is_dir():
+            raise ValueError(f"folder not found: {target}")
+        if is_kit_source(target):
+            raise ValueError(KIT_SOURCE_MESSAGE.format(path=target))
+        known = self._load()
+        current = self.get(pid)
+        if not current:
+            raise ValueError(f"project {pid} is not open in Orch Studio")
+        if any(Path(p.path) == target and p.id != pid for p in known):
+            raise ValueError("this folder is already open as another project")
+        projects = [p for p in known if p.id != pid]
+        updated = Project(
+            current.id,
+            target.name,
+            str(target),
+            current.opened_at,
+            current.owner,
+            current.owner_name,
+        )
+        self._save([updated, *projects])
+        return updated
 
 
 def list_folders(path: str | None) -> dict:

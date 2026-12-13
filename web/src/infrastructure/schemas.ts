@@ -39,7 +39,7 @@ const facts = z.object({
       passed: count,
       failed: count,
       levels: z
-        .record(z.object({ total: count, passed: count, failed: count }))
+        .record(z.string(), z.object({ total: count, passed: count, failed: count }))
         .optional()
         .catch(undefined)
         .transform((v) => v ?? {}),
@@ -130,7 +130,7 @@ export const cardSummary = z.object({
     .nullable()
     .optional()
     .transform((v) => v ?? null),
-}) satisfies z.ZodType<CardSummary, z.ZodTypeDef, unknown>;
+}) satisfies z.ZodType<CardSummary>;
 
 const document = z.object({
   name: z.string(),
@@ -159,7 +159,7 @@ const deployment = z
 
 export const cardDetail = cardSummary.extend({
   adrs: z
-    .record(z.string())
+    .record(z.string(), z.string())
     .optional()
     .catch(undefined)
     .transform((v) => v ?? {}),
@@ -264,7 +264,7 @@ export const cardDetail = cardSummary.extend({
   timeline: list(z.object({ ts: str, type: str, artifact: str, skill: str, actor: str, note: str })),
   verdict: str,
   running: z.boolean().catch(false),
-}) satisfies z.ZodType<CardDetail, z.ZodTypeDef, unknown>;
+}) satisfies z.ZodType<CardDetail>;
 
 export const initStatus = z.object({
   prepared: z.boolean().catch(false),
@@ -335,7 +335,7 @@ export const folderListing = z.object({
 export const fileTree = z.object({
   branch: text,
   files: list(z.string()),
-  status: z.record(z.string()).catch({}),
+  status: z.record(z.string(), z.string()).catch({}),
   truncated: z.boolean().catch(false),
 });
 
@@ -383,7 +383,7 @@ const n = z
 const bucket = z
   .object({ cost: n, rework: n, runs: n, seconds: n, tokens_in: n, tokens_out: n, phase: text })
   .transform(({ tokens_in, tokens_out, ...b }) => ({ ...b, tokensIn: tokens_in, tokensOut: tokens_out }));
-const buckets = z.record(bucket).catch({});
+const buckets = z.record(z.string(), bucket).catch({});
 const flag = z
   .union([z.string(), z.number(), z.boolean()])
   .nullable()
@@ -448,7 +448,7 @@ export const cardReview = z.object({
       ts: text,
       kind: z.enum(["ok", "fail", "wait", "developer"]).catch("ok"),
       event: text,
-      args: z.record(flag).catch({}),
+      args: z.record(z.string(), flag).catch({}),
     }),
   ),
   prompts: list(z.object({ name: z.string(), step: text, title: text, status: text, text: text })),
@@ -468,11 +468,11 @@ export const cardReview = z.object({
         agent_seconds: n,
         waiting_seconds: n,
         blocked_seconds: n,
-        decisions: z.record(n).catch({}),
+        decisions: z.record(z.string(), n).catch({}),
         phases: buckets,
         skills: buckets,
         models: buckets,
-        causes: z.record(z.object({ cost: n, runs: n })).catch({}),
+        causes: z.record(z.string(), z.object({ cost: n, runs: n })).catch({}),
       })
       .transform((s) => ({
         cost: s.cost,
@@ -551,7 +551,7 @@ const knowledgeEntry = z.object({
   reason: z.string().catch(""),
   date: z.string().catch(""),
   extra: z
-    .record(z.string())
+    .record(z.string(), z.string())
     .optional()
     .catch(undefined)
     .transform((v) => v ?? {}),
@@ -566,7 +566,7 @@ export const knowledge = z.object({
   log: z.string().catch(""),
 });
 
-const chatItem = z.record(z.unknown()).transform((v) => v as Record<string, unknown>);
+const chatItem = z.record(z.string(), z.unknown()).transform((v) => v as Record<string, unknown>);
 const sessionBase = {
   id: z.string(),
   title: text,
@@ -769,7 +769,7 @@ export const modelSettings = z.object({
       mine: text,
       effective: text,
       rule: text,
-      stats: z.record(stepStat).catch({}),
+      stats: z.record(z.string(), stepStat).catch({}),
     }),
   ),
   // a newer orch may know models this studio doesn't: they are left out instead of breaking the screen
@@ -779,7 +779,7 @@ export const modelSettings = z.object({
   available: z
     .object({
       checked_at: z.string().optional(),
-      models: z.record(z.object({ ok: z.boolean().catch(false), error: text })).optional(),
+      models: z.record(z.string(), z.object({ ok: z.boolean().catch(false), error: text })).optional(),
     })
     .catch({}),
 });
@@ -867,7 +867,7 @@ export const journalRow = z.object({
   cost: z.number().nullable().optional().catch(null),
   project: text,
   projectName: text,
-  detail: z.record(z.unknown()).catch({}),
+  detail: z.record(z.string(), z.unknown()).catch({}),
 });
 export const journal = z.object({ rows: list(journalRow) });
 

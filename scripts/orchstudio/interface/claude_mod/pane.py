@@ -745,7 +745,9 @@ def open_studio(c, view: str = "board", card: str | None = None, launch: bool = 
                 argv, cwd=c.config.root, env=env, stdout=out, stderr=out, stdin=subprocess.DEVNULL, **flags
             )
         home.mkdir(parents=True, exist_ok=True)
-        _studio_file(home).write_text(json.dumps({"port": port, "token": token}), encoding="utf-8")
+        from ...infrastructure.workspace import write_secret_file
+
+        write_secret_file(_studio_file(home), json.dumps({"port": port, "token": token}))
         started = True
         for _ in range(40):
             if _answers(port, token):
