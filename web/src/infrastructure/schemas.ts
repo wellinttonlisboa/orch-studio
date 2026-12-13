@@ -289,7 +289,11 @@ export const project = z
     owner: z.string().catch(""),
     owner_name: z.string().catch(""),
   })
-  .transform(({ files_outdated, owner_name, ...p }) => ({ ...p, filesOutdated: files_outdated, ownerName: owner_name }));
+  .transform(({ files_outdated, owner_name, ...p }) => ({
+    ...p,
+    filesOutdated: files_outdated,
+    ownerName: owner_name,
+  }));
 
 export const updateCheck = z.object({
   current: z.string().catch(""),

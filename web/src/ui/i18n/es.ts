@@ -1818,19 +1818,28 @@ export const es: Record<string, string> = {
   "Nenhum card": "Ningún card",
   "decidiu em {n} card(s)": "decidió en {n} card(s)",
   "{name} · atual": "{name} · actual",
-  "Orch Studio em {path} tem 1 arquivo que ainda não foi instalado.": "Orch Studio en {path} tiene 1 archivo que aún no se instaló.",
-  "Orch Studio em {path} tem {n} arquivos que ainda não foram instalados.": "Orch Studio en {path} tiene {n} archivos que aún no se instalaron.",
-  "{n} skill(s) do Orch Studio mudaram sem versão: a atualização libera e leva para os projetos.": "{n} skill(s) de Orch Studio cambiaron sin versión: la actualización las libera y las lleva a los proyectos.",
+  "Orch Studio em {path} tem 1 arquivo que ainda não foi instalado.":
+    "Orch Studio en {path} tiene 1 archivo que aún no se instaló.",
+  "Orch Studio em {path} tem {n} arquivos que ainda não foram instalados.":
+    "Orch Studio en {path} tiene {n} archivos que aún no se instalaron.",
+  "{n} skill(s) do Orch Studio mudaram sem versão: a atualização libera e leva para os projetos.":
+    "{n} skill(s) de Orch Studio cambiaron sin versión: la actualización las libera y las lleva a los proyectos.",
   "1 commit novo no repositório do Orch Studio.": "1 commit nuevo en el repositorio de Orch Studio.",
   "{n} commits novos no repositório do Orch Studio.": "{n} commits nuevos en el repositorio de Orch Studio.",
   "Baixar as mudanças do repositório do Orch Studio": "Bajar los cambios del repositorio de Orch Studio",
   "Liberar as skills que mudaram no Orch Studio": "Liberar las skills que cambiaron en Orch Studio",
-  "Atualizar os arquivos do Orch Studio nos projetos marcados": "Actualizar los archivos de Orch Studio en los proyectos marcados",
-  "Instala a versão nova e, se quiser, atualiza os arquivos do Orch Studio nos projetos. O studio reinicia no fim.": "Instala la versión nueva y, si quieres, actualiza los archivos de Orch Studio en los proyectos. El studio se reinicia al final.",
-  "Arquivos do Orch Studio nos projetos (skills, templates, subagentes)": "Archivos de Orch Studio en los proyectos (skills, templates, subagentes)",
-  "{n} skill(s) do Orch Studio mudaram nesta versão e são liberadas antes de instalar, como patch e no seu nome, com a nota do CHANGELOG: {names}.": "{n} skill(s) de Orch Studio cambiaron en esta versión y se liberan antes de instalar, como patch y a tu nombre, con la nota del CHANGELOG: {names}.",
-  "Só os arquivos do Orch Studio mudam. O contexto, a configuração e os cards de cada projeto ficam como estão.": "Solo cambian los archivos de Orch Studio. El contexto, la configuración y las tarjetas de cada proyecto quedan igual.",
-  "Abrir no editor, mostrar a pasta, atualizar os arquivos do Orch Studio, tirar da lista": "Abrir en el editor, mostrar la carpeta, actualizar los archivos de Orch Studio, quitar de la lista",
+  "Atualizar os arquivos do Orch Studio nos projetos marcados":
+    "Actualizar los archivos de Orch Studio en los proyectos marcados",
+  "Instala a versão nova e, se quiser, atualiza os arquivos do Orch Studio nos projetos. O studio reinicia no fim.":
+    "Instala la versión nueva y, si quieres, actualiza los archivos de Orch Studio en los proyectos. El studio se reinicia al final.",
+  "Arquivos do Orch Studio nos projetos (skills, templates, subagentes)":
+    "Archivos de Orch Studio en los proyectos (skills, templates, subagentes)",
+  "{n} skill(s) do Orch Studio mudaram nesta versão e são liberadas antes de instalar, como patch e no seu nome, com a nota do CHANGELOG: {names}.":
+    "{n} skill(s) de Orch Studio cambiaron en esta versión y se liberan antes de instalar, como patch y a tu nombre, con la nota del CHANGELOG: {names}.",
+  "Só os arquivos do Orch Studio mudam. O contexto, a configuração e os cards de cada projeto ficam como estão.":
+    "Solo cambian los archivos de Orch Studio. El contexto, la configuración y las tarjetas de cada proyecto quedan igual.",
+  "Abrir no editor, mostrar a pasta, atualizar os arquivos do Orch Studio, tirar da lista":
+    "Abrir en el editor, mostrar la carpeta, actualizar los archivos de Orch Studio, quitar de la lista",
   "Atualizar os arquivos do Orch Studio neste projeto": "Actualizar los archivos de Orch Studio en este proyecto",
   "Arquivos do Orch Studio de {name} atualizados": "Archivos de Orch Studio de {name} actualizados",
 };
