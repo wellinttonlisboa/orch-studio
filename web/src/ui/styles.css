@@ -1924,6 +1924,32 @@ html[data-theme="light"] .color-scheme-dark {
   background: var(--color-raised);
 }
 
+/* Configurações (overlay) */
+.settings-nav-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-muted);
+  text-align: left;
+  cursor: pointer;
+}
+.settings-nav-btn:hover {
+  background: color-mix(in srgb, var(--color-raised) 70%, transparent);
+  color: var(--color-text);
+}
+.settings-nav-btn.is-on {
+  background: var(--color-raised);
+  color: var(--color-text);
+  box-shadow: inset 3px 0 0 var(--color-violet);
+}
+
 /* Notificações (tela cheia e popover do sino) */
 .notif-page {
   display: flex;

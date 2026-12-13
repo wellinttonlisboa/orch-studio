@@ -4,6 +4,7 @@ export const queryKeys = {
   notifications: ["orch", "notifications"] as const,
   projects: ["orch", "projects"] as const,
   profile: (pid: string | null) => ["orch", "profile", pid] as const,
+  models: (pid: string | null) => ["orch", "models", pid] as const,
   health: (pid: string) => ["orch", "health", pid] as const,
   summary: (pid: string) => ["orch", "summary", pid] as const,
   board: (pid: string) => ["orch", "board", pid] as const,
