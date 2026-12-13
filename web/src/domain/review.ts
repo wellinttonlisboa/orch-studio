@@ -159,7 +159,7 @@ export interface Layer {
 
 function sameFile(path: string, mention: string): boolean {
   const m = mention.replace(/^\/+|`/g, "");
-  return !!m && (path === m || path.endsWith("/" + m) || m.endsWith("/" + path));
+  return !!m && (path === m || path.endsWith(`/${m}`) || m.endsWith(`/${path}`));
 }
 
 export function layers(review: CardReview): Layer[] {
@@ -279,7 +279,10 @@ function testToneForIds(ids: string[], status: Map<string, string>): TraceTone {
 function criterionTitle(review: CardReview, id: string): string {
   const c = review.criteria.find((x) => x.id === id);
   if (!c) return id;
-  const plain = c.text.replace(/\*\*|__|`/g, "").split("\n")[0]?.trim();
+  const plain = c.text
+    .replace(/\*\*|__|`/g, "")
+    .split("\n")[0]
+    ?.trim();
   return plain?.slice(0, 80) || id;
 }
 
@@ -289,7 +292,9 @@ export function criterionTraceRows(review: CardReview): CriterionTraceRow[] {
   const testById = new Map(review.tests.map((t) => [t.id, t]));
   const rows: CriterionTraceRow[] = [];
   const critIds =
-    review.criteria.length > 0 ? review.criteria.map((c) => c.id) : [...new Set(review.steps.flatMap((s) => s.criteria))];
+    review.criteria.length > 0
+      ? review.criteria.map((c) => c.id)
+      : [...new Set(review.steps.flatMap((s) => s.criteria))];
 
   for (const critId of critIds) {
     const critTests = review.criteria.find((c) => c.id === critId)?.tests ?? [];
@@ -328,7 +333,7 @@ export function criterionTraceRows(review: CardReview): CriterionTraceRow[] {
       const levels = [...new Set(testIds.map((id) => testById.get(id)?.level).filter(Boolean))];
       const detail =
         testIds.length > 1
-          ? levels.join(" e ") + " passando"
+          ? `${levels.join(" e ")} passando`
           : testById.get(testIds[0]!)?.scenario || testById.get(testIds[0]!)?.status || "";
       rows.push({
         criterionId: critId,

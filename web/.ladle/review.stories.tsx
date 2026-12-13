@@ -187,9 +187,10 @@ function installFetch(mode: Mode) {
     if (url.includes("/review")) {
       if (mode === "erro") return new Response(JSON.stringify({ detail: "branch ausente" }), { status: 500 });
       if (mode === "carregando") await new Promise((r) => setTimeout(r, 30_000));
-      if (mode === "vazio") return new Response(JSON.stringify(cardReview.parse({ ...reviewBase, files: [], steps: [] })), {
-        status: 200,
-      });
+      if (mode === "vazio")
+        return new Response(JSON.stringify(cardReview.parse({ ...reviewBase, files: [], steps: [] })), {
+          status: 200,
+        });
       return new Response(JSON.stringify(reviewBase), { status: 200 });
     }
     return orig(input, init);

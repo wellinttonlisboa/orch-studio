@@ -3,7 +3,6 @@ import { reviewQueueCards } from "../../../domain/review.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
-import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { t as tr } from "../../i18n/index.ts";
 import { when } from "../../i18n/index.ts";
@@ -17,9 +16,7 @@ export function ReviewQueue({
   cards: CardSummary[];
   currentCardId: string;
 }) {
-  const queue = reviewQueueCards(cards).sort(
-    (a, b) => Date.parse(a.updatedAt ?? "") - Date.parse(b.updatedAt ?? ""),
-  );
+  const queue = reviewQueueCards(cards).sort((a, b) => Date.parse(a.updatedAt ?? "") - Date.parse(b.updatedAt ?? ""));
   if (!queue.length) return null;
 
   const openNext = () => {
@@ -61,14 +58,8 @@ export function ReviewQueue({
             <span className="truncate text-[13px] font-medium text-you-ink">
               {d.reason ? tr(d.reason, d.vars) : tr(decisionLabel(d))}
             </span>
-            <span className="text-right text-xs text-faint tabular-nums whitespace-nowrap">
-              {when(c.updatedAt)}
-            </span>
-            <Button
-              variant={on ? "you" : "neutral"}
-              size={32}
-              onClick={() => navigate(href.review(pid, c.id))}
-            >
+            <span className="text-right text-xs text-faint tabular-nums whitespace-nowrap">{when(c.updatedAt)}</span>
+            <Button variant={on ? "you" : "neutral"} size={32} onClick={() => navigate(href.review(pid, c.id))}>
               {on ? tr("Revisão aberta") : tr("Abrir revisão")}
             </Button>
           </div>

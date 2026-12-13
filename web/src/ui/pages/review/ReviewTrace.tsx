@@ -13,15 +13,7 @@ function toneOf(t: TraceTone): StatusTone {
   return "neutral";
 }
 
-function TraceNode({
-  id,
-  title,
-  tone,
-}: {
-  id: string;
-  title: string;
-  tone: TraceTone;
-}) {
+function TraceNode({ id, title, tone }: { id: string; title: string; tone: TraceTone }) {
   const t = STATUS_TONE[toneOf(tone)];
   return (
     <div
@@ -34,15 +26,7 @@ function TraceNode({
   );
 }
 
-export function TraceSection({
-  pid,
-  cardId,
-  review,
-}: {
-  pid: string;
-  cardId: string;
-  review: CardReview;
-}) {
+export function TraceSection({ pid, cardId, review }: { pid: string; cardId: string; review: CardReview }) {
   const rows = criterionTraceRows(review);
   if (!rows.length) {
     return (

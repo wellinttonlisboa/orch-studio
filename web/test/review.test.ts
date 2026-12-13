@@ -243,7 +243,15 @@ test("review queue filtra decisões de commit, veredito e testes falhando", asyn
     running: false,
     facts: { createdBy: "", sprint: "", size: { set: false, by: "", who: "", model: null, at: "" } },
     updatedAt: "",
-    gate: { name: "feature", choice: "commit", reason: "", command: null, waiting: [], openQuestions: [], proposedVerdict: null },
+    gate: {
+      name: "feature",
+      choice: "commit",
+      reason: "",
+      command: null,
+      waiting: [],
+      openQuestions: [],
+      proposedVerdict: null,
+    },
   };
   assert.ok(pendingDecision(card as never));
   assert.equal(reviewQueueCards([card as never]).length, 1);

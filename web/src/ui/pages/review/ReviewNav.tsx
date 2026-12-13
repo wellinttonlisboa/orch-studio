@@ -1,5 +1,5 @@
 import type { Section } from "../../../domain/review.ts";
-import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { href, Link } from "../../router/index.ts";
 import { t as tr } from "../../i18n/index.ts";
 import { REVIEW_NAV, reviewNavBadge } from "./review-sections.tsx";
@@ -31,9 +31,7 @@ export function ReviewNav({
           >
             <DsIcon name={item.icon} size={15} />
             <span className="flex-1">{tr(item.label)}</span>
-            {badge !== null && badge !== undefined && badge !== "" && (
-              <span className="review-nav-badge">{badge}</span>
-            )}
+            {badge !== null && badge !== undefined && badge !== "" && <span className="review-nav-badge">{badge}</span>}
           </Link>
         );
       })}

@@ -132,7 +132,7 @@ export function ReviewContent({
 
   return (
     <>
-      {section === "overview" && <Overview pid={pid} card={card.id} review={review} go={go} />}
+      {section === "overview" && <Overview review={review} go={go} />}
       {section === "guided" && <Guided pid={pid} card={card} review={review} layerId={at.layer} file={at.file} />}
       {section === "tests" && <Tests review={review} />}
       {section === "trace" && <TraceSection pid={pid} cardId={card.id} review={review} />}
@@ -156,13 +156,9 @@ const ATTENTION: Record<Attention["kind"], { text: string; tone: string; icon: P
 };
 
 function Overview({
-  pid,
-  card,
   review,
   go,
 }: {
-  pid: string;
-  card: string;
   review: CardReview;
   go: (s: Section, more?: { layer?: string; file?: string }) => void;
 }) {
@@ -201,7 +197,11 @@ function Overview({
             value={`${passed} de ${review.tests.length}`}
             sub={review.tests.some((t) => t.status === "failed") ? tr("há falhas") : tr("passando")}
             tone={
-              (review.tests.some((t) => t.status === "failed") ? "bad" : p.proven === p.total ? "ok" : "neutral") as StatusTone
+              (review.tests.some((t) => t.status === "failed")
+                ? "bad"
+                : p.proven === p.total
+                  ? "ok"
+                  : "neutral") as StatusTone
             }
             icon="testtube"
           />
@@ -845,56 +845,6 @@ function FindingList({
   );
 }
 
-type FindingFilter = "all" | "open" | "fixed" | "accepted";
-
-function Findings({
-  review,
-  go,
-}: {
-  review: CardReview;
-  go: (s: Section, more?: { layer?: string; file?: string }) => void;
-}) {
-  const [filter, setFilter] = useState<FindingFilter>(
-    review.findings.some((f) => f.status === "open") ? "open" : "all",
-  );
-  if (!review.findings.length && !review.issues.length) {
-    return (
-      <Empty fill icon="check" title={tr("Sem achados")} text={tr("O review ainda não rodou ou não encontrou nada.")} />
-    );
-  }
-  const shown = review.findings.filter((f) => filter === "all" || f.status === filter);
-  const count = (s: FindingFilter) =>
-    s === "all" ? review.findings.length : review.findings.filter((f) => f.status === s).length;
-  const open = (f: { file: string; line: number | null }) => {
-    const hit = review.files.find((x) => f.file && sameFile(x.path, f.file));
-    go("guided", { layer: ALL, file: hit?.path });
-  };
-  return (
-    <div className="col" style={{ gap: 14 }}>
-      <Segmented
-        className="rv-tabs"
-        label={tr("Quais achados")}
-        value={filter}
-        onChange={setFilter}
-        options={(["open", "fixed", "accepted", "all"] as FindingFilter[]).map((k) => ({
-          value: k,
-          label: tr({ all: "Todos", open: "Abertos", fixed: "Corrigidos", accepted: "Aceitos" }[k]),
-          after: <span className="rv-count">{count(k)}</span>,
-        }))}
-      />
-      {shown.length || review.issues.length ? (
-        <FindingList
-          findings={shown}
-          issues={filter === "all" || filter === "open" ? review.issues : []}
-          onOpen={open}
-        />
-      ) : (
-        <Empty icon="check" title={tr("Nenhum achado neste filtro")} />
-      )}
-    </div>
-  );
-}
-
 // ------------------------------------------------------------------------------------------- history
 
 function CommitList({ commits }: { commits: CardReview["commits"] }) {
@@ -1001,7 +951,7 @@ function History({ review }: { review: CardReview }) {
             <span className="stat-label">
               {day === "—"
                 ? day
-                : new Date(day + "T12:00:00").toLocaleDateString(locale(), {
+                : new Date(`${day}T12:00:00`).toLocaleDateString(locale(), {
                     weekday: "short",
                     day: "2-digit",
                     month: "short",

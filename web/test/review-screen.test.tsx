@@ -274,7 +274,9 @@ function wrap(ui: ReactNode) {
 describe("tela Revisão", () => {
   it("mostra skeleton enquanto carrega", async () => {
     reviewDelay = 80;
-    const { container } = render(wrap(<ReviewPage pid="demo" card={card} at={{ section: null, layer: null, file: null }} />));
+    const { container } = render(
+      wrap(<ReviewPage pid="demo" card={card} at={{ section: null, layer: null, file: null }} />),
+    );
     expect(container.querySelector(".review-layout--loading")).toBeTruthy();
     await waitFor(() => expect(screen.getByText(/Visão geral/i)).toBeTruthy());
   });

@@ -1,10 +1,4 @@
-import {
-  decisionLabel,
-  documentsOf,
-  openQuestions,
-  pendingDecision,
-  type CardDetail,
-} from "../../../domain/card.ts";
+import { decisionLabel, documentsOf, openQuestions, pendingDecision, type CardDetail } from "../../../domain/card.ts";
 import { ActionBar } from "../../../shared/ui/ds/action-bar.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
@@ -18,7 +12,10 @@ import { t as tr } from "../../i18n/index.ts";
 import { usePrefs } from "../../prefs.ts";
 import { RejectDialog } from "../card/RejectDialog.tsx";
 
-function barMeta(decision: ReturnType<typeof pendingDecision>, questions: number): {
+function barMeta(
+  decision: ReturnType<typeof pendingDecision>,
+  questions: number,
+): {
   tone: StatusTone;
   icon: DsIconName;
   msg: string;
@@ -70,11 +67,7 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
   const here = reviewDecisionHere(decision);
 
   const approveTargets =
-    decision?.kind === "approve"
-      ? decision.targets
-      : decision?.kind === "failing-tests"
-        ? decision.targets
-        : [];
+    decision?.kind === "approve" ? decision.targets : decision?.kind === "failing-tests" ? decision.targets : [];
   const screenDocs = decision?.kind === "approve" ? documentsOf(card, decision.screen).map((d) => d.name) : [];
   const questions =
     decision?.kind === "approve" ? openQuestions(card, [...new Set([...approveTargets, ...screenDocs])]) : [];
@@ -124,9 +117,7 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
           disabled={!!questions.length || !approveTargets.length || busy === "approve"}
           onClick={() => studio.approve(pid, card.id, approveTargets, andRun)}
         >
-          {decision.kind === "failing-tests"
-            ? tr("Seguir com os casos falhando")
-            : tr("Aprovar")}
+          {decision.kind === "failing-tests" ? tr("Seguir com os casos falhando") : tr("Aprovar")}
           <Kbd>⌘↵</Kbd>
         </Button>
       </>
