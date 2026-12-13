@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { openSprints, sprintLabel, type Sprints } from "../src/domain/sprint.ts";
 import { sprints as schema } from "../src/infrastructure/schemas.ts";

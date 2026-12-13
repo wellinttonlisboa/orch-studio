@@ -463,7 +463,7 @@ Como se conecta:
   prompt nem o conteúdo dos arquivos).
 - O front (`web/`) é React 19 + TypeScript, em camadas: `domain` (regras do card, sem I/O), `application` (casos
   de uso e portas), `infrastructure` (HTTP, SSE e validação do JSON com zod) e `ui`. `npm run build` gera o
-  bundle com esbuild dentro do pacote Python; `npm test` roda os testes de domínio.
+  bundle com Vite dentro do pacote Python; `npm test` roda os testes de domínio com Vitest.
 
 ### Atualizar o orch pelo studio
 

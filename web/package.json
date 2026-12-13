@@ -5,12 +5,12 @@
   "type": "module",
   "description": "Orch Studio: the browser app of orch serve, from the card to production",
   "scripts": {
-    "build": "node build.mjs",
-    "dev": "node build.mjs --watch",
+    "build": "vite build",
+    "dev": "vite",
     "lint": "biome check .",
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "dompurify": "^3.4.0",
@@ -25,8 +25,9 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "esbuild": "^0.28.0",
-    "tsx": "^4.20.0",
-    "typescript": "^6.0.0"
+    "@vitejs/plugin-react": "^5.1.0",
+    "typescript": "^6.0.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
