@@ -1069,6 +1069,13 @@ class Studio:
             raise FlowError("say why it goes back")
         c.reject().execute(card, str(body.get("target") or ""), str(body["reason"]))
 
+    def _reassign_owner(self, pid, root, c, card, body):
+        from ..application.use_cases.card_owner import ReassignCardOwner
+
+        email = str(body.get("email") or body.get("owner") or "").strip()
+        reason = str(body.get("reason") or "")
+        ReassignCardOwner(c.repo, c.events, c.vcs, c.clock).execute(card, email, reason)
+
     def _verdict(self, pid, root, c, card, body):
         c.decide().verdict(card, str(body.get("verdict") or ""), str(body.get("reason") or ""), VIA)
 

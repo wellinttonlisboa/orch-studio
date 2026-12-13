@@ -99,6 +99,30 @@ class FastApiTest(unittest.TestCase):
         self.assertEqual(fast["version"], legacy["version"])
         self.assertEqual(fast["port"], legacy["port"])
 
+    def test_reassign_owner(self):
+        status, project = self._open_project()
+        self.assertEqual(status, 200)
+        pid = project["id"]
+        created = self.client.post(
+            f"/api/projects/{pid}/cards",
+            headers=self.headers,
+            json={"id": "99", "title": "Card de teste", "type": "feature"},
+        )
+        self.assertEqual(created.status_code, 200, created.text)
+        before = self.client.get(f"/api/projects/{pid}/cards/99", headers=self.headers).json()
+        prev_owner = before.get("owner") or before.get("facts", {}).get("createdBy") or project["owner"]
+
+        resp = self.client.post(
+            f"/api/projects/{pid}/cards/99/reassign-owner",
+            headers=self.headers,
+            json={"email": "bia@example.com", "reason": "transferência"},
+        )
+        self.assertEqual(resp.status_code, 200, resp.text)
+        self.assertTrue(resp.json().get("ok"))
+        entry = (self.repo.path / "specs" / "99" / "spec.md").read_text(encoding="utf-8")
+        self.assertIn("owner: bia@example.com", entry)
+        self.assertNotEqual(prev_owner, "bia@example.com")
+
     def test_studio_token_file_mode(self):
         token_file = Path(self.env["ORCH_HOME"]) / "studio-token"
         from orchstudio.infrastructure.workspace import write_secret_file

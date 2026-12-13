@@ -216,6 +216,10 @@ export class Studio {
     return this.act(pid, card, "reject", { target, reason }, andRun, "Devolvido com o seu motivo");
   }
 
+  reassignOwner(pid: string, card: string, email: string, reason = "") {
+    return this.act(pid, card, "reassign-owner", { email, reason }, false, "Dono do card atualizado");
+  }
+
   verdict(pid: string, card: string, verdict: string, reason: string) {
     return this.act(pid, card, "verdict", { verdict, reason }).then(async (ok) =>
       ok ? this.approve(pid, card, ["signoff"], true) : false,

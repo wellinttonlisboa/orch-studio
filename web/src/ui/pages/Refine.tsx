@@ -32,7 +32,7 @@ import {
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link } from "../router/index.ts";
-import { SizeBadge, sizeWho, type ScreenProps } from "./CardPage.tsx";
+import { SizeBadge, sizeWho, type ScreenProps } from "./card/index.ts";
 
 /** Sections a developer checks before approving a refined card; the rest is in the document. */
 const REVIEW = [

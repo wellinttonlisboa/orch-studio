@@ -156,6 +156,9 @@ export interface CardSummary {
   id: string;
   dir: string; // the card folder in the repository: specs/<card>
   title: string;
+  owner?: string;
+  ownerName?: string;
+  initials?: string;
   type: CardType;
   size: Size;
   stage: string;
