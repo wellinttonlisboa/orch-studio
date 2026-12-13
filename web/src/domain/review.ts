@@ -3,6 +3,7 @@
 import type { ChangedFile } from "./change.ts";
 import type { CardSummary } from "./card.ts";
 import { pendingDecision } from "./card.ts";
+import { t } from "../ui/i18n/index.ts";
 
 export interface ReviewStep {
   id: string;
@@ -308,7 +309,7 @@ export function criterionTraceRows(review: CardReview): CriterionTraceRow[] {
         taskTitle: "—",
         taskTone: "neutral",
         testLabel: "—",
-        testDetail: "nenhuma task no plano",
+        testDetail: t("ui.review.trace.no_task_in_plan"),
         testTone: "you",
       });
       continue;
@@ -323,8 +324,8 @@ export function criterionTraceRows(review: CardReview): CriterionTraceRow[] {
           taskId: task.id,
           taskTitle: task.title || task.id,
           taskTone: task.status === "done" ? "ok" : "neutral",
-          testLabel: "Sem teste",
-          testDetail: "nenhum teste prova este critério",
+          testLabel: t("ui.review.trace.no_test"),
+          testDetail: t("ui.review.trace.no_test_proves_criterion"),
           testTone: "you",
         });
         continue;
@@ -333,7 +334,7 @@ export function criterionTraceRows(review: CardReview): CriterionTraceRow[] {
       const levels = [...new Set(testIds.map((id) => testById.get(id)?.level).filter(Boolean))];
       const detail =
         testIds.length > 1
-          ? `${levels.join(" e ")} passando`
+          ? t("ui.review.trace.multiple_passing", { levels: levels.join(" · ") })
           : testById.get(testIds[0]!)?.scenario || testById.get(testIds[0]!)?.status || "";
       rows.push({
         criterionId: critId,
@@ -510,28 +511,40 @@ export function traceGraph(review: CardReview): TraceGraph {
         column: "test" as const,
         label: id,
         tone: testTone(id),
-        broken: !from(id) ? "Teste sem critério" : status.get(id) === "failed" ? "Teste falhando" : "",
+        broken: !from(id)
+          ? t("ui.review.trace.test_without_criterion")
+          : status.get(id) === "failed"
+            ? t("ui.review.trace.test_failing")
+            : "",
       })),
       criteria.map((id) => ({
         id,
         column: "criterion" as const,
         label: id,
         tone: "" as const,
-        broken: !into(id) ? "Critério sem teste" : !from(id) ? "Critério sem task" : "",
+        broken: !into(id)
+          ? t("ui.review.trace.criterion_without_test")
+          : !from(id)
+            ? t("ui.review.trace.criterion_without_task")
+            : "",
       })),
       tasks.map((id) => ({
         id,
         column: "task" as const,
         label: id,
         tone: "" as const,
-        broken: !into(id) ? "Task sem critério" : !from(id) && review.files.length ? "Task sem arquivo alterado" : "",
+        broken: !into(id)
+          ? t("ui.review.trace.task_without_criterion")
+          : !from(id) && review.files.length
+            ? t("ui.review.trace.task_without_file")
+            : "",
       })),
       files.map((f) => ({
         id: f.path,
         column: "file" as const,
         label: f.path.split("/").pop() ?? f.path,
         tone: "" as const,
-        broken: !into(f.path) ? "Arquivo fora do plano" : "",
+        broken: !into(f.path) ? t("ui.review.trace.file_outside_plan") : "",
       })),
       findings.map((f) => ({
         id: f.id,

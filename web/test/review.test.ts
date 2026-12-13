@@ -277,9 +277,9 @@ test("the trace graph links tests, criteria, tasks, files and findings, and mark
       .map((n) => [n.id, n.broken]),
   );
   assert.deepEqual(broken, {
-    "TEST-2": "Teste falhando",
-    "CRITERION-3": "Critério sem teste",
-    "README.md": "Arquivo fora do plano",
+    "TEST-2": "Test failing",
+    "CRITERION-3": "Criterion without test",
+    "README.md": "File outside the plan",
   });
   assert.deepEqual([...traceChain(g, "TASK-2")].sort(), [
     "CRITERION-2",
