@@ -172,7 +172,8 @@ describe("ProjectsPage (home)", () => {
   it("mostra onboarding sem projetos", async () => {
     server.use(http.get("/api/projects", () => HttpResponse.json([])));
     render(wrap(<ProjectsPage />));
-    expect(await screen.findByText(/Start with your first project/i, { hidden: true })).toBeInTheDocument();
+    await screen.findByTestId("home-desktop");
+    expect(screen.getAllByText(/Start with your first project/i, { hidden: true }).length).toBeGreaterThan(0);
   });
 
   it("renderiza cartão do projeto na grade", async () => {
