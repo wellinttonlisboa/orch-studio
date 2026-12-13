@@ -18,7 +18,8 @@ if (!fs.existsSync(spec)) {
 
 fs.mkdirSync(outDir, { recursive: true });
 
-execFileSync("npx", ["openapi-zod-client", spec, "-o", outFile, "--export-schemas", "--with-alias"], {
+const bin = path.join(here, "..", "node_modules", ".bin", "openapi-zod-client");
+execFileSync(bin, [spec, "-o", outFile, "--export-schemas", "--with-alias"], {
   cwd: path.join(here, ".."),
   stdio: "inherit",
 });
