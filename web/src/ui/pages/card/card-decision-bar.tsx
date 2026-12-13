@@ -1,11 +1,5 @@
 import { SCREENS_WITH_NEXT_STEP } from "../../components/next-step.tsx";
-import {
-  decisionLabel,
-  documentsOf,
-  openQuestions,
-  type Decision,
-  type Screen,
-} from "../../../domain/card.ts";
+import { decisionLabel, documentsOf, openQuestions, type Decision, type Screen } from "../../../domain/card.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
 import type { DsIconName } from "../../../shared/ui/icons/index.ts";

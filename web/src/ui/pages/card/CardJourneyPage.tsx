@@ -89,9 +89,7 @@ export function CardJourneyPage({
       {current === "prompts" && <PromptsScreen {...props} />}
       {current === "implement" && <BuildScreen {...props} />}
       {current === "quality" && <QualityScreen {...props} />}
-      {(current === "homolog" || current === "production") && (
-        <ReleaseSwitch pid={pid} card={card} current={current} />
-      )}
+      {(current === "homolog" || current === "production") && <ReleaseSwitch pid={pid} card={card} current={current} />}
       {current === "homolog" && <HomologScreen {...props} />}
       {current === "production" && <ProductionScreen {...props} />}
     </>
@@ -102,12 +100,7 @@ export function CardJourneyPage({
       <div className="card-page">
         {!review && !live && (
           <div className="lg:hidden">
-            <CardDetailMobileLayout
-              {...props}
-              screen={current}
-              summary={summaryQ.data}
-              overview={renderStageBody()}
-            />
+            <CardDetailMobileLayout {...props} screen={current} summary={summaryQ.data} overview={renderStageBody()} />
           </div>
         )}
         {(review || live) && (

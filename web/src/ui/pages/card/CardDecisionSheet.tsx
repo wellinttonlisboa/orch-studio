@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { QuestionCard } from "../../components/common.tsx";
@@ -13,7 +12,9 @@ import type { ScreenProps } from "./screen-props.ts";
 function sheetFooter(actions: ReactNode) {
   if (!actions) return null;
   return (
-    <div className="flex w-full flex-col gap-2 [&_button]:min-h-11 [&_button]:w-full [&_span.text-xs]:hidden">{actions}</div>
+    <div className="flex w-full flex-col gap-2 [&_button]:min-h-11 [&_button]:w-full [&_span.text-xs]:hidden">
+      {actions}
+    </div>
   );
 }
 
@@ -38,9 +39,7 @@ export function CardDecisionSheet({
         footer={sheetFooter(bar.actions)}
       >
         <div className="flex flex-col gap-4">
-          {bar.msg && (
-            <p className="m-0 text-[13.5px] font-medium leading-relaxed text-you-ink">{bar.msg}</p>
-          )}
+          {bar.msg && <p className="m-0 text-[13.5px] font-medium leading-relaxed text-you-ink">{bar.msg}</p>}
           {bar.sub && <p className="m-0 text-[13px] text-muted">{bar.sub}</p>}
           {bar.questions.map((q) => (
             <QuestionCard

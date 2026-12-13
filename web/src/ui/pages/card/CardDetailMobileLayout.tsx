@@ -77,7 +77,12 @@ function CardMobileHeader({
         <Button variant="neutral" size={32} className="mobile-touch" onClick={() => navigate(href.live(pid, card.id))}>
           {t("ui.live.2")}
         </Button>
-        <Button variant="neutral" size={32} className="mobile-touch" onClick={() => navigate(href.review(pid, card.id))}>
+        <Button
+          variant="neutral"
+          size={32}
+          className="mobile-touch"
+          onClick={() => navigate(href.review(pid, card.id))}
+        >
           {t("ui.review")}
         </Button>
         <Button

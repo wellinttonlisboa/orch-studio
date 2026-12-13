@@ -117,14 +117,7 @@ export function CardFilesReadOnlyPanel({ pid, card }: { pid: string; card: CardD
   }
 
   if (!root.children.length) {
-    return (
-      <Empty
-        icon="files"
-        title={t("ui.files")}
-        text={t("ui.files.show.up.here.once.this")}
-        fill={false}
-      />
-    );
+    return <Empty icon="files" title={t("ui.files")} text={t("ui.files.show.up.here.once.this")} fill={false} />;
   }
 
   return (
@@ -139,15 +132,7 @@ export function CardFilesReadOnlyPanel({ pid, card }: { pid: string; card: CardD
       <div className="card-mobile-files-layout">
         <div className="card-mobile-files-tree" aria-label={t("ui.files")}>
           {root.children.map((n) => (
-            <Node
-              key={n.path}
-              node={n}
-              depth={0}
-              open={open}
-              toggle={toggle}
-              selected={path}
-              onPick={setPath}
-            />
+            <Node key={n.path} node={n} depth={0} open={open} toggle={toggle} selected={path} onPick={setPath} />
           ))}
         </div>
         <div className="card-mobile-files-viewer">
@@ -162,7 +147,11 @@ export function CardFilesReadOnlyPanel({ pid, card }: { pid: string; card: CardD
               <Markdown text={file.text} />
             </div>
           ) : (
-            <div className="code card-mobile-files-code" role="region" aria-label={t("ui.contents.of", { path: file.path })}>
+            <div
+              className="code card-mobile-files-code"
+              role="region"
+              aria-label={t("ui.contents.of", { path: file.path })}
+            >
               {lines.map((html, i) => (
                 <div className="code-line" key={i}>
                   <span className="n">{i + 1}</span>
