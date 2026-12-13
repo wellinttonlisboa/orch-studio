@@ -43,6 +43,14 @@ export function profileQueryOptions(api: StudioApi, pid: string | null) {
   });
 }
 
+export function modelsQueryOptions(api: StudioApi, pid: string | null) {
+  return queryOptions({
+    queryKey: queryKeys.models(pid),
+    queryFn: () => api.models(pid),
+    staleTime: 30_000,
+  });
+}
+
 export function healthQueryOptions(api: StudioApi, pid: string) {
   return queryOptions({
     queryKey: queryKeys.health(pid),

@@ -645,3 +645,61 @@ ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp
 # Manual: orch serve → ⌘K ou clique na busca central
 # Capturas: cd web && node scripts/capture-command-palette.mjs
 ```
+
+---
+
+## Configurações (`SettingsMockup` → sobreposta)
+
+### Objetivo
+
+Substituir `SettingsDialog`, `profile.tsx` e `models.tsx` legados (classes `.settings-*`, `.mode-card`, `.model-tile`, `switch` e `Segmented` antigos) pelo diálogo aprovado: navegação lateral com Perfil, Interface, Modelos e Fluxo dos agentes; overlay 900×600; campos com `color-scheme-dark` no tema claro; estados de **carregando**, **salvando**, **salvo**, **validação** e **erro ao salvar** — com TanStack Query + Zod nas rotas existentes (`GET/POST /api/profile`, `GET/POST /api/models`).
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| Página | Pacote `web/src/ui/pages/settings/` — `SettingsDialog` e seções `SettingsProfileSection`, `SettingsInterfaceSection`, `SettingsModelsSection`, `SettingsFlowSection`. |
+| DS | `Toggle`, `SettingsField`, `SettingsRow`; tabela de etapas com `DataTable`; `SegGroup` para idioma, escopo, modo de modelos. |
+| Dados | `modelsQueryOptions` + chave `queryKeys.models`; perfil continua `profileQueryOptions`. |
+| Estilos | Classes `settings-nav-btn` e `settings-row` em `styles.css`. |
+| Shell | `StudioApp` importa o diálogo do pacote novo; `chrome-store` tipa `SettingsSection` a partir dele. |
+| Catálogo | `web/.ladle/settings.stories.tsx` e `web/scripts/capture-settings.mjs`. |
+| Testes | `web/test/settings-screen.test.tsx`, `web/test/ds/toggle.test.tsx` (MSW + estados da proposta). |
+
+### O que foi removido
+
+- `web/src/ui/components/profile.tsx`, `web/src/ui/components/models.tsx` e `SettingsDialog` embutido em `shell.tsx`.
+- Blocos `.settings-*`, `.models`, `.mode-card`, `.model-tile`, `.step-list`, `.profile-*` e `.switch` usados só pelas configurações em `legacy.css`.
+
+### Decisões tomadas
+
+1. **Layout da proposta** — Nav 230 px, rodapé do perfil com Descartar / Salvar no git; versão `orch` no rodapé da nav (sem seção Sobre).
+2. **Modelos** — `SegGroup` Automático / Fixo / Por etapa e tabela plana de etapas (labels de `STEP_LABEL`); escopo **Só para mim / Time · git** visível no diálogo global, como no mockup.
+3. **Erro ao salvar** — Faixa `role="alert"` no perfil com mensagem da API e **Tentar de novo** (ex.: merge em andamento no git).
+4. **Interface** — Preview de tema de código com classes `hljs` e inputs escuros no tema claro (`color-scheme-dark`).
+5. **Fluxo** — Preferências `startOnCreate` e `autoContinue` em `prefs.ts` via `Toggle` do DS (sem `switch` legado).
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Perfil | `docs/design/screenshots/configuracoes-perfil.png` |
+| Interface | `docs/design/screenshots/configuracoes-interface.png` |
+| Modelos | `docs/design/screenshots/configuracoes-modelos.png` |
+| Fluxo dos agentes | `docs/design/screenshots/configuracoes-fluxo.png` |
+| Carregando | `docs/design/screenshots/configuracoes-carregando.png` |
+| Erro ao salvar | `docs/design/screenshots/configuracoes-erro-salvar.png` |
+| Validação | `docs/design/screenshots/configuracoes-validacao.png` |
+| Salvo | `docs/design/screenshots/configuracoes-salvo.png` |
+| Tema claro (interface) | `docs/design/screenshots/configuracoes-tema-claro.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → ícone Configurações ou ⌘,
+# Capturas: cd web && node scripts/capture-settings.mjs
+```

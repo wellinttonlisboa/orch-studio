@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SettingsSection } from "./components/shell.tsx";
+import type { SettingsSection } from "./pages/settings/index.ts";
 
 type ChromeState = {
   palette: boolean;

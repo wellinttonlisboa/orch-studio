@@ -5,7 +5,8 @@ import { useEffect, type ReactNode } from "react";
 import { Toasts } from "./components/common.tsx";
 import { DoctorPage } from "./pages/doctor/index.ts";
 import { SprintDetailPage, SprintsListPage } from "./pages/sprints/index.ts";
-import { Rail, SettingsDialog, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
+import { Rail, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
+import { SettingsDialog } from "./pages/settings/index.ts";
 import { CommandPaletteDialog } from "./components/command-palette/index.ts";
 import { AboutDialog } from "./components/update.tsx";
 import { useNewShortcuts } from "./components/new-menu.tsx";
@@ -211,14 +212,7 @@ export function StudioApp() {
           }}
         />
       )}
-      {settings && (
-        <SettingsDialog
-          pid={project?.id ?? null}
-          projectName={project?.name}
-          section={settings}
-          onClose={closeSettings}
-        />
-      )}
+      {settings && <SettingsDialog pid={project?.id ?? null} section={settings} onClose={closeSettings} />}
       {about && <AboutDialog onClose={closeAbout} />}
       <Toasts />
       <HintLayer />

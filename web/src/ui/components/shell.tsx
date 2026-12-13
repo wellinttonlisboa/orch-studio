@@ -1,9 +1,7 @@
-import { LANGS, t as tr, type Lang } from "../i18n/index.ts";
-import { CODE_THEMES, prefs, usePrefs, type CodeTheme } from "../prefs.ts";
-import { Segmented } from "./segmented.tsx";
-import { Dialog } from "./common.tsx";
-import { Children, Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { PHASE_LABEL, pendingDecision, type CardSummary } from "../../domain/card.ts";
+import { t as tr } from "../i18n/index.ts";
+import { prefs, usePrefs } from "../prefs.ts";
+import { Children, Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { pendingDecision, type CardSummary } from "../../domain/card.ts";
 import type { Project } from "../../domain/project.ts";
 import {
   useBoard,
@@ -15,7 +13,7 @@ import {
   useStudioState,
   useSummariesMap,
 } from "../context.tsx";
-import { Icon, type IconName } from "../icons.tsx";
+import { Icon } from "../icons.tsx";
 import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
 import { TopActions } from "../../shared/ui/ds/top-actions.tsx";
 import { Button as DsButton } from "../../shared/ui/ds/button.tsx";
@@ -23,12 +21,11 @@ import { RailTip } from "./rail-tip.tsx";
 import { href, Link, navigate, routePid, useRoute, type Route } from "../router/index.ts";
 import { OPEN_PROJECT_EVENT } from "../pages/Projects.tsx";
 import { HealthDialog } from "../pages/doctor/index.ts";
+import type { SettingsSection } from "../pages/settings/index.ts";
 import { NotificationsBell } from "../pages/notifications/index.ts";
 import { useTerminals } from "../pages/Terminal.tsx";
 import { useUpdateCheck } from "./update.tsx";
 import { NewRailButton } from "./new-menu.tsx";
-import { ModelsSettings } from "./models.tsx";
-import { Avatar, ProfileSettings } from "./profile.tsx";
 
 const TABS_KEY = "orch-studio-tabs";
 const LAST_PROJECT = "orch:last-project";
@@ -579,171 +576,5 @@ function TerminalsItem() {
       <Icon name="terminal" size={13} />
       {tr(n === 1 ? "1 terminal" : "{n} terminais", { n })}
     </Link>
-  );
-}
-
-/** Settings of this browser (or of the Orch Studio app): the interface, and how the agents move through a card. */
-export type SettingsSection = "profile" | "ui" | "models" | "flow";
-
-export function SettingsDialog({
-  onClose,
-  section = "profile",
-}: {
-  onClose: () => void;
-  pid?: string | null;
-  projectName?: string;
-  section?: SettingsSection;
-}) {
-  const { lang, codeTheme, autoContinue, startOnCreate } = usePrefs();
-  const [open, setOpen] = useState<SettingsSection>(section);
-  const profile = useProfile();
-  const version = useSessionVersion();
-  const nav: { key: SettingsSection; icon: IconName; label: string; badge?: number }[] = [
-    { key: "profile", icon: "user", label: tr("Perfil") },
-    { key: "ui", icon: "palette", label: tr("Interface") },
-    { key: "models", icon: "sparkle", label: tr("Modelos") },
-    { key: "flow", icon: "play", label: tr("Fluxo dos agentes") },
-  ];
-  return (
-    <Dialog
-      title={tr("Configurações")}
-      subtitle={tr("Valem para todos os projetos, neste navegador ou no Orch Studio")}
-      icon={<Icon name="gear" />}
-      onClose={onClose}
-      wide
-    >
-      <div className="settings-layout">
-        <nav className="settings-nav" aria-label={tr("Seções")}>
-          {nav.map((n) => (
-            <button
-              key={n.key}
-              type="button"
-              className={open === n.key ? "on" : ""}
-              aria-current={open === n.key ? "page" : undefined}
-              onClick={() => setOpen(n.key)}
-            >
-              <Icon name={n.icon} size={15} />
-              {n.label}
-              {!!n.badge && <span className="nav-badge">{n.badge}</span>}
-            </button>
-          ))}
-          <div className="settings-me">
-            <Avatar profile={profile} size={34} />
-            <div className="col" style={{ minWidth: 0, gap: 1, justifyContent: "center" }}>
-              <b>{profile?.name || "—"}</b>
-              <span className="faint">orch {version}</span>
-            </div>
-          </div>
-        </nav>
-        <div className="settings-body">
-          {open === "profile" && <ProfileSettings />}
-          {open === "models" && <ModelsSettings pid={null} />}
-          {open === "ui" && (
-            <div className="settings">
-              <h2 style={{ fontSize: 18 }}>{tr("Interface")}</h2>
-              <section className="settings-row settings-card">
-                <span className="settings-icon">
-                  <Icon name="globe" size={16} />
-                </span>
-                <div className="col" style={{ gap: 2, flex: 1 }}>
-                  <b>{tr("Idioma")}</b>
-                  <span className="faint">
-                    {tr("A interface muda na hora. Os documentos dos cards continuam no idioma do projeto.")}
-                  </span>
-                </div>
-                <Segmented
-                  label={tr("Idioma")}
-                  value={lang}
-                  onChange={(v) => prefs.setLang(v as Lang)}
-                  options={LANGS.map((l) => ({ value: l.key, label: l.label }))}
-                />
-              </section>
-              <section className="settings-row settings-card">
-                <span className="settings-icon">
-                  <Icon name="palette" size={16} />
-                </span>
-                <div className="col" style={{ gap: 2, flex: 1 }}>
-                  <b>{tr("Tema do código")}</b>
-                  <span className="faint">
-                    {tr("Cores do código em Arquivos, Revisão e nos blocos dos documentos.")}
-                  </span>
-                </div>
-                <select
-                  className="select"
-                  value={codeTheme}
-                  onChange={(e) => prefs.setCodeTheme(e.target.value as CodeTheme)}
-                  aria-label={tr("Tema do código")}
-                >
-                  {CODE_THEMES.map((th) => (
-                    <option key={th.key} value={th.key}>
-                      {th.label}
-                    </option>
-                  ))}
-                </select>
-              </section>
-            </div>
-          )}
-          {open === "flow" && (
-            <div className="settings">
-              <h2 style={{ fontSize: 18 }}>{tr("Fluxo dos agentes")}</h2>
-              <section className="settings-row settings-card">
-                <span className="settings-icon">
-                  <Icon name="card" size={16} />
-                </span>
-                <label className="col" style={{ gap: 4, flex: 1 }} htmlFor="start-on-create">
-                  <b>{tr("Começar o refinamento ao criar um card")}</b>
-                  <span className="faint">
-                    {tr(
-                      "Ligado: assim que você cria o card, os agentes leem o pedido e escrevem a spec, e o card vai direto para o acompanhamento ao vivo.",
-                    )}
-                  </span>
-                  <span className="faint">
-                    {tr(
-                      "Desligado: o card fica criado no Início, esperando. Você começa quando quiser, pelo botão Começar o refinamento no card. Útil para criar vários cards antes de pôr os agentes para trabalhar ou para revisar o pedido primeiro.",
-                    )}
-                  </span>
-                </label>
-                <button
-                  id="start-on-create"
-                  type="button"
-                  role="switch"
-                  aria-checked={startOnCreate}
-                  className={`switch ${startOnCreate ? "on" : ""}`}
-                  onClick={() => prefs.setStartOnCreate(!startOnCreate)}
-                >
-                  <span />
-                </button>
-              </section>
-              <section className="settings-row settings-card">
-                <span className="settings-icon">
-                  <Icon name="play" size={16} />
-                </span>
-                <label className="col" style={{ gap: 4, flex: 1 }} htmlFor="auto-continue">
-                  <b>{tr("Seguir com os agentes depois de aprovar")}</b>
-                  <span className="faint">
-                    {tr(
-                      "Ligado: ao aprovar uma etapa, os agentes começam a próxima sozinhos. Desligado: o card espera você clicar em Continuar com os agentes.",
-                    )}
-                  </span>
-                </label>
-                <button
-                  id="auto-continue"
-                  type="button"
-                  role="switch"
-                  aria-checked={autoContinue}
-                  className={`switch ${autoContinue ? "on" : ""}`}
-                  onClick={() => prefs.setAutoContinue(!autoContinue)}
-                >
-                  <span />
-                </button>
-              </section>
-              <span className="faint" style={{ fontSize: 12 }}>
-                {tr("Nenhuma das duas aprova nada por você: cada etapa continua esperando a sua decisão.")}
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-    </Dialog>
   );
 }
