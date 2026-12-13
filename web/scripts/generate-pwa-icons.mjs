@@ -90,6 +90,7 @@ export async function generatePwaIcons(targetDir = outDir) {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  await generatePwaIcons();
-  console.log(`wrote PWA icons to ${outDir}`);
+  const target = process.argv[2] ? resolve(process.argv[2]) : outDir;
+  await generatePwaIcons(target);
+  console.log(`wrote PWA icons to ${target}`);
 }

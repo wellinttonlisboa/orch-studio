@@ -1,6 +1,7 @@
 // Build de produção em scripts/orchstudio/interface/web (orch serve). Dev com proxy de /api para 4317.
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { execSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,8 +15,8 @@ function contentType(name: string): string | undefined {
   return undefined;
 }
 
-async function emitPwaAssets() {
-  await generatePwaIcons(out);
+function emitPwaAssets() {
+  execSync(`node scripts/generate-pwa-icons.mjs ${JSON.stringify(out)}`, { cwd: here, stdio: "inherit" });
   cpSync(resolve(here, "manifest.webmanifest"), resolve(out, "manifest.webmanifest"));
   const version = JSON.parse(readFileSync(resolve(here, "package.json"), "utf-8")).version as string;
   const cacheId = `orch-studio-shell-v${version}`;
@@ -93,7 +94,7 @@ function orchStudioPackage(): Plugin {
     async closeBundle() {
       copyIcons();
       fixBuiltIndex();
-      await emitPwaAssets();
+      emitPwaAssets();
       const strayManifest = resolve(out, "assets/manifest.webmanifest");
       if (existsSync(strayManifest)) rmSync(strayManifest);
       writeFileSync(
