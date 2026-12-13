@@ -1,5 +1,6 @@
 import { Icon } from "../../icons.tsx";
 import type { TreeNode } from "../../../domain/project.ts";
+import { cn } from "../../../shared/lib/cn.ts";
 
 export function ancestors(path: string): string[] {
   const parts = path.split("/");
@@ -26,26 +27,23 @@ export function FilesTreeNode({
 }) {
   const expanded = filter || open.has(node.path);
   const pad = { paddingLeft: 8 + depth * 14 };
+  const rowClass = (on: boolean) =>
+    cn(
+      "flex h-[30px] w-full items-center gap-1.5 rounded-md border-0 bg-transparent px-2 text-left text-[12.5px] text-text-2",
+      on ? "bg-raised text-text" : "hover:bg-panel-2",
+    );
   if (node.kind === "file") {
     return (
-      <button
-        className={`tree-row ${selected === node.path ? "on" : ""}`}
-        style={pad}
-        onClick={() => onPick(node.path)}
-      >
+      <button className={rowClass(selected === node.path)} style={pad} onClick={() => onPick(node.path)}>
         <Icon name="files" size={13} />
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{node.name}</span>
-        {node.status && (
-          <span className="you mono" style={{ marginLeft: "auto", fontSize: 11 }}>
-            {node.status}
-          </span>
-        )}
+        <span className="min-w-0 truncate">{node.name}</span>
+        {node.status && <span className="ml-auto font-mono text-xs font-bold text-you">{node.status}</span>}
       </button>
     );
   }
   return (
     <>
-      <button className="tree-row" style={pad} onClick={() => toggle(node.path)} aria-expanded={expanded}>
+      <button className={rowClass(false)} style={pad} onClick={() => toggle(node.path)} aria-expanded={expanded}>
         <Icon name={expanded ? "down" : "chevron"} size={12} />
         {node.name}
         {node.status && (

@@ -9,6 +9,9 @@ import { GitPanel, GitViewer } from "../../components/git.tsx";
 import { pendingCount, type GitStatus } from "../../../domain/git.ts";
 import { t } from "../../i18n/index.ts";
 import { FilesTreeNode } from "./files-tree.tsx";
+import { Button } from "../../../shared/ui/ds/button.tsx";
+import { Count } from "../../../shared/ui/ds/count.tsx";
+import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 
 export type FilesGitAt = { change: string | null; commit: string | null };
 
@@ -56,131 +59,129 @@ export function FilesDesktopLayout({
   root,
 }: FilesDesktopLayoutProps) {
   const markdown = file?.path.endsWith(".md") && preview;
+  const pending = pendingCount(status);
 
   return (
-    <div className="files hidden lg:grid">
-      <aside className="tree" aria-label={t("ui.files")}>
-        <div className="row" style={{ padding: "6px 8px 10px", gap: 8 }}>
-          <span style={{ fontWeight: 600 }}>{project.name}</span>
+    <div className="hidden h-full min-h-0 lg:grid lg:grid-cols-[290px_minmax(0,1fr)]" data-testid="files-desktop">
+      <aside
+        className="flex min-h-0 flex-col overflow-auto border-r border-line bg-rail/80 pb-10 pt-2"
+        aria-label={t("ui.files")}
+      >
+        <div className="flex min-h-[52px] items-center gap-2 border-b border-line px-3 pb-2">
+          <Segmented
+            tabs
+            className="mb-0 min-w-0 flex-1"
+            label={t("ui.files.and.git")}
+            value={git ? "git" : "files"}
+            onChange={(v) =>
+              navigate(v === "git" ? href.git(project.id) : href.files(project.id, path ?? undefined), true)
+            }
+            options={[
+              { value: "files", icon: "nav-files", label: t("ui.files") },
+              {
+                value: "git",
+                icon: "branch",
+                label: t("ui.git"),
+                after: pending > 0 ? <Count n={pending} tone="agent" className="ml-1 text-xs" /> : null,
+              },
+            ]}
+          />
+          <IconButton
+            icon="refresh"
+            label={t("ui.refresh")}
+            size={32}
+            title={t("ui.refresh.the.file.list")}
+            onClick={() => void onRefresh()}
+            className={refreshing ? "[&_svg]:animate-spin" : undefined}
+          />
+          <IconButton icon="edit" label={t("ui.open.project.in.editor")} size={32} onClick={() => onOpenEditor()} />
+        </div>
+        <div className="flex items-center gap-2 px-3 py-2 text-xs">
+          <span className="font-semibold text-text">{project.name}</span>
           {tree?.branch && (
-            <span className="faint row" style={{ gap: 4, fontSize: 12 }}>
+            <span className="flex min-w-0 items-center gap-1 text-faint">
               <Icon name="branch" size={12} />
-              {tree.branch}
+              <span className="truncate font-mono">{tree.branch}</span>
             </span>
           )}
-          <button
-            className="icon-btn spacer"
-            onClick={() => void onRefresh()}
-            title={t("ui.refresh.the.file.list")}
-            aria-label={t("ui.refresh")}
-          >
-            <Icon name="refresh" size={15} className={refreshing ? "spin" : undefined} />
-          </button>
-          <button
-            className="icon-btn"
-            onClick={() => onOpenEditor()}
-            title={t("ui.open.project.in.editor")}
-            aria-label={t("ui.open.project.in.editor")}
-          >
-            <Icon name="editor" size={16} />
-          </button>
         </div>
-        <Segmented
-          tabs
-          className="aside-tabs"
-          label={t("ui.files.and.git")}
-          value={git ? "git" : "files"}
-          onChange={(v) =>
-            navigate(v === "git" ? href.git(project.id) : href.files(project.id, path ?? undefined), true)
-          }
-          options={[
-            { value: "files", icon: "nav-files", label: t("ui.files") },
-            {
-              value: "git",
-              icon: "branch",
-              label: t("ui.git"),
-              after: pendingCount(status) > 0 ? <span className="git-count">{pendingCount(status)}</span> : null,
-            },
-          ]}
-        />
         {git ? (
           <GitPanel pid={project.id} status={status} reload={reloadGit} selected={git} />
         ) : (
           <>
-            <SearchInput
-              className="tree-filter"
-              value={filter}
-              onChange={setFilter}
-              placeholder={t("ui.filter.files.2")}
-            />
-            {root.children.map((n) => (
-              <FilesTreeNode
-                key={n.path}
-                node={n}
-                depth={0}
-                open={open}
-                filter={!!filter}
-                toggle={toggle}
-                selected={path}
-                onPick={(p) => navigate(href.files(project.id, p))}
-              />
-            ))}
+            <div className="border-b border-line px-2.5 py-2.5">
+              <SearchInput value={filter} onChange={setFilter} placeholder={t("ui.filter.files.2")} />
+            </div>
+            <div className="flex flex-col px-1.5 pt-1 text-[13px]">
+              {root.children.map((n) => (
+                <FilesTreeNode
+                  key={n.path}
+                  node={n}
+                  depth={0}
+                  open={open}
+                  filter={!!filter}
+                  toggle={toggle}
+                  selected={path}
+                  onPick={(p) => navigate(href.files(project.id, p))}
+                />
+              ))}
+            </div>
             {tree?.truncated && (
-              <div className="faint" style={{ fontSize: 12, padding: 8 }}>
-                {t("ui.list.truncated.filter.to.find.the")}
-              </div>
+              <p className="px-3 py-2 text-xs text-faint">{t("ui.list.truncated.filter.to.find.the")}</p>
             )}
           </>
         )}
       </aside>
-      <section className="viewer">
+      <section className="flex min-h-0 min-w-0 flex-col">
         {git ? (
-          <div style={{ padding: 18, overflow: "auto", height: "100%" }}>
+          <div className="h-full overflow-auto p-[18px]">
             <GitViewer pid={project.id} at={git} status={status} />
           </div>
         ) : file ? (
           <>
-            <div className="row" style={{ padding: "10px 18px", borderBottom: "1px solid var(--line)", gap: 10 }}>
-              <span className="mono" style={{ fontSize: 12.5 }}>
-                {file.path}
-              </span>
-              <span className="faint" style={{ fontSize: 12 }}>
+            <div className="flex min-h-[52px] flex-wrap items-center gap-2 border-b border-line px-[18px] py-2">
+              <Icon name="files" size={15} className="shrink-0 text-muted" />
+              <span className="min-w-0 truncate font-mono text-[12.5px]">{file.path}</span>
+              <span className="text-xs text-faint">
                 {languageOf(file.path)} · {(file.size / 1024).toFixed(1)} KB
               </span>
-              {tree?.status[file.path] && <span className="chip you">{tree.status[file.path]}</span>}
-              <div className="spacer row" style={{ gap: 6 }}>
-                {file.path.endsWith(".md") && (
-                  <Segmented
-                    tabs
-                    label={t("ui.how.to.show")}
-                    value={preview ? "read" : "code"}
-                    onChange={(v) => setPreview(v === "read")}
-                    options={[
-                      { value: "read", icon: "read", label: t("ui.reading") },
-                      { value: "code", icon: "code", label: t("ui.code") },
-                    ]}
-                  />
-                )}
-                <select
-                  className="select"
-                  aria-label={t("ui.code.theme")}
-                  value={codeTheme}
-                  onChange={(e) => prefs.setCodeTheme(e.target.value as CodeTheme)}
-                >
-                  {CODE_THEMES.map((th) => (
-                    <option key={th.key} value={th.key}>
-                      {th.label}
-                    </option>
-                  ))}
-                </select>
-                <button className="btn sm" onClick={() => navigator.clipboard?.writeText(file.path)}>
-                  {t("ui.copy.path")}
-                </button>
-                <button className="btn sm primary" onClick={() => onOpenEditor(file.path)}>
-                  <Icon name="editor" size={13} />
-                  {t("ui.open.in.editor")}
-                </button>
-              </div>
+              {tree?.status[file.path] && (
+                <span className="rounded-md border border-you/40 bg-you/10 px-1.5 py-0.5 text-xs font-semibold text-you-ink">
+                  {tree.status[file.path]}
+                </span>
+              )}
+              <span className="flex-1" />
+              {file.path.endsWith(".md") && (
+                <Segmented
+                  tabs
+                  size="sm"
+                  label={t("ui.how.to.show")}
+                  value={preview ? "read" : "code"}
+                  onChange={(v) => setPreview(v === "read")}
+                  options={[
+                    { value: "read", icon: "read", label: t("ui.reading") },
+                    { value: "code", icon: "code", label: t("ui.code") },
+                  ]}
+                />
+              )}
+              <select
+                className="select h-9 rounded-lg border border-line-2 bg-panel px-2 text-xs"
+                aria-label={t("ui.code.theme")}
+                value={codeTheme}
+                onChange={(e) => prefs.setCodeTheme(e.target.value as CodeTheme)}
+              >
+                {CODE_THEMES.map((th) => (
+                  <option key={th.key} value={th.key}>
+                    {th.label}
+                  </option>
+                ))}
+              </select>
+              <Button variant="neutral" size={32} onClick={() => navigator.clipboard?.writeText(file.path)}>
+                {t("ui.copy.path")}
+              </Button>
+              <Button variant="neutral" size={32} icon="edit" onClick={() => onOpenEditor(file.path)}>
+                {t("ui.open.in.editor")}
+              </Button>
             </div>
             {file.binary || file.tooLarge ? (
               <Empty
@@ -188,17 +189,17 @@ export function FilesDesktopLayout({
                 icon="files"
                 title={file.binary ? t("ui.binary.file") : t("ui.file.too.large.to.show.here")}
                 action={
-                  <button className="btn" onClick={() => onOpenEditor(file.path)}>
+                  <Button variant="primary" size={36} onClick={() => onOpenEditor(file.path)}>
                     {t("ui.open.in.editor")}
-                  </button>
+                  </Button>
                 }
               />
             ) : markdown ? (
-              <div style={{ padding: "18px 28px", overflow: "auto", maxWidth: 900 }}>
+              <div className="max-w-[900px] overflow-auto px-7 py-[18px]">
                 <Markdown text={file.text} />
               </div>
             ) : (
-              <div className="code" role="region" aria-label={t("ui.contents.of", { path: file.path })}>
+              <div className="code min-h-0 flex-1" role="region" aria-label={t("ui.contents.of", { path: file.path })}>
                 {lines.map((html, i) => (
                   <div className="code-line" key={i}>
                     <span className="n">{i + 1}</span>
