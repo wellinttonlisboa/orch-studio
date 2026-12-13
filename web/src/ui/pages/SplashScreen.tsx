@@ -41,11 +41,7 @@ export function SplashScreen({
   const showProgress = !tokenMode && !failed;
   const pct = Math.round((Math.min(stepIndex, stepCount) / stepCount) * 100);
   const stepTitle = SPLASH_STEPS[Math.min(stepIndex, stepCount - 1)]?.title ?? "Iniciando";
-  const label = failed
-    ? "Sem resposta do orch serve"
-    : stepsDone
-      ? "Pronto · abrindo seus projetos"
-      : `${stepTitle}…`;
+  const label = failed ? "Sem resposta do orch serve" : stepsDone ? "Pronto · abrindo seus projetos" : `${stepTitle}…`;
 
   useEffect(() => {
     setDetailsOpen(false);
