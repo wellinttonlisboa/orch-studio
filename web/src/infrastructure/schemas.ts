@@ -755,6 +755,17 @@ export const sprints = z.object({
   sprints: list(sprint),
 });
 
+export const trackerSearchItem = z.object({
+  id: z.string(),
+  key: z.string(),
+  title: z.string(),
+  type: z.enum(["feature", "bug", "hotfix"]).catch("feature"),
+});
+export const trackerSearch = z.object({
+  tracker: z.string(),
+  items: list(trackerSearchItem),
+});
+
 const stepStat = z.object({ runs: count, cost: z.number().catch(0), first: count, decided: count });
 const MODEL_NAMES = ["haiku", "sonnet", "opus", "fable"] as const;
 type ModelName = (typeof MODEL_NAMES)[number];

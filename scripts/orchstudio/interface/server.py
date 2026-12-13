@@ -147,6 +147,44 @@ class Studio:
             raise FlowError(f"invalid card id: {card}")
         return card
 
+    @staticmethod
+    def _tracker_search(c: Container, query: str, state: str) -> list[dict]:
+        tracker = c.issue_tracker()
+        search = getattr(tracker, "search", None) if tracker is not None else None
+        if search is None:
+            return []
+        open_only = state != "all"
+        try:
+            raw = search(query, open_only=open_only)
+        except Exception:
+            return []
+        types = {k.lower(): v for k, v in (c.config.tracker.get("type_by_kind") or {}).items()}
+        pattern = c.config.tracker.get("card_pattern") or r"(\d{2,})"
+        from ..application.use_cases.integrations import card_id as extract_card_id
+
+        out: list[dict] = []
+        for item in raw:
+            key = str(item.get("key") or item.get("id") or "")
+            title = str(item.get("title") or "").strip()
+            if not key or not title:
+                continue
+            kind = str(item.get("kind") or "")
+            card_type = "feature"
+            for label in kind.lower().split(","):
+                label = label.strip()
+                if label in types:
+                    card_type = types[label]
+                    break
+            out.append(
+                {
+                    "id": extract_card_id(key, pattern),
+                    "key": key,
+                    "title": title,
+                    "type": card_type,
+                }
+            )
+        return out
+
     def profile_container(self, pid: str | None) -> Container:
         """The developer is read from git where the project is (its own git config wins), or from the global one."""
         if pid:
@@ -454,6 +492,13 @@ class Studio:
                     "running": self.runs.running(pid, KNOWLEDGE),
                     "log": log.read_text(encoding="utf-8", errors="replace")[-4000:] if log.exists() else "",
                 }
+            if rest == ["tracker"]:
+                c = self.container(pid)
+                kind = c.config.tracker.get("kind") or "none"
+                q = str(query.get("q") or "").strip()
+                state = str(query.get("state") or "open")
+                items = self._tracker_search(c, q, state) if kind != "none" and q else []
+                return {"tracker": kind, "items": items}
             if len(rest) == 2 and rest[0] == "tracker":
                 c = self.container(pid)
                 kind = c.config.tracker.get("kind") or "none"

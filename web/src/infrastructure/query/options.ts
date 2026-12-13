@@ -92,3 +92,20 @@ export function knowledgeQueryOptions(api: StudioApi, pid: string) {
     placeholderData: NO_KNOWLEDGE,
   });
 }
+
+export function sprintsQueryOptions(api: StudioApi, pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.sprints(pid),
+    queryFn: () => api.sprints(pid),
+    staleTime: 10_000,
+  });
+}
+
+export function trackerSearchQueryOptions(api: StudioApi, pid: string, q: string, state: "open" | "all") {
+  return queryOptions({
+    queryKey: queryKeys.trackerSearch(pid, q, state),
+    queryFn: () => api.trackerSearch(pid, q, state),
+    enabled: q.trim().length > 0,
+    staleTime: 5_000,
+  });
+}

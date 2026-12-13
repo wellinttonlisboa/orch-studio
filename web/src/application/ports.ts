@@ -54,6 +54,18 @@ export interface TrackerCard {
   description?: string;
 }
 
+export interface TrackerSearchItem {
+  id: string;
+  key: string;
+  title: string;
+  type: CardType;
+}
+
+export interface TrackerSearchResult {
+  tracker: string;
+  items: TrackerSearchItem[];
+}
+
 export interface Deploy {
   env: "homolog" | "production";
   version: string;
@@ -87,6 +99,7 @@ export interface StudioApi {
   runLog(pid: string, card: string): Promise<string>;
   createCard(pid: string, card: NewCard): Promise<CardSummary>;
   trackerCard(pid: string, card: string): Promise<TrackerCard>;
+  trackerSearch(pid: string, q: string, state?: "open" | "all"): Promise<TrackerSearchResult>;
   sprints(pid: string): Promise<Sprints>;
   models(pid: string | null, light?: boolean): Promise<ModelSettings>;
   changeModels(pid: string | null, change: Record<string, unknown>): Promise<ModelSettings>;

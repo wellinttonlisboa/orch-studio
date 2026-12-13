@@ -1714,3 +1714,113 @@ html[data-theme="light"] .color-scheme-dark {
     animation: none;
   }
 }
+
+/* Novo card (diálogo /p/:pid/new) */
+.new-card-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.new-card-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+}
+.new-card-select,
+.new-card-textarea {
+  height: 36px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-rail);
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--color-text);
+  outline: none;
+  color-scheme: dark;
+}
+.new-card-select:disabled,
+.new-card-textarea:disabled {
+  opacity: 0.55;
+}
+.new-card-select:focus,
+.new-card-textarea:focus {
+  border-color: #4d5778;
+}
+.new-card-textarea {
+  min-height: 120px;
+  resize: vertical;
+  padding: 10px 12px;
+}
+.new-card-select::placeholder,
+.new-card-textarea::placeholder {
+  color: var(--color-faint);
+}
+.new-card-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+.new-card-banner-you {
+  border-color: #f5a52455;
+  background: #f5a52412;
+}
+.new-card-banner-bad {
+  border-color: #f8717150;
+  background: #f8717112;
+}
+.new-card-banner-ok {
+  border-color: #86efac55;
+  background: #86efac12;
+}
+.new-card-tracker-table {
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  background: var(--color-panel);
+}
+.new-card-tracker-head {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 40px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+  border-bottom: 1px solid var(--color-line);
+}
+.new-card-tracker-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: inherit;
+}
+.new-card-tracker-row:first-of-type {
+  border-top: none;
+}
+.new-card-tracker-row:hover {
+  background: color-mix(in srgb, var(--color-raised) 60%, transparent);
+}
+.new-card-tracker-row.is-selected {
+  background: var(--color-raised);
+}
+.new-card-attach {
+  background: var(--color-raised);
+}

@@ -10,4 +10,6 @@ export const queryKeys = {
   review: (pid: string, card: string) => ["orch", "review", pid, card] as const,
   live: (pid: string, card: string) => ["orch", "live", pid, card] as const,
   knowledge: (pid: string) => ["orch", "knowledge", pid] as const,
+  sprints: (pid: string) => ["orch", "sprints", pid] as const,
+  trackerSearch: (pid: string, q: string, state: string) => ["orch", "tracker", pid, q, state] as const,
 };
