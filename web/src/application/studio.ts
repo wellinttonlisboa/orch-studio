@@ -106,6 +106,19 @@ export class Studio {
     await this.loadProjects();
   }
 
+  async locateProject(pid: string) {
+    return this.api.locateProject(pid);
+  }
+
+  async relocateProject(pid: string, path: string): Promise<Project | null> {
+    return this.attempt("relocate", async () => {
+      const updated = await this.api.relocateProject(pid, path);
+      await this.loadProjects();
+      this.toast("ok", "ui.project.relocated");
+      return updated;
+    });
+  }
+
   async openInEditor(pid: string, path?: string, line?: number): Promise<void> {
     await this.attempt("editor", async () => {
       const editor = await this.api.openInEditor(pid, path, line);

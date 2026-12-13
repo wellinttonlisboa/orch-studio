@@ -85,6 +85,10 @@ export interface StudioApi {
   projects(): Promise<Project[]>;
   openProject(path: string): Promise<Project>;
   forgetProject(pid: string): Promise<void>;
+  locateProject(
+    pid: string,
+  ): Promise<{ candidates: { path: string; name: string; origin: string; score: number; reason: string }[] }>;
+  relocateProject(pid: string, path: string): Promise<Project>;
   updateProjectFiles(pid: string): Promise<Project>;
   revealProject(pid: string): Promise<void>;
   checkUpdate(refresh?: boolean): Promise<UpdateCheck>;
