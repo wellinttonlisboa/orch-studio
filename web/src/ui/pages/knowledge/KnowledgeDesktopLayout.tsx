@@ -6,6 +6,7 @@ import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/da
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
+import { inputClassName } from "../../../shared/ui/ds/input.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
@@ -126,7 +127,7 @@ function EntryTable(props: KnowledgeDesktopLayoutProps) {
             <span className="flex justify-end gap-1">
               <IconButton icon="edit" label={t("ui.edit")} size={32} onClick={() => props.onOpenEditor(e.path)} />
               <select
-                className="input sm max-w-[130px]"
+                className={inputClassName("max-w-[130px]", { sm: true })}
                 value={e.status}
                 aria-label={t("ui.adr.status")}
                 disabled={!!props.busy}

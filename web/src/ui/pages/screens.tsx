@@ -19,6 +19,7 @@ import {
 import type { LiveItem } from "../../application/ports.ts";
 import { Empty, Field, QuestionCard } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import type { ScreenProps } from "./card/screen-props.ts";
@@ -826,7 +827,7 @@ function FindingCard({
       {open && (
         <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 6 }}>
           <input
-            className="input"
+            className={inputClassName()}
             style={{ flex: "1 1 240px", height: 32 }}
             placeholder={t("ui.reason.optional")}
             value={reason}
@@ -895,7 +896,7 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
         </button>
       ))}
       <textarea
-        className="input"
+        className={inputClassName(undefined, { textarea: true })}
         placeholder={t("ui.why.goes.into.the.signoff")}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
@@ -964,7 +965,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 label={homolog ? t("ui.deployed.again.new.version") : t("ui.deployed.version.tag.build.or.commit")}
               >
                 <input
-                  className="input font-mono"
+                  className={inputClassName("font-mono")}
                   value={version}
                   onChange={(e) => setVersion(e.target.value)}
                   placeholder={t("ui.v1.3.0.rc.1")}
@@ -973,7 +974,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
               <div className="flex flex-wrap items-center gap-2.5" style={{ flexWrap: "nowrap" }}>
                 <Field label={t("ui.flag.on")}>
                   <input
-                    className="input font-mono"
+                    className={inputClassName("font-mono")}
                     value={flag}
                     onChange={(e) => setFlag(e.target.value)}
                     placeholder={t("ui.optional")}
@@ -981,7 +982,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 </Field>
                 <Field label={t("ui.pipeline")}>
                   <input
-                    className="input"
+                    className={inputClassName()}
                     value={pipeline}
                     onChange={(e) => setPipeline(e.target.value)}
                     placeholder={t("ui.link.optional")}
@@ -1080,7 +1081,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             <div className="flex flex-col gap-2.5" style={{ gap: 8 }}>
               <Field label={t("ui.evidence.project.file.or.link")}>
                 <input
-                  className="input"
+                  className={inputClassName()}
                   value={evidence}
                   onChange={(e) => setEvidence(e.target.value)}
                   placeholder={t("evidencias/tela-confirmacao.png")}
@@ -1088,7 +1089,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
               </Field>
               <Field label={t("ui.what.you.checked")}>
                 <input
-                  className="input"
+                  className={inputClassName()}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder={t("ui.the.whole.flow.with.a.test")}
@@ -1185,7 +1186,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
               <div className="flex flex-wrap items-center gap-2.5" style={{ flexWrap: "nowrap" }}>
                 <Field label={t("ui.production.version")}>
                   <input
-                    className="input font-mono"
+                    className={inputClassName("font-mono")}
                     value={version}
                     onChange={(e) => setVersion(e.target.value)}
                     placeholder={homolog?.version.replace(/-rc.*$/, "") || "v1.3.0"}
@@ -1193,7 +1194,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                 </Field>
                 <Field label={t("ui.flag")}>
                   <input
-                    className="input font-mono"
+                    className={inputClassName("font-mono")}
                     value={flag}
                     onChange={(e) => setFlag(e.target.value)}
                     placeholder={t("ui.optional")}

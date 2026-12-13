@@ -9,6 +9,7 @@ import { Field } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { EmptyState } from "../../shared/ui/ds/empty-state.tsx";
+import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
@@ -184,7 +185,7 @@ function SimpleEntryDialog({
         </span>
         <Field label={type === "memory" ? t("ui.the.fact.in.one.sentence") : t("ui.title")}>
           <input
-            className="input"
+            className={inputClassName()}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             autoFocus
@@ -195,7 +196,7 @@ function SimpleEntryDialog({
           <>
             <Field label={t("ui.rule")}>
               <textarea
-                className="input"
+                className={inputClassName(undefined, { textarea: true })}
                 rows={6}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -204,7 +205,7 @@ function SimpleEntryDialog({
             </Field>
             <Field label={t("ui.files.optional")}>
               <input
-                className="input font-mono"
+                className={inputClassName("font-mono")}
                 value={paths}
                 onChange={(e) => setPaths(e.target.value)}
                 placeholder="src/**/*.java, src/**/*Test.java"
@@ -318,7 +319,7 @@ function AdrInterview({
             {q.rows === 1 ? (
               <input
                 key={q.key}
-                className="input"
+                className={inputClassName()}
                 autoFocus
                 value={answers[q.key]}
                 onChange={(e) => setAnswers({ ...answers, [q.key]: e.target.value })}
@@ -329,7 +330,7 @@ function AdrInterview({
             ) : (
               <textarea
                 key={q.key}
-                className="input"
+                className={inputClassName(undefined, { textarea: true })}
                 autoFocus
                 rows={q.rows}
                 value={answers[q.key]}
@@ -344,7 +345,7 @@ function AdrInterview({
                 {t("ui.the.old.one.is.marked.superseded")}
               </span>
               <select
-                className="input"
+                className={inputClassName()}
                 value={answers.supersedes}
                 onChange={(e) => setAnswers({ ...answers, supersedes: e.target.value })}
               >
@@ -405,7 +406,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
         </span>
         <Field label={t("ui.focus.optional")}>
           <input
-            className="input"
+            className={inputClassName()}
             value={focus}
             onChange={(e) => setFocus(e.target.value)}
             placeholder={t("ui.e.g.error.handling.tests.domain")}

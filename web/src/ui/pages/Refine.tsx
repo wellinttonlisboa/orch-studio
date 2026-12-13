@@ -18,6 +18,7 @@ import {
 import { Empty, Markdown } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
+import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import {
   AnswerCard,
   AnswerRail,
@@ -418,7 +419,7 @@ export function QuestionWizard({
             {other && (
               <textarea
                 ref={area}
-                className="input"
+                className={inputClassName(undefined, { textarea: true })}
                 rows={3}
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}

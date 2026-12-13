@@ -18,6 +18,7 @@ import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/da
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
+import { inputClassName } from "../../../shared/ui/ds/input.tsx";
 import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
 import { LegendButton } from "../../../shared/ui/ds/legend-button.tsx";
 import { ControlBar } from "../../components/control-bar.tsx";
@@ -1273,7 +1274,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
         }}
       >
         <input
-          className="input font-mono flex-1 text-[12.5px]"
+          className={inputClassName("font-mono flex-1 text-[12.5px]")}
           value={path}
           onChange={(e) => setPath(e.target.value)}
           aria-label={t("ui.folder.path")}

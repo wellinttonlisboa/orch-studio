@@ -12,6 +12,7 @@ import { Empty } from "./common.tsx";
 import { FileDiff, FileList } from "./diff.tsx";
 import { MenuContent, MenuItem, MenuRoot, MenuSeparator, MenuTrigger } from "../../shared/ui/ds/menu.tsx";
 import { SplitButton } from "../../shared/ui/ds/split-button.tsx";
+import { inputClassName } from "../../shared/ui/ds/input.tsx";
 
 const CODE_LABEL: Record<string, string> = {
   M: "ui.modified.2",
@@ -229,7 +230,7 @@ export function GitPanel({
       >
         <div className="git-message">
           <textarea
-            className="input"
+            className={inputClassName()}
             rows={2}
             value={message}
             placeholder={t("ui.message.commits.on", { branch: status.branch })}
