@@ -12,7 +12,7 @@ import {
   MobileTopBar,
   TabletNavRail,
 } from "../src/ui/shell/mobile-chrome.tsx";
-import { AttentionPlaceholderPage } from "../src/ui/pages/attention/AttentionPlaceholderPage.tsx";
+import { AttentionPage } from "../src/ui/pages/attention/AttentionPage.tsx";
 import "../src/ui/styles.css";
 
 const api = new HttpStudioApi("ladle");
@@ -67,7 +67,7 @@ export const PhoneShell: Story = () => {
           <div className="flex h-full flex-col">
             <MobileTopBar route={route} project={null} onPalette={() => {}} onProfile={() => {}} />
             <main className="min-h-0 flex-1 overflow-auto pb-[72px]">
-              <AttentionPlaceholderPage />
+              <AttentionPage />
             </main>
             <MobileBottomTabBar route={route} onMore={() => {}} />
             <MobileNewCardFab route={{ name: "home", pid: "demo", newCard: false, sprint: null }} pid="demo" />
@@ -88,7 +88,7 @@ export const TabletShell: Story = () => {
             <TabletNavRail route={route} />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <main className="min-h-0 flex-1 overflow-auto">
-                <AttentionPlaceholderPage />
+                <AttentionPage />
               </main>
             </div>
           </div>
