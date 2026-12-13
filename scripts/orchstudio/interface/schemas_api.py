@@ -55,6 +55,11 @@ class RelocateBody(BaseModel):
     path: str = Field(description="Novo caminho absoluto da pasta do repositório")
 
 
+class ReassignCardOwnerBody(BaseModel):
+    email: str = Field(description="E-mail git do novo dono do card")
+    reason: str = Field(default="", description="Motivo opcional registrado no histórico")
+
+
 class LiveActivity(BaseModel):
     card: str
     text: str

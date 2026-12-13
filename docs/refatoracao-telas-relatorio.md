@@ -194,3 +194,51 @@ ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp
 # Manual: orch serve → /p/:pid
 # Capturas: cd web && node scripts/capture-project-kanban.mjs
 ```
+
+---
+
+## Card · jornada (`CardMockup` → rota `/p/:pid/c/:card`)
+
+### Objetivo
+
+Refatorar a página do card (`CardPage.tsx` monolítico) para o shell aprovado: cabeçalho com `TypeChip`, meta de dono e sprint, jornada em grid com faixa de 3 px, KPIs na qualidade (achados abertos sempre em tom de alerta), barra de ação com `ActionBar` do design system, diálogo de detalhes e reatribuição de dono, estados de carregamento e erro — alinhado à Home e ao kanban (TanStack Query + Zod + componentes `shared/ui/ds`).
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| Página | Pacote `web/src/ui/pages/card/` com `CardJourneyPage.tsx`; `CardPage.tsx` reexporta. |
+| Design system | `action-bar.tsx`, `dialog.tsx` exportados em `ds/index.ts`. |
+| UI | `CardHeader`, `CardJourney`, `CardMetrics`, `CardActionBar`, `CardDetailsDialog`, `ReassignOwnerDialog`, `RejectDialog`, `SizeBadge`, estados de loading/erro. |
+| API | `POST …/cards/{id}/reassign-owner` (corpo `ReassignCardOwnerBody`); cliente `studio.reassignOwner()`. |
+| Estilos | Blocos `card-head`, `card-journey-*`, `card-page`, `card-metrics` em `web/src/ui/styles.css`; removidos `.card-head` e `.actionbar` de `legacy.css`. |
+| Catálogo | `web/.ladle/card-journey.stories.tsx` e `web/scripts/capture-card-journey.mjs`. |
+| Testes | `web/test/card-journey.test.tsx`; `tests/test_fastapi_api.py::test_reassign_owner`. |
+
+### O que foi removido
+
+- Implementação monolítica em `pages/CardPage.tsx` (cabeçalho, `ActionBar`, `RejectDialog` e `SizeBadge` migrados).
+- Uso do componente legado `Journey` (`components/journey.tsx`) nesta rota — a jornada do card usa `card-journey-*` (`.journey` permanece para Sprints).
+
+### Decisões tomadas
+
+1. **Query no nível da página** — `useQuery(cardQueryOptions)` para loading/erro; `studio.watch` mantido para SSE.
+2. **KPI “Achados abertos”** — tom `bad` fixo, inclusive com zero, como na proposta de qualidade.
+3. **Detalhes do card** — diálogo DS ao clicar no título (grade tamanho, sprint, branch, etapa, custo, pasta) com atalho para reatribuir dono.
+4. **Branch no cabeçalho** — exibição `card/{id}` e cópia pelo botão neutro.
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Refinamento | `docs/design/screenshots/card-refinamento.png` |
+| Carregando | `docs/design/screenshots/card-carregando.png` |
+| Erro | `docs/design/screenshots/card-erro.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run lint && npm run typecheck && npm test
+cd .. && export ORCH_HOME=$(mktemp -d) && python scripts/export_openapi.py --check && pytest tests/test_fastapi_api.py -q
+# Capturas: cd web && node scripts/capture-card-journey.mjs
+```

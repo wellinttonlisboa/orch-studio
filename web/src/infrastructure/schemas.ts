@@ -130,6 +130,9 @@ export const cardSummary = z.object({
     .nullable()
     .optional()
     .transform((v) => v ?? null),
+  owner: text,
+  ownerName: text,
+  initials: text,
 }) satisfies z.ZodType<CardSummary>;
 
 const document = z.object({

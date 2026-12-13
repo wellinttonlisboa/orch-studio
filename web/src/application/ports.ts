@@ -161,7 +161,8 @@ export type CardAction =
   | "deploy"
   | "validate"
   | "commit"
-  | "sprint";
+  | "sprint"
+  | "reassign-owner";
 
 /** One thing that happened, pushed by the server while it happens. */
 export interface LiveItem {

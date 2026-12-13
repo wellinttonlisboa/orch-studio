@@ -20,7 +20,7 @@ import type { LiveItem } from "../../application/ports.ts";
 import { Dialog, Empty, Field, Markdown, QuestionCard } from "../components/common.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
-import type { ScreenProps } from "./CardPage.tsx";
+import type { ScreenProps } from "./card/screen-props.ts";
 import { QuestionWizard } from "./Refine.tsx";
 import { CriterionGist, DocSections, DocumentReader, RefChip, TestRail } from "../components/blocks.tsx";
 import { href, Link, navigate } from "../router/index.ts";
