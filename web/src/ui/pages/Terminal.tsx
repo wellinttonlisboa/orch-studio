@@ -14,6 +14,7 @@ import type { CardSummary } from "../../domain/card.ts";
 import type { OpenTerminal as OpenTerminalBody } from "../../application/terminals.ts";
 import { useProjects, useStudio } from "../context.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
@@ -578,8 +579,8 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
           )}
         </div>
         <div className="cmd-pal-foot">
-          <span className="kbd">↑↓</span> {t("ui.move")} <span className="kbd">↵</span> {t("ui.open.2")}{" "}
-          <span className="kbd">esc</span> {stage ? t("ui.back.2") : t("ui.close.3")}
+          <Kbd>↑↓</Kbd> {t("ui.move")} <Kbd>↵</Kbd> {t("ui.open.2")} <Kbd>esc</Kbd>{" "}
+          {stage ? t("ui.back.2") : t("ui.close.3")}
         </div>
       </div>
     </div>

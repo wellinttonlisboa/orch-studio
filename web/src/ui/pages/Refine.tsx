@@ -17,6 +17,7 @@ import {
 } from "../../domain/card.ts";
 import { Empty, Markdown } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import {
   AnswerCard,
   AnswerRail,
@@ -392,7 +393,7 @@ export function QuestionWizard({
                   setOther(false);
                 }}
               >
-                <span className="kbd">{i + 1}</span>
+                <Kbd className="choice-kbd">{i + 1}</Kbd>
                 <span className="choice-text">
                   <Markdown text={option} />
                 </span>
@@ -405,9 +406,9 @@ export function QuestionWizard({
               className={`choice ${other ? "on" : ""}`}
               onClick={() => setOther(true)}
             >
-              <span className="kbd">
-                <Icon name="edit" size={11} />
-              </span>
+              <Kbd className="choice-kbd">
+                <Icon name="edit" size={12} />
+              </Kbd>
               <span className="choice-text text-muted">
                 {q.options.length ? t("ui.another.answer") : t("ui.your.answer")}
               </span>
@@ -443,7 +444,7 @@ export function QuestionWizard({
           <button className="btn primary" disabled={!value || busy === "answer"} onClick={() => void submit()}>
             {busy === "answer" ? <Icon name="spinner" size={13} className="spin" /> : null}
             {t("ui.answer.and.continue")}
-            <span className="kbd">↵</span>
+            <Kbd>↵</Kbd>
           </button>
         ) : (
           <button className="btn" disabled={index >= questions.length - 1} onClick={() => setIndex(index + 1)}>
