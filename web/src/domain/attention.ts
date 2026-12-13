@@ -35,18 +35,12 @@ export function decisionsForHome(items: AttentionItem[]): AttentionItem[] {
   return items.filter((it) => it.kind === "decision");
 }
 
-/** Rótulo curto de idade para a fila de decisões. */
-export function formatAttentionAge(seconds: number | null): string {
+/** Short relative age for the attention queue (locale-aware). */
+export function formatAttentionAge(seconds: number | null, loc = "pt-BR"): string {
   if (seconds === null || seconds < 0) return "";
-  if (seconds < 60) return "agora";
-  if (seconds < 3600) {
-    const m = Math.floor(seconds / 60);
-    return m === 1 ? "há 1 min" : `há ${m} min`;
-  }
-  if (seconds < 86_400) {
-    const h = Math.floor(seconds / 3600);
-    return h === 1 ? "há 1 h" : `há ${h} h`;
-  }
-  const d = Math.floor(seconds / 86_400);
-  return d === 1 ? "ontem" : `há ${d} dias`;
+  const fmt = new Intl.RelativeTimeFormat(loc, { numeric: "auto", style: "short" });
+  if (seconds < 60) return fmt.format(0, "second");
+  if (seconds < 3600) return fmt.format(-Math.floor(seconds / 60), "minute");
+  if (seconds < 86_400) return fmt.format(-Math.floor(seconds / 3600), "hour");
+  return fmt.format(-Math.floor(seconds / 86_400), "day");
 }

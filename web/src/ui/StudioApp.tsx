@@ -30,7 +30,7 @@ import { Empty } from "./components/common.tsx";
 import { usePrefs } from "./prefs.ts";
 import { useChromeStore } from "./chrome-store.ts";
 import { NotificationsPage } from "./pages/notifications/index.ts";
-import { AttentionPlaceholderPage } from "./pages/attention/index.ts";
+import { AttentionPage } from "./pages/attention/index.ts";
 import {
   MobileBottomTabBar,
   MobileContentChrome,
@@ -144,7 +144,7 @@ export function StudioApp() {
       />
     );
   } else if (route.name === "attention") {
-    page = <AttentionPlaceholderPage />;
+    page = <AttentionPage />;
   } else if (route.name === "notifications") {
     page = <NotificationsPage />;
   } else if (route.name === "projects" || route.name === "settings") {
@@ -228,7 +228,7 @@ export function StudioApp() {
         <div className="hidden lg:block">
           <StatusBar project={project} onAbout={openAbout} />
         </div>
-        <MobileBottomTabBar route={route} onMore={() => setMoreOpen(true)} />
+        <MobileBottomTabBar route={route} moreOpen={moreOpen} onMore={() => setMoreOpen(true)} />
         <MobileNewCardFab route={route} pid={shellPid} />
       </div>
       <MobileMoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} project={project} />

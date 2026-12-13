@@ -105,7 +105,7 @@ export function MobileTopBar({
       </div>
       <button
         type="button"
-        className="mobile-touch grid size-11 shrink-0 place-items-center rounded-xl text-text-2"
+        className="mobile-touch grid size-11 shrink-0 place-items-center rounded-xl border border-line-2 bg-transparent text-text-2"
         aria-label={t("ui.search")}
         onClick={onPalette}
       >
@@ -113,7 +113,7 @@ export function MobileTopBar({
       </button>
       <button
         type="button"
-        className="mobile-touch relative grid size-11 shrink-0 place-items-center rounded-xl text-text-2"
+        className="mobile-touch relative grid size-11 shrink-0 place-items-center rounded-xl border border-line-2 bg-transparent text-text-2"
         aria-label={t("ui.notifications")}
         onClick={() => navigate(href.notifications())}
       >
@@ -121,11 +121,11 @@ export function MobileTopBar({
       </button>
       <button
         type="button"
-        className="mobile-touch grid size-11 shrink-0 place-items-center rounded-xl text-[#c4b5fd]"
+        className="mobile-touch grid size-11 shrink-0 place-items-center rounded-xl bg-transparent text-[#c4b5fd]"
         aria-label={t("ui.profile")}
         onClick={onProfile}
       >
-        <span className="grid size-8 place-items-center rounded-full border border-text text-[12px] font-semibold">
+        <span className="grid size-8 place-items-center rounded-full border border-white bg-transparent text-[12px] font-semibold text-[#c4b5fd]">
           {avatar}
         </span>
       </button>
@@ -135,11 +135,11 @@ export function MobileTopBar({
 
 const TAB_DEF: {
   id: MobileTabId;
-  labelKey: "ui.home" | "ui.needs.you" | "ui.board" | "ui.sprints" | "ui.shell.more";
+  labelKey: "ui.home" | "ui.shell.tab.attention" | "ui.board" | "ui.sprints" | "ui.shell.more";
   icon: DsIconName;
 }[] = [
   { id: "home", labelKey: "ui.home", icon: "home" },
-  { id: "attention", labelKey: "ui.needs.you", icon: "hand" },
+  { id: "attention", labelKey: "ui.shell.tab.attention", icon: "hand" },
   { id: "board", labelKey: "ui.board", icon: "split" },
   { id: "sprints", labelKey: "ui.sprints", icon: "calendar" },
   { id: "more", labelKey: "ui.shell.more", icon: "list" },
@@ -162,7 +162,15 @@ function tabHref(id: MobileTabId, pid: string | null): string {
   }
 }
 
-export function MobileBottomTabBar({ route, onMore }: { route: Route; onMore: () => void }) {
+export function MobileBottomTabBar({
+  route,
+  onMore,
+  moreOpen = false,
+}: {
+  route: Route;
+  onMore: () => void;
+  moreOpen?: boolean;
+}) {
   const projects = useProjects();
   const attention = useAttention();
   const pid = resolveProjectId(route, projects);
@@ -177,27 +185,22 @@ export function MobileBottomTabBar({ route, onMore }: { route: Route; onMore: ()
       aria-label={t("ui.main.navigation")}
     >
       {TAB_DEF.map((tab) => {
-        const on = tab.id === "more" ? false : active === tab.id;
         const isMore = tab.id === "more";
+        const on = isMore ? moreOpen : active === tab.id;
         const inner = (
           <>
-            <span className={cnTabIcon(on)}>
+            <span className={cnTabIcon(on, isMore)}>
               <DsIcon name={tab.icon} size={22} />
               {tab.id === "attention" && waiting > 0 && (
                 <span className="mobile-tab-badge">{waiting > 9 ? "9+" : waiting}</span>
               )}
             </span>
-            <span className="text-[12px] font-medium">{t(tab.labelKey)}</span>
+            <span className="max-w-[4.75rem] truncate text-[12px] font-medium leading-none">{t(tab.labelKey)}</span>
           </>
         );
         if (isMore) {
           return (
-            <button
-              key={tab.id}
-              type="button"
-              className="mobile-touch flex flex-col items-center justify-center gap-1 py-1.5 text-faint"
-              onClick={onMore}
-            >
+            <button key={tab.id} type="button" className={cnTabRoot(on)} aria-expanded={moreOpen} onClick={onMore}>
               {inner}
             </button>
           );
@@ -214,13 +217,19 @@ export function MobileBottomTabBar({ route, onMore }: { route: Route; onMore: ()
 
 function cnTabRoot(on: boolean) {
   return [
-    "mobile-touch flex flex-col items-center justify-center gap-1 py-1.5",
-    on ? "font-semibold text-text" : "text-faint",
+    "mobile-touch flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5",
+    on ? "font-semibold text-[#c4b5fd]" : "text-faint",
   ].join(" ");
 }
 
-function cnTabIcon(on: boolean) {
-  return ["relative grid h-[30px] w-14 place-items-center rounded-[10px]", on ? "bg-raised" : ""].join(" ");
+function cnTabIcon(on: boolean, isMore?: boolean) {
+  if (isMore && on) {
+    return "relative grid h-[30px] w-full max-w-[4.5rem] place-items-center rounded-[10px] text-[#c4b5fd]";
+  }
+  return [
+    "relative grid h-[30px] w-full max-w-[4.5rem] place-items-center rounded-[10px]",
+    on ? "bg-[#c4b5fd22] text-[#c4b5fd]" : "",
+  ].join(" ");
 }
 
 export function MobileNewCardFab({ route, pid }: { route: Route; pid: string | null }) {
