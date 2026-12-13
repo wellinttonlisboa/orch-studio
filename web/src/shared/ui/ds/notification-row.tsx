@@ -4,6 +4,7 @@ import { DsIcon } from "../icons/index.ts";
 import { STATUS_TONE } from "./tones.ts";
 import { IconButton } from "./icon-button.tsx";
 import { cn } from "../../lib/cn.ts";
+import { t } from "../../../ui/i18n/index.ts";
 
 export function NotificationRow({
   item,
@@ -68,7 +69,7 @@ export function NotificationRow({
         {showReadAction && onRead && item.unread ? (
           <IconButton
             icon="check"
-            label="Marcar como lida"
+            label={t("ui.mark.notification.as.read")}
             size={32}
             className="!size-8 min-h-8"
             onClick={(e) => {

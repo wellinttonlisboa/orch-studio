@@ -19,6 +19,7 @@ import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
+import { NotificationsMobileLayout } from "./NotificationsMobileLayout.tsx";
 
 export function NotificationsPage({
   initialFilter = "todas",
@@ -38,29 +39,53 @@ export function NotificationsPage({
     onSuccess: (data) => qc.setQueryData(queryKeys.notifications, data),
   });
 
+  const mobileLoading = (
+    <div className="notif-page notif-page--loading px-4 pt-3 lg:hidden">
+      <Skeleton className="h-10 w-[280px] rounded-lg" />
+      <Skeleton className="h-11 w-full rounded-[10px]" />
+      <Skeleton className="h-[220px] rounded-2xl" />
+    </div>
+  );
+
+  const mobileError = (msg: string) => (
+    <div className="notif-page px-4 pt-3 lg:hidden">
+      <EmptyState icon="alert" title={t("ui.could.not.load.notifications")} text={msg}>
+        <Button variant="primary" size={36} onClick={() => void q.refetch()}>
+          {t("ui.try.again")}
+        </Button>
+      </EmptyState>
+    </div>
+  );
+
   if (q.isError) {
     const msg = q.error instanceof Error ? q.error.message : String(q.error);
     return (
-      <div className="notif-page">
-        <EmptyState icon="alert" title={t("ui.could.not.load.notifications")} text={msg}>
-          <Button variant="primary" size={36} onClick={() => void q.refetch()}>
-            {t("ui.try.again")}
-          </Button>
-        </EmptyState>
-      </div>
+      <>
+        {mobileError(msg)}
+        <div className="notif-page hidden lg:block" data-testid="notif-desktop">
+          <EmptyState icon="alert" title={t("ui.could.not.load.notifications")} text={msg}>
+            <Button variant="primary" size={36} onClick={() => void q.refetch()}>
+              {t("ui.try.again")}
+            </Button>
+          </EmptyState>
+        </div>
+      </>
     );
   }
 
   if (q.isLoading && !q.data) {
     return (
-      <div className="notif-page notif-page--loading">
-        <Skeleton className="h-10 w-[280px] rounded-lg" />
-        <Skeleton className="h-9 w-full max-w-xl rounded-[10px]" />
-        <Skeleton className="h-5 w-28 rounded-md" />
-        <Skeleton className="h-[220px] rounded-2xl" />
-        <Skeleton className="h-5 w-28 rounded-md" />
-        <Skeleton className="h-[140px] rounded-2xl" />
-      </div>
+      <>
+        {mobileLoading}
+        <div className="notif-page notif-page--loading hidden lg:block">
+          <Skeleton className="h-10 w-[280px] rounded-lg" />
+          <Skeleton className="h-9 w-full max-w-xl rounded-[10px]" />
+          <Skeleton className="h-5 w-28 rounded-md" />
+          <Skeleton className="h-[220px] rounded-2xl" />
+          <Skeleton className="h-5 w-28 rounded-md" />
+          <Skeleton className="h-[140px] rounded-2xl" />
+        </div>
+      </>
     );
   }
 
@@ -80,75 +105,89 @@ export function NotificationsPage({
   };
 
   return (
-    <div className="notif-page">
-      <PageHead title={t("ui.notifications")} sub={t("ui.what.agents.need.from.you.and")}>
-        <Button
-          variant="neutral"
-          size={36}
-          icon="checkall"
-          disabled={unread === 0 || mark.isPending}
-          onClick={() => void mark.mutate({ all: true })}
-        >
-          {t("ui.mark.all.as.read")}
-        </Button>
-      </PageHead>
+    <>
+      <NotificationsMobileLayout
+        items={all}
+        unread={unread}
+        filter={filter}
+        setFilter={setFilter}
+        group={group}
+        setGroup={setGroup}
+        markPending={mark.isPending}
+        onMarkRead={(body) => void mark.mutate(body)}
+        onOpenItem={openItem}
+      />
 
-      <div className="notif-toolbar">
-        <SegGroup<NotificationFilter>
-          label={t("ui.show")}
-          value={filter}
-          onChange={setFilter}
-          items={[
-            { k: "todas", label: t("ui.all.3"), count: all.length },
-            { k: "naolidas", label: t("ui.unread"), count: unread },
-            { k: "voce", label: t("ui.needs.you"), count: voceCount, bar: "#f5a524" },
-          ]}
-        />
-        <span className="flex-1" />
-        <SegGroup<NotificationGroup>
-          label={t("ui.group.by")}
-          value={group}
-          onChange={setGroup}
-          items={[
-            { k: "data", label: t("ui.date"), icon: <DsIcon name="calendar" size={14} /> },
-            { k: "projeto", label: t("ui.project.3"), icon: <DsIcon name="folder" size={14} /> },
-          ]}
-        />
+      <div className="notif-page hidden lg:block" data-testid="notif-desktop">
+        <PageHead title={t("ui.notifications")} sub={t("ui.what.agents.need.from.you.and")}>
+          <Button
+            variant="neutral"
+            size={36}
+            icon="checkall"
+            disabled={unread === 0 || mark.isPending}
+            onClick={() => void mark.mutate({ all: true })}
+          >
+            {t("ui.mark.all.as.read")}
+          </Button>
+        </PageHead>
+
+        <div className="notif-toolbar">
+          <SegGroup<NotificationFilter>
+            label={t("ui.show")}
+            value={filter}
+            onChange={setFilter}
+            items={[
+              { k: "todas", label: t("ui.all.3"), count: all.length },
+              { k: "naolidas", label: t("ui.unread"), count: unread },
+              { k: "voce", label: t("ui.needs.you"), count: voceCount, bar: "#f5a524" },
+            ]}
+          />
+          <span className="flex-1" />
+          <SegGroup<NotificationGroup>
+            label={t("ui.group.by")}
+            value={group}
+            onChange={setGroup}
+            items={[
+              { k: "data", label: t("ui.date"), icon: <DsIcon name="calendar" size={14} /> },
+              { k: "projeto", label: t("ui.project.3"), icon: <DsIcon name="folder" size={14} /> },
+            ]}
+          />
+        </div>
+
+        {shown.length === 0 ? (
+          <EmptyState
+            icon="inbox"
+            title={all.length === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
+            text={all.length === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
+          >
+            {all.length > 0 ? (
+              <Button variant="primary" size={36} onClick={() => setFilter("todas")}>
+                {t("ui.view.all")}
+              </Button>
+            ) : null}
+          </EmptyState>
+        ) : (
+          groups.map(([label, rows]) => (
+            <section key={label} className="notif-group">
+              <div className="notif-group-head">
+                {group === "projeto" ? <DsIcon name="folder" size={14} className="text-muted" /> : null}
+                <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
+                <Count n={rows.length} />
+              </div>
+              <div className="flex flex-col gap-0.5 overflow-hidden rounded-2xl border border-line bg-panel p-1.5">
+                {rows.map((n) => (
+                  <NotificationRow
+                    key={n.id}
+                    item={n}
+                    onRead={() => void mark.mutate({ id: n.id })}
+                    onOpen={() => openItem(n)}
+                  />
+                ))}
+              </div>
+            </section>
+          ))
+        )}
       </div>
-
-      {shown.length === 0 ? (
-        <EmptyState
-          icon="inbox"
-          title={all.length === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
-          text={all.length === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
-        >
-          {all.length > 0 ? (
-            <Button variant="primary" size={36} onClick={() => setFilter("todas")}>
-              {t("ui.view.all")}
-            </Button>
-          ) : null}
-        </EmptyState>
-      ) : (
-        groups.map(([label, rows]) => (
-          <section key={label} className="notif-group">
-            <div className="notif-group-head">
-              {group === "projeto" ? <DsIcon name="folder" size={14} className="text-muted" /> : null}
-              <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
-              <Count n={rows.length} />
-            </div>
-            <div className="flex flex-col gap-0.5 overflow-hidden rounded-2xl border border-line bg-panel p-1.5">
-              {rows.map((n) => (
-                <NotificationRow
-                  key={n.id}
-                  item={n}
-                  onRead={() => void mark.mutate({ id: n.id })}
-                  onOpen={() => openItem(n)}
-                />
-              ))}
-            </div>
-          </section>
-        ))
-      )}
-    </div>
+    </>
   );
 }

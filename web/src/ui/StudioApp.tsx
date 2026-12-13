@@ -7,6 +7,7 @@ import { DoctorPage } from "./pages/doctor/index.ts";
 import { SprintDetailPage, SprintsListPage } from "./pages/sprints/index.ts";
 import { Rail, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
 import { SettingsDialog } from "./pages/settings/index.ts";
+import { SettingsMobilePage } from "./pages/settings/SettingsMobilePage.tsx";
 import { CommandPaletteDialog } from "./components/command-palette/index.ts";
 import { AboutDialog } from "./overlays/about-dialog.tsx";
 import { useNewShortcuts } from "./components/new-menu.tsx";
@@ -78,8 +79,16 @@ export function StudioApp() {
   }, [togglePalette]);
 
   useEffect(() => {
-    if (route.name === "settings") openSettings(route.section ?? undefined);
-  }, [route, openSettings]);
+    if (route.name !== "settings") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => {
+      if (mq.matches) openSettings(route.section ?? undefined);
+      else closeSettings();
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [route, openSettings, closeSettings]);
 
   useEffect(() => {
     if (route.name === "notifications") setNotificationsOpen(true);
@@ -147,7 +156,16 @@ export function StudioApp() {
     page = <AttentionPage />;
   } else if (route.name === "notifications") {
     page = <NotificationsPage />;
-  } else if (route.name === "projects" || route.name === "settings") {
+  } else if (route.name === "settings") {
+    page = (
+      <>
+        <div className="hidden lg:contents">
+          <ProjectsPage />
+        </div>
+        <SettingsMobilePage section={route.section} pid={project?.id ?? null} />
+      </>
+    );
+  } else if (route.name === "projects") {
     page = <ProjectsPage />;
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
   else if (showDoctor) page = <DoctorPage project={project} />;

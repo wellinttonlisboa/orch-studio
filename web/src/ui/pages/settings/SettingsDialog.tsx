@@ -1,15 +1,11 @@
 import { useEffect, useState } from "react";
 import { t } from "../../i18n/index.ts";
 import { useProfile, useSessionVersion } from "../../context.tsx";
-import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
-import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
-import { Button } from "../../../shared/ui/ds/button.tsx";
 import { SettingsAvatar } from "./settings-avatar.tsx";
-import { SettingsProfileSection } from "./SettingsProfileSection.tsx";
-import { SettingsInterfaceSection } from "./SettingsInterfaceSection.tsx";
-import { SettingsModelsSection } from "./SettingsModelsSection.tsx";
-import { SettingsFlowSection } from "./SettingsFlowSection.tsx";
+import { SETTINGS_SECTIONS } from "./settings-sections.ts";
+import { SettingsSectionBody } from "./SettingsSectionBody.tsx";
 
 export type SettingsSection = "profile" | "ui" | "models" | "flow";
 
@@ -38,12 +34,7 @@ export function SettingsDialog({
   const profile = useProfile();
   const version = useSessionVersion();
   const loading = loadingPreview || (!profile && open === "profile");
-  const nav: { key: SettingsSection; icon: DsIconName; label: string }[] = [
-    { key: "profile", icon: "user", label: t("ui.profile") },
-    { key: "ui", icon: "palette", label: t("ui.interface") },
-    { key: "models", icon: "sparkle", label: t("ui.models") },
-    { key: "flow", icon: "play", label: t("ui.agents.flow") },
-  ];
+  const nav = SETTINGS_SECTIONS.map((n) => ({ key: n.key, icon: n.icon, label: t(n.labelKey) }));
 
   useEffect(() => setOpen(section), [section]);
   useEffect(() => {
@@ -113,51 +104,18 @@ export function SettingsDialog({
             <IconButton icon="x" label={t("ui.close")} onClick={onClose} />
           </div>
           <div className="flex flex-1 flex-col gap-3.5 overflow-auto px-6 pb-5">
-            {loading ? (
-              <>
-                <Skeleton className="h-7 w-44" />
-                <Skeleton className="h-[76px] rounded-[14px]" />
-                <Skeleton className="h-[76px] rounded-[14px]" />
-                <Skeleton className="h-[76px] rounded-[14px]" />
-              </>
-            ) : (
-              <>
-                {open === "profile" && (
-                  <SettingsProfileSection
-                    onSaveError={setSaveError}
-                    onSaved={() => {
-                      setSaved(true);
-                      setSaveError("");
-                    }}
-                    saving={saving}
-                    setSaving={setSaving}
-                    forceInvalidEmail={validationPreview}
-                  />
-                )}
-                {open === "ui" && <SettingsInterfaceSection />}
-                {open === "models" && <SettingsModelsSection pid={pid} />}
-                {open === "flow" && <SettingsFlowSection />}
-              </>
-            )}
-
-            {open === "profile" && saveError && (
-              <div
-                role="alert"
-                className="flex items-center gap-2.5 rounded-xl border border-bad-ink/30 bg-bad-ink/10 px-3 py-2.5 text-[13px] text-text"
-              >
-                <DsIcon name="alert" size={16} className="text-bad-ink shrink-0" />
-                <span className="flex-1">{saveError}</span>
-                <Button variant="primary" size={36} icon="refresh" onClick={() => setSaveError("")}>
-                  {t("ui.try.again")}
-                </Button>
-              </div>
-            )}
-
-            {open === "profile" && saved && !saveError && (
-              <p className="text-xs text-ok-ink" role="status">
-                {t("ui.profile.saved")}
-              </p>
-            )}
+            <SettingsSectionBody
+              section={open}
+              pid={pid}
+              loadingPreview={loading}
+              saveError={saveError}
+              setSaveError={setSaveError}
+              saved={saved}
+              setSaved={setSaved}
+              saving={saving}
+              setSaving={setSaving}
+              validationPreview={validationPreview}
+            />
           </div>
         </div>
       </div>
