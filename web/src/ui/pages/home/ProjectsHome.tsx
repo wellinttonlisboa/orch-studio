@@ -1306,7 +1306,9 @@ function OpenProject({ onClose }: { onClose: () => void }) {
             )}
           </div>
         ))}
-        {listing && !listing.folders.length && <div className="empty">{t("ui.no.subfolders")}</div>}
+        {listing && !listing.folders.length && (
+          <div className="px-7 py-7 text-center text-[13px] text-faint">{t("ui.no.subfolders")}</div>
+        )}
       </div>
     </Dialog>
   );
