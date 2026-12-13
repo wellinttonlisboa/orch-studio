@@ -13,7 +13,6 @@ import { keyBytes, type JournalRow, type Line, type TerminalInfo } from "../../d
 import type { CardSummary } from "../../domain/card.ts";
 import type { OpenTerminal as OpenTerminalBody } from "../../application/terminals.ts";
 import { useProjects, useStudio } from "../context.tsx";
-import { Empty } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
 import { Icon, type IconName } from "../icons.tsx";

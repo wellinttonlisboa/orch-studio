@@ -96,10 +96,15 @@ function MobileTerminalsPanel({
               onClick={() => setActive(termInfo.id)}
             >
               <span className="flex items-center gap-1.5">
-                {hub.running(termInfo.id) && <span className="term-live" />}
+                {hub.running(termInfo.id) && (
+                  <span
+                    className="size-[7px] shrink-0 rounded bg-agent shadow-[0_0_8px_var(--color-agent)]"
+                    aria-hidden
+                  />
+                )}
                 <span className="truncate text-[13px] font-semibold text-text">{nameOf(termInfo.project)}</span>
               </span>
-              <span className="truncate font-mono text-[11.5px] text-faint">{termInfo.title}</span>
+              <span className="truncate font-mono text-xs text-faint">{termInfo.title}</span>
             </button>
           );
         })}
@@ -118,7 +123,7 @@ function MobileTerminalsPanel({
           <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-[12.5px]">
             <span className="faint">{nameOf(current.project)}</span>
             <Icon name={kindIcon(current)} size={13} className="text-muted" />
-            <b className="term-cwd min-w-0 truncate font-mono text-[12px]" title={current.cwd}>
+            <b className="min-w-0 truncate font-mono text-xs font-semibold" title={current.cwd}>
               {shortPath(current.cwd)}
             </b>
             {current.card && current.project && (
