@@ -5,6 +5,8 @@ import { PARTS } from "./sprint.ts";
 import { blockTitle } from "./card.ts";
 import type { PhaseKey } from "./card.ts";
 import { PHASE_LABEL } from "./card.ts";
+import type { I18nKey } from "../ui/i18n/index.ts";
+import { locale, t } from "../ui/i18n/index.ts";
 
 export type SprintFilter = "all" | "open" | "closed";
 
@@ -45,58 +47,62 @@ export function sprintStatusChip(
   today: string,
 ): { tone: SprintTone; label: string; pulse?: boolean } {
   if (s.state === "current") {
-    if (s.agents) return { tone: "agent", label: "em andamento", pulse: true };
-    if (s.waiting) return { tone: "you", label: "em andamento" };
-    return { tone: "neutral", label: "em andamento" };
+    if (s.agents) return { tone: "agent", label: t("ui.in.progress"), pulse: true };
+    if (s.waiting) return { tone: "you", label: t("ui.in.progress.2") };
+    return { tone: "neutral", label: t("ui.in.progress.2") };
   }
   if (s.state === "planned") {
     const d = daysFromToday(s.start, today);
-    if (d === 0) return { tone: "neutral", label: "começa hoje" };
-    if (d === 1) return { tone: "neutral", label: "começa amanhã" };
-    return { tone: "neutral", label: `começa em ${d} dias` };
+    if (d === 0) return { tone: "neutral", label: t("ui.domain.sprint.startsToday") };
+    if (d === 1) return { tone: "neutral", label: t("ui.domain.sprint.startsTomorrow") };
+    return { tone: "neutral", label: t("ui.domain.sprint.startsInDays", { d }) };
   }
-  if (s.state === "closed") return { tone: "neutral", label: "encerrada" };
-  return { tone: "neutral", label: "encerrada" };
+  if (s.state === "closed") return { tone: "neutral", label: t("ui.ended") };
+  return { tone: "neutral", label: t("ui.ended") };
+}
+
+function gateLine(gate: string): string {
+  return gate.startsWith("ui.") ? t(gate as I18nKey) : gate;
 }
 
 export function cardSituationLine(c: SprintCard): { tone: SprintTone; label: string; pulse?: boolean } {
   switch (c.situation) {
     case "done":
-      return { tone: "ok", label: "entregue" };
+      return { tone: "ok", label: t("ui.shipped.3") };
     case "agent":
-      return { tone: "agent", label: "agentes trabalhando", pulse: true };
+      return { tone: "agent", label: t("ui.agents.working"), pulse: true };
     case "blocked": {
       const detail = c.blocked ? blockTitle(c.blocked, c.blockedDetail) : null;
-      return { tone: "bad", label: detail ? detail.reason : "parado" };
+      return { tone: "bad", label: detail ? t(detail.reason, detail.vars) : t("ui.stopped") };
     }
     case "you": {
       const bits = [
-        c.gate || "precisa de você",
-        c.openQuestions ? `${c.openQuestions} dúvida(s)` : "",
-        c.choice || "",
+        c.gate ? gateLine(c.gate) : t("ui.need.you"),
+        c.openQuestions ? t("ui.question.questions", { n: c.openQuestions }) : "",
+        c.choice ? gateLine(c.choice) : "",
       ].filter(Boolean);
       return { tone: "you", label: bits.join(" · ") };
     }
     default:
-      return { tone: "neutral", label: "pronto para os agentes" };
+      return { tone: "neutral", label: t("ui.ready.for.the.agents") };
   }
 }
 
-export function phaseLabel(phase: string): string {
-  return PHASE_LABEL[phase as PhaseKey] ?? phase;
+export function phaseLabel(phase: string): I18nKey {
+  return (PHASE_LABEL[phase as PhaseKey] ?? phase) as I18nKey;
 }
 
 export function sprintDateRangeShort(s: Pick<SprintNumbers, "start" | "end">): string {
   const fmt = (iso: string) => {
     const d = new Date(`${iso}T12:00:00`);
-    return d.toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
+    return d.toLocaleDateString(locale(), { day: "numeric", month: "short" }).replace(".", "");
   };
   return `${fmt(s.start)} – ${fmt(s.end)}`;
 }
 
 export function sprintDayLabel(s: SprintNumbers): string {
-  if (s.state === "current") return `dia ${s.day} de ${s.workingDays} úteis`;
-  return `${s.workingDays} dias úteis`;
+  if (s.state === "current") return t("ui.day.of.working.days", { d: s.day, n: s.workingDays });
+  return t("ui.working.days.2", { n: s.workingDays });
 }
 
 export function partDistribution(s: SprintNumbers): { tone: SprintTone; label: string; count: number }[] {
@@ -109,9 +115,9 @@ export function partDistribution(s: SprintNumbers): { tone: SprintTone; label: s
     ready = s.items.filter((c) => c.situation === "ready").length;
   }
   const rows: { tone: SprintTone; label: string; count: number }[] = [
-    { tone: "you", label: "Esperam você", count: waiting },
-    { tone: "agent", label: "Agentes trabalhando", count: agents },
-    { tone: "neutral", label: "Prontos para os agentes", count: ready },
+    { tone: "you", label: t("ui.waiting.on.you.2"), count: waiting },
+    { tone: "agent", label: t("ui.agents.working"), count: agents },
+    { tone: "neutral", label: t("ui.ready.for.agents"), count: ready },
   ];
   return rows.filter((r) => r.count > 0);
 }
@@ -140,7 +146,7 @@ export function waitingCardHint(s: SprintNumbers): string | null {
       ?.filter((c) => c.situation === "you" || c.situation === "blocked")
       .map((c) => c.id)
       .slice(0, 3) ?? [];
-  return ids.length ? ids.join(" e ") : null;
+  return ids.length ? new Intl.ListFormat(locale(), { style: "long", type: "conjunction" }).format(ids) : null;
 }
 
 export { PARTS };

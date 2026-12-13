@@ -213,7 +213,7 @@ afterAll(() => server.close());
 describe("doctor domain", () => {
   it("headline for pending required files", () => {
     const h = doctorHeadline(healthStopped);
-    expect(h.title).toContain("parado");
+    expect(h.title).toBe("ui.orch.is.stopped.in.this.project");
     expect(h.tone).toBe("bad");
   });
 });

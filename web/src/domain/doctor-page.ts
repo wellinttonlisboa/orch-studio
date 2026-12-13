@@ -1,6 +1,17 @@
+import type { I18nKey } from "../ui/i18n/index.ts";
+import { t } from "../ui/i18n/index.ts";
 import { automatic, healthTone, ordered, workBlock, type Health, type HealthCheck, type Scope } from "./health.ts";
 
 export type DoctorHeadTone = "ok" | "warn" | "bad" | "unknown" | "violet";
+
+export type DoctorHeadCopy = {
+  tone: DoctorHeadTone;
+  title: I18nKey;
+  titleVars?: Record<string, string | number>;
+  text: I18nKey;
+  textVars?: Record<string, string | number>;
+  icon: "lock" | "shield" | "heart" | "alert" | "sparkle";
+};
 
 export function flatChecks(health: Health): HealthCheck[] {
   return (["machine", "repo"] as Scope[]).flatMap((scope) => ordered(health.checks, scope));
@@ -10,12 +21,7 @@ export function warningCount(health: Health): number {
   return health.checks.filter((c) => !c.ok && !c.required).length;
 }
 
-export function doctorHeadline(health: Health): {
-  tone: DoctorHeadTone;
-  title: string;
-  text: string;
-  icon: "lock" | "shield" | "heart" | "alert" | "sparkle";
-} {
+export function doctorHeadline(health: Health): DoctorHeadCopy {
   const tone = healthTone(health);
   const work = workBlock(health);
   const warnings = warningCount(health);
@@ -26,10 +32,8 @@ export function doctorHeadline(health: Health): {
     return {
       tone: "violet",
       icon: "shield",
-      title: never ? "Esta máquina ainda não foi verificada" : "O orch ou o Python mudaram",
-      text: never
-        ? "Depois de instalar ou atualizar o orch, o doctor roda uma vez antes de qualquer comando. Leva alguns segundos."
-        : "Desde a última verificação, o orch ou o Python mudaram: o doctor roda de novo antes de qualquer comando.",
+      title: never ? "ui.this.machine.has.not.been.checked" : "ui.orch.or.python.changed",
+      text: never ? "ui.after.installing.or.updating.orch.the" : "ui.since.the.last.check.orch.or",
     };
   }
   if (health.pending.length) {
@@ -37,48 +41,52 @@ export function doctorHeadline(health: Health): {
     return {
       tone: "bad",
       icon: "lock",
-      title: "O orch está parado neste projeto",
-      text: `${n === 1 ? "1 pendência obrigatória" : `${n} pendências obrigatórias`}. Enquanto ${n === 1 ? "ela existir" : "elas existirem"}, nenhum card anda e nenhum comando do orch roda: nem no studio, nem no terminal, nem pelos agentes.`,
+      title: "ui.orch.is.stopped.in.this.project",
+      text: n === 1 ? "ui.domain.doctor.requiredPending.one" : "ui.domain.doctor.requiredPending.many",
+      textVars: n === 1 ? undefined : { n },
+      titleVars: undefined,
     };
   }
   if (work?.key === "context") {
     return {
       tone: "warn",
       icon: "lock",
-      title: "Falta o contexto do projeto",
-      text: "O orch roda, mas nenhum card e nenhuma sessão começam antes da análise: é ela que faz os agentes entenderem o código antes de escrever.",
+      title: "ui.the.project.s.context.is.missing",
+      text: "ui.orch.runs.but.no.card.and",
     };
   }
   if (tone === "warn" || warnings > 0) {
     return {
       tone: "warn",
       icon: "alert",
-      title: warnings === 1 ? "Em dia, com 1 aviso" : `Em dia, com ${warnings} avisos`,
-      text: "Nada bloqueia o trabalho. Os avisos abaixo melhoram o que os agentes fazem.",
+      title: warnings === 1 ? "ui.domain.doctor.upToDateWithOneWarning" : "ui.up.to.date.with.warning.s",
+      titleVars: warnings === 1 ? undefined : { n: warnings },
+      text: "ui.nothing.blocks.the.work.the.warnings",
     };
   }
   return {
     tone: "ok",
     icon: "shield",
-    title: "Tudo em dia",
-    text: "Máquina e repositório verificados: cards e sessões podem começar.",
+    title: "ui.all.caught.up",
+    text: "ui.machine.and.repository.checked.cards.and",
   };
 }
 
-export function doctorHeadlineChecking(
-  done: number,
-  total: number,
-): {
-  tone: DoctorHeadTone;
-  title: string;
-  text: string;
-  icon: "heart";
-} {
+export function doctorHeadlineChecking(done: number, total: number): DoctorHeadCopy & { icon: "heart" } {
   return {
     tone: "violet",
     icon: "heart",
-    title: "Verificando a máquina e o repositório",
-    text: `${done} de ${total} verificações prontas. Leva alguns segundos.`,
+    title: "ui.domain.doctor.checking.title",
+    text: "ui.domain.doctor.checking.progress",
+    textVars: { done, total },
+  };
+}
+
+/** Resolved headline strings for UI that still expects plain text. */
+export function doctorHeadlineText(head: DoctorHeadCopy): { title: string; text: string } {
+  return {
+    title: t(head.title, head.titleVars),
+    text: t(head.text, head.textVars),
   };
 }
 

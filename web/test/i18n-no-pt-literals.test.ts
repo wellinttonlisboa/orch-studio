@@ -18,9 +18,6 @@ const SCAN_DIRS = [
 
 const SKIP = /\/(i18n\/catalog-|i18n\/en\.ts|i18n\/pt\.ts|i18n\/es\.ts|i18n\/api-errors\.ts|i18n\/overlay\.ts)/;
 
-/** Domain modules still returning PT display strings; new edits must use t() and stay out of this set. */
-const DOMAIN_LEGACY_PT = /\/domain\/(card|doctor-page|models|new-card|notifications|sprints-page)\.ts$/;
-
 /** Portuguese diacritics or very common PT-only words in user-facing literals */
 const PT_LITERAL =
   /(["'`])(?:(?!\1).)*(?:[ãõçáéêíóúÃÕÇÁÉÊÍÓÚ]|(?:você|decisões|decisão|agentes estão|nada pendente|ao vivo agora|semana anterior|Buscar ou filtrar|Precisa de você|Agentes trabalhando|Tudo em dia|em 1 projeto|Legenda das cores|Mais recentes|Passe o mouse))(?:(?!\1).)*\1/;
@@ -28,7 +25,7 @@ const PT_LITERAL =
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = path.join(dir, name);
-    if (SKIP.test(p) || DOMAIN_LEGACY_PT.test(p)) continue;
+    if (SKIP.test(p)) continue;
     const st = statSync(p);
     if (st.isDirectory()) walk(p, out);
     else if (/\.(tsx|ts)$/.test(name)) out.push(p);

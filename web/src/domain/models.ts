@@ -1,4 +1,5 @@
 // Which LLM runs each step (orch models): the team's choice (in git), the developer's own (this machine), one run's.
+import type { I18nKey } from "../ui/i18n/index.ts";
 
 export type ModelName = "haiku" | "sonnet" | "opus" | "fable";
 export type Scope = "mine" | "team";
@@ -48,31 +49,31 @@ export const PART_COLOR: Record<StepModel["part"], string> = {
 };
 
 /** What each step does (the skill it runs), to choose its model knowing the work. */
-export const STEP_INFO: Record<string, string> = {
-  specify: "Transforma o card do backlog no spec.md: critérios Dado/Quando/Então e requisitos não funcionais.",
-  triage: "Diagnostica bug ou incidente: reprodução, impacto, severidade e causa raiz; também o postmortem.",
-  checklist: "Confere o spec contra os checklists de domínio (segurança, dados pessoais) e vira lacunas em dúvidas.",
-  plan: "Análise técnica lendo o código real: decisões ligadas aos critérios, impactos e riscos.",
-  "test-design": "Plano de testes: um TEST por critério, com nível, cenário e ambiente.",
-  tasks: "Plano de ação: tasks do tamanho de um commit, com dependências, flag e rollback.",
-  prompt: "Um prompt autocontido por task: contexto mínimo, testes a passar e critério de pronto.",
-  analyze: "Lê todos os prompts juntos, responde o que o código já responde e leva só decisões ao desenvolvedor.",
-  implement: "Escreve testes e código de uma task e roda a verificação; também corrige achados e defeitos.",
-  converge: "Depois da última task, confere cada critério contra o código e acrescenta o que falta.",
-  review: "Code review do diff completo em sessão nova: desenho, segurança, testes e convenções.",
-  "test-report": "Roda as suítes, registra os casos manuais e abre os defeitos.",
-  signoff: "Parecer de finalização: matriz de rastreabilidade, cobertura e veredito.",
-  release: "Registra o caminho até produção: homologação, validação, deploy e rollback.",
-  knowledge: "Lê o código e os cards entregues e propõe ADRs, regras e memórias do projeto.",
-  retro: "Lê os números do fluxo e propõe mudanças nas skills e templates.",
+export const STEP_INFO: Record<string, I18nKey> = {
+  specify: "ui.turns.the.backlog.card.into.spec",
+  triage: "ui.diagnoses.a.bug.or.incident.reproduction",
+  checklist: "ui.checks.the.spec.against.the.domain",
+  plan: "ui.technical.analysis.reading.the.real.code",
+  "test-design": "ui.test.plan.one.test.per.criterion",
+  tasks: "ui.action.plan.commit.sized.tasks.with",
+  prompt: "ui.one.self.contained.prompt.per.task",
+  analyze: "ui.reads.all.prompts.together.answers.what",
+  implement: "ui.writes.the.tests.and.code.of",
+  converge: "ui.after.the.last.task.checks.each",
+  review: "ui.code.review.of.the.whole.diff",
+  "test-report": "ui.runs.the.suites.records.the.manual",
+  signoff: "ui.sign.off.traceability.matrix.coverage.and",
+  release: "ui.records.the.path.to.production.staging",
+  knowledge: "ui.the.knowledge.skill.reads.the.code",
+  retro: "ui.reads.the.flow.s.numbers.and",
 };
 
 /** Why the suggestion fits, by model. */
-export const WHY: Record<string, string> = {
-  haiku: "trabalho mecânico: rápido e barato basta",
-  sonnet: "escrever código e texto do dia a dia",
-  opus: "raciocínio difícil: errar aqui custa caro",
-  fable: "o mais capaz, para o que nada mais resolve",
+export const WHY: Record<string, I18nKey> = {
+  haiku: "ui.mechanical.work.fast.and.cheap.is",
+  sonnet: "ui.everyday.code.and.text",
+  opus: "ui.hard.reasoning.a.mistake.here.is",
+  fable: "ui.the.most.capable.for.what.nothing",
 };
 
 export function label(name: string, catalog: CatalogModel[]): string {

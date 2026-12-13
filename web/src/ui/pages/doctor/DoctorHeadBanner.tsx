@@ -4,6 +4,7 @@ import type { Health } from "../../../domain/health.ts";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
 import { cn } from "../../../shared/lib/cn.ts";
+import { t as tr } from "../../i18n/index.ts";
 
 const ICON: Record<DoctorHeadTone | "checking", DsIconName> = {
   ok: "shield",
@@ -55,8 +56,8 @@ export function DoctorHeadBanner({
         <DsIcon name={ICON[toneKey]} size={22} />
       </span>
       <div className="min-w-0 flex-1 basis-[360px]">
-        <h1 className="text-[19px] font-semibold text-text">{head.title}</h1>
-        <p className="text-[13.5px] text-muted">{head.text}</p>
+        <h1 className="text-[19px] font-semibold text-text">{tr(head.title, head.titleVars)}</h1>
+        <p className="text-[13.5px] text-muted">{tr(head.text, head.textVars)}</p>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

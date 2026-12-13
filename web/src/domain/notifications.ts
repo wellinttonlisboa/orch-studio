@@ -1,4 +1,5 @@
-/** Avisos agregados (GET /api/notifications). */
+/** Aggregated notifications (GET /api/notifications). */
+import { t } from "../ui/i18n/index.ts";
 
 export type NotificationKind = "you" | "bad" | "ok";
 
@@ -47,7 +48,7 @@ export function filterNotifications(items: NotificationItem[], filter: Notificat
 export function groupNotifications(items: NotificationItem[], by: NotificationGroup): [string, NotificationItem[]][] {
   const groups: [string, NotificationItem[]][] = [];
   for (const n of items) {
-    const key = by === "projeto" ? n.projectName : n.day || "Antes";
+    const key = by === "projeto" ? n.projectName : n.day || t("ui.before");
     const hit = groups.find((g) => g[0] === key);
     if (hit) hit[1].push(n);
     else groups.push([key, [n]]);
@@ -57,17 +58,17 @@ export function groupNotifications(items: NotificationItem[], by: NotificationGr
 
 export function formatNotificationAge(seconds: number | null): string {
   if (seconds === null || seconds < 0) return "";
-  if (seconds < 60) return "agora";
+  if (seconds < 60) return t("ui.now");
   if (seconds < 3600) {
     const m = Math.floor(seconds / 60);
-    return m === 1 ? "há 1 min" : `há ${m} min`;
+    return m === 1 ? t("ui.domain.time.ago.oneMinute") : t("ui.domain.time.ago.minutes", { m });
   }
   if (seconds < 86_400) {
     const h = Math.floor(seconds / 3600);
-    return h === 1 ? "há 1 h" : `há ${h} h`;
+    return h === 1 ? t("ui.domain.time.ago.oneHour") : t("ui.domain.time.ago.hours", { h });
   }
   const d = Math.floor(seconds / 86_400);
-  return d === 1 ? "ontem" : `há ${d} dias`;
+  return d === 1 ? t("ui.domain.time.yesterday") : t("ui.domain.time.ago.days", { d });
 }
 
 export function bellBadge(data: NotificationsResponse | undefined): {
@@ -76,7 +77,7 @@ export function bellBadge(data: NotificationsResponse | undefined): {
   dotOnly: boolean;
   tip: string;
 } {
-  if (!data) return { count: 0, color: "#f5a524", dotOnly: false, tip: "Notificações" };
+  if (!data) return { count: 0, color: "#f5a524", dotOnly: false, tip: t("ui.notifications") };
   const act = data.items.filter((n) => n.unread && n.kind !== "ok");
   const unread = data.unread;
   if (act.length) {
@@ -86,13 +87,21 @@ export function bellBadge(data: NotificationsResponse | undefined): {
       count: n,
       color: bad ? "#f87171" : "#f5a524",
       dotOnly: false,
-      tip: n === 1 ? "1 notificação precisa de você" : `${n > 9 ? "9+" : n} notificações precisam de você`,
+      tip:
+        n === 1
+          ? t("ui.domain.notifications.bell.oneNeedsYou")
+          : t("ui.domain.notifications.bell.manyNeedYou", { n: n > 9 ? "9+" : n }),
     };
   }
   if (unread > 0) {
-    return { count: 0, color: "#c5cbe0", dotOnly: true, tip: `${unread} não lida(s)` };
+    return {
+      count: 0,
+      color: "#c5cbe0",
+      dotOnly: true,
+      tip: t("ui.domain.notifications.bell.unreadCount", { unread }),
+    };
   }
-  return { count: 0, color: "#c5cbe0", dotOnly: false, tip: "Notificações" };
+  return { count: 0, color: "#c5cbe0", dotOnly: false, tip: t("ui.notifications") };
 }
 
 export function badgeCountLabel(n: number): string {
