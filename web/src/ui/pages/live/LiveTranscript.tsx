@@ -133,7 +133,9 @@ export function LiveTranscript({
                     <DsIcon name={b.ok ? "check" : limit ? "clock" : "alert"} size={16} />
                   </span>
                   <div className="min-w-0">
-                    <div className={`text-[13.5px] font-semibold ${b.ok ? "text-ok-ink" : "text-bad-ink"}`}>
+                    <div
+                      className={`text-[13.5px] font-semibold ${b.ok ? "text-ok-ink" : "text-bad-ink"}`}
+                    >
                       {b.ok
                         ? t("ui.activity.finished")
                         : limit

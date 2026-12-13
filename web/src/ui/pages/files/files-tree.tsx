@@ -47,7 +47,7 @@ export function FilesTreeNode({
         <Icon name={expanded ? "down" : "chevron"} size={12} />
         {node.name}
         {node.status && (
-          <span className="you" style={{ marginLeft: "auto", fontSize: 11 }}>
+          <span className="text-you-ink" style={{ marginLeft: "auto", fontSize: 11 }}>
             {node.status}
           </span>
         )}

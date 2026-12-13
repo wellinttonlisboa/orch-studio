@@ -100,7 +100,7 @@ export function QuestionCard({
       </span>
       <span style={{ fontSize: 14, lineHeight: 1.45 }}>{question.question}</span>
       {answered ? (
-        <span className="ok" style={{ fontSize: 13 }}>
+        <span className="text-ok-ink" style={{ fontSize: 13 }}>
           {t("ui.answered", { answer: question.answer ?? "" })}
         </span>
       ) : (

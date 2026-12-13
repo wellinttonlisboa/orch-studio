@@ -893,7 +893,21 @@ function Fact({ label, value, mono, tone }: { label: string; value: ReactNode; m
   return (
     <div className="jd-fact">
       <span>{label}</span>
-      <b className={`${mono ? "font-mono" : ""} ${tone ?? ""}`}>{value}</b>
+      <b
+        className={`${mono ? "font-mono" : ""} ${
+          tone === "ok"
+            ? "text-ok-ink"
+            : tone === "bad"
+              ? "text-bad-ink"
+              : tone === "you"
+                ? "text-you-ink"
+                : tone === "agent"
+                  ? "text-agent-ink"
+                  : (tone ?? "")
+        }`}
+      >
+        {value}
+      </b>
     </div>
   );
 }
@@ -941,7 +955,7 @@ function JournalDetail({
           label={t("ui.result")}
           value={
             <>
-              <i className={`jd-dot ${failed ? "bad" : "ok"}`} />
+              <i className={`jd-dot ${failed ? "text-bad-ink" : "text-ok-ink"}`} />
               {failed ? t("ui.failed.3") : t("ui.done.6")}
             </>
           }
@@ -1060,7 +1074,7 @@ function JournalDetail({
       )}
       <div className="jd-title">
         <span
-          className={`jd-kind ${row.who === "agent" ? "agent" : row.origin === "decision" ? "decision" : "developer"}`}
+          className={`jd-kind ${row.who === "text-agent-ink" ? "text-agent-ink" : row.origin === "decision" ? "decision" : "developer"}`}
         >
           {kind}
         </span>

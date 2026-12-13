@@ -267,7 +267,7 @@ export function ChatPanel({
           />
           <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
             {blocked ? (
-              <span className="you" style={{ fontSize: 11.5 }}>
+              <span className="text-you-ink" style={{ fontSize: 11.5 }}>
                 <Icon name="lock" size={11} /> {blocked}
               </span>
             ) : (

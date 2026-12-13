@@ -320,7 +320,7 @@ export function AnswerRail({
           head={
             <>
               <span className="tl-id">{q.id}</span>
-              <span className={`chip ${q.status === "open" ? "you" : "ok"}`}>
+              <span className={`chip ${q.status === "open" ? "text-you-ink" : "text-ok-ink"}`}>
                 {q.status === "open" ? tr("ui.no.answer") : tr("ui.answered.3")}
               </span>
             </>
@@ -514,7 +514,7 @@ export function TaskRail({ card }: { card: CardDetail }) {
               </span>
               {t.status && (
                 <span
-                  className={`chip ${t.status === "done" ? "ok" : t.status === "blocked" ? "bad" : ""}`}
+                  className={`chip ${t.status === "done" ? "text-ok-ink" : t.status === "blocked" ? "text-bad-ink" : ""}`}
                   style={{ marginLeft: "auto" }}
                 >
                   {t.status}
@@ -566,7 +566,7 @@ export function TestRail({ card }: { card: CardDetail }) {
               {!t.automated && <span className="chip you">MANUAL</span>}
               {t.result && (
                 <span
-                  className={`chip ${t.result === "passed" ? "ok" : t.result === "failed" ? "bad" : ""}`}
+                  className={`chip ${t.result === "passed" ? "text-ok-ink" : t.result === "failed" ? "text-bad-ink" : ""}`}
                   style={{ marginLeft: "auto" }}
                 >
                   {t.result}
@@ -693,7 +693,7 @@ export function DocSections({
     <section className="card flex flex-col gap-2.5 review-list">
       <header className="flex flex-wrap items-center gap-2.5" style={{ padding: "14px 18px", gap: 8 }}>
         <h3>{title}</h3>
-        <span className={`chip ${doc.status === "approved" ? "ok" : "you"}`}>
+        <span className={`chip ${doc.status === "approved" ? "text-ok-ink" : "text-you-ink"}`}>
           {doc.status === "approved" ? tr("ui.approved.2") : tr("ui.draft")}
         </span>
         <button className="btn sm ml-auto" onClick={onRead}>

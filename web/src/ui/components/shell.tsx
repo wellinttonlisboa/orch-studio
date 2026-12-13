@@ -357,7 +357,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
           <span className="sb-item">
             <b>{t(projects.length === 1 ? "ui.project.2" : "ui.projects.2", { n: projects.length })}</b>
           </span>
-          <span className={`sb-item ${agents ? "agent" : ""}`}>
+          <span className={`sb-item ${agents ? "text-agent-ink" : ""}`}>
             <span className={`dot ${agents ? "pulse" : ""}`} />
             {agents ? t("ui.agent.working.agents.working", { n: agents }) : t("ui.no.agent.running")}
           </span>
@@ -382,7 +382,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
       <Separated>
         {pid && ( // the live connection is per project: on Projects there is none to show
           <span
-            className={`sb-item ${connected ? "ok" : "off"}`}
+            className={`sb-item ${connected ? "text-ok-ink" : "off"}`}
             title={connected ? t("ui.receiving.live.updates") : t("ui.no.live.connection")}
           >
             <span className={`dot ${connected ? "pulse" : ""}`} />

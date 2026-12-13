@@ -49,7 +49,7 @@ function DocumentView({
         </span>
         {doc.skill && <span>{t("ui.written.by.the.agent", { skill: doc.skill })}</span>}
         <span>{t("ui.words", { n: doc.words })}</span>
-        <span className={`chip ${doc.status === "approved" ? "ok" : "you"}`}>
+        <span className={`chip ${doc.status === "approved" ? "text-ok-ink" : "text-you-ink"}`}>
           {doc.status === "approved" ? t("ui.approved.by", { who: doc.approvedBy ?? "?" }) : t("ui.draft")}
         </span>
       </div>
@@ -297,7 +297,7 @@ function Coverage({ card }: { card: CardDetail }) {
       <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
         <Icon name="check" size={14} />
         <h3>{t("ui.criteria.coverage")}</h3>
-        <span className={`chip ${gaps.length ? "you" : "ok"}`} style={{ marginLeft: "auto" }}>
+        <span className={`chip ${gaps.length ? "text-you-ink" : "text-ok-ink"}`} style={{ marginLeft: "auto" }}>
           {gaps.length ? t("ui.gap.gaps", { n: gaps.length }) : t("ui.complete")}
         </span>
       </div>
@@ -408,7 +408,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
                 <span style={{ fontSize: 13.5, fontWeight: 500 }}>{task?.title.slice(0, 90) ?? p.file}</span>
                 <span
                   style={{ fontSize: 11.5 }}
-                  className={p.status === "approved" ? "ok" : canPick ? "you" : "text-faint"}
+                  className={p.status === "approved" ? "text-ok-ink" : canPick ? "text-you-ink" : "text-faint"}
                 >
                   {p.status === "approved"
                     ? t("ui.approved.2")
@@ -806,7 +806,9 @@ function FindingCard({
           {finding.id}
         </span>
         {finding.severity && (
-          <span className={`chip ${finding.severity === "blocker" || finding.severity === "major" ? "bad" : ""}`}>
+          <span
+            className={`chip ${finding.severity === "blocker" || finding.severity === "major" ? "text-bad-ink" : ""}`}
+          >
             {finding.severity}
           </span>
         )}
@@ -816,7 +818,7 @@ function FindingCard({
             {finding.task}
           </span>
         )}
-        <span className={`ml-auto ${open ? "you" : "ok"}`} style={{ fontSize: 12 }}>
+        <span className={`ml-auto ${open ? "text-you-ink" : "text-ok-ink"}`} style={{ fontSize: 12 }}>
           {finding.status}
         </span>
       </div>
@@ -938,7 +940,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             </span>
             <h2>{t("ui.deploy.to.staging")}</h2>
             <span
-              className={`ml-auto ${homolog ? "ok" : decision?.kind === "deploy-homolog" ? "you" : "text-faint"}`}
+              className={`ml-auto ${homolog ? "text-ok-ink" : decision?.kind === "deploy-homolog" ? "text-you-ink" : "text-faint"}`}
               style={{ fontSize: 12 }}
             >
               {homolog
@@ -1014,7 +1016,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
               2
             </span>
             <h2>{t("ui.your.validation.in.staging")}</h2>
-            <span className="ml-auto you" style={{ fontSize: 12 }}>
+            <span className="ml-auto text-you-ink" style={{ fontSize: 12 }}>
               {t("ui.of.validated", { done: progress.done, total: progress.total })}
               {progress.failed ? ` · ${t("ui.failed.2", { n: progress.failed })}` : ""}
             </span>
@@ -1061,7 +1063,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   )}
                 </div>
                 <span
-                  className={i.state === "ok" ? "ok" : i.state === "failed" ? "bad" : "text-faint"}
+                  className={i.state === "ok" ? "text-ok-ink" : i.state === "failed" ? "text-bad-ink" : "text-faint"}
                   style={{ fontSize: 12 }}
                 >
                   {i.state === "ok" ? t("ui.validated") : i.state === "failed" ? t("ui.failed") : t("ui.pending")}
@@ -1153,7 +1155,10 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
         <section className={`card pad flex flex-col gap-2.5 ${ready ? "you" : ""}`} style={{ gap: 12 }}>
           <div className="flex flex-wrap items-center gap-2.5">
             <h2>{t("ui.deploy.to.production")}</h2>
-            <span className={`ml-auto ${production ? "ok" : ready ? "you" : "text-faint"}`} style={{ fontSize: 12 }}>
+            <span
+              className={`ml-auto ${production ? "text-ok-ink" : ready ? "text-you-ink" : "text-faint"}`}
+              style={{ fontSize: 12 }}
+            >
               {production
                 ? `${t("ui.production.2")} · ${production.version}`
                 : ready

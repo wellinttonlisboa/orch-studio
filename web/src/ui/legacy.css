@@ -91,18 +91,6 @@ select {
   outline: 2px solid #a3a9c2;
   outline-offset: 2px;
 }
-.you {
-  color: var(--you-ink);
-}
-.ok {
-  color: var(--ok-ink);
-}
-.bad {
-  color: var(--bad-ink);
-}
-.agent {
-  color: #93c5fd;
-}
 h1,
 h2,
 h3 {

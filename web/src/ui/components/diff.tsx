@@ -112,7 +112,10 @@ export function FileDiff({
           <RefChip key={c} id={c} />
         ))}
         {file.tests.map((t) => (
-          <span key={t.id} className={`chip ${t.status === "passed" ? "ok" : t.status === "failed" ? "bad" : ""}`}>
+          <span
+            key={t.id}
+            className={`chip ${t.status === "passed" ? "text-ok-ink" : t.status === "failed" ? "text-bad-ink" : ""}`}
+          >
             {t.id}
           </span>
         ))}

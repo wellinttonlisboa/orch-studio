@@ -1035,7 +1035,7 @@ function ProjectCard({
             <Metric
               label={t(WORD.you)}
               value={String(s?.waiting ?? "–")}
-              valueClass={s?.waiting ? "text-you" : undefined}
+              valueClass={s?.waiting ? "text-you-ink" : undefined}
               foot={s && s.agents > 0 ? t("ui.with.agents.2", { n: s.agents }) : undefined}
             />
             <Metric
@@ -1187,7 +1187,7 @@ function ProjectListRow({
         )}
       </span>
       <span className="text-right text-base font-bold tabular-nums">{ready ? (s?.open ?? dash) : dash}</span>
-      <span className="text-right text-base font-bold tabular-nums text-you">
+      <span className="text-right text-base font-bold tabular-nums text-you-ink">
         {ready ? (s?.waiting ?? dash) : dash}
       </span>
       <span className="text-right text-sm font-semibold tabular-nums">{ready && s ? money(s.cost) : dash}</span>
@@ -1282,7 +1282,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
           {t("ui.go")}
         </button>
       </form>
-      {error && <span className="bad text-[12.5px]">{error}</span>}
+      {error && <span className="text-bad-ink text-[12.5px]">{error}</span>}
       <div className="card list max-h-[360px] overflow-auto">
         {listing?.parent && (
           <button type="button" className="tree-row h-9" onClick={() => browse(listing.parent ?? undefined)}>

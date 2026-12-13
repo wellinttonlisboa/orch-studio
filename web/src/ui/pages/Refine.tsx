@@ -245,7 +245,7 @@ function DocumentCard({
         <Icon name="read" size={14} />
         <b style={{ fontSize: 13 }}>{card.type === "feature" ? t("ui.refined.card") : t("ui.diagnosis")}</b>
         <span
-          className={`chip ${doc.status === "approved" ? "ok" : card.facts.refined ? "you" : ""}`}
+          className={`chip ${doc.status === "approved" ? "text-ok-ink" : card.facts.refined ? "text-you-ink" : ""}`}
           style={{ marginLeft: "auto" }}
         >
           {doc.status === "approved"
