@@ -674,6 +674,12 @@ const sprint = z.object({
   off: list(z.string()),
 });
 const part = z.enum(["define", "plan", "build", "deliver"]).catch("define");
+const sprintProject = z.object({
+  id: z.string(),
+  name: text,
+  cards: count,
+});
+
 const sprintCard = z.object({
   id: z.string(),
   title: text,
@@ -681,6 +687,8 @@ const sprintCard = z.object({
   situation: z.enum(["you", "agent", "ready", "blocked", "done"]).catch("ready"),
   part,
   phase: text,
+  projectId: text,
+  projectName: text,
   gate: text,
   choice: text,
   openQuestions: count,
@@ -741,6 +749,7 @@ const sprintNumbers = z.object({
     .optional()
     .catch(undefined),
   items: z.array(sprintCard).optional().catch(undefined),
+  projects: z.array(sprintProject).optional().catch(undefined),
 });
 export const sprintReport = z.object({
   today: text,

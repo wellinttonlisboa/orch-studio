@@ -18,6 +18,12 @@ export interface Sprint {
 export type Part = "define" | "plan" | "build" | "deliver";
 
 /** A card as the Sprints screen shows it. */
+export interface SprintProjectCount {
+  id: string;
+  name: string;
+  cards: number;
+}
+
 export interface SprintCard {
   id: string;
   title: string;
@@ -25,6 +31,8 @@ export interface SprintCard {
   situation: "you" | "agent" | "ready" | "blocked" | "done";
   part: Part;
   phase: string;
+  projectId: string;
+  projectName: string;
   gate: string;
   choice: string;
   openQuestions: number;
@@ -77,6 +85,7 @@ export interface SprintNumbers {
     decisions: number;
   }[];
   items?: SprintCard[];
+  projects?: SprintProjectCount[];
 }
 
 export interface SprintReport {
