@@ -17,6 +17,7 @@ import {
   useLocked,
   usePrefetchSession,
   useProjects,
+  useProjectsQuery,
   useProjectHealth,
 } from "./context.tsx";
 import { CardPage } from "./pages/CardPage.tsx";
@@ -28,6 +29,7 @@ import { ProjectsPage } from "./pages/Projects.tsx";
 import { SplashScreen } from "./pages/SplashScreen.tsx";
 import { href, navigate, routePid, useRoute } from "./router/index.ts";
 import { Empty } from "./components/common.tsx";
+import { ProjectNotFoundPage } from "./pages/project/ProjectNotFoundPage.tsx";
 import { usePrefs } from "./prefs.ts";
 import { useChromeStore } from "./chrome-store.ts";
 import { NotificationsPage } from "./pages/notifications/index.ts";
@@ -45,6 +47,7 @@ import { PwaChrome } from "../pwa/PwaChrome.tsx";
 export function StudioApp() {
   const route = useRoute();
   const projects = useProjects();
+  const projectsQuery = useProjectsQuery();
   const { lang } = usePrefs();
   const [tabs, closeTab] = useOpenTabs(route);
   const pid = routePid(route);
@@ -127,20 +130,7 @@ export function StudioApp() {
   if (route.name === "more") {
     page = <MoreMobilePage project={project} />;
   } else if (route.name === "not-found") {
-    page = (
-      <div className="page">
-        <Empty
-          fill
-          icon="folder"
-          title={t("ui.page.not.found")}
-          action={
-            <button type="button" className="btn" onClick={() => navigate(href.projects())}>
-              {t("ui.see.projects")}
-            </button>
-          }
-        />
-      </div>
-    );
+    page = <ProjectNotFoundPage kind="page" />;
   } else if (route.name === "connection-error") {
     return (
       <SplashScreen
@@ -169,22 +159,18 @@ export function StudioApp() {
   } else if (route.name === "projects") {
     page = <ProjectsPage />;
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
-  else if (showDoctor) page = <DoctorPage project={project} />;
-  else if (!project)
-    page = projects.length ? (
+  else if (pid && (projectsQuery.isPending || (projectsQuery.isFetching && !projects.length)))
+    page = (
       <div className="page">
-        <Empty
-          fill
-          icon="folder"
-          title={t("ui.project.not.found")}
-          action={
-            <button type="button" className="btn" onClick={() => navigate(href.projects())}>
-              {t("ui.see.projects")}
-            </button>
-          }
-        />
+        <Empty fill icon="spinner" title={t("ui.loading")} />
       </div>
-    ) : (
+    );
+  else if (project && !project.exists)
+    page = <ProjectNotFoundPage kind="moved" pid={pid} project={project} />;
+  else if (pid && !project) page = <ProjectNotFoundPage kind="broken" pid={pid} project={null} />;
+  else if (showDoctor && project) page = <DoctorPage project={project} />;
+  else if (!project)
+    page = (
       <div className="page">
         <Empty fill icon="spinner" title={t("ui.loading")} />
       </div>

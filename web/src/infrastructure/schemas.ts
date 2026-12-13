@@ -298,6 +298,16 @@ export const project = z
     ownerName: owner_name,
   }));
 
+export const locateCandidate = z.object({
+  path: z.string(),
+  name: z.string(),
+  origin: z.string().optional().default(""),
+  score: z.number().int(),
+  reason: z.string(),
+});
+
+export const locateResponse = z.object({ candidates: z.array(locateCandidate) });
+
 export const updateCheck = z.object({
   current: z.string().catch(""),
   latest: z.string().nullable().catch(null),
