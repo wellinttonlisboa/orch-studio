@@ -6,6 +6,7 @@ import type { CardDetail } from "../../domain/card.ts";
 import { byFolder, type ChangedFile } from "../../domain/change.ts";
 import { useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
+import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { usePrefs } from "../prefs.ts";
 import { ChatPanel } from "./chat.tsx";
 import { FileDiff, FileList } from "./diff.tsx";
@@ -80,7 +81,11 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
           </div>
           <label className="commit-message">
             <span className="stat-label">{t("ui.commit.message")}</span>
-            <input className="input font-mono" value={message} onChange={(e) => setMessage(e.target.value)} />
+            <input
+              className={inputClassName("font-mono text-[12.5px]")}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
           </label>
           <span className="text-faint" style={{ fontSize: 12 }}>
             {t("ui.nothing.enters.the.git.history.without")}

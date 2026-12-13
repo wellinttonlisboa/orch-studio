@@ -9,6 +9,7 @@ import { Icon } from "../icons.tsx";
 import { RefChip, RichText } from "./blocks.tsx";
 import { LiveToolBlock } from "../pages/live/live-tool-block.tsx";
 import { useWorkBlock } from "./new-menu.tsx";
+import { inputClassName } from "../../shared/ui/ds/input.tsx";
 
 interface Props {
   pid: string;
@@ -246,7 +247,7 @@ export function ChatPanel({
           )}
           <textarea
             ref={input}
-            className="input"
+            className={inputClassName()}
             rows={compact ? 2 : 3}
             value={text}
             disabled={view?.running}

@@ -6,6 +6,7 @@ import { readableBody, type Question } from "../../domain/card.ts";
 import { Icon } from "../icons.tsx";
 import { highlight } from "../code.ts";
 import { usePrefs } from "../prefs.ts";
+import { inputClassName } from "../../shared/ui/ds/input.tsx";
 
 const md = new Marked({
   async: false,
@@ -122,7 +123,7 @@ export function QuestionCard({
             </button>
           ))}
           <input
-            className="input"
+            className={inputClassName()}
             placeholder={question.options.length ? t("ui.or.write.another.answer") : t("ui.your.answer")}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
