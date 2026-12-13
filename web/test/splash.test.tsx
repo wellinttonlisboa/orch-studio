@@ -139,7 +139,8 @@ describe("runSplashBootstrap", () => {
     await expect(
       runSplashBootstrap(api, queryClient, { pathname: "/", search: "", reducedMotion: true }, () => {}),
     ).rejects.toThrow();
-    expect(formatBootstrapError(new Error("Network"))).toMatch(/GET \/api\/session/);
+    expect(formatBootstrapError(new Error("Network"))).toMatch(/GET \/api\/session → Network/);
+    expect(formatBootstrapError(new Error("Network"))).toMatch(/orch serve/i);
   });
 
   it("usa MSW na rota /api/session", async () => {
