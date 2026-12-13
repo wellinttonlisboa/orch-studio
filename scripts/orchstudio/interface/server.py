@@ -458,12 +458,12 @@ class Studio:
                 if query.get("report"):
                     from .sprint_report import report
 
-                    return report(self.container(pid))
+                    return report(self.container(pid), studio=self)
                 return self.sprints_view(self.container(pid))
             if len(rest) == 2 and rest[0] == "sprints":
                 from .sprint_report import report
 
-                return report(self.container(pid), rest[1])
+                return report(self.container(pid), rest[1], studio=self)
             if rest == ["models"]:
                 return self.container(pid).model_choices().view(with_stats=not query.get("light"))
             if rest == ["health"]:
@@ -652,7 +652,7 @@ class Studio:
             )
             return {**self.sprints_view(c), "created": sprint.id}
         if len(rest) >= 2 and rest[0] == "sprints":
-            return self.sprint_action(c, rest[1], rest[2:], body)
+            return self.sprint_action(pid, rest[1], rest[2:], body)
         if rest == ["cards"]:
             self._new_work_allowed(c)
             card = self.card_id(str(body.get("id") or ""))
@@ -882,15 +882,19 @@ class Studio:
         sys.stderr.flush()
         os.execve(sys.executable, args, env)
 
-    @staticmethod
-    def sprint_action(c: Container, sprint_id: str, action: list[str], body: dict) -> dict:
+    def sprint_action(self, pid: str, sprint_id: str, action: list[str], body: dict) -> dict:
         """Edit (no action), remove or close a sprint. Close moves the open cards chosen to another sprint first."""
         from ..domain.sprints import card_sprint
         from .sprint_report import report
 
+        c = self.container(pid)
         cards: dict[str, list[str]] = {}
-        for card in c.repo.cards():
-            cards.setdefault(card_sprint(c.events.read(card)), []).append(card)
+        card_home: dict[str, Container] = {}
+        for project in self.projects.all():
+            pc = self.container(project.id)
+            for card in pc.repo.cards():
+                cards.setdefault(card_sprint(pc.events.read(card)), []).append(card)
+                card_home[card] = pc
         sprints = c.sprints()
         if not action:
             days = body.get("days")
@@ -905,21 +909,21 @@ class Studio:
                 off=None if body.get("off") is None else [str(d) for d in body["off"]],
             )
             return {
-                **report(c),
+                **report(c, studio=self),
                 "moved": [{"id": a.id, "from": f"{a.start}..{a.end}", "to": f"{b.start}..{b.end}"} for a, b in moved],
             }
         if action == ["remove"]:
             sprints.remove(sprint_id, sorted(cards.get(sprint_id, [])))
-            return report(c)
+            return report(c, studio=self)
         if action == ["close"]:
             target = str(body.get("to") or "")
             chosen = [str(x) for x in body.get("cards") or []]
             for card in chosen:
                 if card not in cards.get(sprint_id, []):
                     raise ValueError(f"card {card} is not in sprint {sprint_id}")
-                c.move_to_sprint().execute(card, target, f"sprint {sprint_id} closed")
+                card_home[card].move_to_sprint().execute(card, target, f"sprint {sprint_id} closed")
             sprints.close(sprint_id)
-            return {**report(c), "movedCards": chosen, "to": target}
+            return {**report(c, studio=self), "movedCards": chosen, "to": target}
         raise NotFound(f"no sprint action {'/'.join(action)}")
 
     @staticmethod

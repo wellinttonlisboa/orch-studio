@@ -255,6 +255,65 @@ ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp
 
 ---
 
+## Sprints (`SprintsMockup` → rotas `/p/:pid/sprints` e `/p/:pid/sprints/:id`)
+
+### Objetivo
+
+Substituir `Sprints.tsx` e `components/sprints.tsx` pela tela aprovada: sprints **globais** (texto e coluna Projetos), lista com sprint de hoje, KPIs, burn-down violeta, tabela responsiva, detalhe em tabela de cards (com projeto), diálogos Nova/Editar/Encerrar/**Remover**, estados vazio, sem sprint hoje, carregando e erro — TanStack Query + Zod e design system.
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| Página | Pacote `web/src/ui/pages/sprints/` (`SprintsListPage`, `SprintDetailPage`, `SprintDialogs`, `BurndownChart`). |
+| Domínio | `web/src/domain/sprints-page.ts` — filtros, chips de situação, faixa de distribuição. |
+| Dados | `sprintReportQueryOptions`, `sprintDetailQueryOptions`; `GET …/sprints?report=1` e `GET …/sprints/:id`. |
+| Back-end | `sprint_report.report(…, studio=self)` agrega cards de **todos os projetos**; `projects[]` por sprint; `projectId`/`projectName` em cada card; `sprint_action` move cards no projeto correto ao encerrar. |
+| Schemas | Zod: `projects` em `sprintNumbers`; `projectId`/`projectName` em `sprintCard`. |
+| Estilos | Blocos `sprints-*` em `web/src/ui/styles.css`. |
+| Catálogo | `web/.ladle/sprints.stories.tsx` e `web/scripts/capture-sprints.mjs`. |
+| Testes | `web/test/sprints-screen.test.tsx` (MSW, lista/vazio/loading/erro/detalhe/remover); `web/test/sprints-screen.test.ts` (domínio + Zod). |
+
+### O que foi removido
+
+- `web/src/ui/pages/Sprints.tsx` e `web/src/ui/components/sprints.tsx`.
+- Bloco `/* sprints */` em `web/src/ui/legacy.css` (`.sprints-page`, `.sprint-hero`, `.sprint-table`, `.sprint-columns`, `.stepper`, `.offdays`, etc.).
+- Vista em colunas kanban no detalhe da sprint (substituída pela tabela da proposta).
+
+### Decisões tomadas
+
+1. **Coluna Projetos** — contagens por repositório vindas do relatório global; chips `nome + n` na lista.
+2. **Encerrar sprint** — todos os cards abertos vão para a sprint escolhida (sem checkboxes, como no mockup).
+3. **Remover** — `Button` `destructive` com ícone vermelho; sprint só sem cards em qualquer projeto.
+4. **Burn-down** — linha real em violeta (`--color-violet`), ideal tracejado neutro.
+5. **Filtro** — Todas / Abertas / Encerradas (rótulos da proposta, equivalente ao antigo all/coming/ended).
+6. **Copy dos dias fora** — banco global `~/.config/orch/orch.db`, não `.orch/sprints.json`.
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Lista | `docs/design/screenshots/sprints-lista.png` |
+| Detalhe | `docs/design/screenshots/sprints-detalhe.png` |
+| Primeira sprint | `docs/design/screenshots/sprints-vazio.png` |
+| Nenhuma sprint hoje | `docs/design/screenshots/sprints-sem-hoje.png` |
+| Carregando | `docs/design/screenshots/sprints-carregando.png` |
+| Erro | `docs/design/screenshots/sprints-erro.png` |
+| Remover sprint | `docs/design/screenshots/sprints-remover-dialog.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → /p/:pid/sprints
+# Capturas: cd web && node scripts/capture-sprints.mjs
+```
+
+---
+
 ## Card · jornada (`CardMockup` → rota `/p/:pid/c/:card`)
 
 ### Objetivo
@@ -276,7 +335,7 @@ Refatorar a página do card (`CardPage.tsx` monolítico) para o shell aprovado: 
 ### O que foi removido
 
 - Implementação monolítica em `pages/CardPage.tsx` (cabeçalho, `ActionBar`, `RejectDialog` e `SizeBadge` migrados).
-- Uso do componente legado `Journey` (`components/journey.tsx`) nesta rota — a jornada do card usa `card-journey-*` (`.journey` permanece para Sprints).
+- Uso do componente legado `Journey` (`components/journey.tsx`) nesta rota — a jornada do card usa `card-journey-*`.
 
 ### Decisões tomadas
 

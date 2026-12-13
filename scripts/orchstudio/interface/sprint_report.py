@@ -157,20 +157,46 @@ def state(sprint, day: dt.date) -> str:
     return "current" if sprint.contains(day) else "planned"
 
 
-def report(c, sprint_id: str | None = None) -> dict:
-    """Every sprint with its numbers; with sprint_id, that one in full (cards, days, developers)."""
+def _projects_map(cards: list[dict]) -> list[dict]:
+    counts: dict[str, dict] = {}
+    for x in cards:
+        pid = str(x.get("projectId") or "")
+        if not pid:
+            continue
+        row = counts.setdefault(pid, {"id": pid, "name": str(x.get("projectName") or pid), "cards": 0})
+        row["cards"] += 1
+    return sorted(counts.values(), key=lambda p: (-p["cards"], p["name"]))
+
+
+def report(c, sprint_id: str | None = None, *, studio=None) -> dict:
+    """Every sprint with its numbers; with sprint_id, that one in full (cards, days, developers).
+
+    When studio is set, cards from every open project are counted (sprints are global on this machine).
+    """
     from .claude_mod.pane import _team
 
     day = today(c.clock)
     calendar = c.sprints().calendar()
-    team = _team(c)
     by_sprint: dict[str, list[dict]] = {}
-    studio = c.studio()
-    for summary in studio.board():
-        events = c.events.read(summary["id"])
-        key = card_sprint(events)
-        if key:
-            by_sprint.setdefault(key, []).append(_card(c, summary, events, team))
+
+    def load_project(container, project_id: str, project_name: str) -> None:
+        team = _team(container)
+        for summary in container.studio().board():
+            events = container.events.read(summary["id"])
+            key = card_sprint(events)
+            if not key:
+                continue
+            card = _card(container, summary, events, team)
+            if project_id:
+                card["projectId"] = project_id
+                card["projectName"] = project_name
+            by_sprint.setdefault(key, []).append(card)
+
+    if studio is not None:
+        for project in studio.projects.all():
+            load_project(studio.container(project.id), project.id, project.name or project.id)
+    else:
+        load_project(c, "", "")
     current = calendar.current(day)
     following = calendar.following(day)
     sprints = []
@@ -183,6 +209,7 @@ def report(c, sprint_id: str | None = None) -> dict:
             "day": s.day_of(day),
             "state": state(s, day),
             "cardIds": sorted(x["id"] for x in cards),
+            "projects": _projects_map(cards),
             **_numbers(s, cards, day),
         }
         if s.id == sprint_id or (sprint_id is None and current and s.id == current.id):

@@ -101,6 +101,23 @@ export function sprintsQueryOptions(api: StudioApi, pid: string) {
   });
 }
 
+export function sprintReportQueryOptions(api: StudioApi, pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.sprintReport(pid),
+    queryFn: () => api.sprintReport(pid),
+    staleTime: 5_000,
+    retry: false,
+  });
+}
+
+export function sprintDetailQueryOptions(api: StudioApi, pid: string, id: string) {
+  return queryOptions({
+    queryKey: queryKeys.sprintDetail(pid, id),
+    queryFn: () => api.sprint(pid, id),
+    staleTime: 5_000,
+  });
+}
+
 export function trackerSearchQueryOptions(api: StudioApi, pid: string, q: string, state: "open" | "all") {
   return queryOptions({
     queryKey: queryKeys.trackerSearch(pid, q, state),

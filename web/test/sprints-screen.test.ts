@@ -69,7 +69,17 @@ test("the report keeps what the screen draws and tolerates what it does not know
           { day: "2026-12-07", ideal: 2, open: 2 },
           { day: "2026-12-18", ideal: 0, open: null },
         ],
-        items: [{ id: "1", title: "x", type: "epic", situation: "weird", part: "nowhere" }],
+        items: [
+          {
+            id: "1",
+            title: "x",
+            type: "epic",
+            situation: "weird",
+            part: "nowhere",
+            projectId: "demo",
+            projectName: "demo",
+          },
+        ],
       },
     ],
   });

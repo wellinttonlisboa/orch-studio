@@ -4,7 +4,7 @@ import { t as tr } from "./i18n/index.ts";
 import { useEffect, type ReactNode } from "react";
 import { Toasts } from "./components/common.tsx";
 import { DoctorPage } from "./pages/doctor/index.ts";
-import { SprintPage, SprintsPage } from "./pages/Sprints.tsx";
+import { SprintDetailPage, SprintsListPage } from "./pages/sprints/index.ts";
 import { Palette, Rail, SettingsDialog, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
 import { AboutDialog } from "./components/update.tsx";
 import { useNewShortcuts } from "./components/new-menu.tsx";
@@ -155,7 +155,11 @@ export function StudioApp() {
     );
   else if (route.name === "home") page = <HomePage project={project} newCard={route.newCard} sprint={route.sprint} />;
   else if (route.name === "sprints")
-    page = route.sprint ? <SprintPage project={project} id={route.sprint} /> : <SprintsPage project={project} />;
+    page = route.sprint ? (
+      <SprintDetailPage project={project} id={route.sprint} />
+    ) : (
+      <SprintsListPage project={project} />
+    );
   else if (route.name === "files") page = <FilesPage project={project} path={route.path} git={route.git} />;
   else if (route.name === "knowledge") page = <KnowledgePage project={project} tab={route.tab} />;
   else if (route.name === "sessions")
