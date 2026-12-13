@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { Project } from "../../domain/project.ts";
 import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
-import { useChromeStore } from "../chrome-store.ts";
 import { t } from "../i18n/index.ts";
 import { href, Link } from "../router/index.ts";
 
@@ -40,7 +39,6 @@ function Group({ title, sub, children }: { title: string; sub?: string; children
 }
 
 export function MoreMobilePage({ project }: { project: Project | null }) {
-  const openSettings = useChromeStore((s) => s.openSettings);
   const pid = project?.id ?? null;
 
   return (
@@ -63,7 +61,7 @@ export function MoreMobilePage({ project }: { project: Project | null }) {
         <MoreRow icon="folder" label={t("ui.projects")} to={href.projects()} />
         <MoreRow icon="bell" label={t("ui.notifications")} to={href.notifications()} />
         <MoreRow icon="term" label={t("ui.terminal")} to={href.terminal()} />
-        <MoreRow icon="gear" label={t("ui.settings")} onClick={() => openSettings("ui")} />
+        <MoreRow icon="gear" label={t("ui.settings")} to={href.settings()} />
       </Group>
     </div>
   );

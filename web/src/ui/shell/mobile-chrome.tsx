@@ -31,7 +31,7 @@ function backHref(route: Route): string {
   if (route.name === "files") return href.files(route.pid);
   if (route.name === "doctor") return href.home(route.pid);
   if (route.name === "home" && route.newCard) return href.home(route.pid);
-  if (route.name === "settings") return href.projects();
+  if (route.name === "settings") return route.section ? href.settings() : href.projects();
   if (route.name === "notifications") return href.projects();
   if (route.name === "terminal") return href.projects();
   return href.projects();

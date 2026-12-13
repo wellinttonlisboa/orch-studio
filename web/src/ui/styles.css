@@ -1592,6 +1592,20 @@ html[data-theme="light"] .color-scheme-dark {
   min-width: 0;
 }
 
+.settings-mobile--tablet {
+  display: grid;
+  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+  align-items: start;
+  min-height: 0;
+}
+
+.notif-mobile--tablet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+  align-items: start;
+  min-height: 0;
+}
+
 .card-mobile-main {
   min-width: 0;
 }

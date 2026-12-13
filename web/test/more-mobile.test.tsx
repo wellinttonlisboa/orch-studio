@@ -26,7 +26,7 @@ describe("More mobile page", () => {
     const root = screen.getByTestId("more-mobile");
     expect(within(root).getByRole("link", { name: /Projects/i })).toHaveClass("min-h-11");
     expect(within(root).getByRole("link", { name: /Notifications/i })).toBeTruthy();
-    expect(within(root).getByRole("button", { name: /Settings/i })).toBeTruthy();
+    expect(within(root).getByRole("link", { name: /Settings/i })).toBeTruthy();
   });
 
   it("shows project section when a project is active", () => {

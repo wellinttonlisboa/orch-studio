@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import type { ReactNode } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -139,8 +139,14 @@ describe("domínio notificações", () => {
 describe("NotificationsPage", () => {
   it("lista agrupada", async () => {
     render(wrap(<NotificationsPage />));
-    await waitFor(() => expect(screen.getByText("Pagamento por Pix")).toBeTruthy());
-    expect(screen.getByText("Exportar CSV")).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByText("Pagamento por Pix").length).toBeGreaterThan(0));
+    expect(screen.getAllByText("Exportar CSV").length).toBeGreaterThan(0);
+  });
+
+  it("mobile layout shows swipe tabs shell", async () => {
+    render(wrap(<NotificationsPage />));
+    const mobile = await waitFor(() => screen.getByTestId("notif-mobile"));
+    expect(within(mobile).getAllByText("Pagamento por Pix").length).toBeGreaterThan(0);
   });
 
   it("estado carregando", () => {
@@ -157,7 +163,7 @@ describe("NotificationsPage", () => {
   it("estado erro", async () => {
     server.use(http.get("/api/notifications", () => HttpResponse.json({ error: "falha" }, { status: 500 })));
     render(wrap(<NotificationsPage />));
-    await waitFor(() => expect(screen.getByText(/Não foi possível carregar/)).toBeTruthy(), {
+    await waitFor(() => expect(screen.getAllByText(/Não foi possível carregar/).length).toBeGreaterThan(0), {
       timeout: 8000,
     });
   });
@@ -169,7 +175,7 @@ describe("NotificationsPage", () => {
       ),
     );
     render(wrap(<NotificationsPage />));
-    await waitFor(() => expect(screen.getByText("Tudo em dia")).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText("Tudo em dia").length).toBeGreaterThan(0));
   });
 });
 
