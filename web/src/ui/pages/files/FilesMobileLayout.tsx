@@ -72,7 +72,7 @@ function GitChangeRow({ file, selected, onOpen }: { file: GitFile; selected: boo
       }`}
       onClick={onOpen}
     >
-      <span className="font-mono text-[11px] font-bold text-you">{file.code}</span>
+      <span className="font-mono text-xs font-bold text-you">{file.code}</span>
       <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-text-2">{file.path}</span>
       <span className="truncate text-[12px] text-muted max-[380px]:hidden">{name}</span>
       <Icon name="chevron" size={14} className="shrink-0 text-faint" />
@@ -190,7 +190,7 @@ function FilesTab({
               <p className="p-4 text-center text-[13px] text-faint">{t("ui.pick.a.file")}</p>
             ) : (
               <>
-                <p className="border-b border-line px-3 py-2 font-mono text-[11.5px] text-muted">
+                <p className="border-b border-line px-3 py-2 font-mono text-xs text-muted">
                   {file.path}
                   <span className="text-faint"> · {languageOf(file.path)}</span>
                 </p>
