@@ -12,10 +12,10 @@ import {
 import { keyBytes, type JournalRow, type Line, type TerminalInfo } from "../../domain/terminal.ts";
 import type { CardSummary } from "../../domain/card.ts";
 import type { OpenTerminal as OpenTerminalBody } from "../../application/terminals.ts";
-import { useStudio, useStudioState } from "../context.tsx";
+import { useProjects, useStudio } from "../context.tsx";
 import { Dialog, Empty } from "../components/common.tsx";
 import { Icon, type IconName } from "../icons.tsx";
-import { href, Link, navigate } from "../router.tsx";
+import { href, Link, navigate } from "../router/index.ts";
 
 /** Redraws when the terminals change (new output, opened, closed), at most once a frame. */
 export function useTerminals() {
@@ -43,7 +43,7 @@ export function useTerminals() {
 export function TerminalPage({ journal, term }: { journal: boolean; term: string | null }) {
   const studio = useStudio();
   const hub = useTerminals();
-  const projects = useStudioState((st) => st.projects);
+  const projects = useProjects();
   const list = hub.list();
   const [active, setActive] = useState<string>(() => {
     try {
@@ -512,7 +512,7 @@ type Stage =
 function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => void; onClose: () => void }) {
   const studio = useStudio();
   // A shell or Claude Code opens in any project of the studio; a card's folder and the orch commands need it started.
-  const all = useStudioState((st) => st.projects).filter((p) => p.exists !== false);
+  const all = useProjects().filter((p) => p.exists !== false);
   const projects = all.filter((p) => p.initialized);
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState<Stage | null>(null);
@@ -780,7 +780,7 @@ function JournalView({
       clearInterval(timer);
     };
   }, [project, studio]);
-  const projectsIn = useStudioState((st) => st.projects);
+  const projectsIn = useProjects();
   const cards = [...new Set((rows ?? []).map((r) => r.card).filter(Boolean))];
   const shown = (rows ?? []).filter(
     (r) => (!card || r.card === card) && (!who || r.who === who) && (!term || r.terminal === term),

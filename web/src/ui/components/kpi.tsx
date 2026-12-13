@@ -1,7 +1,7 @@
 // The numbers of the studio in one shape. Kpi: the big indicator of a screen (Home, Sprints, the quality step);
 // Stat: the small tile inside a panel (card details, review). Same names, colors and click behavior everywhere.
 import type { ReactNode } from "react";
-import { Link } from "../router.tsx";
+import { Link } from "../router/index.ts";
 
 export type KpiTone = "you" | "agent" | "ok" | "bad" | "staging" | "muted";
 

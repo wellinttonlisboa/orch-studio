@@ -19,18 +19,27 @@ import { UpdateBanner } from "../components/update.tsx";
 import { Dialog, Empty } from "../components/common.tsx";
 import { HealthDialog } from "../components/health.tsx";
 import type { Health } from "../../domain/health.ts";
-import { useStudio, useStudioState } from "../context.tsx";
+import {
+  useHealthMap,
+  useProfile,
+  useProjectHealth,
+  useProjects,
+  useStudio,
+  useStudioState,
+  useSummariesMap,
+} from "../context.tsx";
 import { Icon } from "../icons.tsx";
-import { href, Link, navigate } from "../router.tsx";
+import { href, Link, navigate } from "../router/index.ts";
 
 export const OPEN_PROJECT_EVENT = "orch:open-project";
 
 export function ProjectsPage() {
   const studio = useStudio();
-  const projects = useStudioState((s) => s.projects);
-  const summaries = useStudioState((s) => s.summaries);
-  const health = useStudioState((s) => s.health);
-  const profile = useStudioState((s) => s.profile);
+  const projects = useProjects();
+  const profile = useProfile();
+  const ids = projects.filter((p) => p.initialized && p.exists).map((p) => p.id);
+  const health = useHealthMap(ids);
+  const summaries = useSummariesMap(ids);
   const [opening, setOpening] = useState(false);
   const [view, setView] = useState<"grid" | "list">(() =>
     localStorage.getItem("orch:projects-view") === "list" ? "list" : "grid",
@@ -48,22 +57,6 @@ export function ProjectsPage() {
     window.addEventListener(OPEN_PROJECT_EVENT, ask);
     return () => window.removeEventListener(OPEN_PROJECT_EVENT, ask);
   }, []);
-  useEffect(() => {
-    void studio.loadProjects();
-  }, [studio]);
-  const ids = projects
-    .filter((p) => p.initialized && p.exists)
-    .map((p) => p.id)
-    .join(",");
-  useEffect(() => {
-    for (const pid of ids ? ids.split(",") : []) {
-      void studio.loadSummary(pid);
-      void studio.loadHealth(pid);
-    }
-  }, [ids, studio]);
-  useEffect(() => {
-    void studio.loadProfile(null);
-  }, [studio]);
   const pickView = (v: "grid" | "list") => {
     setView(v);
     try {
@@ -476,7 +469,7 @@ function ProjectCard({
   summary?: ProjectSummary;
   state: ProjectState;
 }) {
-  const health = useStudioState((x) => x.health[p.id]);
+  const health = useProjectHealth(p.id);
   const [ref, size] = useSize<HTMLElement>();
   const [doctor, setDoctor] = useState(false);
   const hot = k === "you";
@@ -614,7 +607,7 @@ function ProjectRow({
   summary?: ProjectSummary;
   state: ProjectState;
 }) {
-  const health = useStudioState((x) => x.health[p.id]);
+  const health = useProjectHealth(p.id);
   const [doctor, setDoctor] = useState(false);
   const [c1, c2] = hue(p.name);
   const canOpen = p.initialized && p.exists && p.git;

@@ -18,7 +18,7 @@ import { Empty } from "../components/common.tsx";
 import { Rail, RailItem, RefChip, RichText } from "../components/blocks.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
-import { href, Link } from "../router.tsx";
+import { href, Link } from "../router/index.ts";
 
 const NO_LIVE: LiveEvent[] = [];
 const KIND_ICON: Record<ToolKind, IconName> = {

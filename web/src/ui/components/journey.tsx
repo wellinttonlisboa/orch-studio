@@ -13,7 +13,7 @@ import {
   type PhaseKey,
 } from "../../domain/card.ts";
 import { Icon } from "../icons.tsx";
-import { href, Link } from "../router.tsx";
+import { href, Link } from "../router/index.ts";
 
 export function Journey({
   pid,

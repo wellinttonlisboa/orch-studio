@@ -1,0 +1,211 @@
+import { HintLayer } from "./components/hint.tsx";
+import { TerminalPage } from "./pages/Terminal.tsx";
+import { t as tr } from "./i18n/index.ts";
+import { useEffect, type ReactNode } from "react";
+import { Toasts } from "./components/common.tsx";
+import { HealthPage } from "./components/health.tsx";
+import { SprintPage, SprintsPage } from "./pages/Sprints.tsx";
+import { Palette, Rail, SettingsDialog, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
+import { AboutDialog } from "./components/update.tsx";
+import { useNewShortcuts } from "./components/new-menu.tsx";
+import {
+  useEnsureProfile,
+  useEnsureProjectHealth,
+  useLocked,
+  usePrefetchSession,
+  useProjects,
+  useProjectHealth,
+} from "./context.tsx";
+import { CardPage } from "./pages/CardPage.tsx";
+import { KnowledgePage } from "./pages/Knowledge.tsx";
+import { SessionsPage } from "./pages/Sessions.tsx";
+import { FilesPage } from "./pages/Files.tsx";
+import { HomePage } from "./pages/Home.tsx";
+import { ProjectsPage } from "./pages/Projects.tsx";
+import { href, navigate, routePid, useRoute } from "./router/index.ts";
+import { Empty } from "./components/common.tsx";
+import { usePrefs } from "./prefs.ts";
+import { useChromeStore } from "./chrome-store.ts";
+
+export function StudioApp() {
+  const route = useRoute();
+  const projects = useProjects();
+  const { lang } = usePrefs();
+  const [tabs, closeTab] = useOpenTabs(route);
+  const pid = routePid(route);
+  const project = pid ? (projects.find((p) => p.id === pid) ?? null) : null;
+  useNewShortcuts(project?.initialized ? project.id : null);
+
+  usePrefetchSession();
+  useEnsureProfile(project?.id ?? null);
+  useEnsureProjectHealth(project?.initialized ? project.id : null);
+  const health = useProjectHealth(project?.id);
+  const locked = useLocked();
+
+  const palette = useChromeStore((s) => s.palette);
+  const settings = useChromeStore((s) => s.settings);
+  const about = useChromeStore((s) => s.about);
+  const openSettings = useChromeStore((s) => s.openSettings);
+  const closeSettings = useChromeStore((s) => s.closeSettings);
+  const openAbout = useChromeStore((s) => s.openAbout);
+  const closeAbout = useChromeStore((s) => s.closeAbout);
+  const openPalette = useChromeStore((s) => s.openPalette);
+  const closePalette = useChromeStore((s) => s.closePalette);
+  const togglePalette = useChromeStore((s) => s.togglePalette);
+  const setNotificationsOpen = useChromeStore((s) => s.setNotificationsOpen);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        togglePalette();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [togglePalette]);
+
+  useEffect(() => {
+    if (route.name === "settings") openSettings(route.section ?? undefined);
+  }, [route, openSettings]);
+
+  useEffect(() => {
+    if (route.name === "notifications") setNotificationsOpen(true);
+  }, [route.name, setNotificationsOpen]);
+
+  useEffect(() => {
+    const homeish = route.name === "projects" || route.name === "splash";
+    if (homeish && projects.length === 1 && projects[0]?.initialized && !sessionStorage.getItem("orch-studio-seen")) {
+      sessionStorage.setItem("orch-studio-seen", "1");
+      navigate(href.home(projects[0].id), true);
+    }
+  }, [route.name, projects]);
+
+  useEffect(() => {
+    if (locked) {
+      /* recarrega health via query quando o servidor devolve 423 */
+    }
+  }, [locked, project?.id]);
+
+  const projectShell = pid && project;
+  const showDoctor = projectShell && project.initialized && health && (!health.ok || route.name === "doctor");
+
+  let page: ReactNode;
+  if (route.name === "not-found") {
+    page = (
+      <div className="page">
+        <Empty
+          fill
+          icon="folder"
+          title={tr("Página não encontrada")}
+          action={
+            <button type="button" className="btn" onClick={() => navigate(href.projects())}>
+              {tr("Ver projetos")}
+            </button>
+          }
+        />
+      </div>
+    );
+  } else if (route.name === "connection-error") {
+    page = (
+      <div className="page">
+        <Empty
+          fill
+          icon="warn"
+          tone="bad"
+          title={tr("Sem conexão com o orch serve")}
+          text={tr("Confira se o servidor ainda está rodando no terminal e abra de novo o link com a chave da sessão.")}
+        />
+      </div>
+    );
+  } else if (
+    route.name === "splash" ||
+    route.name === "projects" ||
+    route.name === "settings" ||
+    route.name === "notifications"
+  ) {
+    page = <ProjectsPage />;
+  } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
+  else if (showDoctor) page = <HealthPage project={project} health={health} />;
+  else if (!project)
+    page = projects.length ? (
+      <div className="page">
+        <Empty
+          fill
+          icon="folder"
+          title={tr("Projeto não encontrado")}
+          action={
+            <button type="button" className="btn" onClick={() => navigate(href.projects())}>
+              {tr("Ver projetos")}
+            </button>
+          }
+        />
+      </div>
+    ) : (
+      <div className="page">
+        <Empty fill icon="spinner" title={tr("Carregando…")} />
+      </div>
+    );
+  else if (route.name === "home") page = <HomePage project={project} newCard={route.newCard} sprint={route.sprint} />;
+  else if (route.name === "sprints")
+    page = route.sprint ? <SprintPage project={project} id={route.sprint} /> : <SprintsPage project={project} />;
+  else if (route.name === "files") page = <FilesPage project={project} path={route.path} git={route.git} />;
+  else if (route.name === "knowledge") page = <KnowledgePage project={project} tab={route.tab} />;
+  else if (route.name === "sessions")
+    page = <SessionsPage key={project.id} project={project} session={route.session} />;
+  else if (route.name === "live")
+    page = <CardPage key={route.card} project={project} cardId={route.card} screen={null} step={null} live />;
+  else if (route.name === "review")
+    page = (
+      <CardPage
+        key={route.card}
+        project={project}
+        cardId={route.card}
+        screen={null}
+        step={null}
+        review={{ section: route.section, layer: route.layer, file: route.file }}
+      />
+    );
+  else if (route.name === "card")
+    page = <CardPage key={route.card} project={project} cardId={route.card} screen={route.screen} step={route.step} />;
+  else page = <HomePage project={project} newCard={false} sprint={null} />;
+
+  return (
+    <div className="app" key={lang}>
+      <Rail route={route} onSettings={(section) => openSettings(section)} onAbout={openAbout} />
+      <div className="main">
+        <TopBar
+          route={route}
+          project={project}
+          tabs={tabs}
+          closeTab={closeTab}
+          onPalette={openPalette}
+          onProfile={() => openSettings("profile")}
+        />
+        <main className="content">{page}</main>
+        <StatusBar project={project} onAbout={openAbout} />
+      </div>
+      {palette && (
+        <Palette
+          project={project}
+          onClose={closePalette}
+          onSettings={() => {
+            closePalette();
+            openSettings("profile");
+          }}
+        />
+      )}
+      {settings && (
+        <SettingsDialog
+          pid={project?.id ?? null}
+          projectName={project?.name}
+          section={settings}
+          onClose={closeSettings}
+        />
+      )}
+      {about && <AboutDialog onClose={closeAbout} />}
+      <Toasts />
+      <HintLayer />
+    </div>
+  );
+}

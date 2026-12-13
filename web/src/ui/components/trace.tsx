@@ -10,7 +10,7 @@ import {
   type TraceColumn,
   type TraceNode,
 } from "../../domain/review.ts";
-import { href, navigate } from "../router.tsx";
+import { href, navigate } from "../router/index.ts";
 import { refHref, useRefs } from "./blocks.tsx";
 
 const COLUMN_LABEL: Record<TraceColumn, string> = {

@@ -31,7 +31,7 @@ import {
 } from "../components/blocks.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
-import { href, Link } from "../router.tsx";
+import { href, Link } from "../router/index.ts";
 import { SizeBadge, sizeWho, type ScreenProps } from "./CardPage.tsx";
 
 /** Sections a developer checks before approving a refined card; the rest is in the document. */

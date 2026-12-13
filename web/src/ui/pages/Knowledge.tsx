@@ -7,9 +7,9 @@ import type { Project } from "../../domain/project.ts";
 import type { KnowledgeEntry, KnowledgeKind } from "../../domain/knowledge.ts";
 import { Dialog, Empty, Field } from "../components/common.tsx";
 import { Rail, RailItem, RichText } from "../components/blocks.tsx";
-import { useStudio, useStudioState } from "../context.tsx";
+import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
-import { href, Link, navigate } from "../router.tsx";
+import { href, Link, navigate } from "../router/index.ts";
 
 const TABS: { key: KnowledgeKind; label: string; icon: IconName; what: string; where: string }[] = [
   {
@@ -63,7 +63,7 @@ const NEED_HINT: Record<string, string> = {
 export function KnowledgePage({ project, tab }: { project: Project; tab: string | null }) {
   const studio = useStudio();
   const pid = project.id;
-  const k = useStudioState((s) => s.knowledge);
+  const k = useKnowledge(pid);
   const busy = useStudioState((s) => s.busy);
   const current = (TABS.find((t) => t.key === tab) ?? TABS[0])!;
   const [creating, setCreating] = useState<KnowledgeKind | null>(null);
@@ -509,7 +509,7 @@ function AdrInterview({
 }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
-  const adrs = useStudioState((s) => s.knowledge.adrs).filter((a) => a.status === "accepted");
+  const adrs = useKnowledge(pid).adrs.filter((a) => a.status === "accepted");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({
     title: "",

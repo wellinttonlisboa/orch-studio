@@ -7,7 +7,7 @@ import { byFolder, type ChangedFile } from "../../domain/change.ts";
 import { useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 import { usePrefs } from "../prefs.ts";
-import { href, navigate } from "../router.tsx";
+import { href, navigate } from "../router/index.ts";
 import { Empty } from "./common.tsx";
 import { FileDiff, FileList } from "./diff.tsx";
 import { SplitButton } from "./split-button.tsx";

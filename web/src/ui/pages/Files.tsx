@@ -13,7 +13,7 @@ import {
 import { Empty, Markdown } from "../components/common.tsx";
 import { useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
-import { href, navigate } from "../router.tsx";
+import { href, navigate } from "../router/index.ts";
 import { highlightLines, languageFor } from "../code.ts";
 import { CODE_THEMES, prefs, usePrefs, type CodeTheme } from "../prefs.ts";
 import { GitPanel, GitViewer } from "../components/git.tsx";

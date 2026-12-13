@@ -1,0 +1,69 @@
+import { queryOptions } from "@tanstack/react-query";
+import type { StudioApi } from "../../application/ports.ts";
+import { NO_KNOWLEDGE } from "../../domain/knowledge.ts";
+import { queryKeys } from "./keys.ts";
+
+export function sessionQueryOptions(api: StudioApi) {
+  return queryOptions({
+    queryKey: queryKeys.session,
+    queryFn: () => api.session(),
+    staleTime: 60_000,
+  });
+}
+
+export function projectsQueryOptions(api: StudioApi) {
+  return queryOptions({
+    queryKey: queryKeys.projects,
+    queryFn: () => api.projects(),
+    staleTime: 5_000,
+  });
+}
+
+export function profileQueryOptions(api: StudioApi, pid: string | null) {
+  return queryOptions({
+    queryKey: queryKeys.profile(pid),
+    queryFn: () => api.profile(pid),
+    staleTime: 30_000,
+  });
+}
+
+export function healthQueryOptions(api: StudioApi, pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.health(pid),
+    queryFn: () => api.health(pid),
+    staleTime: 5_000,
+  });
+}
+
+export function summaryQueryOptions(api: StudioApi, pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.summary(pid),
+    queryFn: () => api.summary(pid),
+    staleTime: 10_000,
+  });
+}
+
+export function boardQueryOptions(api: StudioApi, pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.board(pid),
+    queryFn: () => api.board(pid),
+    staleTime: 2_000,
+  });
+}
+
+export function cardQueryOptions(api: StudioApi, pid: string, card: string) {
+  return queryOptions({
+    queryKey: queryKeys.card(pid, card),
+    queryFn: () => api.card(pid, card),
+    staleTime: 2_000,
+  });
+}
+
+export function knowledgeQueryOptions(api: StudioApi, pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.knowledge(pid),
+    queryFn: () => api.knowledge(pid),
+    staleTime: 3_000,
+    placeholderData: NO_KNOWLEDGE,
+  });
+}
