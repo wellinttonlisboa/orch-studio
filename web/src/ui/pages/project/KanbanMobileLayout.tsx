@@ -118,7 +118,12 @@ export type KanbanMobileLayoutProps = {
   people: Person[];
   peopleToken: string;
   profileEmail: string;
-  studioToast: (kind: "ok" | "bad", msg: string) => void;
+  studioToast: (
+    tone: "ok" | "error" | "info",
+    text: string,
+    detail?: string[],
+    vars?: Record<string, string | number>,
+  ) => void;
   filterRef: RefObject<HTMLInputElement | null>;
   view: KanbanView;
   pickView: (v: KanbanView) => void;
