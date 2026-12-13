@@ -7,6 +7,7 @@ import { Icon } from "../icons.tsx";
 import { highlight } from "../code.ts";
 import { usePrefs } from "../prefs.ts";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { cn } from "../../shared/lib/cn.ts";
 
 const md = new Marked({
   async: false,
@@ -66,16 +67,28 @@ export function Empty({
 }) {
   return (
     <div
-      className={`empty flex flex-col gap-2.5 ${large ? "lg" : ""} ${fill ? "fill" : ""}`}
-      style={{ alignItems: "center", gap: 8 }}
+      className={cn(
+        "flex flex-col items-center gap-2 px-7 py-7 text-center text-[13px] text-faint",
+        large && "max-w-[540px] gap-2.5",
+        fill && "min-h-[calc(100vh-260px)] flex-1 justify-center",
+      )}
     >
-      <span className={`empty-icon ${tone ?? ""}`}>
+      <span
+        className={cn(
+          "grid place-items-center rounded-[10px] bg-raised text-text-2",
+          large ? "mb-1.5 size-[54px] rounded-2xl" : "size-[38px]",
+          tone === "bad" && "bg-[#f871711f] text-bad shadow-[inset_0_0_0_1px_#f8717144]",
+          tone === "you" && "bg-[#f5a5241f] text-you shadow-[inset_0_0_0_1px_#f5a52444]",
+        )}
+      >
         <Icon name={icon} size={large ? 22 : 16} />
       </span>
-      <strong className="empty-title">{title}</strong>
-      {text && <span className="empty-text">{text}</span>}
-      {action && <div className="flex flex-wrap items-center gap-2.5 empty-actions">{action}</div>}
-      {note && <span className="empty-note">{note}</span>}
+      <strong className={cn("font-semibold text-text", large && "text-[17px]")}>{title}</strong>
+      {text && <span className={cn(large && "text-[13.5px] leading-snug text-muted")}>{text}</span>}
+      {action && (
+        <div className={cn("flex flex-wrap items-center justify-center gap-2.5", large && "mt-2")}>{action}</div>
+      )}
+      {note && <span className={cn("text-xs text-faint [&_code]:text-muted", large && "mt-1")}>{note}</span>}
     </div>
   );
 }
