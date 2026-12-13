@@ -5,7 +5,10 @@ import { Kbd } from "../src/shared/ui/ds/kbd.tsx";
 /** Pré-visualização estática do shell (barra 64 px + rail) para documentação do PR. */
 export const ShellPreview = () => (
   <div className="flex h-[720px] w-full max-w-[1200px] overflow-hidden rounded-2xl border border-line bg-bg text-text shadow-[0_24px_60px_-12px_#000c]">
-    <nav className="rail flex w-[76px] shrink-0 flex-col items-center gap-2 border-r border-line bg-rail py-4" aria-label="Rail">
+    <nav
+      className="rail flex w-[76px] shrink-0 flex-col items-center gap-2 border-r border-line bg-rail py-4"
+      aria-label="Rail"
+    >
       <span className="shell-rail-mark on mb-1">
         <OrchMark size={36} />
       </span>
@@ -39,7 +42,9 @@ export const ShellPreview = () => (
           </span>
           <span className="mx-1 h-5 w-px bg-line-2" aria-hidden />
           <button type="button" className="shell-topbar-tab on inline-flex items-center gap-2">
-            <span className="grid size-6 place-items-center rounded-md bg-violet-2 text-[10px] font-bold text-white">OD</span>
+            <span className="grid size-6 place-items-center rounded-md bg-violet-2 text-[10px] font-bold text-white">
+              OD
+            </span>
             orch-demo
             <DsIcon name="chevdown" size={14} />
           </button>
@@ -52,9 +57,7 @@ export const ShellPreview = () => (
           <button type="button" className="shell-topbar-search">
             <DsIcon name="search" size={16} />
             <span className="shell-topbar-search-text">Buscar card, arquivo ou ação</span>
-            <Kbd className="shell-topbar-kbd ml-auto">
-              ⌘K
-            </Kbd>
+            <Kbd className="shell-topbar-kbd ml-auto">⌘K</Kbd>
           </button>
         </div>
         <div className="shell-topbar-right">
