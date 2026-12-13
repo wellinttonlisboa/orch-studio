@@ -141,7 +141,7 @@ export function QuestionCard({
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="field">
+    <label className="flex flex-col gap-1.5 text-[12.5px] text-muted">
       {label}
       {children}
     </label>
