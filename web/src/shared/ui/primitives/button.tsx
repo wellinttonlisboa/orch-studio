@@ -17,8 +17,8 @@ export const buttonVariants = cva(
           "border border-line-2 bg-panel-2 text-text-2 hover:border-[#3a4468] focus-visible:outline-bad [&_svg]:text-bad",
       },
       size: {
-        sm: "h-7 rounded-[7px] px-2.5 text-xs",
-        md: "h-[34px] rounded-[9px] px-[13px] text-[13px]",
+        sm: "h-8 rounded-[7px] px-[11px] text-[12.5px]",
+        md: "h-9 rounded-[10px] px-3.5 text-[13px]",
       },
     },
     defaultVariants: {

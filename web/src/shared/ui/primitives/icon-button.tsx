@@ -9,7 +9,7 @@ const iconButtonVariants = cva(
     variants: {
       size: {
         sm: "size-8 [&_svg]:size-4",
-        md: "size-[34px] [&_svg]:size-[18px]",
+        md: "size-9 [&_svg]:size-5",
       },
       tone: {
         open: "bg-text text-icon-ink shadow-[0_0_0_1px_#ffffff55,0_6px_18px_-6px_#8b7bff99] hover:brightness-105",

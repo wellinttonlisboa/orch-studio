@@ -39,10 +39,10 @@ describe("Button", () => {
 
   test("tamanhos sm e md", () => {
     const { rerender } = render(<Button size="sm">Pequeno</Button>);
-    expect(screen.getByRole("button")).toHaveClass("h-7");
+    expect(screen.getByRole("button")).toHaveClass("h-8");
 
     rerender(<Button size="md">Médio</Button>);
-    expect(screen.getByRole("button")).toHaveClass("h-[34px]");
+    expect(screen.getByRole("button")).toHaveClass("h-9");
   });
 });
 
