@@ -48,7 +48,11 @@ import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
 import { ProjectCardMenu } from "../../overlays/project-card-menu.tsx";
 import { HealthDialog } from "../doctor/index.ts";
 import { Spark } from "../../components/spark.tsx";
-import { money, t } from "../../i18n/index.ts";
+import { money, t, type I18nKey } from "../../i18n/index.ts";
+
+function loc(keyOrText: string): string {
+  return keyOrText.startsWith("ui.") || keyOrText.startsWith("overlay.") ? t(keyOrText as I18nKey) : keyOrText;
+}
 import { href, Link, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { HOME_LEGEND, ORDER_KEY, STRIP_COLOR, VIEW_KEY } from "./constants.ts";
@@ -69,24 +73,24 @@ const HUES = [
 
 const ONBOARD_STEPS = [
   {
-    title: "Abrir a pasta do repositório",
-    detail: "Escolha a pasta git do projeto. Nada é copiado — o orch trabalha nos arquivos dela.",
+    title: "ui.onboard.open.repo.title",
+    detail: "ui.onboard.open.repo.detail",
     cta: "Abrir pasta",
   },
   {
-    title: "Iniciar o projeto",
+    title: "ui.onboard.start.project.title",
     detail: "Cria o .orch/, agentes e skills e resolve o que o doctor conserta sozinho.",
-    cta: "Iniciar projeto",
+    cta: "ui.start.project",
   },
   {
     title: "Criar a primeira sprint",
-    detail: "Organize o trabalho em sprints para os agentes começarem nos cards.",
+    detail: "ui.onboard.first.sprint.detail",
     cta: "Ir para sprints",
   },
   {
     title: "Especificar o primeiro card",
-    detail: "Descreva o que entregar; o orch orquestra especificação, implementação e revisão.",
-    cta: "Abrir o quadro",
+    detail: "ui.onboard.first.card.detail",
+    cta: "ui.onboard.first.card.cta",
   },
 ] as const;
 
@@ -144,7 +148,7 @@ function stripLabel(p: Project, strip: HomeStrip, s: ProjectSummary | undefined,
   if (strip === "agent") return t("ui.agent.working.agents.working", { n: s?.agents ?? 0 });
   if (strip === "bad")
     return doctorPending > 0
-      ? t(doctorPending === 1 ? "1 pendência do doctor" : "{n} pendências do doctor", { n: doctorPending })
+      ? t(doctorPending === 1 ? "ui.1.doctor.issue" : "ui.doctor.issues", { n: doctorPending })
       : t("ui.agent.error.or.blocker");
   if (strip === "nosprint") return t("ui.no.sprint.create.the.next.one");
   if (strip === "start") return p.git ? t("ui.to.start") : t("ui.to.start.no.git");
@@ -162,25 +166,15 @@ function subline(p: Project, s?: ProjectSummary) {
   return [s?.stack, sprint].filter(Boolean).join(" · ") || p.path;
 }
 
-/** Subtitle when no errors: match mockup phrasing without over-using missing tr keys. */
 function homeSubtitle(badCount: number, waiting: number, youProjects: number, agents: number): string {
   if (badCount > 0) {
-    const err = badCount === 1 ? "1 projeto com erro no agente." : `${badCount} projetos com erro no agente.`;
-    if (waiting > 0) {
-      const dec = waiting === 1 ? "1 decisão espera você." : `${waiting} decisões esperam você.`;
-      return `${err} ${dec}`;
-    }
+    const err = t("ui.home.subtitle.project_agent_error", { n: badCount });
+    if (waiting > 0) return `${err} ${t("ui.home.subtitle.decision_waiting", { n: waiting })}`;
     return err;
   }
-  if (waiting > 0) {
-    return `${waiting} ${waiting === 1 ? "decisão espera" : "decisões esperam"} você em ${youProjects} ${
-      youProjects === 1 ? "projeto." : "projetos."
-    }.`;
-  }
-  if (agents > 0) {
-    return `${agents} ${agents === 1 ? "agente está trabalhando." : "agentes estão trabalhando."} Nada espera você agora.`;
-  }
-  return "Tudo em dia. Nenhum agente rodando.";
+  if (waiting > 0) return t("ui.home.subtitle.decisions_in_projects", { waiting, projects: youProjects });
+  if (agents > 0) return t("ui.home.subtitle.agents_only", { n: agents });
+  return t("ui.home.subtitle.all_clear");
 }
 
 export function ProjectsPage() {
@@ -378,8 +372,8 @@ export function ProjectsPage() {
                       inputRef={filterRef}
                       value={query}
                       onValue={setQuery}
-                      placeholder="Buscar ou filtrar…"
-                      label="Buscar ou filtrar projetos"
+                      placeholder={t("ui.search.or.filter")}
+                      label={t("ui.search.or.filter.projects")}
                       sections={[
                         {
                           id: "h-ord",
@@ -388,8 +382,8 @@ export function ProjectsPage() {
                           onChange: (k) => pickOrder(k as HomeOrder),
                           options: [
                             { k: "priority", label: "Prioridade" },
-                            { k: "recent", label: "Mais recentes" },
-                            { k: "name", label: "Nome (A–Z)" },
+                            { k: "recent", label: "ui.most.recent" },
+                            { k: "name", label: "ui.name.a.z" },
                           ],
                         },
                       ]}
@@ -399,7 +393,7 @@ export function ProjectsPage() {
                           ? [
                               {
                                 id: "ord",
-                                label: `Ordem: ${order === "recent" ? "Mais recentes" : "Nome (A–Z)"}`,
+                                label: `Ordem: ${order === "recent" ? "ui.most.recent" : "ui.name.a.z"}`,
                                 onRemove: () => pickOrder("priority"),
                               },
                             ]
@@ -411,7 +405,7 @@ export function ProjectsPage() {
                       }}
                       people={{
                         id: "h-time",
-                        title: "Time",
+                        title: "ui.team",
                         people: peopleMap,
                         selected: team,
                         onChange: setTeam,
@@ -419,8 +413,8 @@ export function ProjectsPage() {
                     />
                     <LegendButton
                       items={HOME_LEGEND}
-                      title="Legenda das cores"
-                      foot="Passe o mouse sobre a faixa de um card para ver o estado."
+                      title={t("ui.color.legend")}
+                      foot={t("ui.home.legend.strip.hover")}
                     />
                   </>
                 }
@@ -429,14 +423,14 @@ export function ProjectsPage() {
                     <SegGroup
                       scroll
                       tabs
-                      label="Situação"
+                      label={t("ui.status")}
                       value={situation}
                       onChange={setSituation}
                       items={[
-                        { k: "all", label: "Todos", count: counts.all },
+                        { k: "all", label: "ui.all", count: counts.all },
                         {
                           k: "you",
-                          label: "Precisa de você",
+                          label: "ui.needs.you",
                           count: counts.you,
                           bar: STRIP_COLOR.you,
                           ink: STATUS_TONE.you.ink,
@@ -450,14 +444,14 @@ export function ProjectsPage() {
                         },
                         {
                           k: "agent",
-                          label: "Agentes",
+                          label: "ui.agents.2",
                           count: counts.agent,
                           bar: STRIP_COLOR.agent,
                           ink: STATUS_TONE.agent.ink,
                         },
                         {
                           k: "ok",
-                          label: "Em dia",
+                          label: "ui.up.to.date",
                           count: counts.ok,
                           bar: STRIP_COLOR.ok,
                           ink: STATUS_TONE.ok.ink,
@@ -472,7 +466,7 @@ export function ProjectsPage() {
                     />
                     <div className="ml-auto flex">
                       <SegGroup
-                        label="Visualização"
+                        label={t("ui.view.2")}
                         value={view}
                         onChange={pickView}
                         items={[
@@ -583,7 +577,7 @@ export function ProjectsPage() {
                 </p>
               )}
             </Panel>
-            <Panel title="Atalhos">
+            <Panel title={t("ui.keyboard.shortcuts")}>
               <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[12.5px] text-muted">
                 <li className="flex items-center gap-2.5">
                   <Kbd>/</Kbd>
@@ -632,10 +626,8 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
     <div className="flex flex-col items-center gap-6 rounded-2xl border border-line bg-panel px-6 py-8">
       <OrchMark size={56} />
       <div className="text-center">
-        <h3 className="m-0 text-[22px] font-bold tracking-tight">Comece pelo seu primeiro projeto</h3>
-        <p className="mt-2 max-w-[480px] text-muted">
-          Quatro passos do repositório à primeira entrega. O orch prepara o que faltar.
-        </p>
+        <h3 className="m-0 text-[22px] font-bold tracking-tight">{t("ui.start.with.your.first.project")}</h3>
+        <p className="mt-2 max-w-[480px] text-muted">{t("ui.four.steps.from.repo.to.first.delivery")}</p>
       </div>
       <Button variant="primary" icon="folder" onClick={onOpen}>
         {t("ui.new.project")}
@@ -644,8 +636,8 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
         {ONBOARD_STEPS.map((s, i) => (
           <li key={s.title} className="rounded-xl border border-line-2 bg-raised p-4">
             <div className="text-[11px] font-semibold uppercase tracking-wide text-faint">Passo {i + 1}</div>
-            <div className="mt-1 font-semibold text-text">{s.title}</div>
-            <p className="mt-1 mb-0 text-[12.5px] leading-snug text-muted">{s.detail}</p>
+            <div className="mt-1 font-semibold text-text">{t(s.title as I18nKey)}</div>
+            <p className="mt-1 mb-0 text-[12.5px] leading-snug text-muted">{loc(s.detail)}</p>
           </li>
         ))}
       </ol>
@@ -679,9 +671,9 @@ function KpiRow({
   const costSub =
     costDelta === null
       ? costTotal
-        ? "sem base de comparação"
-        : "nenhum uso de IA"
-      : `${costDelta > 0 ? "+" : ""}${costDelta}% vs. semana anterior`;
+        ? t("ui.cost.no_comparison_baseline")
+        : t("ui.cost.no_ai_usage")
+      : t("ui.cost.change.vs_previous_week", { delta: `${costDelta > 0 ? "+" : ""}${costDelta}` });
 
   return (
     <div className="flex w-full flex-wrap gap-3">
@@ -693,7 +685,7 @@ function KpiRow({
         <KpiCard
           label={t(WORD.you)}
           value={String(waiting)}
-          sub={waiting ? `em ${youProjects} projeto${youProjects === 1 ? "" : "s"}` : "nada pendente"}
+          sub={waiting ? t("ui.in.n.projects", { n: youProjects }) : t("ui.nothing.pending")}
           tone="you"
           icon="hand"
         />
@@ -706,7 +698,7 @@ function KpiRow({
         <KpiCard
           label={t(WORD.agents)}
           value={String(agents)}
-          sub={agents ? "ao vivo agora" : "nenhum rodando"}
+          sub={agents ? t("ui.agents.live_now") : t("ui.agents.none_running")}
           tone="agent"
           icon="bot"
         />
@@ -715,7 +707,7 @@ function KpiRow({
         className="min-w-0 flex-[1_1_180px]"
         label={t(WORD.inProgress)}
         value={String(openCards)}
-        sub={`em ${readyCount} projeto${readyCount === 1 ? "" : "s"}`}
+        sub={t("ui.in.n.projects", { n: readyCount })}
         tone="neutral"
         icon="card"
       />
@@ -749,7 +741,7 @@ function AttentionQueue({
   const sorted = [...items].sort((a, b) => (b.ageSeconds ?? 0) - (a.ageSeconds ?? 0));
   return (
     <section
-      aria-label="Fila de decisões"
+      aria-label={t("ui.decisions.queue")}
       className="home-attention overflow-hidden rounded-2xl border border-[#3a2f18] bg-panel"
       style={{ background: "linear-gradient(180deg,#f5a5240f,var(--panel))" }}
     >
@@ -916,7 +908,7 @@ function ProjectCard({
         <div className="min-w-0 flex-1">
           <h2 className="m-0 truncate text-base font-semibold tracking-tight text-text">{p.name}</h2>
           <div className="truncate text-[12.5px] font-medium text-muted">
-            {strip === "start" ? "Ainda não é um projeto do orch" : subline(p, s)}
+            {strip === "start" ? "ui.not.an.orch.project.yet" : subline(p, s)}
           </div>
         </div>
         <ProjectCardMenu project={p} />
@@ -934,7 +926,7 @@ function ProjectCard({
             }}
           >
             <StatusChip tone="bad">
-              {t(doctorPending === 1 ? "1 pendência do doctor" : "{n} pendências do doctor", {
+              {t(doctorPending === 1 ? "ui.1.doctor.issue" : "ui.doctor.issues", {
                 n: doctorPending,
               })}
             </StatusChip>
@@ -997,11 +989,11 @@ function ProjectCard({
               foot={
                 change === null
                   ? s?.cost
-                    ? "sem base de comparação"
+                    ? t("ui.cost.no_comparison_baseline")
                     : s
-                      ? "nenhum uso de IA"
+                      ? t("ui.cost.no_ai_usage")
                       : undefined
-                  : `${change > 0 ? "+" : ""}${change}% vs. semana anterior`
+                  : t("ui.cost.change.vs_previous_week", { delta: `${change > 0 ? "+" : ""}${change}` })
               }
             />
           </div>
@@ -1040,7 +1032,7 @@ function Metric({
         <b className={`font-bold tabular-nums ${valueSize} ${valueClass ?? "text-text"}`}>{value}</b>
         {extra}
       </div>
-      <div className="h-[18px] truncate text-xs text-faint">{foot}</div>
+      <div className="h-[18px] truncate text-xs text-faint">{foot ? loc(foot) : null}</div>
     </div>
   );
 }
@@ -1062,20 +1054,20 @@ function CardCta({
   const variant = strip === "you" ? "you" : strip === "agent" ? "neutral" : "neutral";
   const label =
     strip === "you"
-      ? "Revisar decisões"
+      ? "ui.review.decisions"
       : strip === "agent"
-        ? "Ver ao vivo"
+        ? "ui.watch.live"
         : strip === "nosprint"
-          ? "Criar sprint"
+          ? "ui.create.sprint.2"
           : strip === "bad"
-            ? "Resolver"
-            : "Abrir projeto";
+            ? "ui.fix"
+            : "ui.open.project";
   return (
     <Button variant={variant} size={32} iconRight="arrow" onClick={() => navigate(target)}>
       {strip === "agent" && (
         <span className="mr-1 inline-block size-2 animate-pulse rounded-full bg-agent" aria-hidden />
       )}
-      {label}
+      {t(label as I18nKey)}
     </Button>
   );
 }
@@ -1116,7 +1108,7 @@ function ProjectListRow({
         <span className="min-w-0">
           <span className="block truncate font-semibold text-text">{p.name}</span>
           <span className="block truncate text-xs text-muted">
-            {strip === "start" ? "Ainda não é um projeto do orch" : s?.stack || p.path}
+            {strip === "start" ? "ui.not.an.orch.project.yet" : s?.stack || p.path}
           </span>
         </span>
       </span>

@@ -2,6 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DsIcon } from "../icons/index.ts";
 import { PeopleCombo, type Person } from "./people-combo.tsx";
 import { cn } from "../../lib/cn.ts";
+import { t, type I18nKey } from "../../../ui/i18n/index.ts";
+
+function loc(s: string) {
+  return s.startsWith("ui.") || s.startsWith("overlay.") ? t(s as I18nKey) : s;
+}
 
 export type FilterOption = { k: string; label: string; icon?: ReactNode };
 export type FilterSection = {
@@ -125,7 +130,7 @@ export function FilterField({
         )}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={active ? `Filtros, ${active} ativo(s)` : "Filtros"}
+        aria-label={active ? t("ui.filters.active", { n: active }) : t("ui.filters")}
         onClick={toggle}
       >
         <DsIcon name="filters" size={15} />
@@ -143,7 +148,7 @@ export function FilterField({
             alignLeft ? "left-0" : "right-0",
           )}
           role="dialog"
-          aria-label="Filtros"
+          aria-label={t("ui.filters")}
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold text-text">Filtros</span>
@@ -177,7 +182,7 @@ export function FilterField({
                       onClick={() => s.onChange(o.k)}
                     >
                       {o.icon}
-                      {o.label}
+                      {loc(o.label)}
                     </button>
                   );
                 })}

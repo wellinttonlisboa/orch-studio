@@ -12,6 +12,7 @@ import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import { HttpStudioApi } from "../src/infrastructure/http.ts";
 import * as schema from "../src/infrastructure/schemas.ts";
 import { homeFilterMatch, homeStrip } from "../src/domain/project.ts";
+import { setLang } from "../src/ui/i18n/index.ts";
 
 const profile = {
   owner: "dev@test",
@@ -132,9 +133,11 @@ describe("homeStrip e filtros", () => {
 
 describe("ProjectsPage (home)", () => {
   beforeEach(() => {
+    setLang("en");
     try {
       localStorage.removeItem("orch:projects-view");
       localStorage.removeItem("orch:home-order");
+      localStorage.setItem("orch-studio-lang", "en");
     } catch {
       /* jsdom */
     }
@@ -143,14 +146,14 @@ describe("ProjectsPage (home)", () => {
   it("mostra saudação e KPIs com dados reais", async () => {
     render(wrap(<ProjectsPage />));
     expect(await screen.findByRole("heading", { level: 2, name: /Wellintton/i })).toBeInTheDocument();
-    expect(screen.getAllByText("Precisa de você").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Needs you").length).toBeGreaterThan(0);
     expect(screen.getAllByText("2").length).toBeGreaterThan(0);
   });
 
   it("mostra fila de decisões", async () => {
     render(wrap(<ProjectsPage />));
     expect(await screen.findByText("Exportação CSV")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: /Fila de decisões/i })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /Decision queue/i })).toBeInTheDocument();
   });
 
   it("mostra skeleton ao carregar projetos", async () => {
@@ -167,14 +170,14 @@ describe("ProjectsPage (home)", () => {
   it("mostra onboarding sem projetos", async () => {
     server.use(http.get("/api/projects", () => HttpResponse.json([])));
     render(wrap(<ProjectsPage />));
-    expect(await screen.findByText(/Comece pelo seu primeiro projeto/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Start with your first project/i)).toBeInTheDocument();
   });
 
   it("renderiza cartão do projeto na grade", async () => {
     render(wrap(<ProjectsPage />));
     expect(await screen.findByRole("heading", { name: "orch-demo" })).toBeInTheDocument();
-    expect(screen.getByRole("radiogroup", { name: /Situação/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Legenda das cores da faixa/i })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: /Status/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Color strip legend/i })).toBeInTheDocument();
   });
 });
 

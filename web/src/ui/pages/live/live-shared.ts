@@ -13,13 +13,13 @@ export const KIND_ICON: Record<ToolKind, DsIconName> = {
 };
 
 export const KIND_LABEL: Record<ToolKind, string> = {
-  read: "Leu",
-  edit: "Editou",
-  run: "Rodou",
-  search: "Buscou",
-  web: "Consultou",
-  plan: "Planejou",
-  other: "Usou",
+  read: "ui.read.2",
+  edit: "ui.edited.2",
+  run: "ui.ran",
+  search: "ui.searched",
+  web: "ui.fetched",
+  plan: "ui.planned",
+  other: "ui.used.2",
 };
 
 export function useNow(active: boolean): number {

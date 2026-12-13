@@ -75,23 +75,18 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
   if (!check.available) return null; // nothing new: the version and "Check for updates" live in About
   const what =
     check.reason === "changes"
-      ? t(
-          check.changes === 1
-            ? "Orch Studio em {path} tem 1 arquivo que ainda não foi instalado."
-            : "Orch Studio em {path} tem {n} arquivos que ainda não foram instalados.",
-          { path: check.source.path, n: check.changes },
-        )
+      ? t(check.changes === 1 ? "ui.orch.studio.at.has.1.file" : "ui.orch.studio.at.has.files.not", {
+          path: check.source.path,
+          n: check.changes,
+        })
       : check.reason === "skills"
         ? t("ui.orch.studio.skill.s.changed.without.2", {
             n: check.skills.length,
           })
         : check.reason === "remote"
-          ? t(
-              check.behind === 1
-                ? "1 commit novo no repositório do Orch Studio."
-                : "{n} commits novos no repositório do Orch Studio.",
-              { n: check.behind },
-            )
+          ? t(check.behind === 1 ? "ui.1.new.commit.in.the.orch" : "ui.new.commits.in.the.orch.studio", {
+              n: check.behind,
+            })
           : t("ui.updates.the.cli.the.studio.and");
   return (
     <>
@@ -139,13 +134,13 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
 }
 
 const STEP_LABEL: Record<UpdateStepId, string> = {
-  pull: "Baixar as mudanças do repositório do Orch Studio",
-  skills: "Liberar as skills que mudaram no Orch Studio",
-  install: "Instalar o CLI, o studio e o app",
-  app: "Recompilar o app Orch Studio",
-  mod: "Atualizar o mod do Claude Code",
-  files: "Atualizar os arquivos do Orch Studio nos projetos marcados",
-  restart: "Reiniciar o studio",
+  pull: "ui.pull.changes.from.the.orch.studio",
+  skills: "ui.release.skills.that.changed.in.orch",
+  install: "ui.install.the.cli.the.studio.and",
+  app: "ui.rebuild.the.orch.studio.app",
+  mod: "ui.update.the.claude.code.mod",
+  files: "ui.update.orch.studio.files.in.the",
+  restart: "ui.restart.the.studio",
 };
 
 export function UpdateDialog({

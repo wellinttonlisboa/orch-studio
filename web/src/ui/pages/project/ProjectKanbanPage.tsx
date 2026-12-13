@@ -54,10 +54,10 @@ type KanbanView = "quadro" | "lista";
 type KanbanGroup = "estado" | "tipo";
 
 const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, string> = {
-  you: "Precisa de você",
+  you: "ui.needs.you",
   bad: "Com erro",
-  agent: "Agentes",
-  ok: "Entregue",
+  agent: "ui.agents.2",
+  ok: "ui.shipped",
   idle: "Parados",
 };
 
@@ -506,26 +506,18 @@ export function ProjectKanbanPage({
                 {colleagueBad.length > 0 && (
                   <span className="text-bad-ink">
                     <span className="kanban-note-dot kanban-note-dot--bad" aria-hidden />
-                    {t(
-                      colleagueBad.length === 1
-                        ? "1 card de colega com erro na sprint"
-                        : "{n} cards de colegas com erro na sprint",
-                      {
-                        n: colleagueBad.length,
-                      },
-                    )}
+                    {t(colleagueBad.length === 1 ? "ui.peer.card.error.in.sprint" : "ui.peer.cards.error.in.sprint", {
+                      n: colleagueBad.length,
+                    })}
                   </span>
                 )}
                 {colleagueBad.length > 0 && colleagueYou.length > 0 && <span className="text-faint">·</span>}
                 {colleagueYou.length > 0 && (
                   <span className="text-you-ink">
                     <span className="kanban-note-dot kanban-note-dot--you" aria-hidden />
-                    {t(
-                      colleagueYou.length === 1
-                        ? "1 card de colega precisa de você"
-                        : "{n} cards de colegas precisam de você",
-                      { n: colleagueYou.length },
-                    )}
+                    {t(colleagueYou.length === 1 ? "ui.peer.card.needs.you" : "ui.peer.cards.need.you", {
+                      n: colleagueYou.length,
+                    })}
                   </span>
                 )}
                 <button type="button" className="kanban-note-link" onClick={() => pickOwner("all")}>

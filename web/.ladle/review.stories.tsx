@@ -44,7 +44,7 @@ const reviewBase = cardReview.parse({
   steps: [
     {
       id: "TASK-1",
-      title: "Validar limite no serviço",
+      title: "ui.ladle.example.validate.limit",
       status: "done",
       criteria: ["CRITERION-1"],
       tests: ["TEST-1"],
@@ -98,7 +98,12 @@ const reviewBase = cardReview.parse({
   findings: [],
   issues: [],
   timeline: [
-    { ts: "2026-12-13T18:22:00", kind: "developer", event: "verdict", args: { who: "Ana Dev", verdict: "Aprovado" } },
+    {
+      ts: "2026-12-13T18:22:00",
+      kind: "developer",
+      event: "verdict",
+      args: { who: "Ana Dev", verdict: "ui.approved" },
+    },
   ],
   prompts: [],
   costs: {

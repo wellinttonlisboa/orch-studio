@@ -35,12 +35,12 @@ import { SizeBadge, sizeWho, type ScreenProps } from "./card/index.ts";
 
 /** Sections a developer checks before approving a refined card; the rest is in the document. */
 const REVIEW = [
-  "Contexto e objetivo",
-  "Regras de negócio",
-  "Escopo",
-  "Fora de escopo",
-  "Requisitos não funcionais",
-  "Checklist do requisito",
+  "ui.context.and.goal",
+  "ui.business.rules",
+  "ui.scope",
+  "ui.out.of.scope",
+  "ui.non.functional.requirements",
+  "ui.requirement.checklist",
 ];
 
 export function RefineScreen({ pid, card, decision, here }: ScreenProps) {

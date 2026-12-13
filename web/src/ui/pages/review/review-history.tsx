@@ -11,17 +11,17 @@ import { useState } from "react";
 import { CommitList } from "./review-shared.tsx";
 
 const ARTIFACT_LABEL: Record<string, string> = {
-  feature: "Card refinado",
-  bug: "Diagnóstico do bug",
-  analysis: "Análise técnica",
-  test_design: "Plano de testes",
-  tasks: "Plano de desenvolvimento",
-  prompts: "Prompts",
-  review: "Code review",
-  test_report: "Relatório de testes",
-  signoff: "Parecer de finalização",
-  release: "Release",
-  postmortem: "Postmortem",
+  feature: "ui.refined.card",
+  bug: "ui.bug.diagnosis",
+  analysis: "ui.technical.analysis",
+  test_design: "ui.test.plan",
+  tasks: "ui.development.plan",
+  prompts: "ui.prompts",
+  review: "ui.code.review",
+  test_report: "ui.test.report",
+  signoff: "ui.signoff",
+  release: "ui.release.2",
+  postmortem: "ui.postmortem",
 };
 const artifactLabel = (a: string) => t(ARTIFACT_LABEL[a.replace(/-/g, "_")] ?? a);
 
@@ -32,7 +32,7 @@ function describe(r: TimelineRow): { text: string; detail: string; note?: boolea
   switch (r.event) {
     case "activity":
       return {
-        text: t(a.ok ? "{key} terminou" : "{key} falhou", { key: s("key") }),
+        text: t(a.ok ? "ui.finished" : "ui.failed.4", { key: s("key") }),
         detail: Number(a.cost) ? money(Number(a.cost)) : "",
       };
     case "blocked":
@@ -147,7 +147,7 @@ function HistoryFilterBar({ filter, onFilter }: { filter: HistoryFilter; onFilte
         onChange={onFilter}
         items={(["all", "developer", "agent", "wait"] as HistoryFilter[]).map((f) => ({
           k: f,
-          label: t({ all: "Tudo", developer: "Decisões", agent: "Agentes", wait: "Esperas" }[f]),
+          label: t({ all: "ui.all.2", developer: "ui.decisions", agent: "ui.agents.2", wait: "ui.waits" }[f]),
           icon: (
             <DsIcon
               name={({ all: "list", developer: "user", agent: "sparkle", wait: "clock" } as const)[f]}

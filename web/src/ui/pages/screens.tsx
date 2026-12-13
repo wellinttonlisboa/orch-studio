@@ -1227,11 +1227,11 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                   {t(
                     (
                       {
-                        approve: "aprovou",
-                        deploy: "publicou",
-                        validate: "validou",
-                        verdict: "veredito",
-                        reject: "devolveu",
+                        approve: "ui.approved.3",
+                        deploy: "ui.deployed.2",
+                        validate: "ui.validated.2",
+                        verdict: "ui.verdict.2",
+                        reject: "ui.sent.back",
                       } as Record<string, string>
                     )[String(e.type)] ?? "",
                   )}{" "}

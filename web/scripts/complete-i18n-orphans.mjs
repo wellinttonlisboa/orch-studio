@@ -147,8 +147,9 @@ const stillOrphan = [];
 const re2 = /\b(?:t|tr)\(\s*("((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)')/g;
 for (const file of files) {
   const text = fs.readFileSync(file, "utf8");
-  let m = re2.exec(text);
-  while (m) {
+  for (;;) {
+    const m = re2.exec(text);
+    if (!m) break;
     const raw = m[2] ?? m[3];
     const quote = m[2] !== undefined ? '"' : "'";
     let id;
@@ -159,7 +160,6 @@ for (const file of files) {
     }
     if (id.startsWith("ui.") || id.startsWith("overlay.") || id.startsWith("api.")) continue;
     if (!stillOrphan.includes(id)) stillOrphan.push(id);
-    m = re2.exec(text);
   }
 }
 

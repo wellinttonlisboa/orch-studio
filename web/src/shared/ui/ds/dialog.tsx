@@ -63,7 +63,7 @@ export function Dialog({
               size={32}
               className="shrink-0"
               onClick={onClose}
-              aria-label="Fechar"
+              aria-label="ui.close"
               icon="x"
             />
           </div>

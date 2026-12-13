@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { t, type I18nKey } from "../../../ui/i18n/index.ts";
 import { DsIcon } from "../icons/index.ts";
 import { IconButton } from "./icon-button.tsx";
 import { cn } from "../../lib/cn.ts";
+
+function loc(keyOrText: string): string {
+  return keyOrText.startsWith("ui.") || keyOrText.startsWith("overlay.") ? t(keyOrText as I18nKey) : keyOrText;
+}
 
 export type LegendItem = { color: string; ink: string; title: string; detail: string };
 
@@ -55,7 +60,7 @@ export function LegendButton({
     <div ref={wrap} className={cn("relative inline-flex shrink-0", className)} onClick={(e) => e.stopPropagation()}>
       <IconButton
         icon="layers"
-        label="Legenda das cores da faixa"
+        label={t("ui.strip.legend.aria")}
         size={36}
         open={open}
         aria-haspopup="dialog"
@@ -65,7 +70,7 @@ export function LegendButton({
       {open && (
         <div
           role="dialog"
-          aria-label={title}
+          aria-label={loc(title)}
           className={cn(
             "absolute top-[calc(100%+8px)] z-45 flex w-[324px] max-w-[calc(100vw-48px)] animate-in flex-col gap-2.5 rounded-2xl border border-line bg-panel-2 p-3.5 shadow-xl",
             alignLeft ? "left-0 origin-top-left" : "right-0 origin-top-right",
@@ -73,12 +78,10 @@ export function LegendButton({
         >
           <div className="flex items-start gap-2.5">
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-text">{title}</div>
-              <div className="mt-0.5 text-xs text-faint">
-                A faixa de 3 px na borda esquerda diz em que situação o item está.
-              </div>
+              <div className="text-sm font-semibold text-text">{loc(title)}</div>
+              <div className="mt-0.5 text-xs text-faint">{t("ui.home.legend.strip.intro")}</div>
             </div>
-            <IconButton icon="x" size={32} label="Fechar a legenda" onClick={() => close(true)} />
+            <IconButton icon="x" size={32} label={t("ui.close.color.legend")} onClick={() => close(true)} />
           </div>
           <div className="flex flex-col gap-1.5">
             {items.map((it) => (
@@ -90,16 +93,16 @@ export function LegendButton({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: it.ink }}>
                     <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: it.color }} />
-                    {it.title}
+                    {loc(it.title)}
                   </div>
-                  <div className="mt-0.5 text-xs leading-snug text-muted">{it.detail}</div>
+                  <div className="mt-0.5 text-xs leading-snug text-muted">{loc(it.detail)}</div>
                 </div>
               </div>
             ))}
           </div>
           <div className="flex items-center gap-1.5 text-[11.5px] text-faint">
             <DsIcon name="info" size={14} />
-            {foot}
+            {loc(foot)}
           </div>
         </div>
       )}

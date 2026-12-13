@@ -3,7 +3,12 @@ import { Button } from "../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { SplashMark } from "../../shared/ui/icons/splash-mark.tsx";
 import { cn } from "../../shared/lib/cn.ts";
+import { t, type I18nKey } from "../i18n/index.ts";
 import { SPLASH_STEPS } from "../splash/steps.ts";
+
+function loc(keyOrText: string): string {
+  return keyOrText.startsWith("ui.") || keyOrText.startsWith("overlay.") ? t(keyOrText as I18nKey) : keyOrText;
+}
 
 export type SplashScreenMode = "booting" | "token" | "error";
 
@@ -40,8 +45,12 @@ export function SplashScreen({
   const stepCount = SPLASH_STEPS.length;
   const showProgress = !tokenMode && !failed;
   const pct = Math.round((Math.min(stepIndex, stepCount) / stepCount) * 100);
-  const stepTitle = SPLASH_STEPS[Math.min(stepIndex, stepCount - 1)]?.title ?? "Iniciando";
-  const label = failed ? "Sem resposta do orch serve" : stepsDone ? "Pronto · abrindo seus projetos" : `${stepTitle}…`;
+  const stepTitle = SPLASH_STEPS[Math.min(stepIndex, stepCount - 1)]?.title ?? "ui.starting";
+  const label = failed
+    ? t("ui.splash.no.orch.serve.response")
+    : stepsDone
+      ? t("ui.splash.ready.opening.projects")
+      : `${loc(stepTitle)}…`;
 
   useEffect(() => {
     setDetailsOpen(false);
@@ -53,9 +62,7 @@ export function SplashScreen({
     }
   }, [failed]);
 
-  const detailText =
-    errorDetail ??
-    "GET /api/session → net::ERR_CONNECTION_REFUSED\ntentativas: 3\n\nNo terminal do projeto, rode:\n  orch serve\ne abra o link que ele mostrar.";
+  const detailText = errorDetail ?? t("ui.splash.connection.refused.detail");
 
   return (
     <div
@@ -66,7 +73,7 @@ export function SplashScreen({
       aria-busy={showProgress && !stepsDone}
     >
       <div className="splash-center">
-        <div className="splash-brand" aria-label="Orch Studio">
+        <div className="splash-brand" aria-label={t("ui.orch.studio")}>
           <SplashMark size={84} animated={!reduced} key={replayKey} />
           <p className="splash-word">
             <img className="splash-orch" src="/orch-logo.png" alt="" />
@@ -78,7 +85,7 @@ export function SplashScreen({
             <div
               className="splash-track"
               role="progressbar"
-              aria-label="Iniciando o Orch Studio"
+              aria-label={t("ui.splash.starting.orch.studio")}
               aria-valuenow={pct}
               aria-valuemin={0}
               aria-valuemax={100}
@@ -101,12 +108,12 @@ export function SplashScreen({
                   <DsIcon name="wifioff" size={18} />
                 </span>
               }
-              title="Não consegui falar com o orch serve"
-              text="O servidor não respondeu em 127.0.0.1:4317. Ele pode ter sido fechado no terminal."
+              title={t("ui.could.not.talk.to.orch.serve")}
+              text={t("ui.orch.serve.no.response.on.port")}
             />
             <div className="mt-3.5 flex flex-wrap gap-2">
               <Button id="splash-retry" variant="primary" size={36} icon="refresh" type="button" onClick={onRetry}>
-                Tentar de novo
+                {t("ui.try.again")}
               </Button>
               <Button
                 variant="ghost"
@@ -118,7 +125,7 @@ export function SplashScreen({
                 onClick={() => setDetailsOpen((o) => !o)}
                 className={cn(detailsOpen && "[&_svg]:rotate-180")}
               >
-                Ver detalhes
+                {t("ui.show.details")}
               </Button>
             </div>
             {detailsOpen && (
@@ -136,8 +143,8 @@ export function SplashScreen({
                   <DsIcon name="key" size={18} />
                 </span>
               }
-              title="Abra o link que o orch serve mostrou no terminal"
-              text="Ele traz a chave desta sessão, e só quem abriu o servidor tem esse link. Esta aba não tem a chave."
+              title={t("ui.open.the.link.orch.serve.printed")}
+              text={t("ui.splash.tab.has.no.session.key")}
             />
             <div className="splash-cmd mt-3.5 font-mono">
               <span className="text-faint">$</span> orch serve
@@ -162,8 +169,8 @@ function StandardAlert({ icon, title, text }: { icon: ReactNode; title: string; 
     <div className="flex gap-3">
       {icon}
       <div className="min-w-0">
-        <div className="font-semibold text-text">{title}</div>
-        <div className="mt-0.5 text-[13px] text-muted">{text}</div>
+        <div className="font-semibold text-text">{loc(title)}</div>
+        <div className="mt-0.5 text-[13px] text-muted">{loc(text)}</div>
       </div>
     </div>
   );
