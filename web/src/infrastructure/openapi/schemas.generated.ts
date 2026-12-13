@@ -20,14 +20,7 @@ const AttentionItem = z
     title: z.string(),
     type: z.string(),
     phase: z.string(),
-    kind: z.enum([
-      "decision",
-      "failure",
-      "wait",
-      "workflow",
-      "project",
-      "doctor",
-    ]),
+    kind: z.enum(["decision", "failure", "wait", "workflow", "project", "doctor"]),
     ask: z.string(),
     since: z.string().optional().default(""),
     ageSeconds: z.union([z.number(), z.null()]).optional(),
@@ -50,9 +43,7 @@ const LocateCandidate = z
     reason: z.string(),
   })
   .passthrough();
-const LocateResponse = z
-  .object({ candidates: z.array(LocateCandidate) })
-  .passthrough();
+const LocateResponse = z.object({ candidates: z.array(LocateCandidate) }).passthrough();
 const ValidationError = z
   .object({
     loc: z.array(z.union([z.string(), z.number()])),

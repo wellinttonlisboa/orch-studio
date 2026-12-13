@@ -18,18 +18,10 @@ if (!fs.existsSync(spec)) {
 
 fs.mkdirSync(outDir, { recursive: true });
 
-execFileSync(
-  "npx",
-  [
-    "openapi-zod-client",
-    spec,
-    "-o",
-    outFile,
-    "--export-schemas",
-    "--with-alias",
-  ],
-  { cwd: path.join(here, ".."), stdio: "inherit" },
-);
+execFileSync("npx", ["openapi-zod-client", spec, "-o", outFile, "--export-schemas", "--with-alias"], {
+  cwd: path.join(here, ".."),
+  stdio: "inherit",
+});
 
 let text = fs.readFileSync(outFile, "utf8");
 text = `// Gerado por npm run openapi:zod — não editar à mão.\n${text}`;
