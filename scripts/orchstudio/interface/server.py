@@ -1368,20 +1368,21 @@ def make_handler(studio: Studio):
                     "text/html; charset=utf-8",
                     {
                         "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
-                        "style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'"
+                        "style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; worker-src 'self'"
                     },
                 )
             target = (WEB_DIR / path.lstrip("/")).resolve()
             if WEB_DIR.resolve() not in target.parents or not target.is_file():
                 return self._send(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
             types = {
-                ".js": "text/javascript",
+                ".js": "text/javascript; charset=utf-8",
                 ".css": "text/css",
                 ".svg": "image/svg+xml",
                 ".png": "image/png",
                 ".woff2": "font/woff2",
                 ".json": "application/json",
                 ".ico": "image/x-icon",
+                ".webmanifest": "application/manifest+json",
             }
             self._send(
                 HTTPStatus.OK,

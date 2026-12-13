@@ -40,6 +40,7 @@ import {
   TabletNavRail,
 } from "./shell/mobile-chrome.tsx";
 import { MoreMobilePage } from "./shell/MoreMobilePage.tsx";
+import { PwaChrome } from "../pwa/PwaChrome.tsx";
 
 export function StudioApp() {
   const route = useRoute();
@@ -263,6 +264,7 @@ export function StudioApp() {
       {about && <AboutDialog onClose={closeAbout} />}
       <ToastStack />
       <HintLayer />
+      <PwaChrome />
     </div>
   );
 }
