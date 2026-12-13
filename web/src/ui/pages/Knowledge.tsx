@@ -40,7 +40,6 @@ const TABS: { key: KnowledgeKind; label: string; icon: IconName; what: string; w
   },
 ];
 
-
 export function KnowledgePage({ project, tab }: { project: Project; tab: string | null }) {
   const studio = useStudio();
   const pid = project.id;

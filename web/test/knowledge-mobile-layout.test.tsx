@@ -28,7 +28,21 @@ const project: Project = {
 };
 
 const knowledgePayload: Knowledge = {
-  adrs: [{ kind: "adr", id: "ADR-001", title: "T", body: "", status: "accepted", path: "docs/a.md", paths: "", source: "", reason: "", date: "", extra: {} }],
+  adrs: [
+    {
+      kind: "adr",
+      id: "ADR-001",
+      title: "T",
+      body: "",
+      status: "accepted",
+      path: "docs/a.md",
+      paths: "",
+      source: "",
+      reason: "",
+      date: "",
+      extra: {},
+    },
+  ],
   rules: [],
   memories: [],
   proposals: [],
@@ -57,7 +71,10 @@ function wrap(ui: ReactNode) {
   );
 }
 
-beforeAll(() => { setLang("en"); server.listen({ onUnhandledRequest: "error" }); });
+beforeAll(() => {
+  setLang("en");
+  server.listen({ onUnhandledRequest: "error" });
+});
 afterEach(() => cleanup());
 afterAll(() => server.close());
 

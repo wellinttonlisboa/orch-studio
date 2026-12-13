@@ -32,8 +32,13 @@ export type KnowledgeMobileLayoutProps = {
 
 function ReadOnlyBanner() {
   return (
-    <div className="flex gap-3 rounded-xl border border-line border-l-[3px] border-l-faint bg-panel px-3.5 py-3" data-testid="knowledge-mobile-readonly-banner">
-      <span className="grid size-9 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted"><DsIcon name="monitor" size={18} /></span>
+    <div
+      className="flex gap-3 rounded-xl border border-line border-l-[3px] border-l-faint bg-panel px-3.5 py-3"
+      data-testid="knowledge-mobile-readonly-banner"
+    >
+      <span className="grid size-9 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
+        <DsIcon name="monitor" size={18} />
+      </span>
       <div>
         <div className="text-[13.5px] font-semibold text-text">{t("ui.knowledge.mobile.edit_on_desktop.title")}</div>
         <div className="mt-0.5 text-[12.5px] text-muted">{t("ui.knowledge.mobile.edit_on_desktop.text")}</div>
@@ -50,10 +55,16 @@ function EntryCard({ entry }: { entry: KnowledgeEntry }) {
         <>
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className="font-mono text-[12px] text-faint">{entry.id}</span>
-            <StatusChip tone={ADR_STATUS_TONE[entry.status] ?? "neutral"}>{t(ADR_STATUS_LABEL[entry.status] ?? entry.status)}</StatusChip>
+            <StatusChip tone={ADR_STATUS_TONE[entry.status] ?? "neutral"}>
+              {t(ADR_STATUS_LABEL[entry.status] ?? entry.status)}
+            </StatusChip>
           </div>
-          <div className={`text-[14px] font-semibold ${superseded ? "line-through text-muted" : "text-text"}`}>{entry.title}</div>
-          {entry.source ? <div className="mt-1 text-[12px] text-muted">{t("ui.from", { source: entry.source })}</div> : null}
+          <div className={`text-[14px] font-semibold ${superseded ? "line-through text-muted" : "text-text"}`}>
+            {entry.title}
+          </div>
+          {entry.source ? (
+            <div className="mt-1 text-[12px] text-muted">{t("ui.from", { source: entry.source })}</div>
+          ) : null}
         </>
       ) : entry.kind === "rule" ? (
         <>
@@ -82,16 +93,38 @@ export function KnowledgeMobileLayout(props: KnowledgeMobileLayoutProps) {
       <p className="m-0 text-[13px] text-muted">{t("ui.what.holds.for.every.card.in")}</p>
       <div className="flex flex-wrap gap-2">
         {props.k.running ? (
-          <Button variant="danger" size={36} className="mobile-touch flex-1 min-h-11" icon="stop" disabled={props.busy === "knowledge:stop"} onClick={props.onStop}>{t("ui.stop.the.agent")}</Button>
+          <Button
+            variant="danger"
+            size={36}
+            className="mobile-touch flex-1 min-h-11"
+            icon="stop"
+            disabled={props.busy === "knowledge:stop"}
+            onClick={props.onStop}
+          >
+            {t("ui.stop.the.agent")}
+          </Button>
         ) : (
-          <Button variant="neutral" size={36} className="mobile-touch flex-1 min-h-11" icon="sparkle" onClick={props.onGenerate}>{t("ui.generate.with.the.agent")}</Button>
+          <Button
+            variant="neutral"
+            size={36}
+            className="mobile-touch flex-1 min-h-11"
+            icon="sparkle"
+            onClick={props.onGenerate}
+          >
+            {t("ui.generate.with.the.agent")}
+          </Button>
         )}
-        <Button variant="primary" size={36} className="mobile-touch flex-1 min-h-11" icon="plus" onClick={props.onNew}>{t("ui.new")}</Button>
+        <Button variant="primary" size={36} className="mobile-touch flex-1 min-h-11" icon="plus" onClick={props.onNew}>
+          {t("ui.new")}
+        </Button>
       </div>
       {props.k.running && (
         <div className="flex items-center gap-3 rounded-2xl border border-agent/35 bg-panel px-3.5 py-2.5">
           <span className="size-2.5 animate-pulse rounded-full bg-agent" aria-hidden />
-          <div className="text-[13px]"><b>{t("ui.agent.working.2")}</b><div className="block text-faint">{t("ui.reading.the.code.and.the.delivered")}</div></div>
+          <div className="text-[13px]">
+            <b>{t("ui.agent.working.2")}</b>
+            <div className="block text-faint">{t("ui.reading.the.code.and.the.delivered")}</div>
+          </div>
         </div>
       )}
       <ReadOnlyBanner />
@@ -106,10 +139,31 @@ export function KnowledgeMobileLayout(props: KnowledgeMobileLayoutProps) {
             <div key={p.id} className="border-t border-line px-3 py-3">
               <div className="mb-1 text-[11px] font-bold uppercase text-muted">{kindShort(p.kind)}</div>
               <div className="font-semibold text-text">{p.title}</div>
-              {p.reason ? <div className="text-[12.5px] text-muted"><RichText inline text={p.reason} /></div> : null}
+              {p.reason ? (
+                <div className="text-[12.5px] text-muted">
+                  <RichText inline text={p.reason} />
+                </div>
+              ) : null}
               <div className="mt-2 flex gap-2">
-                <Button variant="ghost" size={32} className="mobile-touch" disabled={!!props.busy} onClick={() => props.onDiscard(p.id)}>{t("ui.discard")}</Button>
-                <Button variant="you" size={32} className="mobile-touch flex-1" icon="check" disabled={!!props.busy} onClick={() => props.onAccept(p.id)}>{t("ui.accept")}</Button>
+                <Button
+                  variant="ghost"
+                  size={32}
+                  className="mobile-touch"
+                  disabled={!!props.busy}
+                  onClick={() => props.onDiscard(p.id)}
+                >
+                  {t("ui.discard")}
+                </Button>
+                <Button
+                  variant="you"
+                  size={32}
+                  className="mobile-touch flex-1"
+                  icon="check"
+                  disabled={!!props.busy}
+                  onClick={() => props.onAccept(p.id)}
+                >
+                  {t("ui.accept")}
+                </Button>
               </div>
             </div>
           ))}
@@ -132,7 +186,11 @@ export function KnowledgeMobileLayout(props: KnowledgeMobileLayoutProps) {
             const meta = tabMeta(tab.key);
             const icon = meta.icon === "check" ? "checks" : meta.icon === "brain" ? "bulb" : "scale";
             return rows.length ? (
-              <div className="flex flex-col gap-2">{rows.map((e) => <EntryCard key={e.id} entry={e} />)}</div>
+              <div className="flex flex-col gap-2">
+                {rows.map((e) => (
+                  <EntryCard key={e.id} entry={e} />
+                ))}
+              </div>
             ) : (
               <EmptyState icon={icon} title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")} />
             );

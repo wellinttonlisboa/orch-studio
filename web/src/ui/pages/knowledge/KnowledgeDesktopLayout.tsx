@@ -41,9 +41,16 @@ function tabIcon(kind: KnowledgeKind) {
   return <DsIcon name="scale" size={14} />;
 }
 
-function Suggestions({ proposals, busy, onAccept, onDiscard }: {
-  proposals: KnowledgeEntry[]; busy: string | null;
-  onAccept: (id: string) => void; onDiscard: (id: string) => void;
+function Suggestions({
+  proposals,
+  busy,
+  onAccept,
+  onDiscard,
+}: {
+  proposals: KnowledgeEntry[];
+  busy: string | null;
+  onAccept: (id: string) => void;
+  onDiscard: (id: string) => void;
 }) {
   if (!proposals.length) return null;
   return (
@@ -55,16 +62,27 @@ function Suggestions({ proposals, busy, onAccept, onDiscard }: {
         <Count n={proposals.length} tone="you" />
       </header>
       {proposals.map((p) => (
-        <div key={p.id} className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 border-t border-line px-4 py-3">
+        <div
+          key={p.id}
+          className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 border-t border-line px-4 py-3"
+        >
           <span className="text-[12px] font-semibold uppercase text-muted">{kindShort(p.kind)}</span>
           <div className="min-w-0">
             <div className="truncate font-semibold text-text">{p.title}</div>
-            {p.reason ? <div className="text-[12.5px] text-muted"><RichText inline text={p.reason} /></div> : null}
+            {p.reason ? (
+              <div className="text-[12.5px] text-muted">
+                <RichText inline text={p.reason} />
+              </div>
+            ) : null}
             {p.path ? <div className="truncate font-mono text-[11.5px] text-faint">{p.path}</div> : null}
           </div>
           <span className="flex gap-1.5">
-            <Button variant="ghost" size={32} disabled={!!busy} onClick={() => onDiscard(p.id)}>{t("ui.discard")}</Button>
-            <Button variant="you" size={32} icon="check" disabled={!!busy} onClick={() => onAccept(p.id)}>{t("ui.accept")}</Button>
+            <Button variant="ghost" size={32} disabled={!!busy} onClick={() => onDiscard(p.id)}>
+              {t("ui.discard")}
+            </Button>
+            <Button variant="you" size={32} icon="check" disabled={!!busy} onClick={() => onAccept(p.id)}>
+              {t("ui.accept")}
+            </Button>
           </span>
         </div>
       ))}
@@ -75,23 +93,50 @@ function Suggestions({ proposals, busy, onAccept, onDiscard }: {
 function EntryTable(props: KnowledgeDesktopLayoutProps) {
   const list = listForKind(props.k, props.tab);
   if (!list.length) {
-    return <EmptyState icon={props.tab === "rule" ? "checks" : props.tab === "memory" ? "bulb" : "scale"} title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")} />;
+    return (
+      <EmptyState
+        icon={props.tab === "rule" ? "checks" : props.tab === "memory" ? "bulb" : "scale"}
+        title={t("ui.nothing.here.yet")}
+        text={t("ui.write.the.first.one.in.new")}
+      />
+    );
   }
   if (props.tab === "adr") {
     return (
       <DataTable>
-        <DataTableHead className="grid-cols-[90px_minmax(0,1.6fr)_minmax(0,1fr)_130px_120px_76px]" columns={["ADR", t("ui.decision"), t("ui.origin"), t("ui.scope"), t("ui.status"), ""]} />
+        <DataTableHead
+          className="grid-cols-[90px_minmax(0,1.6fr)_minmax(0,1fr)_130px_120px_76px]"
+          columns={["ADR", t("ui.decision"), t("ui.origin"), t("ui.scope"), t("ui.status"), ""]}
+        />
         {list.map((e) => (
           <DataTableRow key={e.id} className="grid-cols-[90px_minmax(0,1.6fr)_minmax(0,1fr)_130px_120px_76px]">
             <span className="font-mono text-[12.5px] text-faint">{e.id}</span>
-            <b className={`truncate font-semibold ${e.status === "superseded" ? "text-muted line-through" : "text-text"}`}>{e.title}</b>
-            <span className="truncate text-[12.5px] text-muted">{e.source ? t("ui.from", { source: e.source }) : "—"}</span>
+            <b
+              className={`truncate font-semibold ${e.status === "superseded" ? "text-muted line-through" : "text-text"}`}
+            >
+              {e.title}
+            </b>
+            <span className="truncate text-[12.5px] text-muted">
+              {e.source ? t("ui.from", { source: e.source }) : "—"}
+            </span>
             <span className="truncate text-[12.5px] font-mono">{scopeLabel(e)}</span>
-            <StatusChip tone={ADR_STATUS_TONE[e.status] ?? "neutral"}>{t(ADR_STATUS_LABEL[e.status] ?? e.status)}</StatusChip>
+            <StatusChip tone={ADR_STATUS_TONE[e.status] ?? "neutral"}>
+              {t(ADR_STATUS_LABEL[e.status] ?? e.status)}
+            </StatusChip>
             <span className="flex justify-end gap-1">
               <IconButton icon="edit" label={t("ui.edit")} size={32} onClick={() => props.onOpenEditor(e.path)} />
-              <select className="input sm max-w-[130px]" value={e.status} aria-label={t("ui.adr.status")} disabled={!!props.busy} onChange={(ev) => props.onStatus(e.id, ev.target.value)}>
-                {Object.keys(ADR_STATUS_LABEL).map((s) => <option key={s} value={s}>{t(ADR_STATUS_LABEL[s]!)}</option>)}
+              <select
+                className="input sm max-w-[130px]"
+                value={e.status}
+                aria-label={t("ui.adr.status")}
+                disabled={!!props.busy}
+                onChange={(ev) => props.onStatus(e.id, ev.target.value)}
+              >
+                {Object.keys(ADR_STATUS_LABEL).map((s) => (
+                  <option key={s} value={s}>
+                    {t(ADR_STATUS_LABEL[s]!)}
+                  </option>
+                ))}
               </select>
             </span>
           </DataTableRow>
@@ -102,7 +147,10 @@ function EntryTable(props: KnowledgeDesktopLayoutProps) {
   if (props.tab === "rule") {
     return (
       <DataTable>
-        <DataTableHead className="grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_150px_76px]" columns={[t("ui.title"), t("ui.rule"), t("ui.scope"), ""]} />
+        <DataTableHead
+          className="grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_150px_76px]"
+          columns={[t("ui.title"), t("ui.rule"), t("ui.scope"), ""]}
+        />
         {list.map((e) => (
           <DataTableRow key={e.id} className="grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_150px_76px]">
             <b className="truncate font-semibold">{e.title}</b>
@@ -110,7 +158,13 @@ function EntryTable(props: KnowledgeDesktopLayoutProps) {
             <span className="truncate text-[12.5px]">{scopeLabel(e)}</span>
             <span className="flex justify-end gap-0.5">
               <IconButton icon="edit" label={t("ui.edit")} size={32} onClick={() => props.onOpenEditor(e.path)} />
-              <IconButton icon="trash" label={t("ui.remove.2")} size={32} disabled={!!props.busy} onClick={() => props.onRemove("rule", e.id)} />
+              <IconButton
+                icon="trash"
+                label={t("ui.remove.2")}
+                size={32}
+                disabled={!!props.busy}
+                onClick={() => props.onRemove("rule", e.id)}
+              />
             </span>
           </DataTableRow>
         ))}
@@ -125,7 +179,13 @@ function EntryTable(props: KnowledgeDesktopLayoutProps) {
           <RichText inline text={e.body || e.title} />
           <span className="flex justify-end">
             <IconButton icon="edit" label={t("ui.edit")} size={32} onClick={() => props.onOpenEditor(e.path)} />
-            <IconButton icon="trash" label={t("ui.remove.2")} size={32} disabled={!!props.busy} onClick={() => props.onRemove("memory", e.id)} />
+            <IconButton
+              icon="trash"
+              label={t("ui.remove.2")}
+              size={32}
+              disabled={!!props.busy}
+              onClick={() => props.onRemove("memory", e.id)}
+            />
           </span>
         </DataTableRow>
       ))}
@@ -139,14 +199,29 @@ export function KnowledgeDesktopLayout(props: KnowledgeDesktopLayoutProps) {
     <div className="knowledge-page hidden min-w-0 flex-col gap-4 lg:flex" data-testid="knowledge-desktop">
       <PageHead title={t("ui.project.knowledge")} sub={t("ui.what.holds.for.every.card.in")}>
         {props.k.running ? (
-          <Button variant="danger" size={36} icon="stop" disabled={props.busy === "knowledge:stop"} onClick={props.onStop}>{t("ui.stop.the.agent")}</Button>
+          <Button
+            variant="danger"
+            size={36}
+            icon="stop"
+            disabled={props.busy === "knowledge:stop"}
+            onClick={props.onStop}
+          >
+            {t("ui.stop.the.agent")}
+          </Button>
         ) : (
-          <Button variant="neutral" size={36} icon="sparkle" onClick={props.onGenerate}>{t("ui.generate.with.the.agent")}</Button>
+          <Button variant="neutral" size={36} icon="sparkle" onClick={props.onGenerate}>
+            {t("ui.generate.with.the.agent")}
+          </Button>
         )}
-        <Button variant="primary" size={36} icon="plus" onClick={props.onNew}>{t("ui.new")}</Button>
+        <Button variant="primary" size={36} icon="plus" onClick={props.onNew}>
+          {t("ui.new")}
+        </Button>
       </PageHead>
       {props.k.running && (
-        <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-agent/35 bg-panel px-4 py-3" role="status">
+        <div
+          className="flex min-h-16 items-center gap-3 rounded-2xl border border-agent/35 bg-panel px-4 py-3"
+          role="status"
+        >
           <span className="size-2.5 animate-pulse rounded-full bg-agent" aria-hidden />
           <div>
             <div className="font-semibold">{t("ui.agent.working.2")}</div>
@@ -154,9 +229,17 @@ export function KnowledgeDesktopLayout(props: KnowledgeDesktopLayoutProps) {
           </div>
         </div>
       )}
-      <SegGroup label={t("ui.type")} value={props.tab} onChange={props.onTab} items={KNOWLEDGE_TABS.map((tab) => ({
-        k: tab.key, label: t(tab.label), icon: tabIcon(tab.key), count: listForKind(props.k, tab.key).length,
-      }))} />
+      <SegGroup
+        label={t("ui.type")}
+        value={props.tab}
+        onChange={props.onTab}
+        items={KNOWLEDGE_TABS.map((tab) => ({
+          k: tab.key,
+          label: t(tab.label),
+          icon: tabIcon(tab.key),
+          count: listForKind(props.k, tab.key).length,
+        }))}
+      />
       <Suggestions proposals={proposals} busy={props.busy} onAccept={props.onAccept} onDiscard={props.onDiscard} />
       <EntryTable {...props} />
       <p className="font-mono text-[11.5px] text-faint">{tabMeta(props.tab).where}</p>
