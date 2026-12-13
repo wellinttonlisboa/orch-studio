@@ -75,6 +75,15 @@ export function reviewQueryOptions(api: StudioApi, pid: string, card: string) {
   });
 }
 
+export function liveQueryOptions(api: StudioApi, pid: string, card: string) {
+  return queryOptions({
+    queryKey: queryKeys.live(pid, card),
+    queryFn: () => api.live(pid, card),
+    staleTime: 1_000,
+    retry: false,
+  });
+}
+
 export function knowledgeQueryOptions(api: StudioApi, pid: string) {
   return queryOptions({
     queryKey: queryKeys.knowledge(pid),

@@ -58,6 +58,13 @@ const HTTPValidationError = z
   .partial()
   .passthrough();
 const RelocateBody = z.object({ path: z.string() }).passthrough();
+const LiveFeedOut = z
+  .object({
+    running: z.boolean().default(false),
+    items: z.array(z.object({}).partial().passthrough()),
+  })
+  .partial()
+  .passthrough();
 
 export const schemas = {
   SessionOut,
@@ -69,6 +76,7 @@ export const schemas = {
   ValidationError,
   HTTPValidationError,
   RelocateBody,
+  LiveFeedOut,
 };
 
 const endpoints = makeApi([
@@ -141,6 +149,32 @@ const endpoints = makeApi([
     alias: "api_attention_api_attention_get",
     requestFormat: "json",
     response: AttentionResponse,
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/cards/:card/live",
+    alias: "api_card_live_api_projects__pid__cards__card__live_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+      {
+        name: "card",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: LiveFeedOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
   },
   {
     method: "get",

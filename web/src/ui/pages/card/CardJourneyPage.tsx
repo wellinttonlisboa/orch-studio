@@ -17,7 +17,7 @@ import { useStudio } from "../../context.tsx";
 import { RefsProvider } from "../../components/blocks.tsx";
 import { href, navigate } from "../../router/index.ts";
 import { t as tr } from "../../i18n/index.ts";
-import { LiveView } from "../Live.tsx";
+import { LivePage } from "../live/index.ts";
 import { ReviewPage } from "../review/index.ts";
 import { RefineScreen } from "../Refine.tsx";
 import {
@@ -92,7 +92,7 @@ export function CardJourneyPage({
         />
         <div className="card-page-body">
           {review && <ReviewPage pid={pid} card={card} at={review} />}
-          {live && <LiveView project={project} card={card} />}
+          {live && <LivePage project={project} card={card} />}
           {!review && !live && <CardMetrics card={card} screen={current} />}
           {!review && !live && current === "specify" && <RefineScreen {...props} />}
           {!review && !live && current === "plan" && <PlanningScreen {...props} />}

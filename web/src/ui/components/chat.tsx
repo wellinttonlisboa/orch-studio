@@ -7,7 +7,7 @@ import type { LiveEvent } from "../../domain/live.ts";
 import { useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 import { RefChip, RichText } from "./blocks.tsx";
-import { ToolBlock } from "../pages/Live.tsx";
+import { LiveToolBlock } from "../pages/live/live-tool-block.tsx";
 import { useWorkBlock } from "./new-menu.tsx";
 
 interface Props {
@@ -213,7 +213,7 @@ export function ChatPanel({
           </Fragment>
         ))}
         {view?.running && (
-          <div className="live-typing" aria-label={tr("O agente está trabalhando")}>
+          <div className="chat-agent-typing" aria-label={tr("O agente está trabalhando")}>
             <span />
             <span />
             <span />
@@ -311,11 +311,18 @@ function AgentTurn({ items, pid, root, live }: { items: ChatItem[]; pid: string;
     <>
       {blocks.map((b, i) =>
         Array.isArray(b) ? (
-          <ToolBlock key={i} events={b as LiveEvent[]} pid={pid} root={root} open={live && i === blocks.length - 1} />
+          <LiveToolBlock
+            key={i}
+            events={b as LiveEvent[]}
+            pid={pid}
+            root={root}
+            open={live && i === blocks.length - 1}
+            compact
+          />
         ) : b.event === "text" || (b.event === "result" && !texts && String(b.text ?? "").trim()) ? (
-          <div key={i} className="live-msg">
-            <span className="live-avatar">C</span>
-            <div className="live-bubble">
+          <div key={i} className="chat-agent-msg">
+            <span className="chat-agent-avatar">C</span>
+            <div className="chat-agent-bubble">
               <RichText text={String(b.text ?? "")} />
             </div>
           </div>

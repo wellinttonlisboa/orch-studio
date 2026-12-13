@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -63,6 +63,13 @@ class ReassignCardOwnerBody(BaseModel):
 class LiveActivity(BaseModel):
     card: str
     text: str
+
+
+class LiveFeedOut(BaseModel):
+    """Histórico ao vivo de um card (GET …/cards/{card}/live)."""
+
+    running: bool = False
+    items: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class ProjectSummaryExtra(BaseModel):

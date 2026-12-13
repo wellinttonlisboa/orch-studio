@@ -140,6 +140,57 @@
         }
       }
     },
+    "/api/projects/{pid}/cards/{card}/live": {
+      "get": {
+        "tags": [
+          "cards"
+        ],
+        "summary": "Api Card Live",
+        "operationId": "api_card_live_api_projects__pid__cards__card__live_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "card",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveFeedOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{pid}/stream": {
       "get": {
         "summary": "Project Stream",
@@ -430,6 +481,26 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LiveFeedOut": {
+        "properties": {
+          "running": {
+            "type": "boolean",
+            "title": "Running",
+            "default": false
+          },
+          "items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "title": "LiveFeedOut",
+        "description": "Histórico ao vivo de um card (GET …/cards/{card}/live)."
       },
       "LocateCandidate": {
         "properties": {
