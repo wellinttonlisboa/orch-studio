@@ -39,6 +39,34 @@ class AttentionResponse(BaseModel):
     total: int
 
 
+class NotificationItem(BaseModel):
+    id: str
+    pid: str
+    projectName: str
+    card: str
+    title: str
+    text: str
+    kind: Literal["you", "bad", "ok"]
+    type: str = Field(description="Rótulo curto do tipo de aviso")
+    since: str = ""
+    ageSeconds: float | None = None
+    day: str = ""
+    unread: bool = True
+    href: str
+
+
+class NotificationsResponse(BaseModel):
+    items: list[NotificationItem]
+    total: int
+    unread: int
+    actionUnread: int
+
+
+class NotificationsReadBody(BaseModel):
+    id: str | None = None
+    all: bool = False
+
+
 class LocateCandidate(BaseModel):
     path: str
     name: str

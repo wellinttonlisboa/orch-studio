@@ -900,6 +900,33 @@ export const attentionResponse = z.object({
   total: count,
 });
 
+export const notificationItem = z.object({
+  id: z.string(),
+  pid: text,
+  projectName: text,
+  card: text,
+  title: text,
+  text: text,
+  kind: z.enum(["you", "bad", "ok"]),
+  type: text,
+  since: text,
+  ageSeconds: z
+    .number()
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  day: text,
+  unread: z.boolean(),
+  href: z.string(),
+});
+
+export const notificationsResponse = z.object({
+  items: z.array(notificationItem),
+  total: count,
+  unread: count,
+  actionUnread: count,
+});
+
 export const terminal = z.object({
   id: z.string(),
   project: text,

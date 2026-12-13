@@ -27,6 +27,14 @@ export function attentionQueryOptions(api: StudioApi) {
   });
 }
 
+export function notificationsQueryOptions(api: StudioApi) {
+  return queryOptions({
+    queryKey: queryKeys.notifications,
+    queryFn: () => api.notifications(),
+    staleTime: 5_000,
+  });
+}
+
 export function profileQueryOptions(api: StudioApi, pid: string | null) {
   return queryOptions({
     queryKey: queryKeys.profile(pid),

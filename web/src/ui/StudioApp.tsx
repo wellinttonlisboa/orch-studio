@@ -27,6 +27,7 @@ import { href, navigate, routePid, useRoute } from "./router/index.ts";
 import { Empty } from "./components/common.tsx";
 import { usePrefs } from "./prefs.ts";
 import { useChromeStore } from "./chrome-store.ts";
+import { NotificationsPage } from "./pages/notifications/index.ts";
 
 export function StudioApp() {
   const route = useRoute();
@@ -130,7 +131,9 @@ export function StudioApp() {
         onRetry={() => window.location.reload()}
       />
     );
-  } else if (route.name === "projects" || route.name === "settings" || route.name === "notifications") {
+  } else if (route.name === "notifications") {
+    page = <NotificationsPage />;
+  } else if (route.name === "projects" || route.name === "settings") {
     page = <ProjectsPage />;
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
   else if (showDoctor) page = <DoctorPage project={project} />;

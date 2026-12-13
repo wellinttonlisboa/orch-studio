@@ -21,6 +21,7 @@ export interface InitStatus {
   log: string;
 }
 import type { AttentionResponse } from "../domain/attention.ts";
+import type { NotificationsResponse } from "../domain/notifications.ts";
 import type { FileContent, FileTree, FolderListing, Project, UpdateCheck, UpdateJob } from "../domain/project.ts";
 import type { SprintReport, Sprints } from "../domain/sprint.ts";
 
@@ -77,6 +78,8 @@ export interface Deploy {
 export interface StudioApi {
   session(): Promise<{ version: string; editor: string }>;
   attention(): Promise<AttentionResponse>;
+  notifications(): Promise<NotificationsResponse>;
+  markNotificationsRead(body: { id?: string; all?: boolean }): Promise<NotificationsResponse>;
   projects(): Promise<Project[]>;
   openProject(path: string): Promise<Project>;
   forgetProject(pid: string): Promise<void>;

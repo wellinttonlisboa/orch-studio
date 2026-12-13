@@ -16,7 +16,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .. import VERSION
 from ..infrastructure.live_feed import LiveFeed
 from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error
-from .schemas_api import AttentionResponse, LiveFeedOut, LocateResponse, RelocateBody, SessionOut
+from .schemas_api import (
+    AttentionResponse,
+    LiveFeedOut,
+    LocateResponse,
+    NotificationsReadBody,
+    NotificationsResponse,
+    RelocateBody,
+    SessionOut,
+)
 from .server import WEB_DIR, Studio
 
 
@@ -74,6 +82,23 @@ def create_app(studio: Studio) -> FastAPI:
         if not _trusted(studio, request):
             return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         status, data = guarded(studio, lambda: dispatch_get(studio, "/api/attention", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/notifications", response_model=NotificationsResponse, tags=["studio"])
+    async def api_notifications(request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/notifications", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/notifications/read", response_model=NotificationsResponse, tags=["studio"])
+    async def api_notifications_read(body: NotificationsReadBody, request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, "/api/notifications/read", body.model_dump(exclude_none=True), ""),
+        )
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/locate", response_model=LocateResponse, tags=["projects"])

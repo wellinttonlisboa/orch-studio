@@ -399,6 +399,10 @@ class Studio:
             from .attention import attention_view
 
             return attention_view(self)
+        if parts == ["notifications"]:
+            from .notifications import notifications_view
+
+            return notifications_view(self)
         if parts == ["projects"]:
             me = self._me()
             self.projects.claim(me.get("email", ""), me.get("name", ""))
@@ -551,6 +555,10 @@ class Studio:
                 body.get("model") or None,
                 reset=bool(body.get("reset")),
             )
+        if parts == ["notifications", "read"]:
+            from .notifications import notifications_mark_read
+
+            return notifications_mark_read(self, body)
         if parts == ["profile"]:
             c = self.profile_container(body.get("project"))
             name, email = body.get("name"), body.get("email")

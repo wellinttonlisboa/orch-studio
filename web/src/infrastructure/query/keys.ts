@@ -1,6 +1,7 @@
 export const queryKeys = {
   session: ["orch", "session"] as const,
   attention: ["orch", "attention"] as const,
+  notifications: ["orch", "notifications"] as const,
   projects: ["orch", "projects"] as const,
   profile: (pid: string | null) => ["orch", "profile", pid] as const,
   health: (pid: string) => ["orch", "health", pid] as const,
