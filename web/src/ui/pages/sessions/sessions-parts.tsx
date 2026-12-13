@@ -6,7 +6,7 @@ import { MenuContent, MenuItem, MenuLabel, MenuRoot, MenuTrigger } from "../../.
 import { buildTree, type FileContent, type FileTree } from "../../../domain/project.ts";
 import type { ChangedFile } from "../../../domain/change.ts";
 import type { SessionSummary } from "../../../domain/session.ts";
-import { refLabel, type ChatRef } from "../../components/chat.tsx";
+import type { ChatRef } from "../../components/chat.tsx";
 import { Empty } from "../../components/common.tsx";
 import { FileDiff } from "../../components/diff.tsx";
 import { useStudio } from "../../context.tsx";
@@ -17,8 +17,26 @@ import { highlightLines, languageFor } from "../../code.ts";
 import { href, Link, navigate } from "../../router/index.ts";
 import { ancestors, Node } from "../files/files-tree.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { Button } from "../../../shared/ui/ds/button.tsx";
+import { cn } from "../../../shared/lib/cn.ts";
 
 export const NEW = "new";
+
+export function SessionStatusDot({ state }: { state: string }) {
+  return (
+    <span
+      className={cn(
+        "size-2 shrink-0 rounded-full",
+        state === "running" && "animate-pulse bg-agent",
+        state === "open" && "bg-agent",
+        state === "committed" && "bg-ok",
+        state === "closed" && "bg-[#3a4468]",
+        state === "new" && "border border-dashed border-[#6b7394] bg-transparent",
+      )}
+      aria-hidden
+    />
+  );
+}
 
 export function ReadOnlyCommitBanner() {
   return (
@@ -31,10 +49,8 @@ export function ReadOnlyCommitBanner() {
         <DsIcon name="monitor" size={18} />
       </span>
       <div className="min-w-0">
-        <div className="text-[13.5px] font-semibold text-text">{t("ui.files.mobile.commit_on_desktop.title")}</div>
-        <div className="mt-0.5 text-[12.5px] leading-snug text-muted">
-          {t("ui.files.mobile.commit_on_desktop.text")}
-        </div>
+        <div className="text-sm font-semibold text-text">{t("ui.files.mobile.commit_on_desktop.title")}</div>
+        <div className="mt-0.5 text-xs leading-snug text-muted">{t("ui.files.mobile.commit_on_desktop.text")}</div>
       </div>
     </div>
   );
@@ -69,14 +85,19 @@ export function SessionSwitcher({
   return (
     <MenuRoot open={open} onOpenChange={setOpen}>
       <MenuTrigger asChild>
-        <button type="button" className="session-switch max-w-full">
-          <span className={`session-dot ${current ? sessionState(current) : "new"}`} />
-          {current && <span className="mono session-switch-id">{current.id}</span>}
-          <b>{current ? current.title || current.id : t("ui.new.session")}</b>
+        <button
+          type="button"
+          className="inline-flex h-9 max-w-full items-center gap-2 rounded-lg border border-line-2 bg-panel-2 px-3 text-sm text-text"
+        >
+          <SessionStatusDot state={current ? sessionState(current) : "new"} />
+          {current && <span className="font-mono text-xs text-sky-300">{current.id}</span>}
+          <b className="min-w-0 truncate font-semibold">
+            {current ? current.title || current.id : t("ui.new.session")}
+          </b>
           <Icon name="down" size={12} />
         </button>
       </MenuTrigger>
-      <MenuContent align="start" className="session-menu min-w-[320px]">
+      <MenuContent align="start" className="min-w-[320px]">
         <MenuItem disabled={!!blocked} title={blocked ?? undefined} onSelect={() => go(href.sessions(pid, NEW))}>
           <Icon name={blocked ? "lock" : "plus"} size={13} />
           <b>{t("ui.new.session")}</b>
@@ -88,10 +109,10 @@ export function SessionSwitcher({
             className={s.id === current?.id ? "bg-raised" : ""}
             onSelect={() => go(href.sessions(pid, s.id))}
           >
-            <span className={`session-dot ${sessionState(s)}`} />
-            <span className="font-mono text-[11.5px] text-faint">{s.id}</span>
+            <SessionStatusDot state={sessionState(s)} />
+            <span className="font-mono text-xs text-faint">{s.id}</span>
             <span className="min-w-0 flex-1 truncate">{s.title || s.id}</span>
-            <span className="text-[11.5px] text-faint">{t(stateLabel[sessionState(s)]!)}</span>
+            <span className="text-xs text-faint">{t(stateLabel[sessionState(s)]!)}</span>
           </MenuItem>
         ))}
       </MenuContent>
@@ -110,41 +131,47 @@ export function SessionRail({
 }) {
   const blocked = useWorkBlock(pid);
   return (
-    <aside className="session-rail" aria-label={t("ui.session")}>
-      <div className="session-rail-head">
-        <b>{t("ui.session")}</b>
-        <button
-          type="button"
-          className="btn primary sm"
+    <aside
+      className="flex w-[260px] shrink-0 flex-col overflow-auto border-r border-line bg-rail/50 min-h-0"
+      aria-label={t("ui.session")}
+    >
+      <div className="flex items-center gap-2 border-b border-line px-3 py-2.5">
+        <b className="flex-1 text-sm">{t("ui.session")}</b>
+        <Button
+          variant="primary"
+          size={32}
+          icon={blocked ? "lock" : "plus"}
           disabled={!!blocked}
           title={blocked ?? undefined}
           onClick={() => navigate(href.sessions(pid, NEW))}
         >
-          <Icon name={blocked ? "lock" : "plus"} size={13} />
           {t("ui.new.session")}
-        </button>
+        </Button>
       </div>
-      {list.length > 0 && <div className="session-rail-label">{t("ui.recent")}</div>}
-      <div className="session-rail-list">
+      {list.length > 0 && <div className="px-2.5 pb-1 pt-2 text-xs font-semibold text-faint">{t("ui.recent")}</div>}
+      <div className="flex flex-col gap-0.5 p-1.5 pb-6">
         {list.map((s) => {
           const on = s.id === current?.id;
           return (
             <button
               key={s.id}
               type="button"
-              className={`session-rail-item ${on ? "on" : ""}`}
+              className={cn(
+                "flex min-h-[60px] items-center gap-2 rounded-[10px] px-2.5 text-left",
+                on && "border-l-[3px] border-violet bg-raised",
+              )}
               onClick={() => navigate(href.sessions(pid, s.id))}
             >
-              <span className="min-w-0 flex-1 text-left">
-                <span className="mono block text-[11.5px] text-faint">{s.id}</span>
-                <span className="block truncate text-[13.5px] font-semibold">{s.title || s.id}</span>
-                <span className="block text-[11.5px] text-faint">
+              <span className="min-w-0 flex-1">
+                <span className="block font-mono text-xs text-faint">{s.id}</span>
+                <span className="block truncate text-sm font-semibold">{s.title || s.id}</span>
+                <span className="block text-xs text-faint">
                   {[s.createdBy && t("ui.opened.by", { who: s.createdBy }), when(s.createdAt)]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
               </span>
-              <span className={`session-dot shrink-0 ${sessionState(s)}`} />
+              <SessionStatusDot state={sessionState(s)} />
             </button>
           );
         })}
@@ -168,7 +195,7 @@ export function SessionMeta({
 }) {
   return (
     <>
-      <span className="faint hidden text-[12.5px] sm:inline">
+      <span className="hidden text-xs text-muted sm:inline">
         {summary
           ? [
               summary.createdBy && t("ui.opened.by", { who: summary.createdBy }),
@@ -183,7 +210,7 @@ export function SessionMeta({
           : t("ui.starts.with.the.first.message")}
       </span>
       {forCard && summary && (
-        <span className="faint hidden text-[12.5px] lg:inline">
+        <span className="hidden text-xs text-muted lg:inline">
           · {t("ui.adjusts.card.the.commit.happens.at", { card: summary.card })}{" "}
           <Link to={href.card(pid, summary.card, "implement")}>{t("ui.go.to.the.commit")}</Link>
         </span>
@@ -225,13 +252,9 @@ export function ProjectFiles({
       return n;
     });
   return (
-    <div className="session-tree">
+    <div className="flex flex-col">
       <SearchInput className="tree-filter" value={filter} onChange={setFilter} placeholder={t("ui.filter.files.2")} />
-      {!tree && (
-        <span className="faint" style={{ fontSize: 12.5, padding: 6 }}>
-          {t("ui.loading")}
-        </span>
-      )}
+      {!tree && <span className="p-1.5 text-xs text-muted">{t("ui.loading")}</span>}
       {root.children.map((n) => (
         <Node
           key={n.path}
@@ -299,19 +322,31 @@ export function CodeArea({
     return <Empty fill icon="files" title={t("ui.pick.a.file")} text={t("ui.open.any.file.on.the.left")} />;
   }
   return (
-    <div className="session-code-inner">
-      <div className="code-tabs">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-[42px] shrink-0 items-center gap-1 overflow-x-auto border-b border-line px-2">
         {tabs.map((tabPath) => (
-          <div key={tabPath} className={`code-tab ${tabPath === active ? "on" : ""}`} title={tabPath}>
-            <button className="code-tab-name" onClick={() => setActive(tabPath)}>
+          <div
+            key={tabPath}
+            className={cn(
+              "flex h-[30px] shrink-0 items-center rounded-md text-faint",
+              tabPath === active && "bg-[#131a33] text-text",
+            )}
+            title={tabPath}
+          >
+            <button
+              type="button"
+              className="flex h-[30px] items-center gap-1.5 border-0 bg-transparent px-3 text-xs text-inherit"
+              onClick={() => setActive(tabPath)}
+            >
               {tabPath.split("/").pop()}
               {(status[tabPath] || changes.some((c) => c.path === tabPath)) && (
-                <span className="code-tab-dot" aria-label={t("ui.modified")} />
+                <span className="size-1.5 rounded-full bg-you" aria-label={t("ui.modified")} />
               )}
             </button>
             {!readOnly && (
               <button
-                className="code-tab-close"
+                type="button"
+                className="mr-1 grid size-[22px] place-items-center rounded text-faint hover:bg-line-2 hover:text-text"
                 aria-label={t("ui.close.4", { name: tabPath })}
                 onClick={() => closeTab(tabPath)}
               >
@@ -320,7 +355,7 @@ export function CodeArea({
             )}
           </div>
         ))}
-        <span className="spacer" />
+        <span className="min-w-2 flex-1" />
         {change ? (
           <Segmented
             tabs
@@ -333,9 +368,7 @@ export function CodeArea({
             ]}
           />
         ) : (
-          <span className="faint" style={{ fontSize: 12 }}>
-            {t("ui.no.changes")}
-          </span>
+          <span className="text-xs text-muted">{t("ui.no.changes")}</span>
         )}
         <button className="btn sm" onClick={() => cite({ path: active })}>
           @ {t("ui.cite.in.chat")}
@@ -348,19 +381,21 @@ export function CodeArea({
         )}
       </div>
       {showDiff ? (
-        <div className="session-diff">
+        <div className="min-h-0 flex-1 overflow-auto p-3">
           <FileDiff key={change!.path} pid={pid} file={change!} theme={codeTheme} findings={[]} plan={false} />
         </div>
       ) : !file ? (
-        <div className="faint" style={{ padding: 18, fontSize: 13 }}>
-          {t("ui.loading")}
-        </div>
+        <div className="p-4 text-[13px] text-muted">{t("ui.loading")}</div>
       ) : file.binary || file.tooLarge ? (
         <Empty fill icon="files" title={file.binary ? t("ui.binary.file") : t("ui.file.too.large.to.show.here")} />
       ) : (
-        <div className="code session-file" role="region" aria-label={t("ui.contents.of", { path: file.path })}>
+        <div
+          className="code relative [&_.code-line.sel]:bg-[#12203a] [&_.code-line.sel]:shadow-[inset_3px_0_0_var(--agent)] [&_.code-line_.n]:cursor-pointer [&_.code-line_.n]:border-0 [&_.code-line_.n]:bg-transparent"
+          role="region"
+          aria-label={t("ui.contents.of", { path: file.path })}
+        >
           {sel && !readOnly && (
-            <div className="code-ask">
+            <div className="sticky top-2 z-[2] mb-2 ml-16 flex w-max gap-1.5 rounded-[10px] border border-[#2c3e5c] bg-[#131a33] p-1.5 shadow-[0_10px_30px_#00000080]">
               <button
                 className="btn primary sm"
                 onClick={() => {
@@ -406,31 +441,39 @@ export function CodeArea({
   );
 }
 
+const HOW_STEPS = [
+  "ui.browse.the.files.on.the.left",
+  "ui.ask.for.the.change.here.the",
+  "ui.adjust.by.talking.until.it.s",
+] as const;
+
 export function HowItWorks({ onPick }: { onPick: (text: string) => void }) {
   const examples = [t("ui.rename.the.saldo.class.to.balance"), t("ui.extract.the.statement.validation.into.its")];
   return (
-    <div className="session-how">
-      <b style={{ fontSize: 15 }}>{t("ui.how.a.session.works")}</b>
-      <ol>
-        <li>
-          <span>1</span>
-          {t("ui.browse.the.files.on.the.left")}
-        </li>
-        <li>
-          <span>2</span>
-          {t("ui.ask.for.the.change.here.the")}
-        </li>
-        <li>
-          <span>3</span>
-          {t("ui.adjust.by.talking.until.it.s")}
-        </li>
-      </ol>
-      <div className="col" style={{ gap: 6 }}>
-        <span className="faint" style={{ fontSize: 12 }}>
-          {t("ui.examples")}
-        </span>
+    <div className="mx-auto flex max-w-lg flex-col gap-4 py-2">
+      <b className="text-[15px] font-semibold">{t("ui.how.a.session.works")}</b>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {HOW_STEPS.map((key, i) => (
+          <div
+            key={key}
+            className="flex min-h-[120px] flex-col gap-2 rounded-2xl border border-line bg-panel p-3 text-left"
+          >
+            <span className="grid size-7 place-items-center rounded-lg border border-line-2 bg-raised text-xs font-semibold text-faint">
+              {i + 1}
+            </span>
+            <span className="text-xs leading-snug text-text-2">{t(key)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-xs text-muted">{t("ui.examples")}</span>
         {examples.map((e) => (
-          <button key={e} className="session-example" onClick={() => onPick(e)}>
+          <button
+            key={e}
+            type="button"
+            className="rounded-xl border border-line-2 bg-panel-2 px-3 py-2.5 text-left text-xs text-text-2 hover:border-[#3a4468] hover:text-text"
+            onClick={() => onPick(e)}
+          >
             {e}
           </button>
         ))}

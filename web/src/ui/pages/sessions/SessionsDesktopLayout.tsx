@@ -73,22 +73,25 @@ export function SessionsDesktopLayout({
   const changed = pendingCount(status);
 
   return (
-    <div className="session-ide hidden lg:flex" data-testid="sessions-desktop">
-      <header className="session-bar">
+    <div className="hidden h-full min-h-0 flex-col lg:flex" data-testid="sessions-desktop">
+      <header className="flex h-[54px] shrink-0 items-center gap-3 border-b border-line px-4">
         {summary && (
           <>
-            <span className="mono session-switch-id">{summary.id}</span>
-            <b className="min-w-0 truncate text-[13.5px] font-semibold">{summary.title || summary.id}</b>
+            <span className="font-mono text-xs text-sky-300">{summary.id}</span>
+            <b className="min-w-0 truncate text-sm font-semibold">{summary.title || summary.id}</b>
           </>
         )}
         <SessionMeta pid={pid} summary={summary} forCard={forCard} session={session} onClose={onCloseSession} />
       </header>
 
-      <div className="session-cols">
+      <div className="flex min-h-0 flex-1">
         <SessionRail pid={pid} current={summary} list={list} />
 
-        <div className="session-work">
-          <aside className="session-side" aria-label={t("ui.files.and.git")}>
+        <div className="flex min-h-0 min-w-0 flex-1">
+          <aside
+            className="flex w-[290px] shrink-0 flex-col overflow-auto border-r border-line p-2 pb-8 text-[13px]"
+            aria-label={t("ui.files.and.git")}
+          >
             <Segmented
               tabs
               className="aside-tabs"
@@ -125,9 +128,9 @@ export function SessionsDesktopLayout({
             )}
           </aside>
 
-          <section className="session-code" aria-label={t("ui.code")}>
+          <section className="flex min-w-0 flex-1 flex-col" aria-label={t("ui.code")}>
             {commit ? (
-              <div style={{ padding: 18, overflow: "auto", height: "100%" }}>
+              <div className="h-full overflow-auto p-4">
                 <GitViewer pid={pid} at={{ change: null, commit }} status={status} />
               </div>
             ) : (
@@ -145,7 +148,10 @@ export function SessionsDesktopLayout({
           </section>
         </div>
 
-        <section className="session-chat" aria-label={t("ui.chat.with.the.agent.2")}>
+        <section
+          className="flex w-[380px] shrink-0 flex-col border-l border-line min-h-0 [&_.chat]:static [&_.chat]:flex-1 [&_.chat]:max-h-none [&_.chat]:min-h-0 [&_.chat]:rounded-none [&_.chat]:border-0 [&_.chat]:bg-transparent"
+          aria-label={t("ui.chat.with.the.agent.2")}
+        >
           <ChatPanel
             pid={pid}
             root={project.path}
