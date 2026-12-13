@@ -13,6 +13,7 @@ export const href = {
   settings: (section?: string) => `/settings${section ? `?section=${encodeURIComponent(section)}` : ""}`,
   notifications: () => "/notifications",
   attention: () => "/attention",
+  more: (pid?: string | null) => (pid ? `/p/${encodeURIComponent(pid)}/more` : "/more"),
   doctor: (pid: string) => `/p/${encodeURIComponent(pid)}/doctor`,
   sessions: (pid: string, session?: string) =>
     `/p/${encodeURIComponent(pid)}/sessions${session ? `/${encodeURIComponent(session)}` : ""}`,
@@ -57,9 +58,11 @@ export function parseRoute(pathname: string, search: string): Route {
   }
   if (parts[0] === "notifications") return { name: "notifications" };
   if (parts[0] === "attention") return { name: "attention" };
+  if (parts[0] === "more") return { name: "more", pid: null };
 
   if (parts[0] === "p" && parts[1]) {
     const pid = parts[1];
+    if (parts[2] === "more") return { name: "more", pid };
     if (parts[2] === "doctor") return { name: "doctor", pid };
     if (parts[2] === "files") {
       const git = query.get("panel") === "git" ? { change: query.get("change"), commit: query.get("commit") } : null;

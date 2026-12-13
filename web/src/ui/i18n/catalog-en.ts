@@ -1870,6 +1870,8 @@ export const catalogEn = {
   "ui.several.modules.data.or.contracts": "several modules, data or contracts",
   "ui.severity": "Severity",
   "ui.shell.more": "More",
+  "ui.shell.more.sub": "Secondary routes and studio settings.",
+  "ui.shell.section.project": "This project",
   "ui.shell.section.general": "General",
   "ui.shell.swipe.hint": "Swipe sideways",
   "ui.shells.and.claude.code.in.tabs": "Shells and Claude Code, in tabs",

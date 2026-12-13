@@ -1886,6 +1886,8 @@ export const catalogEs = {
   "ui.several.modules.data.or.contracts": "varios módulos, datos o contratos",
   "ui.severity": "Severidad",
   "ui.shell.more": "Más",
+  "ui.shell.more.sub": "Rutas secundarias y ajustes del estudio.",
+  "ui.shell.section.project": "Este proyecto",
   "ui.shell.section.general": "General",
   "ui.shell.swipe.hint": "Desliza hacia el lado",
   "ui.shells.and.claude.code.in.tabs": "Shells y Claude Code, en pestañas",

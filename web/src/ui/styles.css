@@ -1556,6 +1556,15 @@ html[data-theme="light"] .color-scheme-dark {
   }
 }
 
+/* —— More (mobile) —— */
+.more-mobile .mobile-more-row:hover {
+  color: var(--text);
+}
+
+.more-mobile .mobile-more-row:active {
+  opacity: 0.9;
+}
+
 /* —— Card mobile detail —— */
 .card-page-body--mobile {
   flex: 1;
