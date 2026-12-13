@@ -361,7 +361,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
             <span
               className={statusDotClassName(
                 agents ? "bg-agent shadow-[0_0_8px_var(--color-agent)]" : "bg-[#4d5778]",
-                agents,
+                Boolean(agents),
               )}
             />
             {agents ? t("ui.agent.working.agents.working", { n: agents }) : t("ui.no.agent.running")}
@@ -390,7 +390,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
             className={`sb-item ${connected ? "text-ok-ink" : "off"}`}
             title={connected ? t("ui.receiving.live.updates") : t("ui.no.live.connection")}
           >
-            <span className={statusDotClassName(connected ? "bg-ok" : "bg-[#4d5778]", connected)} />
+            <span className={statusDotClassName(connected ? "bg-ok" : "bg-[#4d5778]", Boolean(connected))} />
             {connected ? t("ui.live") : t("ui.offline")}
           </span>
         )}
