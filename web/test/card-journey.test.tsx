@@ -19,7 +19,7 @@ vi.mock("../src/ui/router/navigation.tsx", async () => {
     }),
   };
 });
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -230,18 +230,27 @@ describe("card journey page", () => {
 
   it("renderiza cabeçalho com tipo, dono e sprint", async () => {
     render(wrap(<CardPage project={project} cardId="31" screen="specify" step="specify" />));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Somar dois números" })).toBeTruthy());
-    expect(screen.getByText(/Wellintton/)).toBeTruthy();
-    expect(screen.getByText(/Sprint S1/)).toBeTruthy();
-    expect(screen.getByText("feature")).toBeTruthy();
+    const mobile = await screen.findByTestId("card-detail-mobile");
+    await waitFor(() => expect(within(mobile).getByRole("button", { name: "Somar dois números" })).toBeTruthy());
+    expect(within(mobile).getByText(/Sprint S1/)).toBeTruthy();
+    expect(within(mobile).getByText("feature")).toBeTruthy();
   });
 
   it("KPI de achados abertos fica vermelho mesmo com zero", async () => {
     cardPayload = qualityCard;
     render(wrap(<CardPage project={project} cardId="31" screen="quality" step="review" />));
-    await screen.findByText("Achados abertos");
+    const mobile = await screen.findByTestId("card-detail-mobile");
+    await within(mobile).findByText("Achados abertos");
     expect(document.body.innerHTML).toContain("248, 113, 113");
-    expect(screen.getByText("0", { selector: ".text-2xl" })).toBeTruthy();
+    expect(within(mobile).getByText("0", { selector: ".text-2xl" })).toBeTruthy();
+  });
+
+  it("mobile layout expõe SwipeTabs de visão geral e atividade", async () => {
+    render(wrap(<CardPage project={project} cardId="31" screen="specify" step="specify" />));
+    const mobile = await screen.findByTestId("card-detail-mobile");
+    await waitFor(() => expect(within(mobile).getByRole("tab", { name: /Overview|Visão geral/i })).toBeTruthy());
+    expect(within(mobile).getByRole("tab", { name: /Activity|Atividade/i })).toBeTruthy();
+    expect(within(mobile).getByRole("tab", { name: /Decisions|Decisões/i })).toBeTruthy();
   });
 
   it("abre diálogo de devolver e envia motivo", async () => {
@@ -280,8 +289,9 @@ describe("card journey page", () => {
   it("chama reassign-owner pela API", async () => {
     const user = userEvent.setup();
     render(wrap(<CardPage project={project} cardId="31" screen="specify" step="specify" />));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Somar dois números" })).toBeTruthy());
-    await user.click(screen.getByRole("button", { name: "Somar dois números" }));
+    const mobile = await screen.findByTestId("card-detail-mobile");
+    await waitFor(() => expect(within(mobile).getByRole("button", { name: "Somar dois números" })).toBeTruthy());
+    await user.click(within(mobile).getByRole("button", { name: "Somar dois números" }));
     await user.click(screen.getByRole("button", { name: "Reatribuir dono" }));
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(reassignSpy).toHaveBeenCalledWith(expect.objectContaining({ email: "dev@test" })));

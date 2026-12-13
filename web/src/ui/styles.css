@@ -1556,6 +1556,142 @@ html[data-theme="light"] .color-scheme-dark {
   }
 }
 
+/* —— Card mobile detail —— */
+.card-page-body--mobile {
+  flex: 1;
+  padding: 12px 16px 24px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.card-mobile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 28px;
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
+}
+
+.card-mobile--tablet {
+  display: grid;
+  grid-template-columns: minmax(260px, 36%) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.card-mobile-tablet-side {
+  min-width: 0;
+}
+
+.card-mobile-main {
+  min-width: 0;
+}
+
+.card-mobile-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-mobile-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-mobile-head-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.card-mobile-view-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-mobile-overview .split {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-mobile-overview .wide,
+.card-mobile-overview .narrow {
+  max-width: none;
+  width: 100%;
+}
+
+.card-mobile-files-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .card-mobile-files-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    min-height: 280px;
+  }
+}
+
+.card-mobile-files-tree {
+  max-height: 240px;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 4px 0;
+}
+
+.card-mobile-file-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  text-align: left;
+}
+
+.card-mobile-file-row--on {
+  color: var(--text);
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+}
+
+.card-mobile-files-viewer {
+  min-height: 160px;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.card-mobile-files-code {
+  margin: 0;
+  font-size: 12px;
+}
+
+.card-mobile .card-journey {
+  padding-bottom: 4px;
+}
+
+@media (max-width: 1023px) {
+  .card-page-body {
+    padding: 20px 32px 24px;
+  }
+}
+
 /* —— Doctor (saúde do projeto) —— */
 .doctor-stack {
   display: flex;
