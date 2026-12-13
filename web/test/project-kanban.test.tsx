@@ -1,10 +1,10 @@
 /** @vitest-environment jsdom */
 import type { ReactNode } from "react";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { HomePage } from "../src/ui/pages/Home.tsx";
 import { StudioProvider } from "../src/ui/context.tsx";
@@ -222,9 +222,12 @@ describe("ProjectKanbanPage", () => {
     localStorage.setItem("orch:kanban-owner", "all");
     render(wrap(<HomePage project={project} newCard={false} />));
     expect(await screen.findByRole("heading", { name: "orch-demo" })).toBeTruthy();
-    await waitFor(() => expect(screen.getAllByText("Minha feature").length).toBeGreaterThan(0));
-    expect(screen.getAllByText("Precisa de você").length).toBeGreaterThan(0);
-    expect(screen.getByText("Card do colega")).toBeTruthy();
+    const desktop = await screen.findByTestId("kanban-desktop");
+    await waitFor(() =>
+      expect(within(desktop).getAllByText("Minha feature", { hidden: true }).length).toBeGreaterThan(0),
+    );
+    expect(within(desktop).getAllByText("Precisa de você", { hidden: true }).length).toBeGreaterThan(0);
+    expect(within(desktop).getByText("Card do colega", { hidden: true })).toBeTruthy();
   });
 
   it("Commitar fica âmbar com mudanças no git", async () => {
@@ -246,7 +249,11 @@ describe("ProjectKanbanPage", () => {
     boardPayload = [cardColAgent, cardDone];
     localStorage.setItem("orch:kanban-owner", "mine");
     render(wrap(<HomePage project={project} newCard={false} />));
-    expect(await screen.findByText("Sem cards seus")).toBeTruthy();
+    const mobile = await screen.findByTestId("kanban-mobile");
+    await waitFor(() => expect(within(mobile).getByText("Sem cards seus")).toBeTruthy());
+    expect(
+      within(await screen.findByTestId("kanban-desktop")).getByText("Sem cards seus", { hidden: true }),
+    ).toBeTruthy();
   });
 
   it("Ver todos ao aviso de colegas", async () => {
@@ -268,5 +275,52 @@ describe("ProjectKanbanPage", () => {
     const link = await screen.findByRole("button", { name: "Ver todos" });
     await user.click(link);
     expect(screen.getAllByText("Card do colega").length).toBeGreaterThan(0);
+  });
+});
+
+function mockViewportWidth(width: number) {
+  const listeners = new Set<() => void>();
+  Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: width });
+  window.matchMedia = (query: string) => {
+    const min = /min-width:\s*(\d+)px/.exec(query)?.[1];
+    const matches = min ? width >= Number(min) : false;
+    return {
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: (_: string, fn: () => void) => {
+        listeners.add(fn);
+      },
+      removeEventListener: (_: string, fn: () => void) => {
+        listeners.delete(fn);
+      },
+      addListener: (fn: () => void) => {
+        listeners.add(fn);
+      },
+      removeListener: (fn: () => void) => {
+        listeners.delete(fn);
+      },
+      dispatchEvent: () => true,
+    } as MediaQueryList;
+  };
+  for (const fn of listeners) fn();
+}
+
+describe("Kanban mobile layout", () => {
+  beforeEach(() => {
+    mockViewportWidth(390);
+  });
+
+  it("renders owner filter, filters sheet, and swipe column tabs", async () => {
+    localStorage.setItem("orch:kanban-owner", "all");
+    const user = userEvent.setup();
+    render(wrap(<HomePage project={project} newCard={false} />));
+    const mobile = await screen.findByTestId("kanban-mobile");
+    await waitFor(() => expect(within(mobile).getByRole("radio", { name: /Meus cards/i })).toBeTruthy());
+    expect(within(mobile).getByRole("radio", { name: /Todos/i })).toBeTruthy();
+    await user.click(within(mobile).getByRole("button", { name: /^Filtros/i }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    await waitFor(() => expect(within(mobile).getByText(/Agentes rodando/i)).toBeTruthy());
+    expect(within(mobile).getByText("Card do colega")).toBeTruthy();
   });
 });

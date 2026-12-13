@@ -42,23 +42,24 @@ import { useBoard, useProfile, useStudio } from "../../context.tsx";
 import { ControlBar } from "../../components/control-bar.tsx";
 import { NewButton, useWorkBlock } from "../../components/new-menu.tsx";
 import { relative } from "../../components/board.tsx";
-import { locale, money, t } from "../../i18n/index.ts";
+import { locale, money, t, type I18nKey } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { GROUP_KEY, KANBAN_LEGEND, OWNER_KEY, VIEW_KEY } from "./constants.ts";
 import { KanbanCard } from "./KanbanCard.tsx";
+import { KanbanMobileLayout, kanbanColumnLabel } from "./KanbanMobileLayout.tsx";
 import { NewCardDialog } from "../new-card/index.ts";
 import { ProjectSetupPanel } from "./ProjectSetupPanel.tsx";
 
 type KanbanView = "quadro" | "lista";
 type KanbanGroup = "estado" | "tipo";
 
-const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, string> = {
+const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, I18nKey> = {
   you: "ui.needs.you",
-  bad: "Com erro",
+  bad: "ui.with.errors",
   agent: "ui.agents.2",
   ok: "ui.shipped",
-  idle: "Parados",
+  idle: "ui.idle.or.waiting",
 };
 
 const SITUATION_BAR: Record<Exclude<KanbanSituationFilter, "all">, string> = {
@@ -283,23 +284,30 @@ export function ProjectKanbanPage({
 
   return (
     <div
-      className="kanban-page flex w-full flex-col gap-5 px-6 pb-10 pt-1.5 outline-none"
+      className="kanban-page flex w-full flex-col gap-5 px-4 pb-10 pt-3 outline-none lg:px-6 lg:pt-1.5"
       tabIndex={0}
       onKeyDown={onPageKey}
     >
-      <PageHead title={project.name} sub={sub || project.path} eyebrow={eyebrow}>
-        <Button variant="ghost" size={36} icon="code" onClick={() => studio.openInEditor(pid)}>
-          {t("ui.open.in.editor")}
-        </Button>
-        <Button variant={gitPending ? "you" : "ghost"} size={36} icon="branch" onClick={() => navigate(href.git(pid))}>
-          {gitPending ? t("ui.commit.2", { n: gitPending }) : t("ui.commit")}
-        </Button>
-        <NewButton pid={pid} />
-      </PageHead>
+      <div className="hidden lg:block">
+        <PageHead title={project.name} sub={sub || project.path} eyebrow={eyebrow}>
+          <Button variant="ghost" size={36} icon="code" onClick={() => studio.openInEditor(pid)}>
+            {t("ui.open.in.editor")}
+          </Button>
+          <Button
+            variant={gitPending ? "you" : "ghost"}
+            size={36}
+            icon="branch"
+            onClick={() => navigate(href.git(pid))}
+          >
+            {gitPending ? t("ui.commit.2", { n: gitPending }) : t("ui.commit")}
+          </Button>
+          <NewButton pid={pid} />
+        </PageHead>
+      </div>
 
       <ProjectSetupPanel pid={pid} />
 
-      <div className="flex w-full flex-wrap gap-3">
+      <div className="hidden w-full flex-wrap gap-3 lg:flex">
         {loading ? (
           [0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="min-w-0 flex-[1_1_150px]">
@@ -352,7 +360,44 @@ export function ProjectKanbanPage({
         )}
       </div>
 
-      <div className={`home-layout ${!loading ? "home-layout--side" : ""}`}>
+      <div className="lg:hidden">
+        <KanbanMobileLayout
+          pid={pid}
+          loading={loading}
+          columns={columns}
+          group={group}
+          pickGroup={pickGroup}
+          columnCards={(key) => columnCards(key)}
+          created={created}
+          developerName={(email) => developerName(email, summary?.developers)}
+          ownerScope={ownerScope}
+          pickOwner={pickOwner}
+          ownerCounts={ownerCounts}
+          situation={situation}
+          setSituation={setSituation}
+          counts={counts}
+          query={query}
+          setQuery={setQuery}
+          typeFilter={typeFilter}
+          setTypeFilter={setTypeFilter}
+          owners={owners}
+          setOwners={setOwners}
+          people={people}
+          peopleToken={peopleToken}
+          profileEmail={profileEmail}
+          studioToast={studio.toast}
+          filterRef={filterRef}
+          view={view}
+          pickView={pickView}
+          noMine={noMine}
+          pickOwnerAll={() => pickOwner("all")}
+          filteredCount={filtered.length}
+          boardCount={board.length}
+          listPanel={<KanbanList pid={pid} cards={filtered} developers={summary?.developers} />}
+        />
+      </div>
+
+      <div data-testid="kanban-desktop" className={`home-layout hidden lg:grid ${!loading ? "home-layout--side" : ""}`}>
         <div className="flex min-w-0 flex-col gap-5">
           {decisions.length > 0 && (
             <KanbanAttentionQueue
@@ -547,12 +592,12 @@ export function ProjectKanbanPage({
                 {columns.map((col) => {
                   const cs = columnCards(col.key);
                   return (
-                    <section key={String(col.key)} className="kanban-col" aria-label={t(col.title)}>
+                    <section key={String(col.key)} className="kanban-col" aria-label={kanbanColumnLabel(col.title)}>
                       <header className="kanban-col-head">
                         <span style={{ color: col.color, display: "grid" }}>
                           <DsIcon name={COL_ICON[col.icon] ?? "card"} size={14} />
                         </span>
-                        <span className="font-semibold">{t(col.title)}</span>
+                        <span className="font-semibold">{kanbanColumnLabel(col.title)}</span>
                         <span className="kanban-col-count">{cs.length}</span>
                         {col.wip !== undefined && cs.length > col.wip && (
                           <span className="kanban-col-wip" title={t("ui.wip.limit")}>
@@ -575,7 +620,7 @@ export function ProjectKanbanPage({
                             <span className="kanban-col-empty-icon">
                               <DsIcon name={COL_ICON[col.icon] ?? "card"} size={16} />
                             </span>
-                            <span>{t(col.empty)}</span>
+                            <span>{kanbanColumnLabel(col.empty)}</span>
                           </div>
                         )}
                       </div>
@@ -799,7 +844,7 @@ function KanbanList({
               <span className="font-mono text-xs">{c.id}</span>
               <span className="truncate font-medium">{c.title}</span>
             </span>
-            <StatusChip tone={tone}>{t(SITUATION_LABELS[kind])}</StatusChip>
+            <StatusChip tone={tone}>{t(SITUATION_LABELS[kind as Exclude<KanbanSituationFilter, "all">])}</StatusChip>
             <span className="truncate text-sm text-muted">{t(PHASE_LABEL[c.phase])}</span>
             <span className="truncate text-sm">{developerName(f.createdBy, developers)}</span>
             <span className="tabular-nums text-sm">{f.tests.total ? `${f.tests.passed}/${f.tests.total}` : "–"}</span>
