@@ -16,7 +16,7 @@ sys.path.insert(0, str(STUDIO_ROOT / "tests"))
 from fastapi.testclient import TestClient
 
 from orchstudio.interface.fastapi_app import create_app
-from orchstudio.interface.server import Studio, make_handler
+from orchstudio.interface.server import WEB_DIR, Studio, make_handler
 from sprint_fixture import analyzed, open_sprint
 from test_cli import Repo
 
@@ -180,6 +180,29 @@ class FastApiTest(unittest.TestCase):
         if os.name != "nt":
             mode = token_file.stat().st_mode & 0o777
             self.assertEqual(0o600, mode)
+
+    def test_pwa_manifest_and_service_worker(self):
+        web = Path(WEB_DIR)
+        created: list[Path] = []
+        fixtures = {
+            "manifest.webmanifest": '{"name":"Orch Studio","short_name":"Orch"}',
+            "sw.js": "// orch studio service worker\n",
+        }
+        for name, body in fixtures.items():
+            path = web / name
+            if not path.is_file():
+                path.write_text(body, encoding="utf-8")
+                created.append(path)
+        host = {"Host": f"127.0.0.1:{self.port}"}
+        manifest = self.client.get("/manifest.webmanifest", headers=host)
+        self.assertEqual(200, manifest.status_code)
+        self.assertIn("application/manifest+json", manifest.headers.get("content-type", ""))
+        self.assertIn("Orch Studio", manifest.text)
+        sw = self.client.get("/sw.js", headers=host)
+        self.assertEqual(200, sw.status_code)
+        self.assertIn("javascript", sw.headers.get("content-type", ""))
+        for path in created:
+            path.unlink(missing_ok=True)
 
     def _open_project(self):
         resp = self.client.post("/api/projects", headers=self.headers, json={"path": str(self.repo.path)})

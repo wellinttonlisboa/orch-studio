@@ -43,13 +43,14 @@ def _trusted(studio: Studio, request: Request) -> bool:
 
 def _static_types() -> dict[str, str]:
     return {
-        ".js": "text/javascript",
+        ".js": "text/javascript; charset=utf-8",
         ".css": "text/css",
         ".svg": "image/svg+xml",
         ".png": "image/png",
         ".woff2": "font/woff2",
         ".json": "application/json",
         ".ico": "image/x-icon",
+        ".webmanifest": "application/manifest+json",
     }
 
 
@@ -204,7 +205,7 @@ def create_app(studio: Studio) -> FastAPI:
                 headers={
                     "Content-Security-Policy": (
                         "default-src 'self'; img-src 'self' data:; "
-                        "style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'"
+                        "style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; worker-src 'self'"
                     )
                 },
             )
