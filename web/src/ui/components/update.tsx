@@ -217,7 +217,7 @@ export function UpdateDialog({
         job ? (
           job.state === "failed" ? (
             <>
-              <span className="bad" style={{ fontSize: 12.5 }}>
+              <span className="text-bad-ink" style={{ fontSize: 12.5 }}>
                 {t("ui.the.update.stopped.the.progress.shows")}
               </span>
               <Button variant="ghost" className="ml-auto" onClick={onClose}>
@@ -296,7 +296,7 @@ export function UpdateDialog({
             >
               <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
               <span style={{ flex: 1 }}>{p.name}</span>
-              <span className={p.filesOutdated ? "you" : "text-faint"} style={{ fontSize: 12 }}>
+              <span className={p.filesOutdated ? "text-you-ink" : "text-faint"} style={{ fontSize: 12 }}>
                 {p.filesOutdated
                   ? t("ui.files.2", { n: p.filesOutdated })
                   : t("ui.gets.whatever.the.new.version.brings")}
@@ -314,7 +314,7 @@ export function UpdateDialog({
         </fieldset>
       )}
       {error && (
-        <span className="bad" style={{ fontSize: 12.5 }}>
+        <span className="text-bad-ink" style={{ fontSize: 12.5 }}>
           {error}
         </span>
       )}
