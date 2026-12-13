@@ -49,7 +49,7 @@ export function ProjectNotFoundPage({ kind, pid, project }: ProjectNotFoundPageP
   const [searching, setSearching] = useState(false);
   const [candidates, setCandidates] = useState<{ path: string; name: string; reason: string }[] | null>(null);
 
-  const movedProject = kind === "moved" ? project : projects.find((p) => p.id === pid) ?? null;
+  const movedProject = kind === "moved" ? project : (projects.find((p) => p.id === pid) ?? null);
   const displayName = movedProject?.name ?? pid ?? "";
 
   const pickIds = useMemo(

@@ -165,8 +165,7 @@ export function StudioApp() {
         <Empty fill icon="spinner" title={t("ui.loading")} />
       </div>
     );
-  else if (project && !project.exists)
-    page = <ProjectNotFoundPage kind="moved" pid={pid} project={project} />;
+  else if (project && !project.exists) page = <ProjectNotFoundPage kind="moved" pid={pid} project={project} />;
   else if (pid && !project) page = <ProjectNotFoundPage kind="broken" pid={pid} project={null} />;
   else if (showDoctor && project) page = <DoctorPage project={project} />;
   else if (!project)
