@@ -12,7 +12,7 @@ import { FilesTreeNode } from "./files-tree.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
-import { selectClassName } from "../../../shared/ui/ds/legacy-choice.tsx";
+import { selectClassName } from "../../../shared/ui/ds/choice.tsx";
 
 export type FilesGitAt = { change: string | null; commit: string | null };
 

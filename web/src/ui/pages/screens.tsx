@@ -20,11 +20,7 @@ import type { LiveItem } from "../../application/ports.ts";
 import { Empty, Field, QuestionCard } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
-import {
-  checkChoiceClassName,
-  optionChoiceClassName,
-  radioChoiceClassName,
-} from "../../shared/ui/ds/legacy-choice.tsx";
+import { checkChoiceClassName, optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import type { ScreenProps } from "./card/screen-props.ts";

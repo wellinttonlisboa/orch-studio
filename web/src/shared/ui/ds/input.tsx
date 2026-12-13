@@ -5,7 +5,7 @@ type InputClassOptions = {
   textarea?: boolean;
 };
 
-/** Tailwind replacement for legacy `.input` / `textarea.input` / `.input.sm`. */
+/** Shared text field styles for inputs, textareas, and compact selects. */
 export function inputClassName(className?: string, options?: InputClassOptions) {
   const base =
     "w-full rounded-[10px] border border-line-2 bg-rail outline-none focus:border-[#4d5778] disabled:cursor-not-allowed disabled:opacity-55";

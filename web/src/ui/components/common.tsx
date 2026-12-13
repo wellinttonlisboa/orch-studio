@@ -8,7 +8,7 @@ import { highlight } from "../code.ts";
 import { usePrefs } from "../prefs.ts";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { cn } from "../../shared/lib/cn.ts";
-import { optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/legacy-choice.tsx";
+import { optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
 
 const md = new Marked({
   async: false,

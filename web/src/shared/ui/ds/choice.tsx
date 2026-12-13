@@ -1,6 +1,6 @@
 import { cn } from "../../lib/cn.ts";
 
-/** Card / question single-choice row (legacy `.option`). */
+/** Full-width selectable row for single-choice questions and verdict options. */
 export function optionChoiceClassName(on: boolean, className?: string) {
   return cn(
     "flex w-full min-h-10 items-center gap-2.5 rounded-[9px] border px-3 py-2 text-left text-[13.5px]",
@@ -10,12 +10,12 @@ export function optionChoiceClassName(on: boolean, className?: string) {
   );
 }
 
-/** Radio dot inside an option row (legacy `.radio`). */
+/** Radio indicator shown at the start of an option row. */
 export function radioChoiceClassName(on: boolean, className?: string) {
   return cn("size-3.5 shrink-0 rounded-full border-2 border-[#6b5f48]", on && "border-you bg-you", className);
 }
 
-/** Square checklist control (legacy `.check`). */
+/** Square toggle for multi-select checklists on card screens. */
 export function checkChoiceClassName(on: boolean, className?: string) {
   return cn(
     "grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-[#4d5778] bg-transparent p-0",
@@ -24,7 +24,7 @@ export function checkChoiceClassName(on: boolean, className?: string) {
   );
 }
 
-/** Compact native select (legacy `.select`). */
+/** Compact styled native `<select>` for toolbar filters. */
 export function selectClassName(className?: string) {
   return cn("h-7 rounded-lg border border-line bg-panel px-2 text-xs text-text-2", className);
 }

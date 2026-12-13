@@ -16,7 +16,7 @@ export {
   optionChoiceClassName,
   radioChoiceClassName,
   selectClassName,
-} from "./legacy-choice.tsx";
+} from "./choice.tsx";
 export { Count } from "./count.tsx";
 export { ProgressBar } from "./progress-bar.tsx";
 export { KpiCard } from "./kpi-card.tsx";
