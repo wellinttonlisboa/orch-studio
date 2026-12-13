@@ -158,7 +158,7 @@ class JiraTracker:
         q = query.strip().replace('"', '\\"')
         jql = f'summary ~ "{q}"'
         if open_only:
-            jql += ' AND statusCategory != Done'
+            jql += " AND statusCategory != Done"
         jql += " ORDER BY updated DESC"
         url = f"{self._api.replace('/issue', '/search')}?{urlencode({'jql': jql, 'maxResults': limit, 'fields': 'summary,issuetype'})}"
         issues = self._fetch(url, self._headers, None, None).get("issues") or []
