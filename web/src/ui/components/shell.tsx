@@ -255,7 +255,7 @@ export function TopBar({
                   <span key={id} className={`shell-topbar-tab tb-tab row ${on ? "on tb-tab-on" : ""}`}>
                     <Link to={href.card(pid, id)} className="row" style={{ gap: 8 }}>
                       <span className="dot" style={{ background: color(card) }} />
-                      <span className="mono" style={{ fontSize: 12 }}>
+                      <span className="font-mono" style={{ fontSize: 12 }}>
                         {id}
                       </span>
                       {card && (
@@ -365,7 +365,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
             </span>
           )}
         </Separated>
-        <span className="spacer" />
+        <span className="ml-auto" />
         {update?.available && (
           <button type="button" className="sb-item sb-btn sb-update" onClick={onAbout}>
             {t("ui.new.orch.version.2")}
@@ -425,7 +425,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
           </Link>
         )}
       </Separated>
-      <span className="spacer" />
+      <span className="ml-auto" />
       <TerminalsItem />
       {update?.available && (
         <button type="button" className="sb-item sb-btn sb-update" onClick={onAbout}>

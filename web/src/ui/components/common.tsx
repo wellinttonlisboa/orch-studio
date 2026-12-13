@@ -92,7 +92,7 @@ export function QuestionCard({
   const value = typed.trim() || picked;
   return (
     <div className="col" style={{ gap: 8, paddingTop: 12, borderTop: "1px solid #2a2414" }}>
-      <span className="mono" style={{ fontSize: 11.5, color: "#b9a67f" }}>
+      <span className="font-mono" style={{ fontSize: 11.5, color: "#b9a67f" }}>
         {question.id} · {question.document}
       </span>
       <span style={{ fontSize: 14, lineHeight: 1.45 }}>{question.question}</span>

@@ -156,11 +156,15 @@ export function ChatPanel({
           </span>
           <div className="col" style={{ gap: 2, minWidth: 0, flex: 1 }}>
             <b className="chat-title">{view?.title || start?.title || t("ui.chat.with.the.agent")}</b>
-            <span className="faint row" style={{ gap: 6, fontSize: 11.5 }}>
-              {view ? <span className="mono">{view.id}</span> : <span>{t("ui.the.session.opens.with.the.first")}</span>}
+            <span className="text-faint row" style={{ gap: 6, fontSize: 11.5 }}>
+              {view ? (
+                <span className="font-mono">{view.id}</span>
+              ) : (
+                <span>{t("ui.the.session.opens.with.the.first")}</span>
+              )}
               {(view?.card || start?.card) && (
                 <>
-                  · {t("ui.card")} <span className="mono">{view?.card || start?.card}</span>
+                  · {t("ui.card")} <span className="font-mono">{view?.card || start?.card}</span>
                 </>
               )}
               {(view?.task || start?.task) && <RefChip id={(view?.task || start?.task)!} />}
@@ -178,7 +182,7 @@ export function ChatPanel({
       <div className="chat-scroll" ref={box}>
         {!items.length && empty}
         {!items.length && !empty && (
-          <div className="chat-empty faint">
+          <div className="chat-empty text-faint">
             <Icon name="sparkle" size={16} />
             <span>{placeholder ?? t("ui.say.what.you.want.to.change")}</span>
           </div>
@@ -190,7 +194,7 @@ export function ChatPanel({
                 <div className="chat-bubble">
                   <RichText text={String(turn.ask.text ?? "")} />
                 </div>
-                <span className="faint chat-meta">
+                <span className="text-faint chat-meta">
                   {[turn.ask.by, when(String(turn.ask.ts ?? ""))].filter(Boolean).join(" · ")}
                 </span>
               </div>
@@ -215,7 +219,7 @@ export function ChatPanel({
       </div>
 
       {view?.status === "closed" ? (
-        <div className="chat-closed faint">{t("ui.session.closed")}</div>
+        <div className="chat-closed text-faint">{t("ui.session.closed")}</div>
       ) : (
         <form
           className="chat-input"
@@ -227,7 +231,7 @@ export function ChatPanel({
           {refs.length > 0 && (
             <div className="chat-refs">
               {refs.map((r, i) => (
-                <span key={`${r.path}-${r.from ?? 0}-${i}`} className="chat-ref mono" title={r.path}>
+                <span key={`${r.path}-${r.from ?? 0}-${i}`} className="chat-ref font-mono" title={r.path}>
                   @ {refLabel(r)}
                   <button
                     type="button"
@@ -267,17 +271,17 @@ export function ChatPanel({
                 <Icon name="lock" size={11} /> {blocked}
               </span>
             ) : (
-              <span className="faint" style={{ fontSize: 11.5 }}>
+              <span className="text-faint" style={{ fontSize: 11.5 }}>
                 {t("ui.the.agent.never.commits")}
               </span>
             )}
             {view?.running ? (
-              <button type="button" className="btn danger sm spacer" onClick={() => void stop()}>
+              <button type="button" className="btn danger sm ml-auto" onClick={() => void stop()}>
                 <Icon name="stop" size={12} />
                 {t("ui.stop")}
               </button>
             ) : (
-              <button type="submit" className="btn primary sm spacer" disabled={!text.trim() || busy || !!blocked}>
+              <button type="submit" className="btn primary sm ml-auto" disabled={!text.trim() || busy || !!blocked}>
                 <Icon name="send" size={12} />
                 {t("ui.send")}
               </button>

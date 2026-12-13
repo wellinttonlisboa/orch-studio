@@ -101,15 +101,15 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
                 ? t("ui.new.orch.version", { v: check.latest })
                 : t("ui.orch.has.new.changes")}
             </b>
-            <span className="update-pill mono">{t("ui.you.have", { v: check.current })}</span>
+            <span className="update-pill font-mono">{t("ui.you.have", { v: check.current })}</span>
           </div>
-          <span className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
+          <span className="text-muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
             {what}
           </span>
           {notes && check.notes.length > 0 && (
             <ul className="update-notes">
               {check.notes.map((n) => (
-                <li key={n} className={check.reason === "changes" ? "mono" : ""}>
+                <li key={n} className={check.reason === "changes" ? "font-mono" : ""}>
                   {n}
                 </li>
               ))}
@@ -258,13 +258,13 @@ export function UpdateDialog({
               <span style={{ flex: 1 }}>
                 {t(STEP_LABEL[s.id])}
                 {s.detail && s.status !== "failed" ? (
-                  <span className="faint">
+                  <span className="text-faint">
                     {" "}
                     · {s.detail === "waiting for agents" ? t("ui.waiting.for.the.agents.to.finish") : s.detail}
                   </span>
                 ) : null}
               </span>
-              <span className="faint mono" style={{ fontSize: 12 }}>
+              <span className="text-faint font-mono" style={{ fontSize: 12 }}>
                 {s.status === "done" ? `${s.seconds} s` : s.status === "running" ? t("ui.now") : ""}
               </span>
             </li>
@@ -292,7 +292,7 @@ export function UpdateDialog({
             <label key={p.id} className="row" style={{ gap: 10, fontSize: 13.5, flexWrap: "nowrap" }}>
               <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
               <span style={{ flex: 1 }}>{p.name}</span>
-              <span className={p.filesOutdated ? "you" : "faint"} style={{ fontSize: 12 }}>
+              <span className={p.filesOutdated ? "you" : "text-faint"} style={{ fontSize: 12 }}>
                 {p.filesOutdated
                   ? t("ui.files.2", { n: p.filesOutdated })
                   : t("ui.gets.whatever.the.new.version.brings")}
@@ -300,11 +300,11 @@ export function UpdateDialog({
             </label>
           ))}
           {!prepared.length && (
-            <span className="faint" style={{ fontSize: 12.5 }}>
+            <span className="text-faint" style={{ fontSize: 12.5 }}>
               {t("ui.no.project.prepared.for.orch.yet")}
             </span>
           )}
-          <span className="faint" style={{ fontSize: 12, lineHeight: 1.5 }}>
+          <span className="text-faint" style={{ fontSize: 12, lineHeight: 1.5 }}>
             {t("ui.only.orch.studio.files.change.each")}
           </span>
         </fieldset>

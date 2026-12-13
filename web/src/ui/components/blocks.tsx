@@ -95,7 +95,7 @@ function linkify(html: string, refs: Refs | null): string {
         const kind = kindOf(id);
         const label = KIND_LABEL[kind] ? tr(KIND_LABEL[kind]! as import("../i18n/index.ts").I18nKey) : id;
         const to = refs ? refHref(refs, id) : null;
-        return `<span class="ref-chip mono k-${kind.toLowerCase()}${to ? " link" : ""}"${to ? ` data-to="${ESC(to)}"` : ""} title="${ESC(to ? tr("ui.open.3", { kind: label, id }) : label)}">${id}</span>`;
+        return `<span class="ref-chip font-mono k-${kind.toLowerCase()}${to ? " link" : ""}"${to ? ` data-to="${ESC(to)}"` : ""} title="${ESC(to ? tr("ui.open.3", { kind: label, id }) : label)}">${id}</span>`;
       });
     })
     .join("");
@@ -166,7 +166,7 @@ export function RefChip({ id }: { id: string }) {
   const refs = useContext(RefsContext);
   const kind = kindOf(id);
   const label = KIND_LABEL[kind] ? tr(KIND_LABEL[kind]! as import("../i18n/index.ts").I18nKey) : id;
-  const cls = `ref-chip mono k-${kind.toLowerCase()}`;
+  const cls = `ref-chip font-mono k-${kind.toLowerCase()}`;
   const to = refs ? refHref(refs, id) : null;
   if (!to)
     return (
@@ -254,7 +254,7 @@ export function Item({
         <Icon name="chevron" size={13} className={open ? "rot" : undefined} />
         <span>{title}</span>
         {count != null && (
-          <span className="faint" style={{ marginLeft: "auto", fontSize: 12 }}>
+          <span className="text-faint" style={{ marginLeft: "auto", fontSize: 12 }}>
             {count}
           </span>
         )}
@@ -274,7 +274,7 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
         <span className="label">{tr("ui.your.answer")}</span>
         <Markdown text={a.text} />
         {(a.by || a.day) && (
-          <span className="faint" style={{ fontSize: 11.5 }}>
+          <span className="text-faint" style={{ fontSize: 11.5 }}>
             {[a.by, a.day].filter(Boolean).join(" · ")}
           </span>
         )}
@@ -696,7 +696,7 @@ export function DocSections({
         <span className={`chip ${doc.status === "approved" ? "ok" : "you"}`}>
           {doc.status === "approved" ? tr("ui.approved.2") : tr("ui.draft")}
         </span>
-        <button className="btn sm spacer" onClick={onRead}>
+        <button className="btn sm ml-auto" onClick={onRead}>
           <Icon name="read" size={13} />
           {tr("ui.read.the.whole.document")}
         </button>
@@ -723,7 +723,7 @@ export function DocSections({
         </Item>
       ))}
       {!sections.length && (
-        <span className="faint" style={{ padding: "0 18px 16px", fontSize: 13 }}>
+        <span className="text-faint" style={{ padding: "0 18px 16px", fontSize: 13 }}>
           {tr("ui.the.agent.hasn.t.written.this")}
         </span>
       )}

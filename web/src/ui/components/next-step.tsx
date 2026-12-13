@@ -34,7 +34,7 @@ export function NextStep({ pid, card, next }: { pid: string; card: CardDetail; n
       <div className="col" style={{ gap: 3, flex: 1, minWidth: 0 }}>
         <span className="label">{t("ui.next.step")}</span>
         <h2 style={{ fontSize: 17 }}>{next.title}</h2>
-        <span className="muted" style={{ fontSize: 13 }}>
+        <span className="text-muted" style={{ fontSize: 13 }}>
           {next.text}
         </span>
       </div>

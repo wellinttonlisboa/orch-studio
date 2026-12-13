@@ -61,7 +61,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
       <div className="flex items-end gap-2.5">
         <div className="col flex flex-1 flex-col gap-0.5">
           <h1 className="text-[28px] font-bold">{t("ui.terminal")}</h1>
-          <span className="muted">{t("ui.shells.in.your.home.folder.projects")}</span>
+          <span className="text-muted">{t("ui.shells.in.your.home.folder.projects")}</span>
         </div>
       </div>
       <div className="card">
@@ -81,7 +81,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
       <div className="flex items-end gap-2.5">
         <div className="col flex flex-1 flex-col gap-0.5">
           <h1 className="text-[28px] font-bold">{t("ui.terminal")}</h1>
-          <span className="muted">{t("ui.shells.in.your.home.folder.projects")}</span>
+          <span className="text-muted">{t("ui.shells.in.your.home.folder.projects")}</span>
         </div>
         <button type="button" className="btn primary glow" onClick={() => setPicking(true)}>
           <Icon name="plus" size={16} stroke={2.2} />
@@ -139,7 +139,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                       {hub.running(termInfo.id) && <RunningDot />}
                       <span className="col flex min-w-0 flex-1 flex-col gap-0 leading-tight">
                         <b className="min-w-0 truncate font-semibold">{nameOf(termInfo.project)}</b>
-                        <span className="mono faint truncate text-xs">{termInfo.title}</span>
+                        <span className="font-mono text-faint truncate text-xs">{termInfo.title}</span>
                       </span>
                       <button
                         type="button"
@@ -164,7 +164,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                   <Icon name="plus" size={15} />
                 </button>
               </div>
-              <span className="spacer" />
+              <span className="ml-auto" />
               <BarButton
                 icon="split"
                 label={split ? t("ui.unsplit") : t("ui.split.side.by.side")}
@@ -188,7 +188,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
           ) : current ? (
             <>
               <div className="flex min-h-[46px] items-center gap-2.5 border-b border-line px-3 py-2 pl-4 text-[12.5px]">
-                <span className="faint">{nameOf(current.project)}</span>
+                <span className="text-faint">{nameOf(current.project)}</span>
                 <Icon name={kindIcon(current)} size={13} />
                 <b className="truncate text-[13px] font-semibold" title={current.cwd}>
                   {shortPath(current.cwd)}
@@ -198,7 +198,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                     #{current.card}
                   </Link>
                 )}
-                <span className="spacer" />
+                <span className="ml-auto" />
                 <BarButton
                   icon="stop"
                   label={t("ui.stop.the.command.ctrl.c")}
