@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { firstTime, isAvailable, label, layer, own } from "../src/domain/models.ts";
 import { modelSettings as schema } from "../src/infrastructure/schemas.ts";

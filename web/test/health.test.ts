@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { automatic, healthTone, ordered, state } from "../src/domain/health.ts";
 import { EMAIL, initials } from "../src/domain/profile.ts";
