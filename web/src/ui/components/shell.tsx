@@ -606,7 +606,7 @@ function ProjectMenu({ project }: { project: Project | null }) {
               <span className="menu-mark">
                 <Icon name="gear" size={13} />
               </span>
-              {tr("Gerenciar projetos")}
+              {tr("Ver todos os projetos")}
             </button>
           )}
         </div>
