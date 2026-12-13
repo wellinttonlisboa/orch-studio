@@ -46,7 +46,7 @@ import {
   useSummariesMap,
 } from "../../context.tsx";
 import { Dialog } from "../../components/common.tsx";
-import { HealthDialog } from "../../components/health.tsx";
+import { HealthDialog } from "../doctor/index.ts";
 import { Spark } from "../../components/spark.tsx";
 import { money, t as tr } from "../../i18n/index.ts";
 import { href, Link, navigate } from "../../router/index.ts";

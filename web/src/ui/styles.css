@@ -1265,6 +1265,42 @@ html[data-theme="light"] .color-scheme-dark {
   }
 }
 
+/* —— Doctor (saúde do projeto) —— */
+.doctor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.doctor-stack--loading {
+  min-height: 360px;
+}
+
+.doctor-checks-grid {
+  grid-template-columns: 30px 170px minmax(0, 1fr) 150px 170px;
+  align-items: center;
+}
+
+.doctor-pulse {
+  animation: doctor-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes doctor-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doctor-pulse {
+    animation: none;
+  }
+}
+
 /* —— Revisão do card —— */
 .review-stack {
   display: flex;

@@ -22,7 +22,7 @@ import { Button as DsButton } from "../../shared/ui/ds/button.tsx";
 import { RailTip } from "./rail-tip.tsx";
 import { href, Link, navigate, routePid, useRoute, type Route } from "../router/index.ts";
 import { OPEN_PROJECT_EVENT } from "../pages/Projects.tsx";
-import { HealthDialog } from "./health.tsx";
+import { HealthDialog } from "../pages/doctor/index.ts";
 import { Notifications } from "./notifications.tsx";
 import { useTerminals } from "../pages/Terminal.tsx";
 import { useUpdateCheck } from "./update.tsx";

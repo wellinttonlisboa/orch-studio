@@ -5128,101 +5128,6 @@ a.chip.adr.link {
   color: var(--bad-ink);
 }
 
-/* orch doctor: the stopped project (one message, like an empty terminal) and the items of the health dialog */
-.stopped-page {
-  height: 100%;
-  box-sizing: border-box;
-  padding-bottom: 14px;
-}
-.stopped-panel {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 16px;
-  border: 1px solid var(--line-2);
-  background: #0a0e1ef0;
-}
-.health-btn.bad.attn {
-  box-shadow: 0 0 0 4px #f8717122;
-}
-.health-btn.unknown.attn {
-  color: var(--you);
-  box-shadow: 0 0 0 4px #f5a52422;
-}
-.health-group {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-  background: #0d1224;
-}
-.health-group-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  background: #0b1020;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-}
-.health-group-head b {
-  flex: 1;
-}
-.health-group-head .faint {
-  font-size: 12px;
-}
-.health-row {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
-}
-.health-row:last-child {
-  border-bottom: 0;
-}
-.health-row b {
-  font-size: 13.5px;
-}
-.health-mark {
-  width: 22px;
-  height: 22px;
-  border-radius: 11px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  margin-top: 1px;
-}
-.health-mark.ok {
-  background: #4ade801f;
-  color: var(--ok);
-}
-.health-mark.fail {
-  background: #f871711f;
-  color: var(--bad);
-}
-.health-mark.warn {
-  background: #f5a5241f;
-  color: var(--you);
-}
-.health-cmd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #070a16;
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  padding: 4px 4px 4px 10px;
-  max-width: 100%;
-}
-.health-cmd code {
-  flex: 1;
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 @media (max-width: 760px) {
   .profile-fields,
   .profile-facts {
@@ -6997,72 +6902,11 @@ button.stat {
   border-color: #3a4468;
   color: var(--text);
 }
-.health-btn.ok {
-  color: var(--ok);
-}
-.health-btn.warn {
-  color: var(--you);
-}
-.health-btn.bad {
-  color: #f87171;
-  border-color: #5b2330;
-}
-.health-btn.ok:hover {
-  border-color: #1f5135;
-}
-.health-btn.warn:hover {
-  border-color: #5c4513;
-}
-.health-btn.bad:hover {
-  background: #241318;
-}
 .top-dot.warn {
   background: var(--you);
 }
 .top-dot.bad {
   background: #f87171;
-}
-.health-summary {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line-2);
-  background: #111832;
-}
-.health-summary-mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  flex: none;
-}
-.health-summary.ok {
-  border-color: #1f5135;
-  background: #0f1f17;
-}
-.health-summary.ok .health-summary-mark {
-  background: #14532d;
-  color: #86efac;
-}
-.health-summary.warn {
-  border-color: #5c4513;
-  background: #1c1810;
-}
-.health-summary.warn .health-summary-mark {
-  background: #3a2e14;
-  color: #fbbf24;
-}
-.health-summary.bad {
-  border-color: #5b2330;
-  background: #1f1016;
-}
-.health-summary.bad .health-summary-mark {
-  background: #3b1219;
-  color: #fca5a5;
 }
 .menu-block {
   display: flex;
@@ -7278,16 +7122,6 @@ span.pround {
   background: #1a2142;
   color: var(--muted);
   margin-bottom: 4px;
-}
-
-/* not checked yet: nothing failed, the doctor still has to run */
-.health-summary.unknown {
-  border-color: #5c4513;
-  background: #1d170b;
-}
-.health-summary.unknown .health-summary-mark {
-  background: #3a2c0c;
-  color: var(--you);
 }
 
 /* the update releases Orch Studio skills that changed first */
