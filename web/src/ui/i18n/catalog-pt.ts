@@ -867,6 +867,9 @@ export const catalogPt = {
   "ui.files.changes.tab": "Alterações",
   "ui.files.mobile.commit_on_desktop.text": "No celular você confere arquivos e diffs.",
   "ui.files.mobile.commit_on_desktop.title": "Commit e push ficam no computador",
+  "ui.knowledge.mobile.edit_on_desktop.text":
+    "No celular você vê sugestões e aceita o que fizer sentido. Editar arquivos no repositório e remover entradas fica no computador.",
+  "ui.knowledge.mobile.edit_on_desktop.title": "Ajustes finos ficam no computador",
   "ui.files.optional": "Arquivos (opcional)",
   "ui.files.show.up.here.once.this": "Os arquivos aparecem aqui quando a implementação desta task começar.",
   "ui.files.that.changed.without.being.in":
