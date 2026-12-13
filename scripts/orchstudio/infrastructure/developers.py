@@ -36,16 +36,19 @@ def _write_json(path: Path, data) -> None:
 
 class FileIdentityStore:
     def __init__(self, home: Path):
-        self.path = home / "identity.json"
+        from .local_db import LocalDatabase
+        from .machine_settings import MachineSettingsStore
+
+        self._settings = MachineSettingsStore(LocalDatabase(home / "orch.db"))
 
     def load(self) -> Identity | None:
-        data = _read_json(self.path, None)
+        data = self._settings.load("identity")
         if not isinstance(data, dict) or not data.get("client"):
             return None
         return Identity.from_dict(data)
 
     def save(self, identity: Identity) -> None:
-        _write_json(self.path, identity.to_dict())
+        self._settings.save("identity", identity.to_dict())
 
 
 class SystemFacts:
@@ -112,19 +115,20 @@ class JsonSprintStore:
 
 
 class JsonModelSettings:
-    """The developer's own model settings on this machine (<config>/models.json) and which models this Claude Code
-    can use (<config>/models-available.json, written by `orch models check`)."""
+    """Model settings of this machine in ~/.config/orch/orch.db (key models / models_available)."""
 
     def __init__(self, home: Path):
-        self.path = home / "models.json"
-        self.available_path = home / "models-available.json"
+        from .local_db import LocalDatabase
+        from .machine_settings import MachineSettingsStore
+
+        self._settings = MachineSettingsStore(LocalDatabase(home / "orch.db"))
 
     def load(self) -> dict:
-        data = _read_json(self.path, {})
+        data = self._settings.load("models")
         return data if isinstance(data, dict) else {}
 
     def save(self, data: dict) -> None:
-        _write_json(self.path, data)
+        self._settings.save("models", data)
 
     def choice(self):
         from ..domain.models import Choice
@@ -132,8 +136,8 @@ class JsonModelSettings:
         return Choice.from_dict(self.load())
 
     def available(self) -> dict:
-        data = _read_json(self.available_path, {})
+        data = self._settings.load("models_available")
         return data if isinstance(data, dict) else {}
 
     def save_available(self, data: dict) -> None:
-        _write_json(self.available_path, data)
+        self._settings.save("models_available", data)

@@ -206,6 +206,8 @@ class ModelSettings:
 
         with ThreadPoolExecutor(max_workers=len(NAMES)) as pool:
             models = dict(pool.map(probe, NAMES))
-        data = {"checked_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"), "models": models}
+        from ...domain.timeutil import utc_now_iso
+
+        data = {"checked_at": utc_now_iso(), "models": models}
         self._personal.save_available(data)
         return data

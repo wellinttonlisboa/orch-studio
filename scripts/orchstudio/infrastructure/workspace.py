@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 import platform
 import shutil
@@ -83,117 +82,36 @@ def project_id(path: Path) -> str:
     return f"{slug}-{hashlib.sha1(str(path).encode()).hexdigest()[:6]}"
 
 
-def projects_json_sync_enabled(env: dict | None = None) -> bool:
-    """While true (default), gravamos também em projects.json. Desligue com ORCH_PROJECTS_JSON_SYNC=0."""
-    env = env if env is not None else dict(os.environ)
-    return env.get("ORCH_PROJECTS_JSON_SYNC", "1").strip().lower() not in ("0", "false", "no", "off")
-
-
 class ProjectRegistry:
-    """Projetos abertos no Orch Studio. Leitura primária no SQLite (~/.config/orch/orch.db), com fallback em projects.json."""
+    """Projetos abertos no Orch Studio (~/.config/orch/orch.db)."""
 
     def __init__(self, home: Path, env: dict | None = None):
         self._home = home
-        self._file = home / "projects.json"
         self._env = env if env is not None else dict(os.environ)
         from .local_db import LocalDatabase
 
         self._db = LocalDatabase(home / "orch.db")
-        self._import_json_if_needed()
-
-    def _import_json_if_needed(self) -> None:
-        try:
-            if self._db.open_project_count() > 0:
-                return
-        except sqlite3.Error:
-            return
-        rows = self._load_json()
-        if not rows:
-            return
-        try:
-            self._save_db(self._fill_missing_owners(rows))
-        except sqlite3.Error:
-            pass
-
-    def _load_json(self) -> list[Project]:
-        try:
-            data = json.loads(self._file.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            return []
-        return self._parse_project_list(data)
-
-    def _fill_missing_owners(self, projects: list[Project]) -> list[Project]:
-        if not any(not p.owner for p in projects):
-            return projects
-        from .migrations import LEGACY_OWNER_FALLBACK, LEGACY_OWNER_NAME_FALLBACK, resolve_machine_owner
-
-        con = sqlite3.connect(self._home / "orch.db")
-        try:
-            email, name = resolve_machine_owner(con, self._home, env=self._env)
-        finally:
-            con.close()
-        if not email:
-            email, name = LEGACY_OWNER_FALLBACK, LEGACY_OWNER_NAME_FALLBACK
-        return [
-            p if p.owner else Project(p.id, p.name, p.path, p.opened_at, developer_id(email), name or p.owner_name)
-            for p in projects
-        ]
-
-    def _parse_project_list(self, data: object) -> list[Project]:
-        out = []
-        for item in data if isinstance(data, list) else []:
-            if is_studio_source(Path(str(item.get("path", "")))):
-                continue  # the orch-studio folder is never a project (it was opened as one before 1.31.1)
-            try:
-                out.append(
-                    Project(
-                        str(item["id"]),
-                        str(item["name"]),
-                        str(item["path"]),
-                        float(item.get("opened_at", 0)),
-                        str(item.get("owner") or ""),
-                        str(item.get("owner_name") or ""),
-                    )
-                )
-            except (KeyError, TypeError, ValueError):
-                continue
-        return out
-
-    def _save_json(self, projects: list[Project]) -> None:
-        self._file.parent.mkdir(parents=True, exist_ok=True)
-        self._file.write_text(json.dumps([asdict(p) for p in projects], ensure_ascii=False, indent=2), encoding="utf-8")
 
     def _save_db(self, projects: list[Project]) -> None:
         self._db.replace_open_projects([asdict(p) for p in projects])
 
     def _row_to_project(self, r: dict) -> Project:
+        from .local_db import opened_at_epoch
+
         return Project(
             str(r["id"]),
             str(r["name"]),
             str(r["path"]),
-            float(r.get("opened_at") or 0),
+            opened_at_epoch(r.get("opened_at")),
             developer_id(str(r.get("owner") or "")),
             str(r.get("owner_name") or ""),
         )
 
-    def _load_db(self) -> list[Project]:
+    def _load(self) -> list[Project]:
         return [self._row_to_project(r) for r in self._db.list_open_projects()]
 
-    def _load(self) -> list[Project]:
-        try:
-            return self._load_db()
-        except (OSError, sqlite3.Error):
-            return self._load_json()
-
     def _save(self, projects: list[Project]) -> None:
-        db_ok = False
-        try:
-            self._save_db(projects)
-            db_ok = True
-        except (OSError, sqlite3.Error):
-            pass
-        if projects_json_sync_enabled(self._env) or not db_ok:
-            self._save_json(projects)
+        self._save_db(projects)
 
     def all(self) -> list[Project]:
         return sorted(self._load(), key=lambda p: -p.opened_at)
@@ -237,19 +155,12 @@ class ProjectRegistry:
             if not owner:
                 raise ValueError(MISSING_GIT_IDENTITY_MESSAGE)
         project = Project(project_id(root), root.name, str(root), time.time(), owner, owner_name)
-        db_ok = False
         try:
             self._db.restore_or_insert_open_project(asdict(project), preserve_owner=True)
-            db_ok = True
         except sqlite3.Error as exc:
             if "owner" in str(exc).lower():
                 raise ValueError(MISSING_GIT_IDENTITY_MESSAGE) from exc
             raise
-        if db_ok and projects_json_sync_enabled(self._env):
-            self._save_json(self._load())
-        elif not db_ok:
-            known = self._load_json()
-            self._save_json([project, *[p for p in known if Path(p.path) != root]])
         return project
 
     def claim(self, owner: str, owner_name: str) -> None:
@@ -271,13 +182,7 @@ class ProjectRegistry:
 
     def forget(self, pid: str) -> None:
         """Remove da lista sem apagar o registro: reabrir a mesma pasta restaura com o mesmo dono."""
-        try:
-            self._db.mark_open_project_removed(pid)
-        except sqlite3.Error:
-            self._save([p for p in self._load() if p.id != pid])
-            return
-        if projects_json_sync_enabled(self._env):
-            self._save_json(self._load())
+        self._db.mark_open_project_removed(pid)
 
     def relocate(self, pid: str, new_path: str) -> Project:
         """Point an open project at a new folder; id and owner stay the same."""

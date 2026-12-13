@@ -372,8 +372,11 @@ class ServerTest(unittest.TestCase):
         self.assertEqual("ana@x.com", registry.open(str(folder), "bia@x.com", "Bia").owner)  # the first one stays
         older = Path(tempfile.mkdtemp())
         (older / "projects.json").write_text(
-            json.dumps([{"id": "a", "name": "a", "path": str(folder), "opened_at": 1}])
+            json.dumps([{"id": "a", "name": "a", "path": str(folder), "opened_at": 1, "owner": "ana@example.com"}])
         )
+        from orchstudio.infrastructure.migrations import run_migrations
+
+        run_migrations(older / "orch.db")
         imported = ProjectRegistry(older)
         self.assertEqual("ana@example.com", imported.all()[0].owner)  # import sem dono: git desta máquina
         imported.claim("ana@x.com", "Ana")

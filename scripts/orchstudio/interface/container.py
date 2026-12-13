@@ -264,6 +264,26 @@ class Container:
 
         return StudioProjectionStore(self.config.orch_dir / "orch.db", self.env)
 
+    def studio_queries(self):
+        from ..application.use_cases.studio import StudioQueries
+
+        return StudioQueries(
+            self.repo,
+            self.describe_gate(),
+            self.workflow_status(),
+            self.list_questions(),
+            self.rollout(),
+            self.events,
+            self.journal,
+            None,
+            None,
+        )
+
+    def sync_studio_projection(self):
+        from ..application.use_cases.projection import SyncStudioProjection
+
+        return SyncStudioProjection(self)
+
     def rebuild_studio_projection(self):
         from ..application.use_cases.projection import RebuildStudioProjection
 
@@ -272,7 +292,7 @@ class Container:
     def studio(self):
         from ..application.use_cases.studio import StudioQueries
 
-        rebuild = lambda: self.rebuild_studio_projection().execute()
+        sync = lambda: self.sync_studio_projection().execute()
         return StudioQueries(
             self.repo,
             self.describe_gate(),
@@ -282,7 +302,7 @@ class Container:
             self.events,
             self.journal,
             self.studio_projection,
-            rebuild,
+            sync,
         )
 
     def rollout(self):
