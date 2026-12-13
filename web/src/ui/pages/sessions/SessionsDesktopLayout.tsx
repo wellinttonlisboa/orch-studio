@@ -8,13 +8,7 @@ import { ChatPanel, type ChatRef } from "../../components/chat.tsx";
 import { GitPanel, GitViewer } from "../../components/git.tsx";
 import { t } from "../../i18n/index.ts";
 import type { FileTree } from "../../../domain/project.ts";
-import {
-  CodeArea,
-  HowItWorks,
-  ProjectFiles,
-  SessionMeta,
-  SessionRail,
-} from "./sessions-parts.tsx";
+import { CodeArea, HowItWorks, ProjectFiles, SessionMeta, SessionRail } from "./sessions-parts.tsx";
 
 export type SessionsDesktopLayoutProps = {
   project: Project;

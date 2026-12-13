@@ -139,7 +139,9 @@ export function SessionRail({
                 <span className="mono block text-[11.5px] text-faint">{s.id}</span>
                 <span className="block truncate text-[13.5px] font-semibold">{s.title || s.id}</span>
                 <span className="block text-[11.5px] text-faint">
-                  {[s.createdBy && t("ui.opened.by", { who: s.createdBy }), when(s.createdAt)].filter(Boolean).join(" · ")}
+                  {[s.createdBy && t("ui.opened.by", { who: s.createdBy }), when(s.createdAt)]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
               </span>
               <span className={`session-dot shrink-0 ${sessionState(s)}`} />

@@ -57,49 +57,50 @@ describe("Sessions mobile layout", () => {
   it("shows SwipeTabs and read-only commit banner on code tab", async () => {
     render(
       wrap(
-      <SessionsMobileLayout
-        project={project}
-        session="SESSION-1"
-        summary={{
-          id: "SESSION-1",
-          title: "Test",
-          status: "open",
-          running: false,
-          createdBy: "dev",
-          createdAt: Date.now(),
-          cost: 0,
-          commits: [],
-          card: "",
-        }}
-        list={[]}
-        tree={{ files: ["README.md"], branch: "main", status: {}, truncated: false }}
-        changes={[]}
-        status={{
-          branch: "main",
-          upstream: null,
-          ahead: 0,
-          behind: 0,
-          head: null,
-          staged: [],
-          changed: [{ path: "src/app.py", code: "M" }],
-          untracked: [],
-          log: [],
-        }}
-        tabs={[]}
-        active={null}
-        setActive={noop}
-        open={noop}
-        closeTab={noop}
-        cite={noop}
-        refs={[]}
-        setRefs={noop}
-        draft={undefined}
-        setDraft={noop}
-        reload={noop}
-        onCloseSession={noop}
-        onOpened={noop}
-        onChanged={noop}
-      />),
+        <SessionsMobileLayout
+          project={project}
+          session="SESSION-1"
+          summary={{
+            id: "SESSION-1",
+            title: "Test",
+            status: "open",
+            running: false,
+            createdBy: "dev",
+            createdAt: Date.now(),
+            cost: 0,
+            commits: [],
+            card: "",
+          }}
+          list={[]}
+          tree={{ files: ["README.md"], branch: "main", status: {}, truncated: false }}
+          changes={[]}
+          status={{
+            branch: "main",
+            upstream: null,
+            ahead: 0,
+            behind: 0,
+            head: null,
+            staged: [],
+            changed: [{ path: "src/app.py", code: "M" }],
+            untracked: [],
+            log: [],
+          }}
+          tabs={[]}
+          active={null}
+          setActive={noop}
+          open={noop}
+          closeTab={noop}
+          cite={noop}
+          refs={[]}
+          setRefs={noop}
+          draft={undefined}
+          setDraft={noop}
+          reload={noop}
+          onCloseSession={noop}
+          onOpened={noop}
+          onChanged={noop}
+        />,
+      ),
     );
     const mobile = screen.getByTestId("sessions-mobile");
     expect(within(mobile).getByRole("tab", { name: /Chat with the agent/i })).toBeTruthy();

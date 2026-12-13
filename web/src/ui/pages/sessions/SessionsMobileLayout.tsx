@@ -10,13 +10,7 @@ import { ChatPanel, type ChatRef } from "../../components/chat.tsx";
 import { t } from "../../i18n/index.ts";
 import { FilesMobileTreeNode } from "../files/files-tree.tsx";
 import { buildTree } from "../../../domain/project.ts";
-import {
-  CodeArea,
-  HowItWorks,
-  ReadOnlyCommitBanner,
-  SessionMeta,
-  SessionSwitcher,
-} from "./sessions-parts.tsx";
+import { CodeArea, HowItWorks, ReadOnlyCommitBanner, SessionMeta, SessionSwitcher } from "./sessions-parts.tsx";
 
 export type SessionsMobileLayoutProps = {
   project: Project;
