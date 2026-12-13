@@ -1412,21 +1412,6 @@ html[data-theme="light"] .color-scheme-dark {
   }
 }
 
-/* —— Knowledge —— */
-.knowledge-stack {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.knowledge-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 22px 24px 26px;
-  min-width: 0;
-}
-
 /* —— Sprints —— */
 .sprints-stack {
   display: flex;

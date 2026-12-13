@@ -87,14 +87,14 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
       </>
     );
     return (
-      <div className="knowledge-stack">
+      <div className="flex min-w-0 flex-col">
         <div className="flex flex-col gap-3 px-4 pb-24 pt-3 lg:hidden" data-testid="knowledge-mobile">
           <h2 className="m-0 text-[18px] font-bold text-text">{t("ui.project.knowledge")}</h2>
           <EmptyState icon="book" title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")}>
             {emptyActions}
           </EmptyState>
         </div>
-        <div className="knowledge-page hidden min-w-0 flex-col gap-4 lg:flex" data-testid="knowledge-desktop">
+        <div className="hidden min-w-0 flex-col gap-4 px-6 pb-[26px] pt-[22px] lg:flex" data-testid="knowledge-desktop">
           <EmptyState icon="book" title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")}>
             {emptyActions}
           </EmptyState>
@@ -106,7 +106,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
   }
 
   return (
-    <div className="knowledge-stack">
+    <div className="flex min-w-0 flex-col">
       <KnowledgeMobileLayout {...shared} />
       <KnowledgeDesktopLayout {...shared} />
       {creating && <NewEntryDialog pid={pid} kind={creating} onClose={() => setCreating(null)} />}

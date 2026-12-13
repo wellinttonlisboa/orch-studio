@@ -137,7 +137,7 @@ export function KnowledgeMobileLayout(props: KnowledgeMobileLayoutProps) {
           </header>
           {proposals.map((p) => (
             <div key={p.id} className="border-t border-line px-3 py-3">
-              <div className="mb-1 text-[11px] font-bold uppercase text-muted">{kindShort(p.kind)}</div>
+              <div className="mb-1 text-xs font-bold uppercase text-muted">{kindShort(p.kind)}</div>
               <div className="font-semibold text-text">{p.title}</div>
               {p.reason ? (
                 <div className="text-[12.5px] text-muted">

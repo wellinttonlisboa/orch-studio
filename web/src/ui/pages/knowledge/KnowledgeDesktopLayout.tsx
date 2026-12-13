@@ -74,7 +74,7 @@ function Suggestions({
                 <RichText inline text={p.reason} />
               </div>
             ) : null}
-            {p.path ? <div className="truncate font-mono text-[11.5px] text-faint">{p.path}</div> : null}
+            {p.path ? <div className="truncate font-mono text-xs text-faint">{p.path}</div> : null}
           </div>
           <span className="flex gap-1.5">
             <Button variant="ghost" size={32} disabled={!!busy} onClick={() => onDiscard(p.id)}>
@@ -196,7 +196,7 @@ function EntryTable(props: KnowledgeDesktopLayoutProps) {
 export function KnowledgeDesktopLayout(props: KnowledgeDesktopLayoutProps) {
   const proposals = props.k.proposals.filter((p) => p.kind === props.tab);
   return (
-    <div className="knowledge-page hidden min-w-0 flex-col gap-4 lg:flex" data-testid="knowledge-desktop">
+    <div className="hidden min-w-0 flex-col gap-4 px-6 pb-[26px] pt-[22px] lg:flex" data-testid="knowledge-desktop">
       <PageHead title={t("ui.project.knowledge")} sub={t("ui.what.holds.for.every.card.in")}>
         {props.k.running ? (
           <Button
@@ -242,7 +242,7 @@ export function KnowledgeDesktopLayout(props: KnowledgeDesktopLayoutProps) {
       />
       <Suggestions proposals={proposals} busy={props.busy} onAccept={props.onAccept} onDiscard={props.onDiscard} />
       <EntryTable {...props} />
-      <p className="font-mono text-[11.5px] text-faint">{tabMeta(props.tab).where}</p>
+      <p className="font-mono text-xs text-faint">{tabMeta(props.tab).where}</p>
     </div>
   );
 }
