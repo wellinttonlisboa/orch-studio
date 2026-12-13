@@ -134,6 +134,10 @@ export class HttpStudioApi implements StudioApi {
     };
     return out.text ?? "";
   }
+  trackerSearch(pid: string, q: string, state: "open" | "all" = "open") {
+    const params = new URLSearchParams({ q, state });
+    return this.request("GET", `${this.p(pid)}/tracker?${params}`, schema.trackerSearch);
+  }
   async trackerCard(pid: string, card: string) {
     const out = (await this.request("GET", `${this.p(pid)}/tracker/${encodeURIComponent(card)}`, null)) as Record<
       string,

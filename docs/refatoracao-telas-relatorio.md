@@ -141,7 +141,7 @@ Substituir o antigo `Home.tsx` monolítico pelo quadro aprovado na proposta: KPI
 | --- | --- |
 | Página | `web/src/ui/pages/project/ProjectKanbanPage.tsx` (rota `/p/:pid` via `Home.tsx` reexportando `HomePage`). |
 | Domínio | `web/src/domain/kanban.ts` — faixa visual, filtros, colunas fixas por estado e por tipo. |
-| UI | `KanbanCard.tsx` (256×160 px, faixa 3 px neutra), `ProjectSetupPanel.tsx`, `new-card-dialog.tsx`. |
+| UI | `KanbanCard.tsx` (256×160 px, faixa 3 px neutra), `ProjectSetupPanel.tsx`, diálogo Novo card em PR próprio (`web/src/ui/pages/new-card/`). |
 | Compartilhado | `web/src/ui/components/control-bar.tsx` usado em `ProjectsHome` e no kanban (sem duplicar markup). |
 | Dados | TanStack Query: `GET /api/projects/:pid/cards`, `summary`, `git`, `init`; validação Zod em `cardSummary`. |
 | Estilos | Blocos `kanban-*` e setup em `web/src/ui/styles.css`. |
@@ -193,6 +193,64 @@ ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
 ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
 # Manual: orch serve → /p/:pid
 # Capturas: cd web && node scripts/capture-project-kanban.mjs
+```
+
+---
+
+## Novo card (`NewCardMockup` → rota `/p/:pid/new?sprint=`)
+
+### Objetivo
+
+Substituir o antigo `new-card-dialog.tsx` (markup e CSS legado) pelo diálogo aprovado na proposta: origem **Escrever** ou **Do tracker** (`FilterField` com filtros Abertos/Todos), tipos feature/bug/hotfix, sprint vinda do banco global (`~/.config/orch/orch.db` via `GET …/sprints`), anexos, validação Zod, estados enviando/sucesso/erro e bloqueio **Preparando** dentro do diálogo (âmbar + **Analisar**).
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| UI | `web/src/ui/pages/new-card/NewCardDialog.tsx` + `new-card-form.ts`; aberto pela rota `/p/:pid/new` em `ProjectKanbanPage.tsx`. |
+| Domínio | `web/src/domain/new-card.ts` — `suggestCardId`, severidades, dica de fim de sprint. |
+| Dados | TanStack Query: `sprints`, `board`, `trackerSearch` (`GET …/tracker?q=&state=`); criação `POST …/cards`; Zod em `trackerSearch` e `newCardFormSchema`. |
+| Back-end | `trackers.search()` (Redmine, GitLab, Jira) e rota de busca no `server.py`. |
+| Estilos | Classes `new-card-*` e inputs escuros em `web/src/ui/styles.css`. |
+| Catálogo | `web/.ladle/new-card.stories.tsx` e `web/scripts/capture-new-card.mjs`. |
+| Testes | `web/test/new-card-domain.test.ts`, `web/test/new-card-screen.test.tsx` (MSW); `tests/test_server.py` para busca sem tracker. |
+
+### O que foi removido
+
+- `web/src/ui/pages/project/new-card-dialog.tsx` e blocos legados em `legacy.css` (type-choice, context-box, tracker-card, dropzone, attachment, road/journey do diálogo antigo).
+- Preview “caminho até produção” do diálogo legado (não está no mockup novo).
+
+### Decisões tomadas
+
+1. **Bloqueio no diálogo** — `useWorkBlock` passa mensagem; botão criar desabilitado, banner com **Analisar** (sem fechar a rota `/new`).
+2. **Tracker** — busca com `q`; `tracker: none` mostra texto orientando a usar Escrever; seleção de linha preenche título/tipo.
+3. **ID do card** — `suggestCardId` (próximo numérico livre ou extração do key do tracker).
+4. **Severidade** — apenas bug/hotfix (S1–S4 + auto); feature mantém tamanho opcional.
+5. **Rodapé** — rótulo do botão conforme preferência `startOnCreate` (**Criar e começar** vs **Criar card**).
+6. **OpenAPI** — busca de tracker reutiliza contrato JSON validado no cliente; sem alteração tipada extra além do handler HTTP existente.
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Escrever | `docs/design/screenshots/novocard-escrever.png` |
+| Bug + severidade | `docs/design/screenshots/novocard-bug.png` |
+| Buscar no tracker | `docs/design/screenshots/novocard-tracker.png` |
+| Projeto sem contexto | `docs/design/screenshots/novocard-bloqueado.png` |
+| Validação | `docs/design/screenshots/novocard-validacao.png` |
+| Enviando | `docs/design/screenshots/novocard-enviando.png` |
+| Sucesso | `docs/design/screenshots/novocard-sucesso.png` |
+| Erro ao criar | `docs/design/screenshots/novocard-erro.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → /p/:pid/new
+# Capturas: cd web && node scripts/capture-new-card.mjs
 ```
 
 ---

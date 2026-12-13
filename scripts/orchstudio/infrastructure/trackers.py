@@ -19,7 +19,7 @@ import base64
 import json
 import uuid
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from ..application.errors import ConfigurationError
 from .http import Fetch, fetch_json
@@ -43,6 +43,25 @@ class RedmineTracker:
     def card(self, issue_id: str) -> dict:
         issue = self._fetch(f"{self._base}/issues/{issue_id}.json", self._headers, None, None).get("issue", {})
         return {"subject": issue.get("subject", ""), "kind": (issue.get("tracker") or {}).get("name", "")}
+
+    def search(self, query: str, *, open_only: bool = True, limit: int = 25) -> list[dict]:
+        if not (query or "").strip():
+            return []
+        params: dict[str, str | int] = {"subject": f"~{query.strip()}", "limit": limit}
+        if open_only:
+            params["status_id"] = "open"
+        url = f"{self._base}/issues.json?{urlencode(params)}"
+        issues = self._fetch(url, self._headers, None, None).get("issues") or []
+        return [
+            {
+                "id": str(item.get("id", "")),
+                "key": str(item.get("id", "")),
+                "title": str(item.get("subject") or ""),
+                "kind": (item.get("tracker") or {}).get("name", ""),
+            }
+            for item in issues
+            if item.get("id")
+        ]
 
     def update(self, issue_id: str, notes: str, status, attachments: list[Path]) -> None:
         uploads = []
@@ -80,6 +99,27 @@ class GitLabIssuesTracker:
         issue = self._fetch(f"{self._api}/issues/{issue_id}", self._headers, None, None)
         return {"subject": issue.get("title", ""), "kind": ",".join(issue.get("labels") or [])}
 
+    def search(self, query: str, *, open_only: bool = True, limit: int = 25) -> list[dict]:
+        if not (query or "").strip():
+            return []
+        params: dict[str, str | int] = {"search": query.strip(), "per_page": limit}
+        if open_only:
+            params["state"] = "opened"
+        url = f"{self._api}/issues?{urlencode(params)}"
+        issues = self._fetch(url, self._headers, None, None)
+        if not isinstance(issues, list):
+            return []
+        return [
+            {
+                "id": str(item.get("iid", "")),
+                "key": str(item.get("iid", "")),
+                "title": str(item.get("title") or ""),
+                "kind": ",".join(item.get("labels") or []),
+            }
+            for item in issues
+            if item.get("iid")
+        ]
+
     def update(self, issue_id: str, notes: str, status, attachments: list[Path]) -> None:
         links = []
         for path in attachments:
@@ -111,6 +151,27 @@ class JiraTracker:
             "fields", {}
         )
         return {"subject": fields.get("summary", ""), "kind": (fields.get("issuetype") or {}).get("name", "")}
+
+    def search(self, query: str, *, open_only: bool = True, limit: int = 25) -> list[dict]:
+        if not (query or "").strip():
+            return []
+        q = query.strip().replace('"', '\\"')
+        jql = f'summary ~ "{q}"'
+        if open_only:
+            jql += " AND statusCategory != Done"
+        jql += " ORDER BY updated DESC"
+        url = f"{self._api.replace('/issue', '/search')}?{urlencode({'jql': jql, 'maxResults': limit, 'fields': 'summary,issuetype'})}"
+        issues = self._fetch(url, self._headers, None, None).get("issues") or []
+        return [
+            {
+                "id": str(item.get("key", "")),
+                "key": str(item.get("key", "")),
+                "title": str((item.get("fields") or {}).get("summary") or ""),
+                "kind": ((item.get("fields") or {}).get("issuetype") or {}).get("name", ""),
+            }
+            for item in issues
+            if item.get("key")
+        ]
 
     def update(self, issue_id: str, notes: str, status, attachments: list[Path]) -> None:
         json_headers = {**self._headers, "Content-Type": "application/json"}

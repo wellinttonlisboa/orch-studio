@@ -47,7 +47,7 @@ import { href, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { GROUP_KEY, KANBAN_LEGEND, OWNER_KEY, VIEW_KEY } from "./constants.ts";
 import { KanbanCard } from "./KanbanCard.tsx";
-import { NewCardDialog } from "./new-card-dialog.tsx";
+import { NewCardDialog } from "../new-card/index.ts";
 import { ProjectSetupPanel } from "./ProjectSetupPanel.tsx";
 
 type KanbanView = "quadro" | "lista";
@@ -145,13 +145,6 @@ export function ProjectKanbanPage({
   const [owners, setOwners] = useState<string[]>([]);
   const [openDecision, setOpenDecision] = useState<string | null>(null);
   const filterRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (newCard && blocked) {
-      studio.toast("error", blocked);
-      navigate(href.home(pid), true);
-    }
-  }, [newCard, blocked, pid, studio]);
 
   useEffect(() => studio.watch(pid, null), [pid, studio]);
 
@@ -656,7 +649,9 @@ export function ProjectKanbanPage({
         )}
       </div>
 
-      {newCard && !blocked && <NewCardDialog pid={pid} sprint={sprint} onClose={() => navigate(href.home(pid))} />}
+      {newCard && (
+        <NewCardDialog pid={pid} sprint={sprint} blocked={blocked} onClose={() => navigate(href.home(pid))} />
+      )}
     </div>
   );
 }

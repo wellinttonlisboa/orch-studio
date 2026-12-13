@@ -173,6 +173,10 @@ class ServerTest(unittest.TestCase):
         self.assertEqual((source / "card.md").read_text(encoding="utf-8"), "Precisa do logo no topo.\n")
         self.assertEqual((source / "attachments" / "exemplo-extrato.png").read_bytes(), b"PNG")
         self.assertEqual(self.call("GET", f"/api/projects/{pid}/tracker/78")[1]["found"], False)
+        search = self.call("GET", f"/api/projects/{pid}/tracker?q=extrato&state=open")
+        self.assertEqual(search[0], 200)
+        self.assertEqual(search[1]["tracker"], "none")
+        self.assertEqual(search[1]["items"], [])
 
         # Size and severity: the developer's choice is written; "auto" (or nothing) leaves it to the agent.
         self.assertEqual(
