@@ -89,7 +89,6 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.ts", "test/**/*.test.tsx"],
     environment: "node",
-    environmentMatchGlobs: [["test/**/*.test.tsx", "jsdom"]],
     setupFiles: ["./test/setup.ts"],
   },
 });
