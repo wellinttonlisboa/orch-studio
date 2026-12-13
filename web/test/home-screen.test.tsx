@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import type { ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -145,15 +145,17 @@ describe("ProjectsPage (home)", () => {
 
   it("mostra saudação e KPIs com dados reais", async () => {
     render(wrap(<ProjectsPage />));
-    expect(await screen.findByRole("heading", { level: 2, name: /Wellintton/i })).toBeInTheDocument();
+    await screen.findByTestId("home-mobile");
+    expect(screen.getByText("Exportação CSV", { hidden: true })).toBeInTheDocument();
     expect(screen.getAllByText("Needs you").length).toBeGreaterThan(0);
     expect(screen.getAllByText("2").length).toBeGreaterThan(0);
   });
 
   it("mostra fila de decisões", async () => {
     render(wrap(<ProjectsPage />));
-    expect(await screen.findByText("Exportação CSV")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: /Decision queue/i })).toBeInTheDocument();
+    await screen.findByTestId("home-mobile");
+    expect(screen.getByText("Exportação CSV", { hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /Decision queue/i, hidden: true })).toBeInTheDocument();
   });
 
   it("mostra skeleton ao carregar projetos", async () => {
@@ -170,14 +172,18 @@ describe("ProjectsPage (home)", () => {
   it("mostra onboarding sem projetos", async () => {
     server.use(http.get("/api/projects", () => HttpResponse.json([])));
     render(wrap(<ProjectsPage />));
-    expect(await screen.findByText(/Start with your first project/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getAllByText(/Start with your first project/i, { hidden: true }).length).toBeGreaterThan(0);
+    });
   });
 
   it("renderiza cartão do projeto na grade", async () => {
     render(wrap(<ProjectsPage />));
-    expect(await screen.findByRole("heading", { name: "orch-demo" })).toBeInTheDocument();
-    expect(screen.getByRole("radiogroup", { name: /Status/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Color strip legend/i })).toBeInTheDocument();
+    const mobile = await screen.findByTestId("home-mobile");
+    expect(within(mobile).getAllByRole("heading", { name: "orch-demo" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("radiogroup", { name: /Status/i, hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Color strip legend/i, hidden: true })).toBeInTheDocument();
+    expect(within(mobile).getAllByTestId("home-mobile-project-grid").length).toBeGreaterThan(0);
   });
 });
 

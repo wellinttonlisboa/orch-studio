@@ -445,6 +445,26 @@ html[data-theme="light"] .color-scheme-dark {
   height: 340px;
 }
 
+.home-mobile-project-grid {
+  container-type: inline-size;
+  container-name: home-mobile-projects;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+@container home-mobile-projects (min-width: 520px) {
+  .home-mobile-project-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.home-mobile-project-grid .home-card {
+  height: auto;
+  min-height: 300px;
+}
+
 .home-list-grid {
   grid-template-columns: minmax(0, 2.1fr) minmax(176px, 1.6fr) minmax(0, 1.25fr) 104px 100px 76px 64px 222px;
 }
