@@ -303,6 +303,63 @@ ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp
 
 ---
 
+## Doctor (`DoctorMockup` → rota `/p/:pid/doctor` e bloqueio do projeto)
+
+### Objetivo
+
+Substituir `components/health.tsx` (HealthPage, HealthDialog e painel legado) pela tela aprovada: faixa de cabeçalho com tom semântico, tabela fixa de verificações (ícone, nome, detalhe, situação, ação), estados de pendência obrigatória, contexto ausente, primeira verificação, em dia com avisos, tudo em dia, verificando, vazio, carregando e erro de conexão — com TanStack Query + Zod em `GET/POST …/health`. O check de arquivos do projeto usa a chave `files` e `orch init --update-files`. O popover do Doctor na `TopActions` permanece; o diálogo completo reutiliza o mesmo painel da tela.
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| Página | Pacote `web/src/ui/pages/doctor/` — `DoctorPage`, `DoctorHeadBanner`, `DoctorChecksTable`, `DoctorTerminalHint`, `HealthDialog`. |
+| Domínio | `web/src/domain/doctor-page.ts` — lista plana de checks, títulos e cópia do cabeçalho. |
+| Integração | `StudioApp` monta `DoctorPage` quando `health.ok` é falso ou a rota é `doctor`; shell e home importam `HealthDialog` do pacote novo. |
+| Estilos | Blocos `doctor-*` em `web/src/ui/styles.css` (stack, grade da tabela, pulso “verificando”). |
+| Catálogo | `web/.ladle/doctor.stories.tsx` e `web/scripts/capture-doctor.mjs`. |
+| Testes | `web/test/doctor-screen.test.tsx` (UI por estado + diálogo; MSW). |
+
+### O que foi removido
+
+- `web/src/ui/components/health.tsx` e imports do `Icon` / `Dialog` legados nessa tela.
+- Classes `.stopped-page`, `.health-group`, `.health-row`, `.health-summary`, `.health-btn` e afins em `legacy.css`.
+
+### Decisões tomadas
+
+1. **Tabela única** — Mesma grade da proposta (`30px · 170px · 1fr · 150px · 170px`), máquina e repositório na ordem do domínio `ordered()`, sem agrupadores visuais duplicados.
+2. **Verificando** — Enquanto `busy === health-check"`, checks ainda pendentes em `files`, `context` e `sprint` mostram situação “verificando” com pulso azul (agente), como no mockup.
+3. **Bloqueio** — Mantida a regra atual: projeto inicializado com `!health.ok` troca qualquer rota do projeto pela tela Doctor; `/doctor` explícita também mostra a tela (inclusive tudo em dia).
+4. **`files` / `--update-files`** — Copy e ações automáticas seguem o backend (`doctor.py`); nenhum texto “kit” na UI.
+5. **Diálogo** — `HealthDialog` no DS (`shared/ui/ds/dialog.tsx`) com resumo compacto + mesma tabela da página.
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Pendência obrigatória | `docs/design/screenshots/doctor-parado.png` |
+| Falta o contexto | `docs/design/screenshots/doctor-contexto.png` |
+| Primeira verificação | `docs/design/screenshots/doctor-primeira.png` |
+| Em dia com avisos | `docs/design/screenshots/doctor-avisos.png` |
+| Tudo em dia | `docs/design/screenshots/doctor-tudo-ok.png` |
+| Verificando | `docs/design/screenshots/doctor-verificando.png` |
+| Carregando | `docs/design/screenshots/doctor-carregando.png` |
+| Erro de conexão | `docs/design/screenshots/doctor-erro.png` |
+| Diálogo (avisos) | `docs/design/screenshots/doctor-dialogo-avisos.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → projeto com pendência do doctor ou /p/:pid/doctor
+# Capturas: cd web && node scripts/capture-doctor.mjs
+```
+
+---
+
 ## Agente ao vivo (`LiveMockup` → rota `/p/:pid/c/:card/live`)
 
 ### Objetivo

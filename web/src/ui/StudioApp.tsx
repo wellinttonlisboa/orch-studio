@@ -3,7 +3,7 @@ import { TerminalPage } from "./pages/Terminal.tsx";
 import { t as tr } from "./i18n/index.ts";
 import { useEffect, type ReactNode } from "react";
 import { Toasts } from "./components/common.tsx";
-import { HealthPage } from "./components/health.tsx";
+import { DoctorPage } from "./pages/doctor/index.ts";
 import { SprintPage, SprintsPage } from "./pages/Sprints.tsx";
 import { Palette, Rail, SettingsDialog, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
 import { AboutDialog } from "./components/update.tsx";
@@ -99,7 +99,8 @@ export function StudioApp() {
   }, [locked, project?.id]);
 
   const projectShell = pid && project;
-  const showDoctor = projectShell && project.initialized && health && (!health.ok || route.name === "doctor");
+  const showDoctor =
+    projectShell && project.initialized && (route.name === "doctor" || (health !== undefined && !health.ok));
 
   let page: ReactNode;
   if (route.name === "not-found") {
@@ -132,7 +133,7 @@ export function StudioApp() {
   } else if (route.name === "projects" || route.name === "settings" || route.name === "notifications") {
     page = <ProjectsPage />;
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
-  else if (showDoctor) page = <HealthPage project={project} health={health} />;
+  else if (showDoctor) page = <DoctorPage project={project} />;
   else if (!project)
     page = projects.length ? (
       <div className="page">
