@@ -696,7 +696,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
             <Icon name={card.verdict === "approved" ? "check" : card.verdict ? "alert" : "question"} size={18} />
           </span>
           <div className="flex flex-col gap-2.5" style={{ gap: 4, flex: 1 }}>
-            <span className="label">{t("ui.verdict")}</span>
+            <span className="text-[12.5px] text-faint">{t("ui.verdict")}</span>
             <h2 style={{ fontSize: 20 }}>{card.verdict ? t(verdictLabel(card.verdict)) : t("ui.no.verdict.yet")}</h2>
             <span className="text-muted" style={{ fontSize: 13 }}>
               {t("ui.the.code.review.lists.the.findings")}

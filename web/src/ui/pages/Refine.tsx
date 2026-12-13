@@ -347,7 +347,9 @@ export function QuestionWizard({
     <section className="card wizard" aria-label={t("ui.refinement.questions")}>
       <header className="wizard-head">
         <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 10 }}>
-          <span className="label">{t("ui.question.of", { n: index + 1, total: questions.length })}</span>
+          <span className="text-[12.5px] text-faint">
+            {t("ui.question.of", { n: index + 1, total: questions.length })}
+          </span>
           <span className="text-faint ml-auto" style={{ fontSize: 12 }}>
             {t("ui.of.answered", { done: answered, total: questions.length })}
           </span>

@@ -271,7 +271,7 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
     <div className="wizard-answer">
       <Icon name="check" size={14} />
       <div className="flex flex-col gap-2.5" style={{ gap: 4, flex: 1, minWidth: 0 }}>
-        <span className="label">{tr("ui.your.answer")}</span>
+        <span className="text-[12.5px] text-faint">{tr("ui.your.answer")}</span>
         <Markdown text={a.text} />
         {(a.by || a.day) && (
           <span className="text-faint" style={{ fontSize: 11.5 }}>
