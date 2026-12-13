@@ -75,7 +75,7 @@ export function GitPanel({
   }, [menu]);
   if (!status)
     return (
-      <span className="faint" style={{ padding: 12, fontSize: 12.5 }}>
+      <span className="text-faint" style={{ padding: 12, fontSize: 12.5 }}>
         {t("ui.loading")}
       </span>
     );
@@ -167,12 +167,12 @@ export function GitPanel({
     <div className="git" ref={box}>
       <div className="git-branch">
         <Icon name="branch" size={13} />
-        <span className="mono git-branch-name" title={status.upstream || t("ui.no.remote.branch")}>
+        <span className="font-mono git-branch-name" title={status.upstream || t("ui.no.remote.branch")}>
           {status.branch}
         </span>
         {status.upstream && (
           <span
-            className="faint mono"
+            className="text-faint font-mono"
             style={{ fontSize: 11 }}
             title={t("ui.to.push.to.pull.from", {
               a: status.ahead,
@@ -481,14 +481,14 @@ function CommitRow({ c, on, onOpen }: { c: GitCommit; on: boolean; onOpen: () =>
     <button className={`git-commit-row ${on ? "on" : ""}`} onClick={onOpen} title={`${c.short} · ${c.author}`}>
       <span className="git-commit-subject">{c.subject}</span>
       <span className="git-commit-meta">
-        <span className="mono">{c.short}</span>
+        <span className="font-mono">{c.short}</span>
         {cited.card && <span className="git-ref card">#{cited.card}</span>}
         {c.refs.slice(0, 2).map((r) => (
           <span key={r} className="git-ref">
             {r.replace("HEAD -> ", "")}
           </span>
         ))}
-        <span className="spacer">
+        <span className="ml-auto">
           {c.author.split(" ")[0]} · {since(c.date)}
         </span>
       </span>
@@ -531,7 +531,7 @@ export function GitViewer({
   }
   if (files === null)
     return (
-      <div className="faint" style={{ padding: 18, fontSize: 13 }}>
+      <div className="text-faint" style={{ padding: 18, fontSize: 13 }}>
         {t("ui.loading.the.diff")}
       </div>
     );
@@ -542,8 +542,9 @@ export function GitViewer({
           <Icon name="commit" size={15} />
           <div className="col" style={{ gap: 2, minWidth: 0 }}>
             <b style={{ fontSize: 14 }}>{commit.subject}</b>
-            <span className="faint" style={{ fontSize: 12 }}>
-              <span className="mono">{commit.short}</span> · {commit.author} · {new Date(commit.date).toLocaleString()}
+            <span className="text-faint" style={{ fontSize: 12 }}>
+              <span className="font-mono">{commit.short}</span> · {commit.author} ·{" "}
+              {new Date(commit.date).toLocaleString()}
             </span>
           </div>
         </div>

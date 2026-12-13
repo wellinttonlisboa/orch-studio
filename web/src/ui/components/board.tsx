@@ -72,12 +72,12 @@ export function BoardColumn({
           <Icon name={icon} size={14} stroke={2} />
         </span>
         {title}
-        <span className="faint" style={{ fontWeight: 400 }}>
+        <span className="text-faint" style={{ fontWeight: 400 }}>
           {count}
         </span>
       </div>
       {children}
-      {!count && <span className="column-empty faint">{empty}</span>}
+      {!count && <span className="column-empty text-faint">{empty}</span>}
     </div>
   );
 }

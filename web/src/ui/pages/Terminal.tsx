@@ -141,7 +141,7 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
           onClose={() => setClosing(null)}
           footer={
             <>
-              <button className="btn ghost spacer" onClick={() => setClosing(null)}>
+              <button className="btn ghost ml-auto" onClick={() => setClosing(null)}>
                 {t("ui.cancel")}
               </button>
               <button className="btn danger" onClick={() => void close(closing)}>
@@ -150,10 +150,10 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
             </>
           }
         >
-          <p className="muted" style={{ margin: 0 }}>
+          <p className="text-muted" style={{ margin: 0 }}>
             {t("ui.closing.ends.the.shell.and.whatever")}
           </p>
-          <span className="mono faint" style={{ fontSize: 12.5 }}>
+          <span className="font-mono text-faint" style={{ fontSize: 12.5 }}>
             {shortPath(closing.cwd)} · {closing.title}
           </span>
         </Dialog>
@@ -555,7 +555,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
                   </span>
                   <span className="col" style={{ minWidth: 0, flex: 1, lineHeight: 1.35, textAlign: "left" }}>
                     <b>{item.title}</b>
-                    <span className="faint" style={{ fontSize: 12 }}>
+                    <span className="text-faint" style={{ fontSize: 12 }}>
                       {item.hint}
                     </span>
                   </span>
@@ -564,12 +564,12 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
             );
           })}
           {stage?.kind === "card" && cards === null && (
-            <div className="faint" style={{ padding: 14 }}>
+            <div className="text-faint" style={{ padding: 14 }}>
               <Icon name="spinner" size={13} className="spin" /> {t("ui.loading")}
             </div>
           )}
           {!shown.length && !(stage?.kind === "card" && cards === null) && (
-            <div className="faint" style={{ padding: 14 }}>
+            <div className="text-faint" style={{ padding: 14 }}>
               {stage?.kind === "card" ? t("ui.no.open.card") : t("ui.nothing.found")}
             </div>
           )}
@@ -670,7 +670,7 @@ export function JournalView({
               <Icon name="back" size={14} />
               {t("ui.terminals.2")}
             </button>
-            <span className="faint">/</span>
+            <span className="text-faint">/</span>
             <b>{t("ui.journal")}</b>
             {term && (
               <span className="chip journal-term">
@@ -685,7 +685,7 @@ export function JournalView({
                 </button>
               </span>
             )}
-            <span className="spacer" />
+            <span className="ml-auto" />
             <label className="pill-select sm">
               <span className="sr-only">{t("ui.project.3")}</span>
               <select
@@ -726,7 +726,7 @@ export function JournalView({
               </select>
               <Icon name="down" size={13} />
             </label>
-            <span className="faint" style={{ fontSize: 12 }}>
+            <span className="text-faint" style={{ fontSize: 12 }}>
               {t("ui.newest.first")}
             </span>
             <span className="term-sep" />
@@ -744,11 +744,11 @@ export function JournalView({
               <span role="columnheader">{t("ui.origin")}</span>
             </div>
             {rows === null ? (
-              <div className="faint" style={{ padding: 16 }}>
+              <div className="text-faint" style={{ padding: 16 }}>
                 <Icon name="spinner" size={13} className="spin" /> {t("ui.loading")}
               </div>
             ) : !shown.length ? (
-              <div className="faint" style={{ padding: 16 }}>
+              <div className="text-faint" style={{ padding: 16 }}>
                 {t("ui.nothing.in.the.journal.yet.commands")}
               </div>
             ) : (
@@ -767,7 +767,7 @@ export function JournalView({
                     } else if (e.key === "Escape") setPicked(null);
                   }}
                 >
-                  <span role="cell" className="mono">
+                  <span role="cell" className="font-mono">
                     {when(r.ts)}
                   </span>
                   <span role="cell" className="row" style={{ gap: 8, flexWrap: "nowrap", minWidth: 0 }}>
@@ -777,17 +777,17 @@ export function JournalView({
                     </span>
                   </span>
                   <span role="cell" className="col" style={{ minWidth: 0 }}>
-                    <b className="mono ellipsis" style={{ fontSize: 12.5 }}>
+                    <b className="font-mono ellipsis" style={{ fontSize: 12.5 }}>
                       {r.command}
                     </b>
-                    <span className="mono faint ellipsis" style={{ fontSize: 11.5 }}>
+                    <span className="font-mono text-faint ellipsis" style={{ fontSize: 11.5 }}>
                       {[shortPath(r.where), r.terminal && `term-${r.terminal}`].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   <span role="cell" className="col" style={{ gap: 2 }}>
                     <span className={`journal-result ${r.result}`}>{resultLabel(r)}</span>
                     {r.seconds !== null && (
-                      <span className="mono faint" style={{ fontSize: 11.5 }}>
+                      <span className="font-mono text-faint" style={{ fontSize: 11.5 }}>
                         {r.seconds} s{r.cost ? ` · ${money(r.cost)}` : ""}
                       </span>
                     )}
@@ -798,13 +798,13 @@ export function JournalView({
                         #{r.card}
                       </Link>
                     ) : (
-                      <span className="faint">—</span>
+                      <span className="text-faint">—</span>
                     )}
-                    <span className="faint ellipsis" style={{ fontSize: 11.5 }}>
+                    <span className="text-faint ellipsis" style={{ fontSize: 11.5 }}>
                       {r.projectName || (r.project ? "" : t("ui.home.folder.2"))}
                     </span>
                   </span>
-                  <span role="cell" className="muted" style={{ fontSize: 12.5 }}>
+                  <span role="cell" className="text-muted" style={{ fontSize: 12.5 }}>
                     {origin(r)}
                   </span>
                 </div>
@@ -815,7 +815,9 @@ export function JournalView({
             <JournalDetail row={detailRow} onClose={() => setPicked(null)} onTerminal={onTerminal} onNew={onNew} />
           ) : null}
         </div>
-        {!mobileDetail && <div className="journal-foot faint">{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>}
+        {!mobileDetail && (
+          <div className="journal-foot text-faint">{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>
+        )}
       </div>
       {mobileDetail && detailRow ? (
         <Sheet
@@ -884,7 +886,7 @@ function Fact({ label, value, mono, tone }: { label: string; value: ReactNode; m
   return (
     <div className="jd-fact">
       <span>{label}</span>
-      <b className={`${mono ? "mono" : ""} ${tone ?? ""}`}>{value}</b>
+      <b className={`${mono ? "font-mono" : ""} ${tone ?? ""}`}>{value}</b>
     </div>
   );
 }
@@ -1045,7 +1047,7 @@ function JournalDetail({
       {!embedded && (
         <div className="jd-head">
           <b>{t("ui.detail")}</b>
-          <span className="spacer" />
+          <span className="ml-auto" />
           <BarButton icon="close" label={t("ui.close.the.detail")} onClick={onClose} />
         </div>
       )}
@@ -1055,12 +1057,12 @@ function JournalDetail({
         >
           {kind}
         </span>
-        <b className="mono">{title}</b>
-        <span className="faint">{[row.card && `#${row.card}`, place].filter(Boolean).join(" · ")}</span>
+        <b className="font-mono">{title}</b>
+        <span className="text-faint">{[row.card && `#${row.card}`, place].filter(Boolean).join(" · ")}</span>
       </div>
       <div className="jd-facts">{facts}</div>
       {note}
-      <span className="spacer" />
+      <span className="ml-auto" />
       {actions && <div className="jd-actions">{actions}</div>}
     </>
   );

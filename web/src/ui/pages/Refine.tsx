@@ -187,12 +187,12 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
             <h3 className="row" style={{ gap: 8 }}>
               <Icon name="check" size={14} />
               {t("ui.acceptance.criteria")}
-              <span className="faint" style={{ fontWeight: 400, marginLeft: "auto", fontSize: 12 }}>
+              <span className="text-faint" style={{ fontWeight: 400, marginLeft: "auto", fontSize: 12 }}>
                 {card.criteria.length}
               </span>
             </h3>
             {card.criteria.length > 0 && (
-              <span className="faint" style={{ fontSize: 12 }}>
+              <span className="text-faint" style={{ fontSize: 12 }}>
                 {t("ui.what.each.criterion.guarantees")}
               </span>
             )}
@@ -203,7 +203,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
               </div>
             ))}
             {!card.criteria.length && (
-              <span className="faint" style={{ fontSize: 12.5 }}>
+              <span className="text-faint" style={{ fontSize: 12.5 }}>
                 {open.length ? t("ui.criteria.show.up.after.your.answers") : t("ui.no.criteria.yet")}
               </span>
             )}
@@ -255,7 +255,7 @@ function DocumentCard({
               : t("ui.waiting.for.the.agent")}
         </span>
       </div>
-      <span className="faint" style={{ fontSize: 12 }}>
+      <span className="text-faint" style={{ fontSize: 12 }}>
         {t("ui.everything.the.agent.wrote.with.your")}
       </span>
       <div className="row" style={{ gap: 6 }}>
@@ -347,7 +347,7 @@ export function QuestionWizard({
       <header className="wizard-head">
         <div className="row" style={{ gap: 10 }}>
           <span className="label">{t("ui.question.of", { n: index + 1, total: questions.length })}</span>
-          <span className="faint spacer" style={{ fontSize: 12 }}>
+          <span className="text-faint ml-auto" style={{ fontSize: 12 }}>
             {t("ui.of.answered", { done: answered, total: questions.length })}
           </span>
         </div>
@@ -371,7 +371,7 @@ export function QuestionWizard({
       </header>
 
       <div className="wizard-body" key={q.id}>
-        <span className="mono faint" style={{ fontSize: 11.5 }}>
+        <span className="font-mono text-faint" style={{ fontSize: 11.5 }}>
           {q.id}
           {docLabel ? ` · ${docLabel(q.target)}` : ""}
         </span>
@@ -408,7 +408,7 @@ export function QuestionWizard({
               <span className="kbd">
                 <Icon name="edit" size={11} />
               </span>
-              <span className="choice-text muted">
+              <span className="choice-text text-muted">
                 {q.options.length ? t("ui.another.answer") : t("ui.your.answer")}
               </span>
             </button>
@@ -438,7 +438,7 @@ export function QuestionWizard({
           <Icon name="chevron" size={13} className="flip" />
           {t("ui.back")}
         </button>
-        <span className="faint hint">{t("ui.1.9.picks.enter.answers.moves")}</span>
+        <span className="text-faint hint">{t("ui.1.9.picks.enter.answers.moves")}</span>
         {isOpen ? (
           <button className="btn primary" disabled={!value || busy === "answer"} onClick={() => void submit()}>
             {busy === "answer" ? <Icon name="spinner" size={13} className="spin" /> : null}
@@ -490,7 +490,7 @@ function ReviewChecklist({
     <section className="card col review-list">
       <header className="row" style={{ padding: "14px 18px", gap: 8 }}>
         <h3>{t("ui.what.to.check")}</h3>
-        <button className="btn sm spacer" onClick={onRead}>
+        <button className="btn sm ml-auto" onClick={onRead}>
           <Icon name="read" size={13} />
           {t("ui.read.the.whole.document")}
         </button>
@@ -513,7 +513,7 @@ function ReviewChecklist({
       >
         <CriteriaRail card={card} />
         {!card.criteria.length && (
-          <span className="faint" style={{ fontSize: 13 }}>
+          <span className="text-faint" style={{ fontSize: 13 }}>
             {t("ui.no.criteria.yet")}
           </span>
         )}
@@ -549,17 +549,17 @@ function SizeCard({ card }: { card: CardDetail }) {
         <>
           <span style={{ fontSize: 12.5, color: "var(--text-2)" }}>{sizeWho(d)}</span>
           {d.reason && !d.reason.toLowerCase().startsWith("escolhido pel") && (
-            <span className="faint" style={{ fontSize: 12.5 }}>
+            <span className="text-faint" style={{ fontSize: 12.5 }}>
               “{d.reason}”
             </span>
           )}
         </>
       ) : (
-        <span className="faint" style={{ fontSize: 12.5 }}>
+        <span className="text-faint" style={{ fontSize: 12.5 }}>
           {t("ui.nobody.set.it.yet.the.model")}
         </span>
       )}
-      <span className="faint" style={{ fontSize: 11.5 }}>
+      <span className="text-faint" style={{ fontSize: 11.5 }}>
         {t("ui.the.size.sets.how.much.documentation")}
       </span>
     </section>

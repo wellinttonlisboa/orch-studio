@@ -121,7 +121,7 @@ function MobileTerminalsPanel({
       {current ? (
         <div className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-bg">
           <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-[12.5px]">
-            <span className="faint">{nameOf(current.project)}</span>
+            <span className="text-faint">{nameOf(current.project)}</span>
             <Icon name={kindIcon(current)} size={13} className="text-muted" />
             <b className="min-w-0 truncate font-mono text-xs font-semibold" title={current.cwd}>
               {shortPath(current.cwd)}

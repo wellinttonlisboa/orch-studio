@@ -33,7 +33,7 @@ export function FileList({
     <nav className="card change-list" aria-label={t("ui.changed.files")}>
       {byFolder(files).map((group) => (
         <div key={group.folder} className="col" style={{ gap: 0 }}>
-          {group.folder && <div className="faint mono change-folder">{group.folder}/</div>}
+          {group.folder && <div className="text-faint font-mono change-folder">{group.folder}/</div>}
           {group.files.map((f) => {
             const st = STATUS[f.status];
             return (
@@ -50,7 +50,7 @@ export function FileList({
                 {f.uncommitted && (
                   <span className="dot" style={{ background: "var(--you)" }} title={t("ui.uncommitted.2")} />
                 )}
-                <span className="mono" style={{ marginLeft: "auto", fontSize: 11 }}>
+                <span className="font-mono" style={{ marginLeft: "auto", fontSize: 11 }}>
                   {f.added > 0 && <span className="add-ink">+{f.added}</span>}{" "}
                   {f.removed > 0 && <span className="del-ink">−{f.removed}</span>}
                 </span>
@@ -96,7 +96,7 @@ export function FileDiff({
   return (
     <section className="card diff-panel" data-theme={theme}>
       <header className="row diff-head">
-        <span className="mono" style={{ fontSize: 12.5, color: "var(--text)" }}>
+        <span className="font-mono" style={{ fontSize: 12.5, color: "var(--text)" }}>
           {file.path}
         </span>
         <span className={`chip ${STATUS[file.status].cls}`}>{t(STATUS[file.status].label)}</span>
@@ -116,7 +116,7 @@ export function FileDiff({
             {t.id}
           </span>
         ))}
-        <div className="spacer row" style={{ gap: 6 }}>
+        <div className="ml-auto row" style={{ gap: 6 }}>
           <button className="btn sm" onClick={() => navigator.clipboard?.writeText(file.path)}>
             {t("ui.copy.path")}
           </button>
@@ -151,7 +151,7 @@ export function FileDiff({
               {here?.map((f) => (
                 <div key={f.id + r.new} className={`diff-note ${f.status === "open" ? "open" : ""}`}>
                   <Icon name="alert" size={12} />
-                  <b className="mono">{f.id}</b>
+                  <b className="font-mono">{f.id}</b>
                   {f.severity && <span className="chip">{f.severity}</span>}
                   <span>{f.text}</span>
                 </div>

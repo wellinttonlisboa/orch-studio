@@ -71,18 +71,18 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
         </span>
         <div className="col" style={{ gap: 6, flex: 1, minWidth: 0 }}>
           <div className="row" style={{ gap: 8 }}>
-            {task ? <RefChip id={task} /> : <span className="chip mono">{pending.scope}</span>}
+            {task ? <RefChip id={task} /> : <span className="chip font-mono">{pending.scope}</span>}
             <b>{task ? t("ui.task.ready.waiting.for.your.commit") : t("ui.fix.ready.waiting.for.your.commit")}</b>
-            <span className="faint mono" style={{ fontSize: 12 }}>
+            <span className="text-faint font-mono" style={{ fontSize: 12 }}>
               {t("ui.file.files", { n: files.length || pending.files.length })} ·{" "}
               <span className="add-ink">+{added}</span> <span className="del-ink">−{removed}</span>
             </span>
           </div>
           <label className="commit-message">
             <span className="stat-label">{t("ui.commit.message")}</span>
-            <input className="input mono" value={message} onChange={(e) => setMessage(e.target.value)} />
+            <input className="input font-mono" value={message} onChange={(e) => setMessage(e.target.value)} />
           </label>
-          <span className="faint" style={{ fontSize: 12 }}>
+          <span className="text-faint" style={{ fontSize: 12 }}>
             {t("ui.nothing.enters.the.git.history.without")}
           </span>
         </div>
@@ -102,7 +102,7 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
               {selected && <FileDiff key={selected.path} pid={pid} file={selected} theme={codeTheme} findings={[]} />}
             </>
           ) : (
-            <div className="faint" style={{ padding: 16, fontSize: 13 }}>
+            <div className="text-faint" style={{ padding: 16, fontSize: 13 }}>
               {t("ui.loading.the.diff")}
             </div>
           )}

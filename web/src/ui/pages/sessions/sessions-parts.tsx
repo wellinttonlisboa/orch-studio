@@ -215,7 +215,7 @@ export function SessionMeta({
           <Link to={href.card(pid, summary.card, "implement")}>{t("ui.go.to.the.commit")}</Link>
         </span>
       )}
-      <span className="spacer" />
+      <span className="ml-auto" />
       {session && summary?.status === "open" && (
         <button className="btn sm" onClick={onClose} title={t("ui.the.conversation.is.kept.you.can")}>
           {t("ui.end.session")}

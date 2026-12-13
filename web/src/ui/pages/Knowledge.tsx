@@ -179,7 +179,7 @@ function SimpleEntryDialog({
     >
       <div className="col" style={{ gap: 14 }}>
         <TypeSwitch type={type} onType={onType} />
-        <span className="muted" style={{ fontSize: 12.5 }}>
+        <span className="text-muted" style={{ fontSize: 12.5 }}>
           {t(TABS.find((t) => t.key === type)!.what)}
         </span>
         <Field label={type === "memory" ? t("ui.the.fact.in.one.sentence") : t("ui.title")}>
@@ -204,7 +204,7 @@ function SimpleEntryDialog({
             </Field>
             <Field label={t("ui.files.optional")}>
               <input
-                className="input mono"
+                className="input font-mono"
                 value={paths}
                 onChange={(e) => setPaths(e.target.value)}
                 placeholder="src/**/*.java, src/**/*Test.java"
@@ -312,7 +312,7 @@ function AdrInterview({
         </div>
         {q ? (
           <Field label={t(q.ask)}>
-            <span className="faint" style={{ fontSize: 12 }}>
+            <span className="text-faint" style={{ fontSize: 12 }}>
               {t(q.hint)}
             </span>
             {q.rows === 1 ? (
@@ -340,7 +340,7 @@ function AdrInterview({
         ) : (
           <div className="col" style={{ gap: 10 }}>
             <Field label={t("ui.does.this.adr.replace.another.one")}>
-              <span className="faint" style={{ fontSize: 12 }}>
+              <span className="text-faint" style={{ fontSize: 12 }}>
                 {t("ui.the.old.one.is.marked.superseded")}
               </span>
               <select
@@ -400,7 +400,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
       }
     >
       <div className="col" style={{ gap: 12 }}>
-        <span className="muted" style={{ fontSize: 13 }}>
+        <span className="text-muted" style={{ fontSize: 13 }}>
           {t("ui.the.knowledge.skill.reads.the.code")}
         </span>
         <Field label={t("ui.focus.optional")}>
@@ -411,7 +411,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
             placeholder={t("ui.e.g.error.handling.tests.domain")}
           />
         </Field>
-        <Link to={href.knowledge(pid)} className="faint" style={{ fontSize: 12 }} onClick={onClose}>
+        <Link to={href.knowledge(pid)} className="text-faint" style={{ fontSize: 12 }} onClick={onClose}>
           {t("ui.takes.a.few.minutes.and.uses")}
         </Link>
       </div>

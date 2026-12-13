@@ -1198,7 +1198,11 @@ function ProjectListRow({
         {strip === "start" && <StartButton project={p} />}
         <ProjectCardMenu project={p} />
         {target && (
-          <Link to={target} className="icon-btn" aria-label={t("ui.open.9", { name: p.name })}>
+          <Link
+            to={target}
+            className="inline-grid size-[30px] place-items-center rounded-lg border border-transparent bg-transparent p-0 text-muted transition-colors hover:border-line-2 hover:bg-[#18203d] hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-agent focus-visible:outline-offset-1"
+            aria-label={t("ui.open.9", { name: p.name })}
+          >
             <DsIcon name="arrow" size={17} />
           </Link>
         )}
@@ -1243,7 +1247,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="faint text-xs">
+          <span className="text-faint text-xs">
             {listing?.orch
               ? t("ui.this.folder.already.uses.orch")
               : listing?.git
@@ -1252,7 +1256,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
                   ? t("ui.folder.without.git.start.project.runs")
                   : t("ui.pick.a.folder")}
           </span>
-          <button type="button" className="btn ghost spacer" onClick={onClose}>
+          <button type="button" className="btn ghost ml-auto" onClick={onClose}>
             {t("ui.cancel")}
           </button>
           <button type="button" className="btn primary" disabled={!path || busy === "open"} onClick={() => open(path)}>
@@ -1269,7 +1273,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
         }}
       >
         <input
-          className="input mono flex-1 text-[12.5px]"
+          className="input font-mono flex-1 text-[12.5px]"
           value={path}
           onChange={(e) => setPath(e.target.value)}
           aria-label={t("ui.folder.path")}
