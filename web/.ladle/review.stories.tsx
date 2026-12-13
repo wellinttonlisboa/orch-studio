@@ -1,9 +1,10 @@
 import type { Story } from "@ladle/react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import type { Studio } from "../src/application/studio.ts";
 import { NO_FACTS } from "../src/domain/card.ts";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
+import { queryKeys } from "../src/infrastructure/query/keys.ts";
 import { HttpStudioApi } from "../src/infrastructure/http.ts";
 import { StudioProvider } from "../src/ui/context.tsx";
 import { ReviewPage } from "../src/ui/pages/review/ReviewPage.tsx";
@@ -201,9 +202,18 @@ function installFetch(mode: Mode) {
 }
 
 function Shell({ mode, section }: { mode: Mode; section: string | null }) {
-  useEffect(() => installFetch(mode), [mode]);
+  useLayoutEffect(() => installFetch(mode), [mode]);
   const api = new HttpStudioApi("");
-  const queryClient = createStudioQueryClient();
+  const queryClient = useMemo(() => {
+    const client = createStudioQueryClient();
+    client.setQueryData(queryKeys.board("demo"), []);
+    if (mode === "vazio") {
+      client.setQueryData(queryKeys.review("demo", "33"), cardReview.parse({ ...reviewBase, files: [], steps: [] }));
+    } else if (mode !== "carregando" && mode !== "erro") {
+      client.setQueryData(queryKeys.review("demo", "33"), reviewBase);
+    }
+    return client;
+  }, [mode]);
   const studio = {
     api,
     queryClient,

@@ -255,11 +255,11 @@ Substituir `Review.tsx` e o grafo legado em `components/trace.tsx` pela tela apr
 
 | Área | Detalhe |
 | --- | --- |
-| Página | Pacote `web/src/ui/pages/review/` (`ReviewPage`, `ReviewNav`, `ReviewQueue`, `ReviewActionBar`, `ReviewTrace`, `review-sections.tsx`). |
+| Página | Pacote `web/src/ui/pages/review/` (`ReviewPage`, `ReviewNav`, `ReviewQueue`, `ReviewActionBar`, `ReviewTrace`, seções `review-overview`, `review-guided`, `review-tests-section`, `review-history`, `review-costs`, `review-shared`). |
 | Dados | `reviewQueryOptions` + chave `queryKeys.review`; refetch quando o card muda. |
 | Domínio | Seção `trace` no lugar da aba Achados; `criterionTraceRows()` e `reviewQueueCards()`; URLs antigas `?s=findings` redirecionam para revisão guiada. |
-| UI | KPIs da visão geral com `KpiCard`; grafo de rastreio em 3 colunas (`DataTable` + `Panel`); fila alinhada ao kanban. |
-| Estilos | Blocos `review-*` em `web/src/ui/styles.css` (layout, nav, fila, KPI). |
+| UI | Todas as seções com componentes `shared/ui/ds` (`Panel`, `KpiCard`, `DataTable`, `SegGroup`, `StatusChip`, `Button`, `EmptyState`, `CostShareBar`, `CodeLog`); diff continua em `components/diff.tsx` (compartilhado com commit/git). |
+| Estilos | Somente tokens e classes `review-*` em `web/src/ui/styles.css` (layout, nav, fila, KPI, camadas guiadas, grade de custos). **Sem** classes `rv-*`. |
 | Catálogo | `web/.ladle/review.stories.tsx` e `web/scripts/capture-review.mjs`. |
 | Testes | `web/test/review-screen.test.tsx` (MSW); domínio em `web/test/review.test.ts`. |
 
@@ -275,6 +275,7 @@ Substituir `Review.tsx` e o grafo legado em `components/trace.tsx` pela tela apr
 3. **Fila de revisão** — cards do quadro com decisão `commit`, `verdict` ou `failing-tests`; botão **Revisar em sequência** como no kanban.
 4. **Pedir ajuste na revisão** — `RejectDialog` / evento `ADJUST_EVENT` para aprovações; commit e veredito com `ReviewActionBar` dedicada na aba Revisão.
 5. **Grafo legado** — `traceGraph()` permanece no domínio para testes; a UI usa só `criterionTraceRows()`.
+6. **Sem legado visual** — removidos `rv-*` do CSS e da UI; `Stat`/`Icon`/`Rail` da revisão antiga não são mais usados nesta tela.
 
 ### Capturas (PR)
 

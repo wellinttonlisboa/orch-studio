@@ -7,6 +7,7 @@ import type { Project, UpdateCheck, UpdateJob, UpdateStepId } from "../../domain
 import { useProjects, useSessionVersion, useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 import { Dialog } from "./common.tsx";
+import { CodeLog } from "../../shared/ui/ds/code-log.tsx";
 
 // One check for the whole page (banner and status bar), asked again on demand.
 let shared: UpdateCheck | null = null;
@@ -335,7 +336,7 @@ export function UpdateDialog({
             <Icon name="down" size={12} />
             {log ? tr("Esconder o andamento") : tr("Ver o andamento")}
           </button>
-          {log && <pre className="rv-log setup-log">{job.log}</pre>}
+          {log && <CodeLog className="setup-log rounded-b-xl">{job.log}</CodeLog>}
         </div>
       )}
     </Dialog>
