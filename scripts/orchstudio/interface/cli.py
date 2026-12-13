@@ -1,4 +1,5 @@
 """Command line interface: parses arguments, calls one use case, prints the result."""
+
 from __future__ import annotations
 
 import argparse
@@ -10,13 +11,12 @@ from pathlib import Path
 from .. import VERSION
 from ..application.errors import FlowError
 from ..domain import vocabulary as voc
-from . import completion
-from . import hooks
-from .questions import FIELDS, Questionnaire, equivalent, interactive_session, pending_questions
+from . import completion, hooks
 from .container import Container
-
+from .questions import FIELDS, Questionnaire, equivalent, interactive_session, pending_questions
 
 # ---------------------------------------------------------------- presenters
+
 
 def _pct(part: int, whole: int) -> str:
     return f"{part / whole:.0%}" if whole else "—"
@@ -48,42 +48,59 @@ def print_report(data: dict, task_id: str | None) -> None:
         print("\n## Claude Code in the terminal (orch-studio mod, this machine)")
         for u in terminal:
             total = sum(int(u.get(k) or 0) for k in ("tokens_in", "tokens_out", "cache_read", "cache_write"))
-            print(f"- {u['task_id']}: {u['turns']} turn(s), {total} tokens ({u['tokens_in'] or 0} in, "
-                  f"{u['tokens_out'] or 0} out, {u['cache_read'] or 0} cache read)")
+            print(
+                f"- {u['task_id']}: {u['turns']} turn(s), {total} tokens ({u['tokens_in'] or 0} in, "
+                f"{u['tokens_out'] or 0} out, {u['cache_read'] or 0} cache read)"
+            )
 
     print("\n## Skill effectiveness")
     print("| Skill | Version | Approvals | First pass | Rejections | Human edits (median) |")
     print("| --- | --- | --- | --- | --- | --- |")
     for s in data["skills"]:
         edits = f"{s['edit_median']}%" if s["edit_median"] is not None else "—"
-        print(f"| {s['skill']} | {s['version'] or '—'} | {s['approvals']} | {_pct(s['first_pass'], s['approvals'])} | "
-              f"{s['rejections']} | {edits} |")
+        print(
+            f"| {s['skill']} | {s['version'] or '—'} | {s['approvals']} | {_pct(s['first_pass'], s['approvals'])} | "
+            f"{s['rejections']} | {edits} |"
+        )
     for r in data["runs"]:
         tokens = f", tokens {r['tokens_in'] or 0}/{r['tokens_out'] or 0}" if (r["tokens_in"] or r["tokens_out"]) else ""
         cost = f", cost {r['cost']:.2f}" if r["cost"] else ""
-        print(f"- {r['skill']}: {r['runs']} run(s), {r['failed']} blocked or failed, "
-              f"median {r['duration_median']} min{tokens}{cost}")
+        print(
+            f"- {r['skill']}: {r['runs']} run(s), {r['failed']} blocked or failed, "
+            f"median {r['duration_median']} min{tokens}{cost}"
+        )
     if data["evals"]:
-        print("Evals: " + ", ".join(f"{e['skill']} {e['skill_version']} score {e['score']} ({e['n']})" for e in data["evals"]))
+        print(
+            "Evals: "
+            + ", ".join(f"{e['skill']} {e['skill_version']} score {e['score']} ({e['n']})" for e in data["evals"])
+        )
 
     q = data["quality"]
     print("\n## Quality")
-    print(f"Criteria with test: {_pct(q['with_test'], q['criteria'])} | with passing test: "
-          f"{_pct(q['passing'], q['criteria'])} ({q['criteria']} criteria)")
+    print(
+        f"Criteria with test: {_pct(q['with_test'], q['criteria'])} | with passing test: "
+        f"{_pct(q['passing'], q['criteria'])} ({q['criteria']} criteria)"
+    )
     print(f"Deviations per card: {q['deviations_per_task']:.1f} | defects per card: {q['defects_per_task']:.1f}")
-    print(f"Build attempts per prompt (median): {q['attempts_median']} | analyze rounds (median): {q['analyze_median']}")
+    print(
+        f"Build attempts per prompt (median): {q['attempts_median']} | analyze rounds (median): {q['analyze_median']}"
+    )
     print("Review findings: " + (", ".join(f"{s} {c} ({o} open)" for s, c, o in q["findings"]) or "none"))
     print("Bugs: " + (", ".join(f"{t} {s} {c}" for t, s, c in q["bugs"]) or "none"))
     print("Rework (rejections): " + (", ".join(f"{a} {c}" for a, c in q["rework"]) or "none"))
 
     t = data["testing"]
     print("\n## Tests")
-    print(f"Test cases: {t['cases']} | automated: {_pct(t['automated'], t['cases'])} | by level: "
-          + (", ".join(f"{k} {v}" for k, v in t["levels"].items()) or "—"))
+    print(
+        f"Test cases: {t['cases']} | automated: {_pct(t['automated'], t['cases'])} | by level: "
+        + (", ".join(f"{k} {v}" for k, v in t["levels"].items()) or "—")
+    )
     for s in t["suites"]:
-        print(f"- suite {s['suite']}: {s['runs']} run(s), {_pct(s['green'], s['runs'])} green, "
-              f"{s['environment_down']} with the environment down, {s['tests']} test(s) executed, "
-              f"average {s['avg_seconds']} s")
+        print(
+            f"- suite {s['suite']}: {s['runs']} run(s), {_pct(s['green'], s['runs'])} green, "
+            f"{s['environment_down']} with the environment down, {s['tests']} test(s) executed, "
+            f"average {s['avg_seconds']} s"
+        )
     print("Flaky tests (passed and failed in the same card): " + (", ".join(t["flaky"]) or "none"))
     if t["slowest"]:
         print("Slowest tests: " + ", ".join(f"{n} {s:.1f}s" for n, s in t["slowest"]))
@@ -96,16 +113,20 @@ def print_report(data: dict, task_id: str | None) -> None:
             if "state" in v:
                 continue
             edits = f"{v['edit_mean']}%" if v["edit_mean"] is not None else "—"
-            print(f"| {v['skill']} | {v['version']} | {str(v['released_at'])[:10]} {v['by']} | {v['approvals']} | "
-                  f"{v['rejections']} | {edits} | {v['runs']} | {v['failed']} |")
+            print(
+                f"| {v['skill']} | {v['version']} | {str(v['released_at'])[:10]} {v['by']} | {v['approvals']} | "
+                f"{v['rejections']} | {edits} | {v['runs']} | {v['failed']} |"
+            )
         pending = [f"{v['skill']} ({v['state']})" for v in data["skill_versions"] if "state" in v]
         if pending:
             print("Not released: " + ", ".join(pending))
 
     q = data["code_quality"]
     print("\n## Code quality")
-    print(f"Code scans: {q['scans']} | quality gate passed: {_pct(q['passed'], q['scans'])} | open in the latest scan: "
-          + ", ".join(f"{k} {v}" for k, v in q["open"].items()))
+    print(
+        f"Code scans: {q['scans']} | quality gate passed: {_pct(q['passed'], q['scans'])} | open in the latest scan: "
+        + ", ".join(f"{k} {v}" for k, v in q["open"].items())
+    )
     if q["top_rules"]:
         print("Most frequent rules: " + ", ".join(f"{t}/{r} ({n})" for t, r, n in q["top_rules"]))
 
@@ -113,10 +134,15 @@ def print_report(data: dict, task_id: str | None) -> None:
     print("\n## Orchestrator")
     print("Runs: " + (", ".join(f"{k} {v}" for k, v in o["runs"].items()) or "none"))
     for a in o["activities"]:
-        print(f"- {a['name']}: {a['n']} activit(ies), {a['failed'] or 0} failed, {a['repairs'] or 0} repair round(s), "
-              f"average {a['seconds']} s, cost {a['cost'] or 0:.2f} USD")
+        print(
+            f"- {a['name']}: {a['n']} activit(ies), {a['failed'] or 0} failed, {a['repairs'] or 0} repair round(s), "
+            f"average {a['seconds']} s, cost {a['cost'] or 0:.2f} USD"
+        )
     for gate, (median, still_open) in o["waits"].items():
-        print(f"Waiting for developers at {gate}: median {median} h" + (f", {still_open} still waiting" if still_open else ""))
+        print(
+            f"Waiting for developers at {gate}: median {median} h"
+            + (f", {still_open} still waiting" if still_open else "")
+        )
 
     print("\n## Signoffs")
     for verdict, count in data["verdicts"]:
@@ -127,22 +153,28 @@ def print_report(data: dict, task_id: str | None) -> None:
         print("| Sprint | Dates | Cards | Signed off | Agent tokens | Agent cost | Terminal tokens |")
         print("|---|---|---|---|---|---|---|")
         for sp in data["sprints"]:
-            print(f"| {sp['id']} {sp['name']} | {sp['start']} → {sp['end']} | {sp['cards']} | {sp['signed']} | "
-                  f"{sp['agent_tokens']} | {sp['agent_cost']:.2f} USD | {sp['terminal_tokens']} |")
+            print(
+                f"| {sp['id']} {sp['name']} | {sp['start']} → {sp['end']} | {sp['cards']} | {sp['signed']} | "
+                f"{sp['agent_tokens']} | {sp['agent_cost']:.2f} USD | {sp['terminal_tokens']} |"
+            )
     if data.get("developers"):
         print("\n## By developer")
         print("| Developer | Created | Approved | Rejected | Runs | Agent tokens | Agent cost | Terminal tokens |")
         print("|---|---|---|---|---|---|---|---|")
         for p in data["developers"]:
             who = f"{p['name']} <{p['user']}>" if p["name"] else p["user"]
-            print(f"| {who} | {p['created']} | {p['approved']} | {p['rejected']} | {p['runs']} | {p['agent_tokens']} | "
-                  f"{p['agent_cost']:.2f} USD | {p['terminal_tokens']} |")
+            print(
+                f"| {who} | {p['created']} | {p['approved']} | {p['rejected']} | {p['runs']} | {p['agent_tokens']} | "
+                f"{p['agent_cost']:.2f} USD | {p['terminal_tokens']} |"
+            )
 
 
 # ---------------------------------------------------------------- commands
 
+
 def cmd_init(c: Container, a) -> int:
     from ..infrastructure.kit import KIT_SOURCE_MESSAGE, is_kit_source
+
     if is_kit_source(c.config.root):
         raise FlowError(KIT_SOURCE_MESSAGE.format(path=c.config.root))
     for note in c.init_repository().execute(a.claude, a.update_kit):
@@ -156,11 +188,14 @@ def cmd_init(c: Container, a) -> int:
         _refresh_mod(c)
     if not c.sprints().calendar().sprints:
         print("sprints: none yet; every card needs one - orch sprint add --start YYYY-MM-DD --days 10")
-    report = Container(c.config.root, c.env).health().check()   # the gate reads this run
+    report = Container(c.config.root, c.env).health().check()  # the gate reads this run
     pending = report["pending"]
-    print("doctor: nothing pending" if not pending else
-          f"doctor: {len(pending)} pending ({', '.join(p['name'] for p in pending)}): orch runs nothing else until "
-          "they are fixed - orch doctor --fix")
+    print(
+        "doctor: nothing pending"
+        if not pending
+        else f"doctor: {len(pending)} pending ({', '.join(p['name'] for p in pending)}): orch runs nothing else until "
+        "they are fixed - orch doctor --fix"
+    )
     if a.claude and not a.no_analysis:
         _analyze_project(Container(c.config.root, c.env))
     return 0
@@ -170,7 +205,9 @@ def _refresh_mod(c: Container) -> None:
     """orch init --update-kit also brings the orch-studio mod of Claude Code to this orch version (when Claude Code is
     here and the mod is older), so one command updates the project and the terminal."""
     import shutil
+
     from . import claude_mod
+
     if not shutil.which("claude") or c.env.get("ORCH_NO_MOD"):
         return
     try:
@@ -178,7 +215,7 @@ def _refresh_mod(c: Container) -> None:
             return
         done = claude_mod.install(dict(c.env))
         print(f"orch-studio mod {done.version} installed for Claude Code (open sessions: /reload-plugins)")
-    except Exception as error:  # noqa: BLE001 - the kit update never fails because of the mod
+    except Exception as error:
         print(f"orch-studio mod not updated ({error}); run: orch mod install")
 
 
@@ -187,8 +224,10 @@ def _analyze_project(c: Container) -> None:
     conventions, glossary. Runs in its own Claude session from a terminal; inside Claude Code, /orch-init runs the
     skill in the chat instead, and agents and CI never start it."""
     import shutil
+
     from ..application.ports import AgentRequest
     from ..infrastructure.project_scanner import FileProjectScanner
+
     empty = [b for b in c.agents.empty_blocks() if b in ("project", "architecture", "conventions")]
     if not empty or FileProjectScanner(c.config.root).scan().empty:
         return  # nothing left to write, or no code to read yet
@@ -207,8 +246,10 @@ def _analyze_project(c: Container) -> None:
     if result.ok and not still:
         print(f"AGENTS.md and .orch/context/ filled by the init skill{cost}")
     else:
-        print(f"the init skill did not finish (exit {result.exit_code}{cost}); still empty: {', '.join(still) or '-'}."
-              " Run /orch-init in Claude Code or orch init --claude again")
+        print(
+            f"the init skill did not finish (exit {result.exit_code}{cost}); still empty: {', '.join(still) or '-'}."
+            " Run /orch-init in Claude Code or orch init --claude again"
+        )
 
 
 def cmd_knowledge(c: Container, a) -> int:
@@ -227,12 +268,22 @@ def cmd_knowledge(c: Container, a) -> int:
         return 0
     if a.action == "propose":
         text = Path(a.file).read_text(encoding="utf-8") if a.file else (a.text or "")
-        entry = kb.propose(a.kind, a.title or "", text, a.reason or "", a.paths or "", a.source or "agente",
-                           a.need or "", a.supersedes or "")
+        entry = kb.propose(
+            a.kind,
+            a.title or "",
+            text,
+            a.reason or "",
+            a.paths or "",
+            a.source or "agente",
+            a.need or "",
+            a.supersedes or "",
+        )
         print(f"proposed {entry.id}: {entry.title} (a developer accepts or discards it in Orch Studio)")
         return 0
     if agent:
-        raise FlowError("agents only propose knowledge (orch knowledge propose); a developer accepts, creates or removes it")
+        raise FlowError(
+            "agents only propose knowledge (orch knowledge propose); a developer accepts, creates or removes it"
+        )
     if a.action == "generate":
         return _generate_knowledge(c, a.focus or "")
     if a.action == "accept":
@@ -243,8 +294,17 @@ def cmd_knowledge(c: Container, a) -> int:
         print(f"discarded: {a.target}")
     elif a.action == "add":
         text = Path(a.file).read_text(encoding="utf-8") if a.file else (a.text or "")
-        entry = kb.create(a.kind, a.title or "", text, a.paths or "", a.source or (c.vcs.user_name() or ""),
-                          a.context or "", a.consequences or "", a.alternatives or "", a.supersedes or "")
+        entry = kb.create(
+            a.kind,
+            a.title or "",
+            text,
+            a.paths or "",
+            a.source or (c.vcs.user_name() or ""),
+            a.context or "",
+            a.consequences or "",
+            a.alternatives or "",
+            a.supersedes or "",
+        )
         print(f"created: {entry.id} {entry.title} ({entry.path})")
     elif a.action == "remove":
         kb.remove(a.kind, a.target)
@@ -260,9 +320,17 @@ def _generate_knowledge(c: Container, focus: str) -> int:
     details = f", com foco em: {focus}" if focus else ""
     print("the knowledge skill is reading the code and the delivered cards (a few minutes)...", flush=True)
     from ..application.ports import AgentRequest
+
     model = c.model_policy.agent_id(c.model_policy.choose("knowledge", "knowledge").model)
-    result = runner.run(AgentRequest(card=KNOWLEDGE_CARD, skill="knowledge", prompt=voc.KNOWLEDGE_PROMPT.format(details=details),
-                                     cwd=c.config.root, model=model))
+    result = runner.run(
+        AgentRequest(
+            card=KNOWLEDGE_CARD,
+            skill="knowledge",
+            prompt=voc.KNOWLEDGE_PROMPT.format(details=details),
+            cwd=c.config.root,
+            model=model,
+        )
+    )
     proposals = len(c.knowledge().proposals())
     cost = f", {result.cost:.2f} USD" if result.cost else ""
     print(f"knowledge skill finished (exit {result.exit_code}{cost}); {proposals} proposal(s) waiting in Orch Studio")
@@ -310,9 +378,9 @@ def cmd_agents(c: Container, a) -> int:
 
 
 def cmd_new(c: Container, a) -> int:
-    path = c.create_task().execute(a.card, a.title, a.type, a.severity, size=getattr(a, "size", None),
-                                   sprint=a.sprint)
+    path = c.create_task().execute(a.card, a.title, a.type, a.severity, size=getattr(a, "size", None), sprint=a.sprint)
     from ..domain.sprints import card_sprint
+
     print(f"{a.type} task created at {path} (sprint {card_sprint(c.events.read(a.card))})")
     print(f"Next: orch run {a.card}")
     return 0
@@ -328,6 +396,7 @@ def cmd_whoami(c: Container, a) -> int:
         if a.avatar:
             import base64
             import mimetypes
+
             path = Path(a.avatar).expanduser()
             kind = mimetypes.guess_type(path.name)[0] or ""
             try:
@@ -344,7 +413,8 @@ def cmd_whoami(c: Container, a) -> int:
         print('user:   (none) git has no user.email: git config --global user.email "you@company.com"')
     else:
         print(f"user:   {me.user}")
-    print(f"name:   {me.name or '- (git config --global user.name \"Your Name\")'}")
+    default_name = '- (git config --global user.name "Your Name")'
+    print(f"name:   {me.name or default_name}")
     print(f"avatar: {'yes' if view['avatar'] else 'no (orch whoami --avatar photo.png, or Settings › Profile)'}")
     print(f"login:  {me.login} on {me.host}")
     print(f"client: {me.client} (this terminal, since {me.since[:10]})")
@@ -368,6 +438,7 @@ def _sprint_line(sprint, today, cards: int | None = None) -> str:
 def cmd_sprint(c: Container, a) -> int:
     from ..application.use_cases.developers import today
     from ..domain.sprints import card_sprint
+
     sprints, day = c.sprints(), today(c.clock)
     cards = {card: card_sprint(c.events.read(card)) for card in c.repo.cards()}
     off = [d.strip() for d in (a.off or "").split(",") if d.strip()] if a.off is not None else None
@@ -384,19 +455,27 @@ def cmd_sprint(c: Container, a) -> int:
         sprint, moved = sprints.edit(a.id, in_sprint, a.name, a.start, a.end, a.days, a.goal, off)
         print("sprint changed: " + _sprint_line(sprint, day))
         for before, after in moved:
-            print(f"  sprint {after.id} moved: {before.start}..{before.end} → {after.start}..{after.end} (it had no cards)")
+            print(
+                f"  sprint {after.id} moved: {before.start}..{before.end} → {after.start}..{after.end} (it had no cards)"
+            )
         return 0
     if a.action == "close":
         if not a.id:
             raise FlowError("usage: orch sprint close <sprint> [--to <sprint>] (moves its open cards there)")
-        open_cards = sorted(card for card, sid in cards.items() if sid == a.id
-                            and c.studio().summary(card).get("situation") != "done")
+        open_cards = sorted(
+            card for card, sid in cards.items() if sid == a.id and c.studio().summary(card).get("situation") != "done"
+        )
         if open_cards and not a.to:
-            raise FlowError(f"sprint {a.id} has open cards ({', '.join(open_cards)}): say where they go with --to <sprint>")
+            raise FlowError(
+                f"sprint {a.id} has open cards ({', '.join(open_cards)}): say where they go with --to <sprint>"
+            )
         for card in open_cards:
             c.move_to_sprint().execute(card, a.to, f"sprint {a.id} closed")
         sprint = sprints.close(a.id)
-        print(f"sprint {sprint.id} closed on {sprint.end}" + (f"; {len(open_cards)} open card(s) → {a.to}" if open_cards else ""))
+        print(
+            f"sprint {sprint.id} closed on {sprint.end}"
+            + (f"; {len(open_cards)} open card(s) → {a.to}" if open_cards else "")
+        )
         return 0
     if a.action == "move":
         if not a.id or not a.card:
@@ -419,9 +498,20 @@ def cmd_sprint(c: Container, a) -> int:
         print(sprint.id if a.quiet else _sprint_line(sprint, day, sum(1 for s in cards.values() if s == sprint.id)))
         return 0
     if a.json:
-        print(json.dumps([{**s.to_dict(), "working_days": s.working_days(), "current": s.contains(day),
-                           "cards": sorted(card for card, x in cards.items() if x == s.id)}
-                          for s in calendar.sprints], ensure_ascii=False))
+        print(
+            json.dumps(
+                [
+                    {
+                        **s.to_dict(),
+                        "working_days": s.working_days(),
+                        "current": s.contains(day),
+                        "cards": sorted(card for card, x in cards.items() if x == s.id),
+                    }
+                    for s in calendar.sprints
+                ],
+                ensure_ascii=False,
+            )
+        )
         return 0
     if not calendar.sprints:
         print("no sprints yet; create the first: orch sprint add --start YYYY-MM-DD --days 10")
@@ -449,9 +539,14 @@ def cmd_lint(c: Container, a) -> int:
     return 0 if outcome.ok else 1
 
 
-ACTION_VERB = {"approve": "approve", "deploy": "record deploys", "validate": "validate in homologação",
-               "verdict": "choose the verdict",
-               "accept": "accept findings", "commit": "commit"}
+ACTION_VERB = {
+    "approve": "approve",
+    "deploy": "record deploys",
+    "validate": "validate in homologação",
+    "verdict": "choose the verdict",
+    "accept": "accept findings",
+    "commit": "commit",
+}
 HOW_TO_DECIDE = {
     "approve": "the developer chooses Aprovar in 'Aprovar {card} (...)?' or types /orch-approve {card}",
     "deploy": "the developer chooses where it was published in 'Deploy de {card}?'",
@@ -462,19 +557,24 @@ HOW_TO_DECIDE = {
 }
 
 
-def _developer_decision(c: Container, card: str, action: str, targets: list[str] | None = None,
-                     value: str | None = None) -> dict:
+def _developer_decision(
+    c: Container, card: str, action: str, targets: list[str] | None = None, value: str | None = None
+) -> dict:
     """Who decides here. Own terminal: the developer. Orchestrator (ORCH_AGENT): nobody. Claude Code: the developer,
     through the grant their own choice in the chat left (domain/grants.py); spending it here."""
     if c.env.get("ORCH_AGENT"):
-        raise FlowError(f"agents do not {ACTION_VERB[action]}: the orchestrator (ORCH_AGENT) runs this process; "
-                        "a developer decides in Claude Code or in their own terminal")
+        raise FlowError(
+            f"agents do not {ACTION_VERB[action]}: the orchestrator (ORCH_AGENT) runs this process; "
+            "a developer decides in Claude Code or in their own terminal"
+        )
     if not c.env.get("CLAUDECODE"):
         return {"by": "terminal", "targets": None}
     grant = c.grants.take(card, action, targets, value)
     if not grant:
-        raise FlowError(f"no decision from the developer for {card} in this chat ({action}): "
-                        + HOW_TO_DECIDE[action].format(card=card))
+        raise FlowError(
+            f"no decision from the developer for {card} in this chat ({action}): "
+            + HOW_TO_DECIDE[action].format(card=card)
+        )
     return grant
 
 
@@ -496,7 +596,9 @@ def cmd_commit(c: Container, a) -> int:
         if input("Commit? [y/N] ").strip().lower() not in ("y", "yes", "s", "sim"):
             print("nothing committed")
             return 1
-    sha, message = use_case.execute(a.card, c.vcs.user_name() or "unknown", a.message, via=grant.get("by") or "terminal")
+    sha, message = use_case.execute(
+        a.card, c.vcs.user_name() or "unknown", a.message, via=grant.get("by") or "terminal"
+    )
     print(f"committed {sha}: {message}" if sha else "nothing to commit; the round is closed")
     print(f"Next: orch run {a.card}")
     return 0
@@ -562,7 +664,9 @@ def cmd_approve(c: Container, a) -> int:
             return 0
         if not a.yes and grant.get("by") == "terminal":
             if not sys.stdin.isatty():
-                raise FlowError("no terminal to confirm: pass --yes or name the artifact (orch approve <card> <artifact>)")
+                raise FlowError(
+                    "no terminal to confirm: pass --yes or name the artifact (orch approve <card> <artifact>)"
+                )
             if input("Approve? [y/N] ").strip().lower() not in ("y", "yes", "s", "sim"):
                 print("nothing approved")
                 return 1
@@ -594,6 +698,7 @@ def cmd_accept(c: Container, a) -> int:
 
 def cmd_deploy(c: Container, a) -> int:
     from ..domain.rollout import environment
+
     try:
         env = environment(a.env).value
     except ValueError as error:
@@ -629,6 +734,7 @@ def cmd_rollout(c: Container, a) -> int:
 
 def cmd_serve(c: Container | None, a) -> int:
     from .server import serve
+
     project = Path(a.project).expanduser().resolve() if a.project else None
     if project is None:
         here = Path.cwd()
@@ -640,7 +746,9 @@ def cmd_update(c: Container | None, a) -> int:
     """Where updates come from (install.sh records it) and whether there is a newer orch. The update itself runs
     from Orch Studio (Projects), which also refreshes the kit of each project and restarts on the new code."""
     import os
+
     from ..infrastructure import updates, workspace
+
     home = workspace.config_home(dict(os.environ))
     if a.record:
         updates.record_install(home, a.record, path=a.path or "", index=a.index or "", spec=a.spec or "")
@@ -659,6 +767,7 @@ def cmd_update(c: Container | None, a) -> int:
 
 def cmd_app(c: Container | None, a) -> int:
     from . import desktop
+
     folder = Path(a.dir).expanduser() if a.dir else None
     if a.action == "uninstall":
         removed = desktop.uninstall(folder)
@@ -673,11 +782,15 @@ def cmd_app(c: Container | None, a) -> int:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2
     print(f"installed {done.path}")
-    print("native window (WKWebView)" if done.native else
-          "no swiftc here (install it with: xcode-select --install, then run orch app install again); "
-          "for now the app opens Orch Studio in the browser")
+    print(
+        "native window (WKWebView)"
+        if done.native
+        else "no swiftc here (install it with: xcode-select --install, then run orch app install again); "
+        "for now the app opens Orch Studio in the browser"
+    )
     if a.open:
         import subprocess
+
         subprocess.run(["open", str(done.path)])
     return 0
 
@@ -685,6 +798,7 @@ def cmd_app(c: Container | None, a) -> int:
 def cmd_mod(c: Container | None, a) -> int:
     """The Claude Code mod's own door to the flow (orch-studio): state, the developer's approval, usage, install."""
     from . import claude_mod
+
     try:
         if a.action == "install":
             done = claude_mod.install(dict(os.environ))
@@ -715,13 +829,18 @@ def cmd_mod(c: Container | None, a) -> int:
             print(f"granted: {a.target} of {a.card}")
         elif a.action == "answer":
             if not (a.card and a.target and a.text):
-                raise FlowError("orch mod answer <card> <QUESTION-n> --text \"...\"")
+                raise FlowError('orch mod answer <card> <QUESTION-n> --text "..."')
             print(claude_mod.answer(c, a.card, a.target, a.text))
         elif a.action == "usage":
             if not a.card:
                 raise FlowError("which card? orch mod usage <card> --tokens-in N ...")
-            numbers = {"tokens_in": a.tokens_in, "tokens_out": a.tokens_out, "cache_read": a.cache_read,
-                       "cache_write": a.cache_write, "ms": a.ms}
+            numbers = {
+                "tokens_in": a.tokens_in,
+                "tokens_out": a.tokens_out,
+                "cache_read": a.cache_read,
+                "cache_write": a.cache_write,
+                "ms": a.ms,
+            }
             print(json.dumps(claude_mod.record_usage(c, a.card, numbers, a.model), ensure_ascii=False))
         elif a.action == "commit-context":
             print(json.dumps(claude_mod.commit_context(c, (a.session or "").upper() or None), ensure_ascii=False))
@@ -736,6 +855,7 @@ def _mod_pane(c: Container, a) -> dict:
     """The Orch Studio pane of the mod: one tab of data (pane), the developer's source control (git) or the full studio
     on the same view (open). Refused to agents, like every developer's action."""
     from .claude_mod import pane
+
     view = (a.card or "board").lower()
     try:
         if a.action == "pane":
@@ -797,22 +917,38 @@ def cmd_models(c: Container, a) -> int:
     view = settings.view()
     if a.json:
         policy = c.model_policy
-        print(json.dumps({**view, "rules": {"default": policy.default, "by_phase": policy.by_phase,
-                                            "by_skill": policy.by_skill, "by_activity": policy.by_activity}},
-                         ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    **view,
+                    "rules": {
+                        "default": policy.default,
+                        "by_phase": policy.by_phase,
+                        "by_skill": policy.by_skill,
+                        "by_activity": policy.by_activity,
+                    },
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return 0
     team, mine = view["team"], view["mine"]
-    print(f"Team: {'fixed ' + team['fixed'] if team['mode'] == 'fixed' else 'automatic'} (.orch/config.json)  ·  "
-          f"you: {'fixed ' + mine['fixed'] if mine['mode'] == 'fixed' else 'automatic'}"
-          f"{', ' + str(mine['changes']) + ' change(s)' if mine['changes'] else ''} (this machine)"
-          )
+    print(
+        f"Team: {'fixed ' + team['fixed'] if team['mode'] == 'fixed' else 'automatic'} (.orch/config.json)  ·  "
+        f"you: {'fixed ' + mine['fixed'] if mine['mode'] == 'fixed' else 'automatic'}"
+        f"{', ' + str(mine['changes']) + ' change(s)' if mine['changes'] else ''} (this machine)"
+    )
     print(f"  {'step':<13} {'part':<7} {'runs on':<9} decided by")
     for step in view["steps"]:
         print(f"  {step['skill']:<13} {step['part']:<7} {step['effective'] or '(agent)':<9} {step['rule']}")
     available = (view.get("available") or {}).get("models") or {}
     if available:
-        print("Available here: " + ", ".join(f"{n} {'ok' if r.get('ok') else 'no'}" for n, r in available.items())
-              + f" (checked {str(view['available'].get('checked_at'))[:16]}; again: orch models check)")
+        print(
+            "Available here: "
+            + ", ".join(f"{n} {'ok' if r.get('ok') else 'no'}" for n, r in available.items())
+            + f" (checked {str(view['available'].get('checked_at'))[:16]}; again: orch models check)"
+        )
     else:
         print("Which ones this Claude Code may use: orch models check")
     return 0
@@ -821,13 +957,28 @@ def cmd_models(c: Container, a) -> int:
 def _probe_model(c: Container):
     """One minimal call per model with the agent's command (Claude Code): the ones that answer may be used here."""
     import subprocess
+
     command = c.config.orchestrator["agent"]["command"][0]
 
     def once(agent_id: str) -> tuple[bool, str]:
         try:
-            done = subprocess.run([command, "-p", "Answer with the single word ok.", "--model", agent_id,
-                                   "--max-turns", "1", "--output-format", "json"], capture_output=True, text=True,
-                                  timeout=120, env={k: v for k, v in c.env.items() if k not in ("ORCH_AGENT",)})
+            done = subprocess.run(
+                [
+                    command,
+                    "-p",
+                    "Answer with the single word ok.",
+                    "--model",
+                    agent_id,
+                    "--max-turns",
+                    "1",
+                    "--output-format",
+                    "json",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                env={k: v for k, v in c.env.items() if k not in ("ORCH_AGENT",)},
+            )
         except (OSError, subprocess.TimeoutExpired) as error:
             return False, str(error)
         payload = None
@@ -839,7 +990,9 @@ def _probe_model(c: Container):
                 continue
         if isinstance(payload, dict) and (payload.get("is_error") or done.returncode != 0):
             # the reason Claude Code gives (model not found, not in the plan...), not the whole JSON
-            reason = payload.get("result") or payload.get("error") or payload.get("subtype") or f"exit {done.returncode}"
+            reason = (
+                payload.get("result") or payload.get("error") or payload.get("subtype") or f"exit {done.returncode}"
+            )
             return False, str(reason)
         if done.returncode != 0:
             lines = (done.stderr or done.stdout).strip().splitlines()
@@ -848,7 +1001,7 @@ def _probe_model(c: Container):
 
     def run(name: str, agent_id: str) -> tuple[bool, str]:
         ok, error = once(agent_id)
-        if not ok and agent_id != name:   # a full id this Claude Code does not know yet: try its alias
+        if not ok and agent_id != name:  # a full id this Claude Code does not know yet: try its alias
             ok_alias, error_alias = once(name)
             if ok_alias:
                 return True, ""
@@ -916,16 +1069,19 @@ def cmd_answer(c: Container, a) -> int:
     orchestrator = bool(c.env.get("ORCH_AGENT"))
     if a.question and a.text is not None:
         if c.env.get("CLAUDECODE") and not orchestrator and not c.grants.heard(a.text):
-            raise FlowError("the answer must be exactly what the developer chose or typed: the option's label (not its "
-                            "description, not a rewrite) or their own text. Details you want to add go in the "
-                            "artifact, not in the answer")
+            raise FlowError(
+                "the answer must be exactly what the developer chose or typed: the option's label (not its "
+                "description, not a rewrite) or their own text. Details you want to add go in the "
+                "artifact, not in the answer"
+            )
         pending = use_case.execute(a.card, a.question, a.text, orchestrator, a.artifact)
         print(f"answered: {pending.question.id} in {pending.document}")
     else:
         if not interactive_session(c.env, getattr(a, "no_input", False)):
-            raise FlowError(f"no terminal to ask in: orch answer {a.card} QUESTION-n --text \"...\"")
-        open_ones = [p for p in c.list_questions().execute(a.card)
-                     if not a.question or p.question.id == a.question.upper()]
+            raise FlowError(f'no terminal to ask in: orch answer {a.card} QUESTION-n --text "..."')
+        open_ones = [
+            p for p in c.list_questions().execute(a.card) if not a.question or p.question.id == a.question.upper()
+        ]
         if not open_ones:
             print(f"{a.card}: no open questions")
         for p in open_ones:
@@ -950,8 +1106,9 @@ def cmd_reject(c: Container, a) -> int:
 
 
 def cmd_event(c: Container, a) -> int:
-    c.record_skill_run().execute(a.card, a.skill, a.phase, a.version, a.artifact, a.step, a.outcome, a.note,
-                                 a.tokens_in, a.tokens_out, a.cost)
+    c.record_skill_run().execute(
+        a.card, a.skill, a.phase, a.version, a.artifact, a.step, a.outcome, a.note, a.tokens_in, a.tokens_out, a.cost
+    )
     print("event recorded")
     return 0
 
@@ -977,13 +1134,17 @@ def cmd_test_run(c: Container, a) -> int:
         return 2
     out = use_case.execute(a.card, a.suite, keep_up=a.keep_up)
     run = out.run
-    print(f"suite {run.suite}: {len(run.tests)} test(s), {run.count('passed')} passed, {run.count('failed')} failed, "
-          f"{run.count('skipped')} skipped; environment {'ok' if run.environment_ok else 'NOT healthy'}; "
-          f"exit_code {run.exit_code}")
+    print(
+        f"suite {run.suite}: {len(run.tests)} test(s), {run.count('passed')} passed, {run.count('failed')} failed, "
+        f"{run.count('skipped')} skipped; environment {'ok' if run.environment_ok else 'NOT healthy'}; "
+        f"exit_code {run.exit_code}"
+    )
     for case, result in sorted(run.results.items(), key=lambda kv: int(kv[0].split("-")[1])):
         print(f"  {case}: {result}")
     if run.unlinked:
-        print(f"WARN   {run.unlinked} test(s) without a TC id in the name; they count for the suite but not for the trace")
+        print(
+            f"WARN   {run.unlinked} test(s) without a TC id in the name; they count for the suite but not for the trace"
+        )
     for case in out.unknown_cases:
         print(f"WARN   {case} was reported by the suite but does not exist in the test plan")
     for case in out.missing_cases:
@@ -998,9 +1159,12 @@ def cmd_test_run(c: Container, a) -> int:
 
 def cmd_run(c: Container, a) -> int:
     from ..application.use_cases.orchestration import RunOptions
+
     if not c.vcs.is_repository():
-        raise FlowError("this folder is not a git repository: each build step is a commit and the review reads the "
-                        "diff. Run: git init && git add -A && git commit -m \"initial\"")
+        raise FlowError(
+            "this folder is not a git repository: each build step is a commit and the review reads the "
+            'diff. Run: git init && git add -A && git commit -m "initial"'
+        )
     if a.model and a.model not in ("auto", "haiku", "sonnet", "opus", "fable"):
         raise FlowError("--model is haiku, sonnet, opus, fable or auto")
     if getattr(a, "detach", False) and not a.dry_run:
@@ -1026,24 +1190,41 @@ def _run_detached(c: Container, a) -> int:
     printed."""
     import os
     import subprocess
+
     from ..infrastructure.orchestration import FileWorkflowLock
+
     holder = FileWorkflowLock(c.repo).holder(a.card)
     if holder:
         print(f"{a.card} is already running ({holder.get('owner')}); follow: orch workflow status {a.card}")
         return 0
-    log = c.config.orch_dir / "cache" / "runs" / f"{a.card}.log"   # where Orch Studio reads a run's log
+    log = c.config.orch_dir / "cache" / "runs" / f"{a.card}.log"  # where Orch Studio reads a run's log
     log.parent.mkdir(parents=True, exist_ok=True)
     package = str(Path(__file__).resolve().parents[2])
-    argv = [sys.executable, "-c", "import sys; from orchstudio.interface.cli import main; sys.exit(main(sys.argv[1:]))",
-            "run", a.card] + (["--until", a.until] if a.until else []) + (["--model", a.model] if a.model else [])
+    argv = (
+        [
+            sys.executable,
+            "-c",
+            "import sys; from orchstudio.interface.cli import main; sys.exit(main(sys.argv[1:]))",
+            "run",
+            a.card,
+        ]
+        + (["--until", a.until] if a.until else [])
+        + (["--model", a.model] if a.model else [])
+    )
     env = {**os.environ, "PYTHONPATH": package + os.pathsep + os.environ.get("PYTHONPATH", "")}
-    flags = {"start_new_session": True} if os.name != "nt" else {
-        "creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP}
+    flags = (
+        {"start_new_session": True}
+        if os.name != "nt"
+        else {"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP}
+    )
     with open(log, "w", encoding="utf-8") as out:
-        process = subprocess.Popen(argv, cwd=c.config.root, env=env, stdin=subprocess.DEVNULL, stdout=out,
-                                   stderr=subprocess.STDOUT, **flags)
-    print(f"started {a.card} in the background (pid {process.pid}); follow: orch workflow status {a.card}; "
-          f"log: {log.relative_to(c.config.root)}")
+        process = subprocess.Popen(
+            argv, cwd=c.config.root, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, **flags
+        )
+    print(
+        f"started {a.card} in the background (pid {process.pid}); follow: orch workflow status {a.card}; "
+        f"log: {log.relative_to(c.config.root)}"
+    )
     return 0
 
 
@@ -1073,13 +1254,17 @@ def cmd_workflow(c: Container, a) -> int:
             print(f"Last outcome: {v.message}")
         if v.command:
             print(f"Next, by the developer: {v.command}")
-        print(f"Runs: {v.runs} | activities: {len(v.activities)} | cost {v.cost:.2f} USD | "
-              f"tokens {v.tokens_in}/{v.tokens_out}")
+        print(
+            f"Runs: {v.runs} | activities: {len(v.activities)} | cost {v.cost:.2f} USD | "
+            f"tokens {v.tokens_in}/{v.tokens_out}"
+        )
         shown = v.activities if a.action == "history" else v.activities[-10:]
         for e in shown:
             mark = "ok" if e.get("ok") else "FAILED"
-            print(f"  {e.get('ts')} {mark:6} {e.get('key')} attempt {e.get('attempt', 1)}"
-                  + (f" - {str(e.get('error'))[:160]}" if not e.get("ok") and e.get("error") else ""))
+            print(
+                f"  {e.get('ts')} {mark:6} {e.get('key')} attempt {e.get('attempt', 1)}"
+                + (f" - {str(e.get('error'))[:160]}" if not e.get("ok") and e.get("error") else "")
+            )
     return 0
 
 
@@ -1090,7 +1275,7 @@ def cmd_skills(c: Container, a) -> int:
         if a.name:
             r = release.execute(a.name, a.bump, a.note or "", agent_session=c.agent_session)
             print(f"{a.name} {r.previous or '-'} -> {r.version} ({r.bump}) released by {r.released_by}")
-        else:   # every skill that changed, as one decision of the developer
+        else:  # every skill that changed, as one decision of the developer
             pending = release.pending()
             if not pending:
                 print("OK: every skill change is already released")
@@ -1099,7 +1284,10 @@ def cmd_skills(c: Container, a) -> int:
             note = a.note or ""
             if not a.yes:
                 if not sys.stdin.isatty():
-                    print("ERROR: confirm with --yes (and give --note) to release them without a terminal", file=sys.stderr)
+                    print(
+                        "ERROR: confirm with --yes (and give --note) to release them without a terminal",
+                        file=sys.stderr,
+                    )
                     return 2
                 note = note or input("What changed (goes to each CHANGELOG): ").strip()
                 if input(f"Release them as {a.bump}? [y/N] ").strip().lower() not in ("y", "yes", "s", "sim"):
@@ -1131,8 +1319,10 @@ def cmd_skills(c: Container, a) -> int:
 def cmd_code_scan(c: Container, a) -> int:
     out = c.run_code_scan().execute(a.card)
     scan = out.scan
-    print(f"{scan.id}: {scan.count('blocker')} blocker, {scan.count('major')} major, {scan.count('minor')} minor, "
-          f"{scan.count('nit')} nit" + (f"; SonarQube {scan.sonar_status}" if scan.sonar_status else ""))
+    print(
+        f"{scan.id}: {scan.count('blocker')} blocker, {scan.count('major')} major, {scan.count('minor')} minor, "
+        f"{scan.count('nit')} nit" + (f"; SonarQube {scan.sonar_status}" if scan.sonar_status else "")
+    )
     for tool, info in scan.tools.items():
         print(f"  {tool}: {info.get('issues', 0)} issue(s)" + (f" - {info['error']}" if info.get("error") else ""))
     print(f"review.md updated: {out.findings_added} new FINDING, {out.findings_fixed} marked fixed")
@@ -1183,8 +1373,19 @@ def cmd_tracker(c: Container, a) -> int:
     use_case = c.sync_issue()
     if a.dry_run:
         update = use_case.build(a.card, a.attach)
-        print(json.dumps({"tracker": kind, "issue_id": update.issue_id, "notes": update.notes, "status": update.status,
-                          "attachments": [p.name for p in update.attachments]}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    "tracker": kind,
+                    "issue_id": update.issue_id,
+                    "notes": update.notes,
+                    "status": update.status,
+                    "attachments": [p.name for p in update.attachments],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return 0
     update = use_case.execute(a.card, a.attach)
     print(f"card {update.issue_id} updated in the tracker ({kind})")
@@ -1195,8 +1396,13 @@ def cmd_eval(c: Container, a) -> int:
     if a.action == "compare":
         if not (a.ref and a.cand and a.skill and a.skill_version):
             raise FlowError("usage: orch eval compare REF CAND --skill S --skill-version V [--case NAME]")
-        print(json.dumps(c.compare_eval().execute(Path(a.ref), Path(a.cand), a.skill, a.skill_version, a.case),
-                         ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                c.compare_eval().execute(Path(a.ref), Path(a.cand), a.skill, a.skill_version, a.case),
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return 0
     print("| Skill | Version | Cases | Mean score |\n| --- | --- | --- | --- |")
     for skill, version, n, mean in c.summarize_evals().execute():
@@ -1240,14 +1446,21 @@ def cmd_doctor(c: Container, a) -> int:
     if a.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report["ok"] else 1
-    for scope, title in (("machine", "This machine (every repository)"), ("repo", f"This repository ({c.config.root.name})")):
+    for scope, title in (
+        ("machine", "This machine (every repository)"),
+        ("repo", f"This repository ({c.config.root.name})"),
+    ):
         mine = [ch for ch in report["checks"] if ch["scope"] == scope]
         if not mine:
             continue
         print(title)
         for ch in mine:
             fixed = ch["fixed"] and not ch["fixed"].startswith("failed")
-            mark = "ok   " if ch["ok"] and not fixed else ("fixed" if ch["ok"] else ("FAIL " if ch["required"] else "warn "))
+            mark = (
+                "ok   "
+                if ch["ok"] and not fixed
+                else ("fixed" if ch["ok"] else ("FAIL " if ch["required"] else "warn "))
+            )
             print(f"  [{mark}] {ch['name']}: {ch['detail']}")
             if ch["fixed"]:
                 print(f"          {ch['fixed']}")
@@ -1263,14 +1476,18 @@ def cmd_doctor(c: Container, a) -> int:
 
 # ---------------------------------------------------------------- parser
 
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="orch", description="Deterministic engine of the skill-driven development flow")
     p.add_argument("--version", action="version", version=f"orch {VERSION}")
     sub = p.add_subparsers(dest="command_name", required=True)
 
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--no-input", action="store_true",
-                        help="never ask: fail listing what is missing (CI, agents and Claude Code never ask anyway)")
+    common.add_argument(
+        "--no-input",
+        action="store_true",
+        help="never ask: fail listing what is missing (CI, agents and Claude Code never ask anyway)",
+    )
 
     def add(name, handler, help_text):
         s = sub.add_parser(name, help=help_text, parents=[common])
@@ -1278,12 +1495,22 @@ def build_parser() -> argparse.ArgumentParser:
         return s
 
     s = add("init", cmd_init, "prepare the repository and create or update AGENTS.md")
-    s.add_argument("--claude", action="store_true", default=None,
-                   help="also create a CLAUDE.md that points to AGENTS.md and the /orch-* commands")
-    s.add_argument("--update-kit", action="store_true",
-                   help="also overwrite templates, skills and CI jobs with the ones of this orch version")
-    s.add_argument("--no-analysis", action="store_true",
-                   help="with --claude: do not run the init skill to read the code and fill AGENTS.md")
+    s.add_argument(
+        "--claude",
+        action="store_true",
+        default=None,
+        help="also create a CLAUDE.md that points to AGENTS.md and the /orch-* commands",
+    )
+    s.add_argument(
+        "--update-kit",
+        action="store_true",
+        help="also overwrite templates, skills and CI jobs with the ones of this orch version",
+    )
+    s.add_argument(
+        "--no-analysis",
+        action="store_true",
+        help="with --claude: do not run the init skill to read the code and fill AGENTS.md",
+    )
 
     s = add("knowledge", cmd_knowledge, "ADRs, rules and memories of the project: list, propose, accept, generate")
     s.add_argument("action", choices=["list", "propose", "accept", "discard", "add", "remove", "status", "generate"])
@@ -1296,8 +1523,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--paths", help="rule: files it applies to, comma separated (src/**/*.java)")
     s.add_argument("--source", help="where it came from (card and DECISION-n, a developer)")
     s.add_argument("--status", choices=["proposed", "accepted", "rejected", "superseded", "deprecated"])
-    s.add_argument("--need", choices=["high", "medium", "low"],
-                   help="propose an ADR: high = hard to reverse or a real trade-off; medium = worth recording; low = optional")
+    s.add_argument(
+        "--need",
+        choices=["high", "medium", "low"],
+        help="propose an ADR: high = hard to reverse or a real trade-off; medium = worth recording; low = optional",
+    )
     s.add_argument("--supersedes", help="the ADR this one replaces (ADR-n); the old one is marked superseded")
     s.add_argument("--context", help="add an ADR: the problem, constraints and what motivated it")
     s.add_argument("--alternatives", help="add an ADR: what else was considered and why it was left out")
@@ -1321,16 +1551,22 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--title")
     s.add_argument("--type", choices=["feature", "bug", "hotfix"], help="feature, bug or hotfix (required)")
     s.add_argument("--severity", help="S1 to S4, or auto for triage to set it (bug and hotfix)")
-    s.add_argument("--size", choices=["small", "medium", "large"], help="feature size; without it the refinement suggests one")
+    s.add_argument(
+        "--size", choices=["small", "medium", "large"], help="feature size; without it the refinement suggests one"
+    )
     s.add_argument("--sprint", help="the sprint the card belongs to (default: the current one; see orch sprint)")
 
     s = add("sprint", cmd_sprint, "sprints the cards belong to: list, current, add, edit, close, move a card, remove")
-    s.add_argument("action", nargs="?", choices=["list", "current", "add", "edit", "close", "move", "remove"], default="list")
+    s.add_argument(
+        "action", nargs="?", choices=["list", "current", "add", "edit", "close", "move", "remove"], default="list"
+    )
     s.add_argument("id", nargs="?", help="add/remove: the sprint id (e.g. 24); move: the card")
     s.add_argument("card", nargs="?", metavar="sprint", help="move: the sprint the card goes to")
     s.add_argument("--start", help="add/edit: first day, YYYY-MM-DD (default: the working day after the last sprint)")
     s.add_argument("--end", help="add/edit: last day, YYYY-MM-DD")
-    s.add_argument("--days", type=int, help="add/edit: length in working days instead of --end (default: as the last one)")
+    s.add_argument(
+        "--days", type=int, help="add/edit: length in working days instead of --end (default: as the last one)"
+    )
     s.add_argument("--name", help="add/edit: the name shown (default: Sprint <id>)")
     s.add_argument("--reason", help="move: why the card changes sprint")
     s.add_argument("--goal", help="add/edit: what the team wants out of the sprint")
@@ -1361,7 +1597,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = add("approve", cmd_approve, "approve what the task is waiting for (developers only)")
     s.add_argument("card", nargs="?")
-    s.add_argument("target", nargs="?", help="optional: entrada, spec, PROMPT-n, review, test-report, signoff, release, postmortem")
+    s.add_argument(
+        "target", nargs="?", help="optional: entrada, spec, PROMPT-n, review, test-report, signoff, release, postmortem"
+    )
     s.add_argument("--yes", action="store_true", help="approve without asking (scripts)")
     s.add_argument("--dry-run", action="store_true", help="only show what is waiting (allowed for agents)")
 
@@ -1401,7 +1639,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--rollout", help="how much got it, e.g. 10%%")
     s.add_argument("--pipeline", help="link or id of the pipeline")
 
-    s = add("validate", cmd_validate, "the developer validates criteria in homologação, with evidence (developers only)")
+    s = add(
+        "validate", cmd_validate, "the developer validates criteria in homologação, with evidence (developers only)"
+    )
     s.add_argument("card", nargs="?")
     s.add_argument("items", nargs="+", metavar="CRITERION-n|regression")
     s.add_argument("--evidence", help="file or link that proves it")
@@ -1415,7 +1655,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--desktop", action="store_true", help=argparse.SUPPRESS)  # started by the Orch Studio app
 
     s = add("update", cmd_update, "check for a newer orch (the update runs from Orch Studio)")
-    s.add_argument("--record", choices=["checkout", "index"], help=argparse.SUPPRESS)   # install.sh
+    s.add_argument("--record", choices=["checkout", "index"], help=argparse.SUPPRESS)  # install.sh
     s.add_argument("--path", help=argparse.SUPPRESS)
     s.add_argument("--index", help=argparse.SUPPRESS)
     s.add_argument("--spec", help=argparse.SUPPRESS)
@@ -1424,18 +1664,28 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("action", nargs="?", choices=["install", "uninstall", "path"], default="install")
     s.add_argument("--dir", help="where the .app goes (default: ~/Applications)")
     s.add_argument("--open", action="store_true", help="open the app after installing")
-    s.add_argument("--no-login-shell", action="store_true",
-                   help="start the server without the login shell (when your shell profile misbehaves without a terminal)")
+    s.add_argument(
+        "--no-login-shell",
+        action="store_true",
+        help="start the server without the login shell (when your shell profile misbehaves without a terminal)",
+    )
 
     s = add("rollout", cmd_rollout, "where the change is: homologação, validation of each criterion, production")
     s.add_argument("card", nargs="?")
 
     s = add("models", cmd_models, "which LLM runs each step: show, set (yours or the team's), reset, check")
     s.add_argument("action", nargs="?", choices=["show", "set", "reset", "check"])
-    s.add_argument("--scope", choices=["mine", "team"], default="mine",
-                   help="mine: only you, on this machine (default); team: .orch/config.json, a change to commit")
-    s.add_argument("--mode", choices=["auto", "fixed", "custom"],
-                   help="auto: the studio picks the model of each step when it runs; fixed: one model; custom: a model per step")
+    s.add_argument(
+        "--scope",
+        choices=["mine", "team"],
+        default="mine",
+        help="mine: only you, on this machine (default); team: .orch/config.json, a change to commit",
+    )
+    s.add_argument(
+        "--mode",
+        choices=["auto", "fixed", "custom"],
+        help="auto: the studio picks the model of each step when it runs; fixed: one model; custom: a model per step",
+    )
     s.add_argument("--fixed", help="the model for everything (haiku, sonnet, opus, fable); implies --mode fixed")
     s.add_argument("--skill", help="the step to change (specify, plan, implement, review...)")
     s.add_argument("--model", help="with --skill: haiku, sonnet, opus, fable, or auto to follow the layer below")
@@ -1491,8 +1741,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--until", help="stop before this stage (e.g. implement)")
     s.add_argument("--dry-run", action="store_true", help="show the next activities without running them")
     s.add_argument("--model", help="the model for this run only: haiku, sonnet, opus, fable (default: the settings)")
-    s.add_argument("--detach", action="store_true",
-                   help="run in the background (log in .orch/cache/runs/<card>.log); the Claude Code mod uses it")
+    s.add_argument(
+        "--detach",
+        action="store_true",
+        help="run in the background (log in .orch/cache/runs/<card>.log); the Claude Code mod uses it",
+    )
 
     s = add("workflow", cmd_workflow, "workflow of a task: status, history, cancel, retry, unlock, list")
     s.add_argument("action", nargs="?", choices=["status", "history", "cancel", "retry", "unlock", "list"])
@@ -1540,14 +1793,39 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = add("hook", cmd_hook, "Claude Code hooks (wired in .claude/settings.json); reads the hook JSON on stdin")
     s.add_argument("event", choices=["pre-tool-use", "post-tool-use", "user-prompt-submit", "session-start", "stop"])
-    s.add_argument("--allow-write", action="append", metavar="GLOB",
-                   help="pre-tool-use: deny writes outside these paths (used by the review subagents)")
-    s.add_argument("--no-grants", action="store_true",
-                   help="pre-tool-use: ignore the developer's approval grants (subagents never approve)")
+    s.add_argument(
+        "--allow-write",
+        action="append",
+        metavar="GLOB",
+        help="pre-tool-use: deny writes outside these paths (used by the review subagents)",
+    )
+    s.add_argument(
+        "--no-grants",
+        action="store_true",
+        help="pre-tool-use: ignore the developer's approval grants (subagents never approve)",
+    )
 
-    s = add("mod", cmd_mod, "the orch-studio mod of Claude Code: install it, or (for the mod itself) state, approve, usage")
-    s.add_argument("action", choices=["install", "uninstall", "path", "state", "brief", "approve", "grant",
-                                      "answer", "usage", "commit-context", "pane", "git", "open"])
+    s = add(
+        "mod", cmd_mod, "the orch-studio mod of Claude Code: install it, or (for the mod itself) state, approve, usage"
+    )
+    s.add_argument(
+        "action",
+        choices=[
+            "install",
+            "uninstall",
+            "path",
+            "state",
+            "brief",
+            "approve",
+            "grant",
+            "answer",
+            "usage",
+            "commit-context",
+            "pane",
+            "git",
+            "open",
+        ],
+    )
     s.add_argument("card", nargs="?")
     s.add_argument("target", nargs="?")
     s.add_argument("--tokens-in", type=int, default=0)
@@ -1566,7 +1844,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--end", help="pane usage --period custom: last day, YYYY-MM-DD")
     s.add_argument("--sprint", help="pane usage --period sprint: which sprint (default: the current one)")
 
-    s = add("doctor", cmd_doctor, "check this machine and repository; orch runs nothing else while something is pending")
+    s = add(
+        "doctor", cmd_doctor, "check this machine and repository; orch runs nothing else while something is pending"
+    )
     s.add_argument("--fix", action="store_true", help="solve what orch can (asks before what it only suggests)")
     s.add_argument("--yes", action="store_true", help="with --fix: accept the suggestions too (the first sprint)")
     s.add_argument("--json", action="store_true")
@@ -1580,8 +1860,20 @@ def build_parser() -> argparse.ArgumentParser:
 KNOWLEDGE_CARD = "__knowledge__"
 # What runs while orch doctor has something pending: the doctor and what fixes or shows the pending items.
 # hook: Claude Code calls it on every event and a refusal there would break the session (the band shows the items).
-NOT_GATED = {"doctor", "whoami", "init", "sprint", "skills", "mod", "serve", "app", "update", "completion", "ask",
-             "hook"}
+NOT_GATED = {
+    "doctor",
+    "whoami",
+    "init",
+    "sprint",
+    "skills",
+    "mod",
+    "serve",
+    "app",
+    "update",
+    "completion",
+    "ask",
+    "hook",
+}
 
 
 def _health_gate(c: Container, command: str) -> int | None:
@@ -1593,12 +1885,16 @@ def _health_gate(c: Container, command: str) -> int | None:
     if status is None:
         return None
     from ..domain.health import blocked_message
+
     if "pending" in status["reasons"]:
         for line in blocked_message(status["pending"], status["checked"][:16].replace("T", " ")):
             print(line, file=sys.stderr)
     elif "never" in status["reasons"]:
-        print(f"orch {status['version']} has not been checked here yet: run orch doctor (orch doctor --fix solves "
-              "what it can). No other command runs before it.", file=sys.stderr)
+        print(
+            f"orch {status['version']} has not been checked here yet: run orch doctor (orch doctor --fix solves "
+            "what it can). No other command runs before it.",
+            file=sys.stderr,
+        )
     else:
         print("orch, Python or your git user changed since the last check: run orch doctor.", file=sys.stderr)
     return 3
@@ -1608,7 +1904,23 @@ OUTSIDE_REPOSITORY = {"init", "completion", "ask", "hook", "doctor", "serve", "a
 
 
 # Commands that only read: they leave the SQLite index as it is (report and index rebuild it themselves).
-READ_ONLY = {"whoami", "app", "update", "next", "lint", "questions", "gate", "models", "report", "index", "trace", "ask", "hook", "doctor", "completion"}
+READ_ONLY = {
+    "whoami",
+    "app",
+    "update",
+    "next",
+    "lint",
+    "questions",
+    "gate",
+    "models",
+    "report",
+    "index",
+    "trace",
+    "ask",
+    "hook",
+    "doctor",
+    "completion",
+}
 
 
 def _refresh_index(c: Container, args) -> None:
@@ -1624,11 +1936,12 @@ def _refresh_index(c: Container, args) -> None:
     if not c.config.orch_dir.is_dir():
         return
     from ..infrastructure.kit import is_kit_source
-    if is_kit_source(c.config.root):   # the kit is not a project: no index of cards ships with it
+
+    if is_kit_source(c.config.root):  # the kit is not a project: no index of cards ships with it
         return
     try:
         c.rebuild_index().execute()
-    except Exception as error:  # noqa: BLE001 - the index must never break the flow
+    except Exception as error:
         print(f"WARN: SQLite index not updated ({error}); run: orch index", file=sys.stderr)
 
 
@@ -1638,8 +1951,10 @@ def main(argv: list[str] | None = None, container: Container | None = None) -> i
     try:
         c = container or Container()
         if args.command_name not in OUTSIDE_REPOSITORY and not c.config.orch_dir.is_dir():
-            print(f"ERROR: {c.config.root} is not an orch repository (no .orch/ here or above). "
-                  "Run: orch init", file=sys.stderr)
+            print(
+                f"ERROR: {c.config.root} is not an orch repository (no .orch/ here or above). Run: orch init",
+                file=sys.stderr,
+            )
             return 2
         refused = _health_gate(c, args.command_name)
         if refused is not None:

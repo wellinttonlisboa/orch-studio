@@ -1,5 +1,6 @@
 """The source control panel of Orch Studio, like the one in VS Code: branch, staged and unstaged changes, history,
 and the developer's own actions (stage, unstage, discard, commit). Only the developer uses it; agents never commit."""
+
 from __future__ import annotations
 
 import subprocess
@@ -47,17 +48,32 @@ class GitPanel:
             if y not in (" ", "?"):
                 changed.append({"path": path, "code": y})
         head = self.log(1)
-        return {"branch": branch or "(sem branch)", "upstream": upstream if upstream and "fatal" not in upstream else "",
-                "ahead": ahead, "behind": behind, "head": head[0] if head else None,
-                "staged": staged, "changed": changed, "untracked": untracked}
+        return {
+            "branch": branch or "(sem branch)",
+            "upstream": upstream if upstream and "fatal" not in upstream else "",
+            "ahead": ahead,
+            "behind": behind,
+            "head": head[0] if head else None,
+            "staged": staged,
+            "changed": changed,
+            "untracked": untracked,
+        }
 
     def log(self, limit: int = 40) -> list[dict]:
         out = []
         for line in self._git("log", f"-{limit}", f"--format={LOG_FORMAT}").splitlines():
             parts = line.split("\x1f")
             if len(parts) == 6:
-                out.append({"sha": parts[0], "short": parts[1], "subject": parts[2], "author": parts[3],
-                            "date": parts[4], "refs": [r.strip() for r in parts[5].split(",") if r.strip()]})
+                out.append(
+                    {
+                        "sha": parts[0],
+                        "short": parts[1],
+                        "subject": parts[2],
+                        "author": parts[3],
+                        "date": parts[4],
+                        "refs": [r.strip() for r in parts[5].split(",") if r.strip()],
+                    }
+                )
         return out
 
     def commit_files(self, sha: str) -> list[tuple[str, str | None, str | None]]:

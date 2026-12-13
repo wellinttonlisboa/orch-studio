@@ -11,6 +11,7 @@ is the artifact `analysis` (once `design`); gate 1 approves `spec`, gate 2 appro
 card files, front matter, activity keys, skills and artifacts in the event logs, the model rules of the config, the
 skill permissions and the kit templates.
 """
+
 from __future__ import annotations
 
 SKILLS: dict[str, str] = {
@@ -19,22 +20,29 @@ SKILLS: dict[str, str] = {
     "critique": "analyze",
     "build": "implement",
     "sdd-answer": "clarify",
-    "sdd": "orch",                 # 2.0.0: sdd-kit became Orch Studio
+    "sdd": "orch",  # 2.0.0: sdd-kit became Orch Studio
     "sdd-approve": "orch-approve",
     "sdd-init": "orch-init",
 }
 
 # Front matter fields renamed with their skill or artifact (design_status -> analysis_status is a prefix rule).
-FIELDS: dict[str, str] = {"critique_rounds": "analyze_rounds", "design": "analysis",
-                          "design_skip_reason": "analysis_skip_reason"}
+FIELDS: dict[str, str] = {
+    "critique_rounds": "analyze_rounds",
+    "design": "analysis",
+    "design_skip_reason": "analysis_skip_reason",
+}
 FIELD_PREFIXES: dict[str, str] = {"design_": "analysis_"}
 
 ARTIFACTS: dict[str, str] = {"design": "analysis"}
-DOCUMENTS: dict[str, str] = {"design.md": "plan.md"}       # card files
-TEMPLATES: dict[str, str] = {"design.md": "analysis.md"}   # .orch/templates (logical names)
+DOCUMENTS: dict[str, str] = {"design.md": "plan.md"}  # card files
+TEMPLATES: dict[str, str] = {"design.md": "analysis.md"}  # .orch/templates (logical names)
 # .claude/agents: 1.29.1 named after the skill's role, 2.0.0 Orch Studio
-AGENTS: dict[str, str] = {"sdd-critic": "orch-analyst", "sdd-analyst": "orch-analyst", "sdd-reviewer": "orch-reviewer",
-                          "sdd-auditor": "orch-auditor"}
+AGENTS: dict[str, str] = {
+    "sdd-critic": "orch-analyst",
+    "sdd-analyst": "orch-analyst",
+    "sdd-reviewer": "orch-reviewer",
+    "sdd-auditor": "orch-auditor",
+}
 
 
 def artifact(name: str) -> str:

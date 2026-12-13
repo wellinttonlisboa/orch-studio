@@ -2,6 +2,7 @@
 
 Each check says what it found and, when it fails, how to fix it. Secrets are only checked for presence.
 """
+
 from __future__ import annotations
 
 import json
@@ -10,13 +11,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-INSTALL_CLAUDE = ("install Claude Code: curl -fsSL https://claude.ai/install.sh | bash (macOS, Linux, WSL) · "
-                  "brew install --cask claude-code · winget install Anthropic.ClaudeCode; then run claude once to log in")
+INSTALL_CLAUDE = (
+    "install Claude Code: curl -fsSL https://claude.ai/install.sh | bash (macOS, Linux, WSL) · "
+    "brew install --cask claude-code · winget install Anthropic.ClaudeCode; then run claude once to log in"
+)
 SUBAGENTS = ("orch-reviewer", "orch-auditor", "orch-analyst")
 HOOK_EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop")
 
 
-from ..domain.health import Check  # noqa: E402
+from ..domain.health import Check
 
 
 def _version(argv: list[str]) -> str | None:
@@ -33,17 +36,34 @@ def machine_checks(vcs=None, env: dict | None = None) -> list[Check]:
     """This terminal: valid for every repository, fixed once."""
     py = sys.version_info
     m = {"scope": "machine"}
-    checks = [Check("python", "Python", py >= (3, 10), f"{py.major}.{py.minor}.{py.micro} ({sys.executable})",
-                    "install Python 3.10 or newer (python.org, brew install python, winget install Python.Python.3.12), "
-                    "then run install.sh again", **m)]
+    checks = [
+        Check(
+            "python",
+            "Python",
+            py >= (3, 10),
+            f"{py.major}.{py.minor}.{py.micro} ({sys.executable})",
+            "install Python 3.10 or newer (python.org, brew install python, winget install Python.Python.3.12), "
+            "then run install.sh again",
+            **m,
+        )
+    ]
     git = _version(["git", "--version"])
-    checks.append(Check("git", "git", bool(git), git or "not found",
-                        "install git (git-scm.com · brew install git · winget install Git.Git)", **m))
+    checks.append(
+        Check(
+            "git",
+            "git",
+            bool(git),
+            git or "not found",
+            "install git (git-scm.com · brew install git · winget install Git.Git)",
+            **m,
+        )
+    )
     if git and vcs is not None:
         checks.append(_git_user(vcs))
     claude = _version(["claude", "--version"])
-    checks.append(Check("claude", "Claude Code", bool(claude), claude or "not found on PATH", INSTALL_CLAUDE,
-                        required=False, **m))
+    checks.append(
+        Check("claude", "Claude Code", bool(claude), claude or "not found on PATH", INSTALL_CLAUDE, required=False, **m)
+    )
     if claude and not (env or {}).get("ORCH_NO_MOD"):
         checks.append(_mod_check())
     return checks
@@ -53,28 +73,46 @@ def _git_user(vcs) -> Check:
     """The developer: orch signs every record with git's user.name and user.email, never with the system account."""
     name, email = vcs.user_name().strip(), vcs.user_email().strip()
     missing = [k for k, v in (("user.name", name), ("user.email", email)) if not v]
-    fix = " && ".join(f'git config --global {k} "{"Your Name" if k == "user.name" else "you@company.com"}"'
-                      for k in missing)
+    fix = " && ".join(
+        f'git config --global {k} "{"Your Name" if k == "user.name" else "you@company.com"}"' for k in missing
+    )
     detail = f"{name} <{email}>" if not missing else f"{', '.join(missing)} not set: orch signs everything with them"
-    return Check("git-user", "git user", not missing, detail + ("" if not missing else " (or Settings › Profile in the studio)"),
-                 fix, scope="machine")
+    return Check(
+        "git-user",
+        "git user",
+        not missing,
+        detail + ("" if not missing else " (or Settings › Profile in the studio)"),
+        fix,
+        scope="machine",
+    )
 
 
 def _mod_check() -> Check:
     """The orch-studio mod: the flow inside the Claude Code session (band, commands without tokens)."""
-    from ..interface import claude_mod
     from .. import VERSION
+    from ..interface import claude_mod
+
     m = {"scope": "machine", "required": False, "key": "mod", "name": "orch-studio mod"}
     version = claude_mod.claude_version()
     if version is not None and version < claude_mod.MIN_CLAUDE:
-        return Check(ok=False, detail=f"Claude Code {'.'.join(map(str, version))} has no mods",
-                     fix="claude update, then: orch mod install", how="manual", **m)
+        return Check(
+            ok=False,
+            detail=f"Claude Code {'.'.join(map(str, version))} has no mods",
+            fix="claude update, then: orch mod install",
+            how="manual",
+            **m,
+        )
     installed = claude_mod.installed_version()
     if not installed:
         return Check(ok=False, detail=f"{claude_mod.PLUGIN_ID} not installed", fix="orch mod install", how="auto", **m)
     if installed != VERSION:
-        return Check(ok=False, detail=f"{claude_mod.PLUGIN_ID} {installed}, orch {VERSION}", fix="orch mod install",
-                     how="auto", **m)
+        return Check(
+            ok=False,
+            detail=f"{claude_mod.PLUGIN_ID} {installed}, orch {VERSION}",
+            fix="orch mod install",
+            how="auto",
+            **m,
+        )
     return Check(ok=True, detail=f"{claude_mod.PLUGIN_ID} {installed}", how="", **m)
 
 
@@ -91,16 +129,20 @@ def _settings_hooks(path: Path) -> tuple[bool, str]:
 
 
 def _kit_check(root: Path) -> Check:
-    from . import kit
     from ..domain import renames
+    from . import kit
+
     skills = root / ".claude" / "skills"
-    left = sorted(n for n in (*kit.RETIRED_SKILLS, *renames.SKILLS) if (skills / n).is_dir()) + \
-        sorted(f"{a} (subagent)" for a in renames.AGENTS if (root / ".claude" / "agents" / f"{a}.md").is_file())
+    left = sorted(n for n in (*kit.RETIRED_SKILLS, *renames.SKILLS) if (skills / n).is_dir()) + sorted(
+        f"{a} (subagent)" for a in renames.AGENTS if (root / ".claude" / "agents" / f"{a}.md").is_file()
+    )
     stale = kit.outdated(root)
-    parts = ([f"{len(stale)} kit file(s) of another version"] if stale else []) + \
-            ([f"left the kit: {', '.join(left)}"] if left else [])
-    return Check("kit", "kit files", not parts, "; ".join(parts) or "same as this orch", "orch init --update-kit",
-                 how="auto")
+    parts = ([f"{len(stale)} kit file(s) of another version"] if stale else []) + (
+        [f"left the kit: {', '.join(left)}"] if left else []
+    )
+    return Check(
+        "kit", "kit files", not parts, "; ".join(parts) or "same as this orch", "orch init --update-kit", how="auto"
+    )
 
 
 # What the agents need to know before writing: without it they guess the architecture and the conventions.
@@ -112,53 +154,117 @@ def _context_check(container, root: Path) -> Check:
     """The project's context for the agents (AGENTS.md filled by the init skill). orch keeps running without it, but
     no new card and no new session starts: the analysis is what lets the agents understand the code first."""
     from .project_scanner import FileProjectScanner
+
     if FileProjectScanner(root).scan().empty:
-        return Check("context", "project context", True, "no code yet: the agents learn it as the cards add code",
-                     required=False, how="")
-    missing = list(ANALYZED_BLOCKS) if not (root / "AGENTS.md").is_file() else \
-        [b for b in container.agents.empty_blocks() if b in ANALYZED_BLOCKS]
-    return Check("context", "project context", not missing,
-                 "AGENTS.md describes the system, the architecture and the conventions" if not missing
-                 else f"missing in AGENTS.md: {', '.join(CONTEXT_LABEL[b] for b in missing)}",
-                 "Analyze the project on the project's Home (or /orch-init in Claude Code)", required=False,
-                 how="manual")
+        return Check(
+            "context",
+            "project context",
+            True,
+            "no code yet: the agents learn it as the cards add code",
+            required=False,
+            how="",
+        )
+    missing = (
+        list(ANALYZED_BLOCKS)
+        if not (root / "AGENTS.md").is_file()
+        else [b for b in container.agents.empty_blocks() if b in ANALYZED_BLOCKS]
+    )
+    return Check(
+        "context",
+        "project context",
+        not missing,
+        "AGENTS.md describes the system, the architecture and the conventions"
+        if not missing
+        else f"missing in AGENTS.md: {', '.join(CONTEXT_LABEL[b] for b in missing)}",
+        "Analyze the project on the project's Home (or /orch-init in Claude Code)",
+        required=False,
+        how="manual",
+    )
 
 
 def repository_checks(container) -> list[Check]:
     root = container.config.root
     if not (root / ".orch").is_dir():
-        return [Check("repository", "repository", False, f"{root} has no .orch/: only this machine was checked",
-                      "inside a repository: orch init --claude", required=False)]
+        return [
+            Check(
+                "repository",
+                "repository",
+                False,
+                f"{root} has no .orch/: only this machine was checked",
+                "inside a repository: orch init --claude",
+                required=False,
+            )
+        ]
     checks = [Check("repository", "repository", True, str(root), how="")]
     agents_md = root / "AGENTS.md"
-    checks.append(Check("agents-md", "AGENTS.md", agents_md.is_file(), "present" if agents_md.is_file() else "missing",
-                        "orch init", how="auto", required=False))
+    checks.append(
+        Check(
+            "agents-md",
+            "AGENTS.md",
+            agents_md.is_file(),
+            "present" if agents_md.is_file() else "missing",
+            "orch init",
+            how="auto",
+            required=False,
+        )
+    )
     claude_md = root / "CLAUDE.md"
     linked = claude_md.is_file() and "@AGENTS.md" in claude_md.read_text(encoding="utf-8")
     checks.append(_context_check(container, root))
-    checks.append(Check("claude-md", "CLAUDE.md", linked, "imports @AGENTS.md" if linked else "missing or without @AGENTS.md",
-                        "orch init --claude", how="auto", required=False))
+    checks.append(
+        Check(
+            "claude-md",
+            "CLAUDE.md",
+            linked,
+            "imports @AGENTS.md" if linked else "missing or without @AGENTS.md",
+            "orch init --claude",
+            how="auto",
+            required=False,
+        )
+    )
     checks.append(_kit_check(root))
     ok, detail = _settings_hooks(root / ".claude" / "settings.json")
     checks.append(Check("hooks", "Claude Code hooks", ok, detail, "orch init --update-kit", how="auto"))
     missing = [a for a in SUBAGENTS if not (root / ".claude" / "agents" / f"{a}.md").is_file()]
-    checks.append(Check("subagents", "review subagents", not missing,
-                        "all present" if not missing else f"missing: {', '.join(missing)}", "orch init --update-kit",
-                        how="auto"))
+    checks.append(
+        Check(
+            "subagents",
+            "review subagents",
+            not missing,
+            "all present" if not missing else f"missing: {', '.join(missing)}",
+            "orch init --update-kit",
+            how="auto",
+        )
+    )
     try:
         problems = container.skill_versions.check()
         detail = "every change released" if not problems else f"{len(problems)} problem(s)"
-    except (TypeError, ValueError, KeyError) as error:   # a registry edited by hand: reported, not a crash
+    except (TypeError, ValueError, KeyError) as error:  # a registry edited by hand: reported, not a crash
         problems, detail = [error], f".orch/skills.lock.json cannot be read: {error}"
     checks.append(Check("skills", "skill releases", not problems, detail, "orch skills check"))
     agent = container.config.orchestrator["agent"]["command"][0]
     policy = container.model_policy
-    checks.append(Check("models", "models", True, ", ".join(f"{p}={m}" for p, m in policy.by_phase.items())
-                        or "the agent's default", how=""))
-    checks.append(Check("agent", "agent command", bool(shutil.which(agent)), agent,
-                        INSTALL_CLAUDE if agent == "claude" else f"install {agent} or change orchestrator.agent.command",
-                        required=False))
+    checks.append(
+        Check(
+            "models",
+            "models",
+            True,
+            ", ".join(f"{p}={m}" for p, m in policy.by_phase.items()) or "the agent's default",
+            how="",
+        )
+    )
+    checks.append(
+        Check(
+            "agent",
+            "agent command",
+            bool(shutil.which(agent)),
+            agent,
+            INSTALL_CLAUDE if agent == "claude" else f"install {agent} or change orchestrator.agent.command",
+            required=False,
+        )
+    )
     from ..application.use_cases.developers import today
+
     sprints = container.sprints()
     current = sprints.current()
     broken = sprints.invalid()
@@ -168,21 +274,51 @@ def repository_checks(container) -> list[Check]:
         checks.append(Check("sprint", "sprint", True, f"{current.id} ({current.start} → {current.end})", how=""))
     else:
         nxt = sprints.suggestion()
-        checks.append(Check("sprint", "sprint", False,
-                            f"none covers {today(container.clock).isoformat()}: every card is created in a sprint",
-                            f"orch sprint add --start {nxt['start']} --days {nxt['days']}", how="partial"))
+        checks.append(
+            Check(
+                "sprint",
+                "sprint",
+                False,
+                f"none covers {today(container.clock).isoformat()}: every card is created in a sprint",
+                f"orch sprint add --start {nxt['start']} --days {nxt['days']}",
+                how="partial",
+            )
+        )
     in_git = container.vcs.is_repository()
-    checks.append(Check("git-repository", "git repository", in_git, "yes" if in_git else "no",
-                        'git init && git add -A && git commit -m "initial"  (each build step is a commit; the '
-                        "review compares base_ref..head_ref)"))
+    checks.append(
+        Check(
+            "git-repository",
+            "git repository",
+            in_git,
+            "yes" if in_git else "no",
+            'git init && git add -A && git commit -m "initial"  (each build step is a commit; the '
+            "review compares base_ref..head_ref)",
+        )
+    )
     config = container.config
     suites, tools = sorted(config.test_suites), sorted(config.code_analysis.get("tools") or {})
     skipped = config.not_applicable()
-    checks.append(Check("test-suites", "test suites", bool(suites), ", ".join(suites) or "none for this repository",
-                        "configure test_suites in .orch/config.json with this stack's test command "
-                        "(results: exit_code when the runner writes no JUnit report)", required=False))
-    checks.append(Check("static-analysis", "static analysis", True,
-                        ", ".join(tools) or "none (the review runs without a code scan)", required=False, how=""))
+    checks.append(
+        Check(
+            "test-suites",
+            "test suites",
+            bool(suites),
+            ", ".join(suites) or "none for this repository",
+            "configure test_suites in .orch/config.json with this stack's test command "
+            "(results: exit_code when the runner writes no JUnit report)",
+            required=False,
+        )
+    )
+    checks.append(
+        Check(
+            "static-analysis",
+            "static analysis",
+            True,
+            ", ".join(tools) or "none (the review runs without a code scan)",
+            required=False,
+            how="",
+        )
+    )
     if skipped:
         checks.append(Check("stack", "not for this stack", True, "; ".join(skipped), required=False, how=""))
     tracker = container.config.tracker
@@ -192,20 +328,36 @@ def repository_checks(container) -> list[Check]:
     else:
         needed = [tracker["url_env"], tracker["token_env"]]
         missing_env = [v for v in needed if not env.get(v)]
-        checks.append(Check("tracker", "tracker", not missing_env, tracker["kind"] if not missing_env else
-                            f"{tracker['kind']}: missing {', '.join(missing_env)}",
-                            "set them as environment variables or masked CI/CD variables", required=False))
+        checks.append(
+            Check(
+                "tracker",
+                "tracker",
+                not missing_env,
+                tracker["kind"] if not missing_env else f"{tracker['kind']}: missing {', '.join(missing_env)}",
+                "set them as environment variables or masked CI/CD variables",
+                required=False,
+            )
+        )
     sonar = container.config.code_analysis.get("sonarqube") or {}
     if sonar:
         missing_env = [v for v in ("SONAR_HOST_URL", "SONAR_TOKEN") if not env.get(v)]
-        checks.append(Check("sonarqube", "SonarQube", not missing_env, "configured" if not missing_env else
-                            f"missing {', '.join(missing_env)}", "set them in the environment", required=False))
+        checks.append(
+            Check(
+                "sonarqube",
+                "SonarQube",
+                not missing_env,
+                "configured" if not missing_env else f"missing {', '.join(missing_env)}",
+                "set them in the environment",
+                required=False,
+            )
+        )
     return checks
 
 
 # ------------------------------------------------------------------ fixes
 # Each fix returns what it did. "auto" fixes run with --fix; "partial" ones only after the developer confirms
 # the suggestion (confirm(question) -> bool).
+
 
 def _update_kit(container, confirm) -> str:
     notes = container.init_repository().execute(False, True)
@@ -219,6 +371,7 @@ def _init_claude(container, confirm) -> str:
 
 def _mod(container, confirm) -> str:
     from ..interface import claude_mod
+
     done = claude_mod.install(container.env)
     return f"orch mod install: orch-studio {done.version}"
 
@@ -232,8 +385,15 @@ def _sprint(container, confirm) -> str | None:
     return f"{sprint.name} opened ({sprint.start} → {sprint.end})"
 
 
-FIXES = {"kit": _update_kit, "hooks": _update_kit, "subagents": _update_kit, "agents-md": _init_claude,
-         "claude-md": _init_claude, "mod": _mod, "sprint": _sprint}
+FIXES = {
+    "kit": _update_kit,
+    "hooks": _update_kit,
+    "subagents": _update_kit,
+    "agents-md": _init_claude,
+    "claude-md": _init_claude,
+    "mod": _mod,
+    "sprint": _sprint,
+}
 
 
 def run_doctor(container) -> list[Check]:

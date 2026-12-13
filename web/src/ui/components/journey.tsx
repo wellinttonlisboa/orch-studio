@@ -3,13 +3,31 @@
 // step opens when the card reached it or its document already exists.
 import { t as tr } from "../i18n/index.ts";
 import type { ReactNode } from "react";
-import { journey, PHASE_SCREEN, STEP_LABEL, stepOfPhase, stepReachable, type CardDetail, type PhaseKey } from "../../domain/card.ts";
+import {
+  journey,
+  PHASE_SCREEN,
+  STEP_LABEL,
+  stepOfPhase,
+  stepReachable,
+  type CardDetail,
+  type PhaseKey,
+} from "../../domain/card.ts";
 import { Icon } from "../icons.tsx";
 import { href, Link } from "../router.tsx";
 
-export function Journey({ pid, card, step, meta }: { pid: string; card: CardDetail; step: PhaseKey | null; meta?: ReactNode }) {
+export function Journey({
+  pid,
+  card,
+  step,
+  meta,
+}: {
+  pid: string;
+  card: CardDetail;
+  step: PhaseKey | null;
+  meta?: ReactNode;
+}) {
   const steps = journey(card.phases);
-  const visible = steps.filter((s) => s.state !== "skipped");   // a bug has no analysis or test plan: not shown
+  const visible = steps.filter((s) => s.state !== "skipped"); // a bug has no analysis or test plan: not shown
   const skipped = steps.filter((s) => s.state === "skipped");
   const here = step ? stepOfPhase(step) : null;
   return (
@@ -21,21 +39,48 @@ export function Journey({ pid, card, step, meta }: { pid: string; card: CardDeta
           const reachable = s.phases.some((p) => stepReachable(card, p));
           const mark = (
             <span className="journey-mark" aria-hidden="true">
-              {s.state === "done" ? <Icon name="check" size={11} stroke={3} /> : s.state === "current" ? <span className="journey-core" /> : i + 1}
+              {s.state === "done" ? (
+                <Icon name="check" size={11} stroke={3} />
+              ) : s.state === "current" ? (
+                <span className="journey-core" />
+              ) : (
+                i + 1
+              )}
             </span>
           );
-          const state = s.state === "done" ? tr("concluída") : s.state === "current" ? tr("etapa atual") : reachable ? tr("rascunho escrito") : tr("ainda não começou");
+          const state =
+            s.state === "done"
+              ? tr("concluída")
+              : s.state === "current"
+                ? tr("etapa atual")
+                : reachable
+                  ? tr("rascunho escrito")
+                  : tr("ainda não começou");
           return (
             <li key={s.key} className={`journey-step ${s.state} ${on ? "on" : ""}`}>
-              {i > 0 && <span className={`journey-line ${visible[i - 1]!.state === "done" ? "done" : ""}`} aria-hidden="true" />}
+              {i > 0 && (
+                <span className={`journey-line ${visible[i - 1]!.state === "done" ? "done" : ""}`} aria-hidden="true" />
+              )}
               {reachable ? (
-                <Link to={href.card(pid, card.id, PHASE_SCREEN[s.target], s.target)} aria-current={on ? "step" : undefined}
-                      className="journey-pill" data-hint={label} data-hint-sub={state}>
-                  {mark}<span className="journey-label">{label}</span>
+                <Link
+                  to={href.card(pid, card.id, PHASE_SCREEN[s.target], s.target)}
+                  aria-current={on ? "step" : undefined}
+                  className="journey-pill"
+                  data-hint={label}
+                  data-hint-sub={state}
+                >
+                  {mark}
+                  <span className="journey-label">{label}</span>
                 </Link>
               ) : (
-                <span className="journey-pill" aria-disabled="true" data-hint={label} data-hint-sub={tr("O card ainda não chegou nesta etapa")}>
-                  {mark}<span className="journey-label">{label}</span>
+                <span
+                  className="journey-pill"
+                  aria-disabled="true"
+                  data-hint={label}
+                  data-hint-sub={tr("O card ainda não chegou nesta etapa")}
+                >
+                  {mark}
+                  <span className="journey-label">{label}</span>
                 </span>
               )}
             </li>

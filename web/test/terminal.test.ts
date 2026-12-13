@@ -38,8 +38,10 @@ test("the screen scrolls into the scrollback and the alternate screen comes back
 });
 
 test("keys go to the shell as a terminal sends them", () => {
-  const k = (key: string, mods: Partial<{ ctrlKey: boolean; altKey: boolean; metaKey: boolean; shiftKey: boolean }> = {}) =>
-    keyBytes({ key, ctrlKey: false, altKey: false, metaKey: false, shiftKey: false, ...mods });
+  const k = (
+    key: string,
+    mods: Partial<{ ctrlKey: boolean; altKey: boolean; metaKey: boolean; shiftKey: boolean }> = {},
+  ) => keyBytes({ key, ctrlKey: false, altKey: false, metaKey: false, shiftKey: false, ...mods });
   assert.equal(k("Enter"), "\r");
   assert.equal(k("c", { ctrlKey: true }), "\x03");
   assert.equal(k("ArrowUp"), "\x1b[A");

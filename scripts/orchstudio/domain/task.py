@@ -1,4 +1,5 @@
 """Task aggregate: the artifacts of one card and the rules that decide where it is in the flow."""
+
 from __future__ import annotations
 
 import re
@@ -6,18 +7,17 @@ from dataclasses import dataclass, field
 
 from . import identifiers as ids
 from . import vocabulary as voc
+from .code_quality import CodeScan
 from .document import Document, Item, table_cells
 from .enums import ArtifactKind as A
 from .enums import FindingSeverity, FindingStatus, StepStatus, TaskType, TestResult
-from .flows import PROMPTS_REQUIRED, ENTRY, FLOWS, PRODUCER, SPECIFICATION
-from .tracks import Track, size_of, track_for
+from .flows import ENTRY, FLOWS, PRODUCER, PROMPTS_REQUIRED, SPECIFICATION
 from .policies import FlowPolicy
-from .code_quality import CodeScan
 from .rollout import Rollout, validation_items
 from .testing import MANUAL, NOT_AUTOMATED, TEST_LEVELS, SuiteRun, TestCaseSpec, latest_results
+from .tracks import Track, size_of, track_for
 
-
-ANALYSIS_REQUIRED, ANALYSIS_SKIP = "required", "skip"   # values of the analysis field of a feature's spec
+ANALYSIS_REQUIRED, ANALYSIS_SKIP = "required", "skip"  # values of the analysis field of a feature's spec
 
 
 @dataclass(frozen=True)
@@ -45,7 +45,9 @@ class Finding:
     @property
     def blocking_and_open(self) -> bool:
         return self.status == FindingStatus.OPEN.value and self.severity in (
-            FindingSeverity.BLOCKER.value, FindingSeverity.MAJOR.value)
+            FindingSeverity.BLOCKER.value,
+            FindingSeverity.MAJOR.value,
+        )
 
     @property
     def needs_code(self) -> bool:
@@ -121,7 +123,9 @@ class Task:
         if kind not in self.flow:
             return True
         if self.type is TaskType.FEATURE:
-            return kind is A.ANALYSIS and (self.analysis_skipped or not self.track.analysis) and kind not in self.documents
+            return (
+                kind is A.ANALYSIS and (self.analysis_skipped or not self.track.analysis) and kind not in self.documents
+            )
         return False
 
     def status(self, kind: A) -> str | None:
@@ -250,7 +254,9 @@ class Task:
             if kind is A.REVIEW:
                 steps = self.steps()
                 if not steps or any(not s.done for s in steps.values()):
-                    if self.needs_prompts and (not self.prompts or any(b.status == "draft" for b in self.prompts.values())):
+                    if self.needs_prompts and (
+                        not self.prompts or any(b.status == "draft" for b in self.prompts.values())
+                    ):
                         return "prompt"
                     return "implement"
             if not self.approved(kind):

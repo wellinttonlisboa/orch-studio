@@ -1,4 +1,5 @@
 """Integrations: GitLab merge request approvals and the cards of the project management tool (tracker)."""
+
 from __future__ import annotations
 
 import re
@@ -38,11 +39,19 @@ class IssueUpdate:
 class SyncIssue:
     ATTACHABLE = (ArtifactKind.SIGNOFF, ArtifactKind.TEST_REPORT, ArtifactKind.REVIEW)
 
-    def __init__(self, repo: TaskRepository, tracker: IssueTracker | None, status_by_stage: dict,
-                 events: EventLog, clock: Clock, card_pattern: str = r"(\d{2,})", journal=None):
+    def __init__(
+        self,
+        repo: TaskRepository,
+        tracker: IssueTracker | None,
+        status_by_stage: dict,
+        events: EventLog,
+        clock: Clock,
+        card_pattern: str = r"(\d{2,})",
+        journal=None,
+    ):
         self._repo, self._tracker, self._status = repo, tracker, status_by_stage
         self._events, self._clock, self._pattern = events, clock, card_pattern
-        self._journal = journal   # the activities of the card: which model ran each step (chosen at run time)
+        self._journal = journal  # the activities of the card: which model ran each step (chosen at run time)
 
     def build(self, card: str, attach: bool) -> IssueUpdate:
         task = self._repo.load(card)
@@ -54,15 +63,23 @@ class SyncIssue:
             parts.append(note["signoff"].format(verdict=signoff.get("verdict"), by=signoff.get("approved_by")))
         release = task.doc(ArtifactKind.RELEASE)
         if release and release.get("deployed_at"):
-            parts.append(note["deploy"].format(environment=release.get("environment"), tag=release.get("version_tag"),
-                                               at=release.get("deployed_at")))
+            parts.append(
+                note["deploy"].format(
+                    environment=release.get("environment"),
+                    tag=release.get("version_tag"),
+                    at=release.get("deployed_at"),
+                )
+            )
         models = self.models_used(card)
         if models:
             parts.append(note["models"].format(models=", ".join(f"{step} {model}" for step, model in models.items())))
         entry = task.entry
         issue_id = card_id(str((entry.get("card_id") if entry else None) or card), self._pattern)
-        attachments = list(dict.fromkeys(self._repo.file_path(card, f"{k.value}.md") for k in self.ATTACHABLE
-                                         if attach and k in task.documents))
+        attachments = list(
+            dict.fromkeys(
+                self._repo.file_path(card, f"{k.value}.md") for k in self.ATTACHABLE if attach and k in task.documents
+            )
+        )
         return IssueUpdate(issue_id, " ".join(parts), self._status.get(stage), attachments)
 
     def models_used(self, card: str) -> dict[str, str]:
@@ -72,7 +89,7 @@ class SyncIssue:
         out: dict[str, str] = {}
         try:
             entries = self._journal.read(card)
-        except Exception:  # noqa: BLE001 - no journal yet
+        except Exception:
             return {}
         for e in entries:
             if e.get("type") == "activity_completed" and e.get("model"):
@@ -85,8 +102,10 @@ class SyncIssue:
     def execute(self, card: str, attach: bool) -> IssueUpdate:
         update = self.build(card, attach)
         if self._tracker is None:
-            raise FlowError("no tracker configured: set tracker.kind in .orch/config.json and its credentials "
-                            "(ORCH_TRACKER_URL and ORCH_TRACKER_TOKEN by default)")
+            raise FlowError(
+                "no tracker configured: set tracker.kind in .orch/config.json and its credentials "
+                "(ORCH_TRACKER_URL and ORCH_TRACKER_TOKEN by default)"
+            )
         self._tracker.update(update.issue_id, update.notes, update.status, update.attachments)
         self._events.append(card, {"ts": self._clock.now(), "type": "tracker", "note": update.notes[:200]})
         return update

@@ -5,35 +5,77 @@ export type SprintState = "current" | "ended" | "closed" | "planned";
 export interface Sprint {
   id: string;
   name: string;
-  start: string;           // YYYY-MM-DD
+  start: string; // YYYY-MM-DD
   end: string;
   workingDays: number;
-  day: number;             // working day of the sprint today (0 before it starts)
+  day: number; // working day of the sprint today (0 before it starts)
   state: SprintState;
   cards: string[];
   goal: string;
-  off: string[];           // days off inside it (holidays)
+  off: string[]; // days off inside it (holidays)
 }
 
 export type Part = "define" | "plan" | "build" | "deliver";
 
 /** A card as the Sprints screen shows it. */
 export interface SprintCard {
-  id: string; title: string; type: "feature" | "bug" | "hotfix"; situation: "you" | "agent" | "ready" | "blocked" | "done";
-  part: Part; phase: string; gate: string; choice: string; openQuestions: number; blocked: string; blockedDetail: string;
-  owner: string; ownerName: string; initials: string; createdAt: string; doneAt: string; from: string;
-  cost: number; tokens: number; first: number; decided: number;
+  id: string;
+  title: string;
+  type: "feature" | "bug" | "hotfix";
+  situation: "you" | "agent" | "ready" | "blocked" | "done";
+  part: Part;
+  phase: string;
+  gate: string;
+  choice: string;
+  openQuestions: number;
+  blocked: string;
+  blockedDetail: string;
+  owner: string;
+  ownerName: string;
+  initials: string;
+  createdAt: string;
+  doneAt: string;
+  from: string;
+  cost: number;
+  tokens: number;
+  first: number;
+  decided: number;
 }
 
 /** A sprint with its numbers (orch's sprint report). */
 export interface SprintNumbers {
-  id: string; name: string; start: string; end: string; goal: string; off: string[]; closed_at: string;
-  workingDays: number; day: number; state: SprintState; cardIds: string[];
-  cards: number; shipped: number; waiting: number; agents: number; carried: number;
-  firstTime: number; decided: number; cycleDays: number | null; cost: number; tokens: number;
+  id: string;
+  name: string;
+  start: string;
+  end: string;
+  goal: string;
+  off: string[];
+  closed_at: string;
+  workingDays: number;
+  day: number;
+  state: SprintState;
+  cardIds: string[];
+  cards: number;
+  shipped: number;
+  waiting: number;
+  agents: number;
+  carried: number;
+  firstTime: number;
+  decided: number;
+  cycleDays: number | null;
+  cost: number;
+  tokens: number;
   parts: Record<Part, number>;
   burndown?: { day: string; ideal: number; open: number | null }[];
-  developers?: { user: string; name: string; initials: string; cards: number; shipped: number; cost: number; decisions: number }[];
+  developers?: {
+    user: string;
+    name: string;
+    initials: string;
+    cards: number;
+    shipped: number;
+    cost: number;
+    decisions: number;
+  }[];
   items?: SprintCard[];
 }
 
@@ -47,7 +89,11 @@ export interface SprintReport {
 
 export const PARTS: Part[] = ["define", "plan", "build", "deliver"];
 export const PART_COLOR: Record<Part | "done", string> = {
-  define: "var(--ok)", plan: "var(--you)", build: "var(--agent)", deliver: "var(--adr)", done: "#52525b",
+  define: "var(--ok)",
+  plan: "var(--you)",
+  build: "var(--agent)",
+  deliver: "var(--adr)",
+  done: "#52525b",
 };
 
 export function firstTimeRate(s: Pick<SprintNumbers, "firstTime" | "decided">): string {
@@ -102,7 +148,7 @@ export function weekend(iso: string): boolean {
 
 export interface Sprints {
   current: string | null;
-  next: { id: string; start: string; days: number };   // what a new sprint defaults to
+  next: { id: string; start: string; days: number }; // what a new sprint defaults to
   sprints: Sprint[];
 }
 

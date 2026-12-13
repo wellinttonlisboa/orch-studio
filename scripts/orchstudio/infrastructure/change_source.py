@@ -1,4 +1,5 @@
 """What a task changed in the code, read from git: its commits, the range they cover, and each file before and after."""
+
 from __future__ import annotations
 
 import re
@@ -23,12 +24,12 @@ class Commit:
 
 @dataclass
 class ChangeSet:
-    base: str = ""                       # commit before the task's first commit ("" = empty tree)
-    head: str = ""                       # last commit of the task
+    base: str = ""  # commit before the task's first commit ("" = empty tree)
+    head: str = ""  # last commit of the task
     commits: list[Commit] = field(default_factory=list)
     files: dict[str, tuple[str | None, str | None]] = field(default_factory=dict)  # path -> (before, after)
-    uncommitted: list[str] = field(default_factory=list)   # task files changed in the working tree after head
-    how: str = ""                        # how the commits were picked, shown to the developer
+    uncommitted: list[str] = field(default_factory=list)  # task files changed in the working tree after head
+    how: str = ""  # how the commits were picked, shown to the developer
     binary: list[str] = field(default_factory=list)
 
 
@@ -52,8 +53,11 @@ class GitChangeSource:
             return None
         if out.returncode != 0:
             return None
-        return out.stdout[:MAX_FILE_BYTES].decode("utf-8", errors="replace") if b"\x00" not in out.stdout[:8000] \
+        return (
+            out.stdout[:MAX_FILE_BYTES].decode("utf-8", errors="replace")
+            if b"\x00" not in out.stdout[:8000]
             else "\x00binary"
+        )
 
     def _log(self, *args: str) -> list[Commit]:
         text = self._git("log", f"--format=%x1e%H{SEP}%h{SEP}%s{SEP}%aI{SEP}%an", "--name-only", *args)
@@ -128,8 +132,9 @@ class GitChangeSource:
             change.how = f"commits citing {card}"
             if not commits and targets:
                 wanted = [t.strip("/") for t in targets]
-                touches = lambda f: any(f == t or f.endswith("/" + t) or t.endswith("/" + f) or  # noqa: E731
-                                        f.startswith(t + "/") for t in wanted)
+                touches = lambda f: any(
+                    f == t or f.endswith("/" + t) or t.endswith("/" + f) or f.startswith(t + "/") for t in wanted
+                )
                 commits = [c for c in recent if any(touches(f) for f in c.files)]
                 change.how = "commits since the task started that touch the plan's files"
             commits = [c for c in commits if any(not f.startswith(FLOW_PATHS) for f in c.files)]
@@ -143,8 +148,10 @@ class GitChangeSource:
         else:  # the task starts at the first commit of the repository, or has no commit yet
             names = sorted({f for c in change.commits for f in c.files})
         paths = sorted({n.strip() for n in names if n.strip() and not n.startswith(FLOW_PATHS)})
-        dirty = {line[3:].split(" -> ")[-1].strip().strip('"')
-                 for line in self._git("status", "--porcelain", "--untracked-files=all").splitlines()}
+        dirty = {
+            line[3:].split(" -> ")[-1].strip().strip('"')
+            for line in self._git("status", "--porcelain", "--untracked-files=all").splitlines()
+        }
         self._working_tree(change, dirty - set(paths))
         for path in paths:
             before = self._blob(change.base, path)

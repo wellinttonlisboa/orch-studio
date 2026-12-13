@@ -27,14 +27,24 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
   const [stamp, setStamp] = useState(0);
   const task = /^TASK-\d+$/.test(pending.scope) ? pending.scope : undefined;
 
-  useEffect(() => { commitDrafts.set(card.id, message); }, [card.id, message]);
-  useEffect(() => { setMessage(commitDrafts.get(card.id) ?? pending.message); }, [pending.scope]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    commitDrafts.set(card.id, message);
+  }, [card.id, message]);
+  useEffect(() => {
+    setMessage(commitDrafts.get(card.id) ?? pending.message);
+  }, [pending.scope]); // eslint-disable-line react-hooks/exhaustive-deps
   // an open adjustment of this task is picked up again instead of starting another
   useEffect(() => {
-    studio.api.sessions(pid).then((all) => {
-      const open = all.find((s) => s.card === card.id && s.task === (task ?? "") && s.status === "open");
-      if (open) { setSession(open.id); setAdjusting(true); }
-    }).catch(() => {});
+    studio.api
+      .sessions(pid)
+      .then((all) => {
+        const open = all.find((s) => s.card === card.id && s.task === (task ?? "") && s.status === "open");
+        if (open) {
+          setSession(open.id);
+          setAdjusting(true);
+        }
+      })
+      .catch(() => {});
   }, [pid, card.id, task, studio]);
   useEffect(() => {
     const open = () => setAdjusting(true);
@@ -42,25 +52,30 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
     return () => window.removeEventListener(ADJUST_EVENT, open);
   }, []);
   useEffect(() => {
-    studio.api.review(pid, card.id)
+    studio.api
+      .review(pid, card.id)
       .then((r) => setFiles(r.files.filter((f) => f.uncommitted || pending.files.includes(f.path))))
       .catch(() => setFiles([]));
-  }, [pid, card.id, studio, stamp, pending.files.join("|")]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pid, card.id, studio, stamp, pending.files.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ordered = useMemo(() => byFolder(files).flatMap((g) => g.files), [files]);
   const selected = ordered.find((f) => f.path === picked) ?? ordered[0];
-  const added = files.reduce((n, f) => n + f.added, 0), removed = files.reduce((n, f) => n + f.removed, 0);
+  const added = files.reduce((n, f) => n + f.added, 0),
+    removed = files.reduce((n, f) => n + f.removed, 0);
 
   return (
     <div className="col" style={{ gap: 14 }}>
       <section className="card commit-head">
-        <span className="commit-mark"><Icon name="commit" size={16} /></span>
+        <span className="commit-mark">
+          <Icon name="commit" size={16} />
+        </span>
         <div className="col" style={{ gap: 6, flex: 1, minWidth: 0 }}>
           <div className="row" style={{ gap: 8 }}>
             {task ? <RefChip id={task} /> : <span className="chip mono">{pending.scope}</span>}
             <b>{task ? tr("Task pronta, esperando o seu commit") : tr("Correção pronta, esperando o seu commit")}</b>
             <span className="faint mono" style={{ fontSize: 12 }}>
-              {tr("{n} arquivo(s)", { n: files.length || pending.files.length })} · <span className="add-ink">+{added}</span> <span className="del-ink">−{removed}</span>
+              {tr("{n} arquivo(s)", { n: files.length || pending.files.length })} ·{" "}
+              <span className="add-ink">+{added}</span> <span className="del-ink">−{removed}</span>
             </span>
           </div>
           <label className="commit-message">
@@ -68,28 +83,50 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
             <input className="input mono" value={message} onChange={(e) => setMessage(e.target.value)} />
           </label>
           <span className="faint" style={{ fontSize: 12 }}>
-            {tr("Nada entra no histórico do git sem você. Não gostou? Peça um ajuste: o agente muda os arquivos aqui do lado e você commita depois.")}
+            {tr(
+              "Nada entra no histórico do git sem você. Não gostou? Peça um ajuste: o agente muda os arquivos aqui do lado e você commita depois.",
+            )}
           </span>
         </div>
         {!adjusting && (
-          <button className="btn" onClick={() => setAdjusting(true)}><Icon name="chat" size={13} />{tr("Pedir ajuste")}</button>
+          <button className="btn" onClick={() => setAdjusting(true)}>
+            <Icon name="chat" size={13} />
+            {tr("Pedir ajuste")}
+          </button>
         )}
       </section>
 
       <div className={`commit-body ${adjusting ? "with-chat" : ""}`}>
         <div className="code-review commit-diff">
-          {ordered.length ? <>
-            <FileList files={ordered} selected={selected?.path ?? ""} onPick={setPicked} />
-            {selected && <FileDiff key={selected.path} pid={pid} file={selected} theme={codeTheme} findings={[]} />}
-          </> : <div className="faint" style={{ padding: 16, fontSize: 13 }}>{tr("Carregando o diff…")}</div>}
+          {ordered.length ? (
+            <>
+              <FileList files={ordered} selected={selected?.path ?? ""} onPick={setPicked} />
+              {selected && <FileDiff key={selected.path} pid={pid} file={selected} theme={codeTheme} findings={[]} />}
+            </>
+          ) : (
+            <div className="faint" style={{ padding: 16, fontSize: 13 }}>
+              {tr("Carregando o diff…")}
+            </div>
+          )}
         </div>
         {adjusting && (
-          <ChatPanel pid={pid} root={root} session={session} compact
-                     start={{ card: card.id, task, title: tr("Ajuste de {what}", { what: pending.scope }) }}
-                     placeholder={tr("O que mudar em {what}? Por exemplo: extraia a validação para um método e renomeie as variáveis.", { what: pending.scope })}
-                     onOpened={setSession}
-                     onTurn={() => { setStamp((n) => n + 1); void studio.loadCard(pid, card.id); }}
-                     onClose={() => setAdjusting(false)} />
+          <ChatPanel
+            pid={pid}
+            root={root}
+            session={session}
+            compact
+            start={{ card: card.id, task, title: tr("Ajuste de {what}", { what: pending.scope }) }}
+            placeholder={tr(
+              "O que mudar em {what}? Por exemplo: extraia a validação para um método e renomeie as variáveis.",
+              { what: pending.scope },
+            )}
+            onOpened={setSession}
+            onTurn={() => {
+              setStamp((n) => n + 1);
+              void studio.loadCard(pid, card.id);
+            }}
+            onClose={() => setAdjusting(false)}
+          />
         )}
       </div>
     </div>

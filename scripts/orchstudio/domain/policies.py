@@ -1,4 +1,5 @@
 """Team policies loaded from configuration. Pure values with behavior; no I/O."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -28,8 +29,7 @@ class ApprovalPolicy:
 @dataclass(frozen=True)
 class FlowPolicy:
     max_build_attempts: int = 3
-    max_plan_steps: int = 8          # more steps than this in plan.md: the lint suggests splitting the card
+    max_plan_steps: int = 8  # more steps than this in plan.md: the lint suggests splitting the card
     postmortem_days: int = 5
     approval: ApprovalPolicy = field(default_factory=ApprovalPolicy)
     test: TestPolicy = field(default_factory=TestPolicy)
-

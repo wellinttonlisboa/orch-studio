@@ -1,4 +1,5 @@
 """AGENTS.md with managed blocks: <!-- orch:begin:name --> ... <!-- orch:end:name -->."""
+
 from __future__ import annotations
 
 import re
@@ -30,8 +31,12 @@ def is_filled(content: str | None) -> bool:
 
 
 # What Claude Code loads in every session besides AGENTS.md (short files written by the init skill).
-CLAUDE_IMPORTS = ("@AGENTS.md", "@.orch/context/principles.md", "@.orch/context/architecture.md",
-                  "@.orch/context/conventions.md")
+CLAUDE_IMPORTS = (
+    "@AGENTS.md",
+    "@.orch/context/principles.md",
+    "@.orch/context/architecture.md",
+    "@.orch/context/conventions.md",
+)
 TESTING_RULE = "orch-testing.md"
 TESTING_RULE_TEXT = """---
 paths: ["**/test/**", "**/tests/**", "**/__tests__/**", "**/*Test.java", "**/*Tests.java", "**/*IT.java", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/*_test.py", "**/*_test.go"]
@@ -68,18 +73,22 @@ class MarkdownAgentsGuide:
             text = self._text()
             for name in BLOCKS:
                 if get_block(text, name) is None:
-                    section = re.search(rf"(## [^\n]+\n)?<!-- orch:begin:{name} -->.*?<!-- orch:end:{name} -->\n",
-                                        template, re.S).group(0)
+                    section = re.search(
+                        rf"(## [^\n]+\n)?<!-- orch:begin:{name} -->.*?<!-- orch:end:{name} -->\n", template, re.S
+                    ).group(0)
                     anchor = text.find(voc.TEAM_NOTES_HEADING)
-                    text = (text[:anchor] + section + "\n" + text[anchor:]) if anchor >= 0 \
+                    text = (
+                        (text[:anchor] + section + "\n" + text[anchor:])
+                        if anchor >= 0
                         else text.rstrip() + "\n\n" + section
+                    )
                     notes.append(f"block '{name}' added to AGENTS.md")
             notes.append("AGENTS.md updated (flow block regenerated; everything else preserved)")
         else:
             text = put_block(template, "meta", self._meta(voc.AGENTS_META["created"]))
             notes.append("AGENTS.md created; run the init skill to fill the project blocks")
         self._path.write_text(put_block(text, "flow", flow_text), encoding="utf-8")
-        if link_claude or self._claude.exists():   # a project that already uses Claude Code keeps its imports current
+        if link_claude or self._claude.exists():  # a project that already uses Claude Code keeps its imports current
             notes += self._link_claude()
         return notes
 

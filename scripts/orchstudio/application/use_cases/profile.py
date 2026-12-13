@@ -1,5 +1,6 @@
 """The developer's profile: name and e-mail live in git (orch only reads and, when asked, writes git config), the
 avatar lives in this terminal's database."""
+
 from __future__ import annotations
 
 import base64
@@ -9,7 +10,7 @@ from ..errors import FlowError
 
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 AVATAR_TYPES = {"image/png": b"\x89PNG", "image/jpeg": b"\xff\xd8\xff", "image/webp": b"RIFF"}
-AVATAR_MAX = 512 * 1024   # the studio sends 256 px; a bigger image is refused, not stored
+AVATAR_MAX = 512 * 1024  # the studio sends 256 px; a bigger image is refused, not stored
 
 
 class Profile:
@@ -20,12 +21,26 @@ class Profile:
         me = self._identity.current()
         row = self._db.profile(me.user) or {}
         avatar = row.get("avatar")
-        return {"user": me.user, "name": me.name, "email": me.email, "login": me.login, "host": me.host,
-                "client": me.client, "since": me.since, "fromGit": me.from_git,
-                "avatar": f"data:{row['avatar_type']};base64,{base64.b64encode(avatar).decode()}" if avatar else None}
+        return {
+            "user": me.user,
+            "name": me.name,
+            "email": me.email,
+            "login": me.login,
+            "host": me.host,
+            "client": me.client,
+            "since": me.since,
+            "fromGit": me.from_git,
+            "avatar": f"data:{row['avatar_type']};base64,{base64.b64encode(avatar).decode()}" if avatar else None,
+        }
 
-    def change(self, name: str | None = None, email: str | None = None, everywhere: bool = True,
-               avatar: str | None = None, remove_avatar: bool = False) -> dict:
+    def change(
+        self,
+        name: str | None = None,
+        email: str | None = None,
+        everywhere: bool = True,
+        avatar: str | None = None,
+        remove_avatar: bool = False,
+    ) -> dict:
         me = self._identity.current()
         if name is not None or email is not None:
             name = (name if name is not None else me.name).strip()
@@ -45,8 +60,9 @@ class Profile:
         if data is not None or remove_avatar or name is not None:
             if not me.user:
                 raise FlowError("git has no user.email yet: set the e-mail first")
-            self._db.save_profile(me.user, me.name, me.email, self._clock.now(), data, kind,
-                                  keep_avatar=not remove_avatar)
+            self._db.save_profile(
+                me.user, me.name, me.email, self._clock.now(), data, kind, keep_avatar=not remove_avatar
+            )
         return self.view()
 
 

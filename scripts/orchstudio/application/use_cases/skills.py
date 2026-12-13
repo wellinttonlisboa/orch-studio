@@ -1,4 +1,5 @@
 """Skill versions under process control: status, the CI check and releases made by developers."""
+
 from __future__ import annotations
 
 from ...domain.policies import ApprovalPolicy
@@ -34,10 +35,10 @@ class SkillVersions:
                 continue
             hint = {
                 "changed": f"instructions changed after {s.released_version}; release it: "
-                           f"orch skills release {s.name} --note \"...\" (or every changed skill: orch skills release)",
+                f'orch skills release {s.name} --note "..." (or every changed skill: orch skills release)',
                 "version_mismatch": f"version {s.disk_version} on disk but {s.released_version} released; "
-                                    f"versions change only through orch skills release",
-                "unregistered": f"new skill never released: orch skills release {s.name} --note \"...\"",
+                f"versions change only through orch skills release",
+                "unregistered": f'new skill never released: orch skills release {s.name} --note "..."',
                 "missing": f"released as {s.released_version} but the folder is gone",
             }[s.state.value]
             problems.append(f"ERROR  skills/{s.name}: {hint}")
@@ -52,8 +53,10 @@ class ReleaseSkill:
 
     def execute(self, name: str, bump: str, note: str, agent_session: bool) -> SkillRelease:
         if agent_session:
-            raise FlowError("agents do not release skills: this session runs an agent (ORCH_AGENT or Claude Code); "
-                            "release in your own terminal")
+            raise FlowError(
+                "agents do not release skills: this session runs an agent (ORCH_AGENT or Claude Code); "
+                "release in your own terminal"
+            )
         who = self._vcs.user_name()
         if not self._policy.can_approve(who, self._vcs.user_email()):
             raise FlowError(f"'{who}' cannot release skills (bot or not in the approvers list)")
@@ -61,8 +64,9 @@ class ReleaseSkill:
         if files is None:
             raise FlowError(f"skill {name} not found")
         try:
-            release = next_release(files, self._registry.load().get(name), bump, note, self._clock.now(), who,
-                                   self._vcs.head())
+            release = next_release(
+                files, self._registry.load().get(name), bump, note, self._clock.now(), who, self._vcs.head()
+            )
         except ValueError as error:
             raise FlowError(str(error)) from error
         self._catalog.set_version(name, release.version)

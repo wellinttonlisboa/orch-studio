@@ -1,4 +1,5 @@
 """The orch-studio mod of Claude Code: what `orch mod` gives it, who may approve through it, and its packaging."""
+
 import json
 import os
 import subprocess
@@ -10,17 +11,17 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / "scripts"))
 
-from orchstudio import VERSION  # noqa: E402
-from orchstudio.domain.guardrails import forbidden_command  # noqa: E402
-from orchstudio.infrastructure.kit import RETIRED_SKILLS, PackagedKit, iter_assets  # noqa: E402
-from orchstudio.interface import claude_mod  # noqa: E402
-from tests.sprint_fixture import open_sprint, pass_doctor  # noqa: E402
+from orchstudio import VERSION
+from orchstudio.domain.guardrails import forbidden_command
+from orchstudio.infrastructure.kit import RETIRED_SKILLS, PackagedKit, iter_assets
+from orchstudio.interface import claude_mod
+from tests.sprint_fixture import open_sprint, pass_doctor
 
 ORCH = [sys.executable, str(KIT / "scripts" / "orch.py")]
 PLUGIN = claude_mod.MARKETPLACE_DIR / "orch-studio"
 
 
-HOME = tempfile.mkdtemp()   # this terminal's developer, apart from the real one
+HOME = tempfile.mkdtemp()  # this terminal's developer, apart from the real one
 
 
 def _env(**extra):
@@ -80,7 +81,6 @@ class ModCommandTest(unittest.TestCase):
             self.assertIn("orch mod", forbidden_command(command) or "", command)
         self.assertIsNone(forbidden_command("orch next 600"))
 
-
     def test_a_choice_in_a_mod_dialog_lets_the_regular_command_run_inside_claude_code(self):
         subprocess.run(["git", "config", "user.name", "Ana Dev"], cwd=self.root, check=True)
         subprocess.run(["git", "config", "user.email", "ana@x.dev"], cwd=self.root, check=True)
@@ -88,10 +88,12 @@ class ModCommandTest(unittest.TestCase):
         self.assertIn("no decision from the developer", refused.stderr)
         self.run_orch("mod", "grant", "600", "verdict", "--value", "approved", CLAUDECODE="1")
         grants = json.loads((self.root / ".orch" / "grants" / "600.json").read_text())["grants"]
-        self.assertEqual((grants[0]["action"], grants[0]["value"], grants[0]["by"]),
-                         ("verdict", "approved", "claude-code mod"))
-        self.assertIn("agents do not decide",
-                      self.run_orch("mod", "grant", "600", "approve", check=False, ORCH_AGENT="1").stderr)
+        self.assertEqual(
+            (grants[0]["action"], grants[0]["value"], grants[0]["by"]), ("verdict", "approved", "claude-code mod")
+        )
+        self.assertIn(
+            "agents do not decide", self.run_orch("mod", "grant", "600", "approve", check=False, ORCH_AGENT="1").stderr
+        )
 
     def test_the_brief_has_what_the_dialogs_show(self):
         brief = json.loads(self.run_orch("mod", "brief", "600").stdout)
@@ -135,10 +137,11 @@ class ModPackageTest(unittest.TestCase):
 
     def test_a_kit_copied_over_an_older_one_ships_none_of_the_files_that_left(self):
         import shutil
+
         kit = Path(tempfile.mkdtemp()) / "kit"
         shutil.copytree(KIT / ".orch", kit / ".orch")
         shutil.copytree(KIT / ".claude", kit / ".claude")
-        for name in ("sdd-run", "build", "brief"):   # retired, renamed, and one the registry does not know
+        for name in ("sdd-run", "build", "brief"):  # retired, renamed, and one the registry does not know
             (kit / ".claude" / "skills" / name).mkdir()
             (kit / ".claude" / "skills" / name / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
         (kit / ".orch" / "templates" / "design.md").write_text("# velho\n")
@@ -151,8 +154,22 @@ class ModPackageTest(unittest.TestCase):
         for name in ("sdd-run", "build", "implement"):
             (repo / ".claude" / "skills" / name).mkdir(parents=True)
             (repo / ".claude" / "skills" / name / "SKILL.md").write_text("x")
-        (repo / ".claude" / "settings.json").write_text(json.dumps({"permissions": {"allow": [
-            "Skill(build)", "Skill(sdd-run)", "Skill(review)", "Skill(review)", "Skill(team:own)", "Bash(git status *)"]}}))
+        (repo / ".claude" / "settings.json").write_text(
+            json.dumps(
+                {
+                    "permissions": {
+                        "allow": [
+                            "Skill(build)",
+                            "Skill(sdd-run)",
+                            "Skill(review)",
+                            "Skill(review)",
+                            "Skill(team:own)",
+                            "Bash(git status *)",
+                        ]
+                    }
+                }
+            )
+        )
         PackagedKit(kit).install(repo, update=True)
         skills = {p.name for p in (repo / ".claude" / "skills").iterdir()}
         self.assertFalse({"sdd-run", "build", "brief"} & skills)
@@ -163,8 +180,10 @@ class ModPackageTest(unittest.TestCase):
         self.assertEqual(allow.count("Skill(review)"), 1)
         self.assertIn("Skill(team:own)", allow)
 
-    @unittest.skipUnless(subprocess.run(["sh", "-c", "command -v claude"], capture_output=True).returncode == 0,
-                         "Claude Code is not installed here")
+    @unittest.skipUnless(
+        subprocess.run(["sh", "-c", "command -v claude"], capture_output=True).returncode == 0,
+        "Claude Code is not installed here",
+    )
     def test_claude_code_validates_and_tests_the_mod(self):
         home = tempfile.mkdtemp()
         env = {"HOME": home, "PATH": os.environ["PATH"]}

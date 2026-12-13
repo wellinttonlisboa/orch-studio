@@ -55,7 +55,7 @@ export function workBlock(health: Health | undefined | null): HealthCheck | null
 /** The project's health in one tone: bad (orch or new work stopped), warn (something to look at), ok. */
 export function healthTone(health: Health | undefined | null): "ok" | "warn" | "bad" | "unknown" {
   if (!health) return "unknown";
-  if (!health.ok && !health.pending.length) return "unknown";   // not checked yet (or orch/Python changed): nothing failed
+  if (!health.ok && !health.pending.length) return "unknown"; // not checked yet (or orch/Python changed): nothing failed
   if (!health.ok || workBlock(health)) return "bad";
   return health.checks.some((c) => !c.ok) ? "warn" : "ok";
 }

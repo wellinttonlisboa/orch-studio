@@ -1,10 +1,10 @@
 """HTTP helpers and the GitLab merge request approvals gateway. Tracker adapters live in trackers.py."""
+
 from __future__ import annotations
 
 import json
 import urllib.request
-from pathlib import Path
-from typing import Callable
+from collections.abc import Callable
 
 from ..application.errors import ConfigurationError
 
@@ -25,8 +25,10 @@ class GitLabMergeRequestGateway:
         missing = [k for k in self.REQUIRED if not env.get(k)] + ([] if env.get(token_env) else [token_env])
         if missing:
             raise ConfigurationError(f"missing environment variables: {', '.join(missing)}")
-        self._url = (f"{env['CI_API_V4_URL']}/projects/{env['CI_PROJECT_ID']}"
-                     f"/merge_requests/{env['CI_MERGE_REQUEST_IID']}/approvals")
+        self._url = (
+            f"{env['CI_API_V4_URL']}/projects/{env['CI_PROJECT_ID']}"
+            f"/merge_requests/{env['CI_MERGE_REQUEST_IID']}/approvals"
+        )
         self._token, self._fetch = env[token_env], fetch
 
     def approvers(self) -> list[dict]:

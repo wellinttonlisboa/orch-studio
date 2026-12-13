@@ -17,13 +17,19 @@ test("each start opens a new activity with its own result", () => {
 });
 
 test("touched files keep the strongest use, newest first", () => {
-  const files = touchedFiles([
-    { event: "tool", tool: "Read", detail: "/repo/src/A.java" },
-    { event: "tool", tool: "Read", detail: "/repo/src/B.java" },
-    { event: "tool", tool: "Edit", detail: "/repo/src/A.java" },
-    { event: "tool", tool: "Bash", detail: "mvn test" },
-  ], "/repo");
-  assert.deepEqual(files, [{ path: "src/A.java", kind: "edit" }, { path: "src/B.java", kind: "read" }]);
+  const files = touchedFiles(
+    [
+      { event: "tool", tool: "Read", detail: "/repo/src/A.java" },
+      { event: "tool", tool: "Read", detail: "/repo/src/B.java" },
+      { event: "tool", tool: "Edit", detail: "/repo/src/A.java" },
+      { event: "tool", tool: "Bash", detail: "mvn test" },
+    ],
+    "/repo",
+  );
+  assert.deepEqual(files, [
+    { path: "src/A.java", kind: "edit" },
+    { path: "src/B.java", kind: "read" },
+  ]);
 });
 
 test("elapsed reads like a clock", () => {
@@ -34,13 +40,29 @@ test("elapsed reads like a clock", () => {
 
 test("the agent's task list follows TodoWrite, TaskCreate and TaskUpdate", async () => {
   const { agentTodos } = await import("../src/domain/live.ts");
-  assert.deepEqual(agentTodos([
-    { event: "todo", op: "set", items: [{ text: "ler TASK-1", status: "completed" }, { text: "testar", status: "in_progress" }] },
-  ]).map((t) => t.status), ["completed", "in_progress"]);
+  assert.deepEqual(
+    agentTodos([
+      {
+        event: "todo",
+        op: "set",
+        items: [
+          { text: "ler TASK-1", status: "completed" },
+          { text: "testar", status: "in_progress" },
+        ],
+      },
+    ]).map((t) => t.status),
+    ["completed", "in_progress"],
+  );
   const list = agentTodos([
-    { event: "todo", op: "add", text: "a" }, { event: "todo", op: "add", text: "b" }, { event: "todo", op: "add", text: "c" },
-    { event: "todo", op: "update", id: "1", status: "completed" }, { event: "todo", op: "update", id: "2", status: "in_progress" },
+    { event: "todo", op: "add", text: "a" },
+    { event: "todo", op: "add", text: "b" },
+    { event: "todo", op: "add", text: "c" },
+    { event: "todo", op: "update", id: "1", status: "completed" },
+    { event: "todo", op: "update", id: "2", status: "in_progress" },
     { event: "todo", op: "update", id: "3", status: "deleted" },
   ]);
-  assert.deepEqual(list, [{ text: "a", status: "completed" }, { text: "b", status: "in_progress" }]);
+  assert.deepEqual(list, [
+    { text: "a", status: "completed" },
+    { text: "b", status: "in_progress" },
+  ]);
 });

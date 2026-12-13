@@ -6,6 +6,7 @@ blocks the flow until there is one. The login and the machine only describe the 
 installation of orch is a client with its own random id. Records carry both ids and an id of
 their own (uid), so a central database can later merge the records of every client without duplicates.
 """
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
@@ -18,13 +19,13 @@ def developer_id(email: str) -> str:
 
 @dataclass(frozen=True)
 class Identity:
-    user: str       # the developer: the git e-mail (empty while git has none)
-    name: str       # git user.name
-    email: str      # git user.email
-    login: str      # the operating-system account
-    host: str       # the machine
-    client: str     # this installation (random, created once)
-    since: str      # when it was recorded
+    user: str  # the developer: the git e-mail (empty while git has none)
+    name: str  # git user.name
+    email: str  # git user.email
+    login: str  # the operating-system account
+    host: str  # the machine
+    client: str  # this installation (random, created once)
+    since: str  # when it was recorded
 
     @property
     def from_git(self) -> bool:
@@ -37,7 +38,7 @@ class Identity:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict) -> "Identity":
+    def from_dict(cls, data: dict) -> Identity:
         return cls(**{k: str(data.get(k) or "") for k in cls.__dataclass_fields__})
 
 
@@ -45,7 +46,7 @@ def register(team: dict, identity: Identity) -> bool:
     """Adds the developer and the client to the team record ({"users": {...}, "clients": {...}}); True when it changed.
     A developer already there keeps the first record, except a name that was missing."""
     if not identity.user:
-        return False   # nobody to record until git has an e-mail
+        return False  # nobody to record until git has an e-mail
     users, clients = team.setdefault("users", {}), team.setdefault("clients", {})
     changed = False
     developer = users.get(identity.user)
@@ -53,10 +54,14 @@ def register(team: dict, identity: Identity) -> bool:
         users[identity.user] = {"name": identity.name, "email": identity.email, "since": identity.since}
         changed = True
     elif identity.name and developer.get("name") != identity.name:
-        developer["name"] = identity.name   # git is the source: a new user.name is the developer's name now
+        developer["name"] = identity.name  # git is the source: a new user.name is the developer's name now
         changed = True
     if clients.get(identity.client, {}).get("user") != identity.user:
-        clients[identity.client] = {"user": identity.user, "login": identity.login, "host": identity.host,
-                                    "since": identity.since}
+        clients[identity.client] = {
+            "user": identity.user,
+            "login": identity.login,
+            "host": identity.host,
+            "since": identity.since,
+        }
         changed = True
     return changed

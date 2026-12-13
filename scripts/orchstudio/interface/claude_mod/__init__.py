@@ -21,6 +21,7 @@ never run `orch mod` (domain/guardrails.py refuses it in a shell command), so a 
 `orch mod install` copies the marketplace to <config>/claude-mod and installs the plugin for the user with the
 `claude` CLI; install.sh does it on every install and the studio's update does it again.
 """
+
 from __future__ import annotations
 
 import json
@@ -51,6 +52,7 @@ class ModError(RuntimeError):
 def state(c) -> dict:
     """What the band shows: the card of the branch (or of the agent), its stage, next step, lint and what waits."""
     from ..questions import card_from_branch
+
     if not c.config.orch_dir.is_dir():
         return {"orch": False, "version": VERSION}
     card = c.env.get("ORCH_CARD") or card_from_branch(c, None)
@@ -65,16 +67,24 @@ def state(c) -> dict:
     view = c.next_action().execute(card)
     gate = c.describe_gate().execute(card)
     out.update({"run": run_state(c, card), "gate": {"status": gate.status, "choice": gate.choice}})
-    out.update({"type": view.task_type, "stage": view.stage, "hint": view.hint, "unblocked": view.unblocked_step,
-                "lint_errors": view.lint_errors,
-                "waiting": [{"target": t, "what": w} for t, w in c.approve().pending(card)],
-                "usage": usage_of(c, card)})
+    out.update(
+        {
+            "type": view.task_type,
+            "stage": view.stage,
+            "hint": view.hint,
+            "unblocked": view.unblocked_step,
+            "lint_errors": view.lint_errors,
+            "waiting": [{"target": t, "what": w} for t, w in c.approve().pending(card)],
+            "usage": usage_of(c, card),
+        }
+    )
     return out
 
 
 def run_state(c, card: str) -> dict:
     """Whether a `orch run` holds the card now, and the activity it is on (the last one started and not finished)."""
     from ...infrastructure.orchestration import FileWorkflowLock
+
     running = FileWorkflowLock(c.repo).holder(card) is not None
     activity = None
     journal = c.config.cards_dir / str(card) / ".state" / "workflow.jsonl"
@@ -97,19 +107,23 @@ def run_state(c, card: str) -> dict:
 def brief(c, card: str) -> dict:
     """Everything the dialogs of /orch-run show at a gate, so the developer decides without Claude reading files."""
     from ...infrastructure.git_panel import GitPanel
+
     gate = c.describe_gate().execute(card).to_dict()
     task = c.repo.load(card)
     entry = task.entry
-    out: dict = {"gate": gate, "run": run_state(c, card),
-                 "size": (entry.get("size") if entry else None) or "medium",
-                 "size_reason": (entry.get("size_reason") if entry else None) or ""}
+    out: dict = {
+        "gate": gate,
+        "run": run_state(c, card),
+        "size": (entry.get("size") if entry else None) or "medium",
+        "size_reason": (entry.get("size_reason") if entry else None) or "",
+    }
     choice = gate.get("choice")
     if choice == "approve":
         docs, budget = [], 6000
         for target, what in c.approve().pending(card):
             kind = artifact_kind(target)
             doc = task.documents.get(kind) if kind else task.prompts.get(target)
-            body = (doc.body if doc else "")[:max(0, budget)]
+            body = (doc.body if doc else "")[: max(0, budget)]
             budget -= len(body)
             docs.append({"target": target, "what": what, "text": body})
         out["documents"] = docs
@@ -126,12 +140,16 @@ def brief(c, card: str) -> dict:
         out["verdict"] = {"proposed": gate.get("proposed_verdict"), "text": (signoff.body if signoff else "")[:4000]}
     elif choice in ("validate", "deploy"):
         status = c.rollout().status(card)
-        out["rollout"] = {"homolog": status.homolog, "production": status.production,
-                          "pending": [i["item"] for i in status.items if i["state"] != "ok"],
-                          "items": status.items}
+        out["rollout"] = {
+            "homolog": status.homolog,
+            "production": status.production,
+            "pending": [i["item"] for i in status.items if i["state"] != "ok"],
+            "items": status.items,
+        }
         try:
-            done = subprocess.run(["git", "describe", "--tags", "--always"], cwd=c.config.root, capture_output=True,
-                                  text=True, timeout=10)
+            done = subprocess.run(
+                ["git", "describe", "--tags", "--always"], cwd=c.config.root, capture_output=True, text=True, timeout=10
+            )
             out["version"] = done.stdout.strip()
         except (OSError, subprocess.TimeoutExpired):
             out["version"] = ""
@@ -142,6 +160,7 @@ def grant(c, card: str, action: str, targets: list[str] | None, value: str | Non
     """The developer chose it in a dialog of the mod (Claude Code shows it; no agent answers it): leave the grant the
     regular command spends, so every rule of that command still applies."""
     from ...domain.grants import Grant
+
     if c.env.get("ORCH_AGENT"):
         raise ModError("agents do not decide: the orchestrator (ORCH_AGENT) runs this process")
     if action not in ("approve", "commit", "verdict", "accept", "deploy", "validate"):
@@ -202,10 +221,11 @@ def record_usage(c, card: str, numbers: dict, model: str | None) -> dict:
     if model:
         models = total.setdefault("models", {})
         models[model] = int(models.get(model) or 0) + 1
-    day = c.clock.now()[:10]   # by day too, for the pane's Usage tab (today, 7 and 30 days, a sprint)
+    day = c.clock.now()[:10]  # by day too, for the pane's Usage tab (today, 7 and 30 days, a sprint)
     days = total.setdefault("days", {})
-    days[day] = int(days.get(day) or 0) + sum(max(0, int(numbers.get(k) or 0)) for k in
-                                              ("tokens_in", "tokens_out", "cache_read", "cache_write"))
+    days[day] = int(days.get(day) or 0) + sum(
+        max(0, int(numbers.get(k) or 0)) for k in ("tokens_in", "tokens_out", "cache_read", "cache_write")
+    )
     path = _usage_path(c)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -217,6 +237,7 @@ def commit_context(c, session: str | None) -> dict:
     """What the mod sends to the quick model for /orch-commit-msg: the prompt, the trace prefix and a fallback line."""
     from ...infrastructure import commit_message
     from ...infrastructure.git_panel import GitPanel
+
     panel = GitPanel(c.config.root)
     files, diff = panel.diff_for_message()
     if not files:
@@ -228,8 +249,12 @@ def commit_context(c, session: str | None) -> dict:
             if found:
                 pending.append(found.message)
     prefix = commit_message.prefix_for(session, pending, panel.status()["branch"])
-    return {"files": files, "prefix": prefix, "fallback": commit_message.fallback(files),
-            "prompt": commit_message.PROMPT.format(files=", ".join(files[:40]), diff=diff)}
+    return {
+        "files": files,
+        "prefix": prefix,
+        "fallback": commit_message.fallback(files),
+        "prompt": commit_message.PROMPT.format(files=", ".join(files[:40]), diff=diff),
+    }
 
 
 # ----------------------------------------------------------------------------------------------------- install
@@ -241,6 +266,7 @@ class Installed:
 
 def home_dir(env: dict | None = None) -> Path:
     from ...infrastructure.workspace import config_home
+
     return config_home(env) / "claude-mod"
 
 
@@ -257,8 +283,9 @@ def claude_version(claude: str = "claude") -> tuple[int, ...] | None:
 
 
 def _claude(args: list[str], claude: str) -> subprocess.CompletedProcess:
-    return subprocess.run([claude, "plugin", *args], capture_output=True, text=True, timeout=180,
-                          stdin=subprocess.DEVNULL)
+    return subprocess.run(
+        [claude, "plugin", *args], capture_output=True, text=True, timeout=180, stdin=subprocess.DEVNULL
+    )
 
 
 def installed_version(claude: str = "claude") -> str | None:
@@ -281,9 +308,11 @@ def install(env: dict | None = None, claude: str = "claude") -> Installed:
         raise ModError("Claude Code is not on PATH (install it, then run: orch mod install)")
     version = claude_version(claude)
     if version is not None and version < MIN_CLAUDE:
-        raise ModError(f"Claude Code {'.'.join(map(str, version))} has no mods; update it to "
-                       f"{'.'.join(map(str, MIN_CLAUDE))} or later (claude update), then run: orch mod install")
-    _claude(["uninstall", "sdd-studio@sdd-kit", "--scope", "user", "--yes"], claude)   # 2.0.0: the mod of sdd-kit
+        raise ModError(
+            f"Claude Code {'.'.join(map(str, version))} has no mods; update it to "
+            f"{'.'.join(map(str, MIN_CLAUDE))} or later (claude update), then run: orch mod install"
+        )
+    _claude(["uninstall", "sdd-studio@sdd-kit", "--scope", "user", "--yes"], claude)  # 2.0.0: the mod of sdd-kit
     _claude(["marketplace", "remove", "sdd-kit"], claude)
     target = home_dir(env)
     if target.exists():

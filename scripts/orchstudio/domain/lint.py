@@ -1,4 +1,5 @@
 """Lint: the automatic gates. Each rule is a small class; new rules are added without touching others."""
+
 from __future__ import annotations
 
 import re
@@ -11,7 +12,7 @@ from .enums import ArtifactStatus, BugSeverity, FindingSeverity, FindingStatus, 
 from .flows import ARTIFACT_FILES, ENTRY, location
 from .questions import parse as parse_questions
 from .task import ANALYSIS_REQUIRED, ANALYSIS_SKIP, Task
-from .testing import MANUAL, TEST_LEVELS
+from .testing import TEST_LEVELS
 from .timeutil import hours_between
 
 REQUIRED_KEYS = ("id", "card_id", "artifact", "status", "template_version")
@@ -128,8 +129,11 @@ class LengthRule:
                 continue
             words = len(re.sub(r"<!--.*?-->", "", doc.body, flags=re.S).split())
             if words > limit:
-                report.warning(where, f"{words} words, above the {limit} of a {task.size} card: cite ids (CRITERION-n, "
-                                      f"TASK-n) instead of restating them and cut what the next skill does not need")
+                report.warning(
+                    where,
+                    f"{words} words, above the {limit} of a {task.size} card: cite ids (CRITERION-n, "
+                    f"TASK-n) instead of restating them and cut what the next skill does not need",
+                )
 
 
 class SkillVersionRule:
@@ -140,15 +144,21 @@ class SkillVersionRule:
             return
         task = ctx.task
         docs = [(_file(k), k, d) for k, d in task.documents.items()] + [
-            (f"prompts/{d.name}", None, d) for d in task.prompts.values()]
+            (f"prompts/{d.name}", None, d) for d in task.prompts.values()
+        ]
         for where, kind, doc in docs:
             skill, version = doc.get("skill"), str(doc.get("skill_version") or "")
             if not skill or skill not in ctx.released_skills:
                 continue
             if version not in ctx.released_skills[skill]:
                 strict = ctx.strict(kind) if kind else doc.is_approved
-                report.expect(False, strict, where, f"skill_version '{version}' is not a released version of {skill} "
-                                                   f"(released: {', '.join(sorted(ctx.released_skills[skill]))})")
+                report.expect(
+                    False,
+                    strict,
+                    where,
+                    f"skill_version '{version}' is not a released version of {skill} "
+                    f"(released: {', '.join(sorted(ctx.released_skills[skill]))})",
+                )
 
 
 class EntryRule:
@@ -188,24 +198,44 @@ class QuestionsRule:
         sources += [(f"prompts/{doc.name}", False, doc) for doc in task.prompts.values()]
         for where, strict, doc in sources:
             if not doc.has_section(voc.OPEN_QUESTIONS):
-                stray_questions = [l for h in doc.sections for l in doc.section(h)
-                                   if re.match(r"^\s*-\s*\*\*QUESTION-\d+\*\*", l)]
+                stray_questions = [
+                    l for h in doc.sections for l in doc.section(h) if re.match(r"^\s*-\s*\*\*QUESTION-\d+\*\*", l)
+                ]
                 for line in stray_questions[:3]:
-                    report.error(where, f"questions go in '## {voc.OPEN_QUESTIONS}' (add the section; orch questions "
-                                        f"and orch answer read only there): {line.strip()[:60]}")
+                    report.error(
+                        where,
+                        f"questions go in '## {voc.OPEN_QUESTIONS}' (add the section; orch questions "
+                        f"and orch answer read only there): {line.strip()[:60]}",
+                    )
                 continue
             questions, stray = parse_questions(doc.section(voc.OPEN_QUESTIONS))
-            elsewhere = [l for h in doc.sections if h != voc.OPEN_QUESTIONS for l in doc.section(h)
-                         if re.match(r"^\s*-\s*\*\*QUESTION-\d+\*\*", l)]
+            elsewhere = [
+                l
+                for h in doc.sections
+                if h != voc.OPEN_QUESTIONS
+                for l in doc.section(h)
+                if re.match(r"^\s*-\s*\*\*QUESTION-\d+\*\*", l)
+            ]
             for line in elsewhere[:3]:
-                report.error(where, f"questions go in '## {voc.OPEN_QUESTIONS}' (orch questions and orch answer read "
-                                    f"only there): {line.strip()[:60]}")
+                report.error(
+                    where,
+                    f"questions go in '## {voc.OPEN_QUESTIONS}' (orch questions and orch answer read "
+                    f"only there): {line.strip()[:60]}",
+                )
             for line in stray[:3]:
-                report.expect(False, strict, where, f"write each question as '- **QUESTION-n** [open] ...' "
-                                                    f"(or 'Nenhuma'): {line[:60]}")
+                report.expect(
+                    False,
+                    strict,
+                    where,
+                    f"write each question as '- **QUESTION-n** [open] ...' (or 'Nenhuma'): {line[:60]}",
+                )
             pending = [q.id for q in questions if q.open]
-            report.expect(not pending, strict, where,
-                          f"open question(s) {', '.join(pending)}: answer with orch answer {task.card} or /orch-run")
+            report.expect(
+                not pending,
+                strict,
+                where,
+                f"open question(s) {', '.join(pending)}: answer with orch answer {task.card} or /orch-run",
+            )
             for q in questions:
                 if not q.open and not q.answer:
                     report.error(where, f"{q.id} is marked answered without a '- resposta:' line")
@@ -246,6 +276,7 @@ class TestCasesRule(_ReferenceChecker):
 
 class TestLevelsRule:
     """Every case has a level; the levels the policy requires exist; no criterion relies only on manual tests."""
+
     __test__ = False
 
     def check(self, ctx: LintContext, report: LintReport) -> None:
@@ -262,8 +293,12 @@ class TestLevelsRule:
                 report.error(where, f"{tid} has no level ({', '.join(TEST_LEVELS)})")
         levels = {s.level for s in specs.values() if s.automated}
         for level in task.policy.test.required_for(task.type.value):
-            report.expect(level in levels, strict, where,
-                          f"no automated {level} test case; a {task.type.value} requires {level} tests")
+            report.expect(
+                level in levels,
+                strict,
+                where,
+                f"no automated {level} test case; a {task.type.value} requires {level} tests",
+            )
         for ac in task.acceptance_criteria():
             covering = [s for s in specs.values() if ac in s.criteria]
             if covering and all(not s.automated for s in covering):
@@ -280,7 +315,9 @@ class PlanRule(_ReferenceChecker):
         report.expect(bool(steps), strict, _file(A.TASKS), "no steps (TASK-n)")
         limit = task.policy.max_plan_steps
         if limit and len(steps) > limit:
-            report.warning(_file(A.TASKS), f"{len(steps)} steps, more than max_plan_steps ({limit}): consider splitting the card")
+            report.warning(
+                _file(A.TASKS), f"{len(steps)} steps, more than max_plan_steps ({limit}): consider splitting the card"
+            )
         for sid, step in steps.items():
             self.unknown(ctx, report, step.criteria, criteria, _file(A.TASKS), sid)
             self.unknown(ctx, report, step.tests, cases, _file(A.TASKS), sid)
@@ -319,7 +356,8 @@ class PromptRule:
             check_approval_fields(where, doc.frontmatter, ctx, report)
             if doc.is_approved:
                 if doc.has_section(voc.OPEN_QUESTIONS) and any(
-                        q.open for q in parse_questions(doc.section(voc.OPEN_QUESTIONS))[0]):
+                    q.open for q in parse_questions(doc.section(voc.OPEN_QUESTIONS))[0]
+                ):
                     report.error(where, "approved with open questions")
                 if not task.approved(A.TASKS):
                     report.error(where, "gate: plan must be approved first")
@@ -343,7 +381,10 @@ class ReviewRule:
             if finding.step and finding.step not in steps:
                 report.error(_file(A.REVIEW), f"{fid} references {finding.step}, which does not exist")
             if strict and finding.blocking_and_open:
-                report.error(_file(A.REVIEW), f"{fid} ({finding.severity}) is still open; fix it in build or accept it with a reason")
+                report.error(
+                    _file(A.REVIEW),
+                    f"{fid} ({finding.severity}) is still open; fix it in build or accept it with a reason",
+                )
         if strict:
             for sid, step in steps.items():
                 if not step.done:
@@ -362,16 +403,24 @@ class TestReportRule:
         relevant = cases
         specs, runs = task.test_case_specs(), task.latest_run_results()
         for tid in relevant:
-            report.expect(tid in results and bool(results[tid].result), strict, _file(A.TEST_REPORT), f"{tid} has no result")
+            report.expect(
+                tid in results and bool(results[tid].result), strict, _file(A.TEST_REPORT), f"{tid} has no result"
+            )
             spec = specs.get(tid)
             if spec and spec.automated:
-                report.expect(tid in runs, strict, _file(A.TEST_REPORT),
-                              f"{tid} is automated but no test run reported it; run 'orch test-run'")
+                report.expect(
+                    tid in runs,
+                    strict,
+                    _file(A.TEST_REPORT),
+                    f"{tid} is automated but no test run reported it; run 'orch test-run'",
+                )
         for tid, (result, suite, ran_at) in runs.items():
             written = results.get(tid)
             if written and written.result and written.result != result:
-                report.error(_file(A.TEST_REPORT), f"{tid} says {written.result} but the last run ({suite}, {ran_at}) "
-                                               f"says {result}")
+                report.error(
+                    _file(A.TEST_REPORT),
+                    f"{tid} says {written.result} but the last run ({suite}, {ran_at}) says {result}",
+                )
         for tid, outcome in results.items():
             if cases and tid not in cases:
                 report.error(_file(A.TEST_REPORT), f"{tid} does not exist in the test plan")
@@ -401,8 +450,10 @@ class CodeScanRule:
             return
         latest = sorted(task.code_scans, key=lambda s: (s.ran_at, len(s.id), s.id))[-1]
         failures = [f for f in latest.gate_failures(ctx.gate_policy) if "issue(s)" not in f] if ctx.gate_policy else []
-        accepted = any(f.status == FindingStatus.ACCEPTED.value and "quality gate" in f.line.lower()
-                       for f in task.findings().values())
+        accepted = any(
+            f.status == FindingStatus.ACCEPTED.value and "quality gate" in f.line.lower()
+            for f in task.findings().values()
+        )
         for failure in failures:
             report.expect(accepted, strict, _file(A.REVIEW), f"quality gate failed in {latest.id}: {failure}")
 
@@ -414,7 +465,9 @@ class SignoffRule:
         if not doc:
             return
         strict, verdict = ctx.strict(A.SIGNOFF), doc.get("verdict")
-        report.expect(Verdict.has(verdict), strict, _file(A.SIGNOFF), f"verdict must be one of: {', '.join(Verdict.values())}")
+        report.expect(
+            Verdict.has(verdict), strict, _file(A.SIGNOFF), f"verdict must be one of: {', '.join(Verdict.values())}"
+        )
         if not strict or verdict not in (Verdict.APPROVED.value, Verdict.APPROVED_WITH_RESERVATIONS.value):
             return
         cases, results, steps = task.test_cases(), task.results(), task.steps()
@@ -425,12 +478,21 @@ class SignoffRule:
                 report.error(_file(A.SIGNOFF), f"{ac} has no passing test case; the verdict cannot be approved")
         failed = [t for t, o in results.items() if o.result == "failed"]
         if failed and verdict == Verdict.APPROVED.value:
-            report.error(_file(A.SIGNOFF), f"failed cases ({', '.join(failed)}); use approved_with_reservations or rejected")
+            report.error(
+                _file(A.SIGNOFF), f"failed cases ({', '.join(failed)}); use approved_with_reservations or rejected"
+            )
 
 
 class ReleaseRule:
-    FIELDS = ("homolog_version", "homolog_deployed_at", "validated_by", "environment", "version_tag", "deployed_at",
-              "observed_until")
+    FIELDS = (
+        "homolog_version",
+        "homolog_deployed_at",
+        "validated_by",
+        "environment",
+        "version_tag",
+        "deployed_at",
+        "observed_until",
+    )
 
     def check(self, ctx: LintContext, report: LintReport) -> None:
         doc = ctx.task.doc(A.RELEASE)
@@ -448,8 +510,13 @@ class PostmortemRule:
         task = ctx.task
         release = task.doc(A.RELEASE)
         being_approved = A.POSTMORTEM in ctx.strict_for
-        if (task.type is TaskType.HOTFIX and release and release.is_approved and not being_approved
-                and not task.approved(A.POSTMORTEM)):
+        if (
+            task.type is TaskType.HOTFIX
+            and release
+            and release.is_approved
+            and not being_approved
+            and not task.approved(A.POSTMORTEM)
+        ):
             days = (hours_between(release.get("approved_at"), ctx.now) or 0) / 24
             limit = task.policy.postmortem_days
             message = f"postmortem pending for {days:.0f} day(s); deadline is {limit}"
@@ -460,8 +527,21 @@ class PostmortemRule:
 
 DEFAULT_RULES: tuple[Rule, ...] = (
     QuestionsRule(),
-    ArtifactShapeRule(), SkillVersionRule(), EntryRule(), AnalysisRule(), TestCasesRule(), TestLevelsRule(), PlanRule(),
-    PromptRule(), LengthRule(), ReviewRule(), CodeScanRule(), TestReportRule(), SignoffRule(), ReleaseRule(), PostmortemRule(),
+    ArtifactShapeRule(),
+    SkillVersionRule(),
+    EntryRule(),
+    AnalysisRule(),
+    TestCasesRule(),
+    TestLevelsRule(),
+    PlanRule(),
+    PromptRule(),
+    LengthRule(),
+    ReviewRule(),
+    CodeScanRule(),
+    TestReportRule(),
+    SignoffRule(),
+    ReleaseRule(),
+    PostmortemRule(),
 )
 
 

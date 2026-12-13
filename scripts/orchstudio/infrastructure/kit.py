@@ -5,6 +5,7 @@ permissions) and the CI jobs.
 Installed with pip, they ship inside the package (orchstudio/assets). Run from a checkout of the kit, they are read
 straight from the kit's own folders, so there is a single source of truth.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -33,14 +34,18 @@ MERGED = (".claude/settings.json",)
 # .orch/overrides/templates/feature.md replaces .orch/templates/feature.md, .orch/overrides/skills/review/SKILL.md
 # replaces .claude/skills/review/SKILL.md. A skill with an override keeps the repository's own version in the lock.
 OVERRIDES = ".orch/overrides"
-OVERRIDE_ROOTS = {".orch/templates/": "templates/", ".claude/skills/": "skills/", ".claude/agents/": "agents/",
-                  ".orch/ci/": "ci/"}
+OVERRIDE_ROOTS = {
+    ".orch/templates/": "templates/",
+    ".claude/skills/": "skills/",
+    ".claude/agents/": "agents/",
+    ".orch/ci/": "ci/",
+}
 
 
 def override_for(repo_root: Path, target: str) -> Path | None:
     for prefix, folder in OVERRIDE_ROOTS.items():
         if target.startswith(prefix):
-            path = repo_root / OVERRIDES / folder / target[len(prefix):]
+            path = repo_root / OVERRIDES / folder / target[len(prefix) :]
             return path if path.is_file() else None
     return None
 
@@ -52,9 +57,23 @@ def overridden_skills(repo_root: Path) -> set[str]:
 
 # Kit skills that left the kit: --update-kit removes them from the repository (and from its skill registry).
 # They are commands of the orch-studio mod now: they run without a turn of Claude, so they spend no tokens.
-RETIRED_SKILLS = ("sdd-next", "sdd-lint", "sdd-trace", "sdd-report", "sdd-doctor", "clarify", "sdd-new",
-                  "sdd-reject", "sdd-workflow", "sdd-tracker", "sdd-test-run", "sdd-code-scan", "sdd-verify",
-                  "sdd-skills", "sdd-run")
+RETIRED_SKILLS = (
+    "sdd-next",
+    "sdd-lint",
+    "sdd-trace",
+    "sdd-report",
+    "sdd-doctor",
+    "clarify",
+    "sdd-new",
+    "sdd-reject",
+    "sdd-workflow",
+    "sdd-tracker",
+    "sdd-test-run",
+    "sdd-code-scan",
+    "sdd-verify",
+    "sdd-skills",
+    "sdd-run",
+)
 
 PACKAGED = Path(__file__).resolve().parents[1] / "assets"
 CHECKOUT = Path(__file__).resolve().parents[3]
@@ -72,18 +91,24 @@ def is_kit_source(path: Path) -> bool:
     """A copy of orch-studio itself (the folder install.sh runs from), not a project: orch init never writes into it, or
     the project files it writes (stack, settings, team) would ship to every project in the next install."""
     path = Path(path)
-    return (path / "scripts" / "orchstudio" / "__init__.py").is_file() and (path / "install.sh").is_file() \
+    return (
+        (path / "scripts" / "orchstudio" / "__init__.py").is_file()
+        and (path / "install.sh").is_file()
         and (path / "setup.py").is_file()
+    )
 
 
-KIT_SOURCE_MESSAGE = ("{path} is the orch-studio itself (where install.sh runs), not a project: orch init does not run "
-                      "here. Open or prepare the repositories of your applications instead")
+KIT_SOURCE_MESSAGE = (
+    "{path} is the orch-studio itself (where install.sh runs), not a project: orch init does not run "
+    "here. Open or prepare the repositories of your applications instead"
+)
 
 
 def _shipped_skills(root: Path) -> set[str] | None:
     """The skills the kit ships: the ones of its registry. A folder left in a copy of the kit by an older version
     (a copy made over another keeps the files that left) is not a kit skill and never reaches a repository."""
     import json
+
     try:
         return set(json.loads((root / LOCK).read_text(encoding="utf-8"))["skills"])
     except (OSError, ValueError, KeyError, TypeError):
@@ -92,6 +117,7 @@ def _shipped_skills(root: Path) -> set[str] | None:
 
 def _left_the_kit(root: Path, target: str, skills: set[str] | None) -> bool:
     from ..domain import renames
+
     if target.startswith(".claude/skills/"):
         name = target.split("/")[2]
         return name in RETIRED_SKILLS or name in renames.SKILLS or (skills is not None and name not in skills)
@@ -107,7 +133,9 @@ def unreleased_skills(root: Path) -> list[str]:
     hand them to every repository with a registry that does not describe them, and the next update would take back
     whatever a repository released on top of them."""
     import json
+
     from .skills import FileSkillCatalog
+
     try:
         lock = json.loads((root / LOCK).read_text(encoding="utf-8"))["skills"]
     except (OSError, ValueError, KeyError, TypeError):
@@ -116,7 +144,7 @@ def unreleased_skills(root: Path) -> list[str]:
     out = []
     for name, entry in sorted(lock.items()):
         files = catalog.files(name)
-        current = (entry.get("history") or [entry])[-1]   # the registry's current release is the last of its history
+        current = (entry.get("history") or [entry])[-1]  # the registry's current release is the last of its history
         if files is not None and (files.sha256 != current.get("sha256") or files.version != current.get("version")):
             out.append(name)
     return out
@@ -130,8 +158,9 @@ def iter_assets(root: Path):
         if path.is_file():
             yield path, target
         elif path.is_dir():
-            for file in sorted(p for p in path.rglob("*") if p.is_file() and "__pycache__" not in p.parts
-                               and p.name != ".DS_Store"):
+            for file in sorted(
+                p for p in path.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"
+            ):
                 destination = f"{target}/{file.relative_to(path).as_posix()}"
                 if not _left_the_kit(root, destination, skills):
                     yield file, destination
@@ -140,6 +169,7 @@ def iter_assets(root: Path):
 def merge_settings(current: str, kit: str) -> str | None:
     """Add the kit's permission rules and hook groups to a Claude Code settings file. None when nothing changes."""
     import json
+
     try:
         mine = json.loads(current)
     except json.JSONDecodeError:
@@ -166,6 +196,7 @@ def prune_skill_permissions(repo_root: Path) -> str | None:
     """Skill(x) rules of .claude/settings.json for skills the repository no longer has (left the kit or renamed),
     and repeated rules, go. Plugin skills (plugin:skill) and the rest of the file stay."""
     import json
+
     path = repo_root / ".claude" / "settings.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -192,7 +223,9 @@ def prune_skill_permissions(repo_root: Path) -> str | None:
     if not gone and not changed:
         return None
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return ".claude/settings.json" + (f" (rules of skills that left: {', '.join(sorted(set(gone)))})" if gone else " (repeated rules removed)")
+    return ".claude/settings.json" + (
+        f" (rules of skills that left: {', '.join(sorted(set(gone)))})" if gone else " (repeated rules removed)"
+    )
 
 
 def merge_lock(current: str, kit: str, update: bool, keep: set[str] = frozenset()) -> str | None:
@@ -203,6 +236,7 @@ def merge_lock(current: str, kit: str, update: bool, keep: set[str] = frozenset(
     skill files are overwritten by the kit's, each kit skill also takes the kit's current version, and the kit
     releases missing from its history are appended, so the history keeps the repository's own releases too."""
     import json
+
     try:
         mine, theirs = json.loads(current), json.loads(kit)
     except json.JSONDecodeError:
@@ -251,14 +285,19 @@ class PackagedKit:
         added, updated = [], []
         if update:
             from . import renames
-            updated += renames.migrate(repo_root)   # the skill names of 1.21.0, before the kit's files land
+
+            updated += renames.migrate(repo_root)  # the skill names of 1.21.0, before the kit's files land
         for source, target in iter_assets(self._root):
             destination = repo_root / target
             override = override_for(repo_root, target)
             content = (override or source).read_bytes()
             if target == LOCK and destination.exists():
-                merged = merge_lock(destination.read_text(encoding="utf-8"), content.decode("utf-8"), update,
-                                    overridden_skills(repo_root))
+                merged = merge_lock(
+                    destination.read_text(encoding="utf-8"),
+                    content.decode("utf-8"),
+                    update,
+                    overridden_skills(repo_root),
+                )
                 if merged is not None:
                     destination.write_text(merged, encoding="utf-8")
                     updated.append(target)
@@ -278,6 +317,7 @@ class PackagedKit:
                 updated.append(target + (f" (from {OVERRIDES})" if override else ""))
         if update:
             import shutil
+
             for name in RETIRED_SKILLS:
                 folder = repo_root / ".claude" / "skills" / name
                 if folder.is_dir():

@@ -1,4 +1,5 @@
 """Adapters used by test suites: shell commands, health polling, JUnit XML reports and stored runs."""
+
 from __future__ import annotations
 
 import glob
@@ -14,9 +15,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from ..application.ports import CommandResult
+from ..domain import card_layout as layout
 from ..domain.testing import ExecutedTest, SuiteRun
 from . import markdown
-from ..domain import card_layout as layout
 
 TIMEOUT_EXIT = 124
 
@@ -27,8 +28,16 @@ class SubprocessShellRunner:
     def run(self, command: str, cwd: Path, timeout: int, env: dict | None = None) -> CommandResult:
         merged = {**os.environ, **{k: str(v) for k, v in (env or {}).items()}}
         with tempfile.TemporaryFile("w+") as out, tempfile.TemporaryFile("w+") as err:
-            proc = subprocess.Popen(command, shell=True, cwd=cwd, env=merged, stdin=subprocess.DEVNULL,
-                                    stdout=out, stderr=err, start_new_session=True)
+            proc = subprocess.Popen(
+                command,
+                shell=True,
+                cwd=cwd,
+                env=merged,
+                stdin=subprocess.DEVNULL,
+                stdout=out,
+                stderr=err,
+                start_new_session=True,
+            )
             try:
                 code = proc.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
@@ -117,13 +126,17 @@ class FileTestRunStore:
         self._repo = repo
 
     def save(self, card: str, run: SuiteRun) -> Path:
-        return self._repo.write(card, f"{layout.TEST_RUNS}/{run.id}.json", json.dumps(run.to_dict(), ensure_ascii=False, indent=2))
+        return self._repo.write(
+            card, f"{layout.TEST_RUNS}/{run.id}.json", json.dumps(run.to_dict(), ensure_ascii=False, indent=2)
+        )
 
     def upsert_results(self, card: str, rows: dict[str, list[str]]) -> bool:
         text = self._repo.text(card, self.REPORT)
         if text is None:
             return False
-        self._repo.write(card, self.REPORT, markdown.upsert_table_rows(text, "Resultados", rows, self.HEADER, keep=(2,)))
+        self._repo.write(
+            card, self.REPORT, markdown.upsert_table_rows(text, "Resultados", rows, self.HEADER, keep=(2,))
+        )
         return True
 
 

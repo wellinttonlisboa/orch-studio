@@ -1,4 +1,5 @@
 """Updating orch from the studio: the check, the job and the kit of each project."""
+
 import json
 import os
 import shutil
@@ -12,9 +13,9 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from orchstudio import VERSION  # noqa: E402
-from orchstudio.infrastructure import kit, updates  # noqa: E402
-from orchstudio.interface.server import TOKEN_VAR, Studio  # noqa: E402
+from orchstudio import VERSION
+from orchstudio.infrastructure import kit, updates
+from orchstudio.interface.server import TOKEN_VAR, Studio
 
 KIT = Path(__file__).resolve().parents[1]
 
@@ -25,8 +26,11 @@ class CheckTest(unittest.TestCase):
         self.home = self.tmp / "home"
         self.checkout = self.tmp / "kit"
         (self.checkout / "scripts").mkdir(parents=True)
-        shutil.copytree(KIT / "scripts" / "orchstudio", self.checkout / "scripts" / "orchstudio",
-                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(
+            KIT / "scripts" / "orchstudio",
+            self.checkout / "scripts" / "orchstudio",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
         (self.checkout / "install.sh").write_text("#!/bin/sh\necho installed\n")
         updates.record_install(self.home, "checkout", path=str(self.checkout))
 
@@ -48,7 +52,9 @@ class CheckTest(unittest.TestCase):
     def test_a_higher_version_in_the_checkout_is_named(self):
         init = self.checkout / "scripts" / "orchstudio" / "__init__.py"
         init.write_text(init.read_text().replace(f'VERSION = "{VERSION}"', 'VERSION = "99.0.0"'))
-        (self.checkout / "CHANGELOG.md").write_text("# Changelog\n\n## 99.0.0\n\n- Nova tela\n  de projetos.\n\n## 98.0.0\n\n- Correção.\n\n## 1.0.0\n\n- velho\n")
+        (self.checkout / "CHANGELOG.md").write_text(
+            "# Changelog\n\n## 99.0.0\n\n- Nova tela\n  de projetos.\n\n## 98.0.0\n\n- Correção.\n\n## 1.0.0\n\n- velho\n"
+        )
         result = self.check()
         self.assertEqual((result["latest"], result["reason"]), ("99.0.0", "version"))
         self.assertEqual(result["notes"], ["Nova tela de projetos.", "Correção."])
@@ -56,7 +62,11 @@ class CheckTest(unittest.TestCase):
     def test_skills_changed_in_the_kit_are_an_update_that_releases_them(self):
         shutil.copytree(KIT / ".claude" / "skills" / "plan", self.checkout / ".claude" / "skills" / "plan")
         (self.checkout / ".orch").mkdir()
-        lock = {"skills": {"plan": {"version": "0.0.1", "sha256": "old", "history": [{"version": "0.0.1", "sha256": "old"}]}}}
+        lock = {
+            "skills": {
+                "plan": {"version": "0.0.1", "sha256": "old", "history": [{"version": "0.0.1", "sha256": "old"}]}
+            }
+        }
         (self.checkout / ".orch" / "skills.lock.json").write_text(json.dumps(lock))
         result = self.check()
         self.assertEqual((result["reason"], result["skills"]), ("skills", ["plan"]))
@@ -68,12 +78,15 @@ class CheckTest(unittest.TestCase):
 
     def test_the_version_is_the_same_everywhere_and_has_a_changelog(self):
         import json as j
+
         self.assertEqual(j.loads((KIT / "web" / "package.json").read_text())["version"], VERSION)
         self.assertTrue(updates.changelog(KIT, VERSION, since="0.0.0"), f"CHANGELOG.md has no section for {VERSION}")
         self.assertIn("## " + VERSION + "\n", (KIT / "CHANGELOG.md").read_text())
 
     def test_the_registry_lists_the_versions(self):
-        updates.record_install(self.home, "index", index="https://gitlab.example/api/v4/projects/1/packages/pypi/simple")
+        updates.record_install(
+            self.home, "index", index="https://gitlab.example/api/v4/projects/1/packages/pypi/simple"
+        )
         page = b'<a href="x/orch_studio-1.2.0-py3-none-any.whl">x</a><a href="y/orch_studio-99.1.0.tar.gz">y</a>'
         response = mock.MagicMock()
         response.__enter__.return_value.read.return_value = page
@@ -87,19 +100,20 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(result["error"])
         self.assertEqual(updates.check(self.home, {})["ts"], result["ts"])
 
-
     def test_a_new_install_drops_the_cached_check(self):
         (self.checkout / "scripts" / "orchstudio" / "interface" / "server.py").write_text("# changed\n")
         self.assertTrue(self.check()["available"])
         (self.checkout / "scripts" / "orchstudio" / "interface" / "server.py").write_text(
-            (KIT / "scripts" / "orchstudio" / "interface" / "server.py").read_text())
-        with mock.patch.object(updates, "_installed_stamp", return_value=123.0):   # installed again
+            (KIT / "scripts" / "orchstudio" / "interface" / "server.py").read_text()
+        )
+        with mock.patch.object(updates, "_installed_stamp", return_value=123.0):  # installed again
             self.assertFalse(updates.check(self.home, {})["available"])
 
 
 class WatchTest(unittest.TestCase):
     def test_the_studio_checks_by_itself_and_can_be_turned_off(self):
         import threading
+
         home = Path(tempfile.mkdtemp())
         self.assertIsNone(updates.watch(home, {updates.EVERY_VAR: "0"}))
         calls, stop = [], threading.Event()
@@ -123,8 +137,13 @@ class JobTest(unittest.TestCase):
         project.mkdir()
         subprocess.run(["git", "init", "-q"], cwd=project, check=True)
         env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "ORCH_AGENT")}
-        subprocess.run([sys.executable, str(KIT / "scripts" / "orch.py"), "init", "--no-input"], cwd=project, env=env,
-                       capture_output=True, check=True)
+        subprocess.run(
+            [sys.executable, str(KIT / "scripts" / "orch.py"), "init", "--no-input"],
+            cwd=project,
+            env=env,
+            capture_output=True,
+            check=True,
+        )
         skill = project / ".claude" / "skills" / "implement" / "SKILL.md"
         skill.write_text("old\n")
         self.assertIn(".claude/skills/implement/SKILL.md", kit.outdated(project))
@@ -138,13 +157,13 @@ class JobTest(unittest.TestCase):
             time.sleep(0.1)
         self.assertEqual(restarted, [True], job.view())
         self.assertIn("reinstalled", job.log)
-        self.assertEqual(job.steps[0].status, "skipped")   # a kit with nothing to release
+        self.assertEqual(job.steps[0].status, "skipped")  # a kit with nothing to release
         self.assertNotIn(".claude/skills/implement/SKILL.md", kit.outdated(project))
 
     def test_the_studio_restarts_with_the_same_key(self):
         studio = Studio(0, {TOKEN_VAR: "same-key", "ORCH_HOME": tempfile.mkdtemp()})
         self.assertEqual(studio.token, "same-key")
-        self.assertNotIn(TOKEN_VAR, studio.env)   # never handed to agents
+        self.assertNotIn(TOKEN_VAR, studio.env)  # never handed to agents
 
 
 if __name__ == "__main__":
@@ -170,8 +189,13 @@ class KitSourceTest(unittest.TestCase):
     def test_orch_init_refuses_to_run_in_it(self):
         env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "ORCH_AGENT")}
         for args in (["init", "--no-input"], ["init", "--update-kit", "--no-input"]):
-            proc = subprocess.run([sys.executable, str(KIT / "scripts" / "orch.py"), *args], cwd=self.kit, env=env,
-                                  capture_output=True, text=True)
+            proc = subprocess.run(
+                [sys.executable, str(KIT / "scripts" / "orch.py"), *args],
+                cwd=self.kit,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn("is the orch-studio itself", proc.stdout + proc.stderr)
         self.assertFalse((self.kit / ".orch").exists())
@@ -179,6 +203,7 @@ class KitSourceTest(unittest.TestCase):
 
     def test_the_studio_neither_opens_nor_lists_it(self):
         from orchstudio.infrastructure.workspace import ProjectRegistry
+
         registry = ProjectRegistry(self.tmp)
         with self.assertRaises(ValueError):
             registry.open(str(self.kit))
@@ -192,7 +217,8 @@ class KitSourceTest(unittest.TestCase):
         restarted = []
         env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "ORCH_AGENT")}
         job = updates.Updater(home, env, lambda: restarted.append(True), lambda: False).start(
-            [{"id": "k", "name": "orch-studio", "path": str(self.kit)}])
+            [{"id": "k", "name": "orch-studio", "path": str(self.kit)}]
+        )
         for _ in range(200):
             if restarted or job.state != "running":
                 break

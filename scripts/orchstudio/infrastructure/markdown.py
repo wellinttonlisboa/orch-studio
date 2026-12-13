@@ -1,4 +1,5 @@
 """Markdown artifacts: simple frontmatter (key: value) plus '## ' sections. No YAML dependency."""
+
 from __future__ import annotations
 
 import re
@@ -47,8 +48,7 @@ def parse(text: str, name: str = "", location: str = "") -> Document:
             sections[current] = []
         elif current is not None:
             sections[current].append(line)
-    return Document(name=name, frontmatter=parse_frontmatter(fm_text), sections=sections, body=body,
-                    location=location)
+    return Document(name=name, frontmatter=parse_frontmatter(fm_text), sections=sections, body=body, location=location)
 
 
 def update_frontmatter(text: str, updates: dict) -> str:
@@ -83,8 +83,9 @@ class MarkdownParser:
         return without_comments(path.read_text(encoding="utf-8"))
 
 
-def upsert_table_rows(text: str, heading: str, rows: dict[str, list[str]], header: list[str],
-                      keep: tuple[int, ...] = ()) -> str:
+def upsert_table_rows(
+    text: str, heading: str, rows: dict[str, list[str]], header: list[str], keep: tuple[int, ...] = ()
+) -> str:
     """Insert or update table rows keyed by their first cell inside one '## ' section.
 
     Cells whose index is in `keep` are preserved when the existing value is meaningful (not empty or '-').
@@ -95,7 +96,7 @@ def upsert_table_rows(text: str, heading: str, rows: dict[str, list[str]], heade
     if start is None:
         return text.rstrip("\n") + f"\n\n## {heading}\n" + _table(header, rows.values()) + "\n"
     end = next((i for i in range(start + 1, len(lines)) if HEADING.match(lines[i])), len(lines))
-    section = lines[start + 1:end]
+    section = lines[start + 1 : end]
     in_comment, pending = False, dict(rows)
     has_table = False
     for i, line in enumerate(section):
@@ -119,8 +120,8 @@ def upsert_table_rows(text: str, heading: str, rows: dict[str, list[str]], heade
         if not has_table:
             extra = _table(header, []).split("\n") + extra
         last = max((i for i, l in enumerate(section) if l.strip()), default=-1)
-        section[last + 1:last + 1] = extra
-    return "\n".join(lines[:start + 1] + section + lines[end:])
+        section[last + 1 : last + 1] = extra
+    return "\n".join(lines[: start + 1] + section + lines[end:])
 
 
 def _table(header: list[str], rows) -> str:

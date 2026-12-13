@@ -1,12 +1,14 @@
 """Task lifecycle: create, scaffold artifacts, show the next action and build the trace matrix."""
+
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from ...domain import card_layout as layout
 from ...domain import vocabulary as voc
-from ...domain.enums import ArtifactKind, BugSeverity, TaskType
+from ...domain.enums import BugSeverity, TaskType
 from ...domain.flows import ARTIFACT_FILES, ENTRY, artifact_kind
 from ...domain.identifiers import TraceId
 from ...domain.policies import FlowPolicy
@@ -14,18 +16,33 @@ from ...domain.task import Task
 from ..errors import FlowError
 from ..ports import Clock, EventLog, TaskRepository, TemplateCatalog, VersionControl
 from .developers import today
-from ...domain import card_layout as layout
 
 
 class CreateTask:
-    def __init__(self, repo: TaskRepository, templates: TemplateCatalog, events: EventLog, vcs: VersionControl,
-                 clock: Clock, policy: FlowPolicy, sprints):
+    def __init__(
+        self,
+        repo: TaskRepository,
+        templates: TemplateCatalog,
+        events: EventLog,
+        vcs: VersionControl,
+        clock: Clock,
+        policy: FlowPolicy,
+        sprints,
+    ):
         self._repo, self._templates, self._events = repo, templates, events
         self._vcs, self._clock, self._policy, self._sprints = vcs, clock, policy, sprints
 
-    def execute(self, card: str, title: str, task_type: str, severity: str | None = None,
-                description: str = "", attachments: list[tuple[str, bytes]] | None = None,
-                size: str | None = None, sprint: str | None = None) -> Path:
+    def execute(
+        self,
+        card: str,
+        title: str,
+        task_type: str,
+        severity: str | None = None,
+        description: str = "",
+        attachments: list[tuple[str, bytes]] | None = None,
+        size: str | None = None,
+        sprint: str | None = None,
+    ) -> Path:
         """severity "auto" (bug, hotfix) and size None (feature) leave the choice to the agent: triage sets the
         severity, refinement suggests the size. A value given here is the developer's and the agent keeps it.
         Every card belongs to a sprint: the one given, or the one that covers today."""
@@ -53,16 +70,30 @@ class CreateTask:
         text = self._templates.render(entry, values)
         if size:
             text = re.sub(r"^size:[ \t]*$", f"size: {size}", text, count=1, flags=re.MULTILINE)
-            text = re.sub(r"^size_reason:[ \t]*$", "size_reason: escolhido pelo desenvolvedor ao criar o card", text, count=1,
-                          flags=re.MULTILINE)
+            text = re.sub(
+                r"^size_reason:[ \t]*$",
+                "size_reason: escolhido pelo desenvolvedor ao criar o card",
+                text,
+                count=1,
+                flags=re.MULTILINE,
+            )
         self._repo.write(card, entry, text)
-        self._events.append(card, {"ts": self._clock.now(), "type": "create", "artifact": ENTRY[kind].value,
-                                   "task_type": kind.value, "sprint": chosen.id,
-                                   "actor": self._vcs.user_name()})
+        self._events.append(
+            card,
+            {
+                "ts": self._clock.now(),
+                "type": "create",
+                "artifact": ENTRY[kind].value,
+                "task_type": kind.value,
+                "sprint": chosen.id,
+                "actor": self._vcs.user_name(),
+            },
+        )
         saved = self._inputs(directory, description, attachments or [])
         if saved:
-            self._events.append(card, {"ts": self._clock.now(), "type": "source_added", "files": saved,
-                                       "actor": self._vcs.user_name()})
+            self._events.append(
+                card, {"ts": self._clock.now(), "type": "source_added", "files": saved, "actor": self._vcs.user_name()}
+            )
         return directory
 
     MAX_INPUT_BYTES = 20 * 1024 * 1024
@@ -98,8 +129,9 @@ class ScaffoldArtifact:
     def __init__(self, repo: TaskRepository, templates: TemplateCatalog):
         self._repo, self._templates = repo, templates
 
-    def execute(self, card: str, artifact: str, step: str | None = None, slug: str | None = None,
-                force: bool = False) -> Path:
+    def execute(
+        self, card: str, artifact: str, step: str | None = None, slug: str | None = None, force: bool = False
+    ) -> Path:
         task = self._repo.load(card)
         if artifact == "prompt":
             return self._prompt(task, step, slug)
@@ -110,8 +142,9 @@ class ScaffoldArtifact:
         filename = ARTIFACT_FILES[kind]
         if self._repo.has(card, filename) and not force:
             raise FlowError(f"{filename} already exists (use --force to recreate)")
-        return self._repo.write(card, filename, self._templates.render(
-            filename, {"card": card, "type": task.type.value}))
+        return self._repo.write(
+            card, filename, self._templates.render(filename, {"card": card, "type": task.type.value})
+        )
 
     def _prompt(self, task: Task, step: str | None, slug: str | None) -> Path:
         if not step:
@@ -120,8 +153,11 @@ class ScaffoldArtifact:
         number = max([TraceId.parse(b).number for b in task.prompts] or [0]) + 1
         name = re.sub(r"[^a-z0-9]+", "-", (slug or step_id).lower()).strip("-")
         filename = f"prompts/PROMPT-{number:02d}-{name}.md"
-        return self._repo.write(task.card, filename, self._templates.render(
-            "prompt.md", {"card": task.card, "prompt": f"PROMPT-{number}", "step": step_id}))
+        return self._repo.write(
+            task.card,
+            filename,
+            self._templates.render("prompt.md", {"card": task.card, "prompt": f"PROMPT-{number}", "step": step_id}),
+        )
 
 
 HINTS = {
@@ -130,8 +166,10 @@ HINTS = {
     "plan": "run the plan skill (orch scaffold {c} analysis)",
     "test-design": "run the test-design skill (orch scaffold {c} test-design)",
     "tasks": "run the tasks skill; then review the plan: orch approve {c} plan",
-    "test-report": ("run the test-report skill: orch scaffold {c} test-report, then orch test-run {c} <suite> for each "
-                    "automated suite (orch test-run --list)"),
+    "test-report": (
+        "run the test-report skill: orch scaffold {c} test-report, then orch test-run {c} <suite> for each "
+        "automated suite (orch test-run --list)"
+    ),
     "prompt": "run the prompt and analyze skills; approve each prompt: orch approve {c} PROMPT-n",
     "implement": "run the implement skill on the next unblocked step",
     "review": "run the review skill in a fresh session (orch scaffold {c} review); blocker and major findings go back to implement",
@@ -191,10 +229,19 @@ class TraceMatrix:
     def to_markdown(self) -> str:
         t = voc.TRACE
         j = lambda xs: ", ".join(xs) or "—"
-        lines = [f"# {t['title']}: {self.card}", "", f"{t['generated']} {self.generated_at}.", "",
-                 t["header"], "| --- | --- | --- | --- | --- | --- | --- |"]
-        lines += [f"| {r.criterion} | {j(r.decisions)} | {j(r.steps)} | {j(r.prompts)} | {j(r.commits)} | "
-                  f"{j(r.tests)} | {j(r.results)} |" for r in self.rows]
+        lines = [
+            f"# {t['title']}: {self.card}",
+            "",
+            f"{t['generated']} {self.generated_at}.",
+            "",
+            t["header"],
+            "| --- | --- | --- | --- | --- | --- | --- |",
+        ]
+        lines += [
+            f"| {r.criterion} | {j(r.decisions)} | {j(r.steps)} | {j(r.prompts)} | {j(r.commits)} | "
+            f"{j(r.tests)} | {j(r.results)} |"
+            for r in self.rows
+        ]
         lines += ["", f"## {t['gaps']}", ""] + (self.gaps or [t["none"]])
         if self.extra_steps:
             lines += ["", f"## {t['extra']}", ""] + [f"- {p}" for p in self.extra_steps]
@@ -220,18 +267,26 @@ class BuildTrace:
                 prompts=[b for b, doc in task.prompts.items() if doc.get("step") in step_ids],
                 commits=[c.sha for c in commits if set(c.steps) & set(step_ids)],
                 tests=tests,
-                results=[f"{t}:{results[t].result if t in results and results[t].result else voc.TRACE['pending']}"
-                         for t in tests],
+                results=[
+                    f"{t}:{results[t].result if t in results and results[t].result else voc.TRACE['pending']}"
+                    for t in tests
+                ],
             )
             rows.append(row)
-            for attr, label in (("steps", voc.TRACE["no_step"]), ("tests", voc.TRACE["no_test"]),
-                                ("commits", voc.TRACE["no_commit"])):
+            for attr, label in (
+                ("steps", voc.TRACE["no_step"]),
+                ("tests", voc.TRACE["no_test"]),
+                ("commits", voc.TRACE["no_commit"]),
+            ):
                 if not getattr(row, attr):
                     gaps.append(f"- {ac} {label}")
             if row.tests and not any(r.endswith(":passed") for r in row.results):
                 gaps.append(f"- {ac} {voc.TRACE['no_passing_test']}")
         matrix = TraceMatrix(
-            card=card, generated_at=self._clock.now(), rows=rows, gaps=gaps,
+            card=card,
+            generated_at=self._clock.now(),
+            rows=rows,
+            gaps=gaps,
             extra_steps=[s for s, st in steps.items() if not st.criteria],
         )
         path = self._repo.write(card, layout.TRACE, matrix.to_markdown())

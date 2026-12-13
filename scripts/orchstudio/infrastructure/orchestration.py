@@ -1,4 +1,5 @@
 """Adapters of the orchestrator: workflow journal, lease lock, coding agent, notifications."""
+
 from __future__ import annotations
 
 import json
@@ -36,9 +37,14 @@ class JsonlWorkflowJournal:
             path = self._path(card)
             path.parent.mkdir(parents=True, exist_ok=True)
             seq = len(self.read(card)) + 1
-            record = stamped({"seq": seq, "ts": self._clock.now(),
-                              **{k: v for k, v in event.items() if v not in (None, "", [], 0) or k in ("ok", "cost")}},
-                             self._stamp)
+            record = stamped(
+                {
+                    "seq": seq,
+                    "ts": self._clock.now(),
+                    **{k: v for k, v in event.items() if v not in (None, "", [], 0) or k in ("ok", "cost")},
+                },
+                self._stamp,
+            )
             with path.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             return record
@@ -92,8 +98,9 @@ class FileWorkflowLock:
     def renew(self, card: str, owner: str, lease_seconds: int) -> None:
         current = self.holder(card)
         if current and current.get("owner") == owner:
-            self._path(card).write_text(json.dumps({"owner": owner, "expires": time.time() + lease_seconds}),
-                                        encoding="utf-8")
+            self._path(card).write_text(
+                json.dumps({"owner": owner, "expires": time.time() + lease_seconds}), encoding="utf-8"
+            )
 
     def release(self, card: str, owner: str) -> None:
         current = self.holder(card)
@@ -117,17 +124,25 @@ class CommandAgentRunner:
     {mode} and {model} are replaced. The agent always runs with ORCH_AGENT=1, so the engine refuses its approvals.
     """
 
-    def __init__(self, command: list[str], timeout: int, env: dict | None = None,
-                 max_turns: int | None = None, allowed_tools: list[str] | None = None, live_dir: Path | None = None,
-                 model_ids: dict | None = None):
+    def __init__(
+        self,
+        command: list[str],
+        timeout: int,
+        env: dict | None = None,
+        max_turns: int | None = None,
+        allowed_tools: list[str] | None = None,
+        live_dir: Path | None = None,
+        model_ids: dict | None = None,
+    ):
         self._command, self._timeout, self._env = command, timeout, env or {}
         self._live_dir = live_dir
         self._max_turns = max_turns
         self._allowed_tools = list(allowed_tools or [])
-        self._model_ids = dict(model_ids or {})   # a name Claude Code does not take as an alias -> its full id
+        self._model_ids = dict(model_ids or {})  # a name Claude Code does not take as an alias -> its full id
 
     NARRATION = {
-        "en": "English", "es": "Spanish",
+        "en": "English",
+        "es": "Spanish",
     }
 
     def narration(self) -> str:
@@ -137,15 +152,23 @@ class CommandAgentRunner:
         name = self.NARRATION.get(lang)
         if not name:
             return ""
-        return (f"Write every message you send while you work (narration, status updates and the final summary) in "
-                f"{name}. Keep the documents, artifacts and code comments you write in the language their templates "
-                f"and skills use.")
+        return (
+            f"Write every message you send while you work (narration, status updates and the final summary) in "
+            f"{name}. Keep the documents, artifacts and code comments you write in the language their templates "
+            f"and skills use."
+        )
 
     def argv(self, request: AgentRequest) -> list[str]:
         """The command line. For Claude Code, the chosen model and the turn limit are added as flags."""
         narration = self.narration()
-        values = {"prompt": request.prompt if not narration or self._is_claude() else f"{request.prompt}\n\n{narration}", "skill": request.skill, "card": request.card,
-                  "step": request.step or "", "mode": request.mode or "", "model": request.model}
+        values = {
+            "prompt": request.prompt if not narration or self._is_claude() else f"{request.prompt}\n\n{narration}",
+            "skill": request.skill,
+            "card": request.card,
+            "step": request.step or "",
+            "mode": request.mode or "",
+            "model": request.model,
+        }
         uses_model = any("{model}" in part for part in self._command)
         argv = [part.format(**values) for part in self._command]
         if argv and Path(argv[0]).name == "claude":
@@ -166,13 +189,28 @@ class CommandAgentRunner:
 
     def run(self, request: AgentRequest) -> AgentResult:
         argv = self.argv(request)
-        env = {**os.environ, **self._env, "ORCH_AGENT": "1", "ORCH_CARD": request.card, "ORCH_SKILL": request.skill,
-               "ORCH_TASK": request.step or "", "ORCH_MODE": request.mode or "", "ORCH_PROMPT": request.prompt,
-               "ORCH_MODEL": request.model}
+        env = {
+            **os.environ,
+            **self._env,
+            "ORCH_AGENT": "1",
+            "ORCH_CARD": request.card,
+            "ORCH_SKILL": request.skill,
+            "ORCH_TASK": request.step or "",
+            "ORCH_MODE": request.mode or "",
+            "ORCH_PROMPT": request.prompt,
+            "ORCH_MODEL": request.model,
+        }
         with self._output(request) as out, tempfile.TemporaryFile("w+") as err:
             try:
-                proc = subprocess.Popen(argv, cwd=request.cwd, env=env, stdin=subprocess.DEVNULL, stdout=out,
-                                        stderr=err, start_new_session=True)
+                proc = subprocess.Popen(
+                    argv,
+                    cwd=request.cwd,
+                    env=env,
+                    stdin=subprocess.DEVNULL,
+                    stdout=out,
+                    stderr=err,
+                    start_new_session=True,
+                )
             except FileNotFoundError as exc:
                 return AgentResult(127, f"agent command not found: {exc}")
             try:
@@ -194,9 +232,21 @@ class CommandAgentRunner:
             return tempfile.TemporaryFile("w+")
         self._live_dir.mkdir(parents=True, exist_ok=True)
         handle = (self._live_dir / f"{request.card}.jsonl").open("w+", encoding="utf-8")
-        handle.write(json.dumps({"type": "orch_activity", "card": request.card, "skill": request.skill,
-                                 "task": request.step, "mode": request.mode, "artifact": request.artifact,
-                                 "model": request.model, "started": time.time()}) + "\n")
+        handle.write(
+            json.dumps(
+                {
+                    "type": "orch_activity",
+                    "card": request.card,
+                    "skill": request.skill,
+                    "task": request.step,
+                    "mode": request.mode,
+                    "artifact": request.artifact,
+                    "model": request.model,
+                    "started": time.time(),
+                }
+            )
+            + "\n"
+        )
         handle.flush()
         return handle
 
@@ -221,23 +271,30 @@ class CommandAgentRunner:
             cache_write = usage.get("cache_creation_input_tokens")
             for name, used in (payload.get("modelUsage") or {}).items():
                 if isinstance(used, dict):
-                    models[str(name)] = {"cost": float(used.get("costUSD") or 0),
-                                         "tokens_in": int(used.get("inputTokens") or 0),
-                                         "tokens_out": int(used.get("outputTokens") or 0),
-                                         "cache_read": int(used.get("cacheReadInputTokens") or 0),
-                                         "cache_write": int(used.get("cacheCreationInputTokens") or 0)}
+                    models[str(name)] = {
+                        "cost": float(used.get("costUSD") or 0),
+                        "tokens_in": int(used.get("inputTokens") or 0),
+                        "tokens_out": int(used.get("outputTokens") or 0),
+                        "cache_read": int(used.get("cacheReadInputTokens") or 0),
+                        "cache_write": int(used.get("cacheCreationInputTokens") or 0),
+                    }
             if not models and cost:
                 # No per-model breakdown: the whole run goes to the model the engine asked for.
                 models[str(payload.get("model") or requested or "unrecorded")] = {
-                    "cost": float(cost), "tokens_in": int(tokens_in or 0), "tokens_out": int(tokens_out or 0),
-                    "cache_read": int(cache_read or 0), "cache_write": int(cache_write or 0)}
+                    "cost": float(cost),
+                    "tokens_in": int(tokens_in or 0),
+                    "tokens_out": int(tokens_out or 0),
+                    "cache_read": int(cache_read or 0),
+                    "cache_write": int(cache_write or 0),
+                }
             if payload.get("is_error") and code == 0:
                 code = 1
             text = str(payload.get("result") or text)
         transient = code != 0 and bool(TRANSIENT.search(text))
         session = str(payload.get("session_id") or "") if isinstance(payload, dict) else ""
-        return AgentResult(code, text[-4000:], cost, tokens_in, tokens_out, transient, cache_read, cache_write, models,
-                           session)
+        return AgentResult(
+            code, text[-4000:], cost, tokens_in, tokens_out, transient, cache_read, cache_write, models, session
+        )
 
 
 class TimeSleeper:

@@ -5,7 +5,7 @@ import type { LiveEvent } from "./live.ts";
 export interface SessionSummary {
   id: string;
   title: string;
-  card: string;          // "" for a session without a card
+  card: string; // "" for a session without a card
   task: string;
   status: "open" | "closed";
   createdAt: string;
@@ -13,7 +13,7 @@ export interface SessionSummary {
   cost: number;
   turns: number;
   running: boolean;
-  commits: string[];     // shas of the commits made for this session
+  commits: string[]; // shas of the commits made for this session
 }
 
 export interface ChatItem extends LiveEvent {
@@ -27,15 +27,23 @@ export interface SessionView extends SessionSummary {
   tokensIn: number;
   tokensOut: number;
   chat: ChatItem[];
-  live: ChatItem[];      // what the agent is doing in the turn that is running now
-  changed: string[];     // files not committed yet
+  live: ChatItem[]; // what the agent is doing in the turn that is running now
+  changed: string[]; // files not committed yet
 }
 
 /** The pending commit of a card: what an agent changed for a task (or a fix round) that a developer has not committed. */
-export interface PendingCommit { scope: string; message: string; files: string[] }
+export interface PendingCommit {
+  scope: string;
+  message: string;
+  files: string[];
+}
 
 /** One turn of the chat: what the developer asked and everything the agent did for it. */
-export interface Turn { ask: ChatItem | null; agent: ChatItem[]; end: ChatItem | null }
+export interface Turn {
+  ask: ChatItem | null;
+  agent: ChatItem[];
+  end: ChatItem | null;
+}
 
 export function turns(items: ChatItem[]): Turn[] {
   const out: Turn[] = [];
@@ -44,7 +52,7 @@ export function turns(items: ChatItem[]): Turn[] {
       out.push({ ask: item, agent: [], end: null });
       continue;
     }
-    if (item.role === "developer") continue;     // commit and close show elsewhere
+    if (item.role === "developer") continue; // commit and close show elsewhere
     if (!out.length) out.push({ ask: null, agent: [], end: null });
     const current = out[out.length - 1]!;
     if (item.event === "turn_end") current.end = item;

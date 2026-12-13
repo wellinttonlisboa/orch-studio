@@ -1,4 +1,5 @@
 """File-based adapters: task repository, templates, events, snapshots, eval results and repository setup."""
+
 from __future__ import annotations
 
 import json
@@ -7,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from ..application.errors import NotFound
+from ..domain import card_layout as layout
 from ..domain.flows import ARTIFACT_FILES, DOCUMENTS, ENTRY, PART_TITLES, artifact_kind, logical_file, parts_of
 from ..domain.identifiers import TraceId
 from ..domain.policies import FlowPolicy
@@ -14,9 +16,8 @@ from ..domain.rollout import Rollout
 from ..domain.task import Task
 from . import compound, markdown
 from .code_quality import load_scans
-from .testing import load_runs
 from .config import AppConfig
-from ..domain import card_layout as layout
+from .testing import load_runs
 
 
 class FileTaskRepository:
@@ -46,8 +47,7 @@ class FileTaskRepository:
         base = self._config.cards_dir
         if not base.is_dir():
             return []
-        return sorted(p.name for p in base.iterdir()
-                      if p.is_dir() and any((p / f).exists() for f in self.ENTRY_FILES))
+        return sorted(p.name for p in base.iterdir() if p.is_dir() and any((p / f).exists() for f in self.ENTRY_FILES))
 
     def repo_root(self, card: str) -> Path:
         return self._dir(card).parent.parent
@@ -64,10 +64,16 @@ class FileTaskRepository:
         for path in sorted((directory / "prompts").glob("PROMPT-*.md")):
             doc = markdown.parse(path.read_text(encoding="utf-8"), path.name, str(path))
             prompts[str(TraceId.parse(str(doc.get("id") or path.name)))] = doc
-        return Task(card=str(card), documents=documents, prompts=prompts,
-                    passing_evidence=self._passing_evidence(directory), policy=self._policy,
-                    test_runs=load_runs(directory), code_scans=load_scans(directory),
-                    rollout=self._rollout(directory))
+        return Task(
+            card=str(card),
+            documents=documents,
+            prompts=prompts,
+            passing_evidence=self._passing_evidence(directory),
+            policy=self._policy,
+            test_runs=load_runs(directory),
+            code_scans=load_scans(directory),
+            rollout=self._rollout(directory),
+        )
 
     ROLLOUT_FILE = layout.ROLLOUT
 
@@ -204,8 +210,12 @@ class FileTemplateCatalog:
         text = self.text(name)
         skill = re.search(r"^skill:\s*(\S+)", text, re.M)
         released = self._skill_versions().get(skill.group(1)) if skill else None
-        merged = {"version": self._version, "now": self._clock.now(), "skill_version": released or "unreleased",
-                  **values}
+        merged = {
+            "version": self._version,
+            "now": self._clock.now(),
+            "skill_version": released or "unreleased",
+            **values,
+        }
         for key, value in merged.items():
             text = text.replace("{{" + key + "}}", "" if value is None else str(value))
         return text
@@ -286,8 +296,15 @@ class JsonlEvalStore:
 
 
 class FileWorkspace:
-    IGNORED = (".orch/orch.db", ".orch/orch.db*", ".orch/cache/", ".orch/grants/", f"specs/*/{layout.LOCK}",
-               "CLAUDE.local.md", ".claude/settings.local.json")   # each developer's own Claude Code files
+    IGNORED = (
+        ".orch/orch.db",
+        ".orch/orch.db*",
+        ".orch/cache/",
+        ".orch/grants/",
+        f"specs/*/{layout.LOCK}",
+        "CLAUDE.local.md",
+        ".claude/settings.local.json",
+    )  # each developer's own Claude Code files
 
     def __init__(self, config: AppConfig):
         self._config = config

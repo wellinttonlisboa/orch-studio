@@ -1,4 +1,5 @@
 """Decisions only a developer makes about an artifact, written into its text by the engine (never by an agent)."""
+
 from __future__ import annotations
 
 import re
@@ -18,16 +19,23 @@ def accept_findings(text: str, ids: list[str], developer: str, day: str, reason:
         line = match["line"]
         if "[open]" not in line:
             raise ValueError(f"{fid} is not open")
-        signed = line.replace("[open]", "[accepted]", 1) + " — " + voc.DECIDED["accepted"].format(
-            developer=developer, day=day, reason=reason)
-        text = text[:match.start("line")] + signed + text[match.end("line"):]
+        signed = (
+            line.replace("[open]", "[accepted]", 1)
+            + " — "
+            + voc.DECIDED["accepted"].format(developer=developer, day=day, reason=reason)
+        )
+        text = text[: match.start("line")] + signed + text[match.end("line") :]
     return text
 
 
 def record_verdict(text: str, verdict: str, developer: str, day: str, reason: str) -> str:
     """The signoff body with the developer's verdict right under the verdict heading (the frontmatter is the engine's)."""
-    line = voc.DECIDED["verdict"].format(verdict=verdict, developer=developer, day=day,
-                                        reason=" ".join((reason or "").split())).rstrip() + "\n"
+    line = (
+        voc.DECIDED["verdict"]
+        .format(verdict=verdict, developer=developer, day=day, reason=" ".join((reason or "").split()))
+        .rstrip()
+        + "\n"
+    )
     heading = re.search(rf"^##[ \t]+{re.escape(voc.VERDICT)}[ \t]*\n", text, re.MULTILINE)
     if not heading:
         return text.rstrip("\n") + f"\n\n## {voc.VERDICT}\n{line}"

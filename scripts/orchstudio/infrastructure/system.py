@@ -1,4 +1,5 @@
 """System adapters: clock, git and process execution."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -45,8 +46,12 @@ class GitCli:
         """git config user.name/user.email: --global (every repository) or this repository's own config."""
         scope = ["--global"] if everywhere else []
         for key, value in (("user.name", name), ("user.email", email)):
-            out = subprocess.run(["git", "config", *scope, key, value], capture_output=True, text=True,
-                                 cwd=self._root if not everywhere else None)
+            out = subprocess.run(
+                ["git", "config", *scope, key, value],
+                capture_output=True,
+                text=True,
+                cwd=self._root if not everywhere else None,
+            )
             if out.returncode != 0:
                 raise OSError((out.stderr or out.stdout).strip() or f"git config {key} failed")
 

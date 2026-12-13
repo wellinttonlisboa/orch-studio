@@ -1,12 +1,13 @@
 """The numbers of one project for the cards of Orch Studio's Projects screen: what is open and what waits for the
 developer today, the open cards and the cost of each of the last 7 days, the cost of the 7 days before, who works on it,
 the sprint of today and the stack. Everything is read from the cards (board and events): nothing here is stored."""
+
 from __future__ import annotations
 
 import datetime as dt
 
 from ..application.use_cases.developers import today
-from .claude_mod.pane import initials, parse_ts
+from .claude_mod.pane import parse_ts
 from .sprint_report import _card
 
 DAYS = 7
@@ -20,8 +21,9 @@ def _date(ts: str) -> dt.date | None:
 def _stack(c) -> str:
     try:
         from ..infrastructure.project_scanner import FileProjectScanner
+
         profile = FileProjectScanner(c.config.root).scan()
-    except Exception:   # noqa: BLE001 - the card shows no stack rather than failing
+    except Exception:
         return ""
     # only names (Java, Spring Boot): the scanner's notes for AGENTS.md ("Java puro (sem frameworks…)") are not names
     frameworks = [f for f in profile.frameworks if "(" not in f]
@@ -31,6 +33,7 @@ def _stack(c) -> str:
 
 def summary(c, stack: bool = True) -> dict:
     from .claude_mod.pane import _team
+
     day = today(c.clock)
     days = [day - dt.timedelta(days=DAYS - 1 - i) for i in range(DAYS)]
     team = _team(c)
@@ -64,12 +67,19 @@ def summary(c, stack: bool = True) -> dict:
             developers.setdefault(x["owner"], {"user": x["owner"], "name": x["ownerName"], "initials": x["initials"]})
     current = c.sprints().calendar().current(day)
     out = {
-        "today": day.isoformat(), "days": [d.isoformat() for d in days],
-        "open": sum(x["situation"] != "done" for x in cards), "waiting": len(waiting), "agents": len(agents),
-        "openByDay": [open_on(d) for d in days], "costByDay": [round(cost_by_day[d], 4) for d in days],
-        "cost": round(sum(cost_by_day.values()), 2), "costBefore": round(before, 2),
+        "today": day.isoformat(),
+        "days": [d.isoformat() for d in days],
+        "open": sum(x["situation"] != "done" for x in cards),
+        "waiting": len(waiting),
+        "agents": len(agents),
+        "openByDay": [open_on(d) for d in days],
+        "costByDay": [round(cost_by_day[d], 4) for d in days],
+        "cost": round(sum(cost_by_day.values()), 2),
+        "costBefore": round(before, 2),
         "developers": list(developers.values())[:5],
-        "sprint": {"id": current.id, "day": current.day_of(day), "workingDays": current.working_days()} if current else None,
+        "sprint": {"id": current.id, "day": current.day_of(day), "workingDays": current.working_days()}
+        if current
+        else None,
         "stack": _stack(c) if stack else "",
     }
     return out

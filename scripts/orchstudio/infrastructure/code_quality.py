@@ -1,4 +1,5 @@
 """Adapters of the code analysis: SARIF files, the SonarQube Web API and the review section."""
+
 from __future__ import annotations
 
 import base64
@@ -9,11 +10,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from ..domain import card_layout as layout
 from ..domain import vocabulary as voc
 from ..domain.code_quality import CodeScan, QualityGatePolicy
 from ..domain.identifiers import FINDING, TraceId
 from . import markdown
-from ..domain import card_layout as layout
 
 
 class SarifFileReader:
@@ -45,16 +46,27 @@ class SonarQubeGateway:
             return json.loads(response.read().decode("utf-8"))
 
     def quality_gate(self, project: str, branch: str | None, pull_request: str | None) -> dict:
-        data = self._get("/api/qualitygates/project_status",
-                         {"projectKey": project, "branch": None if pull_request else branch, "pullRequest": pull_request})
+        data = self._get(
+            "/api/qualitygates/project_status",
+            {"projectKey": project, "branch": None if pull_request else branch, "pullRequest": pull_request},
+        )
         return data.get("projectStatus", {})
 
     def issues(self, project: str, branch: str | None, pull_request: str | None) -> list[dict]:
         out, page = [], 1
         while True:
-            data = self._get("/api/issues/search", {
-                "componentKeys": project, "resolved": "false", "ps": 500, "p": page,
-                "inNewCodePeriod": "true", "branch": None if pull_request else branch, "pullRequest": pull_request})
+            data = self._get(
+                "/api/issues/search",
+                {
+                    "componentKeys": project,
+                    "resolved": "false",
+                    "ps": 500,
+                    "p": page,
+                    "inNewCodePeriod": "true",
+                    "branch": None if pull_request else branch,
+                    "pullRequest": pull_request,
+                },
+            )
             out.extend(data.get("issues", []))
             total = int((data.get("paging") or {}).get("total", data.get("total", 0)) or 0)
             if len(out) >= total or not data.get("issues") or page >= 20:
@@ -82,8 +94,9 @@ class FileCodeScanStore:
         self._repo = repo
 
     def save(self, card: str, scan: CodeScan, policy: QualityGatePolicy) -> Path:
-        return self._repo.write(card, f"{layout.CODE_SCANS}/{scan.id}.json",
-                                json.dumps(scan.to_dict(policy), ensure_ascii=False, indent=2))
+        return self._repo.write(
+            card, f"{layout.CODE_SCANS}/{scan.id}.json", json.dumps(scan.to_dict(policy), ensure_ascii=False, indent=2)
+        )
 
     def write_review(self, card: str, scan: CodeScan, failures: list[str]) -> tuple[int, int]:
         text = self._repo.text(card, "review.md") or ""
@@ -92,8 +105,10 @@ class FileCodeScanStore:
 
     def _summary(self, scan: CodeScan, failures: list[str]) -> str:
         s = voc.SCAN
-        lines = [s["gate_ok"] if not failures else s["gate_failed"].format(reasons="; ".join(failures)),
-                 s["summary"].format(id=scan.id, ran_at=scan.ran_at, **{k: scan.count(k) for k in self.ORDER})]
+        lines = [
+            s["gate_ok"] if not failures else s["gate_failed"].format(reasons="; ".join(failures)),
+            s["summary"].format(id=scan.id, ran_at=scan.ran_at, **{k: scan.count(k) for k in self.ORDER}),
+        ]
         if scan.sonar_status:
             lines.append(s["sonar"].format(status=scan.sonar_status))
         issues = sorted(scan.issues, key=lambda i: (self.ORDER.get(i.severity, 9), i.file, i.line))
@@ -101,7 +116,8 @@ class FileCodeScanStore:
             return "\n\n".join(lines + [s["none"]])
         rows = [s["header"], "| --- | --- | --- | --- | --- |"] + [
             f"| {i.severity} | {i.tool} | {i.rule} | {i.file}:{i.line} | {i.message.replace('|', '/')} |"
-            for i in issues[: self.MAX_ROWS]]
+            for i in issues[: self.MAX_ROWS]
+        ]
         if len(issues) > self.MAX_ROWS:
             rows.append("\n" + s["more"].format(n=len(issues) - self.MAX_ROWS, id=scan.id))
         return "\n\n".join(lines) + "\n\n" + "\n".join(rows)
@@ -135,15 +151,22 @@ class FileCodeScanStore:
         for fingerprint, issue in sorted(current.items()):
             if fingerprint in known:
                 continue
-            lines.append(voc.SCAN["finding"].format(
-                fid=f"{FINDING}-{next_number}", severity=issue.severity, tool=issue.tool,
-                location=f"{issue.file}:{issue.line}", rule=issue.rule, message=issue.message,
-                fingerprint=fingerprint))
+            lines.append(
+                voc.SCAN["finding"].format(
+                    fid=f"{FINDING}-{next_number}",
+                    severity=issue.severity,
+                    tool=issue.tool,
+                    location=f"{issue.file}:{issue.line}",
+                    rule=issue.rule,
+                    message=issue.message,
+                    fingerprint=fingerprint,
+                )
+            )
             next_number += 1
             added += 1
         new_body = "\n".join(lines).strip("\n") or "Nenhum"
         if match:
-            text = text[:match.start(2)] + new_body + "\n\n" + text[match.end(2):]
+            text = text[: match.start(2)] + new_body + "\n\n" + text[match.end(2) :]
         else:
             text = text.rstrip("\n") + f"\n\n## {voc.FINDINGS}\n{new_body}\n"
         self._repo.write(card, "review.md", text)

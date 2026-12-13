@@ -3,10 +3,12 @@
 orch serve polls this and pushes the items to the browser as server-sent events. Claude Code's stream-json lines
 are summarized (text, tool calls, results) so the browser never receives the raw prompt or file contents.
 """
+
 from __future__ import annotations
 
 import json
 from pathlib import Path
+
 from ..domain import card_layout as layout
 
 WATCHED = (layout.JOURNAL, layout.EVENTS, layout.ROLLOUT)
@@ -20,8 +22,11 @@ class LiveFeed:
 
     def _files(self) -> list[tuple[str, str, Path]]:
         out = []
-        cards = [self._cards / self._card] if self._card else (
-            [p for p in self._cards.iterdir() if p.is_dir()] if self._cards.is_dir() else [])
+        cards = (
+            [self._cards / self._card]
+            if self._card
+            else ([p for p in self._cards.iterdir() if p.is_dir()] if self._cards.is_dir() else [])
+        )
         for folder in cards:
             for name in WATCHED:
                 out.append((folder.name, name.rsplit("/", 1)[-1].split(".")[0], folder / name))
@@ -43,7 +48,7 @@ class LiveFeed:
             if not path.exists():
                 continue
             size, start = path.stat().st_size, self._offsets.get(path, 0)
-            if size < start:          # truncated: a new agent activity started
+            if size < start:  # truncated: a new agent activity started
                 start = 0
             if size == start:
                 continue
@@ -94,17 +99,44 @@ def last_action(items: list[dict]) -> dict | None:
 
 
 def _short(record: dict) -> dict:
-    keep = ("ts", "type", "key", "skill", "step", "ok", "artifact", "stage", "gate", "message", "command", "cost",
-            "actor", "note", "env", "version", "item", "model", "via", "outcome")
+    keep = (
+        "ts",
+        "type",
+        "key",
+        "skill",
+        "step",
+        "ok",
+        "artifact",
+        "stage",
+        "gate",
+        "message",
+        "command",
+        "cost",
+        "actor",
+        "note",
+        "env",
+        "version",
+        "item",
+        "model",
+        "via",
+        "outcome",
+    )
     return {k: record[k] for k in keep if k in record}
 
 
 def summarize(record: dict) -> dict | None:
     kind = record.get("type")
     if kind == "orch_activity":
-        return {"kind": "agent", "event": "start", "skill": record.get("skill"), "task": record.get("task"),
-                "model": record.get("model"), "artifact": record.get("artifact"), "mode": record.get("mode"),
-                "started": record.get("started")}
+        return {
+            "kind": "agent",
+            "event": "start",
+            "skill": record.get("skill"),
+            "task": record.get("task"),
+            "model": record.get("model"),
+            "artifact": record.get("artifact"),
+            "mode": record.get("mode"),
+            "started": record.get("started"),
+        }
     if kind == "system" and record.get("subtype") == "init":
         return {"kind": "agent", "event": "init", "model": record.get("model")}
     if kind == "assistant":
@@ -115,8 +147,14 @@ def summarize(record: dict) -> dict | None:
             elif block.get("type") == "tool_use" and block.get("name") in TODO_TOOLS:
                 out.append({"kind": "agent", "event": "todo", **_todo(block.get("name"), block.get("input") or {})})
             elif block.get("type") == "tool_use":
-                out.append({"kind": "agent", "event": "tool", "tool": block.get("name"),
-                            "detail": _tool_detail(block.get("name"), block.get("input") or {})})
+                out.append(
+                    {
+                        "kind": "agent",
+                        "event": "tool",
+                        "tool": block.get("name"),
+                        "detail": _tool_detail(block.get("name"), block.get("input") or {}),
+                    }
+                )
         return out[0] if len(out) == 1 else ({"kind": "agent", "event": "many", "items": out} if out else None)
     if kind == "user":
         for block in (record.get("message") or {}).get("content") or []:
@@ -126,9 +164,14 @@ def summarize(record: dict) -> dict | None:
                 return {"kind": "agent", "event": "tool_error", "text": str(text)[:300]}
         return None
     if kind == "result":
-        return {"kind": "agent", "event": "result", "ok": not record.get("is_error"),
-                "cost": record.get("total_cost_usd"), "turns": record.get("num_turns"),
-                "text": str(record.get("result") or "")[:20000]}
+        return {
+            "kind": "agent",
+            "event": "result",
+            "ok": not record.get("is_error"),
+            "cost": record.get("total_cost_usd"),
+            "turns": record.get("num_turns"),
+            "text": str(record.get("result") or "")[:20000],
+        }
     return None
 
 
@@ -138,13 +181,25 @@ TODO_TOOLS = ("TodoWrite", "TaskCreate", "TaskUpdate")
 def _todo(name: str, data: dict) -> dict:
     """The agent's own task list: TodoWrite sends the whole list; TaskCreate and TaskUpdate change one item."""
     if name == "TodoWrite":
-        return {"op": "set", "items": [{"text": str(t.get("content") or t.get("activeForm") or "")[:300],
-                                        "status": str(t.get("status") or "pending")}
-                                       for t in data.get("todos") or [] if isinstance(t, dict)]}
+        return {
+            "op": "set",
+            "items": [
+                {
+                    "text": str(t.get("content") or t.get("activeForm") or "")[:300],
+                    "status": str(t.get("status") or "pending"),
+                }
+                for t in data.get("todos") or []
+                if isinstance(t, dict)
+            ],
+        }
     if name == "TaskCreate":
         return {"op": "add", "text": str(data.get("subject") or data.get("description") or "")[:300]}
-    return {"op": "update", "id": str(data.get("taskId") or ""), "status": str(data.get("status") or ""),
-            "text": str(data.get("subject") or "")[:300]}
+    return {
+        "op": "update",
+        "id": str(data.get("taskId") or ""),
+        "status": str(data.get("status") or ""),
+        "text": str(data.get("subject") or "")[:300],
+    }
 
 
 def _tool_detail(name: str | None, data: dict) -> str:

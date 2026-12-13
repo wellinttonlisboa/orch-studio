@@ -5,14 +5,23 @@ its part). Here the view is cut out of the shared file and put back. Frontmatter
 artifact (status, approval, skill...) are kept per part with a prefix (analysis_status, test_design_status...);
 the other keys (card id, versions, verdict...) are shared by the file.
 """
+
 from __future__ import annotations
 
 import re
 
 from . import markdown
 
-PART_KEYS = ("artifact", "status", "skill", "skill_version", "created_at", "approved_by", "approved_at",
-             "reviewer_context")
+PART_KEYS = (
+    "artifact",
+    "status",
+    "skill",
+    "skill_version",
+    "created_at",
+    "approved_by",
+    "approved_at",
+    "reviewer_context",
+)
 H1 = re.compile(r"^#\s+(.+?)\s*$")
 
 
@@ -56,9 +65,9 @@ def view(text: str, kind: str, titles: dict[str, str]) -> str | None:
     lines = []
     for line in fm_text.splitlines():
         key = _key(line)
-        if key and key.startswith(own) and key[len(own):] in PART_KEYS:
-            lines.append(line[len(own):])
-        elif key and any(key.startswith(p) and key[len(p):] in PART_KEYS for p in others):
+        if key and key.startswith(own) and key[len(own) :] in PART_KEYS:
+            lines.append(line[len(own) :])
+        elif key and any(key.startswith(p) and key[len(p) :] in PART_KEYS for p in others):
             continue
         else:
             lines.append(line)
@@ -86,9 +95,10 @@ def merge(current: str | None, kind: str, document: str, titles: dict[str, str])
         c_pre, c_parts = split_parts(c_body, titles)
     else:
         c_fm, c_pre, c_parts = "", v_pre, {}
+
     def is_own(line: str) -> bool:
         key = _key(line) or ""
-        return key.startswith(own) and key[len(own):] in PART_KEYS
+        return key.startswith(own) and key[len(own) :] in PART_KEYS
 
     existing = c_fm.splitlines()
     at = next((i for i, line in enumerate(existing) if is_own(line)), None)
@@ -105,7 +115,7 @@ def merge(current: str | None, kind: str, document: str, titles: dict[str, str])
         lines[at:at] = own_lines
     c_parts[kind] = part if part.endswith("\n") else part + "\n"
     ordered = [c_parts[k] for k in titles if k in c_parts]
-    body = (c_pre or v_pre)
+    body = c_pre or v_pre
     for chunk in ordered:
         if body and not body.endswith("\n\n"):
             body = body.rstrip("\n") + "\n\n"

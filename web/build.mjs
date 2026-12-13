@@ -13,8 +13,12 @@ const nodePaths = [resolve(here, "node_modules"), "/opt/npm-tools/node_modules"]
 rmSync(out, { recursive: true, force: true });
 mkdirSync(resolve(out, "assets"), { recursive: true });
 cpSync(resolve(here, "index.html"), resolve(out, "index.html"));
-for (const icon of ["icon.svg", "icon-256.png", "mark.svg", "orch-logo.png"]) cpSync(resolve(here, icon), resolve(out, icon));
-writeFileSync(resolve(out, "__init__.py"), '"""Orch Studio, built from web/ (npm run build). Served by orch serve."""\n');
+for (const icon of ["icon.svg", "icon-256.png", "mark.svg", "orch-logo.png"])
+  cpSync(resolve(here, icon), resolve(out, icon));
+writeFileSync(
+  resolve(out, "__init__.py"),
+  '"""Orch Studio, built from web/ (npm run build). Served by orch serve."""\n',
+);
 
 const options = {
   entryPoints: { app: resolve(here, "src/main.tsx") },

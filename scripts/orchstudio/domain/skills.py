@@ -3,6 +3,7 @@
 A skill is a folder with SKILL.md (and optional resources). Its content hash ignores the `version:` line, so the
 hash says whether the instructions changed and the version says whether that change was released.
 """
+
 from __future__ import annotations
 
 import re
@@ -20,7 +21,7 @@ class SemVer:
     patch: int
 
     @classmethod
-    def parse(cls, text) -> "SemVer":
+    def parse(cls, text) -> SemVer:
         match = _SEMVER.match(str(text or "").strip())
         if not match:
             raise ValueError(f"not a semantic version: {text!r} (use MAJOR.MINOR.PATCH)")
@@ -30,7 +31,7 @@ class SemVer:
     def valid(cls, text) -> bool:
         return bool(_SEMVER.match(str(text or "").strip()))
 
-    def bump(self, kind: str) -> "SemVer":
+    def bump(self, kind: str) -> SemVer:
         if kind == "major":
             return SemVer(self.major + 1, 0, 0)
         if kind == "minor":
@@ -71,6 +72,7 @@ class RegisteredSkill:
 @dataclass(frozen=True)
 class SkillFiles:
     """What is on disk now."""
+
     name: str
     version: str | None
     description: str
@@ -78,11 +80,11 @@ class SkillFiles:
 
 
 class SkillState(str, Enum):
-    RELEASED = "released"              # disk == registry
-    CHANGED = "changed"                # instructions changed, no release yet
+    RELEASED = "released"  # disk == registry
+    CHANGED = "changed"  # instructions changed, no release yet
     VERSION_MISMATCH = "version_mismatch"  # version edited by hand, without a release
-    UNREGISTERED = "unregistered"      # new skill never released
-    MISSING = "missing"                # registered but the folder is gone
+    UNREGISTERED = "unregistered"  # new skill never released
+    MISSING = "missing"  # registered but the folder is gone
 
 
 @dataclass(frozen=True)
@@ -110,8 +112,9 @@ def status_of(files: SkillFiles | None, registered: RegisteredSkill | None, name
     return SkillStatus(name, SkillState.RELEASED, files.version, current.version)
 
 
-def next_release(files: SkillFiles, registered: RegisteredSkill | None, bump: str, note: str, when: str, who: str,
-                 commit: str) -> SkillRelease:
+def next_release(
+    files: SkillFiles, registered: RegisteredSkill | None, bump: str, note: str, when: str, who: str, commit: str
+) -> SkillRelease:
     """The release a developer asks for. First release keeps the version on disk (default 1.0.0)."""
     if not note.strip():
         raise ValueError("a release needs a note saying what changed and why")

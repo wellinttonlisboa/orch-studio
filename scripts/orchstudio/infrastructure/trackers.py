@@ -12,6 +12,7 @@ Each adapter answers card(id) -> {"subject", "kind"} and update(id, notes, statu
 `status` is whatever tracker.status_by_stage maps the stage to: a status id (Redmine), a transition id (Jira)
 or a label (GitLab).
 """
+
 from __future__ import annotations
 
 import base64
@@ -28,8 +29,10 @@ KINDS = ("none", "redmine", "gitlab", "jira")
 
 def multipart(field: str, path: Path) -> tuple[bytes, str]:
     boundary = uuid.uuid4().hex
-    head = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{path.name}\"\r\n"
-            "Content-Type: text/markdown\r\n\r\n").encode()
+    head = (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{path.name}"\r\n'
+        "Content-Type: text/markdown\r\n\r\n"
+    ).encode()
     return head + path.read_bytes() + f"\r\n--{boundary}--\r\n".encode(), f"multipart/form-data; boundary={boundary}"
 
 
@@ -44,18 +47,26 @@ class RedmineTracker:
     def update(self, issue_id: str, notes: str, status, attachments: list[Path]) -> None:
         uploads = []
         for path in attachments:
-            response = self._fetch(f"{self._base}/uploads.json?filename={path.name}",
-                                   {**self._headers, "Content-Type": "application/octet-stream"}, path.read_bytes(),
-                                   "POST")
-            uploads.append({"token": response["upload"]["token"], "filename": path.name,
-                            "content_type": "text/markdown"})
+            response = self._fetch(
+                f"{self._base}/uploads.json?filename={path.name}",
+                {**self._headers, "Content-Type": "application/octet-stream"},
+                path.read_bytes(),
+                "POST",
+            )
+            uploads.append(
+                {"token": response["upload"]["token"], "filename": path.name, "content_type": "text/markdown"}
+            )
         issue = {"notes": notes}
         if status:
             issue["status_id"] = status
         if uploads:
             issue["uploads"] = uploads
-        self._fetch(f"{self._base}/issues/{issue_id}.json", {**self._headers, "Content-Type": "application/json"},
-                    json.dumps({"issue": issue}).encode("utf-8"), "PUT")
+        self._fetch(
+            f"{self._base}/issues/{issue_id}.json",
+            {**self._headers, "Content-Type": "application/json"},
+            json.dumps({"issue": issue}).encode("utf-8"),
+            "PUT",
+        )
 
 
 class GitLabIssuesTracker:
@@ -73,15 +84,17 @@ class GitLabIssuesTracker:
         links = []
         for path in attachments:
             body, content_type = multipart("file", path)
-            response = self._fetch(f"{self._api}/uploads", {**self._headers, "Content-Type": content_type}, body,
-                                   "POST")
+            response = self._fetch(
+                f"{self._api}/uploads", {**self._headers, "Content-Type": content_type}, body, "POST"
+            )
             links.append(response.get("markdown") or path.name)
         text = notes + ("\n\n" + "\n".join(links) if links else "")
         json_headers = {**self._headers, "Content-Type": "application/json"}
         self._fetch(f"{self._api}/issues/{issue_id}/notes", json_headers, json.dumps({"body": text}).encode(), "POST")
         if status:
-            self._fetch(f"{self._api}/issues/{issue_id}", json_headers,
-                        json.dumps({"add_labels": str(status)}).encode(), "PUT")
+            self._fetch(
+                f"{self._api}/issues/{issue_id}", json_headers, json.dumps({"add_labels": str(status)}).encode(), "PUT"
+            )
 
 
 class JiraTracker:
@@ -95,7 +108,8 @@ class JiraTracker:
 
     def card(self, issue_id: str) -> dict:
         fields = self._fetch(f"{self._api}/{issue_id}?fields=summary,issuetype", self._headers, None, None).get(
-            "fields", {})
+            "fields", {}
+        )
         return {"subject": fields.get("summary", ""), "kind": (fields.get("issuetype") or {}).get("name", "")}
 
     def update(self, issue_id: str, notes: str, status, attachments: list[Path]) -> None:
@@ -103,11 +117,19 @@ class JiraTracker:
         self._fetch(f"{self._api}/{issue_id}/comment", json_headers, json.dumps({"body": notes}).encode(), "POST")
         for path in attachments:
             body, content_type = multipart("file", path)
-            self._fetch(f"{self._api}/{issue_id}/attachments",
-                        {**self._headers, "Content-Type": content_type, "X-Atlassian-Token": "no-check"}, body, "POST")
+            self._fetch(
+                f"{self._api}/{issue_id}/attachments",
+                {**self._headers, "Content-Type": content_type, "X-Atlassian-Token": "no-check"},
+                body,
+                "POST",
+            )
         if status:
-            self._fetch(f"{self._api}/{issue_id}/transitions", json_headers,
-                        json.dumps({"transition": {"id": str(status)}}).encode(), "POST")
+            self._fetch(
+                f"{self._api}/{issue_id}/transitions",
+                json_headers,
+                json.dumps({"transition": {"id": str(status)}}).encode(),
+                "POST",
+            )
 
 
 def build_tracker(cfg: dict, env: dict, fetch: Fetch = fetch_json):

@@ -1,4 +1,5 @@
 """Automatic gates: lint and step verification with evidence."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,17 +17,30 @@ from ..ports import AgentsGuide, Clock, CommandRunner, EventLog, TaskRepository,
 class TaskLinter:
     """Runs the domain linter with the template headings and the current time."""
 
-    def __init__(self, templates: TemplateCatalog, clock: Clock, linter: Linter | None = None, released_skills=None,
-                 code_scan_required: bool = False, gate_policy=None):
+    def __init__(
+        self,
+        templates: TemplateCatalog,
+        clock: Clock,
+        linter: Linter | None = None,
+        released_skills=None,
+        code_scan_required: bool = False,
+        gate_policy=None,
+    ):
         self._templates, self._clock, self._linter = templates, clock, linter or Linter()
         self._released = released_skills or (lambda: {})
         self._scan_required, self._gate_policy = code_scan_required, gate_policy
 
     def lint(self, task: Task, strict_for: set[ArtifactKind] | None = None, strict_all: bool = False) -> LintReport:
-        ctx = LintContext(task=task, headings=self._templates.headings(), now=self._clock.now(),
-                          strict_for=frozenset(strict_for or ()), strict_all=strict_all,
-                          released_skills=self._released(), code_scan_required=self._scan_required,
-                          gate_policy=self._gate_policy)
+        ctx = LintContext(
+            task=task,
+            headings=self._templates.headings(),
+            now=self._clock.now(),
+            strict_for=frozenset(strict_for or ()),
+            strict_all=strict_all,
+            released_skills=self._released(),
+            code_scan_required=self._scan_required,
+            gate_policy=self._gate_policy,
+        )
         return self._linter.run(ctx)
 
 
@@ -87,13 +101,26 @@ class VerifyStep:
         stderr, n_err = self._redactor.sanitize(result.stderr)
         shown_command, n_cmd = self._redactor.redact(" ".join(command))
         redactions = n_out + n_err + n_cmd
-        evidence = self._repo.write_evidence(card, step, (
-            f"step: {step}\ncommand: {shown_command}\nstarted_at: {started}\nended_at: {self._clock.now()}\n"
-            f"exit_code: {result.exit_code}\nredactions: {redactions}\n--- stdout\n{stdout}\n--- stderr\n{stderr}"))
+        evidence = self._repo.write_evidence(
+            card,
+            step,
+            (
+                f"step: {step}\ncommand: {shown_command}\nstarted_at: {started}\nended_at: {self._clock.now()}\n"
+                f"exit_code: {result.exit_code}\nredactions: {redactions}\n--- stdout\n{stdout}\n--- stderr\n{stderr}"
+            ),
+        )
         attempts, blocked = self._count_attempt(task, step, result.exit_code)
-        self._events.append(card, {"ts": self._clock.now(), "type": "verify", "step": step,
-                                   "outcome": "ok" if result.exit_code == 0 else "failed",
-                                   "attempts": attempts, "redactions": redactions})
+        self._events.append(
+            card,
+            {
+                "ts": self._clock.now(),
+                "type": "verify",
+                "step": step,
+                "outcome": "ok" if result.exit_code == 0 else "failed",
+                "attempts": attempts,
+                "redactions": redactions,
+            },
+        )
         return VerifyOutcome(result.exit_code, evidence, redactions, attempts, blocked)
 
     def _count_attempt(self, task: Task, step: str, exit_code: int) -> tuple[int | None, bool]:

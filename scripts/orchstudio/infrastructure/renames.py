@@ -2,6 +2,7 @@
 
 2.0.0: sdd-kit became Orch Studio. move_home() and move_repository() move what the old names left on disk the first
 time orch runs (~/.config/sdd, .sdd/); migrate() then renames skills, subagents and settings with the kit update."""
+
 from __future__ import annotations
 
 import json
@@ -146,11 +147,12 @@ def _artifact(path: Path) -> int:
         front = re.sub(rf"^{old}:", f"{new}:", front, flags=re.M)
     for old, new in renames.FIELD_PREFIXES.items():
         front = re.sub(rf"^{old}(\w+):", lambda m: f"{new}{m.group(1)}:", front, flags=re.M)
-    front = re.sub(r"^(\w*artifact:[ \t]*)([\w-]+)[ \t]*$", lambda m: m.group(1) + renames.artifact(m.group(2)),
-                   front, flags=re.M)
+    front = re.sub(
+        r"^(\w*artifact:[ \t]*)([\w-]+)[ \t]*$", lambda m: m.group(1) + renames.artifact(m.group(2)), front, flags=re.M
+    )
     if front == match.group(1):
         return 0
-    path.write_text(f"---\n{front}\n---\n" + text[match.end():], encoding="utf-8")
+    path.write_text(f"---\n{front}\n---\n" + text[match.end() :], encoding="utf-8")
     return 1
 
 
@@ -274,7 +276,8 @@ def _templates(root: Path) -> list[str]:
         if override.is_file() and not override.with_name(new).exists():
             override.rename(override.with_name(new))
             text = override.with_name(new).read_text(encoding="utf-8")
-            override.with_name(new).write_text(re.sub(r"^artifact:[ \t]*design[ \t]*$", "artifact: analysis", text,
-                                                      flags=re.M), encoding="utf-8")
+            override.with_name(new).write_text(
+                re.sub(r"^artifact:[ \t]*design[ \t]*$", "artifact: analysis", text, flags=re.M), encoding="utf-8"
+            )
             notes.append(f".orch/overrides/templates/{old} -> {new}")
     return notes

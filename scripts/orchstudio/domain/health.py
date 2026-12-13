@@ -6,6 +6,7 @@
 - how: "auto" (orch fixes it with --fix), "partial" (orch fixes it after the developer confirms what it suggests, such as
   the dates of the first sprint), "manual" (the developer runs the command in `fix`), "" (nothing to fix).
 """
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
@@ -24,7 +25,7 @@ class Check:
     required: bool = True
     scope: str = "repo"
     how: str = "manual"
-    fixed: str = ""      # what --fix did, when it did something
+    fixed: str = ""  # what --fix did, when it did something
 
     @property
     def pending(self) -> bool:
@@ -34,7 +35,7 @@ class Check:
     def warning(self) -> bool:
         return not self.ok and not self.required
 
-    def with_fix(self, note: str) -> "Check":
+    def with_fix(self, note: str) -> Check:
         return replace(self, fixed=note)
 
     def to_dict(self) -> dict:

@@ -8,11 +8,14 @@ export interface Profile {
   client: string;
   since: string;
   fromGit: boolean;
-  avatar: string | null;   // data:image/...;base64,...
+  avatar: string | null; // data:image/...;base64,...
 }
 
 export function initials(name: string, email = ""): string {
-  const words = (name || email.split("@")[0] || "?").trim().split(/[\s._-]+/).filter(Boolean);
+  const words = (name || email.split("@")[0] || "?")
+    .trim()
+    .split(/[\s._-]+/)
+    .filter(Boolean);
   const first = words[0]?.[0] ?? "?";
   const last = words.length > 1 ? words[words.length - 1]![0] : "";
   return (first + last).toUpperCase();

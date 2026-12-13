@@ -1,10 +1,28 @@
 // The repository as the source control panel shows it. Pure model, no I/O.
 
-export interface GitFile { path: string; code: string }   // code: M, A, D, R, U (untracked)
-export interface GitCommit { sha: string; short: string; subject: string; author: string; date: string; refs: string[] }
+export interface GitFile {
+  path: string;
+  code: string;
+} // code: M, A, D, R, U (untracked)
+export interface GitCommit {
+  sha: string;
+  short: string;
+  subject: string;
+  author: string;
+  date: string;
+  refs: string[];
+}
 export interface GitStatus {
-  branch: string; upstream: string; ahead: number; behind: number; head: GitCommit | null;
-  staged: GitFile[]; changed: GitFile[]; untracked: GitFile[]; log: GitCommit[]; committed?: string;
+  branch: string;
+  upstream: string;
+  ahead: number;
+  behind: number;
+  head: GitCommit | null;
+  staged: GitFile[];
+  changed: GitFile[];
+  untracked: GitFile[];
+  log: GitCommit[];
+  committed?: string;
 }
 
 export const pendingCount = (s: GitStatus | null) =>

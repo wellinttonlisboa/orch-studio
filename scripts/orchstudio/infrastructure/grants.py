@@ -1,4 +1,5 @@
 """File store of the developer's chat decisions: .orch/grants/ (ignored by git), written by hooks, spent by the engine."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -47,12 +48,23 @@ class FileGrantStore:
 
     def issue(self, grant: Grant, session: str = "") -> None:
         now = _now()
-        record = {"card": grant.card, "action": grant.action, "by": grant.by,
-                  "targets": list(grant.targets) if grant.targets is not None else None, "value": grant.value,
-                  "session": session, "at": now.isoformat(timespec="seconds"),
-                  "expires": (now + dt.timedelta(minutes=GRANT_MINUTES)).isoformat(timespec="seconds")}
-        grants = [g for g in self._load(grant.card) if not (g["action"] == grant.action and g.get("value") == grant.value
-                                                           and g.get("targets") == record["targets"])]
+        record = {
+            "card": grant.card,
+            "action": grant.action,
+            "by": grant.by,
+            "targets": list(grant.targets) if grant.targets is not None else None,
+            "value": grant.value,
+            "session": session,
+            "at": now.isoformat(timespec="seconds"),
+            "expires": (now + dt.timedelta(minutes=GRANT_MINUTES)).isoformat(timespec="seconds"),
+        }
+        grants = [
+            g
+            for g in self._load(grant.card)
+            if not (
+                g["action"] == grant.action and g.get("value") == grant.value and g.get("targets") == record["targets"]
+            )
+        ]
         self._save(grant.card, grants + [record])
 
     def allows(self, card: str, action: str, targets: list[str] | None = None, value: str | None = None) -> bool:
@@ -89,8 +101,10 @@ class FileGrantStore:
         except (OSError, ValueError):
             items = []
         now = _now()
-        items = [i for i in items if _alive(i)][-(SAID_KEEP - 1):]
-        items.append({"text": text, "expires": (now + dt.timedelta(minutes=SAID_MINUTES)).isoformat(timespec="seconds")})
+        items = [i for i in items if _alive(i)][-(SAID_KEEP - 1) :]
+        items.append(
+            {"text": text, "expires": (now + dt.timedelta(minutes=SAID_MINUTES)).isoformat(timespec="seconds")}
+        )
         self._dir.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
 

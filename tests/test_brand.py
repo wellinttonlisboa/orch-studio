@@ -1,4 +1,5 @@
 """2.0.0: sdd-kit became Orch Studio. What the old names left on disk moves the first time orch runs."""
+
 import json
 import subprocess
 import sys
@@ -8,9 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from orchstudio.infrastructure import renames  # noqa: E402
-from orchstudio.infrastructure.config import find_root  # noqa: E402
-from orchstudio.infrastructure.workspace import config_home  # noqa: E402
+from orchstudio.infrastructure import renames
+from orchstudio.infrastructure.config import find_root
+from orchstudio.infrastructure.workspace import config_home
 
 
 class RepositoryTest(unittest.TestCase):
@@ -30,9 +31,10 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual((self.root / ".orch" / "context" / "stack.md").read_text(), "# Stack\n")
         self.assertTrue((self.root / ".orch" / "orch.db").exists())
         self.assertIn('".orch/cache/x"', (self.root / ".orch" / "config.json").read_text())
-        self.assertEqual((self.root / ".gitignore").read_text().splitlines(),
-                         ["node_modules/", ".orch/orch.db", ".orch/cache/"])
-        self.assertEqual(renames.move_repository(self.root), [])   # once
+        self.assertEqual(
+            (self.root / ".gitignore").read_text().splitlines(), ["node_modules/", ".orch/orch.db", ".orch/cache/"]
+        )
+        self.assertEqual(renames.move_repository(self.root), [])  # once
 
     def test_the_old_skills_subagents_permissions_and_hooks_go_with_the_kit_update(self):
         renames.move_repository(self.root)
@@ -43,10 +45,17 @@ class RepositoryTest(unittest.TestCase):
         agents = self.root / ".claude" / "agents"
         agents.mkdir(parents=True)
         (agents / "sdd-reviewer.md").write_text("x")
-        (self.root / ".orch" / "skills.lock.json").write_text(json.dumps({"skills": {"sdd-approve": {"version": "1.10.0"}}}))
-        (self.root / ".claude" / "settings.json").write_text(json.dumps({
-            "permissions": {"allow": ["Bash(sdd next *)", "Bash(git log *)", "Skill(sdd-approve)"]},
-            "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "sdd hook session-start"}]}]}}))
+        (self.root / ".orch" / "skills.lock.json").write_text(
+            json.dumps({"skills": {"sdd-approve": {"version": "1.10.0"}}})
+        )
+        (self.root / ".claude" / "settings.json").write_text(
+            json.dumps(
+                {
+                    "permissions": {"allow": ["Bash(sdd next *)", "Bash(git log *)", "Skill(sdd-approve)"]},
+                    "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "sdd hook session-start"}]}]},
+                }
+            )
+        )
         renames.migrate(self.root)
         self.assertEqual(sorted(p.name for p in skills.iterdir()), ["orch", "orch-approve", "orch-init"])
         self.assertFalse((agents / "sdd-reviewer.md").exists())

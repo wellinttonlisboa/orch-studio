@@ -1,4 +1,5 @@
 """End-to-end tests: the real CLI in a temporary git repository."""
+
 import datetime as dt
 import json
 import os
@@ -14,10 +15,10 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / "scripts"))
 
-from orchstudio.infrastructure.markdown import update_frontmatter  # noqa: E402
-from orchstudio.infrastructure import compound  # noqa: E402
-from orchstudio.infrastructure.filesystem import FileTaskRepository  # noqa: E402
-from tests.sprint_fixture import open_sprint  # noqa: E402
+from orchstudio.infrastructure import compound
+from orchstudio.infrastructure.filesystem import FileTaskRepository
+from orchstudio.infrastructure.markdown import update_frontmatter
+from tests.sprint_fixture import open_sprint
 
 
 class ArtifactFile:
@@ -39,8 +40,9 @@ class ArtifactFile:
         return str(self.path)
 
     def exists(self) -> bool:
-        return self.path.exists() and (not self.part or compound.view(self.path.read_text(encoding="utf-8"),
-                                                                      self.part, self.titles) is not None)
+        return self.path.exists() and (
+            not self.part or compound.view(self.path.read_text(encoding="utf-8"), self.part, self.titles) is not None
+        )
 
     def read_text(self, encoding="utf-8", errors=None) -> str:
         text = self.path.read_text(encoding=encoding)
@@ -65,7 +67,10 @@ class CardDir:
         self.path = Path(path)
 
     def __truediv__(self, name):
-        if isinstance(name, str) and FileTaskRepository._locate(name)[0] != name or name in ("review.md", "release.md"):
+        if (isinstance(name, str) and FileTaskRepository._locate(name)[0] != name) or name in (
+            "review.md",
+            "release.md",
+        ):
             return ArtifactFile(self.path, name)
         return self.path / name
 
@@ -80,6 +85,7 @@ def artifact(path: Path):
     """A path under specs/<card>/ named by its logical artifact file, read as that artifact."""
     path = Path(path)
     return CardDir(path.parent) / path.name if path.parent.parent.name == "specs" else path
+
 
 FILLER = "ok"
 
@@ -102,15 +108,29 @@ class Repo:
         self.path = base / name
         self.path.mkdir()
         shutil.copytree(KIT / ".orch", self.path / ".orch")
+        # Tests must not inherit developers from the kit checkout's team.json.
+        (self.path / ".orch" / "team.json").write_text(
+            json.dumps({"users": {}, "clients": {}}),
+            encoding="utf-8",
+        )
         shutil.copytree(KIT / ".claude", self.path / ".claude")
         (self.path / ".orch" / "ci").mkdir(exist_ok=True)
-        shutil.copy(KIT / "ci" / "gitlab-ci.yml", self.path / ".orch" / "ci" / "gitlab-ci.yml")   # as orch init installs it
+        shutil.copy(
+            KIT / "ci" / "gitlab-ci.yml", self.path / ".orch" / "ci" / "gitlab-ci.yml"
+        )  # as orch init installs it
         shutil.copytree(KIT / "scripts", self.path / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
         self.git("init", "-q")
         self.git("config", "user.name", user)
         self.git("config", "user.email", "ana@example.com")
         self.env = {k: v for k, v in os.environ.items() if k not in ("ORCH_AGENT", "CLAUDECODE", "CI")}
-        self.env["ORCH_HOME"] = str(base / f"{name}-home")   # this terminal's developer, apart from the real one
+        self.env["ORCH_HOME"] = str(base / f"{name}-home")  # this terminal's developer, apart from the real one
+        git_global = base / "git-test-global"
+        git_global.write_text(
+            "[user]\n\tname = Ana Dev\n\temail = ana@example.com\n",
+            encoding="utf-8",
+        )
+        self.env["GIT_CONFIG_GLOBAL"] = str(git_global)
+        self.env["GIT_CONFIG_NOSYSTEM"] = "1"
         open_sprint(self.path)
         self.use_local_suite()
         self.checked()
@@ -133,8 +153,15 @@ class Repo:
         return subprocess.run(["git", *args], cwd=self.path, capture_output=True, text=True, check=True).stdout
 
     def orch(self, *args, env=None, expect=0):
-        proc = subprocess.run([sys.executable, "scripts/orch.py", *args], cwd=self.path, capture_output=True,
-                              text=True, env={**self.env, **(env or {})}, stdin=subprocess.DEVNULL, timeout=120)
+        proc = subprocess.run(
+            [sys.executable, "scripts/orch.py", *args],
+            cwd=self.path,
+            capture_output=True,
+            text=True,
+            env={**self.env, **(env or {})},
+            stdin=subprocess.DEVNULL,
+            timeout=120,
+        )
         if expect is not None and proc.returncode != expect:
             raise AssertionError(f"orch {' '.join(args)} -> {proc.returncode}\n{proc.stdout}\n{proc.stderr}")
         return proc.stdout + proc.stderr
@@ -161,12 +188,17 @@ class Repo:
 
     def set_step(self, card, step, status):
         path = self.task(card) / "tasks.md"
-        text = re.sub(rf"(\| {step} \|.*\| )(pending|doing|done|blocked)( \|)", rf"\g<1>{status}\3",
-                      path.read_text(encoding="utf-8"))
+        text = re.sub(
+            rf"(\| {step} \|.*\| )(pending|doing|done|blocked)( \|)",
+            rf"\g<1>{status}\3",
+            path.read_text(encoding="utf-8"),
+        )
         path.write_text(text, encoding="utf-8")
 
     def commit(self, message):
-        (self.path / f"f{len(self.git('log', '--oneline', '--all').splitlines()) if self.has_commits() else 0}.txt").write_text(message)
+        (
+            self.path / f"f{len(self.git('log', '--oneline', '--all').splitlines()) if self.has_commits() else 0}.txt"
+        ).write_text(message)
         self.git("add", "-A")
         self.git("commit", "-qm", message)
 
@@ -192,9 +224,14 @@ class CliTestCase(unittest.TestCase):
         r = self.repo
         r.orch("new", card, "--type", "feature", "--title", "Limite")
         extra = {"analysis": "skip", "analysis_skip_reason": skip_analysis} if skip_analysis else {}
-        r.fill_all(f"specs/{card}/feature.md", {
-            "Critérios de aceite": "- **CRITERION-1** Dado limite, quando excede, então bloqueia.",
-            "Dúvidas em aberto": "Nenhuma"}, **extra)
+        r.fill_all(
+            f"specs/{card}/feature.md",
+            {
+                "Critérios de aceite": "- **CRITERION-1** Dado limite, quando excede, então bloqueia.",
+                "Dúvidas em aberto": "Nenhuma",
+            },
+            **extra,
+        )
         r.orch("approve", card, "feature")
 
     def approve_spec(self, card):
@@ -202,13 +239,27 @@ class CliTestCase(unittest.TestCase):
         r.orch("scaffold", card, "analysis")
         r.orch("scaffold", card, "test-design")
         r.orch("scaffold", card, "tasks")
-        r.fill_all(f"specs/{card}/analysis.md", {"Decisões": "- **DECISION-1** (CRITERION-1) Validar no serviço. [ADR]"})
-        r.fill_all(f"specs/{card}/test-design.md", {"Casos de teste": "| TEST-1 | CRITERION-1 | unit | regra no serviço | sim |\n"
-                                                                    "| TEST-2 | CRITERION-1 | integration | API bloqueia | sim |"})
-        r.fill_all(f"specs/{card}/tasks.md", {"Tasks": "| TASK-1 | Validar | - | Svc | CRITERION-1 | TEST-1 TEST-2 | pending |"})
+        r.fill_all(
+            f"specs/{card}/analysis.md", {"Decisões": "- **DECISION-1** (CRITERION-1) Validar no serviço. [ADR]"}
+        )
+        r.fill_all(
+            f"specs/{card}/test-design.md",
+            {
+                "Casos de teste": "| TEST-1 | CRITERION-1 | unit | regra no serviço | sim |\n"
+                "| TEST-2 | CRITERION-1 | integration | API bloqueia | sim |"
+            },
+        )
+        r.fill_all(
+            f"specs/{card}/tasks.md",
+            {"Tasks": "| TASK-1 | Validar | - | Svc | CRITERION-1 | TEST-1 TEST-2 | pending |"},
+        )
         plan = r.task(card) / "tasks.md"  # the build fills deviations and the execution log later: empty is fine now
-        plan.write_text(re.sub(r"(## (Desvios|Log de execução|Dúvidas em aberto)\n)[^#]*", r"\1\n",
-                               plan.read_text(encoding="utf-8")), encoding="utf-8")
+        plan.write_text(
+            re.sub(
+                r"(## (Desvios|Log de execução|Dúvidas em aberto)\n)[^#]*", r"\1\n", plan.read_text(encoding="utf-8")
+            ),
+            encoding="utf-8",
+        )
         r.orch("approve", card, "plan")
 
     def build_step(self, card):
@@ -235,26 +286,39 @@ class CliTestCase(unittest.TestCase):
 
     def release(self, card, rollback="no"):
         r = self.repo
-        self.assertIn("never published in homologação",
-                      r.orch("deploy", card, "--env", "production", "--version", "v1.2.0", expect=1))
+        self.assertIn(
+            "never published in homologação",
+            r.orch("deploy", card, "--env", "production", "--version", "v1.2.0", expect=1),
+        )
         r.orch("deploy", card, "--env", "homolog", "--version", "v1.2.0-rc.1")
         items = [line.split()[0] for line in r.orch("rollout", card).splitlines() if line.startswith("  ")]
         self.assertIn("REGRESSION", items)
-        self.assertIn("is not validated yet", r.orch("deploy", card, "--env", "production", "--version", "v1.2.0",
-                                                    expect=1))
+        self.assertIn(
+            "is not validated yet", r.orch("deploy", card, "--env", "production", "--version", "v1.2.0", expect=1)
+        )
         out = r.orch("validate", card, *items, "--note", "conferido em homologação")
         self.assertIn("all validated", out)
         r.orch("deploy", card, "--env", "production", "--version", "v1.2.0")
         r.orch("scaffold", card, "release")
-        r.fill_all(f"specs/{card}/release.md", {}, homolog_version="v1.2.0-rc.1", homolog_deployed_at=now(),
-                   validated_by="Ana Dev", environment="production", version_tag="v1.2.0", deployed_at=now(),
-                   observed_until=now(), rollback=rollback)
+        r.fill_all(
+            f"specs/{card}/release.md",
+            {},
+            homolog_version="v1.2.0-rc.1",
+            homolog_deployed_at=now(),
+            validated_by="Ana Dev",
+            environment="production",
+            version_tag="v1.2.0",
+            deployed_at=now(),
+            observed_until=now(),
+            rollback=rollback,
+        )
         r.orch("approve", card, "release")
 
 
 class SqliteIndexTest(CliTestCase):
     def test_every_command_that_changes_a_task_keeps_the_sqlite_index_current(self):
         import sqlite3
+
         r = self.repo
         db = r.path / ".orch" / "orch.db"
         r.orch("new", "88", "--type", "feature", "--title", "Extrato")
@@ -270,15 +334,22 @@ class SqliteIndexTest(CliTestCase):
 class FeatureFlowTest(CliTestCase):
     def test_full_feature_flow_with_trace_and_metrics(self):
         r = self.repo
-        out = r.orch("approve", "x", "feature", expect=1) if False else None  # noqa: F841
+        out = r.orch("approve", "x", "feature", expect=1) if False else None
         r.orch("new", "1234", "--type", "feature", "--title", "Limite")
         self.assertIn("not approved", r.orch("approve", "1234", "feature", expect=1))
-        r.fill_all("specs/1234/feature.md", {"Critérios de aceite": "- **CRITERION-1** Dado a, quando b, então c.",
-                                           "Dúvidas em aberto": "- **QUESTION-1** [open] Por mês?\n  - opção: Sim\n  - opção: Não"})
+        r.fill_all(
+            "specs/1234/feature.md",
+            {
+                "Critérios de aceite": "- **CRITERION-1** Dado a, quando b, então c.",
+                "Dúvidas em aberto": "- **QUESTION-1** [open] Por mês?\n  - opção: Sim\n  - opção: Não",
+            },
+        )
         self.assertIn("open question(s) QUESTION-1", r.orch("approve", "1234", "feature", expect=1))
         self.assertIn("QUESTION-1", r.orch("questions", "1234"))
-        self.assertIn("agents do not answer", r.orch("answer", "1234", "QUESTION-1", "--text", "Sim",
-                                                    env={"ORCH_AGENT": "1"}, expect=1))
+        self.assertIn(
+            "agents do not answer",
+            r.orch("answer", "1234", "QUESTION-1", "--text", "Sim", env={"ORCH_AGENT": "1"}, expect=1),
+        )
         r.orch("answer", "1234", "question-1", "--text", "Sim")
         self.assertIn("- resposta: Sim (", (r.task("1234") / "feature.md").read_text(encoding="utf-8"))
         self.assertIn("already answered", r.orch("answer", "1234", "QUESTION-1", "--text", "Não", expect=1))
@@ -294,8 +365,10 @@ class FeatureFlowTest(CliTestCase):
         review.write_text(review.read_text(encoding="utf-8").replace("[open]", "[fixed]"), encoding="utf-8")
         r.orch("approve", "1234", "review")
         r.orch("scaffold", "1234", "test-report")
-        r.fill_all("specs/1234/test-report.md", {"Resultados": "| TEST-1 | passed | - | log |\n| TEST-2 | passed | - | log |",
-                                                  "Defeitos": "Nenhum"})
+        r.fill_all(
+            "specs/1234/test-report.md",
+            {"Resultados": "| TEST-1 | passed | - | log |\n| TEST-2 | passed | - | log |", "Defeitos": "Nenhum"},
+        )
         self.assertIn("no test run reported it", r.orch("approve", "1234", "test-report", expect=1))
         r.use_local_suite(failing=("TEST-2",))
         out = r.orch("test-run", "1234", "local", expect=1)
@@ -313,19 +386,25 @@ class FeatureFlowTest(CliTestCase):
         self.release("1234")
         self.assertIn("Stage: done", r.orch("next", "1234"))
         trace = r.orch("trace", "1234")
-        self.assertRegex(trace, r"\| CRITERION-1 \| DECISION-1 \| TASK-1 \| PROMPT-1 \| [0-9a-f]{7} \| TEST-1, TEST-2 \| TEST-1:passed, TEST-2:passed \|")
+        self.assertRegex(
+            trace,
+            r"\| CRITERION-1 \| DECISION-1 \| TASK-1 \| PROMPT-1 \| [0-9a-f]{7} \| TEST-1, TEST-2 \| TEST-1:passed, TEST-2:passed \|",
+        )
         report = r.orch("report")
         self.assertIn("Deploys: 1", report)
         self.assertIn("Lead time for changes", report)
         self.assertIn("by level: integration 1, unit 1", report)
-        for stage in ("feature", "analysis", "test-design", "tasks"):   # hours until each approval, per artifact
+        for stage in ("feature", "analysis", "test-design", "tasks"):  # hours until each approval, per artifact
             self.assertRegex(report, rf"- {stage}: [0-9.]+ \(1 sample\(s\)\)")
         db = sqlite3.connect(r.path / ".orch" / "orch.db")
-        scenario = db.execute("SELECT level, scenario, automated, last_run_result FROM test_cases "
-                              "WHERE id = 'TEST-2'").fetchone()
+        scenario = db.execute(
+            "SELECT level, scenario, automated, last_run_result FROM test_cases WHERE id = 'TEST-2'"
+        ).fetchone()
         self.assertEqual(scenario, ("integration", "API bloqueia", 1, "passed"))
         self.assertEqual(db.execute("SELECT COUNT(*), SUM(failed) FROM test_runs").fetchone(), (2, 1))
-        self.assertEqual(db.execute("SELECT COUNT(*) FROM test_executions WHERE test_case_ids = 'TEST-2'").fetchone(), (2,))
+        self.assertEqual(
+            db.execute("SELECT COUNT(*) FROM test_executions WHERE test_case_ids = 'TEST-2'").fetchone(), (2,)
+        )
         self.assertIn("LimitIT TEST-2 scenario", report)  # flaky: passed and failed in the same task
         db.close()
         r.orch("lint", "--strict")
@@ -345,7 +424,9 @@ class FeatureFlowTest(CliTestCase):
 class ApprovalSecurityTest(CliTestCase):
     def test_agent_session_cannot_approve(self):
         self.repo.orch("new", "1", "--type", "feature", "--title", "x")
-        self.assertIn("agents do not approve", self.repo.orch("approve", "1", "feature", env={"ORCH_AGENT": "1"}, expect=1))
+        self.assertIn(
+            "agents do not approve", self.repo.orch("approve", "1", "feature", env={"ORCH_AGENT": "1"}, expect=1)
+        )
 
     def test_bot_git_user_cannot_approve(self):
         self.repo.git("config", "user.name", "claude-bot")
@@ -387,14 +468,20 @@ class BugFlowTest(CliTestCase):
     def open_bug(self, card, task_type):
         r = self.repo
         r.orch("new", card, "--type", task_type, "--title", "Erro no faturamento")
-        r.fill_all(f"specs/{card}/bug.md", {
-            "Critérios de aceite": "- **CRITERION-1** Dado o cenário, quando faturar, então não falha.",
-            "Casos de teste": "| TEST-1 | CRITERION-1 | integration | reproduz o defeito na API | sim |",
-            "Dúvidas em aberto": "Nenhuma"})
+        r.fill_all(
+            f"specs/{card}/bug.md",
+            {
+                "Critérios de aceite": "- **CRITERION-1** Dado o cenário, quando faturar, então não falha.",
+                "Casos de teste": "| TEST-1 | CRITERION-1 | integration | reproduz o defeito na API | sim |",
+                "Dúvidas em aberto": "Nenhuma",
+            },
+        )
         r.orch("approve", card, "bug")
         r.orch("scaffold", card, "tasks")
-        r.fill_all(f"specs/{card}/tasks.md", {"Tasks": "| TASK-1 | Corrigir | - | Svc | CRITERION-1 | TEST-1 | pending |",
-                                              "Desvios": "Nenhum"})
+        r.fill_all(
+            f"specs/{card}/tasks.md",
+            {"Tasks": "| TASK-1 | Corrigir | - | Svc | CRITERION-1 | TEST-1 | pending |", "Desvios": "Nenhum"},
+        )
         r.orch("approve", card, "plan")
 
     def test_bug_requires_prompts(self):
@@ -412,8 +499,10 @@ class BugFlowTest(CliTestCase):
         self.release("901")
         self.assertIn("Stage: postmortem", r.orch("next", "901"))
         release = r.task("901") / "release.md"
-        release.write_text(update_frontmatter(release.read_text(encoding="utf-8"),
-                                              {"approved_at": "2020-01-01T00:00:00-03:00"}), encoding="utf-8")
+        release.write_text(
+            update_frontmatter(release.read_text(encoding="utf-8"), {"approved_at": "2020-01-01T00:00:00-03:00"}),
+            encoding="utf-8",
+        )
         self.assertIn("postmortem pending", r.orch("lint", "901", expect=1))
         r.orch("scaffold", "901", "postmortem")
         r.fill_all("specs/901/postmortem.md", {"Ações": "- **ACTION-1** Teste de regressão (Ana, 2026-12-05)."})
@@ -425,7 +514,8 @@ class BugFlowTest(CliTestCase):
 class TaskTypesTest(CliTestCase):
     def test_only_feature_bug_and_hotfix_exist(self):
         out = self.repo.orch("new", "60", "--type", "part", expect=2)
-        self.assertIn("'feature', 'bug', 'hotfix'", out)
+        for kind in ("feature", "bug", "hotfix"):
+            self.assertIn(kind, out)
 
     def test_type_is_required_and_new_shows_the_next_command(self):
         self.assertIn("--type", self.repo.orch("new", "61", "--title", "x", expect=2))
@@ -435,9 +525,13 @@ class TaskTypesTest(CliTestCase):
 class ImplicitApprovalTest(CliTestCase):
     def write_feature(self, card):
         self.repo.orch("new", card, "--type", "feature", "--title", "Limite")
-        self.repo.fill_all(f"specs/{card}/feature.md", {
-            "Critérios de aceite": "- **CRITERION-1** Dado limite, quando excede, então bloqueia.",
-            "Dúvidas em aberto": "Nenhuma"})
+        self.repo.fill_all(
+            f"specs/{card}/feature.md",
+            {
+                "Critérios de aceite": "- **CRITERION-1** Dado limite, quando excede, então bloqueia.",
+                "Dúvidas em aberto": "Nenhuma",
+            },
+        )
 
     def test_approve_without_target_needs_yes_when_there_is_no_terminal(self):
         self.write_feature("90")
@@ -493,8 +587,9 @@ class AgentsAndIntegrationsTest(CliTestCase):
     def test_eval_compare_and_report(self):
         self.approve_task("1")
         ref = self.repo.task("1") / "feature.md"
-        out = json.loads(self.repo.orch("eval", "compare", str(ref), str(ref), "--skill", "specify",
-                                       "--skill-version", "1.0.0"))
+        out = json.loads(
+            self.repo.orch("eval", "compare", str(ref), str(ref), "--skill", "specify", "--skill-version", "1.0.0")
+        )
         self.assertEqual(out["score"], 1.0)
         self.assertIn("| specify | 1.0.0 | 1 |", self.repo.orch("eval", "report"))
 
@@ -507,41 +602,52 @@ class SkillVersioningTest(CliTestCase):
     def test_skill_changes_go_through_release_and_land_in_sqlite(self):
         r = self.repo
         lock = json.loads((r.path / ".orch" / "skills.lock.json").read_text(encoding="utf-8"))["skills"]
-        kit_history = [(h["version"], h.get("previous"), h["bump"], h["released_by"]) for h in lock["review"]["history"]]
+        kit_history = [
+            (h["version"], h.get("previous"), h["bump"], h["released_by"]) for h in lock["review"]["history"]
+        ]
         base = lock["review"]["version"]
         major, minor, _ = map(int, base.split("."))
         nxt = f"{major}.{minor + 1}.0"
         self.assertIn("OK: every skill change is released", r.orch("skills", "check"))
         skill = r.path / ".claude" / "skills" / "review" / "SKILL.md"
-        skill.write_text(skill.read_text(encoding="utf-8") + "\n- Confira também a cobertura de código novo.\n",
-                         encoding="utf-8")
+        skill.write_text(
+            skill.read_text(encoding="utf-8") + "\n- Confira também a cobertura de código novo.\n", encoding="utf-8"
+        )
         self.assertIn(f"instructions changed after {base}", r.orch("skills", "check", expect=1))
-        self.assertIn("agents do not release skills",
-                      r.orch("skills", "release", "review", "--bump", "minor", "--note", "x", env={"ORCH_AGENT": "1"},
-                            expect=1))
+        self.assertIn(
+            "agents do not release skills",
+            r.orch("skills", "release", "review", "--bump", "minor", "--note", "x", env={"ORCH_AGENT": "1"}, expect=1),
+        )
         self.assertIn("missing --note", r.orch("skills", "release", "review", "--bump", "minor", expect=2))
-        out = r.orch("skills", "release", "review", "--bump", "minor", "--note", "Cobertura de código novo no checklist.")
+        out = r.orch(
+            "skills", "release", "review", "--bump", "minor", "--note", "Cobertura de código novo no checklist."
+        )
         self.assertIn(f"review {base} -> {nxt} (minor) released by Ana Dev", out)
         self.assertIn(f"version: {nxt}", skill.read_text(encoding="utf-8"))
         changelog = (skill.parent / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn(f"## {nxt}", changelog)
         self.assertIn("OK", r.orch("skills", "check"))
-        self.assertIn(f"has no changes since {nxt}",
-                      r.orch("skills", "release", "review", "--note", "de novo", expect=1))
+        self.assertIn(
+            f"has no changes since {nxt}", r.orch("skills", "release", "review", "--note", "de novo", expect=1)
+        )
 
-        skill.write_text(skill.read_text(encoding="utf-8").replace(f"version: {nxt}", "version: 2.0.0"),
-                         encoding="utf-8")
+        skill.write_text(
+            skill.read_text(encoding="utf-8").replace(f"version: {nxt}", "version: 2.0.0"), encoding="utf-8"
+        )
         self.assertIn("versions change only through orch skills release", r.orch("skills", "check", expect=1))
-        skill.write_text(skill.read_text(encoding="utf-8").replace("version: 2.0.0", f"version: {nxt}"),
-                         encoding="utf-8")
+        skill.write_text(
+            skill.read_text(encoding="utf-8").replace("version: 2.0.0", f"version: {nxt}"), encoding="utf-8"
+        )
 
         # A change that touches many skills is released at once: every changed skill, one note, one confirmation.
         for name in ("plan", "tasks"):
             path = r.path / ".claude" / "skills" / name / "SKILL.md"
             path.write_text(path.read_text(encoding="utf-8") + "\n- Uma linha nova.\n", encoding="utf-8")
         self.assertIn("confirm with --yes", r.orch("skills", "release", "--note", "Linha nova.", expect=2))
-        self.assertIn("agents do not release skills",
-                      r.orch("skills", "release", "--note", "x", "--yes", env={"ORCH_AGENT": "1"}, expect=1))
+        self.assertIn(
+            "agents do not release skills",
+            r.orch("skills", "release", "--note", "x", "--yes", env={"ORCH_AGENT": "1"}, expect=1),
+        )
         out = r.orch("skills", "release", "--note", "Linha nova.", "--yes")
         self.assertIn("2 skill(s) changed without a release: plan, tasks", out)
         self.assertIn("2 skill(s) released as patch by Ana Dev", out)
@@ -551,21 +657,30 @@ class SkillVersioningTest(CliTestCase):
         self.approve_task("60")
         r.orch("scaffold", "60", "analysis")
         analysis = r.task("60") / "plan.md"
-        analyze = json.loads((r.path / ".orch" / "skills.lock.json").read_text(encoding="utf-8"))["skills"]["plan"]["version"]
+        analyze = json.loads((r.path / ".orch" / "skills.lock.json").read_text(encoding="utf-8"))["skills"]["plan"][
+            "version"
+        ]
         self.assertIn(f"skill_version: {analyze}", analysis.read_text(encoding="utf-8"))
-        analysis.write_text(analysis.read_text(encoding="utf-8").replace(f"skill_version: {analyze}",
-                                                                         "skill_version: 9.9.9"), encoding="utf-8")
+        analysis.write_text(
+            analysis.read_text(encoding="utf-8").replace(f"skill_version: {analyze}", "skill_version: 9.9.9"),
+            encoding="utf-8",
+        )
         self.assertIn("'9.9.9' is not a released version of plan", r.orch("lint", "60"))
 
         r.orch("index")
         import sqlite3
+
         db = sqlite3.connect(r.path / ".orch" / "orch.db")
         try:
-            rows = db.execute("SELECT version, previous_version, bump, released_by FROM skill_versions "
-                              "WHERE name = 'review' ORDER BY version").fetchall()
+            rows = db.execute(
+                "SELECT version, previous_version, bump, released_by FROM skill_versions "
+                "WHERE name = 'review' ORDER BY version"
+            ).fetchall()
             self.assertEqual(rows, sorted(kit_history + [(nxt, base, "minor", "Ana Dev")]))
-            self.assertEqual(db.execute("SELECT current_version, state, releases FROM skills WHERE name = 'review'")
-                             .fetchone(), (nxt, "released", len(kit_history) + 1))
+            self.assertEqual(
+                db.execute("SELECT current_version, state, releases FROM skills WHERE name = 'review'").fetchone(),
+                (nxt, "released", len(kit_history) + 1),
+            )
         finally:
             db.close()
         self.assertIn("## Skill versions", r.orch("report", "--no-index"))
@@ -581,7 +696,8 @@ class StackFitTest(CliTestCase):
         data = json.loads(cfg.read_text(encoding="utf-8"))
         data["test_suites"] = {
             "integration": {"run": f'"{sys.executable}" -c "print(\'2 tests passed\')"', "results": "exit_code"},
-            "e2e": {"run": "npx playwright test", "requires": ["web/package.json"]}}
+            "e2e": {"run": "npx playwright test", "requires": ["web/package.json"]},
+        }
         data["code_analysis"] = {"tools": {"pmd": {"run": "./mvnw pmd:pmd", "sarif": ["x"], "requires": ["mvnw"]}}}
         cfg.write_text(json.dumps(data), encoding="utf-8")
         doctor = r.orch("doctor", expect=None)
@@ -590,11 +706,15 @@ class StackFitTest(CliTestCase):
         self.assertIn("none (the review runs without a code scan)", doctor)
 
         r.orch("new", "90", "--type", "bug", "--severity", "S3", "--title", "Reabertura")
-        r.fill_all("specs/90/bug.md", {
-            "Critérios de aceite": "- **CRITERION-1** Dado a, quando b, então c.",
-            "Casos de teste": "| ID | Critério | Nível | Cenário | Automatizado |\n| --- | --- | --- | --- | --- |\n"
-                              "| TEST-1 | CRITERION-1 | integration | reabre | sim |",
-            "Dúvidas em aberto": "Nenhuma"})
+        r.fill_all(
+            "specs/90/bug.md",
+            {
+                "Critérios de aceite": "- **CRITERION-1** Dado a, quando b, então c.",
+                "Casos de teste": "| ID | Critério | Nível | Cenário | Automatizado |\n| --- | --- | --- | --- | --- |\n"
+                "| TEST-1 | CRITERION-1 | integration | reabre | sim |",
+                "Dúvidas em aberto": "Nenhuma",
+            },
+        )
         out = r.orch("test-run", "90", "integration", expect=None)
         self.assertIn("1 passed", out)
         run = next((r.task("90") / ".state" / "test-runs").glob("integration-*.json")).read_text(encoding="utf-8")
@@ -603,12 +723,15 @@ class StackFitTest(CliTestCase):
 
     def test_a_missing_command_is_a_configuration_error_not_a_reason_to_retry(self):
         from orchstudio.application.use_cases.orchestration import _missing_command
+
         log = r = self.repo.path / "scan.log"
-        log.write_text("--- pmd: ./mvnw pmd:pmd\nexit_code: 127\n\n/bin/sh: ./mvnw: No such file or directory\n",
-                       encoding="utf-8")
+        log.write_text(
+            "--- pmd: ./mvnw pmd:pmd\nexit_code: 127\n\n/bin/sh: ./mvnw: No such file or directory\n", encoding="utf-8"
+        )
         self.assertIn("./mvnw: No such file or directory", _missing_command(log))
-        log.write_text("FAIL TEST-2 java.io.FileNotFoundException: data.csv (No such file or directory)\n",
-                       encoding="utf-8")
+        log.write_text(
+            "FAIL TEST-2 java.io.FileNotFoundException: data.csv (No such file or directory)\n", encoding="utf-8"
+        )
         self.assertEqual("", _missing_command(log))
 
 
@@ -624,11 +747,19 @@ class InitDetectionTest(unittest.TestCase):
             src.mkdir(parents=True)
             (src / "WalletTest.java").write_text(
                 "package walletddd;\npublic class WalletTest {\n  public static void main(String[] a) {}\n}\n",
-                encoding="utf-8")
+                encoding="utf-8",
+            )
             (src / "Wallet.java").write_text("package walletddd;\nclass Wallet {}\n", encoding="utf-8")
-            kit_orch = lambda: subprocess.run(  # noqa: E731 - the installed kit, not the copy inside the test repo
-                [sys.executable, str(KIT / "scripts" / "orch.py"), "init", "--claude", "--no-analysis"],
-                cwd=root, capture_output=True, text=True, env=repo.env, timeout=120).stdout
+            kit_orch = lambda: (
+                subprocess.run(
+                    [sys.executable, str(KIT / "scripts" / "orch.py"), "init", "--claude", "--no-analysis"],
+                    cwd=root,
+                    capture_output=True,
+                    text=True,
+                    env=repo.env,
+                    timeout=120,
+                ).stdout
+            )
             (root / ".orch").mkdir(exist_ok=True)  # a fresh repository: the kit's own config
             shutil.copy(KIT / ".orch" / "config.json", root / ".orch" / "config.json")
             out = kit_orch()
@@ -646,4 +777,3 @@ class InitDetectionTest(unittest.TestCase):
             self.assertIn("- project: EMPTY", repo.orch("agents", "status"))  # the init skill writes it
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-

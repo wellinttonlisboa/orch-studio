@@ -13,7 +13,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": []
+    "types": ["node"]
   },
-  "include": ["src", "test"]
+  "include": ["src"]
 }

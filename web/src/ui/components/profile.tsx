@@ -5,13 +5,33 @@ import { useStudio, useStudioState } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 
 /** The developer's photo, or the initials when there is none. */
-export function Avatar({ profile, size = 28 }: { profile: Pick<Profile, "name" | "email" | "avatar"> | null; size?: number }) {
+export function Avatar({
+  profile,
+  size = 28,
+}: {
+  profile: Pick<Profile, "name" | "email" | "avatar"> | null;
+  size?: number;
+}) {
   const label = profile?.name || profile?.email || "";
   if (profile?.avatar) {
-    return <img className="avatar" src={profile.avatar} alt={label} width={size} height={size} style={{ width: size, height: size }} />;
+    return (
+      <img
+        className="avatar"
+        src={profile.avatar}
+        alt={label}
+        width={size}
+        height={size}
+        style={{ width: size, height: size }}
+      />
+    );
   }
   return (
-    <span className="avatar initials" role="img" aria-label={label} style={{ width: size, height: size, fontSize: Math.round(size / 2.8) }}>
+    <span
+      className="avatar initials"
+      role="img"
+      aria-label={label}
+      style={{ width: size, height: size, fontSize: Math.round(size / 2.8) }}
+    >
       {initials(profile?.name ?? "", profile?.email ?? "")}
     </span>
   );
@@ -56,14 +76,27 @@ export function ProfileSettings() {
   const busy = useStudioState((s) => s.busy);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [avatar, setAvatar] = useState<string | null | undefined>(undefined);   // undefined: unchanged; null: removed
+  const [avatar, setAvatar] = useState<string | null | undefined>(undefined); // undefined: unchanged; null: removed
   const [error, setError] = useState("");
   const file = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { void studio.loadProfile(null); }, []);
-  useEffect(() => { if (profile) { setName(profile.name); setEmail(profile.email); setAvatar(undefined); } }, [profile]);
+  useEffect(() => {
+    void studio.loadProfile(null);
+  }, []);
+  useEffect(() => {
+    if (profile) {
+      setName(profile.name);
+      setEmail(profile.email);
+      setAvatar(undefined);
+    }
+  }, [profile]);
 
-  if (!profile) return <div className="faint"><Icon name="spinner" size={13} className="spin" /> {tr("Carregando…")}</div>;
+  if (!profile)
+    return (
+      <div className="faint">
+        <Icon name="spinner" size={13} className="spin" /> {tr("Carregando…")}
+      </div>
+    );
   const shown = avatar === undefined ? profile.avatar : avatar;
   const gitChanged = name.trim() !== profile.name || email.trim().toLowerCase() !== profile.email;
   const dirty = gitChanged || avatar !== undefined;
@@ -72,7 +105,11 @@ export function ProfileSettings() {
   const pick = async (f: File | undefined) => {
     if (!f) return;
     setError("");
-    try { setAvatar(await shrink(f)); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    try {
+      setAvatar(await shrink(f));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   };
   const save = async () => {
     const body: Record<string, unknown> = {};
@@ -86,7 +123,9 @@ export function ProfileSettings() {
     <div className="settings profile">
       <div className="col" style={{ gap: 2 }}>
         <h2 style={{ fontSize: 18 }}>{tr("Perfil")}</h2>
-        <span className="faint">{tr("Quem assina cada card, decisão e execução. Nome e e-mail vêm do git; a foto fica no Orch Studio.")}</span>
+        <span className="faint">
+          {tr("Quem assina cada card, decisão e execução. Nome e e-mail vêm do git; a foto fica no Orch Studio.")}
+        </span>
       </div>
 
       <section className="settings-card profile-card">
@@ -95,12 +134,32 @@ export function ProfileSettings() {
           <b style={{ fontSize: 17 }}>{name || tr("Sem nome no git")}</b>
           <span className="faint">{email || tr("Sem e-mail no git")}</span>
           <div className="row" style={{ gap: 8, marginTop: 8 }}>
-            <button type="button" className="btn sm" onClick={() => file.current?.click()}><Icon name="camera" size={14} />{tr("Trocar foto")}</button>
-            {shown && <button type="button" className="btn ghost sm" onClick={() => setAvatar(null)}><Icon name="trash" size={14} />{tr("Remover")}</button>}
-            <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden
-                   onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
+            <button type="button" className="btn sm" onClick={() => file.current?.click()}>
+              <Icon name="camera" size={14} />
+              {tr("Trocar foto")}
+            </button>
+            {shown && (
+              <button type="button" className="btn ghost sm" onClick={() => setAvatar(null)}>
+                <Icon name="trash" size={14} />
+                {tr("Remover")}
+              </button>
+            )}
+            <input
+              ref={file}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              hidden
+              onChange={(e) => {
+                void pick(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
           </div>
-          {error && <span className="bad-ink" style={{ fontSize: 12 }}>{error}</span>}
+          {error && (
+            <span className="bad-ink" style={{ fontSize: 12 }}>
+              {error}
+            </span>
+          )}
         </div>
       </section>
 
@@ -108,24 +167,39 @@ export function ProfileSettings() {
         <div className="row" style={{ gap: 8 }}>
           <Icon name="branch" size={16} />
           <h3 style={{ flex: 1 }}>{tr("Do git")}</h3>
-          <span className="faint" style={{ fontSize: 12 }}>{tr("vale para todos os repositórios desta máquina")}</span>
+          <span className="faint" style={{ fontSize: 12 }}>
+            {tr("vale para todos os repositórios desta máquina")}
+          </span>
         </div>
         <div className="profile-fields">
           <label className="col" style={{ gap: 6 }}>
             <span className="field-label">{tr("Nome")}</span>
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-            <span className="faint mono" style={{ fontSize: 11.5 }}>git config --global user.name</span>
+            <span className="faint mono" style={{ fontSize: 11.5 }}>
+              git config --global user.name
+            </span>
           </label>
           <label className="col" style={{ gap: 6 }}>
             <span className="field-label">{tr("E-mail")}</span>
-            <input className={`input ${email && !emailOk ? "invalid" : ""}`} value={email} type="email" onChange={(e) => setEmail(e.target.value)} autoComplete="email"
-                   aria-invalid={!!email && !emailOk} />
-            <span className="faint" style={{ fontSize: 11.5 }}><span className="mono">git config --global user.email</span> · {tr("é o seu id no orch")}</span>
+            <input
+              className={`input ${email && !emailOk ? "invalid" : ""}`}
+              value={email}
+              type="email"
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              aria-invalid={!!email && !emailOk}
+            />
+            <span className="faint" style={{ fontSize: 11.5 }}>
+              <span className="mono">git config --global user.email</span> · {tr("é o seu id no orch")}
+            </span>
           </label>
         </div>
         {email.trim().toLowerCase() !== profile.email && profile.email && (
-          <div className="notice you"><Icon name="warn" size={15} />
-            {tr("Trocar o e-mail muda quem você é no orch: os registros antigos continuam no e-mail anterior. Os commits novos passam a sair com o e-mail novo.")}
+          <div className="notice you">
+            <Icon name="warn" size={15} />
+            {tr(
+              "Trocar o e-mail muda quem você é no orch: os registros antigos continuam no e-mail anterior. Os commits novos passam a sair com o e-mail novo.",
+            )}
           </div>
         )}
       </section>
@@ -133,16 +207,47 @@ export function ProfileSettings() {
       <section className="col" style={{ gap: 10 }}>
         <h3>{tr("Este terminal")}</h3>
         <div className="profile-facts">
-          <div className="settings-card fact"><span className="faint">{tr("Máquina")}</span><span><Icon name="monitor" size={14} /> {profile.host} · {profile.login}</span></div>
-          <div className="settings-card fact"><span className="faint">{tr("Terminal")}</span><span className="mono">{profile.client.slice(0, 8)}</span></div>
-          <div className="settings-card fact"><span className="faint">{tr("Desde")}</span><span>{profile.since ? new Date(profile.since).toLocaleDateString() : "—"}</span></div>
+          <div className="settings-card fact">
+            <span className="faint">{tr("Máquina")}</span>
+            <span>
+              <Icon name="monitor" size={14} /> {profile.host} · {profile.login}
+            </span>
+          </div>
+          <div className="settings-card fact">
+            <span className="faint">{tr("Terminal")}</span>
+            <span className="mono">{profile.client.slice(0, 8)}</span>
+          </div>
+          <div className="settings-card fact">
+            <span className="faint">{tr("Desde")}</span>
+            <span>{profile.since ? new Date(profile.since).toLocaleDateString() : "—"}</span>
+          </div>
         </div>
       </section>
 
       <div className="row profile-actions">
-        <button type="button" className="btn ghost" disabled={!dirty} onClick={() => { setName(profile.name); setEmail(profile.email); setAvatar(undefined); }}>{tr("Descartar")}</button>
-        <button type="button" className="btn primary" disabled={!dirty || !name.trim() || !emailOk || busy === "profile"} onClick={save}>
-          <Icon name={busy === "profile" ? "spinner" : "check"} size={14} className={busy === "profile" ? "spin" : undefined} />
+        <button
+          type="button"
+          className="btn ghost"
+          disabled={!dirty}
+          onClick={() => {
+            setName(profile.name);
+            setEmail(profile.email);
+            setAvatar(undefined);
+          }}
+        >
+          {tr("Descartar")}
+        </button>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!dirty || !name.trim() || !emailOk || busy === "profile"}
+          onClick={save}
+        >
+          <Icon
+            name={busy === "profile" ? "spinner" : "check"}
+            size={14}
+            className={busy === "profile" ? "spin" : undefined}
+          />
           {gitChanged ? tr("Salvar no git") : tr("Salvar")}
         </button>
       </div>

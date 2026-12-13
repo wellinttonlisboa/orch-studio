@@ -1,4 +1,5 @@
 """Open questions: list what a developer still has to answer, and record a developer's answer in the artifact."""
+
 from __future__ import annotations
 
 import re
@@ -12,14 +13,21 @@ from ..ports import Clock, EventLog, TaskRepository, VersionControl
 
 @dataclass(frozen=True)
 class PendingQuestion:
-    target: str          # the artifact that holds it, as an orch approve target (feature, analysis, PROMPT-2...)
-    document: str        # its file name
+    target: str  # the artifact that holds it, as an orch approve target (feature, analysis, PROMPT-2...)
+    document: str  # its file name
     question: Question
 
     def to_dict(self) -> dict:
         q = self.question
-        return {"id": q.id, "target": self.target, "document": self.document, "status": q.status,
-                "question": q.text, "options": q.options, "answer": q.answer}
+        return {
+            "id": q.id,
+            "target": self.target,
+            "document": self.document,
+            "status": q.status,
+            "question": q.text,
+            "options": q.options,
+            "answer": q.answer,
+        }
 
 
 class ListQuestions:
@@ -45,24 +53,36 @@ class AnswerQuestion:
     def __init__(self, repo: TaskRepository, vcs: VersionControl, events: EventLog, clock: Clock):
         self._repo, self._vcs, self._events, self._clock = repo, vcs, events, clock
 
-    def execute(self, card: str, question_id: str, reply: str, orchestrator: bool,
-                artifact: str | None = None) -> PendingQuestion:
+    def execute(
+        self, card: str, question_id: str, reply: str, orchestrator: bool, artifact: str | None = None
+    ) -> PendingQuestion:
         """Ids are per artifact (bug.md and release.md may both have a QUESTION-1): the open one with that id is
         answered; `artifact` (feature, plan, release, PROMPT-2...) picks one when several are open."""
         if orchestrator:
-            raise FlowError("agents do not answer open questions: a developer answers with orch answer "
-                            f"{card} (or /orch-run in Claude Code)")
+            raise FlowError(
+                "agents do not answer open questions: a developer answers with orch answer "
+                f"{card} (or /orch-run in Claude Code)"
+            )
         question_id = question_id.strip().upper()
-        found = [p for p in ListQuestions(self._repo).execute(card, include_answered=True)
-                 if p.question.id == question_id
-                 and (artifact is None or artifact.lower() in (p.target.lower(), p.document.lower()))]
+        found = [
+            p
+            for p in ListQuestions(self._repo).execute(card, include_answered=True)
+            if p.question.id == question_id
+            and (artifact is None or artifact.lower() in (p.target.lower(), p.document.lower()))
+        ]
         if not found:
-            raise FlowError(f"{question_id} not found in {card}" + (f" ({artifact})" if artifact else "")
-                            + f"; list them with: orch questions {card}")
+            raise FlowError(
+                f"{question_id} not found in {card}"
+                + (f" ({artifact})" if artifact else "")
+                + f"; list them with: orch questions {card}"
+            )
         open_ones = [p for p in found if p.question.open]
         if len(open_ones) > 1:
-            raise FlowError(f"{question_id} is open in more than one artifact: "
-                            + ", ".join(p.target for p in open_ones) + "; pass --artifact <one of them>")
+            raise FlowError(
+                f"{question_id} is open in more than one artifact: "
+                + ", ".join(p.target for p in open_ones)
+                + "; pass --artifact <one of them>"
+            )
         pending = open_ones[0] if open_ones else found[0]
         if not pending.question.open:
             raise FlowError(f"{question_id} is already answered: {pending.question.answer}")
@@ -73,13 +93,22 @@ class AnswerQuestion:
         except ValueError as error:
             raise FlowError(str(error)) from error
         self._repo.write(card, self._repo.target_file(card, pending.target), text)
-        self._events.append(card, {"ts": now, "type": "question_answered", "artifact": pending.target,
-                                   "question": question_id, "by": developer})
+        self._events.append(
+            card,
+            {
+                "ts": now,
+                "type": "question_answered",
+                "artifact": pending.target,
+                "question": question_id,
+                "by": developer,
+            },
+        )
         left = [p for p in ListQuestions(self._repo).execute(card) if p.target == pending.target]
         if not left and not pending.target.upper().startswith("PROMPT-"):
             # Every question of this artifact is answered: its skill runs once more to apply the answers.
-            self._events.append(card, {"ts": now, "type": "answers_complete", "artifact": pending.target,
-                                       "by": developer})
+            self._events.append(
+                card, {"ts": now, "type": "answers_complete", "artifact": pending.target, "by": developer}
+            )
         return pending
 
 
@@ -92,9 +121,13 @@ class ReopenQuestion:
 
     def execute(self, card: str, question_id: str, artifact: str | None = None) -> PendingQuestion:
         question_id = question_id.strip().upper()
-        found = [p for p in ListQuestions(self._repo).execute(card, include_answered=True)
-                 if p.question.id == question_id and not p.question.open
-                 and (artifact is None or artifact.lower() in (p.target.lower(), p.document.lower()))]
+        found = [
+            p
+            for p in ListQuestions(self._repo).execute(card, include_answered=True)
+            if p.question.id == question_id
+            and not p.question.open
+            and (artifact is None or artifact.lower() in (p.target.lower(), p.document.lower()))
+        ]
         if not found:
             raise FlowError(f"{question_id} is not an answered question of {card}")
         pending = found[0]
@@ -105,6 +138,14 @@ class ReopenQuestion:
             self._repo.write(card, self._repo.target_file(card, pending.target), reopen(text, question_id))
         except ValueError as error:
             raise FlowError(str(error)) from error
-        self._events.append(card, {"ts": self._clock.now(), "type": "question_reopened", "artifact": pending.target,
-                                   "question": question_id, "by": self._vcs.user_name() or "unknown"})
+        self._events.append(
+            card,
+            {
+                "ts": self._clock.now(),
+                "type": "question_reopened",
+                "artifact": pending.target,
+                "question": question_id,
+                "by": self._vcs.user_name() or "unknown",
+            },
+        )
         return pending

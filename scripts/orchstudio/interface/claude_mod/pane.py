@@ -4,6 +4,7 @@ The pane is drawn by the mod inside Claude Code (terminal, Desktop's Code tab, V
 asks Claude: every tab comes from here, so it costs no tokens. Actions go through the regular commands (approve,
 reject, commit...) or through `orch mod git` for the developer's own source control, never through an agent.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -28,13 +29,35 @@ GROUPS = (
 )
 GROUP_OF_PHASE = {phase: i for i, (_, _, phases) in enumerate(GROUPS) for phase in phases}
 # Which part each piece of work belongs to, for the steps of the Card tab.
-GROUP_OF_SKILL = {"specify": 0, "triage": 0, "clarify": 0, "checklist": 0,
-                  "plan": 1, "test-design": 1, "tasks": 1, "analyze": 1,
-                  "prompt": 2, "implement": 2, "converge": 2,
-                  "review": 2, "code-scan": 2, "test-report": 2, "signoff": 2, "release": 3, "postmortem": 3}
-CHOICE_TEXT = {"approve": "approve", "commit": "commit", "verdict": "final verdict", "failing-tests": "failing tests",
-               "deploy": "record the deploy", "validate": "validate in homolog", "blocked": "blocked"}
-TERMINAL_PORT = 4318   # the studio the pane opens (its own key, kept in <config>/terminal-studio.json)
+GROUP_OF_SKILL = {
+    "specify": 0,
+    "triage": 0,
+    "clarify": 0,
+    "checklist": 0,
+    "plan": 1,
+    "test-design": 1,
+    "tasks": 1,
+    "analyze": 1,
+    "prompt": 2,
+    "implement": 2,
+    "converge": 2,
+    "review": 2,
+    "code-scan": 2,
+    "test-report": 2,
+    "signoff": 2,
+    "release": 3,
+    "postmortem": 3,
+}
+CHOICE_TEXT = {
+    "approve": "approve",
+    "commit": "commit",
+    "verdict": "final verdict",
+    "failing-tests": "failing tests",
+    "deploy": "record the deploy",
+    "validate": "validate in homolog",
+    "blocked": "blocked",
+}
+TERMINAL_PORT = 4318  # the studio the pane opens (its own key, kept in <config>/terminal-studio.json)
 
 
 # ---------------------------------------------------------------------------------------------- small helpers
@@ -120,8 +143,9 @@ def status_line(summary: dict, run: dict | None = None) -> str:
 # ------------------------------------------------------------------------------------------------------ board
 def board(c) -> dict:
     """Every card of the project with its four bars and what it waits for, the current sprint on top."""
-    from . import run_state
     from ...application.use_cases.developers import today
+    from . import run_state
+
     me = c.identity
     team = _team(c)
     usage = _usage_all(c)
@@ -138,32 +162,58 @@ def board(c) -> dict:
         name = str((team.get(owner) or {}).get("name") or created.get("actor") or "")
         situation = summary.get("situation") or "ready"
         if situation == "done" and current and sprint != current.id:
-            continue   # shipped in another sprint: not on this board
+            continue  # shipped in another sprint: not on this board
         group = GROUP_OF_PHASE.get(summary.get("phase") or "specify", 0)
         run = run_state(c, card) if situation == "agent" else None
         tokens = summary.get("tokens") or {}
-        spent = sum(int(tokens.get(k) or 0) for k in ("in", "out", "cacheRead", "cacheWrite")) + _tokens(usage.get(card) or {})
+        spent = sum(int(tokens.get(k) or 0) for k in ("in", "out", "cacheRead", "cacheWrite")) + _tokens(
+            usage.get(card) or {}
+        )
         if current and sprint == current.id:
             sprint_tokens += spent
             shipped += situation == "done"
-        cards.append({
-            "id": card, "title": summary.get("title") or card, "type": summary.get("type") or "feature",
-            "situation": situation, "group": group, "bars": bars(situation, group),
-            "status": status_line(summary, run), "sprint": sprint, "owner": owner, "ownerName": name,
-            "initials": initials(name, owner), "mine": bool(owner) and owner == me.user,
-            "age": age(summary.get("updatedAt") or created.get("ts")), "tokens": spent,
-        })
+        cards.append(
+            {
+                "id": card,
+                "title": summary.get("title") or card,
+                "type": summary.get("type") or "feature",
+                "situation": situation,
+                "group": group,
+                "bars": bars(situation, group),
+                "status": status_line(summary, run),
+                "sprint": sprint,
+                "owner": owner,
+                "ownerName": name,
+                "initials": initials(name, owner),
+                "mine": bool(owner) and owner == me.user,
+                "age": age(summary.get("updatedAt") or created.get("ts")),
+                "tokens": spent,
+            }
+        )
     order = {"you": 0, "blocked": 0, "agent": 1, "ready": 2, "done": 3}
     cards.sort(key=lambda x: (order.get(x["situation"], 2), x["id"]))
     head = None
     if current:
         in_sprint = [x for x in cards if x["sprint"] == current.id]
-        head = {"id": current.id, "name": current.name, "start": current.start, "end": current.end,
-                "day": current.day_of(day), "days": current.working_days(),
-                "open": sum(x["situation"] != "done" for x in in_sprint), "shipped": shipped, "tokens": sprint_tokens}
-    return {"me": me.user, "sprint": head, "cards": cards, "health": health(c),
-            "waiting": sum(x["situation"] in ("you", "blocked") for x in cards),
-            "running": sum(x["situation"] == "agent" for x in cards)}
+        head = {
+            "id": current.id,
+            "name": current.name,
+            "start": current.start,
+            "end": current.end,
+            "day": current.day_of(day),
+            "days": current.working_days(),
+            "open": sum(x["situation"] != "done" for x in in_sprint),
+            "shipped": shipped,
+            "tokens": sprint_tokens,
+        }
+    return {
+        "me": me.user,
+        "sprint": head,
+        "cards": cards,
+        "health": health(c),
+        "waiting": sum(x["situation"] in ("you", "blocked") for x in cards),
+        "running": sum(x["situation"] == "agent" for x in cards),
+    }
 
 
 def health(c) -> dict | None:
@@ -172,9 +222,12 @@ def health(c) -> dict | None:
     if status is None:
         return None
     keep = ("key", "name", "scope", "how", "fix", "detail")
-    return {"reasons": status["reasons"], "checked": status["checked"],
-            "pending": [{k: item.get(k, "") for k in keep} for item in status["pending"]],
-            "sprint": c.sprints().suggestion() if any(i["key"] == "sprint" for i in status["pending"]) else None}
+    return {
+        "reasons": status["reasons"],
+        "checked": status["checked"],
+        "pending": [{k: item.get(k, "") for k in keep} for item in status["pending"]],
+        "sprint": c.sprints().suggestion() if any(i["key"] == "sprint" for i in status["pending"]) else None,
+    }
 
 
 # ------------------------------------------------------------------------------------------------------- card
@@ -185,6 +238,7 @@ def _step_name(activity: dict) -> str:
 def card_view(c, card: str) -> dict:
     """The card's four parts with the steps of each (what ran, with model and time) and the gate, if any."""
     from . import brief, run_state
+
     summary = c.studio().summary(card)
     status = c.workflow_status().execute(card)
     events = c.events.read(card)
@@ -199,34 +253,57 @@ def card_view(c, card: str) -> dict:
         started, ended = parse_ts(a.get("started_at")), parse_ts(a.get("ts"))
         if started and ended:
             seconds = max(0, int((ended - started).total_seconds()))
-        latest[(where, name)] = {"name": name, "ok": bool(a.get("ok")), "model": str(a.get("model") or ""),
-                                 "seconds": seconds, "detail": str(a.get("step") or a.get("artifact") or "")}
+        latest[(where, name)] = {
+            "name": name,
+            "ok": bool(a.get("ok")),
+            "model": str(a.get("model") or ""),
+            "seconds": seconds,
+            "detail": str(a.get("step") or a.get("artifact") or ""),
+        }
     for (where, _), step in latest.items():
         steps[where].append(step)
     run = run_state(c, card)
     if run.get("running") and run.get("activity"):
-        steps[group].append({"name": str(run["activity"]), "running": True, "ok": False, "model": "", "seconds": None,
-                             "detail": ""})
+        steps[group].append(
+            {"name": str(run["activity"]), "running": True, "ok": False, "model": "", "seconds": None, "detail": ""}
+        )
     gate = summary.get("gate")
     sprint = card_sprint(events)
     calendar = c.sprints().calendar()
     from ...application.use_cases.developers import today
+
     current = calendar.get(sprint) if sprint else None
     out = {
-        "id": card, "title": summary.get("title"), "type": summary.get("type"), "size": summary.get("size"),
-        "situation": situation, "group": group, "bars": bars(situation, group), "status": status_line(summary, run),
-        "sprint": {"id": current.id, "name": current.name, "day": current.day_of(today(c.clock)),
-                   "days": current.working_days()} if current else None,
+        "id": card,
+        "title": summary.get("title"),
+        "type": summary.get("type"),
+        "size": summary.get("size"),
+        "situation": situation,
+        "group": group,
+        "bars": bars(situation, group),
+        "status": status_line(summary, run),
+        "sprint": {
+            "id": current.id,
+            "name": current.name,
+            "day": current.day_of(today(c.clock)),
+            "days": current.working_days(),
+        }
+        if current
+        else None,
         "tasks": (summary.get("facts") or {}).get("tasksTotal") or 0,
-        "groups": [{"key": key, "label": label, "steps": steps[i],
-                    "state": bars(situation, group)[i]} for i, (key, label, _) in enumerate(GROUPS)],
-        "gate": gate, "run": run, "blocked": summary.get("blocked"),
+        "groups": [
+            {"key": key, "label": label, "steps": steps[i], "state": bars(situation, group)[i]}
+            for i, (key, label, _) in enumerate(GROUPS)
+        ],
+        "gate": gate,
+        "run": run,
+        "blocked": summary.get("blocked"),
         "models": _models_for(c, group),
     }
     if gate:
         try:
             out["brief"] = brief(c, card)
-        except Exception:   # noqa: BLE001 - the card still shows without the brief
+        except Exception:
             out["brief"] = None
     return out
 
@@ -235,6 +312,7 @@ def _models_for(c, group: int) -> dict:
     """What the model picker of the Card tab shows: what Auto runs in the next steps, which models this Claude Code
     may use, and whether the developer asked to be asked at each run."""
     from ...domain.models import CATALOG, STEPS
+
     layers = c.model_policy
     upcoming = [skill for skill, part in STEPS if part >= group][:6]
     auto, seen = [], set()
@@ -244,15 +322,18 @@ def _models_for(c, group: int) -> dict:
             seen.add((skill, chosen.model))
             auto.append({"skill": skill, "model": chosen.model, "mine": chosen.rule.startswith("mine")})
     available = (c.model_settings.available() or {}).get("models") or {}
-    return {"auto": auto[:4],
-            "catalog": [{**m, "available": available.get(m["name"], {}).get("ok", True)} for m in CATALOG]}
+    return {
+        "auto": auto[:4],
+        "catalog": [{**m, "available": available.get(m["name"], {}).get("ok", True)} for m in CATALOG],
+    }
 
 
 # ------------------------------------------------------------------------------------------------------- runs
 def runs(c) -> dict:
     """What the agents are doing now (with the latest lines of the live log), what ran last, and who waits."""
-    from . import run_state
     from ...infrastructure.live_feed import history
+    from . import run_state
+
     root = c.config.root
     live, recent, waiting = [], [], []
     for card in c.repo.cards():
@@ -260,9 +341,17 @@ def runs(c) -> dict:
         journal = c.journal.read(card)
         done = [e for e in journal if e.get("type") == "activity_completed"]
         for a in done[-6:]:
-            recent.append({"card": card, "name": _step_name(a), "ok": bool(a.get("ok")), "ts": a.get("ts"),
-                           "age": age(a.get("ts")), "tokens": int(a.get("tokens_in") or 0) + int(a.get("tokens_out") or 0),
-                           "error": str(a.get("error") or "")[:120]})
+            recent.append(
+                {
+                    "card": card,
+                    "name": _step_name(a),
+                    "ok": bool(a.get("ok")),
+                    "ts": a.get("ts"),
+                    "age": age(a.get("ts")),
+                    "tokens": int(a.get("tokens_in") or 0) + int(a.get("tokens_out") or 0),
+                    "error": str(a.get("error") or "")[:120],
+                }
+            )
         if state.get("running"):
             started = next((e for e in reversed(journal) if e.get("type") == "workflow_started"), {})
             lines = []
@@ -272,8 +361,9 @@ def runs(c) -> dict:
                     text = f"{item.get('tool')} {item.get('detail') or ''}".strip()
                 if text:
                     lines.append(str(text).splitlines()[0][:110])
-            live.append({"card": card, "activity": state.get("activity"), "since": age(started.get("ts")),
-                         "lines": lines[-5:]})
+            live.append(
+                {"card": card, "activity": state.get("activity"), "since": age(started.get("ts")), "lines": lines[-5:]}
+            )
         else:
             questions = [q for q in c.list_questions().execute(card) if q.question.status == "open"]
             if questions:
@@ -301,6 +391,7 @@ def _numstat(panel_root: Path, staged: bool) -> dict[str, tuple[int, int]]:
 def git_view(c) -> dict:
     """Staged, changed and untracked files with their line counts, the branch, and the card waiting for a commit."""
     from ...infrastructure.git_panel import GitPanel
+
     root = c.config.root
     status = GitPanel(root).status()
     staged, changed = _numstat(root, True), _numstat(root, False)
@@ -311,13 +402,21 @@ def git_view(c) -> dict:
         except OSError:
             return 0
 
-    out = {"branch": status["branch"], "ahead": status["ahead"], "behind": status["behind"],
-           "upstream": status["upstream"],
-           "staged": [{**f, "added": staged.get(f["path"], (0, 0))[0], "removed": staged.get(f["path"], (0, 0))[1]}
-                      for f in status["staged"]],
-           "changed": [{**f, "added": changed.get(f["path"], (0, 0))[0], "removed": changed.get(f["path"], (0, 0))[1]}
-                       for f in status["changed"]],
-           "untracked": [{**f, "added": lines_of(f["path"]), "removed": 0} for f in status["untracked"]][:200]}
+    out = {
+        "branch": status["branch"],
+        "ahead": status["ahead"],
+        "behind": status["behind"],
+        "upstream": status["upstream"],
+        "staged": [
+            {**f, "added": staged.get(f["path"], (0, 0))[0], "removed": staged.get(f["path"], (0, 0))[1]}
+            for f in status["staged"]
+        ],
+        "changed": [
+            {**f, "added": changed.get(f["path"], (0, 0))[0], "removed": changed.get(f["path"], (0, 0))[1]}
+            for f in status["changed"]
+        ],
+        "untracked": [{**f, "added": lines_of(f["path"]), "removed": 0} for f in status["untracked"]][:200],
+    }
     pending = None
     for card in c.repo.cards():
         found = c.commit_changes().pending(card)
@@ -336,10 +435,17 @@ def diff(c, path: str, staged: bool, limit: int = 120) -> dict:
     if staged:
         args = ["git", "diff", "--cached", "--no-color", "--", path]
     else:
-        tracked = subprocess.run(["git", "ls-files", "--error-unmatch", "--", path], cwd=root, capture_output=True,
-                                 timeout=30).returncode == 0
-        args = ["git", "diff", "--no-color", "--", path] if tracked else \
-            ["git", "diff", "--no-color", "--no-index", "--", os.devnull, path]
+        tracked = (
+            subprocess.run(
+                ["git", "ls-files", "--error-unmatch", "--", path], cwd=root, capture_output=True, timeout=30
+            ).returncode
+            == 0
+        )
+        args = (
+            ["git", "diff", "--no-color", "--", path]
+            if tracked
+            else ["git", "diff", "--no-color", "--no-index", "--", os.devnull, path]
+        )
     try:
         text = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=30).stdout
     except (OSError, subprocess.TimeoutExpired) as error:
@@ -353,6 +459,7 @@ def git_action(c, action: str, paths: list[str], message: str = "") -> dict:
     """The developer's own source control from the pane: stage, unstage, discard, commit (closing the card's commit
     gate when one waits) and push. Agents never reach here (orch mod is refused to them)."""
     from ...infrastructure.git_panel import GitError, GitPanel
+
     panel = GitPanel(c.config.root)
     try:
         if action == "stage":
@@ -372,8 +479,18 @@ def git_action(c, action: str, paths: list[str], message: str = "") -> dict:
                     text = f"#{card} {text}"
             sha = panel.commit(text)
             if pending:
-                c.events.append(pending[0], {"ts": c.clock.now(), "type": "commit", "scope": pending[1].scope, "sha": sha,
-                                             "message": text, "by": c.vcs.user_name(), "via": "claude-code mod"})
+                c.events.append(
+                    pending[0],
+                    {
+                        "ts": c.clock.now(),
+                        "type": "commit",
+                        "scope": pending[1].scope,
+                        "sha": sha,
+                        "message": text,
+                        "by": c.vcs.user_name(),
+                        "via": "claude-code mod",
+                    },
+                )
             return {"done": f"committed {sha}: {text}", **git_view(c)}
         elif action == "push":
             branch = panel.push()
@@ -388,6 +505,7 @@ def git_action(c, action: str, paths: list[str], message: str = "") -> dict:
 # ------------------------------------------------------------------------------------------------------ usage
 def _period(c, period: str, start: str | None, end: str | None, sprint: str | None) -> tuple[dt.date, dt.date, str]:
     from ...application.use_cases.developers import today
+
     day = today(c.clock)
     if period == "today":
         return day, day, "today"
@@ -411,8 +529,9 @@ def _period(c, period: str, start: str | None, end: str | None, sprint: str | No
     return chosen.first, chosen.last, chosen.id
 
 
-def usage(c, period: str = "sprint", start: str | None = None, end: str | None = None,
-          sprint: str | None = None) -> dict:
+def usage(
+    c, period: str = "sprint", start: str | None = None, end: str | None = None, sprint: str | None = None
+) -> dict:
     """Tokens in a period: the agents (from the runs), the developer's own terminal turns (by day, local) and the
     decisions made in the pane (no tokens), with totals by card, by step and per day."""
     first, last, label = _period(c, period, start, end, sprint)
@@ -429,8 +548,12 @@ def usage(c, period: str = "sprint", start: str | None = None, end: str | None =
             when = parse_ts(a.get("ts"))
             if not when or not first <= when.date() <= last:
                 continue
-            n = int(a.get("tokens_in") or 0) + int(a.get("tokens_out") or 0) + int(a.get("cache_read") or 0) + \
-                int(a.get("cache_write") or 0)
+            n = (
+                int(a.get("tokens_in") or 0)
+                + int(a.get("tokens_out") or 0)
+                + int(a.get("cache_read") or 0)
+                + int(a.get("cache_write") or 0)
+            )
             agents += n
             runs_seen += 1
             by_card[card] = by_card.get(card, 0) + n
@@ -450,25 +573,54 @@ def usage(c, period: str = "sprint", start: str | None = None, end: str | None =
     ids = [s.id for s in calendar.sprints]
     index = ids.index(label) if label in ids else -1
     from ...application.use_cases.developers import today
-    return {"period": period, "label": label, "start": first.isoformat(), "end": last.isoformat(),
-            "sprint": _sprint_numbers(c, label) if period == "sprint" and label in ids else None,
-            "today": today(c.clock).isoformat(),
-            "previous": ids[index - 1] if index > 0 else None,
-            "next": ids[index + 1] if 0 <= index < len(ids) - 1 else None,
-            "total": agents + terminal, "agents": agents, "terminal": terminal, "decisions": decisions,
-            "runs": runs_seen, "cards": len(by_card),
-            "byCard": sorted(({"card": k, "tokens": v} for k, v in by_card.items()), key=lambda x: -x["tokens"]),
-            "byStep": sorted(({"step": k, "tokens": v} for k, v in by_step.items()), key=lambda x: -x["tokens"]),
-            "perDay": [{"day": d, **v} for d, v in per_day.items() if dt.date.fromisoformat(d).weekday() < 5
-                       or v["agents"] or v["terminal"]]}
+
+    return {
+        "period": period,
+        "label": label,
+        "start": first.isoformat(),
+        "end": last.isoformat(),
+        "sprint": _sprint_numbers(c, label) if period == "sprint" and label in ids else None,
+        "today": today(c.clock).isoformat(),
+        "previous": ids[index - 1] if index > 0 else None,
+        "next": ids[index + 1] if 0 <= index < len(ids) - 1 else None,
+        "total": agents + terminal,
+        "agents": agents,
+        "terminal": terminal,
+        "decisions": decisions,
+        "runs": runs_seen,
+        "cards": len(by_card),
+        "byCard": sorted(({"card": k, "tokens": v} for k, v in by_card.items()), key=lambda x: -x["tokens"]),
+        "byStep": sorted(({"step": k, "tokens": v} for k, v in by_step.items()), key=lambda x: -x["tokens"]),
+        "perDay": [
+            {"day": d, **v}
+            for d, v in per_day.items()
+            if dt.date.fromisoformat(d).weekday() < 5 or v["agents"] or v["terminal"]
+        ],
+    }
 
 
 def _sprint_numbers(c, sprint_id: str) -> dict:
     """The same numbers as the studio's Sprints screen, for the Usage tab of a sprint."""
     from ..sprint_report import report
+
     s = report(c, sprint_id)["sprint"]
-    keep = ("name", "goal", "state", "day", "workingDays", "cards", "shipped", "waiting", "agents", "carried",
-            "firstTime", "decided", "cycleDays", "cost", "parts")
+    keep = (
+        "name",
+        "goal",
+        "state",
+        "day",
+        "workingDays",
+        "cards",
+        "shipped",
+        "waiting",
+        "agents",
+        "carried",
+        "firstTime",
+        "decided",
+        "cycleDays",
+        "cost",
+        "parts",
+    )
     out = {k: s.get(k) for k in keep}
     out["open"] = [p["open"] for p in s.get("burndown") or [] if p["open"] is not None]
     return out
@@ -484,7 +636,7 @@ def _answers(port: int, token: str) -> bool:
         request = urllib.request.Request(f"http://127.0.0.1:{port}/api/projects", headers={"X-Orch-Token": token})
         with urllib.request.urlopen(request, timeout=2) as response:
             return response.status == 200
-    except Exception:   # noqa: BLE001 - not up, or another program on the port
+    except Exception:
         return False
 
 
@@ -497,8 +649,13 @@ def _port_free(port: int) -> bool:
             return False
 
 
-VIEW_PATH = {"board": "", "card": "/c/{card}", "runs": "/c/{card}/live", "commit": "/files?panel=git",
-             "usage": "/c/{card}/review"}
+VIEW_PATH = {
+    "board": "",
+    "card": "/c/{card}",
+    "runs": "/c/{card}/live",
+    "commit": "/files?panel=git",
+    "usage": "/c/{card}/review",
+}
 
 
 def _view_path(pid: str, view: str, card: str | None) -> str:
@@ -520,10 +677,13 @@ def open_in_app(c, view: str = "board", card: str | None = None) -> dict | None:
     """macOS with the Orch Studio app installed: the app opens on the view (orchstudio://open?path=...), starting its own
     server when it is not running. None when there is no app (or it cannot take the link): the browser opens instead."""
     import urllib.parse
+
     from ...infrastructure.workspace import ProjectRegistry, config_home
+
     if sys.platform != "darwin" or c.env.get("ORCH_STUDIO_BROWSER"):
         return None
     from ..desktop import APP_NAME, app_path
+
     app = next((p for p in (app_path(), Path("/Applications") / f"{APP_NAME}.app") if p.exists()), None)
     if app is None or _launcher_only(app):
         return None
@@ -547,7 +707,9 @@ def open_studio(c, view: str = "board", card: str | None = None, launch: bool = 
     import secrets
     import time
     import webbrowser
+
     from ...infrastructure.workspace import ProjectRegistry, config_home
+
     home = config_home(c.env)
     try:
         saved = json.loads(_studio_file(home).read_text(encoding="utf-8"))
@@ -567,10 +729,21 @@ def open_studio(c, view: str = "board", card: str | None = None, launch: bool = 
         flags = {"start_new_session": True} if os.name != "nt" else {"creationflags": 0x00000008}
         package = str(Path(__file__).resolve().parents[3])
         env["PYTHONPATH"] = package + os.pathsep + env.get("PYTHONPATH", "")
-        argv = [sys.executable, "-c", "import sys; from orchstudio.interface.cli import main; sys.exit(main(sys.argv[1:]))",
-                "serve", "--no-open", "--port", str(port), "--project", str(c.config.root)]
+        argv = [
+            sys.executable,
+            "-c",
+            "import sys; from orchstudio.interface.cli import main; sys.exit(main(sys.argv[1:]))",
+            "serve",
+            "--no-open",
+            "--port",
+            str(port),
+            "--project",
+            str(c.config.root),
+        ]
         with log.open("ab") as out:
-            subprocess.Popen(argv, cwd=c.config.root, env=env, stdout=out, stderr=out, stdin=subprocess.DEVNULL, **flags)
+            subprocess.Popen(
+                argv, cwd=c.config.root, env=env, stdout=out, stderr=out, stdin=subprocess.DEVNULL, **flags
+            )
         home.mkdir(parents=True, exist_ok=True)
         _studio_file(home).write_text(json.dumps({"port": port, "token": token}), encoding="utf-8")
         started = True

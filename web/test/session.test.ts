@@ -16,7 +16,7 @@ test("a chat splits into turns: what the developer asked and what the agent did 
   assert.equal(t[0]!.ask?.text, "extraia o método");
   assert.equal(t[0]!.agent.length, 2);
   assert.equal(t[0]!.end?.cost, 0.02);
-  assert.equal(t[1]!.end, null);   // still running
+  assert.equal(t[1]!.end, null); // still running
 });
 
 test("a commit message links to its card or session and to the ids it cites", async () => {

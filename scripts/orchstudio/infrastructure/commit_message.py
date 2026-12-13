@@ -7,6 +7,7 @@ The pattern: the trace prefix, then one short line in Portuguese saying what the
 The line comes from a quick, cheap model reading the diff; without an agent, it lists what changed.
 Only text comes back: the developer reviews it and commits.
 """
+
 from __future__ import annotations
 
 import json
@@ -51,15 +52,24 @@ def clean(line: str) -> str:
     return line.rstrip(".")[:100]
 
 
-def suggest(root: Path, agent_command: list[str], env: dict, session: str | None = None,
-            pending: list[str] | None = None, timeout: int = 90) -> dict:
+def suggest(
+    root: Path,
+    agent_command: list[str],
+    env: dict,
+    session: str | None = None,
+    pending: list[str] | None = None,
+    timeout: int = 90,
+) -> dict:
     panel = GitPanel(root)
     files, diff = panel.diff_for_message()
     if not files:
         return {"message": "", "prefix": "", "generated": False, "error": "nothing changed"}
     branch = panel.status()["branch"]
     prefix = prefix_for(session, pending or [], branch)
-    line, generated = _ask(root, agent_command, env, PROMPT.format(files=", ".join(files[:40]), diff=diff), timeout), True
+    line, generated = (
+        _ask(root, agent_command, env, PROMPT.format(files=", ".join(files[:40]), diff=diff), timeout),
+        True,
+    )
     if not line:
         line, generated = fallback(files), False
     return {"message": prefix + line, "prefix": prefix, "generated": generated, "error": ""}
@@ -70,15 +80,46 @@ def _ask(root: Path, command: list[str], env: dict, prompt: str, timeout: int) -
     if not command:
         return ""
     if Path(command[0]).name == "claude":
-        argv = [command[0], "-p", prompt, "--output-format", "json", "--model", "haiku", "--max-turns", "1",
-                "--disallowedTools", "Bash", "Edit", "Write", "MultiEdit", "NotebookEdit", "WebFetch", "WebSearch"]
-    else:   # another agent command (the tests' stand-in): the configured command with the prompt in place
-        argv = [part.format(prompt=prompt, skill="commit-message", card="commit-message", step="", mode="", model="haiku")
-                for part in command]
+        argv = [
+            command[0],
+            "-p",
+            prompt,
+            "--output-format",
+            "json",
+            "--model",
+            "haiku",
+            "--max-turns",
+            "1",
+            "--disallowedTools",
+            "Bash",
+            "Edit",
+            "Write",
+            "MultiEdit",
+            "NotebookEdit",
+            "WebFetch",
+            "WebSearch",
+        ]
+    else:  # another agent command (the tests' stand-in): the configured command with the prompt in place
+        argv = [
+            part.format(prompt=prompt, skill="commit-message", card="commit-message", step="", mode="", model="haiku")
+            for part in command
+        ]
     try:
-        done = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL,
-                              env={**env, "ORCH_AGENT": "1", "ORCH_CARD": "commit-message", "ORCH_SKILL": "commit-message",
-                                   "ORCH_PROMPT": prompt})
+        done = subprocess.run(
+            argv,
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            stdin=subprocess.DEVNULL,
+            env={
+                **env,
+                "ORCH_AGENT": "1",
+                "ORCH_CARD": "commit-message",
+                "ORCH_SKILL": "commit-message",
+                "ORCH_PROMPT": prompt,
+            },
+        )
     except (OSError, subprocess.TimeoutExpired):
         return ""
     if done.returncode != 0:

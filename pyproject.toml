@@ -7,8 +7,14 @@ name = "orch-studio"
 dynamic = ["version"]
 description = "CLI orch: motor determinístico do fluxo de desenvolvimento com skills"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.9",
+]
 
 [project.scripts]
 orch = "orchstudio.interface.cli:main"
@@ -30,3 +36,49 @@ include = ["orchstudio*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "orchstudio.VERSION" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = ["-q"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = [
+  "E402",
+  "E501",
+  "E731",
+  "E741",
+  "B007",
+  "B008",
+  "B017",
+  "B023",
+  "BLE001",
+  "PLW1510",
+  "RUF001",
+  "RUF005",
+  "RUF012",
+  "RUF015",
+  "RUF059",
+  "SIM105",
+  "SIM108",
+  "S110",
+  "S112",
+  "TRY004",
+  "UP042",
+  "F841",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLW1510"]
+"scripts/orchstudio/interface/cli.py" = ["E402"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"

@@ -3,7 +3,15 @@ import { TerminalHub } from "./terminals.ts";
 import type { CardDetail, CardSummary } from "../domain/card.ts";
 import type { Project, ProjectSummary } from "../domain/project.ts";
 import { NO_KNOWLEDGE, type Knowledge, type KnowledgeAction } from "../domain/knowledge.ts";
-import { ApiError, type CardAction, type Deploy, type LiveEvents, type LiveItem, type NewCard, type StudioApi } from "./ports.ts";
+import {
+  ApiError,
+  type CardAction,
+  type Deploy,
+  type LiveEvents,
+  type LiveItem,
+  type NewCard,
+  type StudioApi,
+} from "./ports.ts";
 import { Store } from "./store.ts";
 import type { Health } from "../domain/health.ts";
 import type { Profile } from "../domain/profile.ts";
@@ -21,34 +29,55 @@ export interface StudioState {
   board: CardSummary[];
   boardLoading: boolean;
   cards: Record<string, CardDetail>;
-  live: Record<string, LiveItem[]>;     // agent output per card, newest last
+  live: Record<string, LiveItem[]>; // agent output per card, newest last
   connected: boolean;
-  busy: string | null;                  // the action in flight, to disable its button
+  busy: string | null; // the action in flight, to disable its button
   toasts: Toast[];
-  version: string;                      // of the orch behind this studio
-  knowledge: Knowledge;                 // ADRs, rules and memories of the open project
-  summaries: Record<string, ProjectSummary>;   // per project: the numbers of its card on the Projects screen
-  health: Record<string, Health>;       // per project: orch doctor's latest view (orch runs nothing while it is not ok)
-  locked: number;                       // when the server last refused an action for pending items (423)
-  profile: Profile | null;              // the developer, from git, and the avatar
+  version: string; // of the orch behind this studio
+  knowledge: Knowledge; // ADRs, rules and memories of the open project
+  summaries: Record<string, ProjectSummary>; // per project: the numbers of its card on the Projects screen
+  health: Record<string, Health>; // per project: orch doctor's latest view (orch runs nothing while it is not ok)
+  locked: number; // when the server last refused an action for pending items (423)
+  profile: Profile | null; // the developer, from git, and the avatar
 }
 
 const MAX_LIVE = 800;
 
 export class Studio {
   readonly store = new Store<StudioState>({
-    projects: [], board: [], boardLoading: false, cards: {}, live: {}, connected: false, busy: null, toasts: [], version: "", knowledge: NO_KNOWLEDGE,
-    health: {}, summaries: {}, locked: 0, profile: null,
+    projects: [],
+    board: [],
+    boardLoading: false,
+    cards: {},
+    live: {},
+    connected: false,
+    busy: null,
+    toasts: [],
+    version: "",
+    knowledge: NO_KNOWLEDGE,
+    health: {},
+    summaries: {},
+    locked: 0,
+    profile: null,
   });
   private toastId = 0;
   private refreshTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   readonly terminals: TerminalHub;
-  constructor(readonly api: StudioApi, private readonly events: LiveEvents) { this.terminals = new TerminalHub(api); }
+  constructor(
+    readonly api: StudioApi,
+    private readonly events: LiveEvents,
+  ) {
+    this.terminals = new TerminalHub(api);
+  }
 
   // ------------------------------------------------------------------------------------------- projects
   async loadSession(): Promise<void> {
-    try { this.store.set({ version: (await this.api.session()).version }); } catch { /* shown as unknown */ }
+    try {
+      this.store.set({ version: (await this.api.session()).version });
+    } catch {
+      /* shown as unknown */
+    }
   }
 
   async loadProjects(): Promise<void> {
@@ -64,12 +93,15 @@ export class Studio {
   }
 
   async prepareProject(pid: string): Promise<boolean> {
-    return !!await this.attempt("prepare", async () => {
+    return !!(await this.attempt("prepare", async () => {
       const status = await this.api.prepareProject(pid);
       await this.loadProjects();
-      this.toast("ok", status.running ? "Projeto preparado; o Claude está lendo o código" : "Projeto preparado para o orch");
+      this.toast(
+        "ok",
+        status.running ? "Projeto preparado; o Claude está lendo o código" : "Projeto preparado para o orch",
+      );
       return true;
-    });
+    }));
   }
 
   async forgetProject(pid: string): Promise<void> {
@@ -110,28 +142,40 @@ export class Studio {
     try {
       const { items } = await this.api.live(pid, card);
       this.store.set((s) => ({ live: { ...s.live, [card]: items.slice(-MAX_LIVE) } }));
-    } catch { /* the stream still brings what comes next */ }
+    } catch {
+      /* the stream still brings what comes next */
+    }
   }
 
   /** Board and card stay current: every journal line the server pushes schedules one refresh. */
   watch(pid: string, card: string | null): () => void {
-    return this.events.subscribe(pid, card, (item) => {
-      if (item.kind === "agent") {
-        this.store.set((s) => ({ live: { ...s.live, [item.card]: [...(s.live[item.card] ?? []), item].slice(-MAX_LIVE) } }));
-        if (item.event !== "result" && item.event !== "start") return;
-      }
-      this.scheduleRefresh(pid, card ?? null, item.card);
-    }, (connected) => this.store.set({ connected }));
+    return this.events.subscribe(
+      pid,
+      card,
+      (item) => {
+        if (item.kind === "agent") {
+          this.store.set((s) => ({
+            live: { ...s.live, [item.card]: [...(s.live[item.card] ?? []), item].slice(-MAX_LIVE) },
+          }));
+          if (item.event !== "result" && item.event !== "start") return;
+        }
+        this.scheduleRefresh(pid, card ?? null, item.card);
+      },
+      (connected) => this.store.set({ connected }),
+    );
   }
 
   private scheduleRefresh(pid: string, watching: string | null, changed: string): void {
     const key = watching ?? "board";
     clearTimeout(this.refreshTimers.get(key));
-    this.refreshTimers.set(key, setTimeout(() => {
-      if (watching) void this.loadCard(pid, watching);
-      else void this.loadBoard(pid);
-      void changed;
-    }, 400));
+    this.refreshTimers.set(
+      key,
+      setTimeout(() => {
+        if (watching) void this.loadCard(pid, watching);
+        else void this.loadBoard(pid);
+        void changed;
+      }, 400),
+    );
   }
 
   async createCard(pid: string, card: NewCard): Promise<CardSummary | null> {
@@ -145,8 +189,15 @@ export class Studio {
 
   // ------------------------------------------------------------------------------------------- decisions
   /** Every decision goes through here; with `andRun` the agents continue right after it. */
-  async act(pid: string, card: string, action: CardAction, body: Record<string, unknown> = {}, andRun = false,
-            message?: string, vars?: Record<string, string | number>): Promise<boolean> {
+  async act(
+    pid: string,
+    card: string,
+    action: CardAction,
+    body: Record<string, unknown> = {},
+    andRun = false,
+    message?: string,
+    vars?: Record<string, string | number>,
+  ): Promise<boolean> {
     const ok = await this.attempt(action, async () => {
       await this.api.act(pid, card, action, body);
       if (andRun) await this.api.act(pid, card, "run");
@@ -176,22 +227,44 @@ export class Studio {
 
   verdict(pid: string, card: string, verdict: string, reason: string) {
     return this.act(pid, card, "verdict", { verdict, reason }).then(async (ok) =>
-      ok ? this.approve(pid, card, ["signoff"], true) : false);
+      ok ? this.approve(pid, card, ["signoff"], true) : false,
+    );
   }
 
   decideFinding(pid: string, card: string, finding: string, decision: "fix" | "accept", reason: string) {
-    return this.act(pid, card, decision, { findings: [finding], reason }, decision === "fix",
-      decision === "fix" ? "{finding} vai para o build" : "{finding} aceito", { finding });
+    return this.act(
+      pid,
+      card,
+      decision,
+      { findings: [finding], reason },
+      decision === "fix",
+      decision === "fix" ? "{finding} vai para o build" : "{finding} aceito",
+      { finding },
+    );
   }
 
   deploy(pid: string, card: string, deploy: Deploy) {
-    return this.act(pid, card, "deploy", { ...deploy }, deploy.env === "production",
-      deploy.env === "homolog" ? "Publicado em homologação: {version}" : "Publicado em produção: {version}", { version: deploy.version });
+    return this.act(
+      pid,
+      card,
+      "deploy",
+      { ...deploy },
+      deploy.env === "production",
+      deploy.env === "homolog" ? "Publicado em homologação: {version}" : "Publicado em produção: {version}",
+      { version: deploy.version },
+    );
   }
 
   validate(pid: string, card: string, items: string[], ok: boolean, evidence: string, note: string) {
-    return this.act(pid, card, "validate", { items, ok, evidence, note }, false,
-      ok ? "{n} item(ns) validado(s)" : "Falha registrada", { n: items.length });
+    return this.act(
+      pid,
+      card,
+      "validate",
+      { items, ok, evidence, note },
+      false,
+      ok ? "{n} item(ns) validado(s)" : "Falha registrada",
+      { n: items.length },
+    );
   }
 
   /** Starts the agents; the model of each step follows Settings › Models. */
@@ -236,11 +309,20 @@ export class Studio {
 
   // ------------------------------------------------------------------------------------------- knowledge
   async loadKnowledge(pid: string): Promise<void> {
-    try { this.store.set({ knowledge: await this.api.knowledge(pid) }); } catch (error) { this.fail(error); }
+    try {
+      this.store.set({ knowledge: await this.api.knowledge(pid) });
+    } catch (error) {
+      this.fail(error);
+    }
   }
 
-  async knowledgeAct(pid: string, action: KnowledgeAction, body: Record<string, unknown> = {}, message?: string,
-                     vars?: Record<string, string | number>): Promise<boolean> {
+  async knowledgeAct(
+    pid: string,
+    action: KnowledgeAction,
+    body: Record<string, unknown> = {},
+    message?: string,
+    vars?: Record<string, string | number>,
+  ): Promise<boolean> {
     const done = await this.attempt(`knowledge:${action}`, async () => {
       this.store.set({ knowledge: await this.api.knowledgeAction(pid, action, body) });
       if (message) this.toast("ok", message, undefined, vars);
@@ -266,7 +348,9 @@ export class Studio {
       const summary = await this.api.summary(pid);
       this.store.set((s) => ({ summaries: { ...s.summaries, [pid]: summary } }));
       return summary;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 
   async loadHealth(pid: string): Promise<Health | null> {
@@ -274,7 +358,9 @@ export class Studio {
       const health = await this.api.health(pid);
       this.store.set((s) => ({ health: { ...s.health, [pid]: health } }));
       return health;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 
   /** Runs orch doctor (fix: also what it can solve; only: just these items; accept: suggestions the developer took). */
@@ -292,7 +378,9 @@ export class Studio {
       const profile = await this.api.profile(pid);
       this.store.set({ profile });
       return profile;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 
   async saveProfile(body: Record<string, unknown>): Promise<Profile | null> {
@@ -306,7 +394,7 @@ export class Studio {
 
   private fail(error: unknown): void {
     if (error instanceof ApiError && error.status === 423) {
-      this.store.set({ locked: Date.now() });   // the app reloads the pending items and shows them
+      this.store.set({ locked: Date.now() }); // the app reloads the pending items and shows them
       return;
     }
     if (error instanceof ApiError) this.toast("error", error.message, error.detail);

@@ -2,6 +2,7 @@
 
 Each test name starts with the test case id (TEST-n), which is how the engine links it to the test plan.
 """
+
 import json
 import os
 import time
@@ -49,6 +50,9 @@ for name, call, expected in SCENARIOS:
 Path("reports").mkdir(exist_ok=True)
 Path("reports/it.xml").write_text(
     f'<testsuites><testsuite name="PaymentLimitIT" tests="{len(rows)}" failures="{failures}">'
-    + "".join(rows) + "</testsuite></testsuites>", encoding="utf-8")
+    + "".join(rows)
+    + "</testsuite></testsuites>",
+    encoding="utf-8",
+)
 print(f"{len(rows)} scenario(s), {failures} failure(s)")
 raise SystemExit(1 if failures else 0)

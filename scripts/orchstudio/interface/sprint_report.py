@@ -3,6 +3,7 @@ approved the first time, what it cost, how long cards took and how many stayed o
 
 Everything is read from the cards (their events and the board summary): nothing here is stored.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -43,17 +44,27 @@ def _card(c, summary: dict, events: list[dict], team: dict) -> dict:
     tokens = summary.get("tokens") or {}
     gate = summary.get("gate") or {}
     return {
-        "id": summary["id"], "title": summary.get("title") or summary["id"], "type": summary.get("type") or "feature",
-        "situation": situation, "part": PARTS[GROUP_OF_PHASE.get(summary.get("phase") or "specify", 0)],
-        "phase": summary.get("phase") or "specify", "gate": gate.get("name") or "", "choice": gate.get("choice") or "",
-        "openQuestions": len(gate.get("openQuestions") or []), "blocked": summary.get("blocked") or "",
+        "id": summary["id"],
+        "title": summary.get("title") or summary["id"],
+        "type": summary.get("type") or "feature",
+        "situation": situation,
+        "part": PARTS[GROUP_OF_PHASE.get(summary.get("phase") or "specify", 0)],
+        "phase": summary.get("phase") or "specify",
+        "gate": gate.get("name") or "",
+        "choice": gate.get("choice") or "",
+        "openQuestions": len(gate.get("openQuestions") or []),
+        "blocked": summary.get("blocked") or "",
         "blockedDetail": summary.get("blockedDetail") or "",
-        "owner": owner, "ownerName": name, "initials": initials(name, owner),
-        "createdAt": str(created.get("ts") or ""), "doneAt": done_at,
+        "owner": owner,
+        "ownerName": name,
+        "initials": initials(name, owner),
+        "createdAt": str(created.get("ts") or ""),
+        "doneAt": done_at,
         "from": str(moved_in.get("previous") or "") if moved_in else "",
         "cost": float(summary.get("cost") or 0),
         "tokens": sum(int(tokens.get(k) or 0) for k in ("in", "out", "cacheRead", "cacheWrite")),
-        "first": first, "decided": decided,
+        "first": first,
+        "decided": decided,
         "deciders": _deciders(events, team),
     }
 
@@ -82,13 +93,16 @@ def _numbers(sprint, cards: list[dict], day: dt.date) -> dict:
         if a and b:
             cycles.append((b - a).total_seconds() / 86400)
     return {
-        "cards": len(cards), "shipped": len(shipped),
+        "cards": len(cards),
+        "shipped": len(shipped),
         "waiting": sum(x["situation"] in ("you", "blocked") for x in cards),
         "agents": sum(x["situation"] == "agent" for x in cards),
         "carried": sum(1 for x in cards if x["from"]),
-        "firstTime": first, "decided": decided,
+        "firstTime": first,
+        "decided": decided,
         "cycleDays": round(sum(cycles) / len(cycles), 1) if cycles else None,
-        "cost": round(sum(x["cost"] for x in cards), 2), "tokens": sum(x["tokens"] for x in cards),
+        "cost": round(sum(x["cost"] for x in cards), 2),
+        "tokens": sum(x["tokens"] for x in cards),
         "parts": {p: sum(1 for x in cards if x["part"] == p and x["situation"] != "done") for p in PARTS},
     }
 
@@ -102,8 +116,11 @@ def _burndown(sprint, cards: list[dict], day: dt.date) -> list[dict]:
         ideal = round(total - total * i / max(1, len(dates) - 1), 2)
         point = {"day": d.isoformat(), "ideal": ideal, "open": None}
         if d <= day:
-            point["open"] = sum(1 for x in cards
-                                if (_day(x["createdAt"]) or dates[0]) <= d and not (x["doneAt"] and _day(x["doneAt"]) <= d))
+            point["open"] = sum(
+                1
+                for x in cards
+                if (_day(x["createdAt"]) or dates[0]) <= d and not (x["doneAt"] and _day(x["doneAt"]) <= d)
+            )
         out.append(point)
     return out
 
@@ -111,8 +128,15 @@ def _burndown(sprint, cards: list[dict], day: dt.date) -> list[dict]:
 def _developers(cards: list[dict]) -> list[dict]:
     """Who created cards of the sprint (their cards, what shipped, what they cost) and who decided on them."""
     developers: dict[str, dict] = {}
-    blank = lambda user, name, ini: {"user": user, "name": name or user, "initials": ini, "cards": 0, "shipped": 0,
-                                     "cost": 0.0, "decisions": 0}
+    blank = lambda user, name, ini: {
+        "user": user,
+        "name": name or user,
+        "initials": ini,
+        "cards": 0,
+        "shipped": 0,
+        "cost": 0.0,
+        "decisions": 0,
+    }
     for x in cards:
         key = x["owner"] or x["ownerName"] or "?"
         p = developers.setdefault(key, blank(x["owner"], x["ownerName"], x["initials"]))
@@ -136,6 +160,7 @@ def state(sprint, day: dt.date) -> str:
 def report(c, sprint_id: str | None = None) -> dict:
     """Every sprint with its numbers; with sprint_id, that one in full (cards, days, developers)."""
     from .claude_mod.pane import _team
+
     day = today(c.clock)
     calendar = c.sprints().calendar()
     team = _team(c)
@@ -151,21 +176,32 @@ def report(c, sprint_id: str | None = None) -> dict:
     sprints = []
     for s in calendar.sprints:
         cards = by_sprint.get(s.id, [])
-        item = {**s.to_dict(), "off": list(s.off), "workingDays": s.working_days(), "day": s.day_of(day),
-                "state": state(s, day), "cardIds": sorted(x["id"] for x in cards), **_numbers(s, cards, day)}
+        item = {
+            **s.to_dict(),
+            "off": list(s.off),
+            "workingDays": s.working_days(),
+            "day": s.day_of(day),
+            "state": state(s, day),
+            "cardIds": sorted(x["id"] for x in cards),
+            **_numbers(s, cards, day),
+        }
         if s.id == sprint_id or (sprint_id is None and current and s.id == current.id):
             item["burndown"] = _burndown(s, cards, day)
             item["developers"] = _developers(cards)
             if s.id == sprint_id:
                 item["items"] = sorted(cards, key=lambda x: (x["situation"] == "done", x["id"]))
         sprints.append(item)
-    out = {"today": day.isoformat(), "current": current.id if current else None,
-           "next": {"id": following[0], "start": following[1].isoformat(), "days": following[2]},
-           "sprints": list(reversed(sprints))}   # newest first, as the screen lists them
+    out = {
+        "today": day.isoformat(),
+        "current": current.id if current else None,
+        "next": {"id": following[0], "start": following[1].isoformat(), "days": following[2]},
+        "sprints": list(reversed(sprints)),
+    }  # newest first, as the screen lists them
     if sprint_id is not None:
         found = next((x for x in sprints if x["id"] == sprint_id), None)
         if found is None:
             from ..application.errors import FlowError
+
             raise FlowError(f"no sprint {sprint_id}")
         out["sprint"] = found
     return out

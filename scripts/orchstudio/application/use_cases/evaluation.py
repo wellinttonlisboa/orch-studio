@@ -1,4 +1,5 @@
 """Offline evaluation of skill versions against reference artifacts."""
+
 from __future__ import annotations
 
 import statistics
@@ -20,10 +21,20 @@ class CompareWithReference:
         ref, cand = self._parser.parse_file(reference), self._parser.parse_file(candidate)
         kind = artifact_kind(str(cand.get("artifact") or ref.get("artifact") or ""))
         headings = self._templates.headings().get(ARTIFACT_FILES[kind], []) if kind else []
-        result = score(ref, cand, headings, self._parser.body_without_comments(reference),
-                       self._parser.body_without_comments(candidate))
-        record = {"ts": self._clock.now(), "case": case or reference.parent.name, "skill": skill,
-                  "skill_version": version, **result.as_dict()}
+        result = score(
+            ref,
+            cand,
+            headings,
+            self._parser.body_without_comments(reference),
+            self._parser.body_without_comments(candidate),
+        )
+        record = {
+            "ts": self._clock.now(),
+            "case": case or reference.parent.name,
+            "skill": skill,
+            "skill_version": version,
+            **result.as_dict(),
+        }
         self._store.append(record)
         return record
 
