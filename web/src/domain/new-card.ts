@@ -1,14 +1,16 @@
+import type { I18nKey } from "../ui/i18n/index.ts";
+import { t } from "../ui/i18n/index.ts";
 import type { CardType } from "./card.ts";
 
 export type NewCardSource = "write" | "tracker";
 export type NewCardSeverity = "auto" | "S1" | "S2" | "S3" | "S4";
 
-export const SEVERITY_LABELS: Record<NewCardSeverity, string> = {
-  auto: "O modelo escolhe",
-  S1: "crítica",
-  S2: "alta",
-  S3: "média",
-  S4: "baixa",
+export const SEVERITY_LABELS: Record<NewCardSeverity, I18nKey> = {
+  auto: "ui.let.the.model.choose",
+  S1: "ui.domain.severity.critical",
+  S2: "ui.high.need",
+  S3: "ui.medium.need",
+  S4: "ui.low.need",
 };
 
 export interface TrackerSearchItem {
@@ -32,5 +34,5 @@ export function suggestCardId(existing: string[], trackerKey: string | null, pat
 export function sprintEndHint(end: string): string {
   if (!end) return "";
   const [y, m, d] = end.split("-");
-  return y && m && d ? `Termina em ${d}/${m}` : "";
+  return y && m && d ? t("ui.domain.sprint.endsOn", { day: d, month: m }) : "";
 }

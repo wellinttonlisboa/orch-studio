@@ -56,7 +56,7 @@ test("each gate becomes the decision of its own screen", () => {
   const decision = pendingDecision(prompts)!;
   assert.deepEqual(
     [decision.kind, decision.screen, decisionLabel(decision)],
-    ["approve", "prompts", "Aprovar prompts"],
+    ["approve", "prompts", "ui.approve.prompts"],
   );
   const homolog = card({ phase: "homolog", gate: { ...card().gate!, name: "homolog", choice: "deploy", waiting: [] } });
   assert.equal(pendingDecision(homolog)?.kind, "deploy-homolog");

@@ -75,8 +75,8 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
           />
         </span>
         <div className="min-w-0">
-          <b className="text-sm text-text">{head.title}</b>
-          <p className="text-[12.5px] text-muted">{head.text}</p>
+          <b className="text-sm text-text">{tr(head.title, head.titleVars)}</b>
+          <p className="text-[12.5px] text-muted">{tr(head.text, head.textVars)}</p>
         </div>
       </div>
       <DoctorChecksTable pid={project.id} health={health} />

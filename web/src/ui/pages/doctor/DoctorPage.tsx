@@ -77,7 +77,7 @@ export function DoctorPage({ project }: { project: Project }) {
           )}
         </>
       )}
-      {head.title.startsWith("Falta o contexto") && (
+      {head.title === "ui.the.project.s.context.is.missing" && (
         <Button
           variant="primary"
           size={36}

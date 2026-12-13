@@ -1,5 +1,7 @@
 // The card as the developer sees it: a change on its way from refinement to production.
 // Pure model and rules, no I/O. The infrastructure maps the API into these types.
+import type { I18nKey } from "../ui/i18n/index.ts";
+import { t } from "../ui/i18n/index.ts";
 
 export type CardType = "feature" | "bug" | "hotfix";
 export type Size = "small" | "medium" | "large";
@@ -20,17 +22,17 @@ export const PHASE_KEYS = [
 export type PhaseKey = (typeof PHASE_KEYS)[number];
 export type PhaseState = "done" | "current" | "next" | "skipped";
 
-export const PHASE_LABEL: Record<PhaseKey, string> = {
-  specify: "Refinamento",
-  analysis: "Análise técnica",
-  "test-design": "Plano de testes",
-  tasks: "Plano de desenvolvimento",
-  prompts: "Prompts",
-  implement: "Implementação",
-  review: "Code review e testes",
-  verdict: "Veredito",
-  homolog: "Homologação",
-  production: "Produção",
+export const PHASE_LABEL: Record<PhaseKey, I18nKey> = {
+  specify: "ui.refinement",
+  analysis: "ui.technical.analysis",
+  "test-design": "ui.test.plan",
+  tasks: "ui.development.plan",
+  prompts: "ui.prompts",
+  implement: "ui.implementation",
+  review: "ui.code.review.and.tests",
+  verdict: "ui.verdict",
+  homolog: "ui.staging",
+  production: "ui.production",
 };
 
 /**
@@ -50,16 +52,16 @@ export const STEP_KEYS = [
   "release",
 ] as const;
 export type StepKey = (typeof STEP_KEYS)[number];
-export const STEP_LABEL: Record<StepKey, string> = {
-  specify: "Refinamento",
-  analysis: "Análise técnica",
-  "test-design": "Plano de testes",
-  tasks: "Plano de desenvolvimento",
-  prompts: "Prompts",
-  implement: "Implementação",
-  review: "Code review e testes",
-  verdict: "Veredito",
-  release: "Release",
+export const STEP_LABEL: Record<StepKey, I18nKey> = {
+  specify: "ui.refinement",
+  analysis: "ui.technical.analysis",
+  "test-design": "ui.test.plan",
+  tasks: "ui.development.plan",
+  prompts: "ui.prompts",
+  implement: "ui.implementation",
+  review: "ui.code.review.and.tests",
+  verdict: "ui.verdict",
+  release: "ui.release",
 };
 const RELEASE: PhaseKey[] = ["homolog", "production"];
 
@@ -472,30 +474,30 @@ export function blockedReason(raw: string): { reason: string; vars?: Record<stri
   const failed = /^(\S+) failed (\d+) times/i.exec(raw);
   if (failed)
     return {
-      reason: "{activity} falhou {n} vezes seguidas; veja o que aconteceu e tente de novo",
+      reason: "ui.failed.times.in.a.row.see",
       vars: { activity: failed[1]!, n: Number(failed[2]) },
     };
   const budget = /budget of ([\d.]+) USD reached/i.exec(raw);
-  if (budget) return { reason: "O orçamento de {budget} do card acabou", vars: { budget: budget[1]! } };
-  if (/cancelled|stopped by/i.test(raw)) return { reason: "Parado pelo desenvolvedor" };
+  if (budget) return { reason: "ui.the.card.s.budget.ran.out", vars: { budget: budget[1]! } };
+  if (/cancelled|stopped by/i.test(raw)) return { reason: "ui.stopped.by.the.developer" };
   return { reason: raw };
 }
 
 /** What the gate asks, in the developer's language (the engine's own reason stays as the detail). */
-export const GATE_TEXT: Record<string, string> = {
-  feature: "Confira o card refinado: critérios, tamanho e dúvidas",
-  bug: "Confira o diagnóstico do bug e os testes que provam a correção",
-  spec: "Leia juntos a análise técnica, o plano de testes e o plano de desenvolvimento",
-  commit: "Leia o que o agente mudou e commite, ou peça um ajuste antes",
-  prompts: "Aprove os prompts: o build de cada task começa depois",
-  review: "Confira o review: achados abertos e o que foi corrigido",
-  "test-report": "Confira o relatório de testes",
-  signoff: "Escolha o veredito: o motor já propôs um",
-  homolog: "Publique em homologação e registre a versão",
-  validation: "Valide cada critério em homologação, com evidência",
-  deploy: "Homologação validada: publique em produção",
-  release: "Confirme o deploy e a janela de observação",
-  postmortem: "Aprove o postmortem do hotfix",
+export const GATE_TEXT: Record<string, I18nKey> = {
+  feature: "ui.check.the.refined.card.criteria.size",
+  bug: "ui.check.the.bug.diagnosis.and.the",
+  spec: "ui.read.the.technical.analysis.test.plan",
+  commit: "ui.read.what.the.agent.changed.and",
+  prompts: "ui.approve.prompts",
+  review: "ui.check.the.review.open.findings.and",
+  "test-report": "ui.check.the.test.report",
+  signoff: "ui.pick.the.verdict.the.engine.already",
+  homolog: "ui.deploy.to.staging.and.record.the",
+  validation: "ui.validate.each.criterion.in.staging.with",
+  deploy: "ui.staging.validated.deploy.to.production",
+  release: "ui.confirm.the.deploy.and.the.observation",
+  postmortem: "ui.approve.the.hotfix.postmortem",
 };
 
 export function pendingDecision(card: CardSummary): Decision | null {
@@ -537,24 +539,24 @@ function decide(card: CardSummary, gate: Gate): Decision {
   }
 }
 
-export function decisionLabel(decision: Decision): string {
+export function decisionLabel(decision: Decision): I18nKey {
   switch (decision.kind) {
     case "approve":
-      return decision.targets.some((t) => t.startsWith("PROMPT-")) ? "Aprovar prompts" : "Revisar e aprovar";
+      return decision.targets.some((x) => x.startsWith("PROMPT-")) ? "ui.approve.prompts" : "ui.review.and.approve";
     case "commit":
-      return "Revisar e commitar";
+      return "ui.review.and.commit";
     case "verdict":
-      return "Escolher o veredito";
+      return "ui.choose.the.verdict";
     case "failing-tests":
-      return "Decidir casos falhando";
+      return "ui.decide.failing.cases";
     case "deploy-homolog":
-      return "Publicar em homologação";
+      return "ui.deploy.to.staging";
     case "validate":
-      return "Validar em homologação";
+      return "ui.validate.in.staging";
     case "deploy-production":
-      return "Publicar em produção";
+      return "ui.deploy.to.production";
     case "blocked":
-      return "Ver o bloqueio";
+      return "ui.see.the.block";
   }
 }
 
@@ -576,14 +578,14 @@ export function validationProgress(items: ValidationItem[]): { done: number; tot
   };
 }
 
-export const VERDICT_LABEL: Record<string, string> = {
-  approved: "Aprovado",
-  approved_with_reservations: "Aprovado com ressalvas",
-  rejected: "Reprovado",
+export const VERDICT_LABEL: Record<string, I18nKey> = {
+  approved: "ui.approved",
+  approved_with_reservations: "ui.approved.with.caveats",
+  rejected: "ui.rejected",
 };
 
-export function verdictLabel(value: string | null): string {
-  return value ? (VERDICT_LABEL[value] ?? value) : "ainda não";
+export function verdictLabel(value: string | null): I18nKey {
+  return value ? ((VERDICT_LABEL[value] ?? value) as I18nKey) : "ui.not.yet";
 }
 
 /** Markdown of an artifact without the template's guidance comments. */
@@ -612,7 +614,7 @@ export type Tone = "you" | "agent" | "ready" | "bad" | "homolog" | "ok";
 
 /** A message id with its variables, translated by the UI. */
 export interface Text {
-  id: string;
+  id: I18nKey | (string & {});
   vars?: Record<string, string | number>;
 }
 
@@ -649,7 +651,7 @@ export function tileView(card: CardSummary): TileView {
     return {
       tone: "ok",
       attention: false,
-      status: { id: f.flag ? "Em produção · flag ligada" : "Em produção" },
+      status: { id: f.flag ? "ui.in.production.flag.on" : "ui.in.production" },
       context: f.production ? { id: f.production } : phase,
     };
   }
@@ -663,7 +665,10 @@ export function tileView(card: CardSummary): TileView {
           }
         : a?.event === "text" && a.text
           ? { id: a.text }
-          : { id: "ui.working.on", vars: { skill: a?.skill ?? PHASE_LABEL[card.phase] } };
+          : {
+              id: "ui.working.on",
+              vars: { skill: a?.skill ?? t(PHASE_LABEL[card.phase]) },
+            };
     return { tone: "agent", attention: true, status, context: taskContext ?? phase };
   }
   if (card.situation === "blocked") {
@@ -679,7 +684,7 @@ export function tileView(card: CardSummary): TileView {
   const homolog = card.phase === "homolog" || card.phase === "production";
   if (card.situation === "you") {
     const d = pendingDecision(card);
-    let status: Text = { id: d ? decisionLabel(d) : "Revisar e aprovar" };
+    let status: Text = { id: d ? decisionLabel(d) : "ui.review.and.approve" };
     if (f.questions.open && card.gate?.choice === "approve")
       status = { id: "ui.answer.question.answer.questions", vars: { n: f.questions.open } };
     else if (d?.kind === "validate")
