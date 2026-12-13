@@ -11,10 +11,11 @@ rebuilt with the index (.orch/orch.db) and is kept as written, ready to be synch
 from __future__ import annotations
 
 import sqlite3
+import time
 import uuid
 from pathlib import Path
 
-from .migrations import run_migrations
+from .migrations import configure_sqlite_connection, run_migrations
 
 
 class LocalDatabase:
@@ -26,6 +27,7 @@ class LocalDatabase:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         con = sqlite3.connect(self.path, timeout=10)
         con.row_factory = sqlite3.Row
+        configure_sqlite_connection(con)
         return con
 
     # ------------------------------------------------------------ health
@@ -141,28 +143,99 @@ class LocalDatabase:
 
     # ------------------------------------------------------------ open projects
     def open_project_count(self) -> int:
+        """Projetos ativos (não removidos da lista)."""
         with self._connect() as con:
-            return int(con.execute("SELECT COUNT(*) FROM open_projects").fetchone()[0])
+            return int(con.execute("SELECT COUNT(*) FROM open_projects WHERE removed_at IS NULL").fetchone()[0])
 
-    def list_open_projects(self) -> list[dict]:
+    def list_open_projects(self, *, active_only: bool = True) -> list[dict]:
         with self._connect() as con:
-            return [dict(r) for r in con.execute("SELECT * FROM open_projects ORDER BY opened_at DESC")]
+            if active_only:
+                sql = "SELECT * FROM open_projects WHERE removed_at IS NULL ORDER BY opened_at DESC"
+            else:
+                sql = "SELECT * FROM open_projects ORDER BY opened_at DESC"
+            return [dict(r) for r in con.execute(sql)]
+
+    def get_open_project_by_path(self, path: str) -> dict | None:
+        with self._connect() as con:
+            row = con.execute(
+                "SELECT * FROM open_projects WHERE path=? ORDER BY removed_at IS NULL DESC, opened_at DESC LIMIT 1",
+                (path,),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def restore_or_insert_open_project(self, row: dict, *, preserve_owner: bool) -> None:
+        """Reabre ou insere: preserva dono da linha existente (ativa ou removida)."""
+        path = str(row["path"])
+        existing = self.get_open_project_by_path(path)
+        owner = str(row.get("owner") or "").strip().lower()
+        owner_name = str(row.get("owner_name") or "")
+        if existing and preserve_owner and str(existing.get("owner") or "").strip():
+            owner = str(existing["owner"]).strip().lower()
+            owner_name = str(existing.get("owner_name") or owner_name)
+        if not owner:
+            raise sqlite3.IntegrityError("open_projects.owner is required")
+        with self._connect() as con:
+            if existing:
+                con.execute(
+                    "UPDATE open_projects SET name=?, opened_at=?, owner_name=?, removed_at=NULL WHERE path=?",
+                    (row["name"], float(row.get("opened_at") or 0), owner_name, path),
+                )
+            else:
+                con.execute(
+                    "INSERT INTO open_projects (id, name, path, opened_at, owner, owner_name, removed_at) "
+                    "VALUES (?,?,?,?,?,?,NULL)",
+                    (
+                        row["id"],
+                        row["name"],
+                        path,
+                        float(row.get("opened_at") or 0),
+                        owner,
+                        owner_name,
+                    ),
+                )
+
+    def mark_open_project_removed(self, project_id: str) -> None:
+        with self._connect() as con:
+            con.execute(
+                "UPDATE open_projects SET removed_at=? WHERE id=? AND removed_at IS NULL",
+                (time.time(), project_id),
+            )
+
+    def claim_unowned_open_projects(self, owner: str, owner_name: str) -> None:
+        owner = owner.strip().lower()
+        if not owner:
+            return
+        with self._connect() as con:
+            con.execute(
+                "UPDATE open_projects SET owner=?, owner_name=? "
+                "WHERE removed_at IS NULL AND trim(coalesce(owner, '')) = ''",
+                (owner, owner_name),
+            )
 
     def replace_open_projects(self, rows: list[dict]) -> None:
+        """Substitui só projetos ativos; preserva linhas removidas no histórico."""
         with self._connect() as con:
-            con.execute("DELETE FROM open_projects")
+            con.execute("DELETE FROM open_projects WHERE removed_at IS NULL")
             if rows:
                 con.executemany(
-                    "INSERT INTO open_projects (id, name, path, opened_at, owner, owner_name) VALUES (?,?,?,?,?,?)",
+                    "INSERT INTO open_projects (id, name, path, opened_at, owner, owner_name, removed_at) "
+                    "VALUES (?,?,?,?,?,?,NULL)",
                     [
                         (
                             r["id"],
                             r["name"],
                             r["path"],
                             float(r.get("opened_at") or 0),
-                            str(r.get("owner") or ""),
+                            str(r.get("owner") or "").strip().lower(),
                             str(r.get("owner_name") or ""),
                         )
                         for r in rows
                     ],
                 )
+
+    def sqlite_pragmas(self) -> dict[str, str]:
+        with self._connect() as con:
+            journal = con.execute("PRAGMA journal_mode").fetchone()[0]
+            fk = con.execute("PRAGMA foreign_keys").fetchone()[0]
+            busy = con.execute("PRAGMA busy_timeout").fetchone()[0]
+        return {"journal_mode": journal, "foreign_keys": str(fk), "busy_timeout": str(busy)}

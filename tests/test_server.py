@@ -357,7 +357,10 @@ class ServerTest(unittest.TestCase):
         folder.mkdir()
         me = self.call("GET", "/api/profile")[1]
         opened = self.call("POST", "/api/projects", {"path": str(folder)})[1]
-        self.assertEqual(me.get("user", ""), opened["owner"])
+        self.assertTrue(opened["owner"])
+        profile_user = (me.get("email") or me.get("user") or "").lower()
+        if profile_user:
+            self.assertEqual(profile_user, opened["owner"])
         from orchstudio.infrastructure.workspace import ProjectRegistry
 
         registry = ProjectRegistry(Path(tempfile.mkdtemp()))
@@ -368,8 +371,10 @@ class ServerTest(unittest.TestCase):
         (older / "projects.json").write_text(
             json.dumps([{"id": "a", "name": "a", "path": str(folder), "opened_at": 1}])
         )
-        ProjectRegistry(older).claim("ana@x.com", "Ana")
-        self.assertEqual("ana@x.com", ProjectRegistry(older).all()[0].owner)  # opened before owners: the developer's
+        imported = ProjectRegistry(older)
+        self.assertEqual("ana@example.com", imported.all()[0].owner)  # import sem dono: git desta máquina
+        imported.claim("ana@x.com", "Ana")
+        self.assertEqual("ana@example.com", ProjectRegistry(older).all()[0].owner)  # dono não troca no claim
 
     def test_start_project_on_a_folder_without_git(self):
         folder = Path(tempfile.mkdtemp()) / "calculator"

@@ -687,7 +687,7 @@ def open_in_app(c, view: str = "board", card: str | None = None) -> dict | None:
     app = next((p for p in (app_path(), Path("/Applications") / f"{APP_NAME}.app") if p.exists()), None)
     if app is None or _launcher_only(app):
         return None
-    project = ProjectRegistry(config_home(c.env)).open(str(c.config.root))
+    project = ProjectRegistry(config_home(c.env), c.env).open(str(c.config.root))
     path = _view_path(project.id, view, card)
     link = "orchstudio://open?" + urllib.parse.urlencode({"path": path})
     done = subprocess.run(["open", "-a", str(app), link], capture_output=True, text=True)
@@ -751,7 +751,7 @@ def open_studio(c, view: str = "board", card: str | None = None, launch: bool = 
             if _answers(port, token):
                 break
             time.sleep(0.25)
-    project = ProjectRegistry(home).open(str(c.config.root))
+    project = ProjectRegistry(home, c.env).open(str(c.config.root))
     url = f"http://127.0.0.1:{port}{_view_path(project.id, view, card)}#token={token}"
     if launch:
         webbrowser.open(url)
