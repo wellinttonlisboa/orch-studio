@@ -71,7 +71,10 @@ export function SettingsDialog({
         aria-label={tr("Configurações")}
         className="settings-shell grid h-[min(600px,90vh)] w-full max-w-[900px] grid-cols-1 overflow-hidden rounded-[18px] border border-line-2 bg-panel-2 shadow-[0_30px_80px_-10px_#000] md:grid-cols-[230px_minmax(0,1fr)]"
       >
-        <nav aria-label={tr("Seções")} className="settings-nav flex flex-col gap-0.5 border-b border-line bg-rail p-3 md:border-r md:border-b-0">
+        <nav
+          aria-label={tr("Seções")}
+          className="settings-nav flex flex-col gap-0.5 border-b border-line bg-rail p-3 md:border-r md:border-b-0"
+        >
           <div className="flex items-center gap-2 px-2 pb-3 text-[13px] font-semibold tracking-wide text-faint uppercase">
             <DsIcon name="gear" size={17} />
             {tr("Configurações")}
