@@ -14,8 +14,8 @@ src/
 
 ```bash
 npm ci
-npm run dev        # rebuild a cada mudança; rode orch serve em outro terminal
+npm run dev        # Vite na porta 5173 com proxy de /api → localhost:4317 (rode orch serve no backend)
 npm run build      # gera scripts/orchstudio/interface/web (vai no pacote Python)
-npm test           # testes de domínio (node:test via tsx)
+npm test           # testes de domínio (Vitest)
 npm run typecheck
 ```
