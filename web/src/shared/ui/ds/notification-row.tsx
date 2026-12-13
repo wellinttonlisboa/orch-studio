@@ -1,3 +1,4 @@
+import { t } from "../../../ui/i18n/index.ts";
 import type { NotificationItem, NotificationKind } from "../../../domain/notifications.ts";
 import { formatNotificationAge, notificationIcon } from "../../../domain/notifications.ts";
 import { DsIcon } from "../icons/index.ts";
@@ -61,7 +62,7 @@ export function NotificationRow({
       </span>
       <span className="flex flex-col items-end gap-1.5">
         {item.unread ? (
-          <span className="size-[7px] rounded-full bg-violet-2" aria-label="Não lida" />
+          <span className="size-[7px] rounded-full bg-violet-2" aria-label={t("ui.unread.2")} />
         ) : (
           <span className="size-[7px]" aria-hidden />
         )}

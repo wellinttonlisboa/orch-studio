@@ -1,4 +1,5 @@
 import type { Story } from "@ladle/react";
+import { t } from "../../../ui/i18n/index.ts";
 import { useState } from "react";
 import {
   Avatar,
@@ -70,7 +71,7 @@ export const ButtonDanger: Story = () => (
 export const ButtonSizes: Story = () => (
   <div style={row}>
     <Button size="sm">Pequeno</Button>
-    <Button size="md">Médio</Button>
+    <Button size="md">Medium</Button>
   </div>
 );
 export const ButtonDisabled: Story = () => (
@@ -85,12 +86,12 @@ export const ButtonDisabled: Story = () => (
 );
 
 export const IconButtonClosed: Story = () => (
-  <IconButton label="Configurações">
+  <IconButton label={t("ui.settings")}>
     <GearIcon />
   </IconButton>
 );
 export const IconButtonOpen: Story = () => (
-  <IconButton tone="open" label="Configurações abertas">
+  <IconButton tone="open" label={t("ui.settings")}>
     <GearIcon />
   </IconButton>
 );
@@ -99,13 +100,13 @@ export const IconButtonSizes: Story = () => (
     <IconButton size="sm" label="Pequeno">
       <GearIcon />
     </IconButton>
-    <IconButton size="md" label="Médio">
+    <IconButton size="md" label="Medium">
       <GearIcon />
     </IconButton>
   </div>
 );
 
-export const InputDefault: Story = () => <Input placeholder="Buscar projetos…" style={{ width: 280 }} />;
+export const InputDefault: Story = () => <Input placeholder="Search projects…" style={{ width: 280 }} />;
 export const InputDisabled: Story = () => <Input disabled defaultValue="Campo bloqueado" style={{ width: 280 }} />;
 
 export const SelectDefault: Story = () => (
@@ -189,7 +190,7 @@ export const MenuDefault: Story = () => (
       <MenuItem>Novo card</MenuItem>
       <MenuItem>Novo sprint</MenuItem>
       <MenuSeparator />
-      <MenuItem>Configurações</MenuItem>
+      <MenuItem>{t("ui.settings")}</MenuItem>
     </MenuContent>
   </Menu>
 );

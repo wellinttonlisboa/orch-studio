@@ -1,6 +1,7 @@
 // Refinement as a guided task: answer the open questions one at a time, then review what matters and approve.
 // The full feature.md stays one click away (reader or editor), but the screen shows only what needs doing.
-import { t } from "../i18n/index.ts";
+import { catalogPt } from "../i18n/catalog-pt.ts";
+import { t, type I18nKey } from "../i18n/index.ts";
 import { NextStep } from "../components/next-step.tsx";
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
@@ -36,13 +37,13 @@ import { href, Link } from "../router/index.ts";
 import { SizeBadge, sizeWho, type ScreenProps } from "./card/index.ts";
 
 /** Sections a developer checks before approving a refined card; the rest is in the document. */
-const REVIEW = [
-  "Contexto e objetivo",
-  "Regras de negócio",
-  "Escopo",
-  "Fora de escopo",
-  "Requisitos não funcionais",
-  "Checklist do requisito",
+const REVIEW: import("../i18n/index.ts").I18nKey[] = [
+  "ui.context.and.goal",
+  "ui.business.rules",
+  "ui.scope",
+  "ui.out.of.scope",
+  "ui.non.functional.requirements",
+  "ui.requirement.checklist",
 ];
 
 export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
@@ -108,9 +109,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
       icon: "play",
       tone: "",
       title: t("ui.refinement.hasn.t.run.yet"),
-      text: card.facts.size.set
-        ? t("ui.the.agent.will.read.the.card")
-        : t("ui.the.agent.will.read.the.card.2"),
+      text: card.facts.size.set ? t("ui.the.agent.will.read.the.card") : t("ui.the.agent.will.read.the.card.2"),
       action: (
         <button className="btn primary" disabled={busy === "run"} onClick={() => studio.run(pid, card.id)}>
           <Icon name="play" size={13} />
@@ -252,7 +251,11 @@ function DocumentCard({
           className={`chip ${doc.status === "approved" ? "ok" : card.facts.refined ? "you" : ""}`}
           style={{ marginLeft: "auto" }}
         >
-          {doc.status === "approved" ? t("ui.approved.2") : card.facts.refined ? t("ui.draft") : t("ui.waiting.for.the.agent")}
+          {doc.status === "approved"
+            ? t("ui.approved.2")
+            : card.facts.refined
+              ? t("ui.draft")
+              : t("ui.waiting.for.the.agent")}
         </span>
       </div>
       <span className="faint" style={{ fontSize: 12 }}>
@@ -408,7 +411,9 @@ export function QuestionWizard({
               <span className="kbd">
                 <Icon name="edit" size={11} />
               </span>
-              <span className="choice-text muted">{q.options.length ? t("ui.another.answer") : t("ui.your.answer")}</span>
+              <span className="choice-text muted">
+                {q.options.length ? t("ui.another.answer") : t("ui.your.answer")}
+              </span>
             </button>
             {other && (
               <textarea
@@ -470,9 +475,9 @@ function ReviewChecklist({
 }) {
   const approved = doc.status === "approved";
   const sections = useMemo(() => documentSections(doc.body), [doc.body]);
-  const items = REVIEW.map((title) => sections.find((s) => s.title.toLowerCase() === title.toLowerCase())).filter(
-    (s): s is { title: string; text: string } => !!s && !!s.text,
-  );
+  const items = REVIEW.map((key) =>
+    sections.find((s) => s.title.toLowerCase() === catalogPt[key].toLowerCase()),
+  ).filter((s): s is { title: string; text: string } => !!s && !!s.text);
   const [open, setOpen] = useState<string | null>("__criteria");
   const focus = useFocusRef();
   useEffect(() => {
@@ -519,7 +524,9 @@ function ReviewChecklist({
       {items.map((s) => (
         <Item
           key={s.title}
-          title={t(s.title)}
+          title={t(
+            (REVIEW.find((key) => catalogPt[key].toLowerCase() === s.title.toLowerCase()) ?? "ui.scope") as I18nKey,
+          )}
           count={traceItems(s.text)?.length}
           open={open === s.title}
           onToggle={() => setOpen(open === s.title ? null : s.title)}
@@ -554,9 +561,7 @@ function SizeCard({ card }: { card: CardDetail }) {
         </>
       ) : (
         <span className="faint" style={{ fontSize: 12.5 }}>
-          {t(
-            "ui.nobody.set.it.yet.the.model",
-          )}
+          {t("ui.nobody.set.it.yet.the.model")}
         </span>
       )}
       <span className="faint" style={{ fontSize: 11.5 }}>

@@ -20,7 +20,7 @@ export const SplashErro: Story = () => (
       reducedMotion
       replayKey={2}
       errorDetail={
-        "GET /api/session → net::ERR_CONNECTION_REFUSED\ntentativas: 3 · última às 15:36 (UTC-3)\n\nNo terminal do projeto, rode:\n  orch serve\ne abra o link que ele mostrar."
+        "GET /api/session → net::ERR_CONNECTION_REFUSED\nattempts: 3 · last at 15:36 (UTC-3)\n\nIn the project terminal, run:\n  orch serve\nand open the link it shows."
       }
       onRetry={() => {}}
     />
@@ -56,7 +56,7 @@ export const SplashStates: Story = () => {
           }}
           items={[
             { k: "booting", label: "Iniciando" },
-            { k: "error", label: "Servidor não responde" },
+            { k: "error", label: "Server not responding" },
             { k: "token", label: "Sem a chave" },
           ]}
         />
@@ -85,7 +85,7 @@ export const SplashStates: Story = () => {
         replayKey={run}
         errorDetail={
           mode === "error"
-            ? "GET /api/session → net::ERR_CONNECTION_REFUSED\ntentativas: 3 · última às 15:36 (UTC-3)\n\nNo terminal do projeto, rode:\n  orch serve\ne abra o link que ele mostrar."
+            ? "GET /api/session → net::ERR_CONNECTION_REFUSED\nattempts: 3 · last at 15:36 (UTC-3)\n\nIn the project terminal, run:\n  orch serve\nand open the link it shows."
             : undefined
         }
         onRetry={() => {

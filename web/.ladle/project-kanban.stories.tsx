@@ -73,7 +73,7 @@ const boardDecisoes = [
   {
     ...baseCard,
     id: "11",
-    title: "Exportação CSV",
+    title: "CSV export",
     situation: "you" as const,
     gate: {
       name: "feature",
@@ -106,7 +106,7 @@ const boardDecisoes = [
   {
     ...baseCard,
     id: "33",
-    title: "Hotfix memória",
+    title: "Memory hotfix",
     type: "hotfix" as const,
     situation: "done" as const,
     phase: "production" as const,
@@ -168,7 +168,7 @@ function boardFor(mode: KanbanPreviewMode) {
       {
         ...baseCard,
         id: "22",
-        title: "Só do colega",
+        title: "Teammate only",
         situation: "ready" as const,
         gate: null,
         facts: { ...NO_FACTS, createdBy: "col@test" },

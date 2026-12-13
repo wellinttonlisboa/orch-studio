@@ -1,35 +1,37 @@
+import type { I18nKey } from "../i18n/index.ts";
+
 export type SplashStepKey = "token" | "server" | "projects" | "profile" | "doctor";
 
 export type SplashStep = {
   key: SplashStepKey;
-  title: string;
-  detail: string;
+  titleKey: I18nKey;
+  detailKey: I18nKey;
 };
 
 export const SPLASH_STEPS: SplashStep[] = [
   {
     key: "token",
-    title: "Lendo a chave da sessão",
-    detail: "TokenStore.take() lê o #token= do link e limpa a barra de endereço",
+    titleKey: "ui.splash.step.read.session.key",
+    detailKey: "ui.splash.step.read.session.key.detail",
   },
   {
     key: "server",
-    title: "Conectando ao orch serve",
-    detail: "GET /api/session (traz a versão)",
+    titleKey: "ui.splash.step.connect.orch.serve",
+    detailKey: "ui.splash.step.connect.detail",
   },
   {
     key: "projects",
-    title: "Carregando projetos",
-    detail: "GET /api/projects",
+    titleKey: "ui.loading.your.projects",
+    detailKey: "ui.splash.step.load.projects.detail",
   },
   {
     key: "profile",
-    title: "Lendo seu perfil",
-    detail: "GET /api/profile",
+    titleKey: "ui.splash.step.read.profile",
+    detailKey: "ui.splash.step.read.profile.detail",
   },
   {
     key: "doctor",
-    title: "Verificando o doctor",
-    detail: "GET /api/projects/:pid/health, quando a rota é de um projeto",
+    titleKey: "ui.splash.step.check.doctor",
+    detailKey: "ui.splash.step.check.doctor.detail",
   },
 ];

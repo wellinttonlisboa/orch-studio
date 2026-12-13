@@ -5,6 +5,33 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./legacy.css" layer(legacy);
+@source "../**/*.{ts,tsx}";
+@source "../../.ladle/**/*.{ts,tsx}";
+
+/* Theme utilities used in DS components — stable in Ladle/production without full preflight */
+@layer legacy {
+  .bg-bg {
+    background-color: var(--color-bg);
+  }
+  .bg-panel {
+    background-color: var(--color-panel);
+  }
+  .bg-rail {
+    background-color: var(--color-rail);
+  }
+  .border-line {
+    border-color: var(--color-line);
+  }
+  .text-text {
+    color: var(--color-text);
+  }
+  .text-muted {
+    color: var(--color-muted);
+  }
+  .text-faint {
+    color: var(--color-faint);
+  }
+}
 
 @theme {
   --color-bg: #070a16;

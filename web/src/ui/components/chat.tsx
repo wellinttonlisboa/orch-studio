@@ -157,11 +157,7 @@ export function ChatPanel({
           <div className="col" style={{ gap: 2, minWidth: 0, flex: 1 }}>
             <b className="chat-title">{view?.title || start?.title || t("ui.chat.with.the.agent")}</b>
             <span className="faint row" style={{ gap: 6, fontSize: 11.5 }}>
-              {view ? (
-                <span className="mono">{view.id}</span>
-              ) : (
-                <span>{t("ui.the.session.opens.with.the.first")}</span>
-              )}
+              {view ? <span className="mono">{view.id}</span> : <span>{t("ui.the.session.opens.with.the.first")}</span>}
               {(view?.card || start?.card) && (
                 <>
                   · {t("ui.card")} <span className="mono">{view?.card || start?.card}</span>
@@ -184,10 +180,7 @@ export function ChatPanel({
         {!items.length && !empty && (
           <div className="chat-empty faint">
             <Icon name="sparkle" size={16} />
-            <span>
-              {placeholder ??
-                t("ui.say.what.you.want.to.change")}
-            </span>
+            <span>{placeholder ?? t("ui.say.what.you.want.to.change")}</span>
           </div>
         )}
         {turns(items).map((turn, i, all) => (

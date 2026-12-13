@@ -63,7 +63,7 @@ function baseReport() {
         name: "Sprint 1",
         start: "2026-11-30",
         end: "2026-12-14",
-        goal: "Pix em produção",
+        goal: "Pix in production",
         off: [],
         closed_at: "",
         workingDays: 11,
@@ -96,7 +96,7 @@ function baseReport() {
         items: [
           {
             id: "31",
-            title: "Somar dois números",
+            title: "Add two numbers",
             type: "feature",
             situation: "you",
             part: "define",
@@ -171,7 +171,7 @@ function Shell({ mode, children }: { mode: Mode; children: ReactNode }) {
   }
   if (mode === "erro") {
     qc.setQueryData(queryKeys.sprintReport("demo"), () => {
-      throw new Error("Servidor não responde");
+      throw new Error("Server not responding");
     });
   }
   const studio = { api } as unknown as Studio;

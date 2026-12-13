@@ -59,13 +59,7 @@ export function ReviewPage({ pid, card, at }: { pid: string; card: CardDetail; a
     return (
       <div className="review-stack">
         {boardQ.data && <ReviewQueue pid={pid} cards={boardQ.data} currentCardId={card.id} />}
-        <EmptyState
-          icon="eye"
-          title={t("ui.nothing.to.review.yet")}
-          text={t(
-            "ui.the.guided.review.starts.once.the",
-          )}
-        >
+        <EmptyState icon="eye" title={t("ui.nothing.to.review.yet")} text={t("ui.the.guided.review.starts.once.the")}>
           <Button variant="neutral" icon="route" onClick={() => navigate(href.card(pid, card.id))}>
             {t("ui.view.stages")}
           </Button>
@@ -85,9 +79,7 @@ export function ReviewPage({ pid, card, at }: { pid: string; card: CardDetail; a
             <EmptyState
               icon="eye"
               title={t("ui.nothing.to.review.yet")}
-              text={t(
-                "ui.the.guided.review.starts.once.the",
-              )}
+              text={t("ui.the.guided.review.starts.once.the")}
             />
           ) : (
             <ReviewContent pid={pid} card={card} review={review} at={at} />

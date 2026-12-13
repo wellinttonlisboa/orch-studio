@@ -122,7 +122,7 @@ function installFetch(mode: Mode) {
     const url = String(input);
     if (url.includes("/live")) {
       if (mode === "erro" && url.includes("fail-live")) {
-        return new Response(JSON.stringify({ detail: "orch serve não respondeu" }), { status: 500 });
+        return new Response(JSON.stringify({ detail: "orch serve did not respond" }), { status: 500 });
       }
       if (mode === "carregando") await new Promise((r) => setTimeout(r, 30_000));
       const payload = liveFeed.parse({

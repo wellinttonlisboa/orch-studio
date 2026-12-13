@@ -54,9 +54,7 @@ export function LiveToolBlock({
               </span>
               <div className="min-w-0 pt-0.5">
                 <div className="font-semibold text-text">{permission ? t("ui.no.permission") : t("ui.failed.3")}</div>
-                <div className="text-faint">
-                  {permission ? t("ui.the.command.is.not.allowed.for") : text}
-                </div>
+                <div className="text-faint">{permission ? t("ui.the.command.is.not.allowed.for") : text}</div>
               </div>
             </div>
           );

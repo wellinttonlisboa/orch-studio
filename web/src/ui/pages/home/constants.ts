@@ -1,39 +1,50 @@
 import type { LegendItem } from "../../../shared/ui/ds/legend-button.tsx";
 import type { HomeStrip } from "../../../domain/project.ts";
+import type { I18nKey } from "../../i18n/index.ts";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
+import { t } from "../../i18n/index.ts";
 
-export const HOME_LEGEND: LegendItem[] = [
+const HOME_LEGEND_DEFS: { color: string; ink: string; titleKey: I18nKey; detailKey: I18nKey }[] = [
   {
     color: STATUS_TONE.you.dot,
     ink: STATUS_TONE.you.ink,
-    title: "Espera você",
-    detail: "Há uma decisão pendente. O projeto precisa de você para seguir.",
+    titleKey: "ui.waiting.on.you.2",
+    detailKey: "ui.home.legend.you.detail",
   },
   {
     color: STATUS_TONE.bad.dot,
     ink: STATUS_TONE.bad.ink,
-    title: "Com erro",
-    detail: "Um agente parou com erro ou há pendência do doctor bloqueando o fluxo.",
+    titleKey: "ui.with.errors.2",
+    detailKey: "ui.home.legend.bad.detail",
   },
   {
     color: STATUS_TONE.agent.dot,
     ink: STATUS_TONE.agent.ink,
-    title: "Agente rodando",
-    detail: "Há agentes trabalhando e nada espera você.",
+    titleKey: "ui.agent.running",
+    detailKey: "ui.home.legend.agent.detail",
   },
   {
     color: STATUS_TONE.ok.dot,
     ink: STATUS_TONE.ok.ink,
-    title: "Em dia",
-    detail: "Projeto pronto, com sprint e sem pendência.",
+    titleKey: "ui.up.to.date",
+    detailKey: "ui.home.legend.ok.detail",
   },
   {
     color: STATUS_TONE.neutral.dot,
     ink: STATUS_TONE.neutral.ink,
-    title: "Parado ou sem atividade",
-    detail: "Para iniciar, ou sem sprint hoje.",
+    titleKey: "ui.idle.or.waiting",
+    detailKey: "ui.home.legend.neutral.detail",
   },
 ];
+
+export function homeLegendItems(): LegendItem[] {
+  return HOME_LEGEND_DEFS.map((d) => ({
+    color: d.color,
+    ink: d.ink,
+    title: t(d.titleKey),
+    detail: t(d.detailKey),
+  }));
+}
 
 export const STRIP_COLOR: Record<HomeStrip, string> = {
   you: STATUS_TONE.you.dot,

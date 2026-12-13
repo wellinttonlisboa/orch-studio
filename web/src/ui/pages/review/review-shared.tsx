@@ -14,19 +14,19 @@ import { sameFile } from "../../components/diff.tsx";
 
 export const ALL = "all";
 
-export const STATUS_LABEL: Record<string, string> = {
-  passed: "passou",
-  failed: "falhou",
-  "not run": "não rodou",
-  skipped: "pulado",
-  open: "aberto",
-  fixed: "corrigido",
-  accepted: "aceito",
-  done: "feita",
-  pending: "pendente",
-  doing: "em andamento",
-  approved: "aprovado",
-  draft: "rascunho",
+export const STATUS_LABEL: Record<string, import("../../i18n/index.ts").I18nKey> = {
+  passed: "ui.passed",
+  failed: "ui.failed",
+  "not run": "ui.not.run",
+  skipped: "ui.skipped",
+  open: "ui.open.4",
+  fixed: "ui.fixed",
+  accepted: "ui.accepted.2",
+  done: "ui.done",
+  pending: "ui.pending",
+  doing: "ui.in.progress",
+  approved: "ui.approved",
+  draft: "ui.draft",
 };
 
 export const statusLabel = (s: string) => t(STATUS_LABEL[s] ?? s);
@@ -50,7 +50,7 @@ export function criterionMark(id: string, statuses: string[]): { marker: ReactNo
     return { marker: <DsIcon name="x" size={10} />, tone: "bad", label: "teste falhando" };
   if (statuses.every((s) => s === "passed"))
     return { marker: <DsIcon name="check" size={11} />, tone: "ok", label: "provado" };
-  return { marker: n, tone: "neutral", label: "testes não rodaram" };
+  return { marker: n, tone: "neutral", label: t("ui.tests.not.run") };
 }
 
 export function TestRefChip({ id, status }: { id: string; status: string }) {
@@ -73,7 +73,12 @@ export function TestList({ tests }: { tests: ReviewTest[] }) {
         columns={[t("ui.test"), t("ui.level"), t("ui.scenario"), t("ui.result"), ""]}
       />
       {tests.map((row) => (
-        <TestExpandRow key={row.id} test={row} open={open === row.id} onToggle={() => setOpen(open === row.id ? null : row.id)} />
+        <TestExpandRow
+          key={row.id}
+          test={row}
+          open={open === row.id}
+          onToggle={() => setOpen(open === row.id ? null : row.id)}
+        />
       ))}
     </DataTable>
   );
@@ -104,7 +109,9 @@ function TestExpandRow({ test, open, onToggle }: { test: ReviewTest; open: boole
       </DataTableRow>
       {open && test.log && <CodeLog>{test.log}</CodeLog>}
       {(test.suite || test.ranAt) && (
-        <div className="px-4 pb-2 text-[11.5px] text-faint">{[test.suite, when(test.ranAt)].filter(Boolean).join(" · ")}</div>
+        <div className="px-4 pb-2 text-[11.5px] text-faint">
+          {[test.suite, when(test.ranAt)].filter(Boolean).join(" · ")}
+        </div>
       )}
     </div>
   );

@@ -30,7 +30,9 @@ export function CardMetrics({ card, screen }: { card: CardDetail; screen: Screen
           label={t("ui.tests")}
           value={t("ui.of", { done: passed, total: card.tests.length })}
           sub={
-            card.tests.some((t) => t.result === "failed") ? t("ui.there.are.failing.cases") : t("ui.unit.and.integration.passing")
+            card.tests.some((t) => t.result === "failed")
+              ? t("ui.there.are.failing.cases")
+              : t("ui.unit.and.integration.passing")
           }
           tone={passed === card.tests.length && passed ? "ok" : "you"}
           icon="testtube"

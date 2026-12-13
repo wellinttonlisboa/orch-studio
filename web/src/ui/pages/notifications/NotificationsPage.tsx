@@ -81,10 +81,7 @@ export function NotificationsPage({
 
   return (
     <div className="notif-page">
-      <PageHead
-        title={t("ui.notifications")}
-        sub={t("ui.what.agents.need.from.you.and")}
-      >
+      <PageHead title={t("ui.notifications")} sub={t("ui.what.agents.need.from.you.and")}>
         <Button
           variant="neutral"
           size={36}
@@ -114,7 +111,7 @@ export function NotificationsPage({
           onChange={setGroup}
           items={[
             { k: "data", label: t("ui.date"), icon: <DsIcon name="calendar" size={14} /> },
-            { k: "projeto", label: t("ui.project.3"), icon: <DsIcon name="folder" size={14} /> },
+            { k: "project", label: t("ui.project.3"), icon: <DsIcon name="folder" size={14} /> },
           ]}
         />
       </div>
@@ -123,13 +120,7 @@ export function NotificationsPage({
         <EmptyState
           icon="inbox"
           title={all.length === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
-          text={
-            all.length === 0
-              ? t(
-                  "ui.nothing.needs.your.decision.when.an",
-                )
-              : t("ui.change.the.filter.to.see.the")
-          }
+          text={all.length === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
         >
           {all.length > 0 ? (
             <Button variant="primary" size={36} onClick={() => setFilter("todas")}>
@@ -141,7 +132,7 @@ export function NotificationsPage({
         groups.map(([label, rows]) => (
           <section key={label} className="notif-group">
             <div className="notif-group-head">
-              {group === "projeto" ? <DsIcon name="folder" size={14} className="text-muted" /> : null}
+              {group === "project" ? <DsIcon name="folder" size={14} className="text-muted" /> : null}
               <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
               <Count n={rows.length} />
             </div>

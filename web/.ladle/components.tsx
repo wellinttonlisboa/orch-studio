@@ -21,9 +21,7 @@ export const Provider: GlobalProvider = ({ children }) => {
   }, [search]);
 
   return (
-    <div
-      className={`min-h-screen bg-bg font-sans text-text ${previewCanvas ? "min-w-[1440px] p-0" : "p-8"}`}
-    >
+    <div className={`min-h-screen bg-bg font-sans text-text ${previewCanvas ? "min-w-[1440px] p-0" : "p-8"}`}>
       {children}
     </div>
   );

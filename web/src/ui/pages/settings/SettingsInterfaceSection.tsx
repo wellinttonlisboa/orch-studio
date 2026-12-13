@@ -11,16 +11,10 @@ export function SettingsInterfaceSection() {
     <>
       <div>
         <h3 className="m-0 text-xl font-semibold text-text">{t("ui.interface")}</h3>
-        <p className="mt-1 text-[13px] text-muted">
-          {t("ui.apply.to.every.project.in.this.2")}
-        </p>
+        <p className="mt-1 text-[13px] text-muted">{t("ui.apply.to.every.project.in.this.2")}</p>
       </div>
 
-      <SettingsRow
-        icon="globe"
-        title={t("ui.language")}
-        description={t("ui.the.interface.changes.right.away.card")}
-      >
+      <SettingsRow icon="globe" title={t("ui.language")} description={t("ui.the.interface.changes.right.away.card")}>
         <SegGroup<Lang>
           label={t("ui.language")}
           value={lang}
@@ -29,11 +23,7 @@ export function SettingsInterfaceSection() {
         />
       </SettingsRow>
 
-      <SettingsRow
-        icon="code"
-        title={t("ui.code.theme")}
-        description={t("ui.code.colors.in.files.review.and")}
-      >
+      <SettingsRow icon="code" title={t("ui.code.theme")} description={t("ui.code.colors.in.files.review.and")}>
         <select
           className="color-scheme-dark h-9 w-[180px] rounded-[10px] border border-line-2 bg-panel px-3 text-[13px] text-text outline-none focus:border-[#4a5688]"
           value={codeTheme}

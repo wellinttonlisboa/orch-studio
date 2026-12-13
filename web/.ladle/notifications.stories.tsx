@@ -9,7 +9,7 @@ import { StudioProvider } from "../src/ui/context.tsx";
 import { NotificationsPage } from "../src/ui/pages/notifications/NotificationsPage.tsx";
 import { NotificationsBell } from "../src/ui/pages/notifications/NotificationsBell.tsx";
 
-type Mode = "todas" | "naolidas" | "voce" | "projeto" | "popover" | "vazio" | "carregando" | "erro";
+type Mode = "todas" | "naolidas" | "voce" | "project" | "popover" | "vazio" | "carregando" | "erro";
 
 const full = notificationsResponse.parse({
   items: [
@@ -19,9 +19,9 @@ const full = notificationsResponse.parse({
       projectName: "orch-demo",
       card: "33",
       title: "Pagamento por Pix",
-      text: "Validar 2 de 5 critérios em homologação",
+      text: "Validate 2 of 5 criteria in staging",
       kind: "you",
-      type: "Validar em homologação",
+      type: "Validate in staging",
       since: "",
       ageSeconds: 720,
       day: "Hoje",
@@ -33,7 +33,7 @@ const full = notificationsResponse.parse({
       pid: "orch-demo",
       projectName: "orch-demo",
       card: "32",
-      title: "Exportar relatório em CSV",
+      title: "Export report as CSV",
       text: "Parou: atingiu o limite de uso do Claude",
       kind: "bad",
       type: "Card parado · limite do Claude",
@@ -49,9 +49,9 @@ const full = notificationsResponse.parse({
       projectName: "orch-demo",
       card: "35",
       title: "Login com Google",
-      text: "Responder 2 dúvidas do refinamento",
+      text: "Responder 2 questions do refinamento",
       kind: "you",
-      type: "Responder dúvidas",
+      type: "Answer questions",
       since: "",
       ageSeconds: 4000,
       day: "Hoje",
@@ -63,7 +63,7 @@ const full = notificationsResponse.parse({
       pid: "calculator",
       projectName: "calculator",
       card: "07",
-      title: "Histórico de cálculos",
+      title: "Calculation history",
       text: "Revisar e commitar: 4 arquivos esperando",
       kind: "you",
       type: "Revisar e commitar",
@@ -137,8 +137,8 @@ export const Voce: Story = () => (
   </Shell>
 );
 export const PorProjeto: Story = () => (
-  <Shell mode="projeto">
-    <NotificationsPage initialGroup="projeto" />
+  <Shell mode="project">
+    <NotificationsPage initialGroup="project" />
   </Shell>
 );
 export const Vazio: Story = () => (

@@ -45,7 +45,7 @@ import { relative } from "../../components/board.tsx";
 import { locale, money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
-import { GROUP_KEY, KANBAN_LEGEND, OWNER_KEY, VIEW_KEY } from "./constants.ts";
+import { GROUP_KEY, kanbanLegendItems, OWNER_KEY, VIEW_KEY } from "./constants.ts";
 import { KanbanCard } from "./KanbanCard.tsx";
 import { NewCardDialog } from "../new-card/index.ts";
 import { ProjectSetupPanel } from "./ProjectSetupPanel.tsx";
@@ -53,12 +53,12 @@ import { ProjectSetupPanel } from "./ProjectSetupPanel.tsx";
 type KanbanView = "quadro" | "lista";
 type KanbanGroup = "estado" | "tipo";
 
-const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, string> = {
-  you: "Precisa de você",
-  bad: "Com erro",
-  agent: "Agentes",
-  ok: "Entregue",
-  idle: "Parados",
+const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, import("../../i18n/index.ts").I18nKey> = {
+  you: "ui.needs.you",
+  bad: "ui.with.errors.2",
+  agent: "ui.agents.2",
+  ok: "ui.shipped",
+  idle: "ui.idle.or.waiting",
 };
 
 const SITUATION_BAR: Record<Exclude<KanbanSituationFilter, "all">, string> = {
@@ -282,7 +282,11 @@ export function ProjectKanbanPage({
   };
 
   return (
-    <div className="kanban-page flex w-full flex-col gap-5 px-6 pb-10 pt-1.5 outline-none" tabIndex={0} onKeyDown={onPageKey}>
+    <div
+      className="kanban-page flex w-full flex-col gap-5 px-6 pb-10 pt-1.5 outline-none"
+      tabIndex={0}
+      onKeyDown={onPageKey}
+    >
       <PageHead title={project.name} sub={sub || project.path} eyebrow={eyebrow}>
         <Button variant="ghost" size={36} icon="code" onClick={() => studio.openInEditor(pid)}>
           {t("ui.open.in.editor")}
@@ -441,7 +445,13 @@ export function ProjectKanbanPage({
                     ]}
                     tokens={[
                       ...(typeFilter !== "all"
-                        ? [{ id: "tipo", label: `${t("ui.type")}: ${typeFilter}`, onRemove: () => setTypeFilter("all") }]
+                        ? [
+                            {
+                              id: "tipo",
+                              label: `${t("ui.type")}: ${typeFilter}`,
+                              onRemove: () => setTypeFilter("all"),
+                            },
+                          ]
                         : []),
                       ...(owners.length ? [{ id: "dono", label: peopleToken, onRemove: () => setOwners([]) }] : []),
                     ]}
@@ -464,7 +474,7 @@ export function ProjectKanbanPage({
                     }}
                   />
                   <LegendButton
-                    items={KANBAN_LEGEND}
+                    items={kanbanLegendItems()}
                     title={t("ui.color.legend")}
                     foot={t("ui.hover.a.card.s.lane.to")}
                   />
@@ -496,26 +506,18 @@ export function ProjectKanbanPage({
                 {colleagueBad.length > 0 && (
                   <span className="text-bad-ink">
                     <span className="kanban-note-dot kanban-note-dot--bad" aria-hidden />
-                    {t(
-                      colleagueBad.length === 1
-                        ? "1 card de colega com erro na sprint"
-                        : "{n} cards de colegas com erro na sprint",
-                      {
-                        n: colleagueBad.length,
-                      },
-                    )}
+                    {t(colleagueBad.length === 1 ? "ui.peer.card.error.in.sprint" : "ui.peer.cards.error.in.sprint", {
+                      n: colleagueBad.length,
+                    })}
                   </span>
                 )}
                 {colleagueBad.length > 0 && colleagueYou.length > 0 && <span className="text-faint">·</span>}
                 {colleagueYou.length > 0 && (
                   <span className="text-you-ink">
                     <span className="kanban-note-dot kanban-note-dot--you" aria-hidden />
-                    {t(
-                      colleagueYou.length === 1
-                        ? "1 card de colega precisa de você"
-                        : "{n} cards de colegas precisam de você",
-                      { n: colleagueYou.length },
-                    )}
+                    {t(colleagueYou.length === 1 ? "ui.peer.card.needs.you" : "ui.peer.cards.need.you", {
+                      n: colleagueYou.length,
+                    })}
                   </span>
                 )}
                 <button type="button" className="kanban-note-link" onClick={() => pickOwner("all")}>
@@ -607,11 +609,7 @@ export function ProjectKanbanPage({
                   ))}
                 </ul>
               ) : (
-                <p className="m-0 text-[13px] text-muted">
-                  {t(
-                    "ui.no.agents.running.when.a.card",
-                  )}
-                </p>
+                <p className="m-0 text-[13px] text-muted">{t("ui.no.agents.running.when.a.card")}</p>
               )}
             </Panel>
             {summary?.sprint && (
@@ -767,7 +765,15 @@ function KanbanList({
     <DataTable>
       <DataTableHead
         className="kanban-list-head"
-        columns={[t("ui.card.2"), t("ui.status"), t("ui.step"), t("ui.owner"), t("ui.tests"), t("ui.cost.2"), t("ui.updated")]}
+        columns={[
+          t("ui.card.2"),
+          t("ui.status"),
+          t("ui.step"),
+          t("ui.owner"),
+          t("ui.tests"),
+          t("ui.cost.2"),
+          t("ui.updated"),
+        ]}
       />
       {cards.map((c) => {
         const kind = kanbanKind(c);

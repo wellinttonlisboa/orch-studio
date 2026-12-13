@@ -5,11 +5,11 @@ import { STEP_KEYS, STEP_LABEL, stepIndex, type CardSummary, type Tone } from ".
 import { Icon, type IconName } from "../icons.tsx";
 
 /** The four parts of the journey; the nine steps (STEP_KEYS) are drawn in these groups. */
-export const STEP_GROUPS: { label: string; size: number }[] = [
-  { label: "Definição", size: 1 },
-  { label: "Planejamento", size: 3 },
-  { label: "Construção", size: 4 },
-  { label: "Entrega", size: 1 },
+export const STEP_GROUPS: { label: import("../i18n/index.ts").I18nKey; size: number }[] = [
+  { label: "ui.definition", size: 1 },
+  { label: "ui.planning", size: 3 },
+  { label: "ui.build", size: 4 },
+  { label: "ui.delivery", size: 1 },
 ];
 
 export function relative(iso: string | null | undefined, now = Date.now()): string {

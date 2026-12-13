@@ -21,7 +21,7 @@ const sprints = {
       day: 10,
       state: "current" as const,
       cards: ["31"],
-      goal: "Pix em produção",
+      goal: "Pix in production",
       off: [],
     },
     {
@@ -43,7 +43,7 @@ const board = [
   {
     id: "31",
     dir: "specs/31",
-    title: "Somar dois números",
+    title: "Add two numbers",
     type: "feature" as const,
     size: "small" as const,
     stage: "specify",
@@ -76,7 +76,7 @@ function mockStudio(mode: Mode): Studio {
         ? [
             { id: "212", key: "ORCH-212", title: "Pagamento por Pix com QR dinâmico", type: "feature" as const },
             { id: "219", key: "ORCH-219", title: "Pix: estorno parcial", type: "feature" as const },
-            { id: "224", key: "ORCH-224", title: "QR do Pix não abre no iOS", type: "bug" as const },
+            { id: "224", key: "ORCH-224", title: "Pix QR does not open on iOS", type: "bug" as const },
           ]
         : [],
     }),
@@ -84,7 +84,7 @@ function mockStudio(mode: Mode): Studio {
       if (mode === "enviando") {
         await new Promise((r) => setTimeout(r, 120_000));
       }
-      if (createFail) throw new Error("orch serve não respondeu");
+      if (createFail) throw new Error("orch serve did not respond");
       if (mode === "sucesso") {
         await new Promise((r) => setTimeout(r, 400));
       }
@@ -111,7 +111,8 @@ function mockStudio(mode: Mode): Studio {
 
 function Preview({ mode }: { mode: Mode }) {
   const studio = mockStudio(mode);
-  const blocked = mode === "bloqueado" ? "Analise o projeto antes: sem o contexto, cards e sessões não começam." : null;
+  const blocked =
+    mode === "bloqueado" ? "Analyze the project first: without context, cards and sessions cannot start." : null;
   return (
     <QueryClientProvider client={studio.queryClient}>
       <StudioProvider studio={studio}>
@@ -145,7 +146,7 @@ export const Escrever: Story = () => <Shell mode="escrever" label="Escrever o ca
 export const Bug: Story = () => <Shell mode="bug" label="Bug com severidade" />;
 export const Tracker: Story = () => <Shell mode="tracker" label="Buscar no tracker" />;
 export const Bloqueado: Story = () => <Shell mode="bloqueado" label="Projeto sem contexto" />;
-export const Erro: Story = () => <Shell mode="erro" label="Erro ao criar (clique Criar e começar)" />;
+export const Erro: Story = () => <Shell mode="erro" label="Create error (click Create and start)" />;
 export const Enviando: Story = () => <AutoSubmitShell mode="enviando" label="Enviando" title="Pagamento por Pix" />;
 export const Sucesso: Story = () => <AutoSubmitShell mode="sucesso" label="Sucesso" title="Pagamento por Pix" />;
 

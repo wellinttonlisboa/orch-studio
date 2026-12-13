@@ -148,9 +148,7 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
             )}
           </div>
           <div className="flex items-center gap-2 border-t border-line pt-2.5">
-            <span className="flex-1 text-xs text-faint">
-              {t("ui.unread.of", { unread, total: items.length })}
-            </span>
+            <span className="flex-1 text-xs text-faint">{t("ui.unread.of", { unread, total: items.length })}</span>
             <Button
               size={32}
               onClick={() => {

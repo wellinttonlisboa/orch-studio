@@ -6,22 +6,22 @@ import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
 import { RichText } from "../../components/blocks.tsx";
-import { locale, money, t } from "../../i18n/index.ts";
+import { locale, money, t, type I18nKey } from "../../i18n/index.ts";
 import { useState } from "react";
 import { CommitList } from "./review-shared.tsx";
 
-const ARTIFACT_LABEL: Record<string, string> = {
-  feature: "Card refinado",
-  bug: "Diagnóstico do bug",
-  analysis: "Análise técnica",
-  test_design: "Plano de testes",
-  tasks: "Plano de desenvolvimento",
-  prompts: "Prompts",
-  review: "Code review",
-  test_report: "Relatório de testes",
-  signoff: "Parecer de finalização",
-  release: "Release",
-  postmortem: "Postmortem",
+const ARTIFACT_LABEL: Record<string, import("../../i18n/index.ts").I18nKey> = {
+  feature: "ui.refined.card",
+  bug: "ui.bug.diagnosis",
+  analysis: "ui.technical.analysis",
+  test_design: "ui.test.plan",
+  tasks: "ui.development.plan",
+  prompts: "ui.prompt",
+  review: "ui.code.review",
+  test_report: "ui.test.report",
+  signoff: "ui.signoff",
+  release: "ui.release.2",
+  postmortem: "ui.postmortem",
 };
 const artifactLabel = (a: string) => t(ARTIFACT_LABEL[a.replace(/-/g, "_")] ?? a);
 
@@ -147,7 +147,11 @@ function HistoryFilterBar({ filter, onFilter }: { filter: HistoryFilter; onFilte
         onChange={onFilter}
         items={(["all", "developer", "agent", "wait"] as HistoryFilter[]).map((f) => ({
           k: f,
-          label: t({ all: "Tudo", developer: "Decisões", agent: "Agentes", wait: "Esperas" }[f]),
+          label: t(
+            ({ all: "ui.all", developer: "ui.decisions", agent: "ui.agents.2", wait: "ui.waits" } as const)[
+              f
+            ] as I18nKey,
+          ),
           icon: (
             <DsIcon
               name={({ all: "list", developer: "user", agent: "sparkle", wait: "clock" } as const)[f]}

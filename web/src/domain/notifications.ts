@@ -26,7 +26,7 @@ export interface NotificationsResponse {
 }
 
 export type NotificationFilter = "todas" | "naolidas" | "voce";
-export type NotificationGroup = "data" | "projeto";
+export type NotificationGroup = "data" | "project";
 
 const KIND_ICON: Record<NotificationKind, "hand" | "alert" | "check"> = {
   you: "hand",
@@ -47,7 +47,7 @@ export function filterNotifications(items: NotificationItem[], filter: Notificat
 export function groupNotifications(items: NotificationItem[], by: NotificationGroup): [string, NotificationItem[]][] {
   const groups: [string, NotificationItem[]][] = [];
   for (const n of items) {
-    const key = by === "projeto" ? n.projectName : n.day || "Antes";
+    const key = by === "project" ? n.projectName : n.day || "Antes";
     const hit = groups.find((g) => g[0] === key);
     if (hit) hit[1].push(n);
     else groups.push([key, [n]]);

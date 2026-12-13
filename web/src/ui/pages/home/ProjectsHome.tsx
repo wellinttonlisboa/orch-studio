@@ -52,7 +52,7 @@ import { Spark } from "../../components/spark.tsx";
 import { money, t } from "../../i18n/index.ts";
 import { href, Link, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
-import { HOME_LEGEND, ORDER_KEY, STRIP_COLOR, VIEW_KEY } from "./constants.ts";
+import { homeLegendItems, ORDER_KEY, STRIP_COLOR, VIEW_KEY } from "./constants.ts";
 
 export const OPEN_PROJECT_EVENT = "orch:open-project";
 
@@ -70,24 +70,24 @@ const HUES = [
 
 const ONBOARD_STEPS = [
   {
-    title: "Abrir a pasta do repositório",
-    detail: "Escolha a pasta git do projeto. Nada é copiado — o orch trabalha nos arquivos dela.",
-    cta: "Abrir pasta",
+    titleKey: "ui.onboard.open.repo.title" as const,
+    detailKey: "ui.pick.the.repository.folder.nothing.is" as const,
+    ctaKey: "ui.open.8" as const,
   },
   {
-    title: "Iniciar o projeto",
-    detail: "Cria o .orch/, agentes e skills e resolve o que o doctor conserta sozinho.",
-    cta: "Iniciar projeto",
+    titleKey: "ui.onboard.start.project.title" as const,
+    detailKey: "ui.start.creates.orch.the.agents.and" as const,
+    ctaKey: "ui.start.project" as const,
   },
   {
-    title: "Criar a primeira sprint",
-    detail: "Organize o trabalho em sprints para os agentes começarem nos cards.",
-    cta: "Ir para sprints",
+    titleKey: "ui.create.the.first.sprint.to.start.2" as const,
+    detailKey: "ui.onboard.first.sprint.detail" as const,
+    ctaKey: "ui.sprints" as const,
   },
   {
-    title: "Especificar o primeiro card",
-    detail: "Descreva o que entregar; o orch orquestra especificação, implementação e revisão.",
-    cta: "Abrir o quadro",
+    titleKey: "ui.create.the.first.card" as const,
+    detailKey: "ui.onboard.first.card.detail" as const,
+    ctaKey: "ui.onboard.first.card.cta" as const,
   },
 ] as const;
 
@@ -99,8 +99,7 @@ function hue(name: string) {
 
 function greetingName(profileName: string | undefined) {
   const h = new Date().getHours();
-  const key =
-    h < 12 ? "ui.greeting.morning" : h < 18 ? "ui.greeting.afternoon" : ("ui.greeting.evening" as const);
+  const key = h < 12 ? "ui.greeting.morning" : h < 18 ? "ui.greeting.afternoon" : ("ui.greeting.evening" as const);
   const name = profileName?.trim() || t("ui.greeting.you");
   return t(key, { name });
 }
@@ -146,7 +145,7 @@ function stripLabel(p: Project, strip: HomeStrip, s: ProjectSummary | undefined,
   if (strip === "agent") return t("ui.agent.working.agents.working", { n: s?.agents ?? 0 });
   if (strip === "bad")
     return doctorPending > 0
-      ? t(doctorPending === 1 ? "1 pendência do doctor" : "{n} pendências do doctor", { n: doctorPending })
+      ? t(doctorPending === 1 ? "ui.1.doctor.issue" : "ui.doctor.issues", { n: doctorPending })
       : t("ui.agent.error.or.blocker");
   if (strip === "nosprint") return t("ui.no.sprint.create.the.next.one");
   if (strip === "start") return p.git ? t("ui.to.start") : t("ui.to.start.no.git");
@@ -164,25 +163,17 @@ function subline(p: Project, s?: ProjectSummary) {
   return [s?.stack, sprint].filter(Boolean).join(" · ") || p.path;
 }
 
-/** Subtitle when no errors: match mockup phrasing without over-using missing tr keys. */
 function homeSubtitle(badCount: number, waiting: number, youProjects: number, agents: number): string {
   if (badCount > 0) {
-    const err = badCount === 1 ? "1 projeto com erro no agente." : `${badCount} projetos com erro no agente.`;
-    if (waiting > 0) {
-      const dec = waiting === 1 ? "1 decisão espera você." : `${waiting} decisões esperam você.`;
-      return `${err} ${dec}`;
-    }
+    const err = t("ui.home.subtitle.project_agent_error", { n: badCount });
+    if (waiting > 0) return `${err} ${t("ui.home.subtitle.decision_waiting", { n: waiting })}`;
     return err;
   }
   if (waiting > 0) {
-    return `${waiting} ${waiting === 1 ? "decisão espera" : "decisões esperam"} você em ${youProjects} ${
-      youProjects === 1 ? "projeto." : "projetos."
-    }.`;
+    return t("ui.home.subtitle.decisions_in_projects", { waiting, projects: youProjects });
   }
-  if (agents > 0) {
-    return `${agents} ${agents === 1 ? "agente está trabalhando." : "agentes estão trabalhando."} Nada espera você agora.`;
-  }
-  return "Tudo em dia. Nenhum agente rodando.";
+  if (agents > 0) return t("ui.home.subtitle.agents_only", { n: agents });
+  return t("ui.home.subtitle.all_clear");
 }
 
 export function ProjectsPage() {
@@ -380,8 +371,8 @@ export function ProjectsPage() {
                       inputRef={filterRef}
                       value={query}
                       onValue={setQuery}
-                      placeholder="Buscar ou filtrar…"
-                      label="Buscar ou filtrar projetos"
+                      placeholder={t("ui.search.or.filter")}
+                      label={t("ui.search.or.filter.cards")}
                       sections={[
                         {
                           id: "h-ord",
@@ -420,7 +411,7 @@ export function ProjectsPage() {
                       }}
                     />
                     <LegendButton
-                      items={HOME_LEGEND}
+                      items={homeLegendItems()}
                       title="Legenda das cores"
                       foot="Passe o mouse sobre a faixa de um card para ver o estado."
                     />
@@ -431,42 +422,42 @@ export function ProjectsPage() {
                     <SegGroup
                       scroll
                       tabs
-                      label="Situação"
+                      label={t("ui.status")}
                       value={situation}
                       onChange={setSituation}
                       items={[
-                        { k: "all", label: "Todos", count: counts.all },
+                        { k: "all", label: t("ui.all.2"), count: counts.all },
                         {
                           k: "you",
-                          label: "Precisa de você",
+                          label: t(WORD.you),
                           count: counts.you,
                           bar: STRIP_COLOR.you,
                           ink: STATUS_TONE.you.ink,
                         },
                         {
                           k: "bad",
-                          label: "Com erro",
+                          label: t("ui.with.errors.2"),
                           count: counts.bad,
                           bar: STRIP_COLOR.bad,
                           ink: STATUS_TONE.bad.ink,
                         },
                         {
                           k: "agent",
-                          label: "Agentes",
+                          label: t("ui.agents.2"),
                           count: counts.agent,
                           bar: STRIP_COLOR.agent,
                           ink: STATUS_TONE.agent.ink,
                         },
                         {
                           k: "ok",
-                          label: "Em dia",
+                          label: t("ui.all.caught.up"),
                           count: counts.ok,
                           bar: STRIP_COLOR.ok,
                           ink: STATUS_TONE.ok.ink,
                         },
                         {
                           k: "idle",
-                          label: "Parados",
+                          label: t("ui.idle.or.waiting"),
                           count: counts.idle,
                           bar: STRIP_COLOR.start,
                         },
@@ -474,7 +465,7 @@ export function ProjectsPage() {
                     />
                     <div className="ml-auto flex">
                       <SegGroup
-                        label="Visualização"
+                        label={t("ui.view.2")}
                         value={view}
                         onChange={pickView}
                         items={[
@@ -537,7 +528,7 @@ export function ProjectsPage() {
                       t("ui.7.days", { what: t(WORD.cost) }),
                       "Equipe",
                       <span key="act" className="sr-only">
-                        Ações
+                        {t("ui.actions")}
                       </span>,
                     ]}
                   />
@@ -579,17 +570,14 @@ export function ProjectsPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="m-0 text-[13px] text-muted">
-                  Nenhum agente rodando. Quando um card estiver em andamento, a ação mais recente do agente aparece
-                  aqui.
-                </p>
+                <p className="m-0 text-[13px] text-muted">{t("ui.no.agents.running.when.a.card")}</p>
               )}
             </Panel>
             <Panel title="Atalhos">
               <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[12.5px] text-muted">
                 <li className="flex items-center gap-2.5">
                   <Kbd>/</Kbd>
-                  Filtrar projetos
+                  {t("ui.filter.projects")}
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Kbd>G</Kbd>
@@ -597,7 +585,7 @@ export function ProjectsPage() {
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Kbd>N</Kbd>
-                  Novo projeto
+                  {t("ui.new.project")}
                 </li>
               </ul>
             </Panel>
@@ -634,20 +622,20 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
     <div className="flex flex-col items-center gap-6 rounded-2xl border border-line bg-panel px-6 py-8">
       <OrchMark size={56} />
       <div className="text-center">
-        <h3 className="m-0 text-[22px] font-bold tracking-tight">Comece pelo seu primeiro projeto</h3>
-        <p className="mt-2 max-w-[480px] text-muted">
-          Quatro passos do repositório à primeira entrega. O orch prepara o que faltar.
-        </p>
+        <h3 className="m-0 text-[22px] font-bold tracking-tight">{t("ui.start.with.your.first.project")}</h3>
+        <p className="mt-2 max-w-[480px] text-muted">{t("ui.four.steps.from.repo.to.first.delivery")}</p>
       </div>
       <Button variant="primary" icon="folder" onClick={onOpen}>
         {t("ui.new.project")}
       </Button>
       <ol className="m-0 grid w-full max-w-[640px] list-none gap-3 p-0 sm:grid-cols-2">
         {ONBOARD_STEPS.map((s, i) => (
-          <li key={s.title} className="rounded-xl border border-line-2 bg-raised p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-faint">Passo {i + 1}</div>
-            <div className="mt-1 font-semibold text-text">{s.title}</div>
-            <p className="mt-1 mb-0 text-[12.5px] leading-snug text-muted">{s.detail}</p>
+          <li key={s.titleKey} className="rounded-xl border border-line-2 bg-raised p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-faint">
+              {t("ui.step")} {i + 1}
+            </div>
+            <div className="mt-1 font-semibold text-text">{t(s.titleKey)}</div>
+            <p className="mt-1 mb-0 text-[12.5px] leading-snug text-muted">{t(s.detailKey)}</p>
           </li>
         ))}
       </ol>
@@ -681,9 +669,11 @@ function KpiRow({
   const costSub =
     costDelta === null
       ? costTotal
-        ? "sem base de comparação"
-        : "nenhum uso de IA"
-      : `${costDelta > 0 ? "+" : ""}${costDelta}% vs. semana anterior`;
+        ? t("ui.cost.no_comparison_baseline")
+        : t("ui.cost.no_ai_usage")
+      : t("ui.cost.change.vs_previous_week", {
+          delta: `${costDelta > 0 ? "+" : ""}${costDelta}`,
+        });
 
   return (
     <div className="flex w-full flex-wrap gap-3">
@@ -695,7 +685,7 @@ function KpiRow({
         <KpiCard
           label={t(WORD.you)}
           value={String(waiting)}
-          sub={waiting ? `em ${youProjects} projeto${youProjects === 1 ? "" : "s"}` : "nada pendente"}
+          sub={waiting ? t("ui.in.n.projects", { n: youProjects }) : t("ui.nothing.pending")}
           tone="you"
           icon="hand"
         />
@@ -708,7 +698,7 @@ function KpiRow({
         <KpiCard
           label={t(WORD.agents)}
           value={String(agents)}
-          sub={agents ? "ao vivo agora" : "nenhum rodando"}
+          sub={agents ? t("ui.agents.live_now") : t("ui.agents.none_running")}
           tone="agent"
           icon="bot"
         />
@@ -717,7 +707,7 @@ function KpiRow({
         className="min-w-0 flex-[1_1_180px]"
         label={t(WORD.inProgress)}
         value={String(openCards)}
-        sub={`em ${readyCount} projeto${readyCount === 1 ? "" : "s"}`}
+        sub={t("ui.in.n.projects", { n: readyCount })}
         tone="neutral"
         icon="card"
       />
@@ -751,18 +741,19 @@ function AttentionQueue({
   const sorted = [...items].sort((a, b) => (b.ageSeconds ?? 0) - (a.ageSeconds ?? 0));
   return (
     <section
-      aria-label="Fila de decisões"
+      aria-label={t("ui.decisions.queue")}
       className="home-attention overflow-hidden rounded-2xl border border-[#3a2f18] bg-panel"
       style={{ background: "linear-gradient(180deg,#f5a5240f,var(--panel))" }}
     >
       <div className="flex flex-wrap items-center gap-2.5 px-[18px] py-3.5">
         <span className="size-2 animate-pulse rounded-full bg-you" aria-hidden />
-        <b className="text-[15px] font-semibold text-text">Esperando você</b>
+        <b className="text-[15px] font-semibold text-text">{t("ui.waiting.on.you")}</b>
         <span className="text-xs font-medium text-muted">
-          {items.length} decisões · da mais antiga para a mais nova
+          {t("ui.decision.waiting.for.you.decisions.waiting", { n: items.length })} ·{" "}
+          {t("ui.one.decision.per.line.oldest.first")}
         </span>
         <Button variant="you" size={36} className="ml-auto" iconRight="arrow" onClick={onReviewSequence}>
-          Revisar em sequência
+          {t("ui.review.in.sequence")}
         </Button>
       </div>
       {sorted.map((d) => {
@@ -813,7 +804,7 @@ function AttentionQueue({
               <div className="home-dec-detail flex flex-wrap items-center gap-2 px-[18px] py-2">
                 <span className="min-w-0 flex-[1_1_260px] text-[13px] leading-5 text-text-2">{d.ask}</span>
                 <Button variant="you" size={32} onClick={() => d.href.startsWith("/") && navigate(d.href)}>
-                  Abrir revisão
+                  {t("ui.open.review")}
                 </Button>
                 <Button variant="ghost" size={32} onClick={() => navigate(href.card(d.pid, d.card))}>
                   Abrir card
@@ -918,7 +909,7 @@ function ProjectCard({
         <div className="min-w-0 flex-1">
           <h2 className="m-0 truncate text-base font-semibold tracking-tight text-text">{p.name}</h2>
           <div className="truncate text-[12.5px] font-medium text-muted">
-            {strip === "start" ? "Ainda não é um projeto do orch" : subline(p, s)}
+            {strip === "start" ? t("ui.not.an.orch.project.yet") : subline(p, s)}
           </div>
         </div>
         <ProjectCardMenu project={p} />
@@ -936,7 +927,7 @@ function ProjectCard({
             }}
           >
             <StatusChip tone="bad">
-              {t(doctorPending === 1 ? "1 pendência do doctor" : "{n} pendências do doctor", {
+              {t(doctorPending === 1 ? "ui.1.doctor.issue" : "ui.doctor.issues", {
                 n: doctorPending,
               })}
             </StatusChip>
@@ -950,22 +941,14 @@ function ProjectCard({
         <div className="flex flex-1 flex-col gap-3">
           <span className="text-xs text-faint">{p.path}</span>
           <p className="m-0 text-[13px] text-muted">
-            {p.git
-              ? t(
-                  "ui.start.creates.orch.the.agents.and",
-                )
-              : t(
-                  "ui.the.folder.has.no.git.yet.2",
-                )}
+            {p.git ? t("ui.start.creates.orch.the.agents.and") : t("ui.the.folder.has.no.git.yet.2")}
           </p>
           <div onClick={(e) => e.stopPropagation()}>
             <StartButton project={p} />
           </div>
         </div>
       ) : strip === "gone" ? (
-        <p className="m-0 text-[13px] text-muted">
-          {t("ui.the.folder.is.no.longer.at")}
-        </p>
+        <p className="m-0 text-[13px] text-muted">{t("ui.the.folder.is.no.longer.at")}</p>
       ) : (
         <>
           {s?.sprint ? (
@@ -1007,11 +990,13 @@ function ProjectCard({
               foot={
                 change === null
                   ? s?.cost
-                    ? "sem base de comparação"
+                    ? t("ui.cost.no_comparison_baseline")
                     : s
                       ? "nenhum uso de IA"
                       : undefined
-                  : `${change > 0 ? "+" : ""}${change}% vs. semana anterior`
+                  : t("ui.cost.change.vs_previous_week", {
+                      delta: `${change > 0 ? "+" : ""}${change}`,
+                    })
               }
             />
           </div>
@@ -1072,14 +1057,14 @@ function CardCta({
   const variant = strip === "you" ? "you" : strip === "agent" ? "neutral" : "neutral";
   const label =
     strip === "you"
-      ? "Revisar decisões"
+      ? t("ui.review.decisions")
       : strip === "agent"
-        ? "Ver ao vivo"
+        ? t("ui.watch.live")
         : strip === "nosprint"
-          ? "Criar sprint"
+          ? t("ui.create.sprint.2")
           : strip === "bad"
-            ? "Resolver"
-            : "Abrir projeto";
+            ? t("ui.fix")
+            : t("ui.open.project");
   return (
     <Button variant={variant} size={32} iconRight="arrow" onClick={() => navigate(target)}>
       {strip === "agent" && (
@@ -1126,7 +1111,7 @@ function ProjectListRow({
         <span className="min-w-0">
           <span className="block truncate font-semibold text-text">{p.name}</span>
           <span className="block truncate text-xs text-muted">
-            {strip === "start" ? "Ainda não é um projeto do orch" : s?.stack || p.path}
+            {strip === "start" ? t("ui.not.an.orch.project.yet") : s?.stack || p.path}
           </span>
         </span>
       </span>

@@ -44,7 +44,7 @@ const reviewBase = cardReview.parse({
   steps: [
     {
       id: "TASK-1",
-      title: "Validar limite no serviço",
+      title: "Validate limit in the service",
       status: "done",
       criteria: ["CRITERION-1"],
       tests: ["TEST-1"],

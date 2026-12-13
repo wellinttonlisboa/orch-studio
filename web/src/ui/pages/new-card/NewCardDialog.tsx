@@ -140,7 +140,7 @@ export function NewCardDialog({
       setPhase("success");
       void queryClient.invalidateQueries({ queryKey: queryKeys.board(pid) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.sprints(pid) });
-      studio.toast("ok", start ? "{id} criado; o refinamento começou" : "{id} criado", undefined, { id: created.id });
+      studio.toast("ok", start ? "ui.created.refinement.started" : "{id} criado", undefined, { id: created.id });
       const dest = start ? href.card(pid, created.id) : `${href.home(pid)}?created=${encodeURIComponent(created.id)}`;
       window.setTimeout(() => navigate(dest, true), 400);
     },
@@ -150,11 +150,7 @@ export function NewCardDialog({
         return;
       }
       setPhase("error");
-      setSubmitError(
-        error instanceof Error && error.message
-          ? error.message
-          : t("ui.could.not.create.the.card.the"),
-      );
+      setSubmitError(error instanceof Error && error.message ? error.message : t("ui.could.not.create.the.card.the"));
     },
   });
 
@@ -188,9 +184,7 @@ export function NewCardDialog({
     ]);
   };
 
-  const footerHint = start
-    ? t("ui.the.agents.start.the.refinement.as")
-    : t("ui.the.card.is.created.and.waits");
+  const footerHint = start ? t("ui.the.agents.start.the.refinement.as") : t("ui.the.card.is.created.and.waits");
 
   return (
     <Dialog
@@ -395,19 +389,14 @@ export function NewCardDialog({
             )}
           </div>
 
-          <DialogField
-            label={t("ui.context.for.refinement")}
-            hint={t("ui.the.more.the.agent.knows.the")}
-          >
+          <DialogField label={t("ui.context.for.refinement")} hint={t("ui.the.more.the.agent.knows.the")}>
             <textarea
               className="new-card-textarea"
               rows={5}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               disabled={frozen}
-              placeholder={t(
-                "ui.explain.the.request.as.you.would",
-              )}
+              placeholder={t("ui.explain.the.request.as.you.would")}
             />
           </DialogField>
 

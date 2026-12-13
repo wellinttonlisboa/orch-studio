@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { t } from "../../i18n/index.ts";
 import type { CardType } from "../../../domain/card.ts";
 import type { NewCardSeverity, NewCardSource } from "../../../domain/new-card.ts";
 
@@ -13,13 +14,13 @@ export const newCardFormSchema = z
   })
   .superRefine((data, ctx) => {
     if (!data.title.trim()) {
-      ctx.addIssue({ code: "custom", message: "Informe um título", path: ["title"] });
+      ctx.addIssue({ code: "custom", message: t("ui.enter.a.title"), path: ["title"] });
     }
     if (!data.sprint) {
-      ctx.addIssue({ code: "custom", message: "Escolha uma sprint", path: ["sprint"] });
+      ctx.addIssue({ code: "custom", message: t("ui.choose.a.sprint"), path: ["sprint"] });
     }
     if (data.source === "tracker" && !data.trackerKey) {
-      ctx.addIssue({ code: "custom", message: "Selecione um card do tracker", path: ["trackerKey"] });
+      ctx.addIssue({ code: "custom", message: t("ui.select.a.tracker.card"), path: ["trackerKey"] });
     }
   });
 

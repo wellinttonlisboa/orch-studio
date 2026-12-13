@@ -8,12 +8,12 @@ import { t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { startNew, useWorkBlock } from "../../components/new-menu.tsx";
 
-const BLOCK_LABEL: Record<string, string> = {
-  project: "o que o sistema faz",
-  stack: "stack",
-  map: "mapa do código",
-  architecture: "arquitetura",
-  conventions: "convenções",
+const BLOCK_LABEL: Record<string, import("../../i18n/index.ts").I18nKey> = {
+  project: "ui.what.the.system.does",
+  stack: "ui.stack",
+  map: "ui.code.map",
+  architecture: "ui.architecture",
+  conventions: "ui.conventions.2",
 };
 
 const INSTALL_CMD = "curl -fsSL https://claude.ai/install.sh | bash";
@@ -109,7 +109,11 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
           : t("ui.prepare.the.project.for.agents");
 
   const badge =
-    now >= 4 ? t("ui.4.of.4") : status?.running ? t("ui.stage.2.of.4") : t("ui.stage.of.4", { n: Math.min(now + 1, 4) });
+    now >= 4
+      ? t("ui.4.of.4")
+      : status?.running
+        ? t("ui.stage.2.of.4")
+        : t("ui.stage.of.4", { n: Math.min(now + 1, 4) });
 
   const steps: {
     icon: "bot" | "sparkle" | "pulse" | "rocket";
@@ -142,9 +146,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
     {
       icon: "pulse",
       title: t("ui.check.health"),
-      detail: t(
-        "ui.doctor.checks.git.orch.studio.version",
-      ),
+      detail: t("ui.doctor.checks.git.orch.studio.version"),
       cta: t("ui.run.doctor"),
       done: t("ui.doctor.up.to.date"),
       next: t("ui.run.doctor.2"),
@@ -204,9 +206,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
         <div className="min-w-0 flex-[1_1_300px]">
           <h3 className="m-0 text-base font-semibold text-text">{title}</h3>
           <p className="m-0 mt-1 text-[12.5px] text-muted">
-            {now >= 4
-              ? t("ui.all.set.the.board.below.already")
-              : t("ui.four.stages.meanwhile.cards.and.sessions")}
+            {now >= 4 ? t("ui.all.set.the.board.below.already") : t("ui.four.stages.meanwhile.cards.and.sessions")}
           </p>
         </div>
         <span

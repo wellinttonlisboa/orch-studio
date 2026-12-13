@@ -10,34 +10,28 @@ import { RefChip } from "../../components/blocks.tsx";
 import { money, t, when } from "../../i18n/index.ts";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 
-const PHASE_NAME: Record<string, string> = {
-  planning: "Planejamento",
-  implementation: "Implementação",
-  quality: "Qualidade",
-  release: "Release",
-  other: "Outros",
+const PHASE_NAME: Record<string, import("../../i18n/index.ts").I18nKey> = {
+  planning: "ui.planning",
+  implementation: "ui.implementation",
+  quality: "ui.quality",
+  release: "ui.release.2",
+  other: "ui.other",
 };
-const CAUSE_LABEL: Record<string, string> = {
-  review: "correções do review",
-  defects: "correções de testes",
-  retry: "nova tentativa",
-  failure: "execução que falhou",
-  rejected: "documento devolvido",
-  answers: "dúvidas respondidas",
-  rerun: "rodou de novo",
+const CAUSE_LABEL: Record<string, import("../../i18n/index.ts").I18nKey> = {
+  review: "ui.review.fixes",
+  defects: "ui.test.fixes",
+  retry: "ui.retry",
+  failure: "ui.failed.run",
+  rejected: "ui.document.sent.back",
+  answers: "ui.questions.answered.2",
+  rerun: "ui.ran.again",
 };
 
 export function Costs({ review }: { review: CardReview }) {
   const s = review.costs.summary;
   const term = review.costs.terminal;
   if (!s.runs && !term.turns) {
-    return (
-      <EmptyState
-        icon="scale"
-        title={t("ui.no.runs.yet")}
-        text={t("ui.cost.shows.up.once.agents.start")}
-      />
-    );
+    return <EmptyState icon="scale" title={t("ui.no.runs.yet")} text={t("ui.cost.shows.up.once.agents.start")} />;
   }
   const causes = Object.fromEntries(Object.entries(s.causes).map(([k, v]) => [k, { ...v, rework: v.cost }]));
   const recent = [...review.costs.activities].reverse().slice(0, 30);
@@ -116,11 +110,7 @@ export function Costs({ review }: { review: CardReview }) {
             <KpiCard label={t("ui.cache.read")} value={num(term.cacheRead)} sub=" " tone="neutral" icon="eye" />
             <KpiCard label={t("ui.cache.written")} value={num(term.cacheWrite)} sub=" " tone="neutral" icon="edit" />
           </div>
-          <p className="mt-3 text-xs text-faint">
-            {t(
-              "ui.your.claude.code.conversations.on.this",
-            )}
-          </p>
+          <p className="mt-3 text-xs text-faint">{t("ui.your.claude.code.conversations.on.this")}</p>
         </Panel>
       )}
 

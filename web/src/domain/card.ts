@@ -671,7 +671,9 @@ export function tileView(card: CardSummary): TileView {
       tone: "bad",
       attention: true,
       context: taskContext ?? phase,
-      status: f.tests.failed ? { id: "ui.test.failing.tests.failing", vars: { n: f.tests.failed } } : { id: "ui.blocked.3" },
+      status: f.tests.failed
+        ? { id: "ui.test.failing.tests.failing", vars: { n: f.tests.failed } }
+        : { id: "ui.blocked.3" },
     };
   }
   const homolog = card.phase === "homolog" || card.phase === "production";

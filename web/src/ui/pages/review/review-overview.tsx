@@ -12,27 +12,30 @@ import { duration } from "../../../domain/review.ts";
 import { ALL } from "./review-shared.tsx";
 import { criterionMark, TestRefChip } from "./review-shared.tsx";
 
-const ATTENTION: Record<AttentionKind, { text: string; tone: StatusTone; icon: DsIconName }> = {
-  gate: { text: "Documento esperando sua decisão", tone: "you", icon: "user" },
-  finding: { text: "Achado aberto", tone: "you", icon: "alert" },
-  failing: { text: "Teste falhando", tone: "bad", icon: "x" },
-  untested: { text: "Critério sem teste", tone: "bad", icon: "target" },
-  accepted: { text: "Achado aceito sem correção", tone: "neutral", icon: "check" },
-  uncommitted: { text: "Arquivo sem commit", tone: "you", icon: "branch" },
-  outside: { text: "Arquivo fora do plano", tone: "neutral", icon: "file" },
-  reservations: { text: "Parecer aprovado com ressalvas", tone: "you", icon: "alert" },
+const ATTENTION: Record<
+  AttentionKind,
+  { text: import("../../i18n/index.ts").I18nKey; tone: StatusTone; icon: DsIconName }
+> = {
+  gate: { text: "ui.document.awaiting.your.decision", tone: "you", icon: "user" },
+  finding: { text: "ui.open.finding", tone: "you", icon: "alert" },
+  failing: { text: "ui.failing.test", tone: "bad", icon: "x" },
+  untested: { text: "ui.criterion.without.a.test", tone: "bad", icon: "target" },
+  accepted: { text: "ui.finding.accepted.without.a.fix", tone: "neutral", icon: "check" },
+  uncommitted: { text: "ui.uncommitted.file", tone: "you", icon: "branch" },
+  outside: { text: "ui.file.outside.the.plan", tone: "neutral", icon: "file" },
+  reservations: { text: "ui.signoff.approved.with.caveats", tone: "you", icon: "alert" },
 };
 
 const artifactLabel = (a: string) => {
-  const ARTIFACT_LABEL: Record<string, string> = {
-    feature: "Card refinado",
-    analysis: "Análise técnica",
-    test_design: "Plano de testes",
-    tasks: "Plano de desenvolvimento",
-    prompts: "Prompts",
-    review: "Code review",
-    test_report: "Relatório de testes",
-    signoff: "Parecer de finalização",
+  const ARTIFACT_LABEL: Record<string, import("../../i18n/index.ts").I18nKey> = {
+    feature: "ui.refined.card",
+    analysis: "ui.technical.analysis",
+    test_design: "ui.test.plan",
+    tasks: "ui.development.plan",
+    prompts: "ui.prompt",
+    review: "ui.code.review",
+    test_report: "ui.test.report",
+    signoff: "ui.signoff",
   };
   return t(ARTIFACT_LABEL[a.replace(/-/g, "_")] ?? a);
 };

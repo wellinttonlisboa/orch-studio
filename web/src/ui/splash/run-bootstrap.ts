@@ -7,6 +7,7 @@ import {
   sessionQueryOptions,
 } from "../../infrastructure/query/options.ts";
 import { parseRoute, routePid } from "../router/hrefs.ts";
+import { t } from "../i18n/index.ts";
 import type { SplashStepKey } from "./steps.ts";
 
 export type BootstrapContext = {
@@ -76,7 +77,8 @@ export async function runSplashBootstrap(
 }
 
 function enrichConnectionError(cause: unknown): Error {
-  const base = cause instanceof Error ? cause.message : typeof cause === "string" ? cause : "Falha de conexão";
+  const base =
+    cause instanceof Error ? cause.message : typeof cause === "string" ? cause : t("ui.bootstrap.connection.failure");
   const err = new Error(base);
   err.name = "BootstrapConnectionError";
   return err;
@@ -84,5 +86,5 @@ function enrichConnectionError(cause: unknown): Error {
 
 export function formatBootstrapError(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err);
-  return `GET /api/session → ${msg}\ntentativas: 3\n\nNo terminal do projeto, rode:\n  orch serve\ne abra o link que ele mostrar.`;
+  return t("ui.bootstrap.error.detail", { msg });
 }

@@ -1,6 +1,6 @@
 // What the project knows beyond a card: ADRs (docs/adr/), rules and memories (.claude/rules/), which Claude Code
 // loads in every session. A developer writes or accepts; the knowledge skill only proposes.
-import { t } from "../i18n/index.ts";
+import { t, type I18nKey } from "../i18n/index.ts";
 import { Segmented } from "../components/segmented.tsx";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Project } from "../../domain/project.ts";
@@ -12,27 +12,27 @@ import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
 
-const TABS: { key: KnowledgeKind; label: string; icon: IconName; what: string; where: string }[] = [
+const TABS: { key: KnowledgeKind; labelKey: I18nKey; icon: IconName; whatKey: I18nKey; where: string }[] = [
   {
     key: "adr",
-    label: "ADRs",
+    labelKey: "ui.adrs",
     icon: "scale",
     where: "docs/adr/",
-    what: "Decisões de arquitetura que valem para o projeto inteiro, com contexto e consequências. O Claude vê o índice em toda sessão e lê o ADR quando o assunto aparece.",
+    whatKey: "ui.architecture.decisions.for.the.whole.project",
   },
   {
     key: "rule",
-    label: "Regras",
+    labelKey: "ui.rules",
     icon: "check",
     where: ".claude/rules/",
-    what: "Convenções que todo agente segue. Sem arquivos definidos, valem em toda sessão; com arquivos (src/**/*.java), só quando o Claude mexe neles.",
+    whatKey: "ui.conventions.every.agent.follows.without.files",
   },
   {
     key: "memory",
-    label: "Memórias",
+    labelKey: "ui.memories",
     icon: "brain",
     where: ".claude/rules/project-memory.md",
-    what: "Fatos curtos do projeto que evitam retrabalho: onde fica algo, o que não se toca, um passo que sempre falta.",
+    whatKey: "ui.short.facts.about.the.project.that",
   },
 ];
 
@@ -43,22 +43,22 @@ const ADR_TONE: Record<string, string> = {
   superseded: "",
   deprecated: "",
 };
-const ADR_LABEL: Record<string, string> = {
-  proposed: "proposto",
-  accepted: "aceito",
-  rejected: "rejeitado",
-  superseded: "substituído",
-  deprecated: "obsoleto",
+const ADR_LABEL: Record<string, I18nKey> = {
+  proposed: "ui.proposed",
+  accepted: "ui.accepted.2",
+  rejected: "ui.rejected.2",
+  superseded: "ui.superseded",
+  deprecated: "ui.deprecated",
 };
-const NEED_LABEL: Record<string, string> = {
-  high: "necessidade alta",
-  medium: "necessidade média",
-  low: "necessidade baixa",
+const NEED_LABEL: Record<string, I18nKey> = {
+  high: "ui.high.need",
+  medium: "ui.medium.need",
+  low: "ui.low.need",
 };
-const NEED_HINT: Record<string, string> = {
-  high: "Difícil ou cara de reverter, ou com trade-off real",
-  medium: "Gerou ou pode gerar dúvida no time",
-  low: "Opcional: registrar ajuda, mas não é essencial",
+const NEED_HINT: Record<string, I18nKey> = {
+  high: "ui.hard.or.costly.to.reverse.or",
+  medium: "ui.raised.or.may.raise.doubts.in",
+  low: "ui.optional.recording.helps.but.is.not",
 };
 
 export function KnowledgePage({ project, tab }: { project: Project; tab: string | null }) {
@@ -92,9 +92,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
           <span className="label">{project.name}</span>
           <h1>{t("ui.project.knowledge")}</h1>
           <span className="muted" style={{ fontSize: 13, maxWidth: 720 }}>
-            {t(
-              "ui.what.holds.for.every.card.in",
-            )}
+            {t("ui.what.holds.for.every.card.in")}
           </span>
         </div>
         <div className="spacer row" style={{ gap: 8 }}>
@@ -144,7 +142,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
         options={TABS.map((tab) => ({
           value: tab.key,
           icon: tab.icon,
-          label: t(tab.label),
+          label: t(tab.labelKey),
           after: (
             <>
               <span className="faint">{count(tab.key)}</span>
@@ -181,7 +179,9 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
                           <button
                             className="btn sm"
                             disabled={!!busy}
-                            onClick={() => studio.knowledgeAct(pid, "discard", { id: p.id }, "Sugestão descartada")}
+                            onClick={() =>
+                              studio.knowledgeAct(pid, "discard", { id: p.id }, t("ui.suggestion.discarded"))
+                            }
                           >
                             {t("ui.discard")}
                           </button>
@@ -189,7 +189,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
                             className="btn sm primary"
                             disabled={!!busy}
                             onClick={() =>
-                              studio.knowledgeAct(pid, "accept", { id: p.id }, "Aceito: agora vale para o projeto")
+                              studio.knowledgeAct(pid, "accept", { id: p.id }, t("ui.accepted.it.now.holds.for.the"))
                             }
                           >
                             <Icon name="check" size={12} stroke={2.6} />
@@ -248,7 +248,9 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
                               className="btn sm"
                               disabled={!!busy}
                               title={t("ui.leaves.the.project.and.goes.to")}
-                              onClick={() => studio.knowledgeAct(pid, "remove", { kind: e.kind, id: e.id }, "Removido")}
+                              onClick={() =>
+                                studio.knowledgeAct(pid, "remove", { kind: e.kind, id: e.id }, t("ui.removed"))
+                              }
                             >
                               <Icon name="trash" size={12} />
                               {t("ui.remove.2")}
@@ -260,11 +262,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
                   ))}
                 </Rail>
               ) : (
-                <Empty
-                  icon={current.icon}
-                  title={t("ui.nothing.here.yet")}
-                  text={t("ui.write.the.first.one.in.new")}
-                />
+                <Empty icon={current.icon} title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")} />
               )}
             </div>
           </section>
@@ -289,9 +287,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
               {t("ui.adr.from.a.card")}
             </h3>
             <span className="muted" style={{ fontSize: 13 }}>
-              {t(
-                "ui.in.the.technical.analysis.decisions.marked",
-              )}
+              {t("ui.in.the.technical.analysis.decisions.marked")}
             </span>
           </section>
         </aside>
@@ -330,9 +326,7 @@ function EntryItem({
             <span className="tl-id">{entry.id}</span>
           )}
           {entry.kind === "adr" && !proposal && (
-            <span className={`chip ${ADR_TONE[entry.status] ?? ""}`}>
-              {t(ADR_LABEL[entry.status] ?? entry.status)}
-            </span>
+            <span className={`chip ${ADR_TONE[entry.status] ?? ""}`}>{t(ADR_LABEL[entry.status] ?? entry.status)}</span>
           )}
           {proposal && entry.extra.need && (
             <span
@@ -416,7 +410,7 @@ function TypeSwitch({ type, onType }: { type: KnowledgeKind; onType: (t: Knowled
       options={TABS.map((tab) => ({
         value: tab.key,
         icon: tab.icon,
-        label: t(tab.key === "adr" ? "ADR" : tab.key === "rule" ? "Regra" : "Memória"),
+        label: t(tab.labelKey),
       }))}
     />
   );
@@ -440,7 +434,7 @@ function SimpleEntryDialog({
   const [paths, setPaths] = useState("");
   const ready = type === "memory" ? !!title.trim() : !!title.trim() && !!text.trim();
   const save = async () => {
-    if (await studio.knowledgeAct(pid, "add", { kind: type, title, text, paths }, "Criado")) onClose();
+    if (await studio.knowledgeAct(pid, "add", { kind: type, title, text, paths }, t("ui.created.2"))) onClose();
   };
   return (
     <Dialog
@@ -461,7 +455,7 @@ function SimpleEntryDialog({
       <div className="col" style={{ gap: 14 }}>
         <TypeSwitch type={type} onType={onType} />
         <span className="muted" style={{ fontSize: 12.5 }}>
-          {t(TABS.find((t) => t.key === type)!.what)}
+          {t(TABS.find((tab) => tab.key === type)!.whatKey)}
         </span>
         <Field label={type === "memory" ? t("ui.the.fact.in.one.sentence") : t("ui.title")}>
           <input
@@ -469,9 +463,7 @@ function SimpleEntryDialog({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             autoFocus
-            placeholder={
-              type === "rule" ? t("ui.configuration.exceptions") : t("ui.the.src.wallet.module.is.legacy")
-            }
+            placeholder={type === "rule" ? t("ui.configuration.exceptions") : t("ui.the.src.wallet.module.is.legacy")}
           />
         </Field>
         {type === "rule" && (
@@ -522,32 +514,43 @@ function AdrInterview({
     consequences: "",
     supersedes: "",
   });
-  const questions: { key: keyof typeof answers; ask: string; hint: string; rows: number; required?: boolean }[] = [
+  const questions: {
+    key: keyof typeof answers;
+    askKey: I18nKey;
+    hintKey: I18nKey;
+    rows: number;
+    required?: boolean;
+  }[] = [
     {
       key: "title",
-      ask: "Qual é o tema da decisão?",
-      hint: 'Curto e claro: "Dinheiro é sempre long em centavos".',
+      askKey: "ui.what.is.the.decision.about",
+      hintKey: "ui.short.and.clear.money.is.always",
       rows: 1,
       required: true,
     },
-    { key: "context", ask: "Qual problema existia?", hint: "As restrições e o que motivou a decisão agora.", rows: 4 },
+    {
+      key: "context",
+      askKey: "ui.what.problem.was.there",
+      hintKey: "ui.the.constraints.and.what.prompted.the",
+      rows: 4,
+    },
     {
       key: "alternatives",
-      ask: "O que mais foi avaliado?",
-      hint: "Cada alternativa e por que ficou de fora. Isso evita que alguém (ou a IA) proponha de novo.",
+      askKey: "ui.what.else.was.considered",
+      hintKey: "ui.each.alternative.and.why.it.was",
       rows: 4,
     },
     {
       key: "text",
-      ask: "Qual caminho foi escolhido, e por quê?",
-      hint: "A decisão em si, com o motivo principal.",
+      askKey: "ui.which.path.was.chosen.and.why",
+      hintKey: "ui.the.decision.itself.with.the.main",
       rows: 4,
       required: true,
     },
     {
       key: "consequences",
-      ask: "O que muda com isso?",
-      hint: "Ganhos, riscos, débitos técnicos e impactos esperados.",
+      askKey: "ui.what.changes.with.it",
+      hintKey: "ui.gains.risks.technical.debt.and.expected",
       rows: 4,
     },
   ];
@@ -555,7 +558,7 @@ function AdrInterview({
   const q = questions[step];
   const ready = !!answers.title.trim() && !!answers.text.trim();
   const save = async () => {
-    if (await studio.knowledgeAct(pid, "add", { kind: "adr", ...answers }, "ADR criado")) onClose();
+    if (await studio.knowledgeAct(pid, "add", { kind: "adr", ...answers }, t("ui.adr.created"))) onClose();
   };
   return (
     <Dialog
@@ -594,9 +597,9 @@ function AdrInterview({
           <span style={{ width: `${(step / questions.length) * 100}%` }} />
         </div>
         {q ? (
-          <Field label={t(q.ask)}>
+          <Field label={t(q.askKey)}>
             <span className="faint" style={{ fontSize: 12 }}>
-              {t(q.hint)}
+              {t(q.hintKey)}
             </span>
             {q.rows === 1 ? (
               <input
@@ -663,7 +666,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
   const busy = useStudioState((s) => s.busy);
   const [focus, setFocus] = useState("");
   const start = async () => {
-    if (await studio.knowledgeAct(pid, "generate", { focus }, "O agente começou a ler o projeto")) onClose();
+    if (await studio.knowledgeAct(pid, "generate", { focus }, t("ui.the.agent.started.reading.the.project"))) onClose();
   };
   return (
     <Dialog
@@ -684,9 +687,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
     >
       <div className="col" style={{ gap: 12 }}>
         <span className="muted" style={{ fontSize: 13 }}>
-          {t(
-            "ui.the.knowledge.skill.reads.the.code",
-          )}
+          {t("ui.the.knowledge.skill.reads.the.code")}
         </span>
         <Field label={t("ui.focus.optional")}>
           <input

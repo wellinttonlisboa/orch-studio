@@ -74,7 +74,7 @@ export function Rail({ route }: { route: Route }) {
       : null;
   const pid = here ?? (last && projects.some((p) => p.id === last && p.initialized) ? last : null);
   const { board } = useBoard(pid ?? undefined);
-  const waiting = board.filter((c) => pendingDecision(c)).length; // the same count as "Precisa de você" on Home
+  const waiting = board.filter((c) => pendingDecision(c)).length; // same count as ui.needs.you on Home
   const item = (to: string, label: string, icon: DsIconName, on: boolean, sub: string, badge?: number) => (
     <Link
       to={to}
@@ -351,7 +351,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
       <footer className="statusbar" aria-label={t("ui.status.bar")}>
         <Separated>
           <span className="sb-item">
-            <b>{t(projects.length === 1 ? "{n} projeto" : "{n} projetos", { n: projects.length })}</b>
+            <b>{t(projects.length === 1 ? "ui.project.2" : "ui.projects.2", { n: projects.length })}</b>
           </span>
           <span className={`sb-item ${agents ? "agent" : ""}`}>
             <span className={`dot ${agents ? "pulse" : ""}`} />

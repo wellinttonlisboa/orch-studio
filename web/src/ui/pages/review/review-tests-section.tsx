@@ -12,13 +12,7 @@ import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 
 export function Tests({ review }: { review: CardReview }) {
   if (!review.tests.length && !review.criteria.length) {
-    return (
-      <EmptyState
-        icon="check"
-        title={t("ui.no.tests.yet")}
-        text={t("ui.tests.show.up.once.the.test")}
-      />
-    );
+    return <EmptyState icon="check" title={t("ui.no.tests.yet")} text={t("ui.tests.show.up.once.the.test")} />;
   }
 
   const byId = new Map(review.tests.map((t) => [t.id, t]));

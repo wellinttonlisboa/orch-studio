@@ -30,18 +30,18 @@ interface Refs {
 const RefsContext = createContext<Refs | null>(null);
 export const useRefs = () => useContext(RefsContext);
 
-const KIND_LABEL: Record<string, string> = {
-  CRITERION: "Critério de aceite",
-  RULE: "Regra de negócio",
-  TASK: "Task do plano",
-  TEST: "Caso de teste",
-  DECISION: "Decisão técnica",
-  DEVIATION: "Desvio do plano",
-  FINDING: "Achado do code review",
-  ACTION: "Ação",
-  QUESTION: "Dúvida",
-  PROMPT: "Prompt",
-  DEFECT: "Defeito",
+const KIND_LABEL: Record<string, import("../i18n/index.ts").I18nKey> = {
+  CRITERION: "ui.acceptance.criterion",
+  RULE: "ui.business.rule",
+  TASK: "ui.plan.task",
+  TEST: "ui.test.case",
+  DECISION: "ui.technical.decision",
+  DEVIATION: "ui.plan.deviation",
+  FINDING: "ui.code.review.finding",
+  ACTION: "ui.action",
+  QUESTION: "ui.question",
+  PROMPT: "ui.prompt",
+  DEFECT: "ui.defect",
 };
 
 const TARGET: Record<string, [Screen, PhaseKey]> = {
@@ -408,8 +408,8 @@ const TAG_TONE: Record<string, string> = {
   resolved: "ok",
   fixed: "ok",
 };
-const TAG_HINT: Record<string, string> = {
-  adr: "Decisão que vale além deste card: pode virar um ADR do projeto (Conhecimento)",
+const TAG_HINT: Record<string, import("../i18n/index.ts").I18nKey> = {
+  adr: "ui.a.decision.that.holds.beyond.this.2",
 };
 
 /** Traced bullets (RULE-1, DECISION-2, DEVIATION-3...) as rail items. */
@@ -562,9 +562,7 @@ export function TestRail({ card }: { card: CardDetail }) {
           head={
             <>
               <span className="tl-id">{t.id}</span>
-              {t.level && (
-                <span className={`chip level-${t.level}`}>{LEVEL_LABEL[t.level] ?? t.level}</span>
-              )}
+              {t.level && <span className={`chip level-${t.level}`}>{LEVEL_LABEL[t.level] ?? t.level}</span>}
               {!t.automated && <span className="chip you">MANUAL</span>}
               {t.result && (
                 <span
@@ -759,9 +757,7 @@ export function DocumentReader({ doc, card, pid }: { doc: Document; card: CardDe
         return (
           <section key={x.title} className="reader-section">
             <h4 className="reader-heading">
-              {tr(
-                (isQuestions ? "ui.questions.and.answers" : x.title) as import("../i18n/index.ts").I18nKey,
-              )}
+              {tr((isQuestions ? "ui.questions.and.answers" : x.title) as import("../i18n/index.ts").I18nKey)}
               {countOf(x, card) != null && !isQuestions && <span className="reader-count">{countOf(x, card)}</span>}
             </h4>
             {isQuestions ? (
