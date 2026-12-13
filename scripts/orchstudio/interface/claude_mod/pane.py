@@ -627,8 +627,18 @@ def _sprint_numbers(c, sprint_id: str) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------- open
-def _studio_file(home: Path) -> Path:
-    return home / "terminal-studio.json"
+def _terminal_studio_settings(home: Path) -> dict:
+    from ...infrastructure.local_db import LocalDatabase
+    from ...infrastructure.machine_settings import MachineSettingsStore
+
+    return MachineSettingsStore(LocalDatabase(home / "orch.db")).load("terminal_studio")
+
+
+def _save_terminal_studio_settings(home: Path, data: dict) -> None:
+    from ...infrastructure.local_db import LocalDatabase
+    from ...infrastructure.machine_settings import MachineSettingsStore
+
+    MachineSettingsStore(LocalDatabase(home / "orch.db")).save("terminal_studio", data)
 
 
 def _answers(port: int, token: str) -> bool:
@@ -711,10 +721,7 @@ def open_studio(c, view: str = "board", card: str | None = None, launch: bool = 
     from ...infrastructure.workspace import ProjectRegistry, config_home
 
     home = config_home(c.env)
-    try:
-        saved = json.loads(_studio_file(home).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        saved = {}
+    saved = _terminal_studio_settings(home)
     port = int(c.env.get("ORCH_TERMINAL_STUDIO_PORT") or saved.get("port") or TERMINAL_PORT)
     token = str(saved.get("token") or "") if int(saved.get("port") or 0) == port else ""
     started = False
@@ -745,9 +752,8 @@ def open_studio(c, view: str = "board", card: str | None = None, launch: bool = 
                 argv, cwd=c.config.root, env=env, stdout=out, stderr=out, stdin=subprocess.DEVNULL, **flags
             )
         home.mkdir(parents=True, exist_ok=True)
-        from ...infrastructure.workspace import write_secret_file
 
-        write_secret_file(_studio_file(home), json.dumps({"port": port, "token": token}))
+        _save_terminal_studio_settings(home, {"port": port, "token": token})
         started = True
         for _ in range(40):
             if _answers(port, token):

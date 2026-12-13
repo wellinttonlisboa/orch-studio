@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -21,7 +20,12 @@ def _age_seconds(ts: str | None) -> float | None:
     when = parse_ts(str(ts))
     if not when:
         return None
-    return max(0.0, (datetime.now().astimezone() - when).total_seconds())
+    from ..domain.timeutil import utc_now
+
+    now = utc_now()
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=now.tzinfo)
+    return max(0.0, (now - when.astimezone(now.tzinfo)).total_seconds())
 
 
 def _link(pid: str, card: str | None) -> str:

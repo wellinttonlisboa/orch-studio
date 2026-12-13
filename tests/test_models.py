@@ -85,7 +85,9 @@ class ModelsCommandTest(FakeAgentCase):
         self.assertEqual(self.step(view, "plan")["effective"], "sonnet")
         self.assertEqual(view["team"], {"mode": "fixed", "fixed": "sonnet"})
         self.assertNotIn("askEachRun", view)  # the mode in Settings decides every run: nothing asks before
-        personal = json.loads((Path(r.env["ORCH_HOME"]) / "models.json").read_text(encoding="utf-8"))
+        from orchstudio.infrastructure.local_db import LocalDatabase
+
+        personal = LocalDatabase(Path(r.env["ORCH_HOME"]) / "orch.db").get_setting("models") or {}
         self.assertEqual(personal["by_skill"], {"review": "fable"})
         team = json.loads((r.path / ".orch" / "config.json").read_text(encoding="utf-8"))["orchestrator"]["agent"][
             "models"

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import datetime as dt
 import re
 import subprocess
 from pathlib import Path
@@ -13,7 +12,9 @@ from ..domain.identifiers import ids_in, kind_of
 
 class SystemClock:
     def now(self) -> str:
-        return dt.datetime.now().astimezone().isoformat(timespec="seconds")
+        from ..domain.timeutil import utc_now_iso
+
+        return utc_now_iso()
 
 
 class SubprocessRunner:

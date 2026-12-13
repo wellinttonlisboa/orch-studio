@@ -12,11 +12,20 @@ from __future__ import annotations
 
 import json
 import sqlite3
-import time
 import uuid
 from pathlib import Path
 
+from ..domain.timeutil import parse_ts, to_utc_z, utc_now_iso
 from .migrations import configure_sqlite_connection, run_migrations
+
+
+def _opened_at_storage(value) -> str:
+    return to_utc_z(value) or utc_now_iso()
+
+
+def opened_at_epoch(value) -> float:
+    when = parse_ts(value)
+    return float(when.timestamp()) if when else 0.0
 
 
 class LocalDatabase:
@@ -179,7 +188,7 @@ class LocalDatabase:
             if existing:
                 con.execute(
                     "UPDATE open_projects SET name=?, opened_at=?, owner_name=?, removed_at=NULL WHERE path=?",
-                    (row["name"], float(row.get("opened_at") or 0), owner_name, path),
+                    (row["name"], _opened_at_storage(row.get("opened_at")), owner_name, path),
                 )
             else:
                 con.execute(
@@ -189,7 +198,7 @@ class LocalDatabase:
                         row["id"],
                         row["name"],
                         path,
-                        float(row.get("opened_at") or 0),
+                        _opened_at_storage(row.get("opened_at")),
                         owner,
                         owner_name,
                     ),
@@ -199,7 +208,7 @@ class LocalDatabase:
         with self._connect() as con:
             con.execute(
                 "UPDATE open_projects SET removed_at=? WHERE id=? AND removed_at IS NULL",
-                (time.time(), project_id),
+                (utc_now_iso(), project_id),
             )
 
     def claim_unowned_open_projects(self, owner: str, owner_name: str) -> None:
@@ -226,13 +235,35 @@ class LocalDatabase:
                             r["id"],
                             r["name"],
                             r["path"],
-                            float(r.get("opened_at") or 0),
+                            _opened_at_storage(r.get("opened_at")),
                             str(r.get("owner") or "").strip().lower(),
                             str(r.get("owner_name") or ""),
                         )
                         for r in rows
                     ],
                 )
+
+    def get_setting_raw(self, key: str) -> str | None:
+        with self._connect() as con:
+            row = con.execute("SELECT value_json FROM machine_settings WHERE key=?", (key,)).fetchone()
+        return str(row[0]) if row else None
+
+    def get_setting(self, key: str) -> dict | list | None:
+        raw = self.get_setting_raw(key)
+        if raw is None:
+            return None
+        try:
+            return json.loads(raw)
+        except (TypeError, ValueError):
+            return None
+
+    def set_setting(self, key: str, value, updated: str) -> None:
+        payload = json.dumps(value, ensure_ascii=False)
+        with self._connect() as con:
+            con.execute(
+                "INSERT OR REPLACE INTO machine_settings (key, value_json, updated_at) VALUES (?,?,?)",
+                (key, payload, updated),
+            )
 
     def sqlite_pragmas(self) -> dict[str, str]:
         with self._connect() as con:

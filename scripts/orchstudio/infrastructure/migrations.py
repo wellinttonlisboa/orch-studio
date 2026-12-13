@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sqlite3
 import subprocess
-from datetime import UTC, datetime
 from pathlib import Path
+
+from ..domain.timeutil import to_utc_z, utc_now_iso
 
 _MIGRATION_NAME = re.compile(r"\A(\d+)_")
 
@@ -95,15 +97,142 @@ def git_identity_at(path: Path, env: dict | None = None) -> tuple[str, str]:
 
 
 def _identity_from_home(home: Path) -> tuple[str, str]:
-    try:
-        from .developers import FileIdentityStore
-
-        stored = FileIdentityStore(home).load()
-        if stored and stored.user:
-            return stored.user, stored.name or ""
-    except Exception:
-        pass
+    db_path = home / "orch.db"
+    if db_path.is_file():
+        try:
+            con = sqlite3.connect(db_path, timeout=5)
+            row = con.execute("SELECT value_json FROM machine_settings WHERE key='identity'").fetchone()
+            con.close()
+            if row:
+                data = json.loads(row[0])
+                if isinstance(data, dict) and data.get("user"):
+                    return str(data["user"]), str(data.get("name") or "")
+        except Exception:
+            pass
     return "", ""
+
+
+def _import_machine_settings(con: sqlite3.Connection, home: Path) -> None:
+    """Importa JSON legados uma vez e remove os arquivos."""
+    mapping = {
+        "models": home / "models.json",
+        "models_available": home / "models-available.json",
+        "identity": home / "identity.json",
+        "terminal_studio": home / "terminal-studio.json",
+    }
+    now = utc_now_iso()
+    for key, path in mapping.items():
+        if not path.is_file():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            path.unlink(missing_ok=True)
+            continue
+        if not isinstance(data, dict):
+            path.unlink(missing_ok=True)
+            continue
+        con.execute(
+            "INSERT OR REPLACE INTO machine_settings (key, value_json, updated_at) VALUES (?,?,?)",
+            (key, json.dumps(data, ensure_ascii=False), now),
+        )
+        path.unlink(missing_ok=True)
+
+    projects = home / "projects.json"
+    if not projects.is_file():
+        return
+    try:
+        existing = int(con.execute("SELECT COUNT(*) FROM open_projects").fetchone()[0])
+    except sqlite3.Error:
+        existing = 0
+    if existing == 0:
+        try:
+            payload = json.loads(projects.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            payload = []
+        if isinstance(payload, list):
+            for item in payload:
+                if not isinstance(item, dict):
+                    continue
+                try:
+                    owner = str(item.get("owner") or "").strip().lower()
+                    if not owner:
+                        continue
+                    opened = item.get("opened_at", 0)
+                    opened_iso = to_utc_z(opened) or utc_now_iso()
+                    con.execute(
+                        "INSERT OR REPLACE INTO open_projects (id, name, path, opened_at, owner, owner_name, removed_at) "
+                        "VALUES (?,?,?,?,?,?,NULL)",
+                        (
+                            str(item["id"]),
+                            str(item["name"]),
+                            str(item["path"]),
+                            opened_iso,
+                            owner,
+                            str(item.get("owner_name") or ""),
+                        ),
+                    )
+                except (KeyError, TypeError, sqlite3.Error):
+                    continue
+    projects.unlink(missing_ok=True)
+
+
+def _migrate_utc_local_db(con: sqlite3.Connection) -> None:
+    cols = {row[1]: row[2] for row in con.execute("PRAGMA table_info(open_projects)")}
+    if cols.get("opened_at") == "REAL":
+        rows = [dict(r) for r in con.execute("SELECT * FROM open_projects")]
+        con.execute("DROP TABLE open_projects")
+        con.execute(
+            "CREATE TABLE open_projects ("
+            "id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, path TEXT NOT NULL UNIQUE, "
+            "opened_at TEXT NOT NULL, owner TEXT NOT NULL CHECK (trim(owner) <> ''), "
+            "owner_name TEXT NOT NULL DEFAULT '', removed_at TEXT)"
+        )
+        con.execute("CREATE INDEX IF NOT EXISTS open_projects_opened ON open_projects (opened_at DESC)")
+        con.execute(
+            "CREATE INDEX IF NOT EXISTS open_projects_path_active ON open_projects (path) WHERE removed_at IS NULL"
+        )
+        con.execute(
+            "CREATE TRIGGER open_projects_owner_immutable "
+            "BEFORE UPDATE OF owner ON open_projects "
+            "FOR EACH ROW "
+            "WHEN lower(trim(NEW.owner)) <> lower(trim(OLD.owner)) "
+            "BEGIN SELECT RAISE(ABORT, 'open_projects.owner is immutable'); END"
+        )
+        for row in rows:
+            opened = to_utc_z(row.get("opened_at")) or utc_now_iso()
+            removed = to_utc_z(row.get("removed_at")) if row.get("removed_at") not in (None, "", 0) else None
+            con.execute(
+                "INSERT INTO open_projects (id, name, path, opened_at, owner, owner_name, removed_at) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (
+                    row["id"],
+                    row["name"],
+                    row["path"],
+                    opened,
+                    row["owner"],
+                    row.get("owner_name") or "",
+                    removed,
+                ),
+            )
+
+    for table, column in (
+        ("health_runs", "ts"),
+        ("terminal_commands", "ts"),
+        ("profiles", "updated"),
+        ("sprints", "created_at"),
+        ("sprints", "closed_at"),
+        ("schema_migrations", "applied_at"),
+    ):
+        try:
+            for row in con.execute(
+                f"SELECT rowid, {column} FROM {table} WHERE {column} IS NOT NULL AND {column} <> ''"
+            ):
+                norm = to_utc_z(row[1])
+                if norm and norm != row[1]:
+                    con.execute(f"UPDATE {table} SET {column}=? WHERE rowid=?", (norm, row[0]))
+        except sqlite3.Error:
+            continue
 
 
 def _profile_fallback(con: sqlite3.Connection) -> tuple[str, str]:
@@ -162,7 +291,7 @@ def run_migrations(db_path: Path) -> list[int]:
     try:
         done = applied_versions(con)
         applied: list[int] = []
-        now = datetime.now(UTC).replace(microsecond=0).isoformat()
+        now = utc_now_iso()
         for sql_file in sorted(migrations_dir().glob("*.sql"), key=lambda p: _version(p)):
             version = _version(sql_file)
             if version in done:
@@ -174,6 +303,10 @@ def run_migrations(db_path: Path) -> list[int]:
             con.execute("BEGIN IMMEDIATE")
             try:
                 con.executescript(script)
+                if version == 6:
+                    _import_machine_settings(con, home)
+                if version == 7:
+                    _migrate_utc_local_db(con)
                 con.execute(
                     "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
                     (version, now),

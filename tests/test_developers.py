@@ -186,7 +186,12 @@ class PeopleAndSprintsCliTest(CliTestCase):
         )
         self.assertEqual(0, proc.returncode, proc.stderr)
         self.assertIn("user:   bia@example.com", proc.stdout)
-        self.assertTrue((outside / "home" / "identity.json").exists())
+        self.assertIsNotNone(
+            __import__("sqlite3")
+            .connect(outside / "home" / "orch.db")
+            .execute("SELECT 1 FROM machine_settings WHERE key='identity'")
+            .fetchone()
+        )
         self.assertFalse((outside / ".orch").exists())  # no team file outside a project
 
 

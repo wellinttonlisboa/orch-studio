@@ -3,25 +3,35 @@
 from __future__ import annotations
 
 
+def _projection_kwargs(c):
+    from ...infrastructure.developers import JsonTeamFile
+    from ...infrastructure.global_sprints import GlobalSprintStore
+
+    return dict(
+        queries=c.studio_queries(),
+        events=c.events,
+        journal=c.journal,
+        team=JsonTeamFile(c.config.orch_dir).load(),
+        sprint_store=c.sprints(),
+        global_sprints=GlobalSprintStore(c.local_db, c.config.orch_dir),
+        repo_root=c.config.root,
+        clock=c.clock,
+    )
+
+
+class SyncStudioProjection:
+    def __init__(self, container):
+        self._c = container
+
+    def execute(self) -> int:
+        store = self._c.studio_projection
+        return store.sync(**_projection_kwargs(self._c))
+
+
 class RebuildStudioProjection:
     def __init__(self, container):
         self._c = container
 
     def execute(self) -> int:
-        from ...infrastructure.developers import JsonTeamFile
-        from ...infrastructure.global_sprints import GlobalSprintStore
-
-        queries = self._c.studio()
         store = self._c.studio_projection
-        team = JsonTeamFile(self._c.config.orch_dir).load()
-        global_sprints = GlobalSprintStore(self._c.local_db, self._c.config.orch_dir)
-        return store.rebuild(
-            queries,
-            events=self._c.events,
-            journal=self._c.journal,
-            team=team,
-            sprint_store=self._c.sprints(),
-            global_sprints=global_sprints,
-            repo_root=self._c.config.root,
-            clock=self._c.clock,
-        )
+        return store.rebuild(**_projection_kwargs(self._c))

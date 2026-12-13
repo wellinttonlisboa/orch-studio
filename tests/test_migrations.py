@@ -16,11 +16,7 @@ from orchstudio.infrastructure.migrations import (
     list_migration_files,
     run_migrations,
 )
-from orchstudio.infrastructure.workspace import (
-    MISSING_GIT_IDENTITY_MESSAGE,
-    ProjectRegistry,
-    projects_json_sync_enabled,
-)
+from orchstudio.infrastructure.workspace import MISSING_GIT_IDENTITY_MESSAGE, ProjectRegistry
 
 
 class MigrationRunnerTest(unittest.TestCase):
@@ -30,22 +26,24 @@ class MigrationRunnerTest(unittest.TestCase):
 
     def test_migrations_from_empty_db(self):
         applied = run_migrations(self.db)
-        self.assertEqual([1, 2, 3, 4, 5], applied)
+        self.assertEqual([1, 2, 3, 4, 5, 6, 7], applied)
         with sqlite3.connect(self.db) as con:
             tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             self.assertIn("schema_migrations", tables)
             self.assertIn("health_runs", tables)
             self.assertIn("open_projects", tables)
             self.assertEqual(
-                [1, 2, 3, 4, 5], [row[0] for row in con.execute("SELECT version FROM schema_migrations ORDER BY 1")]
+                [1, 2, 3, 4, 5, 6, 7],
+                [row[0] for row in con.execute("SELECT version FROM schema_migrations ORDER BY 1")],
             )
             self.assertIn("sprints", tables)
+            self.assertIn("machine_settings", tables)
 
     def test_migrations_are_idempotent(self):
-        self.assertEqual([1, 2, 3, 4, 5], run_migrations(self.db))
+        self.assertEqual([1, 2, 3, 4, 5, 6, 7], run_migrations(self.db))
         self.assertEqual([], run_migrations(self.db))
         with sqlite3.connect(self.db) as con:
-            self.assertEqual(5, len(applied_versions(con)))
+            self.assertEqual(7, len(applied_versions(con)))
 
     def test_existing_health_data_survives_baseline_migration(self):
         self.db.parent.mkdir(parents=True, exist_ok=True)
@@ -147,10 +145,12 @@ class ProjectRegistryDbTest(unittest.TestCase):
             {"id": "p1", "name": "repo", "path": str(folder), "opened_at": 10.0, "owner": "a@x.com", "owner_name": "A"}
         ]
         (self.tmp / "projects.json").write_text(json.dumps(payload), encoding="utf-8")
+        run_migrations(self.tmp / "orch.db")
         reg = self._registry()
         projects = reg.all()
         self.assertEqual(1, len(projects))
         self.assertEqual("p1", projects[0].id)
+        self.assertFalse((self.tmp / "projects.json").exists())
         with sqlite3.connect(self.tmp / "orch.db") as db:
             self.assertEqual(1, db.execute("SELECT COUNT(*) FROM open_projects WHERE removed_at IS NULL").fetchone()[0])
 
@@ -168,51 +168,16 @@ class ProjectRegistryDbTest(unittest.TestCase):
         reg = self._registry()
         self.assertEqual([], reg.all())
 
-    def test_dual_write_updates_json_and_db(self):
+    def test_open_persists_only_db(self):
         folder = self.tmp / "app"
         folder.mkdir()
         reg = self._registry()
         reg.open(str(folder), "dev@x.com", "Dev")
-        self.assertTrue((self.tmp / "projects.json").is_file())
-        data = json.loads((self.tmp / "projects.json").read_text(encoding="utf-8"))
-        self.assertEqual(1, len(data))
-        with sqlite3.connect(self.tmp / "orch.db") as db:
-            self.assertEqual(1, db.execute("SELECT COUNT(*) FROM open_projects WHERE removed_at IS NULL").fetchone()[0])
-
-    def test_json_sync_off_writes_only_db(self):
-        folder = self.tmp / "only-db"
-        folder.mkdir()
-        reg = self._registry({"ORCH_HOME": str(self.tmp), "ORCH_PROJECTS_JSON_SYNC": "0"})
-        reg.open(str(folder), "solo@x.com", "Solo")
         self.assertFalse((self.tmp / "projects.json").exists())
         with sqlite3.connect(self.tmp / "orch.db") as db:
             self.assertEqual(1, db.execute("SELECT COUNT(*) FROM open_projects WHERE removed_at IS NULL").fetchone()[0])
-
-    def test_read_fallback_when_db_write_fails(self):
-        folder = self.tmp / "fallback"
-        folder.mkdir()
-        (self.tmp / "projects.json").write_text(
-            json.dumps([{"id": "j1", "name": "fallback", "path": str(folder), "opened_at": 1, "owner": "x@y.com"}]),
-            encoding="utf-8",
-        )
-        reg = self._registry()
-        with mock.patch.object(LocalDatabase, "list_open_projects", side_effect=sqlite3.OperationalError("db locked")):
-            loaded = reg.all()
-        self.assertEqual("j1", loaded[0].id)
-
-    def test_save_fallback_to_json_when_db_unavailable(self):
-        folder = self.tmp / "save-fb"
-        folder.mkdir()
-        reg = self._registry()
-        with mock.patch.object(LocalDatabase, "replace_open_projects", side_effect=sqlite3.DatabaseError("fail")):
-            project = reg.open(str(folder), "u@x.com", "U")
-        self.assertTrue((self.tmp / "projects.json").is_file())
-        data = json.loads((self.tmp / "projects.json").read_text(encoding="utf-8"))
-        self.assertEqual(project.id, data[0]["id"])
-
-    def test_projects_json_sync_flag(self):
-        self.assertTrue(projects_json_sync_enabled({"ORCH_PROJECTS_JSON_SYNC": "1"}))
-        self.assertFalse(projects_json_sync_enabled({"ORCH_PROJECTS_JSON_SYNC": "0"}))
+            opened = db.execute("SELECT opened_at FROM open_projects").fetchone()[0]
+            self.assertTrue(str(opened).endswith("Z"))
 
     def test_reopen_other_identity_keeps_owner(self):
         folder = self.tmp / "owned"
@@ -236,14 +201,12 @@ class ProjectRegistryDbTest(unittest.TestCase):
             self.assertEqual(1, db.execute("SELECT COUNT(*) FROM open_projects").fetchone()[0])
             self.assertIsNone(db.execute("SELECT removed_at FROM open_projects WHERE id=?", (opened.id,)).fetchone()[0])
 
-    def test_removed_not_in_json_mirror(self):
-        folder = self.tmp / "json-soft"
-        folder.mkdir()
-        reg = self._registry()
-        opened = reg.open(str(folder), "a@x.com", "A")
-        reg.forget(opened.id)
-        data = json.loads((self.tmp / "projects.json").read_text(encoding="utf-8"))
-        self.assertEqual([], data)
+    def test_machine_settings_import_removes_json(self):
+        (self.tmp / "models.json").write_text(json.dumps({"mode": "auto"}), encoding="utf-8")
+        run_migrations(self.tmp / "orch.db")
+        self.assertFalse((self.tmp / "models.json").exists())
+        db = LocalDatabase(self.tmp / "orch.db")
+        self.assertEqual("auto", (db.get_setting("models") or {}).get("mode"))
 
     def test_open_without_git_identity_fails(self):
         folder = self.tmp / "nogit"
@@ -264,9 +227,10 @@ class ProjectRegistryDbTest(unittest.TestCase):
         folder = self.tmp / "legacy"
         folder.mkdir()
         (self.tmp / "projects.json").write_text(
-            json.dumps([{"id": "a", "name": "legacy", "path": str(folder), "opened_at": 1}]),
+            json.dumps([{"id": "a", "name": "legacy", "path": str(folder), "opened_at": 1, "owner": "ana@x.com"}]),
             encoding="utf-8",
         )
+        run_migrations(self.tmp / "orch.db")
         with mock.patch(
             "orchstudio.infrastructure.migrations._global_git_identity",
             return_value=("ana@x.com", "Ana"),
