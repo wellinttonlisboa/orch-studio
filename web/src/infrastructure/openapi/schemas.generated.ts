@@ -79,6 +79,19 @@ const HTTPValidationError = z
   .object({ detail: z.array(ValidationError) })
   .partial()
   .passthrough();
+const CommandPaletteItem = z
+  .object({
+    id: z.string(),
+    group: z.string(),
+    label: z.string(),
+    hint: z.string().optional().default(""),
+    icon: z.string().optional().default("file"),
+    href: z.string().optional().default(""),
+    tone: z.union([z.enum(["you", "agent", "neutral"]), z.null()]).optional(),
+    pid: z.string().optional().default(""),
+  })
+  .passthrough();
+const CommandPaletteResponse = z.object({ items: z.array(CommandPaletteItem) }).passthrough();
 const LocateCandidate = z
   .object({
     path: z.string(),
@@ -108,6 +121,8 @@ export const schemas = {
   NotificationsReadBody,
   ValidationError,
   HTTPValidationError,
+  CommandPaletteItem,
+  CommandPaletteResponse,
   LocateCandidate,
   LocateResponse,
   RelocateBody,
@@ -184,6 +199,13 @@ const endpoints = makeApi([
     alias: "api_attention_api_attention_get",
     requestFormat: "json",
     response: AttentionResponse,
+  },
+  {
+    method: "get",
+    path: "/api/command-palette",
+    alias: "api_command_palette_api_command_palette_get",
+    requestFormat: "json",
+    response: CommandPaletteResponse,
   },
   {
     method: "get",

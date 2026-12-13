@@ -18,6 +18,7 @@ from ..infrastructure.live_feed import LiveFeed
 from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error
 from .schemas_api import (
     AttentionResponse,
+    CommandPaletteResponse,
     LiveFeedOut,
     LocateResponse,
     NotificationsReadBody,
@@ -99,6 +100,14 @@ def create_app(studio: Studio) -> FastAPI:
             studio,
             lambda: dispatch_post(studio, "/api/notifications/read", body.model_dump(exclude_none=True), ""),
         )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/command-palette", response_model=CommandPaletteResponse, tags=["studio"])
+    async def api_command_palette(request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        q = {k: request.query_params.get(k, "") for k in ("q", "pid")}
+        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/command-palette", q))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/locate", response_model=LocateResponse, tags=["projects"])

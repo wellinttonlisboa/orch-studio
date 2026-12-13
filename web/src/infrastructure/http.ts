@@ -72,6 +72,11 @@ export class HttpStudioApi implements StudioApi {
   attention() {
     return this.request("GET", "/api/attention", schema.attentionResponse);
   }
+  commandPaletteSearch(q: string, pid: string | null) {
+    const params = new URLSearchParams({ q });
+    if (pid) params.set("pid", pid);
+    return this.request("GET", `/api/command-palette?${params}`, schema.commandPaletteResponse);
+  }
   notifications() {
     return this.request("GET", "/api/notifications", schema.notificationsResponse);
   }

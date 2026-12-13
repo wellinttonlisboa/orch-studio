@@ -5,7 +5,8 @@ import { useEffect, type ReactNode } from "react";
 import { Toasts } from "./components/common.tsx";
 import { DoctorPage } from "./pages/doctor/index.ts";
 import { SprintDetailPage, SprintsListPage } from "./pages/sprints/index.ts";
-import { Palette, Rail, SettingsDialog, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
+import { Rail, SettingsDialog, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
+import { CommandPaletteDialog } from "./components/command-palette/index.ts";
 import { AboutDialog } from "./components/update.tsx";
 import { useNewShortcuts } from "./components/new-menu.tsx";
 import {
@@ -201,12 +202,12 @@ export function StudioApp() {
         <StatusBar project={project} onAbout={openAbout} />
       </div>
       {palette && (
-        <Palette
+        <CommandPaletteDialog
           project={project}
           onClose={closePalette}
           onSettings={() => {
             closePalette();
-            openSettings("profile");
+            openSettings("ui");
           }}
         />
       )}

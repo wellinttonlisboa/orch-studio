@@ -588,3 +588,60 @@ ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp
 # Manual: orch serve → sino ou /notifications
 # Capturas: cd web && npx ladle preview --port 61029 &  →  node scripts/capture-notifications.mjs
 ```
+
+---
+
+## Paleta de comandos ⌘K (`PaletteMockup` → sobreposta)
+
+### Objetivo
+
+Substituir a paleta legada embutida em `shell.tsx` (`Palette`, classes `.palette` e busca antiga na TopBar) pelo **CommandPaletteDialog** da proposta: aberta vazia com grupos (Esperam você, Ações, Ir para, Cards, Projetos, Studio), **busca** com resultados de arquivos/cards/conhecimento via API, ações **bloqueadas** com motivo, **nada encontrado**, **erro** de busca, navegação **↑↓ / Enter / Esc** e rodapé com versão — abrindo com **⌘K/Ctrl+K** e pelo campo de busca central da TopBar.
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| UI | `web/src/ui/components/command-palette/CommandPaletteDialog.tsx` + estilos `cmd-pal-*` em `styles.css`. |
+| Domínio | `web/src/domain/command-palette.ts` — montagem dos grupos e mapeamento da busca. |
+| Backend | `scripts/orchstudio/interface/command_palette.py` — `GET /api/command-palette?q=&pid=` (arquivos git, cards, ADRs). |
+| OpenAPI | `CommandPaletteResponse` em `schemas_api.py`, rota em `fastapi_app.py`. |
+| Dados | TanStack Query `commandPaletteSearchQueryOptions`; decisões do topo via `useAttention()`; quadro via `useBoard()`. |
+| Shell | TopBar mantém o botão central; `StudioApp` monta o diálogo pelo `chrome-store`. |
+| Terminal | Diálogo “Abrir terminal” reutiliza overlay/linhas `cmd-pal-*` (sem classes `.palette` legadas). |
+| Catálogo | `web/.ladle/command-palette.stories.tsx` e `web/scripts/capture-command-palette.mjs`. |
+| Testes | `web/test/command-palette-screen.test.tsx`; `tests/test_fastapi_api.py::test_command_palette_search`. |
+
+### O que foi removido
+
+- Função `Palette` e markup legado em `web/src/ui/components/shell.tsx`.
+- Blocos `.palette`, `.palette-item`, `.palette-why`, `.palette-input`, `.palette-list`, `.palette-foot` em `legacy.css`.
+
+### Decisões tomadas
+
+1. **Busca no servidor** — Com texto na busca, `GET /api/command-palette` devolve arquivos (árvore git), cards e ADRs que batem; lista estática continua no cliente (ações, navegação, projetos).
+2. **Bloqueio de ações** — Mesmo `useWorkBlock` do menu Novo; texto curto na linha: “Analise o projeto antes”.
+3. **Configurações** — Ação Studio abre Configurações na seção **Interface** (como o ícone de engrenagem na TopBar).
+4. **Erro** — Falha na busca mostra faixa de alerta com “Tentar de novo” sem fechar a paleta; histórico local permanece visível quando existir.
+5. **Overlay** — Fundo `#04060ccc` e diálogo 620px como no `PaletteMockup`; linhas de 40px, raio 10px, ícone 26px.
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Aberta | `docs/design/screenshots/paleta-aberta.png` |
+| Buscando | `docs/design/screenshots/paleta-buscando.png` |
+| Ações bloqueadas | `docs/design/screenshots/paleta-acoes-bloqueadas.png` |
+| Nada encontrado | `docs/design/screenshots/paleta-nada-encontrado.png` |
+| Erro na busca | `docs/design/screenshots/paleta-erro.png` |
+| Navegação por teclado | `docs/design/screenshots/paleta-teclado.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → ⌘K ou clique na busca central
+# Capturas: cd web && node scripts/capture-command-palette.mjs
+```
