@@ -672,15 +672,16 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
   let group = "";
   return (
     <div
-      className="overlay"
+      className="cmd-pal-overlay"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="dialog palette term-palette" role="dialog" aria-label={tr("Abrir um terminal em…")}>
-        <div className="palette-input">
+      <div className="cmd-pal-dialog term-palette" role="dialog" aria-label={tr("Abrir um terminal em…")}>
+        <div className="cmd-pal-head">
           <Icon name="search" size={15} />
           <input
+            className="cmd-pal-input"
             autoFocus
             value={query}
             placeholder={placeholder}
@@ -691,7 +692,7 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
             onKeyDown={key}
           />
         </div>
-        <div className="palette-list" role="listbox">
+        <div className="cmd-pal-list" role="listbox">
           {shown.map((item, i) => {
             let head: string | null = null;
             if (item.group !== group) {
@@ -700,19 +701,20 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
             }
             return (
               <div key={item.title + i}>
-                {head && <div className="palette-group">{head}</div>}
+                {head && <div className="cmd-pal-group">{head}</div>}
                 <button
                   type="button"
                   role="option"
                   aria-selected={i === at}
-                  className={`palette-item ${i === at ? "on" : ""}`}
+                  className={`cmd-pal-row ${i === at ? "cmd-pal-row-on" : ""}`}
+                  style={{ gridTemplateColumns: "32px minmax(0,1fr)" }}
                   onMouseEnter={() => setAt(i)}
                   onClick={item.pick}
                 >
                   <span className="term-pick-icon">
                     <Icon name={item.icon} size={14} />
                   </span>
-                  <span className="col" style={{ minWidth: 0, flex: 1, lineHeight: 1.35 }}>
+                  <span className="col" style={{ minWidth: 0, flex: 1, lineHeight: 1.35, textAlign: "left" }}>
                     <b>{item.title}</b>
                     <span className="faint" style={{ fontSize: 12 }}>
                       {item.hint}
@@ -733,7 +735,7 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
             </div>
           )}
         </div>
-        <div className="palette-foot">
+        <div className="cmd-pal-foot">
           <span className="kbd">↑↓</span> {tr("mover")} <span className="kbd">↵</span> {tr("abrir")}{" "}
           <span className="kbd">esc</span> {stage ? tr("voltar") : tr("fechar")}
         </div>
@@ -788,7 +790,7 @@ function JournalView({
   useEffect(() => {
     // Esc closes the detail, then the journal
     const key = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape" || document.querySelector(".overlay")) return;
+      if (e.key !== "Escape" || document.querySelector(".cmd-pal-overlay, .overlay")) return;
       const typing = (e.target as HTMLElement | null)?.closest?.("input, select, textarea");
       if (typing) return;
       if (picked) setPicked(null);

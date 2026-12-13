@@ -134,3 +134,14 @@ export function trackerSearchQueryOptions(api: StudioApi, pid: string, q: string
     staleTime: 5_000,
   });
 }
+
+export function commandPaletteSearchQueryOptions(api: StudioApi, pid: string | null, q: string) {
+  const query = q.trim();
+  return queryOptions({
+    queryKey: queryKeys.commandPalette(pid, query),
+    queryFn: () => api.commandPaletteSearch(query, pid),
+    enabled: query.length > 0,
+    staleTime: 2_000,
+    retry: false,
+  });
+}

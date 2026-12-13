@@ -64,6 +64,27 @@ class FastApiTest(unittest.TestCase):
         self.assertEqual(all_read.status_code, 200)
         self.assertEqual(all_read.json()["unread"], 0)
 
+    def test_command_palette_search(self):
+        status, project = self._open_project()
+        self.assertEqual(status, 200)
+        pid = project["id"]
+        empty = self.client.get("/api/command-palette", headers=self.headers)
+        self.assertEqual(empty.status_code, 200)
+        self.assertEqual(empty.json().get("items"), [])
+
+        miss = self.client.get("/api/command-palette", headers=self.headers, params={"q": "zzz-not-found"})
+        self.assertEqual(miss.status_code, 200)
+        self.assertEqual(miss.json().get("items"), [])
+
+        hit = self.client.get(
+            "/api/command-palette",
+            headers=self.headers,
+            params={"q": "orch", "pid": pid},
+        )
+        self.assertEqual(hit.status_code, 200)
+        body = hit.json()
+        self.assertIn("items", body)
+
     def test_attention_and_summary_fields(self):
         status, project = self._open_project()
         self.assertEqual(status, 200)

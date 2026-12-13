@@ -15,4 +15,5 @@ export const queryKeys = {
   sprintReport: (pid: string) => ["orch", "sprint-report", pid] as const,
   sprintDetail: (pid: string, id: string) => ["orch", "sprint", pid, id] as const,
   trackerSearch: (pid: string, q: string, state: string) => ["orch", "tracker", pid, q, state] as const,
+  commandPalette: (pid: string | null, q: string) => ["orch", "command-palette", pid, q] as const,
 };

@@ -403,6 +403,10 @@ class Studio:
             from .notifications import notifications_view
 
             return notifications_view(self)
+        if parts == ["command-palette"]:
+            from .command_palette import command_palette_view
+
+            return command_palette_view(self, query)
         if parts == ["projects"]:
             me = self._me()
             self.projects.claim(me.get("email", ""), me.get("name", ""))

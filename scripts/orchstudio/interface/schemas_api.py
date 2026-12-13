@@ -67,6 +67,21 @@ class NotificationsReadBody(BaseModel):
     all: bool = False
 
 
+class CommandPaletteItem(BaseModel):
+    id: str
+    group: str
+    label: str
+    hint: str = ""
+    icon: str = "file"
+    href: str = ""
+    tone: Literal["you", "agent", "neutral"] | None = None
+    pid: str = ""
+
+
+class CommandPaletteResponse(BaseModel):
+    items: list[CommandPaletteItem]
+
+
 class LocateCandidate(BaseModel):
     path: str
     name: str

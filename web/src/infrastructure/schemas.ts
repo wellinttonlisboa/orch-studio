@@ -900,6 +900,25 @@ export const attentionResponse = z.object({
   total: count,
 });
 
+export const commandPaletteItem = z.object({
+  id: z.string(),
+  group: text,
+  label: text,
+  hint: text,
+  icon: text,
+  href: text,
+  tone: z
+    .enum(["you", "agent", "neutral"])
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  pid: text,
+});
+
+export const commandPaletteResponse = z.object({
+  items: z.array(commandPaletteItem),
+});
+
 export const notificationItem = z.object({
   id: z.string(),
   pid: text,

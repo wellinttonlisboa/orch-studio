@@ -110,6 +110,27 @@
         }
       }
     },
+    "/api/command-palette": {
+      "get": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Api Command Palette",
+        "operationId": "api_command_palette_api_command_palette_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandPaletteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{pid}/locate": {
       "get": {
         "tags": [
@@ -530,6 +551,81 @@
           "total"
         ],
         "title": "AttentionResponse"
+      },
+      "CommandPaletteItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "default": "file"
+          },
+          "href": {
+            "type": "string",
+            "title": "Href",
+            "default": ""
+          },
+          "tone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "you",
+                  "agent",
+                  "neutral"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tone"
+          },
+          "pid": {
+            "type": "string",
+            "title": "Pid",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "group",
+          "label"
+        ],
+        "title": "CommandPaletteItem"
+      },
+      "CommandPaletteResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CommandPaletteItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "CommandPaletteResponse"
       },
       "HTTPValidationError": {
         "properties": {
