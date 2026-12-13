@@ -137,7 +137,12 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                     </button>
                   </div>
                 ))}
-                <button type="button" className="term-plus" aria-label={t("ui.new.terminal")} onClick={() => setPicking(true)}>
+                <button
+                  type="button"
+                  className="term-plus"
+                  aria-label={t("ui.new.terminal")}
+                  onClick={() => setPicking(true)}
+                >
                   <Icon name="plus" size={15} />
                 </button>
               </div>
@@ -182,8 +187,16 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                   onClick={() => hub.interrupt(current.id)}
                   disabled={!hub.running(current.id)}
                 />
-                <BarButton icon="plus" label={t("ui.new.terminal.in.this.folder")} onClick={() => void again(current)} />
-                <BarButton icon="journal" label={t("ui.this.terminal.s.journal")} onClick={() => toJournal(current.id)} />
+                <BarButton
+                  icon="plus"
+                  label={t("ui.new.terminal.in.this.folder")}
+                  onClick={() => void again(current)}
+                />
+                <BarButton
+                  icon="journal"
+                  label={t("ui.this.terminal.s.journal")}
+                  onClick={() => toJournal(current.id)}
+                />
                 <BarButton icon="close" label={t("ui.close.the.terminal.2")} onClick={() => ask(current)} />
               </div>
               <div className={`term-body ${split ? "split" : ""}`}>

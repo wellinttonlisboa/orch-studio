@@ -127,11 +127,7 @@ function MobileTerminalsPanel({
               </Link>
             )}
             <span className="flex-1" />
-            <BarButton
-              icon="journal"
-              label={t("ui.this.terminal.s.journal")}
-              onClick={() => toJournal(current.id)}
-            />
+            <BarButton icon="journal" label={t("ui.this.terminal.s.journal")} onClick={() => toJournal(current.id)} />
             <BarButton icon="close" label={t("ui.close.the.terminal.2")} onClick={() => ask(current)} />
           </div>
           <TerminalView key={current.id} id={current.id} readOnly />

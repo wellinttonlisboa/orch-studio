@@ -162,11 +162,7 @@ function TerminalRailButton({ on }: { on: boolean }) {
       <DsIcon name="term" size={21} />
       <RailTip
         label={t("ui.terminal")}
-        sub={
-          open
-            ? t("ui.open.shells.and.claude.code", { n: open })
-            : t("ui.shells.and.claude.code.in.tabs")
-        }
+        sub={open ? t("ui.open.shells.and.claude.code", { n: open }) : t("ui.shells.and.claude.code.in.tabs")}
       />
       {running > 0 && <span className="rail-badge term-count">{running}</span>}
     </Link>

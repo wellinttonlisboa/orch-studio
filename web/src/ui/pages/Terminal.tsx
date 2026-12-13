@@ -657,187 +657,187 @@ export function JournalView({
   const detailRow = picked ? shown.find((r) => rowKey(r) === picked) : null;
 
   return (
-  <>
-    <div className="journal">
-      {!hideToolbar && <div className="term-bar journal-bar">
-        <button
-          type="button"
-          className="journal-back"
-          onClick={onClose}
-          data-hint={t("ui.back.to.the.terminals")}
-          data-hint-sub="Esc"
-        >
-          <Icon name="back" size={14} />
-          {t("ui.terminals.2")}
-        </button>
-        <span className="faint">/</span>
-        <b>{t("ui.journal")}</b>
-        {term && (
-          <span className="chip journal-term">
-            {`term-${term}`}
+    <>
+      <div className="journal">
+        {!hideToolbar && (
+          <div className="term-bar journal-bar">
             <button
               type="button"
-              aria-label={t("ui.show.every.terminal")}
-              data-hint={t("ui.show.every.terminal")}
-              onClick={() => onFilterTerm(null)}
+              className="journal-back"
+              onClick={onClose}
+              data-hint={t("ui.back.to.the.terminals")}
+              data-hint-sub="Esc"
             >
-              <Icon name="close" size={11} />
+              <Icon name="back" size={14} />
+              {t("ui.terminals.2")}
             </button>
-          </span>
-        )}
-        <span className="spacer" />
-        <label className="pill-select sm">
-          <span className="sr-only">{t("ui.project.3")}</span>
-          <select
-            value={project}
-            onChange={(e) => {
-              setProject(e.target.value);
-              setCard("");
-              setRows(null);
-            }}
-          >
-            <option value="">{t("ui.all.projects")}</option>
-            {projectsIn.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-          <Icon name="down" size={13} />
-        </label>
-        <label className="pill-select sm">
-          <span className="sr-only">{t("ui.card.2")}</span>
-          <select value={card} onChange={(e) => setCard(e.target.value)}>
-            <option value="">{t("ui.all.cards")}</option>
-            {cards.map((c) => (
-              <option key={c} value={c}>
-                #{c}
-              </option>
-            ))}
-          </select>
-          <Icon name="down" size={13} />
-        </label>
-        <label className="pill-select sm">
-          <span className="sr-only">{t("ui.who")}</span>
-          <select value={who} onChange={(e) => setWho(e.target.value)}>
-            <option value="">{t("ui.developers.and.agents")}</option>
-            <option value="developer">{t("ui.developers")}</option>
-            <option value="agent">{t("ui.agents.2")}</option>
-          </select>
-          <Icon name="down" size={13} />
-        </label>
-        <span className="faint" style={{ fontSize: 12 }}>
-          {t("ui.newest.first")}
-        </span>
-        <span className="term-sep" />
-        <BarButton icon="close" label={t("ui.close.the.journal")} onClick={onClose} />
-      </div>}
-      <div className="journal-body">
-        <div className="journal-table" role="table" aria-label={t("ui.journal")}>
-          <div className="journal-row head" role="row">
-            <span role="columnheader">{t("ui.when")}</span>
-            <span role="columnheader">{t("ui.who")}</span>
-            <span role="columnheader">{t("ui.command")}</span>
-            <span role="columnheader">{t("ui.result")}</span>
-            <span role="columnheader">{t("ui.card.and.project")}</span>
-            <span role="columnheader">{t("ui.origin")}</span>
-          </div>
-          {rows === null ? (
-            <div className="faint" style={{ padding: 16 }}>
-              <Icon name="spinner" size={13} className="spin" /> {t("ui.loading")}
-            </div>
-          ) : !shown.length ? (
-            <div className="faint" style={{ padding: 16 }}>
-              {t("ui.nothing.in.the.journal.yet.commands")}
-            </div>
-          ) : (
-            shown.map((r, i) => (
-              <div
-                key={i}
-                className={`journal-row jrow-pick ${picked === rowKey(r) ? "on" : ""}`}
-                role="row"
-                tabIndex={0}
-                aria-selected={picked === rowKey(r)}
-                onClick={() => setPicked(picked === rowKey(r) ? null : rowKey(r))}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setPicked(picked === rowKey(r) ? null : rowKey(r));
-                  } else if (e.key === "Escape") setPicked(null);
+            <span className="faint">/</span>
+            <b>{t("ui.journal")}</b>
+            {term && (
+              <span className="chip journal-term">
+                {`term-${term}`}
+                <button
+                  type="button"
+                  aria-label={t("ui.show.every.terminal")}
+                  data-hint={t("ui.show.every.terminal")}
+                  onClick={() => onFilterTerm(null)}
+                >
+                  <Icon name="close" size={11} />
+                </button>
+              </span>
+            )}
+            <span className="spacer" />
+            <label className="pill-select sm">
+              <span className="sr-only">{t("ui.project.3")}</span>
+              <select
+                value={project}
+                onChange={(e) => {
+                  setProject(e.target.value);
+                  setCard("");
+                  setRows(null);
                 }}
               >
-                <span role="cell" className="mono">
-                  {when(r.ts)}
-                </span>
-                <span role="cell" className="row" style={{ gap: 8, flexWrap: "nowrap", minWidth: 0 }}>
-                  <span className={`journal-who ${r.who}`}>{r.who === "agent" ? "AG" : initialsOf(r.name)}</span>
-                  <span className="ellipsis">
-                    {r.who === "agent" ? t("ui.agent", { model: r.name || "—" }) : r.name || t("ui.you")}
-                  </span>
-                </span>
-                <span role="cell" className="col" style={{ minWidth: 0 }}>
-                  <b className="mono ellipsis" style={{ fontSize: 12.5 }}>
-                    {r.command}
-                  </b>
-                  <span className="mono faint ellipsis" style={{ fontSize: 11.5 }}>
-                    {[shortPath(r.where), r.terminal && `term-${r.terminal}`].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-                <span role="cell" className="col" style={{ gap: 2 }}>
-                  <span className={`journal-result ${r.result}`}>{resultLabel(r)}</span>
-                  {r.seconds !== null && (
-                    <span className="mono faint" style={{ fontSize: 11.5 }}>
-                      {r.seconds} s{r.cost ? ` · ${money(r.cost)}` : ""}
-                    </span>
-                  )}
-                </span>
-                <span role="cell" className="col" style={{ minWidth: 0 }}>
-                  {r.card && r.project ? (
-                    <Link to={href.card(r.project, r.card)} className="you-ink" onClick={(e) => e.stopPropagation()}>
-                      #{r.card}
-                    </Link>
-                  ) : (
-                    <span className="faint">—</span>
-                  )}
-                  <span className="faint ellipsis" style={{ fontSize: 11.5 }}>
-                    {r.projectName || (r.project ? "" : t("ui.home.folder.2"))}
-                  </span>
-                </span>
-                <span role="cell" className="muted" style={{ fontSize: 12.5 }}>
-                  {origin(r)}
-                </span>
+                <option value="">{t("ui.all.projects")}</option>
+                {projectsIn.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              <Icon name="down" size={13} />
+            </label>
+            <label className="pill-select sm">
+              <span className="sr-only">{t("ui.card.2")}</span>
+              <select value={card} onChange={(e) => setCard(e.target.value)}>
+                <option value="">{t("ui.all.cards")}</option>
+                {cards.map((c) => (
+                  <option key={c} value={c}>
+                    #{c}
+                  </option>
+                ))}
+              </select>
+              <Icon name="down" size={13} />
+            </label>
+            <label className="pill-select sm">
+              <span className="sr-only">{t("ui.who")}</span>
+              <select value={who} onChange={(e) => setWho(e.target.value)}>
+                <option value="">{t("ui.developers.and.agents")}</option>
+                <option value="developer">{t("ui.developers")}</option>
+                <option value="agent">{t("ui.agents.2")}</option>
+              </select>
+              <Icon name="down" size={13} />
+            </label>
+            <span className="faint" style={{ fontSize: 12 }}>
+              {t("ui.newest.first")}
+            </span>
+            <span className="term-sep" />
+            <BarButton icon="close" label={t("ui.close.the.journal")} onClick={onClose} />
+          </div>
+        )}
+        <div className="journal-body">
+          <div className="journal-table" role="table" aria-label={t("ui.journal")}>
+            <div className="journal-row head" role="row">
+              <span role="columnheader">{t("ui.when")}</span>
+              <span role="columnheader">{t("ui.who")}</span>
+              <span role="columnheader">{t("ui.command")}</span>
+              <span role="columnheader">{t("ui.result")}</span>
+              <span role="columnheader">{t("ui.card.and.project")}</span>
+              <span role="columnheader">{t("ui.origin")}</span>
+            </div>
+            {rows === null ? (
+              <div className="faint" style={{ padding: 16 }}>
+                <Icon name="spinner" size={13} className="spin" /> {t("ui.loading")}
               </div>
-            ))
-          )}
+            ) : !shown.length ? (
+              <div className="faint" style={{ padding: 16 }}>
+                {t("ui.nothing.in.the.journal.yet.commands")}
+              </div>
+            ) : (
+              shown.map((r, i) => (
+                <div
+                  key={i}
+                  className={`journal-row jrow-pick ${picked === rowKey(r) ? "on" : ""}`}
+                  role="row"
+                  tabIndex={0}
+                  aria-selected={picked === rowKey(r)}
+                  onClick={() => setPicked(picked === rowKey(r) ? null : rowKey(r))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setPicked(picked === rowKey(r) ? null : rowKey(r));
+                    } else if (e.key === "Escape") setPicked(null);
+                  }}
+                >
+                  <span role="cell" className="mono">
+                    {when(r.ts)}
+                  </span>
+                  <span role="cell" className="row" style={{ gap: 8, flexWrap: "nowrap", minWidth: 0 }}>
+                    <span className={`journal-who ${r.who}`}>{r.who === "agent" ? "AG" : initialsOf(r.name)}</span>
+                    <span className="ellipsis">
+                      {r.who === "agent" ? t("ui.agent", { model: r.name || "—" }) : r.name || t("ui.you")}
+                    </span>
+                  </span>
+                  <span role="cell" className="col" style={{ minWidth: 0 }}>
+                    <b className="mono ellipsis" style={{ fontSize: 12.5 }}>
+                      {r.command}
+                    </b>
+                    <span className="mono faint ellipsis" style={{ fontSize: 11.5 }}>
+                      {[shortPath(r.where), r.terminal && `term-${r.terminal}`].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  <span role="cell" className="col" style={{ gap: 2 }}>
+                    <span className={`journal-result ${r.result}`}>{resultLabel(r)}</span>
+                    {r.seconds !== null && (
+                      <span className="mono faint" style={{ fontSize: 11.5 }}>
+                        {r.seconds} s{r.cost ? ` · ${money(r.cost)}` : ""}
+                      </span>
+                    )}
+                  </span>
+                  <span role="cell" className="col" style={{ minWidth: 0 }}>
+                    {r.card && r.project ? (
+                      <Link to={href.card(r.project, r.card)} className="you-ink" onClick={(e) => e.stopPropagation()}>
+                        #{r.card}
+                      </Link>
+                    ) : (
+                      <span className="faint">—</span>
+                    )}
+                    <span className="faint ellipsis" style={{ fontSize: 11.5 }}>
+                      {r.projectName || (r.project ? "" : t("ui.home.folder.2"))}
+                    </span>
+                  </span>
+                  <span role="cell" className="muted" style={{ fontSize: 12.5 }}>
+                    {origin(r)}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+          {detailRow && !mobileDetail ? (
+            <JournalDetail row={detailRow} onClose={() => setPicked(null)} onTerminal={onTerminal} onNew={onNew} />
+          ) : null}
         </div>
-        {detailRow && !mobileDetail ? (
-          <JournalDetail row={detailRow} onClose={() => setPicked(null)} onTerminal={onTerminal} onNew={onNew} />
-        ) : null}
+        {!mobileDetail && <div className="journal-foot faint">{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>}
       </div>
-      {!mobileDetail && (
-        <div className="journal-foot faint">{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>
-      )}
-    </div>
-    {mobileDetail && detailRow ? (
-      <Sheet
-        open
-        onOpenChange={(open) => {
-          if (!open) setPicked(null);
-        }}
-        title={t("ui.detail")}
-        subtitle={detailRow.command}
-        fullScreen
-      >
-        <JournalDetail
-          row={detailRow}
-          onClose={() => setPicked(null)}
-          onTerminal={onTerminal}
-          onNew={onNew}
-          embedded
-        />
-      </Sheet>
-    ) : null}
-  </>
+      {mobileDetail && detailRow ? (
+        <Sheet
+          open
+          onOpenChange={(open) => {
+            if (!open) setPicked(null);
+          }}
+          title={t("ui.detail")}
+          subtitle={detailRow.command}
+          fullScreen
+        >
+          <JournalDetail
+            row={detailRow}
+            onClose={() => setPicked(null)}
+            onTerminal={onTerminal}
+            onNew={onNew}
+            embedded
+          />
+        </Sheet>
+      ) : null}
+    </>
   );
 }
 
