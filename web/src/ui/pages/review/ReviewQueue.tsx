@@ -4,7 +4,7 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { href, navigate } from "../../router/index.ts";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { when } from "../../i18n/index.ts";
 
 export function ReviewQueue({
@@ -27,16 +27,16 @@ export function ReviewQueue({
 
   return (
     <section
-      aria-label={tr("Fila de revisão")}
+      aria-label={t("ui.review.queue")}
       className="review-queue overflow-hidden rounded-2xl border border-line bg-panel"
     >
       <div className="review-queue-head">
         <span className="review-queue-dot" aria-hidden />
-        <b className="text-[15px] font-semibold text-text">{tr("Precisa de você")}</b>
+        <b className="text-[15px] font-semibold text-text">{t("ui.needs.you")}</b>
         <span className="text-xs font-medium text-muted tabular-nums">{queue.length}</span>
-        <span className="text-[12.5px] text-faint">{tr("uma decisão por linha, a mais antiga primeiro")}</span>
+        <span className="text-[12.5px] text-faint">{t("ui.one.decision.per.line.oldest.first")}</span>
         <Button variant="you" size={36} className="ml-auto" iconRight="arrow" onClick={openNext}>
-          {tr("Revisar em sequência")}
+          {t("ui.review.in.sequence")}
         </Button>
       </div>
       {queue.map((c) => {
@@ -54,13 +54,13 @@ export function ReviewQueue({
               <TypeChip type={c.type} />
               <span className="truncate">{c.title}</span>
             </span>
-            <span className="truncate text-xs text-muted">{tr(PHASE_LABEL[c.phase])}</span>
+            <span className="truncate text-xs text-muted">{t(PHASE_LABEL[c.phase])}</span>
             <span className="truncate text-[13px] font-medium text-you-ink">
-              {d.reason ? tr(d.reason, d.vars) : tr(decisionLabel(d))}
+              {d.reason ? t(d.reason, d.vars) : t(decisionLabel(d))}
             </span>
             <span className="text-right text-xs text-faint tabular-nums whitespace-nowrap">{when(c.updatedAt)}</span>
             <Button variant={on ? "you" : "neutral"} size={32} onClick={() => navigate(href.review(pid, c.id))}>
-              {on ? tr("Revisão aberta") : tr("Abrir revisão")}
+              {on ? t("ui.review.open") : t("ui.open.review")}
             </Button>
           </div>
         );

@@ -3,7 +3,7 @@ import { toolKind, type LiveEvent } from "../../../domain/live.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { href, Link } from "../../router/index.ts";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { KIND_ICON, KIND_LABEL } from "./live-shared.ts";
 
 /** Ferramentas do agente agrupadas na transcrição (tela ao vivo e sessões). */
@@ -34,7 +34,7 @@ export function LiveToolBlock({
           className="h-auto justify-start px-0 py-0.5 text-xs text-faint"
           onClick={() => setExpanded(true)}
         >
-          {tr("mais {n} ação(ões)", { n: hidden })}
+          {t("ui.more.action.more.actions", { n: hidden })}
         </Button>
       )}
       {show.map((e, i) => {
@@ -53,9 +53,9 @@ export function LiveToolBlock({
                 <DsIcon name={permission ? "lock" : "alert"} size={14} />
               </span>
               <div className="min-w-0 pt-0.5">
-                <div className="font-semibold text-text">{permission ? tr("Sem permissão") : tr("Falhou")}</div>
+                <div className="font-semibold text-text">{permission ? t("ui.no.permission") : t("ui.failed.3")}</div>
                 <div className="text-faint">
-                  {permission ? tr("o comando não está liberado para o agente; ele segue por outro caminho") : text}
+                  {permission ? t("ui.the.command.is.not.allowed.for") : text}
                 </div>
               </div>
             </div>
@@ -72,7 +72,7 @@ export function LiveToolBlock({
               <DsIcon name={KIND_ICON[kind]} size={14} />
             </span>
             <div className="min-w-0 pt-0.5">
-              <div className="font-semibold text-text">{tr(KIND_LABEL[kind])}</div>
+              <div className="font-semibold text-text">{t(KIND_LABEL[kind])}</div>
               <div className="text-faint">
                 {file ? (
                   <Link to={href.files(pid, detail)} className="font-mono text-text-2 hover:underline">

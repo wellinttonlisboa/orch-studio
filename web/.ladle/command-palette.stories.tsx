@@ -8,7 +8,7 @@ import { STATUS_TONE } from "../src/shared/ui/ds/tones.ts";
 import { DsIcon } from "../src/shared/ui/icons/index.ts";
 import { Kbd } from "../src/shared/ui/ds/kbd.tsx";
 import { StudioProvider } from "../src/ui/context.tsx";
-import { t as tr } from "../src/ui/i18n/index.ts";
+import { t } from "../src/ui/i18n/index.ts";
 
 type Mode = "aberta" | "busca" | "bloqueado" | "nada" | "erro" | "teclado";
 
@@ -91,7 +91,7 @@ const attention = [
 
 function StaticPalette({ mode }: { mode: Mode }) {
   const q = mode === "busca" ? "pix" : mode === "nada" ? "kubernetes" : "";
-  const workBlock = mode === "bloqueado" ? tr("Analise o projeto antes") : null;
+  const workBlock = mode === "bloqueado" ? t("ui.analyze.the.project.first") : null;
   const searchRows =
     mode === "busca"
       ? [
@@ -121,13 +121,13 @@ function StaticPalette({ mode }: { mode: Mode }) {
   let last = "";
   return (
     <div className="cmd-pal-overlay" style={{ position: "relative", inset: "auto", minHeight: 720 }}>
-      <div className="cmd-pal-dialog" role="dialog" aria-label={tr("Paleta de comandos")}>
+      <div className="cmd-pal-dialog" role="dialog" aria-label={t("ui.command.palette")}>
         <div className="cmd-pal-head">
           <DsIcon name="search" size={18} className="text-muted" />
           <input
             className="cmd-pal-input"
             defaultValue={q}
-            placeholder={tr("Buscar card, arquivo, projeto ou ação…")}
+            placeholder={t("ui.search.card.file.project.or.action")}
             readOnly
           />
           <Kbd>esc</Kbd>
@@ -135,17 +135,17 @@ function StaticPalette({ mode }: { mode: Mode }) {
         {mode === "erro" && (
           <div className="cmd-pal-error" role="alert">
             <DsIcon name="alert" size={16} className="text-bad-ink" />
-            <span className="flex-1 text-[13px]">{tr("Não foi possível buscar agora. Tente de novo.")}</span>
+            <span className="flex-1 text-[13px]">{t("ui.could.not.search.right.now.try")}</span>
             <button type="button" className="cmd-pal-retry">
-              {tr("Tentar de novo")}
+              {t("ui.try.again")}
             </button>
           </div>
         )}
         <div className="cmd-pal-list">
           {mode === "nada" && (
             <div className="cmd-pal-empty">
-              <p>{tr("Nada encontrado para “{q}”.", { q: "kubernetes" })}</p>
-              <p className="cmd-pal-empty-sub">{tr("Busque pelo número do card, um arquivo ou uma ação.")}</p>
+              <p>{t("ui.nothing.found.for", { q: "kubernetes" })}</p>
+              <p className="cmd-pal-empty-sub">{t("ui.search.by.card.number.file.or")}</p>
             </div>
           )}
           {mode !== "nada" &&
@@ -182,13 +182,13 @@ function StaticPalette({ mode }: { mode: Mode }) {
         </div>
         <div className="cmd-pal-foot">
           <span>
-            <Kbd>↑↓</Kbd> {tr("mover")}
+            <Kbd>↑↓</Kbd> {t("ui.move")}
           </span>
           <span>
-            <Kbd>↵</Kbd> {tr("abrir")}
+            <Kbd>↵</Kbd> {t("ui.open.2")}
           </span>
           <span>
-            <Kbd>esc</Kbd> {tr("fechar")}
+            <Kbd>esc</Kbd> {t("ui.close.3")}
           </span>
           <span className="ml-auto font-mono text-faint">orch 2.13.0</span>
         </div>

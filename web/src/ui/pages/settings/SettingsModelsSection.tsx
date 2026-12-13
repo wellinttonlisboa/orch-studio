@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { STEP_LABEL, type StepKey } from "../../../domain/card.ts";
 import {
   firstTime,
@@ -45,11 +45,11 @@ export function SettingsModelsSection({ pid = null }: { pid?: string | null }) {
     return (
       <EmptyState
         icon="alert"
-        title={tr("Não deu para carregar os modelos")}
+        title={t("ui.could.not.load.models")}
         text={error instanceof Error ? error.message : String(error)}
       >
         <Button variant="neutral" size={36} icon="refresh" onClick={() => void refetch()}>
-          {tr("Tentar de novo")}
+          {t("ui.try.again")}
         </Button>
       </EmptyState>
     );
@@ -108,40 +108,40 @@ function ModelsBody({
 
   const modeHint =
     mode === "auto"
-      ? tr("O studio escolhe pelo tipo de trabalho e registra qual rodou.")
+      ? t("ui.the.studio.picks.by.work.type")
       : mode === "fixed"
-        ? tr("Um modelo só para todas as etapas.")
-        : tr("A etapa que você não mudar usa o sugerido.");
+        ? t("ui.one.model.for.every.stage")
+        : t("ui.any.stage.you.leave.unchanged.keeps");
 
   const scopeHint =
     scope === "mine"
-      ? tr("Só nesta máquina (~/.config/orch), fora do git. Ganha do que o time escolheu.")
-      : tr("No .orch/config.json, no git: vale para todos e vira uma alteração para você commitar.");
+      ? t("ui.only.on.this.machine.config.orch")
+      : t("ui.in.orch.config.json.in.git");
 
   const segMode: "auto" | "fixo" | "etapa" = mode === "fixed" ? "fixo" : mode === "auto" ? "auto" : "etapa";
 
   return (
     <>
       <div>
-        <h3 className="m-0 text-xl font-semibold text-text">{tr("Modelos")}</h3>
-        <p className="mt-1 text-[13px] text-muted">{tr("Qual LLM roda cada etapa do card no Claude Code.")}</p>
+        <h3 className="m-0 text-xl font-semibold text-text">{t("ui.models")}</h3>
+        <p className="mt-1 text-[13px] text-muted">{t("ui.which.llm.runs.each.card.step")}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-        <SettingsField label={tr("Onde salvar")} hint={scopeHint}>
+        <SettingsField label={t("ui.where.to.save")} hint={scopeHint}>
           <SegGroup<Scope>
-            label={tr("Onde salvar")}
+            label={t("ui.where.to.save")}
             value={scope}
             onChange={setScope}
             items={[
-              { k: "mine", label: tr("Só para mim"), icon: <DsIcon name="user" size={14} /> },
-              { k: "team", label: tr("Time · git"), icon: <DsIcon name="users" size={14} /> },
+              { k: "mine", label: t("ui.just.for.me"), icon: <DsIcon name="user" size={14} /> },
+              { k: "team", label: t("ui.team.git"), icon: <DsIcon name="users" size={14} /> },
             ]}
           />
         </SettingsField>
-        <SettingsField label={tr("Escolha do modelo")} hint={modeHint}>
+        <SettingsField label={t("ui.model.choice")} hint={modeHint}>
           <SegGroup<"auto" | "fixo" | "etapa">
-            label={tr("Escolha do modelo")}
+            label={t("ui.model.choice")}
             value={segMode}
             onChange={(v) => {
               if (v === "auto") void change({ mode: "auto" });
@@ -153,20 +153,20 @@ function ModelsBody({
               else void change({ mode: "custom" });
             }}
             items={[
-              { k: "auto", label: tr("Automático") },
-              { k: "fixo", label: tr("Fixo") },
-              { k: "etapa", label: tr("Por etapa") },
+              { k: "auto", label: t("ui.automatic") },
+              { k: "fixo", label: t("ui.fixed.3") },
+              { k: "etapa", label: t("ui.per.step") },
             ]}
           />
         </SettingsField>
       </div>
 
       {mode === "fixed" && (
-        <SettingsField label={tr("Modelo para tudo")}>
+        <SettingsField label={t("ui.model.for.everything")}>
           <select
             className="color-scheme-dark h-9 max-w-xs rounded-[10px] border border-line-2 bg-panel px-3 text-[13px] text-text outline-none"
             value={fixed}
-            aria-label={tr("Modelo para tudo")}
+            aria-label={t("ui.model.for.everything")}
             onChange={(e) => void change({ fixed: e.target.value })}
           >
             {models.map((m) => (
@@ -182,11 +182,11 @@ function ModelsBody({
         <DataTableHead
           className={TABLE_COLS}
           columns={[
-            tr("Etapa"),
-            tr("Modelo"),
-            tr("Custo"),
+            t("ui.step"),
+            t("ui.model"),
+            t("ui.cost.2"),
             <span key="r" className="text-right">
-              {tr("De primeira · 30 d")}
+              {t("ui.first.time.30.d")}
             </span>,
           ]}
         />
@@ -198,17 +198,17 @@ function ModelsBody({
           return (
             <DataTableRow key={step.skill} className={TABLE_COLS}>
               <span className="min-w-0 truncate">
-                <b className="text-[13px] font-semibold">{tr(stepLabel)}</b>{" "}
+                <b className="text-[13px] font-semibold">{t(stepLabel)}</b>{" "}
                 <span className="font-mono text-[11.5px] text-faint">{step.skill}</span>
               </span>
               <select
                 className="color-scheme-dark h-8 rounded-[9px] border border-line-2 bg-panel px-2 text-[12.5px] text-text outline-none disabled:opacity-50"
                 value={own(step, scope) || "auto"}
                 disabled={mode !== "custom"}
-                aria-label={tr("Modelo de {skill}", { skill: step.skill })}
+                aria-label={t("ui.model.for", { skill: step.skill })}
                 onChange={(e) => void change({ skill: step.skill, model: e.target.value })}
               >
-                <option value="auto">{tr("Sugerido · {model}", { model: label(step.auto, models) })}</option>
+                <option value="auto">{t("ui.suggested.2", { model: label(step.auto, models) })}</option>
                 {models.map((m) => (
                   <option key={m.name} value={m.name} disabled={isAvailable(local, m.name) === false}>
                     {m.label}
@@ -236,7 +236,7 @@ function ModelsBody({
 
 function CostDots({ cost }: { cost: number }) {
   return (
-    <span className="inline-flex gap-0.5" title={tr("custo {n} de 4", { n: cost })}>
+    <span className="inline-flex gap-0.5" title={t("ui.cost.of.4", { n: cost })}>
       {[1, 2, 3, 4].map((i) => (
         <span key={i} className={`size-2 rounded-[2px] ${i <= cost ? "bg-muted" : "bg-line-2"}`} aria-hidden />
       ))}
@@ -260,18 +260,18 @@ function ModelsAvailabilityFooter({
   onReload: () => void;
 }) {
   const checked = view.available.checked_at
-    ? tr("testados em {when}", { when: new Date(view.available.checked_at).toLocaleString() })
-    : tr("ainda não testados");
+    ? t("ui.tested", { when: new Date(view.available.checked_at).toLocaleString() })
+    : t("ui.not.tested.yet");
 
   return (
     <div className="flex flex-wrap items-center gap-2.5 text-[12.5px]">
       <span className="text-faint">
-        {tr("Disponíveis neste Claude Code")} · {checked}
+        {t("ui.available.in.this.claude.code")} · {checked}
       </span>
       {models.map((m) => {
         const ok = isAvailable(view, m.name);
         const tone = ok === false ? "bad" : ok ? "ok" : "neutral";
-        const suffix = ok === false ? tr("não liberado") : ok ? "" : tr("não testado");
+        const suffix = ok === false ? t("ui.not.enabled") : ok ? "" : t("ui.not.tested");
         return (
           <StatusChip key={m.name} tone={tone} noBar>
             {m.label}
@@ -291,7 +291,7 @@ function ModelsAvailabilityFooter({
           onReload();
         }}
       >
-        {busy === "models-check" ? tr("Testando…") : tr("Testar de novo")}
+        {busy === "models-check" ? t("ui.testing") : t("ui.test.again")}
       </Button>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { EMAIL, type Profile } from "../../../domain/profile.ts";
 import { useProfile, useStudio } from "../../context.tsx";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
@@ -74,7 +74,7 @@ export function SettingsProfileSection({
       onSaved();
     } catch (e) {
       const msg =
-        e instanceof ApiError ? e.message : e instanceof Error ? e.message : tr("Não deu para salvar o perfil");
+        e instanceof ApiError ? e.message : e instanceof Error ? e.message : t("ui.could.not.save.profile");
       onSaveError(msg);
     } finally {
       setSaving(false);
@@ -93,22 +93,22 @@ export function SettingsProfileSection({
   return (
     <>
       <div>
-        <h3 className="m-0 text-xl font-semibold text-text">{tr("Perfil")}</h3>
+        <h3 className="m-0 text-xl font-semibold text-text">{t("ui.profile")}</h3>
         <p className="mt-1 text-[13px] text-muted">
-          {tr("Quem assina cada card, decisão e execução. Nome e e-mail vêm do git; a foto fica no Orch Studio.")}
+          {t("ui.who.signs.every.card.decision.and.2")}
         </p>
       </div>
 
       <div className="flex items-center gap-4 rounded-[14px] border border-line bg-panel p-4">
         <SettingsAvatar profile={{ name, email: emailValue, avatar: shown }} size={64} />
         <div className="min-w-0 flex-1">
-          <b className="text-[15px] text-text">{name || tr("Sem nome no git")}</b>
+          <b className="text-[15px] text-text">{name || t("ui.no.name.in.git")}</b>
           <div className="text-[12.5px] text-faint">
-            {emailValue || tr("Sem e-mail no git")} · {tr("é o seu id no orch")}
+            {emailValue || t("ui.no.e.mail.in.git")} · {t("ui.it.is.your.id.in.orch")}
           </div>
         </div>
         <Button type="button" variant="neutral" size={36} icon="camera" onClick={() => file.current?.click()}>
-          {tr("Trocar foto")}
+          {t("ui.change.photo")}
         </Button>
         <input
           ref={file}
@@ -128,19 +128,19 @@ export function SettingsProfileSection({
       )}
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        <SettingsField label={tr("Nome")} hint={tr("Do git · vale para todos os repositórios desta máquina")}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-label={tr("Nome")} />
+        <SettingsField label={t("ui.name")} hint={t("ui.from.git.applies.to.every.repository")}>
+          <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-label={t("ui.name")} />
         </SettingsField>
         <SettingsField
-          label={tr("E-mail")}
-          hint={tr("Trocar muda quem você é no orch; os registros antigos ficam no e-mail anterior.")}
+          label={t("ui.e.mail")}
+          hint={t("ui.switching.changes.who.you.are.in")}
         >
           <Input
             value={emailValue}
             type="email"
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
-            aria-label={tr("E-mail")}
+            aria-label={t("ui.e.mail")}
             aria-invalid={!!emailValue && !emailOk}
             className={emailValue && !emailOk ? "border-bad-ink/60" : undefined}
           />
@@ -148,7 +148,7 @@ export function SettingsProfileSection({
       </div>
       {emailValue.trim() && !emailOk && (
         <p className="text-xs text-bad-ink" role="alert">
-          {tr("Use um e-mail válido")}
+          {t("ui.use.a.valid.email")}
         </p>
       )}
 
@@ -167,7 +167,7 @@ export function SettingsProfileSection({
             setPickError("");
           }}
         >
-          {tr("Descartar")}
+          {t("ui.discard")}
         </Button>
         <Button
           type="button"
@@ -178,7 +178,7 @@ export function SettingsProfileSection({
           aria-busy={saving}
           onClick={() => void save()}
         >
-          {saving ? tr("Salvando…") : gitChanged ? tr("Salvar no git") : tr("Salvar")}
+          {saving ? t("ui.saving") : gitChanged ? t("ui.save.to.git") : t("ui.save")}
         </Button>
       </footer>
     </>
@@ -187,9 +187,9 @@ export function SettingsProfileSection({
 
 function FactsTable({ profile, formatSince }: { profile: Profile; formatSince: (iso: string) => string }) {
   const rows: [string, string][] = [
-    [tr("Máquina"), `${profile.host}${profile.login ? ` · ${profile.login}` : ""}`],
-    [tr("Terminal"), profile.client],
-    [tr("Desde"), formatSince(profile.since)],
+    [t("ui.machine"), `${profile.host}${profile.login ? ` · ${profile.login}` : ""}`],
+    [t("ui.terminal"), profile.client],
+    [t("ui.since"), formatSince(profile.since)],
   ];
   return (
     <div className="overflow-hidden rounded-[14px] border border-line bg-panel px-4 py-1">

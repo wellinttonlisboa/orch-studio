@@ -1,4 +1,4 @@
-import { locale, money, t as tr } from "../../i18n/index.ts";
+import { locale, money, t } from "../../i18n/index.ts";
 import { PHASE_LABEL, cardDir, type CardDetail } from "../../../domain/card.ts";
 import type { ProjectSummary } from "../../../domain/project.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
@@ -23,18 +23,18 @@ function createdLine(card: CardDetail) {
 function sprintLine(card: CardDetail, summary: ProjectSummary | undefined) {
   const sid = card.facts.sprint || summary?.sprint?.id || "";
   if (!sid) return "—";
-  return tr("Sprint {id}", { id: sid });
+  return t("ui.sprint.3", { id: sid });
 }
 
 function stageLine(card: CardDetail) {
   const label = PHASE_LABEL[card.phase] ?? card.phase;
   const wait =
     card.situation === "you"
-      ? tr("espera você")
+      ? t("ui.waiting.for.you")
       : card.situation === "agent"
-        ? tr("agente")
+        ? t("ui.agent.2")
         : card.situation === "blocked"
-          ? tr("bloqueado")
+          ? t("ui.blocked.2")
           : "";
   return wait ? `${label} · ${wait}` : label;
 }
@@ -52,13 +52,13 @@ export function CardDetailsDialog({
 }) {
   const [reassign, setReassign] = useState(false);
   const rows: [string, string][] = [
-    [tr("Tamanho"), card.facts.size.set ? `${card.size} · ${sizeWho(card.facts.size)}` : tr("tamanho a definir")],
-    [tr("Sprint"), sprintLine(card, summary)],
-    [tr("Branch"), branchName(card)],
-    [tr("Criado"), createdLine(card)],
-    [tr("Etapa"), stageLine(card)],
-    [tr("Custo de IA"), `${money(card.cost)} · ${tr("{n} atividades", { n: card.facts.activities })}`],
-    [tr("Pasta"), cardDir(card)],
+    [t("ui.size"), card.facts.size.set ? `${card.size} · ${sizeWho(card.facts.size)}` : t("ui.size.to.be.decided")],
+    [t("ui.sprint"), sprintLine(card, summary)],
+    [t("ui.branch"), branchName(card)],
+    [t("ui.created.2"), createdLine(card)],
+    [t("ui.step"), stageLine(card)],
+    [t("ui.ai.cost"), `${money(card.cost)} · ${t("ui.activities.2", { n: card.facts.activities })}`],
+    [t("ui.folder"), cardDir(card)],
   ];
 
   return (
@@ -77,13 +77,13 @@ export function CardDetailsDialog({
               icon="copy"
               onClick={() => navigator.clipboard?.writeText(branchName(card))}
             >
-              {tr("Copiar branch")}
+              {t("ui.copy.branch")}
             </Button>
             <Button type="button" variant="neutral" icon="user" onClick={() => setReassign(true)}>
-              {tr("Reatribuir dono")}
+              {t("ui.reassign.owner")}
             </Button>
             <Button type="button" variant="ghost" className="ml-auto" onClick={onClose}>
-              {tr("Fechar")}
+              {t("ui.close")}
             </Button>
           </>
         }

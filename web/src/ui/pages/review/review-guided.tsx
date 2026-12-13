@@ -10,7 +10,7 @@ import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { RefChip, RichText } from "../../components/blocks.tsx";
 import { FileDiff, FileList, sameFile } from "../../components/diff.tsx";
-import { money, t as tr } from "../../i18n/index.ts";
+import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { usePrefs } from "../../prefs.ts";
 import { byFolder } from "../../../domain/change.ts";
@@ -77,9 +77,9 @@ export function Guided({
     return (
       <EmptyState
         icon="code"
-        title={tr("Nada para revisar ainda")}
-        text={tr(
-          "A revisão guiada começa quando a implementação mudar arquivos: cada task vira uma camada, com o diff, os testes e os achados dela.",
+        title={t("ui.nothing.to.review.yet")}
+        text={t(
+          "ui.the.guided.review.starts.once.the",
         )}
       />
     );
@@ -88,33 +88,33 @@ export function Guided({
   const ordered = byFolder(current.files).flatMap((g) => g.files);
   const selected = ordered.find((f) => f.path === file) ?? ordered[0];
   const layerName = (l: Layer) =>
-    l.id === ALL ? tr("Todos os arquivos") : l.id === OUTSIDE ? tr("Fora do plano") : plainTitle(l.title) || l.id;
+    l.id === ALL ? t("ui.all.files") : l.id === OUTSIDE ? t("ui.outside.the.plan.2") : plainTitle(l.title) || l.id;
   const done = list.filter((l) => seen.has(l.id)).length;
   const runs = current.activities;
   const fixes = runs.filter((a) => a.rework).length;
 
   const tabItems = (
     [
-      ["changes", tr("Mudanças"), current.files.length],
-      ["tests", tr("Testes"), current.tests.length],
-      ["findings", tr("Achados"), current.findings.length + current.issues.length],
-      ["commits", tr("Commits"), current.commits.length],
-      ...(current.prompt ? [["prompt", tr("Prompt"), null] as const] : []),
+      ["changes", t("ui.changes"), current.files.length],
+      ["tests", t("ui.tests"), current.tests.length],
+      ["findings", t("ui.findings"), current.findings.length + current.issues.length],
+      ["commits", t("ui.commits"), current.commits.length],
+      ...(current.prompt ? [["prompt", t("ui.prompt"), null] as const] : []),
     ] as [Tab, string, number | null][]
   ).filter(([key, , n]) => key === "changes" || n !== 0);
 
   return (
     <div className="review-guided">
       <Panel
-        title={tr("Camadas")}
+        title={t("ui.layers")}
         icon="layers"
-        sub={tr("{done} de {total} revisadas", { done, total: list.length })}
+        sub={t("ui.of.reviewed", { done, total: list.length })}
         className="review-guided-layers [&>div:last-child]:p-2"
       >
         <ProgressBar
           pct={list.length ? (done / list.length) * 100 : 0}
           tone="ok"
-          label={tr("Camadas revisadas")}
+          label={t("ui.layers.reviewed")}
           className="mb-2"
         />
         {options.map((l, i) => {
@@ -144,7 +144,7 @@ export function Guided({
                   {layerName(l)}
                 </span>
                 <span className="block font-mono text-[11px] text-faint">
-                  {tr("{n} arquivo(s)", { n: l.files.length })}
+                  {t("ui.file.files", { n: l.files.length })}
                   {l.files.length > 0 && (
                     <>
                       {" "}
@@ -154,7 +154,7 @@ export function Guided({
                 </span>
               </span>
               {l.findings.some((f) => f.status === "open") && (
-                <span className="size-2 shrink-0 rounded-full bg-you" title={tr("Achado aberto")} />
+                <span className="size-2 shrink-0 rounded-full bg-you" title={t("ui.open.finding")} />
               )}
             </button>
           );
@@ -162,10 +162,10 @@ export function Guided({
         <div className="review-layer-keys text-faint">
           <span>
             <Kbd>J</Kbd>
-            <Kbd>K</Kbd> {tr("camada")}
+            <Kbd>K</Kbd> {t("ui.layer")}
           </span>
           <span>
-            <Kbd>V</Kbd> {tr("revisada")}
+            <Kbd>V</Kbd> {t("ui.reviewed.2")}
           </span>
         </div>
       </Panel>
@@ -174,7 +174,7 @@ export function Guided({
         {current.id !== ALL && (
           <div className="review-fact-grid">
             <FactCard
-              head={tr("O que prova")}
+              head={t("ui.what.it.proves")}
               body={
                 current.criteria.length ? (
                   <span className="flex flex-wrap gap-1.5">
@@ -188,22 +188,22 @@ export function Guided({
               }
             />
             <FactCard
-              head={tr("Como foi feita")}
+              head={t("ui.how.it.was.done")}
               body={
                 runs.length
                   ? [
-                      tr("{n} execução(ões)", { n: runs.length }),
+                      t("ui.run.runs", { n: runs.length }),
                       [...new Set(runs.map((a) => a.model).filter(Boolean))].join(", "),
                       money(runs.reduce((n, a) => n + a.cost, 0)),
-                      fixes ? tr("{n} correção(ões) pedida(s)", { n: fixes }) : "",
+                      fixes ? t("ui.fix.requested.fixes.requested", { n: fixes }) : "",
                     ]
                       .filter(Boolean)
                       .join(" · ")
-                  : tr("sem execução registrada")
+                  : t("ui.no.run.recorded")
               }
             />
             <FactCard
-              head={tr("Testes")}
+              head={t("ui.tests")}
               body={
                 current.tests.length ? current.tests.map((t) => `${t.id} ${statusLabel(t.status)}`).join(", ") : "—"
               }
@@ -228,12 +228,12 @@ export function Guided({
                 icon={seen.has(current.id) ? "x" : "check"}
                 onClick={() => setSeen(markSeen(card.id, current.id, !seen.has(current.id)))}
               >
-                {seen.has(current.id) ? tr("Desmarcar") : tr("Marcar como revisada")}
+                {seen.has(current.id) ? t("ui.unmark") : t("ui.mark.as.reviewed")}
               </Button>
             )}
             {index < options.length - 1 && (
               <Button variant="neutral" size={32} iconRight="chev" onClick={() => pick(options[index + 1]!.id)}>
-                {tr("Próxima")}
+                {t("ui.next")}
               </Button>
             )}
           </div>
@@ -244,20 +244,20 @@ export function Guided({
           )}
           <p className="m-0 text-xs leading-relaxed text-faint">
             {current.id === OUTSIDE
-              ? tr(
-                  "Arquivos que mudaram sem estar no plano de nenhuma task: confira se deviam mudar, ou se algo escapou do plano.",
+              ? t(
+                  "ui.files.that.changed.without.being.in",
                 )
               : current.id === ALL
-                ? tr("Todos os arquivos do card de uma vez, como num diff comum.")
-                : tr(
-                    "Uma task por vez: o critério que ela prova, como os agentes a fizeram e o diff. J/K troca de camada; V marca como revisada.",
+                ? t("ui.every.file.of.the.card.at")
+                : t(
+                    "ui.one.task.at.a.time.the.2",
                   )}
           </p>
         </header>
 
         <SegGroup
           tabs
-          label={tr("O que ver")}
+          label={t("ui.what.to.see")}
           value={tab}
           onChange={setTab}
           items={tabItems.map(([k, label, n]) => ({
@@ -282,11 +282,11 @@ export function Guided({
           ) : (
             <EmptyState
               icon="code"
-              title={tr("Esta task ainda não mudou arquivos")}
+              title={t("ui.this.task.hasn.t.changed.files")}
               text={
                 current.status === "done"
-                  ? tr("A task foi concluída sem alterar arquivos.")
-                  : tr("Os arquivos aparecem aqui quando a implementação desta task começar.")
+                  ? t("ui.the.task.was.finished.without.changing")
+                  : t("ui.files.show.up.here.once.this")
               }
             />
           ))}
@@ -296,8 +296,8 @@ export function Guided({
           ) : (
             <EmptyState
               icon="check"
-              title={tr("Nenhum teste ligado a esta camada")}
-              text={tr("Nenhum teste está ligado a esta task.")}
+              title={t("ui.no.tests.linked.to.this.layer")}
+              text={t("ui.no.test.is.linked.to.this")}
             />
           ))}
         {tab === "findings" &&
@@ -310,8 +310,8 @@ export function Guided({
           ) : (
             <EmptyState
               icon="check"
-              title={tr("Sem achados nesta camada")}
-              text={tr("O code review não registrou achados aqui.")}
+              title={t("ui.no.findings.in.this.layer")}
+              text={t("ui.code.review.recorded.no.findings.here")}
             />
           ))}
         {tab === "commits" &&
@@ -320,8 +320,8 @@ export function Guided({
           ) : (
             <EmptyState
               icon="branch"
-              title={tr("Nenhum commit cita esta camada")}
-              text={tr("Nenhum commit menciona esta task ainda.")}
+              title={t("ui.no.commit.mentions.this.layer")}
+              text={t("ui.no.commit.mentions.this.task.yet")}
             />
           ))}
         {tab === "prompt" && current.prompt && (

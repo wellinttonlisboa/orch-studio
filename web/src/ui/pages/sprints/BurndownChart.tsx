@@ -1,5 +1,5 @@
 import type { SprintNumbers } from "../../../domain/sprint.ts";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 
 const shortDay = (iso: string) => Number(iso.slice(8));
 
@@ -27,7 +27,7 @@ export function BurndownChart({
         width="100%"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={tr("Cards abertos por dia: hoje {n} de {total}", { n: openToday, total: sprint.cards })}
+        aria-label={t("ui.open.cards.per.day.today.of", { n: openToday, total: sprint.cards })}
       >
         {[0, Math.round(max / 2), max].map((v) => (
           <g key={v}>
@@ -69,10 +69,10 @@ export function BurndownChart({
       </svg>
       <div className="sprints-burndown-legend">
         <span>
-          <i className="real" /> {tr("real")}
+          <i className="real" /> {t("ui.actual")}
         </span>
         <span>
-          <i className="ideal" /> {tr("ideal")}
+          <i className="ideal" /> {t("ui.ideal")}
         </span>
       </div>
     </div>

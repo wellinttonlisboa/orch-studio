@@ -1,4 +1,4 @@
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { UpdateAboutPanel } from "./update-about.tsx";
@@ -7,8 +7,8 @@ import { UpdateAboutPanel } from "./update-about.tsx";
 export function AboutDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog
-      title={tr("overlay.update.title")}
-      subtitle={tr("overlay.update.dialogSubtitle")}
+      title={t("overlay.update.title")}
+      subtitle={t("overlay.update.dialogSubtitle")}
       icon={<DsIcon name="update" size={18} />}
       onClose={onClose}
     >

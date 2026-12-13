@@ -4,7 +4,7 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useProjectHealth, useStudio } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { startNew, useWorkBlock } from "../../components/new-menu.tsx";
 
@@ -78,8 +78,8 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
   useEffect(() => {
     if (!status) return;
     if (wasRunning.current && !status.running) {
-      if (status.needed) studio.toast("error", tr("A análise do projeto terminou sem preencher tudo"));
-      else studio.toast("ok", tr("Análise do projeto concluída"));
+      if (status.needed) studio.toast("error", t("ui.the.project.analysis.ended.without.filling"));
+      else studio.toast("ok", t("ui.project.analysis.done"));
     }
     wasRunning.current = status.running;
   }, [status, studio]);
@@ -101,15 +101,15 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
   const semclaude = status !== null && !status.agent && !status.claude;
   const title =
     now >= 4
-      ? tr("Projeto pronto para os agentes")
+      ? t("ui.project.ready.for.agents")
       : semclaude
-        ? tr("Falta o Claude Code")
+        ? t("ui.claude.code.is.missing")
         : status?.running
-          ? tr("Preparando o projeto · lendo o código")
-          : tr("Preparar o projeto para os agentes");
+          ? t("ui.preparing.project.reading.code")
+          : t("ui.prepare.the.project.for.agents");
 
   const badge =
-    now >= 4 ? tr("4 de 4") : status?.running ? tr("etapa 2 de 4") : tr("etapa {n} de 4", { n: Math.min(now + 1, 4) });
+    now >= 4 ? t("ui.4.of.4") : status?.running ? t("ui.stage.2.of.4") : t("ui.stage.of.4", { n: Math.min(now + 1, 4) });
 
   const steps: {
     icon: "bot" | "sparkle" | "pulse" | "rocket";
@@ -121,41 +121,41 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
   }[] = [
     {
       icon: "bot",
-      title: tr("Ligar ao Claude Code"),
+      title: t("ui.link.to.claude.code"),
       detail: semclaude
-        ? tr("O Claude Code não está instalado nesta máquina. Instale com: {cmd}", { cmd: INSTALL_CMD })
-        : tr("Cria o CLAUDE.md e a pasta .claude/ com as skills, os subagentes e as permissões do fluxo."),
-      cta: semclaude ? tr("Verificar de novo") : tr("Ligar ao Claude Code"),
-      done: tr("CLAUDE.md e .claude/ criados"),
-      next: tr("criar o CLAUDE.md"),
+        ? t("ui.claude.code.is.not.installed.on", { cmd: INSTALL_CMD })
+        : t("ui.creates.claude.md.and.the.claude"),
+      cta: semclaude ? t("ui.check.again") : t("ui.link.to.claude.code"),
+      done: t("ui.claude.md.and.claude.created"),
+      next: t("ui.create.claude.md"),
     },
     {
       icon: "sparkle",
-      title: tr("Analisar o projeto"),
+      title: t("ui.analyze.the.project"),
       detail: status?.running
-        ? tr("A skill init está lendo o código e preenche o AGENTS.md e o .orch/context/. Leva alguns minutos.")
-        : tr("Preenche o AGENTS.md (arquitetura, convenções) para os agentes entenderem o projeto antes de escrever."),
-      cta: status?.running ? tr("Ver o que está lendo") : tr("Analisar o projeto"),
-      done: tr("AGENTS.md e contexto prontos"),
-      next: tr("ler o código"),
+        ? t("ui.the.init.skill.is.reading.the")
+        : t("ui.fills.agents.md.architecture.conventions.so"),
+      cta: status?.running ? t("ui.see.what.it.is.reading") : t("ui.analyze.the.project"),
+      done: t("ui.agents.md.and.context.ready"),
+      next: t("ui.read.the.code"),
     },
     {
       icon: "pulse",
-      title: tr("Conferir a saúde"),
-      detail: tr(
-        "O Doctor confere o git, a versão do Orch Studio e o contexto. Pendências obrigatórias travam os agentes.",
+      title: t("ui.check.health"),
+      detail: t(
+        "ui.doctor.checks.git.orch.studio.version",
       ),
-      cta: tr("Rodar o doctor"),
-      done: tr("Doctor em dia"),
-      next: tr("rodar o doctor"),
+      cta: t("ui.run.doctor"),
+      done: t("ui.doctor.up.to.date"),
+      next: t("ui.run.doctor.2"),
     },
     {
       icon: "rocket",
-      title: tr("Pronto para os agentes"),
-      detail: tr("Cards e sessões liberados. O primeiro card pode começar pelo refinamento."),
-      cta: tr("Criar o primeiro card"),
-      done: tr("Cards e sessões liberados"),
-      next: tr("criar o primeiro card"),
+      title: t("ui.ready.for.agents"),
+      detail: t("ui.cards.and.sessions.unlocked.the.first"),
+      cta: t("ui.create.the.first.card"),
+      done: t("ui.cards.and.sessions.unlocked"),
+      next: t("ui.create.the.first.card.2"),
     },
   ];
 
@@ -166,20 +166,20 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
         <>
           <button type="button" className="kanban-setup-log-toggle" onClick={() => setShowLog((v) => !v)}>
             <DsIcon name="chevdown" size={12} className={showLog ? "rotate-180" : ""} />
-            {showLog ? tr("Esconder o andamento") : tr("Ver o que está lendo")}
+            {showLog ? t("ui.hide.progress") : t("ui.see.what.it.is.reading")}
           </button>
           {showLog && <pre className="kanban-setup-log">{status.log}</pre>}
         </>
       );
     }
     if (!status?.running && status?.needed && !status.agent) {
-      return <span className="text-[12.5px] text-muted">{tr("Instale o Claude Code para fazer a análise.")}</span>;
+      return <span className="text-[12.5px] text-muted">{t("ui.install.claude.code.to.run.the")}</span>;
     }
     if (!status?.running && status?.needed) {
       return (
         <span className="text-[12.5px] text-muted">
-          {tr("Falta no AGENTS.md: {missing}.", {
-            missing: status.empty.map((b) => tr(BLOCK_LABEL[b] ?? b)).join(", "),
+          {t("ui.missing.from.agents.md", {
+            missing: status.empty.map((b) => t(BLOCK_LABEL[b] ?? b)).join(", "),
           })}
         </span>
       );
@@ -205,8 +205,8 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
           <h3 className="m-0 text-base font-semibold text-text">{title}</h3>
           <p className="m-0 mt-1 text-[12.5px] text-muted">
             {now >= 4
-              ? tr("Tudo certo. O quadro abaixo já aceita cards e sessões.")
-              : tr("Quatro etapas. Enquanto isso, cards e sessões esperam; o resto do studio funciona.")}
+              ? t("ui.all.set.the.board.below.already")
+              : t("ui.four.stages.meanwhile.cards.and.sessions")}
           </p>
         </div>
         <span
@@ -216,7 +216,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
           {badge}
         </span>
       </div>
-      <ol className="kanban-setup-steps" aria-label={tr("Etapas do preparo")}>
+      <ol className="kanban-setup-steps" aria-label={t("ui.setup.stages")}>
         {steps.map((st, i) => {
           const state: StepState = semclaude && i === 0 ? "bad" : i < now ? "done" : i === now ? "now" : "next";
           const primaryDisabled =
@@ -246,15 +246,15 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
               </div>
               <div className="kanban-setup-card">
                 <div className="kanban-setup-step-label">
-                  {tr("Etapa {n}", { n: i + 1 })}
+                  {t("ui.stage.2", { n: i + 1 })}
                   {state === "done"
-                    ? tr(" · feita")
+                    ? t("ui.done.7")
                     : state === "bad"
-                      ? tr(" · travada")
+                      ? t("ui.stuck")
                       : state === "now"
                         ? status?.running && i === 1
-                          ? tr(" · rodando")
-                          : tr(" · agora")
+                          ? t("ui.running.2")
+                          : t("ui.now.2")
                         : ""}
                 </div>
                 <div className="font-semibold text-text">{st.title}</div>
@@ -272,10 +272,10 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
                           size={32}
                           onClick={() => {
                             void navigator.clipboard?.writeText(INSTALL_CMD);
-                            studio.toast("ok", tr("Comando copiado"));
+                            studio.toast("ok", t("ui.command.copied"));
                           }}
                         >
-                          {tr("Copiar comando")}
+                          {t("ui.copy.command")}
                         </Button>
                       )}
                       {state === "now" && status?.running && i === 1 && (
@@ -285,7 +285,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
                           disabled={busy}
                           onClick={() => act(() => studio.api.stopAnalysis(pid))}
                         >
-                          {tr("Parar")}
+                          {t("ui.stop")}
                         </Button>
                       )}
                     </>
@@ -296,7 +296,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
                     </span>
                   ) : (
                     <span className="text-[12.5px] text-faint">
-                      {tr("Depois:")} {st.next}
+                      {t("ui.then.3")} {st.next}
                     </span>
                   )}
                 </div>

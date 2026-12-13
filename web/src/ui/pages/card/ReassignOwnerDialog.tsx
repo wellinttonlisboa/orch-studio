@@ -5,7 +5,7 @@ import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
 import { PeopleCombo, type Person } from "../../../shared/ui/ds/people-combo.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 
 export function ReassignOwnerDialog({
   pid,
@@ -39,34 +39,34 @@ export function ReassignOwnerDialog({
 
   return (
     <Dialog
-      title={tr("Reatribuir dono")}
-      subtitle={tr("O novo dono passa a ver o card em Meus cards e nas notificações.")}
+      title={t("ui.reassign.owner")}
+      subtitle={t("ui.the.new.owner.will.see.the")}
       icon={<DsIcon name="user" size={18} />}
       onClose={onClose}
       footer={
         <>
           <Button type="button" variant="ghost" className="mr-auto" onClick={onClose}>
-            {tr("Cancelar")}
+            {t("ui.cancel")}
           </Button>
           <Button type="button" variant="primary" disabled={!email} onClick={send}>
-            {tr("Salvar")}
+            {t("ui.save")}
           </Button>
         </>
       }
     >
       <PeopleCombo
         id="reassign-owner"
-        title={tr("Novo dono")}
+        title={t("ui.new.owner")}
         people={people}
         selected={owner}
         onChange={(ids) => setOwner(ids.slice(-1))}
       />
-      <DialogField label={tr("Motivo")} hint={tr("Opcional; fica no histórico do card.")}>
+      <DialogField label={t("ui.reason")} hint={t("ui.optional.saved.in.the.card.history")}>
         <textarea
           className="min-h-[72px] w-full resize-y rounded-[10px] border border-line-2 bg-panel px-3 py-2.5 text-sm text-text outline-none"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder={tr("Transferência de sprint, férias…")}
+          placeholder={t("ui.sprint.transfer.time.off")}
         />
       </DialogField>
     </Dialog>

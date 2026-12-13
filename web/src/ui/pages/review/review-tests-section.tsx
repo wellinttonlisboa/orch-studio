@@ -6,7 +6,7 @@ import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { RefChip, RichText } from "../../components/blocks.tsx";
 import { LEVEL_LABEL } from "../../components/blocks.tsx";
-import { t as tr, when } from "../../i18n/index.ts";
+import { t, when } from "../../i18n/index.ts";
 import { criterionMark, TestList, testStatusTone, statusLabel } from "./review-shared.tsx";
 import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 
@@ -15,8 +15,8 @@ export function Tests({ review }: { review: CardReview }) {
     return (
       <EmptyState
         icon="check"
-        title={tr("Ainda sem testes")}
-        text={tr("Os testes aparecem quando o plano de testes for escrito.")}
+        title={t("ui.no.tests.yet")}
+        text={t("ui.tests.show.up.once.the.test")}
       />
     );
   }
@@ -46,9 +46,9 @@ export function Tests({ review }: { review: CardReview }) {
           {[...levels].map(([level, l]) => (
             <KpiCard
               key={level}
-              label={tr(LEVEL_LABEL[level] ?? level.toUpperCase())}
+              label={t(LEVEL_LABEL[level] ?? level.toUpperCase())}
               value={`${l.passed}/${l.total}`}
-              sub={l.failed ? tr("{n} falhando", { n: l.failed }) : " "}
+              sub={l.failed ? t("ui.failing", { n: l.failed }) : " "}
               tone={(l.failed ? "bad" : l.passed === l.total ? "ok" : "neutral") as StatusTone}
               icon="testtube"
             />
@@ -57,11 +57,11 @@ export function Tests({ review }: { review: CardReview }) {
       )}
 
       <Panel
-        title={tr("Testes por critério")}
+        title={t("ui.tests.by.criterion")}
         icon="testtube"
         sub={
           review.tests.length
-            ? tr("{n} testes · última execução {t}", {
+            ? t("ui.tests.last.run", {
                 n: review.tests.length,
                 t: lastRun ? when(lastRun) : "—",
               })
@@ -72,18 +72,20 @@ export function Tests({ review }: { review: CardReview }) {
         <DataTable className="border-0">
           <DataTableHead
             className="grid-cols-[120px_90px_110px_minmax(0,1fr)_120px] normal-case"
-            columns={[tr("Teste"), tr("Nível"), tr("Critério"), tr("Cenário"), tr("Resultado")]}
+            columns={[t("ui.test"), t("ui.level"), t("ui.criterion"), t("ui.scenario"), t("ui.result")]}
           />
           {review.criteria.flatMap((c) => {
             const tests = c.tests.map((id) => byId.get(id)).filter((t): t is ReviewTest => !!t);
             if (tests.length) {
-              return tests.map((t) => (
-                <DataTableRow key={`${c.id}-${t.id}`} className="grid-cols-[120px_90px_110px_minmax(0,1fr)_120px]">
-                  <span className="font-mono text-xs">{t.id}</span>
-                  <span className="text-xs text-muted">{t.level ? tr(LEVEL_LABEL[t.level] ?? t.level) : "—"}</span>
+              return tests.map((test) => (
+                <DataTableRow key={`${c.id}-${test.id}`} className="grid-cols-[120px_90px_110px_minmax(0,1fr)_120px]">
+                  <span className="font-mono text-xs">{test.id}</span>
+                  <span className="text-xs text-muted">
+                    {test.level ? t(LEVEL_LABEL[test.level] ?? test.level) : "—"}
+                  </span>
                   <span className="font-mono text-xs">{c.id}</span>
-                  <span className="truncate text-[13px]">{t.scenario}</span>
-                  <StatusChip tone={testStatusTone(t.status)}>{statusLabel(t.status)}</StatusChip>
+                  <span className="truncate text-[13px]">{test.scenario}</span>
+                  <StatusChip tone={testStatusTone(test.status)}>{statusLabel(test.status)}</StatusChip>
                 </DataTableRow>
               ));
             }
@@ -96,7 +98,7 @@ export function Tests({ review }: { review: CardReview }) {
                 <span className="truncate text-[13px] text-you-ink">
                   <RichText inline text={c.text.split("\n")[0] ?? c.id} />
                 </span>
-                <StatusChip tone={m.tone}>{tr(m.label)}</StatusChip>
+                <StatusChip tone={m.tone}>{t(m.label)}</StatusChip>
               </DataTableRow>
             );
           })}
@@ -104,7 +106,7 @@ export function Tests({ review }: { review: CardReview }) {
       </Panel>
 
       {loose.length > 0 && (
-        <Panel title={tr("Testes sem critério")} icon="testtube">
+        <Panel title={t("ui.tests.without.a.criterion")} icon="testtube">
           <TestList tests={loose} />
         </Panel>
       )}

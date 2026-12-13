@@ -26,7 +26,7 @@ import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
-import { money, t as tr } from "../../i18n/index.ts";
+import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { BurndownChart } from "./BurndownChart.tsx";
 import { RemoveSprintDialog, SprintDialog } from "./SprintDialogs.tsx";
@@ -51,9 +51,9 @@ export function SprintsListPage({ project }: { project: Project }) {
     const msg = q.error instanceof Error ? q.error.message : String(q.error);
     return (
       <div className="sprints-stack">
-        <EmptyState icon="alert" title={tr("Não foi possível carregar as sprints")} text={msg}>
+        <EmptyState icon="alert" title={t("ui.could.not.load.sprints")} text={msg}>
           <Button variant="primary" size={36} onClick={() => void q.refetch()}>
-            {tr("Tentar de novo")}
+            {t("ui.try.again")}
           </Button>
         </EmptyState>
       </div>
@@ -76,14 +76,14 @@ export function SprintsListPage({ project }: { project: Project }) {
   if (!report.sprints.length) {
     return (
       <div className="sprints-stack">
-        <PageHead title={tr("Sprints")} sub={tr("Os ciclos do time: todo card nasce numa sprint.")} />
+        <PageHead title={t("ui.sprints")} sub={t("ui.team.cycles.every.card.starts.in")} />
         <EmptyState
           icon="flag"
-          title={tr("Nenhuma sprint ainda")}
-          text={tr("Crie a primeira para começar a criar cards. Ela começa hoje e conta só os dias úteis.")}
+          title={t("ui.no.sprints.yet")}
+          text={t("ui.create.the.first.sprint.to.start")}
         >
           <Button variant="primary" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
-            {tr("Nova sprint")}
+            {t("ui.new.sprint")}
           </Button>
         </EmptyState>
         {open?.kind === "new" && (
@@ -100,23 +100,23 @@ export function SprintsListPage({ project }: { project: Project }) {
   return (
     <div className="sprints-stack">
       <PageHead
-        title={tr("Sprints")}
-        sub={tr(
-          "Globais: valem para todos os projetos desta máquina. Todo card nasce numa sprint; uma sprint sem cards pode ser removida.",
+        title={t("ui.sprints")}
+        sub={t(
+          "ui.global.settings.apply.to.every.project",
         )}
       >
         <SegGroup
-          label={tr("Quais sprints")}
+          label={t("ui.which.sprints")}
           value={filter}
           onChange={setFilter}
           items={[
-            { k: "all", label: tr("Todas"), count: counts.all },
-            { k: "open", label: tr("Abertas"), count: counts.open },
-            { k: "closed", label: tr("Encerradas"), count: counts.closed },
+            { k: "all", label: t("ui.all.3"), count: counts.all },
+            { k: "open", label: t("ui.open.8"), count: counts.open },
+            { k: "closed", label: t("ui.ended.2"), count: counts.closed },
           ]}
         />
         <Button variant="primary" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
-          {tr("Nova sprint")}
+          {t("ui.new.sprint")}
         </Button>
       </PageHead>
 
@@ -124,11 +124,11 @@ export function SprintsListPage({ project }: { project: Project }) {
         <ActionBar
           tone="you"
           icon="calendar"
-          message={tr("Nenhuma sprint cobre hoje")}
-          sub={tr("Novos cards precisam de uma. Crie a próxima em Nova sprint.")}
+          message={t("ui.no.sprint.covers.today")}
+          sub={t("ui.new.cards.need.one.create.the")}
         >
           <Button variant="you" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
-            {tr("Criar a próxima")}
+            {t("ui.create.next")}
           </Button>
         </ActionBar>
       )}
@@ -139,24 +139,24 @@ export function SprintsListPage({ project }: { project: Project }) {
         <DataTableHead
           className="sprints-table-head"
           columns={[
-            tr("Sprint"),
+            t("ui.sprint"),
             <span key="dates" className="sprints-col-hide-narrow">
-              {tr("Datas")}
+              {t("ui.dates")}
             </span>,
-            tr("Projetos"),
+            t("ui.projects"),
             <span key="cards" className="text-right">
-              {tr("Cards")}
+              {t("ui.cards")}
             </span>,
             <span key="ship" className="sprints-col-hide-narrow text-right">
-              {tr("Entregues")}
+              {t("ui.shipped.2")}
             </span>,
             <span key="ft" className="sprints-col-hide-narrow text-right">
-              {tr("De primeira")}
+              {t("ui.first.time")}
             </span>,
             <span key="cost" className="sprints-col-hide-narrow text-right">
-              {tr("Custo")}
+              {t("ui.cost.2")}
             </span>,
-            tr("Situação"),
+            t("ui.status"),
             "",
           ]}
         />
@@ -189,7 +189,7 @@ export function SprintsListPage({ project }: { project: Project }) {
 
 function CurrentHero({ pid, sprint }: { pid: string; sprint: SprintNumbers; today: string }) {
   const waitHint = waitingCardHint(sprint);
-  const title = sprint.state === "current" ? tr("{name} · de hoje", { name: sprint.name }) : sprint.name;
+  const title = sprint.state === "current" ? t("ui.from.today", { name: sprint.name }) : sprint.name;
   return (
     <div className="sprints-hero-grid">
       <section className="overflow-hidden rounded-2xl border border-line bg-panel">
@@ -205,7 +205,7 @@ function CurrentHero({ pid, sprint }: { pid: string; sprint: SprintNumbers; toda
             </div>
           </div>
           <Button variant="neutral" size={36} iconRight="chev" onClick={() => navigate(href.sprints(pid, sprint.id))}>
-            {tr("Abrir")}
+            {t("ui.open")}
           </Button>
         </header>
         <div className="p-4">
@@ -214,30 +214,30 @@ function CurrentHero({ pid, sprint }: { pid: string; sprint: SprintNumbers; toda
       </section>
       <div className="sprints-kpi-grid">
         <KpiCard
-          label={tr("Cards na sprint")}
+          label={t("ui.cards.in.sprint")}
           value={String(sprint.cards)}
-          sub={tr("{n} entregue(s)", { n: sprint.shipped })}
+          sub={t("ui.shipped.4", { n: sprint.shipped })}
           tone="neutral"
           icon="card"
         />
         <KpiCard
-          label={tr("Esperam você")}
+          label={t("ui.waiting.on.you.2")}
           value={String(sprint.waiting)}
-          sub={waitHint ?? tr("nada pendente")}
+          sub={waitHint ?? t("ui.nothing.pending")}
           tone={sprint.waiting ? "you" : "neutral"}
           icon="hand"
         />
         <KpiCard
-          label={tr("Agentes trabalhando")}
+          label={t("ui.agents.working")}
           value={String(sprint.agents)}
-          sub={sprint.agents ? tr("cards em execução") : tr("nenhum")}
+          sub={sprint.agents ? t("ui.cards.in.progress.3") : t("ui.none")}
           tone={sprint.agents ? "agent" : "neutral"}
           icon="bot"
         />
         <KpiCard
-          label={tr("Custo de IA")}
+          label={t("ui.ai.cost")}
           value={money(sprint.cost)}
-          sub={tr("na sprint")}
+          sub={t("ui.in.sprint")}
           tone="neutral"
           icon="coin"
         />
@@ -277,7 +277,7 @@ function SprintRow({
             </span>
           ))
         ) : (
-          <span className="text-[13px] text-faint">{tr("nenhum ainda")}</span>
+          <span className="text-[13px] text-faint">{t("ui.none.yet")}</span>
         )}
       </span>
       <span className="text-right text-[13px] tabular-nums">{s.cards}</span>
@@ -292,14 +292,14 @@ function SprintRow({
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
-        <IconButton size={36} icon="edit" label={tr("Editar {name}", { name: s.name })} onClick={onEdit} />
+        <IconButton size={36} icon="edit" label={t("ui.edit.3", { name: s.name })} onClick={onEdit} />
         <IconButton
           size={36}
           icon="trash"
           className="text-bad-ink"
           disabled={!canRemove}
-          label={tr("Remover {name}", { name: s.name })}
-          title={canRemove ? tr("Remover") : tr("Tem {n} card(s): mova-os para outra sprint antes", { n: s.cards })}
+          label={t("ui.remove", { name: s.name })}
+          title={canRemove ? t("ui.remove.2") : t("ui.has.card.s.move.them.to", { n: s.cards })}
           onClick={onRemove}
         />
       </span>
@@ -317,5 +317,5 @@ function MotionHeroSkeleton() {
 }
 
 function MotionEmptyFilter() {
-  return <div className="px-4 py-6 text-sm text-faint">{tr("Nenhuma sprint neste filtro.")}</div>;
+  return <div className="px-4 py-6 text-sm text-faint">{t("ui.no.sprint.in.this.filter")}</div>;
 }

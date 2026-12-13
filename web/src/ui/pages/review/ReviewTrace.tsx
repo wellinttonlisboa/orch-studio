@@ -4,7 +4,7 @@ import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { STATUS_TONE, type StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { href, navigate } from "../../router/index.ts";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 
 function toneOf(t: TraceTone): StatusTone {
   if (t === "ok") return "ok";
@@ -30,8 +30,8 @@ export function TraceSection({ pid, cardId, review }: { pid: string; cardId: str
   const rows = criterionTraceRows(review);
   if (!rows.length) {
     return (
-      <Panel title={tr("Grafo de rastreio")} icon="route" sub={tr("Critério → task → teste")}>
-        <p className="m-0 text-[13px] text-muted">{tr("Ainda não há critérios ou tasks no plano.")}</p>
+      <Panel title={t("ui.trace.graph")} icon="route" sub={t("ui.criterion.task.test")}>
+        <p className="m-0 text-[13px] text-muted">{t("ui.there.are.no.criteria.or.tasks")}</p>
       </Panel>
     );
   }
@@ -43,15 +43,15 @@ export function TraceSection({ pid, cardId, review }: { pid: string; cardId: str
 
   return (
     <Panel
-      title={tr("Grafo de rastreio")}
+      title={t("ui.trace.graph")}
       icon="route"
-      sub={tr("Critério → task → teste. Passe o mouse para ver a corrente; clique para abrir.")}
+      sub={t("ui.criterion.task.test.hover.to.see")}
       className="[&>div:last-child]:p-0"
     >
       <DataTable className="border-0">
         <DataTableHead
           className="grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)_24px_minmax(0,1fr)] normal-case"
-          columns={[tr("Critério"), "", tr("Task"), "", tr("Teste")]}
+          columns={[t("ui.criterion"), "", t("ui.task.2"), "", t("ui.test")]}
         />
         {rows.map((r, i) => (
           <DataTableRow

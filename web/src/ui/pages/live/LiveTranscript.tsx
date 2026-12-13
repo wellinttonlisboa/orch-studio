@@ -6,7 +6,7 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { RichText } from "../../components/blocks.tsx";
-import { locale, money, t as tr } from "../../i18n/index.ts";
+import { locale, money, t } from "../../i18n/index.ts";
 import { LiveToolBlock } from "./live-tool-block.tsx";
 import { LIMIT_TEXT } from "./live-shared.ts";
 
@@ -28,12 +28,12 @@ function todoNote(events: LiveEvent[], at: LiveEvent): string {
   const upTo = events.slice(0, events.indexOf(at) + 1);
   const list = agentTodos(upTo);
   return list.length
-    ? ` · ${tr("{done} de {total} feitas", { done: list.filter((t) => t.status === "completed").length, total: list.length })}`
+    ? ` · ${t("ui.of.done", { done: list.filter((t) => t.status === "completed").length, total: list.length })}`
     : "";
 }
 
 function timeLabel(ms: number | null, live: boolean): string {
-  if (!ms) return live ? tr("agora") : "";
+  if (!ms) return live ? t("ui.now") : "";
   return new Date(ms).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 }
 
@@ -72,9 +72,9 @@ export function LiveTranscript({
 
   return (
     <Panel
-      title={tr("Transcrição")}
+      title={t("ui.transcript")}
       icon="scroll"
-      sub={tr("O que o agente faz, passo a passo")}
+      sub={t("ui.what.the.agent.does.step.by")}
       className="live-transcript [&>div:last-child]:p-0"
     >
       <div className="relative flex min-h-[380px] flex-col">
@@ -107,7 +107,7 @@ export function LiveTranscript({
                   <span className="font-mono text-xs">{timeLabel(act.started, false)}</span>
                   <DsIcon name="checks" size={14} className="justify-self-center text-muted" />
                   <span>
-                    {tr("Atualizou as tarefas")}
+                    {t("ui.updated.its.tasks")}
                     {todoNote(act.events, b)}
                   </span>
                 </div>
@@ -118,7 +118,7 @@ export function LiveTranscript({
                     <DsIcon name="bot" size={14} />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-semibold text-text">{tr("Sessão do Claude iniciada")}</div>
+                    <div className="text-[13.5px] font-semibold text-text">{t("ui.claude.session.started")}</div>
                     <div className="text-[12.5px] text-faint">
                       {[act.skill, act.task, b.model ? modelLabel(String(b.model)) : act.model]
                         .filter(Boolean)
@@ -135,15 +135,15 @@ export function LiveTranscript({
                   <div className="min-w-0">
                     <div className={`text-[13.5px] font-semibold ${b.ok ? "text-ok-ink" : "text-bad-ink"}`}>
                       {b.ok
-                        ? tr("Atividade concluída")
+                        ? t("ui.activity.finished")
                         : limit
-                          ? tr(limit.title.id, limit.title.vars)
-                          : tr("Atividade terminou com erro")}
+                          ? t(limit.title.id, limit.title.vars)
+                          : t("ui.activity.ended.with.an.error")}
                     </div>
                     <div className="text-[12.5px] text-faint">
                       {[
                         typeof b.cost === "number" ? money(b.cost) : "",
-                        b.turns ? tr("{n} turnos", { n: String(b.turns) }) : "",
+                        b.turns ? t("ui.turns", { n: String(b.turns) }) : "",
                         String(b.text ?? "").trim() && !repeats(blocks, i) ? String(b.text) : "",
                       ]
                         .filter(Boolean)
@@ -151,7 +151,7 @@ export function LiveTranscript({
                     </div>
                     {!b.ok && limit && (
                       <p className="mt-1 text-[12.5px] text-faint">
-                        {tr("Nada se perdeu: quando o limite voltar, tente de novo e o agente continua de onde parou.")}
+                        {t("ui.nothing.was.lost.when.the.limit")}
                       </p>
                     )}
                   </div>
@@ -161,9 +161,9 @@ export function LiveTranscript({
           ))}
           {live && (
             <div className="grid grid-cols-[48px_30px_minmax(0,1fr)] items-center gap-2.5 border-t border-line px-4 py-3">
-              <span className="font-mono text-xs text-faint">{tr("agora")}</span>
+              <span className="font-mono text-xs text-faint">{t("ui.now")}</span>
               <span className="live-pulse-dot justify-self-center" aria-hidden />
-              <span className="text-[13px] text-agent-ink">{tr("O agente está pensando…")}</span>
+              <span className="text-[13px] text-agent-ink">{t("ui.the.agent.is.thinking.2")}</span>
             </div>
           )}
         </div>
@@ -175,7 +175,7 @@ export function LiveTranscript({
             className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-lg"
             onClick={() => setFollow(true)}
           >
-            {tr("Ir para o agora")}
+            {t("ui.jump.to.now")}
           </Button>
         )}
       </div>

@@ -5,7 +5,7 @@ import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { RichText } from "../../components/blocks.tsx";
-import { money, t as tr, when } from "../../i18n/index.ts";
+import { money, t, when } from "../../i18n/index.ts";
 import { href, Link } from "../../router/index.ts";
 import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 
@@ -50,9 +50,9 @@ export function LiveSidebar({
     <aside className="live-sidebar">
       {todos.length > 0 && (
         <Panel
-          title={tr("Tarefas do agente")}
+          title={t("ui.agent.s.tasks")}
           icon="checks"
-          sub={tr("{done} de {total} feitas", {
+          sub={t("ui.of.done", {
             done: todos.filter((t) => t.status === "completed").length,
             total: todos.length,
           })}
@@ -65,7 +65,7 @@ export function LiveSidebar({
           </div>
         </Panel>
       )}
-      <Panel title={tr("Arquivos tocados")} icon="file" className="[&>div:last-child]:px-2.5 [&>div:last-child]:py-2.5">
+      <Panel title={t("ui.files.touched")} icon="file" className="[&>div:last-child]:px-2.5 [&>div:last-child]:py-2.5">
         {files.length ? (
           <div className="flex flex-col">
             {files.map((f) => (
@@ -78,16 +78,16 @@ export function LiveSidebar({
                   {f.path}
                 </Link>
                 <span className={`text-right ${f.kind === "edit" ? "text-text-2" : "text-faint"}`}>
-                  {f.kind === "edit" ? tr("editou") : tr("leu")}
+                  {f.kind === "edit" ? t("ui.edited") : t("ui.read")}
                 </span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-[12.5px] text-faint">{tr("Nenhum arquivo ainda")}</p>
+          <p className="text-[12.5px] text-faint">{t("ui.no.files.yet")}</p>
         )}
       </Panel>
-      <Panel title={tr("Atividades")} icon="history" className="[&>div:last-child]:px-2.5 [&>div:last-child]:py-2.5">
+      <Panel title={t("ui.activities")} icon="history" className="[&>div:last-child]:px-2.5 [&>div:last-child]:py-2.5">
         <div className="flex flex-col gap-0.5">
           {acts.map((a, i) => {
             const tone = activityTone(a, running, i, acts.length);
@@ -100,12 +100,12 @@ export function LiveSidebar({
                 className={`live-activity-row ${i === actIndex ? "live-activity-row--on" : ""}`}
                 onClick={() => onPickActivity(i)}
               >
-                <span className="truncate font-mono text-[12.5px]">{a.skill || tr("atividade")}</span>
+                <span className="truncate font-mono text-[12.5px]">{a.skill || t("ui.activity")}</span>
                 <StatusChip tone={tone} className="shrink-0">
                   {label === "rodando" ? (
                     <span className="inline-flex items-center gap-1.5">
                       <span className="live-pulse-dot" aria-hidden />
-                      {tr("rodando")}
+                      {t("ui.running.3")}
                     </span>
                   ) : (
                     label
@@ -120,7 +120,7 @@ export function LiveSidebar({
           {card.workflow.activities.length > 0 && (
             <>
               <p className="mt-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-faint">
-                {tr("Antes desta tela")}
+                {t("ui.earlier")}
               </p>
               {[...card.workflow.activities]
                 .reverse()

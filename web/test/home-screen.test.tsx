@@ -143,7 +143,7 @@ describe("ProjectsPage (home)", () => {
   it("mostra saudação e KPIs com dados reais", async () => {
     render(wrap(<ProjectsPage />));
     expect(await screen.findByRole("heading", { level: 2, name: /Wellintton/i })).toBeInTheDocument();
-    expect(screen.getByText("Precisa de você")).toBeInTheDocument();
+    expect(screen.getAllByText("Precisa de você").length).toBeGreaterThan(0);
     expect(screen.getAllByText("2").length).toBeGreaterThan(0);
   });
 

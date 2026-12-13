@@ -9,7 +9,7 @@ import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { Input } from "../../../shared/ui/primitives/input.tsx";
 import { useStudio } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 
 export function SprintDialog({
   pid,
@@ -56,11 +56,11 @@ export function SprintDialog({
 
   return (
     <Dialog
-      title={editing ? tr("Editar a {name}", { name: sprint!.name }) : tr("Nova sprint")}
+      title={editing ? t("ui.edit.2", { name: sprint!.name }) : t("ui.new.sprint")}
       subtitle={
         editing
-          ? tr("Global, vale para todos os projetos · {n} card(s) no total", { n: sprint!.cards })
-          : tr("Global, vale para todos os projetos · segue a numeração: Sprint {id}", { id: next.id })
+          ? t("ui.global.all.projects.card.s.total", { n: sprint!.cards })
+          : t("ui.global.all.projects.follows.numbering.sprint", { id: next.id })
       }
       icon={<DsIcon name="flag" size={18} />}
       onClose={onClose}
@@ -68,7 +68,7 @@ export function SprintDialog({
       footer={
         <>
           <Button variant="neutral" size={36} onClick={onClose}>
-            {tr("Cancelar")}
+            {t("ui.cancel")}
           </Button>
           <Button
             variant="primary"
@@ -79,38 +79,38 @@ export function SprintDialog({
           >
             {editing
               ? following.length
-                ? tr("Salvar e empurrar a {id}", { id: following[0]!.id })
-                : tr("Salvar")
-              : tr("Criar a {name}", { name: name.trim() || `Sprint ${next.id}` })}
+                ? t("ui.save.and.push", { id: following[0]!.id })
+                : t("ui.save")
+              : t("ui.create.2", { name: name.trim() || `Sprint ${next.id}` })}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-3.5">
         <div className="grid grid-cols-2 gap-3.5">
-          <DialogField label={tr("Nome")}>
+          <DialogField label={t("ui.name")}>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </DialogField>
-          <DialogField label={tr("Objetivo (opcional)")}>
+          <DialogField label={t("ui.goal.optional")}>
             <Input
               value={goal}
               maxLength={200}
-              placeholder={tr("O que o time quer entregar")}
+              placeholder={t("ui.what.the.team.wants.to.deliver")}
               onChange={(e) => setGoal(e.target.value)}
             />
           </DialogField>
         </div>
         <div className="grid grid-cols-3 items-end gap-3.5">
-          <DialogField label={tr("Início")}>
+          <DialogField label={t("ui.home")}>
             <Input type="date" value={start} disabled={started} onChange={(e) => setStart(e.target.value)} />
           </DialogField>
-          <DialogField label={tr("Dias úteis")}>
+          <DialogField label={t("ui.working.days")}>
             <div className="grid grid-cols-[36px_1fr_36px] gap-1.5">
               <Button
                 variant="neutral"
                 size={36}
                 icon="minus"
-                aria-label={tr("Menos um dia")}
+                aria-label={t("ui.one.day.less")}
                 onClick={() => setDays(Math.max(1, days - 1))}
               />
               <span className="grid h-9 place-items-center rounded-[10px] border border-line-2 bg-panel font-semibold tabular-nums">
@@ -120,21 +120,21 @@ export function SprintDialog({
                 variant="neutral"
                 size={36}
                 icon="plus"
-                aria-label={tr("Mais um dia")}
+                aria-label={t("ui.one.more.day")}
                 onClick={() => setDays(Math.min(60, days + 1))}
               />
             </div>
           </DialogField>
-          <DialogField label={tr("Fim · calculado")}>
+          <DialogField label={t("ui.end.calculated")}>
             <span className="flex h-9 items-center rounded-[10px] border border-line-2 bg-panel px-3 text-muted">
               {end ? sprintDateRangeShort({ start, end }).split("–")[1]?.trim() : "—"}
             </span>
           </DialogField>
         </div>
         <DialogField
-          label={tr("Dias fora")}
-          hint={tr(
-            "Clique num dia para tirá-lo da conta (feriado). Fica no banco global do orch e vale para todos os projetos.",
+          label={t("ui.days.off")}
+          hint={t(
+            "ui.click.a.day.to.exclude.it",
           )}
         >
           <div className="grid grid-cols-6 gap-1.5">
@@ -188,14 +188,14 @@ export function RemoveSprintDialog({
 
   return (
     <Dialog
-      title={tr("Remover a {name}?", { name: sprint.name })}
-      subtitle={tr("Ela não tem cards em nenhum projeto")}
+      title={t("ui.remove.3", { name: sprint.name })}
+      subtitle={t("ui.it.has.no.cards.in.any")}
       icon={<DsIcon name="trash" size={18} />}
       onClose={onClose}
       footer={
         <>
           <Button variant="neutral" size={36} onClick={onClose}>
-            {tr("Cancelar")}
+            {t("ui.cancel")}
           </Button>
           <Button
             variant="destructive"
@@ -204,14 +204,14 @@ export function RemoveSprintDialog({
             disabled={mutation.isPending}
             onClick={() => void mutation.mutate()}
           >
-            {tr("Remover sprint")}
+            {t("ui.remove.sprint")}
           </Button>
         </>
       }
     >
       <p className="text-[13.5px] text-muted">
-        {tr(
-          "A sprint sai do banco global e deixa de aparecer em todos os projetos. Só dá para remover uma sprint sem cards; com cards, encerre-a e mova os abertos.",
+        {t(
+          "ui.the.sprint.is.removed.from.the",
         )}
       </p>
       {mutation.isError && (
@@ -256,15 +256,15 @@ export function CloseSprintDialog({
 
   return (
     <Dialog
-      title={tr("Encerrar a {name}?", { name: sprint.name })}
-      subtitle={tr("{n} entregue(s) fica(m) nela, com as métricas", { n: sprint.shipped })}
+      title={t("ui.close.6", { name: sprint.name })}
+      subtitle={t("ui.shipped.stay.in.it.with.metrics", { n: sprint.shipped })}
       icon={<DsIcon name="flag" size={18} />}
       onClose={onClose}
       wide
       footer={
         <>
           <Button variant="neutral" size={36} onClick={onClose}>
-            {tr("Cancelar")}
+            {t("ui.cancel")}
           </Button>
           <Button
             variant="primary"
@@ -273,17 +273,17 @@ export function CloseSprintDialog({
             disabled={mutation.isPending || (open.length > 0 && !to)}
             onClick={() => void mutation.mutate()}
           >
-            {open.length ? tr("Encerrar e levar {n} para a Sprint {id}", { n: open.length, id: to }) : tr("Encerrar")}
+            {open.length ? t("ui.close.and.move.to.sprint", { n: open.length, id: to }) : t("ui.close.5")}
           </Button>
         </>
       }
     >
       <p className="text-[13.5px] text-muted">
-        {tr("Os cards abertos passam para outra sprint. Cada um registra a passagem.")}
+        {t("ui.open.cards.move.to.another.sprint.2")}
       </p>
       {open.length > 0 && (
         <>
-          <DialogField label={tr("Para")}>
+          <DialogField label={t("ui.to")}>
             <select
               className="h-9 min-w-[200px] rounded-[10px] border border-line-2 bg-panel px-3 text-sm text-text outline-none color-scheme-dark"
               value={to}

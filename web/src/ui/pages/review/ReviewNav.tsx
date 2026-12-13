@@ -1,7 +1,7 @@
 import type { Section } from "../../../domain/review.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { href, Link } from "../../router/index.ts";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { REVIEW_NAV, reviewNavBadge } from "./review-sections.tsx";
 import type { CardReview } from "../../../domain/review.ts";
 import type { ReactNode } from "react";
@@ -18,7 +18,7 @@ export function ReviewNav({
   section: Section;
 }) {
   return (
-    <nav className="review-nav" aria-label={tr("Seções da revisão")}>
+    <nav className="review-nav" aria-label={t("ui.review.sections")}>
       {REVIEW_NAV.map((item) => {
         const badge = reviewNavBadge(review, cardId, item.section) as ReactNode;
         const on = item.section === section;
@@ -30,7 +30,7 @@ export function ReviewNav({
             aria-current={on ? "page" : undefined}
           >
             <DsIcon name={item.icon} size={15} />
-            <span className="flex-1">{tr(item.label)}</span>
+            <span className="flex-1">{t(item.label)}</span>
             {badge !== null && badge !== undefined && badge !== "" && <span className="review-nav-badge">{badge}</span>}
           </Link>
         );

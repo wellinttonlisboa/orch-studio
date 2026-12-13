@@ -1,6 +1,6 @@
 // Updating orch from the studio: is there a newer orch (the banner on Projects and the status bar), and the dialog
 // that installs it, refreshes the Orch Studio files of the chosen projects and waits for the studio to come back.
-import { locale, t as tr } from "../i18n/index.ts";
+import { locale, t } from "../i18n/index.ts";
 import { useEffect, useState } from "react";
 import type { StudioApi } from "../../application/ports.ts";
 import type { Project, UpdateCheck, UpdateJob, UpdateStepId } from "../../domain/project.ts";
@@ -75,29 +75,29 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
   if (!check.available) return null; // nothing new: the version and "Check for updates" live in About
   const what =
     check.reason === "changes"
-      ? tr(
+      ? t(
           check.changes === 1
             ? "Orch Studio em {path} tem 1 arquivo que ainda não foi instalado."
             : "Orch Studio em {path} tem {n} arquivos que ainda não foram instalados.",
           { path: check.source.path, n: check.changes },
         )
       : check.reason === "skills"
-        ? tr("{n} skill(s) do Orch Studio mudaram sem versão: a atualização libera e leva para os projetos.", {
+        ? t("ui.orch.studio.skill.s.changed.without.2", {
             n: check.skills.length,
           })
         : check.reason === "remote"
-          ? tr(
+          ? t(
               check.behind === 1
                 ? "1 commit novo no repositório do Orch Studio."
                 : "{n} commits novos no repositório do Orch Studio.",
               { n: check.behind },
             )
-          : tr(
-              "Atualiza o CLI, o studio e o app. Depois, os projetos recebem as skills, os templates e os subagentes novos.",
+          : t(
+              "ui.updates.the.cli.the.studio.and",
             );
   return (
     <>
-      <section className="update-banner" aria-label={tr("Atualização do orch")}>
+      <section className="update-banner" aria-label={t("ui.orch.update")}>
         <span className="update-mark" aria-hidden="true">
           <Icon name="arrowup" size={19} />
         </span>
@@ -105,10 +105,10 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
           <div className="row" style={{ gap: 8 }}>
             <b style={{ fontSize: 15 }}>
               {check.latest && check.latest !== check.current
-                ? tr("Nova versão do orch: {v}", { v: check.latest })
-                : tr("Há mudanças novas no orch")}
+                ? t("ui.new.orch.version", { v: check.latest })
+                : t("ui.orch.has.new.changes")}
             </b>
-            <span className="update-pill mono">{tr("você usa a {v}", { v: check.current })}</span>
+            <span className="update-pill mono">{t("ui.you.have", { v: check.current })}</span>
           </div>
           <span className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
             {what}
@@ -126,12 +126,12 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
         <div className="row" style={{ gap: 8 }}>
           {check.notes.length > 0 && (
             <button className="btn update-ghost" onClick={() => setNotes(!notes)}>
-              {notes ? tr("Esconder") : tr("O que mudou")}
+              {notes ? t("ui.hide") : t("ui.what.changed")}
             </button>
           )}
           <button className="btn update-go" onClick={() => setOpen(true)}>
             <Icon name="download" size={14} />
-            {tr("Atualizar agora")}
+            {t("ui.update.now")}
           </button>
         </div>
       </section>
@@ -216,12 +216,12 @@ export function UpdateDialog({
 
   return (
     <Dialog
-      title={target ? tr("Atualizar o orch para {v}", { v: target }) : tr("Atualizar o orch")}
+      title={target ? t("ui.update.orch.to", { v: target }) : t("ui.update.orch")}
       subtitle={
         running
-          ? tr("Leva menos de um minuto. Os agentes rodando terminam antes do studio reiniciar.")
-          : tr(
-              "Instala a versão nova e, se quiser, atualiza os arquivos do Orch Studio nos projetos. O studio reinicia no fim.",
+          ? t("ui.takes.less.than.a.minute.running")
+          : t(
+              "ui.installs.the.new.version.and.if",
             )
       }
       icon={<Icon name="download" />}
@@ -231,27 +231,27 @@ export function UpdateDialog({
           job.state === "failed" ? (
             <>
               <span className="bad" style={{ fontSize: 12.5 }}>
-                {tr("A atualização parou. O andamento mostra o motivo.")}
+                {t("ui.the.update.stopped.the.progress.shows")}
               </span>
               <Button variant="ghost" className="ml-auto" onClick={onClose}>
-                {tr("Fechar")}
+                {t("ui.close")}
               </Button>
               <Button variant="primary" onClick={start}>
-                {tr("Tentar de novo")}
+                {t("ui.try.again")}
               </Button>
             </>
           ) : (
             <Button variant="primary" className="ml-auto" onClick={onClose}>
-              {tr("Seguir usando o studio")}
+              {t("ui.keep.using.the.studio")}
             </Button>
           )
         ) : (
           <>
             <Button variant="ghost" className="ml-auto" onClick={onClose}>
-              {tr("Cancelar")}
+              {t("ui.cancel")}
             </Button>
             <Button variant="primary" icon="update" onClick={start}>
-              {tr("Atualizar agora")}
+              {t("ui.update.now")}
             </Button>
           </>
         )
@@ -269,23 +269,23 @@ export function UpdateDialog({
                 ) : null}
               </span>
               <span style={{ flex: 1 }}>
-                {tr(STEP_LABEL[s.id])}
+                {t(STEP_LABEL[s.id])}
                 {s.detail && s.status !== "failed" ? (
                   <span className="faint">
                     {" "}
-                    · {s.detail === "waiting for agents" ? tr("esperando os agentes terminarem") : s.detail}
+                    · {s.detail === "waiting for agents" ? t("ui.waiting.for.the.agents.to.finish") : s.detail}
                   </span>
                 ) : null}
               </span>
               <span className="faint mono" style={{ fontSize: 12 }}>
-                {s.status === "done" ? `${s.seconds} s` : s.status === "running" ? tr("agora") : ""}
+                {s.status === "done" ? `${s.seconds} s` : s.status === "running" ? t("ui.now") : ""}
               </span>
             </li>
           ))}
           {restarting && (
             <li className="update-step running">
               <span className="update-dot" aria-hidden="true" />
-              <span>{tr("Voltando com a versão nova…")}</span>
+              <span>{t("ui.coming.back.on.the.new.version")}</span>
             </li>
           )}
         </ol>
@@ -294,8 +294,8 @@ export function UpdateDialog({
         <div className="update-skills">
           <Icon name="sparkle" size={14} />
           <span>
-            {tr(
-              "{n} skill(s) do Orch Studio mudaram nesta versão e são liberadas antes de instalar, como patch e no seu nome, com a nota do CHANGELOG: {names}.",
+            {t(
+              "ui.orch.studio.skill.s.changed.in.2",
               { n: check.skills.length, names: check.skills.join(", ") },
             )}
           </span>
@@ -303,24 +303,24 @@ export function UpdateDialog({
       )}
       {!job && (
         <fieldset className="update-projects">
-          <legend>{tr("Arquivos do Orch Studio nos projetos (skills, templates, subagentes)")}</legend>
+          <legend>{t("ui.orch.studio.files.in.projects.skills")}</legend>
           {prepared.map((p) => (
             <label key={p.id} className="row" style={{ gap: 10, fontSize: 13.5, flexWrap: "nowrap" }}>
               <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
               <span style={{ flex: 1 }}>{p.name}</span>
               <span className={p.filesOutdated ? "you" : "faint"} style={{ fontSize: 12 }}>
-                {p.filesOutdated ? tr("{n} arquivos", { n: p.filesOutdated }) : tr("recebe o que vier na versão nova")}
+                {p.filesOutdated ? t("ui.files.2", { n: p.filesOutdated }) : t("ui.gets.whatever.the.new.version.brings")}
               </span>
             </label>
           ))}
           {!prepared.length && (
             <span className="faint" style={{ fontSize: 12.5 }}>
-              {tr("Nenhum projeto preparado para o orch ainda.")}
+              {t("ui.no.project.prepared.for.orch.yet")}
             </span>
           )}
           <span className="faint" style={{ fontSize: 12, lineHeight: 1.5 }}>
-            {tr(
-              "Só os arquivos do Orch Studio mudam. O contexto, a configuração e os cards de cada projeto ficam como estão.",
+            {t(
+              "ui.only.orch.studio.files.change.each",
             )}
           </span>
         </fieldset>
@@ -334,7 +334,7 @@ export function UpdateDialog({
         <div className="col" style={{ gap: 8 }}>
           <button className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setLog(!log)}>
             <Icon name="down" size={12} />
-            {log ? tr("Esconder o andamento") : tr("Ver o andamento")}
+            {log ? t("ui.hide.progress") : t("ui.see.progress")}
           </button>
           {log && <CodeLog className="setup-log rounded-b-xl">{job.log}</CodeLog>}
         </div>

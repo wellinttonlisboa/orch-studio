@@ -1,4 +1,4 @@
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { PopoverContent, PopoverRoot, PopoverTrigger } from "../../shared/ui/ds/popover.tsx";
 import { RailTip } from "../components/rail-tip.tsx";
@@ -10,11 +10,11 @@ export function UpdateRailPopover() {
   return (
     <PopoverRoot>
       <PopoverTrigger asChild>
-        <button type="button" className="rail-btn" aria-label={tr("overlay.update.railLabel")}>
+        <button type="button" className="rail-btn" aria-label={t("overlay.update.railLabel")}>
           <DsIcon name="update" size={21} />
           <RailTip
-            label={tr("overlay.update.railLabel")}
-            sub={check?.available ? tr("overlay.update.railSubAvailable") : tr("overlay.update.railSubDefault")}
+            label={t("overlay.update.railLabel")}
+            sub={check?.available ? t("overlay.update.railSubAvailable") : t("overlay.update.railSubDefault")}
           />
           {check?.available && <span className="rail-dot" aria-hidden="true" />}
         </button>
@@ -24,7 +24,7 @@ export function UpdateRailPopover() {
         align="end"
         className="w-[368px] gap-0 p-4"
         role="dialog"
-        aria-label={tr("overlay.update.railLabel")}
+        aria-label={t("overlay.update.railLabel")}
       >
         <UpdateAboutPanel />
       </PopoverContent>

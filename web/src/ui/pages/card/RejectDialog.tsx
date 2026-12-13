@@ -5,7 +5,7 @@ import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 
 export function RejectDialog({
   pid,
@@ -28,24 +28,24 @@ export function RejectDialog({
   };
   return (
     <Dialog
-      title={tr("Devolver com motivo")}
-      subtitle={tr("O agente refaz a etapa lendo o seu motivo.")}
+      title={t("ui.send.back.with.reason")}
+      subtitle={t("ui.the.agent.redoes.the.step.reading")}
       icon={<DsIcon name="undo" size={18} />}
       onClose={onClose}
       footer={
         <>
           <Button type="button" variant="ghost" className="mr-auto" onClick={onClose}>
-            {tr("Cancelar")}
+            {t("ui.cancel")}
           </Button>
           <Button type="button" variant="you" disabled={!reason.trim() || !target} onClick={send}>
-            {tr("Devolver")}
+            {t("ui.send.back")}
           </Button>
         </>
       }
     >
       {targets.length > 1 && (
         <SegGroup
-          label={tr("O que volta")}
+          label={t("ui.what.goes.back")}
           value={target}
           onChange={setTarget}
           items={targets.map((t) => ({ k: t, label: t }))}
@@ -56,8 +56,8 @@ export function RejectDialog({
         value={reason}
         onChange={(e) => setReason(e.target.value)}
         autoFocus
-        placeholder={tr("O que precisa mudar, com IDs quando ajudar (CRITERION-2 não cobre período vazio…)")}
-        aria-label={tr("Motivo")}
+        placeholder={t("ui.what.needs.to.change.with.ids")}
+        aria-label={t("ui.reason")}
       />
     </Dialog>
   );

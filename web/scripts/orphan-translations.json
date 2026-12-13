@@ -1,0 +1,958 @@
+{
+  " · agora": {
+    "en": " · now",
+    "es": " · ahora"
+  },
+  " · feita": {
+    "en": " · done",
+    "es": " · hecha"
+  },
+  " · rodando": {
+    "en": " · running",
+    "es": " · en ejecución"
+  },
+  " · travada": {
+    "en": " · stuck",
+    "es": " · bloqueada"
+  },
+  "4 de 4": {
+    "en": "4 of 4",
+    "es": "4 de 4"
+  },
+  "A etapa que você não mudar usa o sugerido.": {
+    "en": "Any stage you leave unchanged keeps the suggested model.",
+    "es": "La etapa que no cambies usará la sugerida."
+  },
+  "A skill init está lendo o código e preenche o AGENTS.md e o .orch/context/. Leva alguns minutos.": {
+    "en": "The init skill is reading the code and filling AGENTS.md and .orch/context/. This takes a few minutes.",
+    "es": "La skill init está leyendo el código y rellena AGENTS.md y .orch/context/. Tarda unos minutos."
+  },
+  "A sprint sai do banco global e deixa de aparecer em todos os projetos. Só dá para remover uma sprint sem cards; com cards, encerre-a e mova os abertos.": {
+    "en": "The sprint is removed from the global store and disappears from every project. You can only delete an empty sprint; if it has cards, close it and move the open ones.",
+    "es": "La sprint sale del almacén global y deja de aparecer en todos los proyectos. Solo puedes eliminar una sprint sin cards; si tiene cards, ciérrala y mueve los abiertos."
+  },
+  "AGENTS.md e contexto prontos": {
+    "en": "AGENTS.md and context ready",
+    "es": "AGENTS.md y contexto listos"
+  },
+  "Abrir card": {
+    "en": "Open card",
+    "es": "Abrir card"
+  },
+  "Abrir revisão": {
+    "en": "Open review",
+    "es": "Abrir revisión"
+  },
+  "Agora": {
+    "en": "Now",
+    "es": "Ahora"
+  },
+  "Agrupar por": {
+    "en": "Group by",
+    "es": "Agrupar por"
+  },
+  "Ainda não há critérios ou tasks no plano.": {
+    "en": "There are no criteria or tasks in the plan yet.",
+    "es": "Aún no hay criterios ni tasks en el plan."
+  },
+  "Ajuste os filtros ou limpe a busca para ver mais projetos.": {
+    "en": "Adjust filters or clear the search to see more projects.",
+    "es": "Ajusta los filtros o limpia la búsqueda para ver más proyectos."
+  },
+  "Analisando…": {
+    "en": "Analyzing…",
+    "es": "Analizando…"
+  },
+  "Analisar": {
+    "en": "Analyze",
+    "es": "Analizar"
+  },
+  "Analise o projeto antes": {
+    "en": "Analyze the project first",
+    "es": "Analiza el proyecto primero"
+  },
+  "Anexar": {
+    "en": "Attach",
+    "es": "Adjuntar"
+  },
+  "As atualizações voltam quando a conexão SSE restabelecer.": {
+    "en": "Live updates resume when the SSE connection is restored.",
+    "es": "Las actualizaciones en vivo vuelven cuando se restablece la conexión SSE."
+  },
+  "Atividade": {
+    "en": "Activity",
+    "es": "Actividad"
+  },
+  "Atividade recente": {
+    "en": "Recent activity",
+    "es": "Actividad reciente"
+  },
+  "Atualizado": {
+    "en": "Updated",
+    "es": "Actualizado"
+  },
+  "Buscando…": {
+    "en": "Searching…",
+    "es": "Buscando…"
+  },
+  "Buscar (⌘K)": {
+    "en": "Search (⌘K)",
+    "es": "Buscar (⌘K)"
+  },
+  "Buscar card, arquivo, projeto ou ação…": {
+    "en": "Search card, file, project, or action…",
+    "es": "Buscar card, archivo, proyecto o acción…"
+  },
+  "Buscar ou filtrar cards": {
+    "en": "Search or filter cards",
+    "es": "Buscar o filtrar cards"
+  },
+  "Buscar ou filtrar…": {
+    "en": "Search or filter…",
+    "es": "Buscar o filtrar…"
+  },
+  "Buscar projeto, card ou ação": {
+    "en": "Search project, card, or action",
+    "es": "Buscar proyecto, card o acción"
+  },
+  "Busque pelo número do card, um arquivo ou uma ação.": {
+    "en": "Search by card number, file, or action.",
+    "es": "Busca por número de card, archivo o acción."
+  },
+  "CLAUDE.md e .claude/ criados": {
+    "en": "CLAUDE.md and .claude/ created",
+    "es": "CLAUDE.md y .claude/ creados"
+  },
+  "Cada resposta muda o escopo ou o tamanho.": {
+    "en": "Each answer changes scope or size.",
+    "es": "Cada respuesta cambia el alcance o el tamaño."
+  },
+  "Camadas": {
+    "en": "Layers",
+    "es": "Capas"
+  },
+  "Camadas revisadas": {
+    "en": "Layers reviewed",
+    "es": "Capas revisadas"
+  },
+  "Card criado. Abrindo…": {
+    "en": "Card created. Opening…",
+    "es": "Card creado. Abriendo…"
+  },
+  "Card {id}: {title}": {
+    "en": "Card {id}: {title}",
+    "es": "Card {id}: {title}"
+  },
+  "Cards e sessões liberados": {
+    "en": "Cards and sessions unlocked",
+    "es": "Cards y sesiones desbloqueados"
+  },
+  "Cards e sessões liberados. O primeiro card pode começar pelo refinamento.": {
+    "en": "Cards and sessions unlocked. The first card can start with refinement.",
+    "es": "Cards y sesiones desbloqueados. El primer card puede empezar por el refinamiento."
+  },
+  "Cards na sprint": {
+    "en": "Cards in sprint",
+    "es": "Cards en la sprint"
+  },
+  "Carregando seus projetos…": {
+    "en": "Loading your projects…",
+    "es": "Cargando tus proyectos…"
+  },
+  "Cenário": {
+    "en": "Scenario",
+    "es": "Escenario"
+  },
+  "Clique num dia para tirá-lo da conta (feriado). Fica no banco global do orch e vale para todos os projetos.": {
+    "en": "Click a day to exclude it (holiday). It is stored globally in orch and applies to every project.",
+    "es": "Haz clic en un día para excluirlo (festivo). Se guarda globalmente en orch y aplica a todos los proyectos."
+  },
+  "Com erro": {
+    "en": "With errors",
+    "es": "Con error"
+  },
+  "Começar o refinamento ao criar": {
+    "en": "Start refinement on create",
+    "es": "Empezar el refinamiento al crear"
+  },
+  "Commitar ({n})": {
+    "en": "Commit ({n})",
+    "es": "Hacer commit ({n})"
+  },
+  "Como os agentes andam pelo card. Nenhuma das duas aprova nada por você.": {
+    "en": "How agents move through the card. Neither option approves anything for you.",
+    "es": "Cómo avanzan los agentes por el card. Ninguna de las dos aprueba nada por ti."
+  },
+  "Conferir a saúde": {
+    "en": "Check health",
+    "es": "Comprobar salud"
+  },
+  "Confirmar": {
+    "en": "Confirm",
+    "es": "Confirmar"
+  },
+  "Contexto do card": {
+    "en": "Card context",
+    "es": "Contexto del card"
+  },
+  "Copiar": {
+    "en": "Copy",
+    "es": "Copiar"
+  },
+  "Criando…": {
+    "en": "Creating…",
+    "es": "Creando…"
+  },
+  "Criar a próxima": {
+    "en": "Create next",
+    "es": "Crear la siguiente"
+  },
+  "Criar o primeiro card": {
+    "en": "Create the first card",
+    "es": "Crear el primer card"
+  },
+  "Crie a primeira para começar a criar cards. Ela começa hoje e conta só os dias úteis.": {
+    "en": "Create the first sprint to start adding cards. It starts today and counts only business days.",
+    "es": "Crea la primera para empezar a crear cards. Empieza hoy y cuenta solo días laborables."
+  },
+  "Critério": {
+    "en": "Criterion",
+    "es": "Criterio"
+  },
+  "Critério → task → teste": {
+    "en": "Criterion → task → test",
+    "es": "Criterio → task → prueba"
+  },
+  "Critério → task → teste. Passe o mouse para ver a corrente; clique para abrir.": {
+    "en": "Criterion → task → test. Hover to see the flow; click to open.",
+    "es": "Criterio → task → prueba. Pasa el ratón para ver el flujo; haz clic para abrir."
+  },
+  "Data": {
+    "en": "Date",
+    "es": "Fecha"
+  },
+  "De primeira · 30 d": {
+    "en": "First time · 30 d",
+    "es": "A la primera · 30 d"
+  },
+  "Depois da validação, o card segue para produção.": {
+    "en": "After validation, the card moves to production.",
+    "es": "Tras la validación, el card pasa a producción."
+  },
+  "Depois:": {
+    "en": "Then:",
+    "es": "Después:"
+  },
+  "Desligado: o card espera você clicar em Continuar com os agentes.": {
+    "en": "Off: the card waits until you click Continue with agents.",
+    "es": "Desactivado: el card espera a que hagas clic en Continuar con los agentes."
+  },
+  "Desligado: o card fica no Início, esperando você começar.": {
+    "en": "Off: the card stays on Home until you start it.",
+    "es": "Desactivado: el card permanece en Inicio hasta que lo inicies."
+  },
+  "Dia {d} de {n}": {
+    "en": "Day {d} of {n}",
+    "es": "Día {d} de {n}"
+  },
+  "Do git · vale para todos os repositórios desta máquina": {
+    "en": "From git · applies to every repository on this machine",
+    "es": "Desde git · aplica a todos los repositorios de esta máquina"
+  },
+  "Do tracker": {
+    "en": "From tracker",
+    "es": "Del tracker"
+  },
+  "Doctor em dia": {
+    "en": "Doctor up to date",
+    "es": "Doctor al día"
+  },
+  "Dono": {
+    "en": "Owner",
+    "es": "Responsable"
+  },
+  "Dono dos cards": {
+    "en": "Card owner",
+    "es": "Responsable del card"
+  },
+  "Ela não tem cards em nenhum projeto": {
+    "en": "It has no cards in any project",
+    "es": "No tiene cards en ningún proyecto"
+  },
+  "Encerrar e levar {n} para a Sprint {id}": {
+    "en": "Close and move {n} to Sprint {id}",
+    "es": "Cerrar y mover {n} a la Sprint {id}"
+  },
+  "Erro no agente ou bloqueio": {
+    "en": "Agent error or blocker",
+    "es": "Error del agente o bloqueo"
+  },
+  "Escrever": {
+    "en": "Write",
+    "es": "Escribir"
+  },
+  "Esperam você": {
+    "en": "Waiting on you",
+    "es": "Te esperan"
+  },
+  "Estado": {
+    "en": "State",
+    "es": "Estado"
+  },
+  "Este projeto não tem tracker configurado. Use Escrever.": {
+    "en": "This project has no tracker configured. Use Write.",
+    "es": "Este proyecto no tiene tracker configurado. Usa Escribir."
+  },
+  "Etapa {n}": {
+    "en": "Stage {n}",
+    "es": "Etapa {n}"
+  },
+  "Etapas do preparo": {
+    "en": "Setup stages",
+    "es": "Etapas de preparación"
+  },
+  "Faixa: {kind}": {
+    "en": "Lane: {kind}",
+    "es": "Carril: {kind}"
+  },
+  "Falta no AGENTS.md: {missing}.": {
+    "en": "Missing from AGENTS.md: {missing}.",
+    "es": "Falta en AGENTS.md: {missing}."
+  },
+  "Falta o Claude Code": {
+    "en": "Claude Code is missing",
+    "es": "Falta Claude Code"
+  },
+  "Fila de revisão": {
+    "en": "Review queue",
+    "es": "Cola de revisión"
+  },
+  "Filtrar por situação": {
+    "en": "Filter by status",
+    "es": "Filtrar por situación"
+  },
+  "Filtro mudou para Todos: você escolheu cards de colegas": {
+    "en": "Filter switched to Everyone: you picked a teammate’s card",
+    "es": "El filtro pasó a Todos: elegiste cards de compañeros"
+  },
+  "Fim · calculado": {
+    "en": "End · calculated",
+    "es": "Fin · calculado"
+  },
+  "Globais: valem para todos os projetos desta máquina. Todo card nasce numa sprint; uma sprint sem cards pode ser removida.": {
+    "en": "Global settings apply to every project on this machine. Every card belongs to a sprint; an empty sprint can be removed.",
+    "es": "Globales: aplican a todos los proyectos de esta máquina. Todo card nace en una sprint; una sprint sin cards puede eliminarse."
+  },
+  "Global, vale para todos os projetos · segue a numeração: Sprint {id}": {
+    "en": "Global, all projects · follows numbering: Sprint {id}",
+    "es": "Global, todos los proyectos · sigue la numeración: Sprint {id}"
+  },
+  "Global, vale para todos os projetos · {n} card(s) no total": {
+    "en": "Global, all projects · {n} card(s) total",
+    "es": "Global, todos los proyectos · {n} card(s) en total"
+  },
+  "Hash": {
+    "en": "Hash",
+    "es": "Hash"
+  },
+  "Ir para": {
+    "en": "Go to",
+    "es": "Ir a"
+  },
+  "Legenda das cores": {
+    "en": "Color legend",
+    "es": "Leyenda de colores"
+  },
+  "Leia o diff antes de commitar": {
+    "en": "Read the diff before committing",
+    "es": "Lee el diff antes de hacer commit"
+  },
+  "Ligado: ao aprovar uma etapa, os agentes começam a próxima sozinhos.": {
+    "en": "On: when you approve a stage, agents start the next one automatically.",
+    "es": "Activado: al aprobar una etapa, los agentes empiezan la siguiente solos."
+  },
+  "Ligado: os agentes leem o pedido e escrevem a spec assim que o card nasce.": {
+    "en": "On: agents read the request and write the spec as soon as the card is created.",
+    "es": "Activado: los agentes leen el pedido y escriben la spec en cuanto nace el card."
+  },
+  "Limite de WIP": {
+    "en": "WIP limit",
+    "es": "Límite de WIP"
+  },
+  "Marcar todas como lidas": {
+    "en": "Mark all as read",
+    "es": "Marcar todas como leídas"
+  },
+  "Mensagem": {
+    "en": "Message",
+    "es": "Mensaje"
+  },
+  "Meus cards": {
+    "en": "My cards",
+    "es": "Mis cards"
+  },
+  "Mostrar": {
+    "en": "Show",
+    "es": "Mostrar"
+  },
+  "Muda a ordem na triagem": {
+    "en": "Changes triage order",
+    "es": "Cambia el orden en triaje"
+  },
+  "Nada encontrado para “{q}”.": {
+    "en": "Nothing found for “{q}”.",
+    "es": "Nada encontrado para “{q}”."
+  },
+  "Nada neste filtro": {
+    "en": "Nothing in this filter",
+    "es": "Nada en este filtro"
+  },
+  "Nenhum agente rodando. Quando um card estiver em andamento, a ação mais recente do agente aparece aqui.": {
+    "en": "No agents running. When a card is in progress, the latest agent action shows up here.",
+    "es": "Ningún agente en ejecución. Cuando un card esté en curso, la acción más reciente del agente aparece aquí."
+  },
+  "Nenhum card com estes filtros.": {
+    "en": "No cards match these filters.",
+    "es": "Ningún card con estos filtros."
+  },
+  "Nenhum card deste projeto foi criado por você com os filtros atuais.": {
+    "en": "You have not created any cards in this project with the current filters.",
+    "es": "No has creado ningún card en este proyecto con los filtros actuales."
+  },
+  "Nenhum commit menciona esta task ainda.": {
+    "en": "No commit mentions this task yet.",
+    "es": "Ningún commit menciona esta task aún."
+  },
+  "Nenhum teste está ligado a esta task.": {
+    "en": "No test is linked to this task.",
+    "es": "Ninguna prueba está vinculada a esta task."
+  },
+  "Nenhuma atividade registrada ainda.": {
+    "en": "No activity recorded yet.",
+    "es": "Ninguna actividad registrada aún."
+  },
+  "Nenhuma decisão esperando você. Quando um agente precisar de você ou um card parar, aparece aqui e no sino.": {
+    "en": "Nothing needs your decision. When an agent needs you or a card stalls, it shows here and in the bell.",
+    "es": "Ninguna decisión te espera. Cuando un agente te necesite o un card se detenga, aparece aquí y en la campana."
+  },
+  "Nenhuma sprint ainda": {
+    "en": "No sprints yet",
+    "es": "Ninguna sprint aún"
+  },
+  "Nenhuma sprint cobre hoje": {
+    "en": "No sprint covers today",
+    "es": "Ninguna sprint cubre hoy"
+  },
+  "Nenhuma verificação ainda": {
+    "en": "No checks yet",
+    "es": "Ninguna verificación aún"
+  },
+  "Nos planos Pro e Max é estimativa a preço de API": {
+    "en": "On Pro and Max plans this is an API-cost estimate",
+    "es": "En los planes Pro y Max es una estimación a precio de API"
+  },
+  "Novo dono": {
+    "en": "New owner",
+    "es": "Nuevo responsable"
+  },
+  "Novos cards precisam de uma. Crie a próxima em Nova sprint.": {
+    "en": "New cards need one. Create the next under New sprint.",
+    "es": "Los cards nuevos necesitan una. Crea la siguiente en Nueva sprint."
+  },
+  "Não deu para abrir o card {id}": {
+    "en": "Could not open card {id}",
+    "es": "No se pudo abrir el card {id}"
+  },
+  "Não deu para carregar a execução": {
+    "en": "Could not load the run",
+    "es": "No se pudo cargar la ejecución"
+  },
+  "Não deu para carregar os modelos": {
+    "en": "Could not load models",
+    "es": "No se pudieron cargar los modelos"
+  },
+  "Não deu para criar o card: o orch serve não respondeu. O que você escreveu continua aqui.": {
+    "en": "Could not create the card: the orch server did not respond. What you wrote is still here.",
+    "es": "No se pudo crear el card: el servidor orch no respondió. Lo que escribiste sigue aquí."
+  },
+  "Não deu para salvar o perfil": {
+    "en": "Could not save profile",
+    "es": "No se pudo guardar el perfil"
+  },
+  "Não foi possível buscar agora. Tente de novo.": {
+    "en": "Could not search right now. Try again.",
+    "es": "No fue posible buscar ahora. Inténtalo de nuevo."
+  },
+  "Não foi possível carregar a sprint": {
+    "en": "Could not load sprint",
+    "es": "No fue posible cargar la sprint"
+  },
+  "Não foi possível carregar as notificações": {
+    "en": "Could not load notifications",
+    "es": "No fue posible cargar las notificaciones"
+  },
+  "Não foi possível carregar as sprints": {
+    "en": "Could not load sprints",
+    "es": "No fue posible cargar las sprints"
+  },
+  "Não lidas": {
+    "en": "Unread",
+    "es": "No leídas"
+  },
+  "Nível": {
+    "en": "Level",
+    "es": "Nivel"
+  },
+  "O Claude Code não está instalado nesta máquina. Instale com: {cmd}": {
+    "en": "Claude Code is not installed on this machine. Install with: {cmd}",
+    "es": "Claude Code no está instalado en esta máquina. Instálalo con: {cmd}"
+  },
+  "O Doctor confere o git, a versão do Orch Studio e o contexto. Pendências obrigatórias travam os agentes.": {
+    "en": "Doctor checks git, Orch Studio version, and context. Required issues block agents.",
+    "es": "Doctor comprueba git, la versión de Orch Studio y el contexto. Los pendientes obligatorios bloquean a los agentes."
+  },
+  "O agente está pensando…": {
+    "en": "The agent is thinking…",
+    "es": "El agente está pensando…"
+  },
+  "O agente pode seguir na próxima task enquanto você decide.": {
+    "en": "The agent can continue on the next task while you decide.",
+    "es": "El agente puede seguir con la siguiente task mientras decides."
+  },
+  "O agente sugere no refinamento": {
+    "en": "Agent suggests during refinement",
+    "es": "El agente sugiere en el refinamiento"
+  },
+  "O code review não registrou achados aqui.": {
+    "en": "Code review recorded no findings here.",
+    "es": "El code review no registró hallazgos aquí."
+  },
+  "O code review terminou; registre o veredito": {
+    "en": "Code review finished; record the verdict",
+    "es": "El code review terminó; registra el veredicto"
+  },
+  "O doctor confere Python, git, Claude Code, os arquivos do Orch Studio e o contexto do projeto. Depois, só volta a rodar quando o orch ou o Python mudarem.": {
+    "en": "Doctor checks Python, git, Claude Code, Orch Studio files, and project context. After that it only runs again when orch or Python changes.",
+    "es": "Doctor comprueba Python, git, Claude Code, los archivos de Orch Studio y el contexto del proyecto. Luego solo vuelve a ejecutarse cuando cambian orch o Python."
+  },
+  "O novo dono passa a ver o card em Meus cards e nas notificações.": {
+    "en": "The new owner will see the card under My cards and in notifications.",
+    "es": "El nuevo responsable verá el card en Mis cards y en las notificaciones."
+  },
+  "O orch serve não respondeu ou o card não existe mais. Os outros cards continuam no quadro.": {
+    "en": "The orch server did not respond or the card no longer exists. Other cards stay on the board.",
+    "es": "El servidor orch no respondió o el card ya no existe. Los demás cards siguen en el tablero."
+  },
+  "O que o agente faz, passo a passo": {
+    "en": "What the agent does, step by step",
+    "es": "Qué hace el agente, paso a paso"
+  },
+  "O que os agentes pedem de você e o que parou, em todos os projetos.": {
+    "en": "What agents need from you and what stalled, across all projects.",
+    "es": "Lo que los agentes piden de ti y lo que se detuvo, en todos los proyectos."
+  },
+  "O studio escolhe pelo tipo de trabalho e registra qual rodou.": {
+    "en": "The studio picks by work type and records which model ran.",
+    "es": "El studio elige según el tipo de trabajo y registra cuál se ejecutó."
+  },
+  "O veredito é a sua decisão sobre o card ir para homologação.": {
+    "en": "The verdict is your decision on whether the card moves to staging.",
+    "es": "El veredicto es tu decisión sobre si el card pasa a homologación."
+  },
+  "Opcional; fica no histórico do card.": {
+    "en": "Optional; saved in the card history.",
+    "es": "Opcional; queda en el historial del card."
+  },
+  "Os ciclos do time: todo card nasce numa sprint.": {
+    "en": "Team cycles: every card starts in a sprint.",
+    "es": "Los ciclos del equipo: todo card nace en una sprint."
+  },
+  "Os eventos do card aparecem aqui.": {
+    "en": "Card events appear here.",
+    "es": "Los eventos del card aparecen aquí."
+  },
+  "Passe o mouse sobre a faixa de um card para ver o estado.": {
+    "en": "Hover a card’s lane to see its status.",
+    "es": "Pasa el ratón sobre el carril de un card para ver el estado."
+  },
+  "Pasta": {
+    "en": "Folder",
+    "es": "Carpeta"
+  },
+  "Por estado": {
+    "en": "By status",
+    "es": "Por estado"
+  },
+  "Por tipo": {
+    "en": "By type",
+    "es": "Por tipo"
+  },
+  "Preenche o AGENTS.md (arquitetura, convenções) para os agentes entenderem o projeto antes de escrever.": {
+    "en": "Fills AGENTS.md (architecture, conventions) so agents understand the project before coding.",
+    "es": "Rellena AGENTS.md (arquitectura, convenciones) para que los agentes entiendan el proyecto antes de escribir."
+  },
+  "Preparando o projeto · lendo o código": {
+    "en": "Preparing project · reading code",
+    "es": "Preparando el proyecto · leyendo el código"
+  },
+  "Preparar o projeto para os agentes": {
+    "en": "Prepare the project for agents",
+    "es": "Preparar el proyecto para los agentes"
+  },
+  "Primeira passada e retrabalho": {
+    "en": "First pass and rework",
+    "es": "Primera pasada y retrabajo"
+  },
+  "Progresso da sprint": {
+    "en": "Sprint progress",
+    "es": "Progreso de la sprint"
+  },
+  "Projeto pronto para os agentes": {
+    "en": "Project ready for agents",
+    "es": "Proyecto listo para los agentes"
+  },
+  "Pronto para os agentes": {
+    "en": "Ready for agents",
+    "es": "Listo para los agentes"
+  },
+  "Página não encontrada": {
+    "en": "Page not found",
+    "es": "Página no encontrada"
+  },
+  "Quadro": {
+    "en": "Board",
+    "es": "Tablero"
+  },
+  "Quatro etapas. Enquanto isso, cards e sessões esperam; o resto do studio funciona.": {
+    "en": "Four stages. Meanwhile cards and sessions wait; the rest of the studio still works.",
+    "es": "Cuatro etapas. Mientras tanto, cards y sesiones esperan; el resto del studio funciona."
+  },
+  "Quem fez o quê, do card criado à entrega": {
+    "en": "Who did what, from card creation to delivery",
+    "es": "Quién hizo qué, del card creado a la entrega"
+  },
+  "Reatribuir dono": {
+    "en": "Reassign owner",
+    "es": "Reasignar responsable"
+  },
+  "Refs": {
+    "en": "Refs",
+    "es": "Refs"
+  },
+  "Remover sprint": {
+    "en": "Remove sprint",
+    "es": "Eliminar sprint"
+  },
+  "Resolvendo…": {
+    "en": "Resolving…",
+    "es": "Resolviendo…"
+  },
+  "Revisar em sequência": {
+    "en": "Review in sequence",
+    "es": "Revisar en secuencia"
+  },
+  "Revisão aberta": {
+    "en": "Review open",
+    "es": "Revisión abierta"
+  },
+  "Rodar o doctor": {
+    "en": "Run Doctor",
+    "es": "Ejecutar Doctor"
+  },
+  "Salvando…": {
+    "en": "Saving…",
+    "es": "Guardando…"
+  },
+  "Seguir depois de aprovar": {
+    "en": "Continue after approve",
+    "es": "Seguir después de aprobar"
+  },
+  "Sem cards seus": {
+    "en": "No cards assigned to you",
+    "es": "Sin cards tuyos"
+  },
+  "Servidor não responde": {
+    "en": "Server not responding",
+    "es": "El servidor no responde"
+  },
+  "Sprint {id} · dia {d} de {n}": {
+    "en": "Sprint {id} · day {d} of {n}",
+    "es": "Sprint {id} · día {d} de {n}"
+  },
+  "Sprints ›": {
+    "en": "Sprints ›",
+    "es": "Sprints ›"
+  },
+  "Studio": {
+    "en": "Studio",
+    "es": "Studio"
+  },
+  "Task": {
+    "en": "Task",
+    "es": "Task"
+  },
+  "Testando…": {
+    "en": "Testing…",
+    "es": "Probando…"
+  },
+  "Teste": {
+    "en": "Test",
+    "es": "Prueba"
+  },
+  "Transcrição": {
+    "en": "Transcript",
+    "es": "Transcripción"
+  },
+  "Transferência de sprint, férias…": {
+    "en": "Sprint transfer, time off…",
+    "es": "Transferencia de sprint, vacaciones…"
+  },
+  "Trocar muda quem você é no orch; os registros antigos ficam no e-mail anterior.": {
+    "en": "Switching changes who you are in orch; past records stay on the previous email.",
+    "es": "Cambiar modifica quién eres en orch; los registros antiguos quedan en el correo anterior."
+  },
+  "Troque o filtro para ver as outras notificações.": {
+    "en": "Change the filter to see the other notifications.",
+    "es": "Cambia el filtro para ver las demás notificaciones."
+  },
+  "Tudo certo. O quadro abaixo já aceita cards e sessões.": {
+    "en": "All set. The board below already accepts cards and sessions.",
+    "es": "Todo listo. El tablero de abajo ya acepta cards y sesiones."
+  },
+  "Um modelo só para todas as etapas.": {
+    "en": "One model for every stage.",
+    "es": "Un solo modelo para todas las etapas."
+  },
+  "Uma task por vez: o critério que ela prova, como os agentes a fizeram e o diff. J/K troca de camada; V marca como revisada.": {
+    "en": "One task at a time: the criterion it proves, how agents did it, and the diff. J/K switch layers; V marks reviewed.",
+    "es": "Una task a la vez: el criterio que demuestra, cómo la hicieron los agentes y el diff. J/K cambia de capa; V marca como revisada."
+  },
+  "Use um e-mail válido": {
+    "en": "Use a valid email",
+    "es": "Usa un correo válido"
+  },
+  "Valem para todos os projetos, neste navegador ou no Orch Studio.": {
+    "en": "Apply to every project, in this browser or Orch Studio.",
+    "es": "Aplican a todos los proyectos, en este navegador o en Orch Studio."
+  },
+  "Valide em homologação": {
+    "en": "Validate in staging",
+    "es": "Valida en homologación"
+  },
+  "Ver as etapas": {
+    "en": "View stages",
+    "es": "Ver las etapas"
+  },
+  "Ver o que está lendo": {
+    "en": "See what it is reading",
+    "es": "Ver qué está leyendo"
+  },
+  "Ver todas": {
+    "en": "View all",
+    "es": "Ver todas"
+  },
+  "Ver todos": {
+    "en": "View all",
+    "es": "Ver todos"
+  },
+  "Ver todos os cards": {
+    "en": "View all cards",
+    "es": "Ver todos los cards"
+  },
+  "Verificado em {when}": {
+    "en": "Verified {when}",
+    "es": "Verificado {when}"
+  },
+  "Visualização": {
+    "en": "View",
+    "es": "Vista"
+  },
+  "agente": {
+    "en": "agent",
+    "es": "agente"
+  },
+  "aprovações na primeira": {
+    "en": "first-time approvals",
+    "es": "aprobaciones a la primera"
+  },
+  "cards em execução": {
+    "en": "cards in progress",
+    "es": "cards en ejecución"
+  },
+  "com falha": {
+    "en": "failed",
+    "es": "con fallo"
+  },
+  "criar o CLAUDE.md": {
+    "en": "create CLAUDE.md",
+    "es": "crear CLAUDE.md"
+  },
+  "criar o primeiro card": {
+    "en": "create the first card",
+    "es": "crear el primer card"
+  },
+  "critérios com teste aprovado": {
+    "en": "criteria with passing test",
+    "es": "criterios con prueba aprobada"
+  },
+  "decidiu em {n}": {
+    "en": "decided in {n}",
+    "es": "decidió en {n}"
+  },
+  "decisões pendentes": {
+    "en": "pending decisions",
+    "es": "decisiones pendientes"
+  },
+  "esc": {
+    "en": "esc",
+    "es": "esc"
+  },
+  "etapa 2 de 4": {
+    "en": "stage 2 of 4",
+    "es": "etapa 2 de 4"
+  },
+  "etapa {n} de 4": {
+    "en": "stage {n} of 4",
+    "es": "etapa {n} de 4"
+  },
+  "git": {
+    "en": "git",
+    "es": "git"
+  },
+  "hoje {open} de {total}": {
+    "en": "today {open} of {total}",
+    "es": "hoy {open} de {total}"
+  },
+  "ler o código": {
+    "en": "read the code",
+    "es": "leer el código"
+  },
+  "na sprint": {
+    "en": "in sprint",
+    "es": "en la sprint"
+  },
+  "nada pendente": {
+    "en": "nothing pending",
+    "es": "nada pendiente"
+  },
+  "nada validando": {
+    "en": "nothing in validation",
+    "es": "nada en validación"
+  },
+  "nenhum": {
+    "en": "none",
+    "es": "ninguno"
+  },
+  "nenhum achado registrado": {
+    "en": "no findings recorded",
+    "es": "ningún hallazgo registrado"
+  },
+  "nenhum ainda": {
+    "en": "none yet",
+    "es": "ninguno aún"
+  },
+  "objetivo: {g}": {
+    "en": "goal: {g}",
+    "es": "objetivo: {g}"
+  },
+  "offline": {
+    "en": "offline",
+    "es": "sin conexión"
+  },
+  "orch": {
+    "en": "orch",
+    "es": "orch"
+  },
+  "project.not_prepared": {
+    "en": "Prepare this project for orch first",
+    "es": "Prepara el proyecto para orch primero"
+  },
+  "prompt": {
+    "en": "prompt",
+    "es": "prompt"
+  },
+  "resolvidos no code review": {
+    "en": "resolved in code review",
+    "es": "resueltos en code review"
+  },
+  "rodando": {
+    "en": "running",
+    "es": "en ejecución"
+  },
+  "rodar o doctor": {
+    "en": "run Doctor",
+    "es": "ejecutar Doctor"
+  },
+  "soma dos cards": {
+    "en": "sum of cards",
+    "es": "suma de los cards"
+  },
+  "todos com teste": {
+    "en": "all with test",
+    "es": "todos con prueba"
+  },
+  "uma decisão por linha, a mais antiga primeiro": {
+    "en": "one decision per line, oldest first",
+    "es": "una decisión por línea, la más antigua primero"
+  },
+  "unit e integration passando": {
+    "en": "unit and integration passing",
+    "es": "unit e integration en verde"
+  },
+  "v1.3.0-rc.1": {
+    "en": "v1.3.0-rc.1",
+    "es": "v1.3.0-rc.1"
+  },
+  "veja na revisão guiada": {
+    "en": "see in guided review",
+    "es": "míralo en la revisión guiada"
+  },
+  "{done} de {total} resolvidos no code review": {
+    "en": "{done} of {total} resolved in code review",
+    "es": "{done} de {total} resueltos en code review"
+  },
+  "{name} · de hoje": {
+    "en": "{name} · from today",
+    "es": "{name} · de hoy"
+  },
+  "{n} atividades": {
+    "en": "{n} activities",
+    "es": "{n} actividades"
+  },
+  "{n} cards": {
+    "en": "{n} cards",
+    "es": "{n} cards"
+  },
+  "{n} entregue(s) fica(m) nela, com as métricas": {
+    "en": "{n} shipped stay in it, with metrics",
+    "es": "{n} entregado(s) permanece(n) en ella, con las métricas"
+  },
+  "{n} entregues": {
+    "en": "{n} shipped",
+    "es": "{n} entregados"
+  },
+  "{n} sem prova": {
+    "en": "{n} without proof",
+    "es": "{n} sin prueba"
+  },
+  "{n} testes · última execução {t}": {
+    "en": "{n} tests · last run {t}",
+    "es": "{n} pruebas · última ejecución {t}"
+  },
+  "{t} de espera por você": {
+    "en": "{t} waiting on you",
+    "es": "{t} esperando por ti"
+  },
+  "{unread} não lida(s) de {total}": {
+    "en": "{unread} unread of {total}",
+    "es": "{unread} no leída(s) de {total}"
+  },
+  "Última atividade": {
+    "en": "Last activity",
+    "es": "Última actividad"
+  },
+  "⌘K": {
+    "en": "⌘K",
+    "es": "⌘K"
+  }
+}

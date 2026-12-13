@@ -8,7 +8,7 @@ import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useAttention, useBoard, useProjects, useSessionVersion, useStudio } from "../../context.tsx";
 import { startNew, useWorkBlock } from "../new-menu.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { navigate } from "../../router/index.ts";
 
 function runItem(
@@ -150,7 +150,7 @@ export function CommandPaletteDialog({
         workBlock,
         query,
         searchRows: searchQ.data?.items ?? [],
-        tr,
+        tr: t,
       }),
     [project, projects, board, attention.items, workBlock, query, searchQ.data?.items],
   );
@@ -186,7 +186,7 @@ export function CommandPaletteDialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="cmd-pal-dialog" role="dialog" aria-label={tr("Paleta de comandos")} onKeyDown={onKeyDown}>
+      <div className="cmd-pal-dialog" role="dialog" aria-label={t("ui.command.palette")} onKeyDown={onKeyDown}>
         <div className="cmd-pal-head">
           <DsIcon name="search" size={18} className="text-muted shrink-0" />
           <input
@@ -194,30 +194,30 @@ export function CommandPaletteDialog({
             className="cmd-pal-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={tr("Buscar card, arquivo, projeto ou ação…")}
-            aria-label={tr("Buscar")}
+            placeholder={t("ui.search.card.file.project.or.action")}
+            aria-label={t("ui.search")}
             autoComplete="off"
             spellCheck={false}
           />
-          <Kbd>{tr("esc")}</Kbd>
+          <Kbd>{t("ui.esc")}</Kbd>
         </div>
 
         {showError && (
           <div className="cmd-pal-error" role="alert">
             <DsIcon name="alert" size={16} className="text-bad-ink shrink-0" />
-            <span className="min-w-0 flex-1 text-[13px]">{tr("Não foi possível buscar agora. Tente de novo.")}</span>
+            <span className="min-w-0 flex-1 text-[13px]">{t("ui.could.not.search.right.now.try")}</span>
             <button type="button" className="cmd-pal-retry" onClick={() => void searchQ.refetch()}>
-              {tr("Tentar de novo")}
+              {t("ui.try.again")}
             </button>
           </div>
         )}
 
         <div className="cmd-pal-list" role="listbox">
-          {showLoading && items.length === 0 && <div className="cmd-pal-empty">{tr("Buscando…")}</div>}
+          {showLoading && items.length === 0 && <div className="cmd-pal-empty">{t("ui.searching.2")}</div>}
           {searching && !showLoading && items.length === 0 && !showError && (
             <div className="cmd-pal-empty">
-              <p>{tr("Nada encontrado para “{q}”.", { q: query.trim() })}</p>
-              <p className="cmd-pal-empty-sub">{tr("Busque pelo número do card, um arquivo ou uma ação.")}</p>
+              <p>{t("ui.nothing.found.for", { q: query.trim() })}</p>
+              <p className="cmd-pal-empty-sub">{t("ui.search.by.card.number.file.or")}</p>
             </div>
           )}
           {items.map((item, i) => {
@@ -238,13 +238,13 @@ export function CommandPaletteDialog({
 
         <div className="cmd-pal-foot">
           <span>
-            <Kbd>↑↓</Kbd> {tr("mover")}
+            <Kbd>↑↓</Kbd> {t("ui.move")}
           </span>
           <span>
-            <Kbd>↵</Kbd> {tr("abrir")}
+            <Kbd>↵</Kbd> {t("ui.open.2")}
           </span>
           <span>
-            <Kbd>{tr("esc")}</Kbd> {tr("fechar")}
+            <Kbd>{t("ui.esc")}</Kbd> {t("ui.close.3")}
           </span>
           <span className="ml-auto font-mono text-faint">orch {version}</span>
         </div>

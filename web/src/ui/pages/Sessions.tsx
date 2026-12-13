@@ -2,7 +2,7 @@
 // Laid out like an IDE: the project's files and Git on the left, the code in the middle, the chat on the right.
 // The developer browses any file (changed or not), cites files or lines in the chat, reads the diff and commits from
 // the same Git panel as the file explorer; the message starts with #SESSION-n so the commit is traced.
-import { money, t as tr, when } from "../i18n/index.ts";
+import { money, t, when } from "../i18n/index.ts";
 import { SearchInput } from "../components/search-input.tsx";
 import { Segmented } from "../components/segmented.tsx";
 import { useEffect, useMemo, useState } from "react";
@@ -138,7 +138,7 @@ function Workspace({
     setRefs((r) => (r.some((x) => x.path === ref.path && x.from === ref.from && x.to === ref.to) ? r : [...r, ref]));
     setDraft((d) => ({
       text: ask
-        ? tr("Nas linhas {from}–{to} de {name}: ", {
+        ? t("ui.in.lines.of", {
             from: ref.from ?? 1,
             to: ref.to ?? ref.from ?? 1,
             name: refLabel({ path: ref.path }),
@@ -164,21 +164,21 @@ function Workspace({
         <span className="faint" style={{ fontSize: 12.5 }}>
           {summary
             ? [
-                summary.createdBy && tr("aberta por {who}", { who: summary.createdBy }),
+                summary.createdBy && t("ui.opened.by", { who: summary.createdBy }),
                 when(summary.createdAt),
                 summary.cost > 0 ? money(summary.cost) : "",
                 summary.commits.length
-                  ? tr(summary.commits.length === 1 ? "1 commit" : "{n} commits", { n: summary.commits.length })
+                  ? t(summary.commits.length === 1 ? "1 commit" : "{n} commits", { n: summary.commits.length })
                   : "",
               ]
                 .filter(Boolean)
                 .join(" · ")
-            : tr("começa com a primeira mensagem")}
+            : t("ui.starts.with.the.first.message")}
         </span>
         {forCard && (
           <span className="faint" style={{ fontSize: 12.5 }}>
-            · {tr("ajusta o card {card}: o commit é feito no portão do card.", { card: summary!.card })}{" "}
-            <Link to={href.card(pid, summary!.card, "implement")}>{tr("Ir para o commit")}</Link>
+            · {t("ui.adjusts.card.the.commit.happens.at", { card: summary!.card })}{" "}
+            <Link to={href.card(pid, summary!.card, "implement")}>{t("ui.go.to.the.commit")}</Link>
           </span>
         )}
         <span className="spacer" />
@@ -186,27 +186,27 @@ function Workspace({
           <button
             className="btn sm"
             onClick={() => void close()}
-            title={tr("A conversa fica guardada; dá para abrir outra")}
+            title={t("ui.the.conversation.is.kept.you.can")}
           >
-            {tr("Encerrar sessão")}
+            {t("ui.end.session")}
           </button>
         )}
       </header>
 
       <div className="session-cols">
-        <aside className="session-side" aria-label={tr("Arquivos e Git")}>
+        <aside className="session-side" aria-label={t("ui.files.and.git")}>
           <Segmented
             tabs
             className="aside-tabs"
-            label={tr("Arquivos e Git")}
+            label={t("ui.files.and.git")}
             value={side}
             onChange={setSide}
             options={[
-              { value: "files", icon: "nav-files", label: tr("Arquivos") },
+              { value: "files", icon: "nav-files", label: t("ui.files") },
               {
                 value: "git",
                 icon: "branch",
-                label: tr("Git"),
+                label: t("ui.git"),
                 after: changed > 0 ? <span className="git-count">{changed}</span> : null,
               },
             ]}
@@ -231,7 +231,7 @@ function Workspace({
           )}
         </aside>
 
-        <section className="session-code" aria-label={tr("Código")}>
+        <section className="session-code" aria-label={t("ui.code")}>
           {commit ? (
             <div style={{ padding: 18, overflow: "auto", height: "100%" }}>
               <GitViewer pid={pid} at={{ change: null, commit }} status={status} />
@@ -250,7 +250,7 @@ function Workspace({
           )}
         </section>
 
-        <section className="session-chat" aria-label={tr("Chat com o agente")}>
+        <section className="session-chat" aria-label={t("ui.chat.with.the.agent.2")}>
           <ChatPanel
             pid={pid}
             root={project.path}
@@ -261,8 +261,8 @@ function Workspace({
             draft={draft}
             placeholder={
               session
-                ? tr("Peça uma mudança. Cite arquivos pelo código à esquerda (⌘↵ envia)")
-                : tr("O que deve mudar? (⌘↵ envia)")
+                ? t("ui.ask.for.a.change.cite.files")
+                : t("ui.what.should.change.sends")
             }
             empty={<HowItWorks onPick={(text) => setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }))} />}
             onOpened={onOpened}
@@ -306,16 +306,16 @@ function SessionSwitcher({
         <button type="button" className="session-switch">
           <span className={`session-dot ${current ? state(current) : "new"}`} />
           {current && <span className="mono session-switch-id">{current.id}</span>}
-          <b>{current ? current.title || current.id : tr("Nova sessão")}</b>
+          <b>{current ? current.title || current.id : t("ui.new.session")}</b>
           <Icon name="down" size={12} />
         </button>
       </MenuTrigger>
       <MenuContent align="start" className="session-menu min-w-[320px]">
         <MenuItem disabled={!!blocked} title={blocked ?? undefined} onSelect={() => go(href.sessions(pid, NEW))}>
           <Icon name={blocked ? "lock" : "plus"} size={13} />
-          <b>{tr("Nova sessão")}</b>
+          <b>{t("ui.new.session")}</b>
         </MenuItem>
-        {list.length > 0 && <MenuLabel>{tr("Recentes")}</MenuLabel>}
+        {list.length > 0 && <MenuLabel>{t("ui.recent")}</MenuLabel>}
         {list.map((s) => (
           <MenuItem
             key={s.id}
@@ -325,7 +325,7 @@ function SessionSwitcher({
             <span className={`session-dot ${state(s)}`} />
             <span className="font-mono text-[11.5px] text-faint">{s.id}</span>
             <span className="min-w-0 flex-1 truncate">{s.title || s.id}</span>
-            <span className="text-[11.5px] text-faint">{tr(label[state(s)]!)}</span>
+            <span className="text-[11.5px] text-faint">{t(label[state(s)]!)}</span>
           </MenuItem>
         ))}
       </MenuContent>
@@ -361,10 +361,10 @@ function ProjectFiles({
     });
   return (
     <div className="session-tree">
-      <SearchInput className="tree-filter" value={filter} onChange={setFilter} placeholder={tr("Filtrar arquivos…")} />
+      <SearchInput className="tree-filter" value={filter} onChange={setFilter} placeholder={t("ui.filter.files.2")} />
       {!tree && (
         <span className="faint" style={{ fontSize: 12.5, padding: 6 }}>
-          {tr("Carregando…")}
+          {t("ui.loading")}
         </span>
       )}
       {root.children.map((n) => (
@@ -433,9 +433,9 @@ function CodeArea({
       <Empty
         fill
         icon="files"
-        title={tr("Escolha um arquivo")}
-        text={tr(
-          "Abra qualquer arquivo pela esquerda, alterado ou não. Clique nos números das linhas para citá-las no chat.",
+        title={t("ui.pick.a.file")}
+        text={t(
+          "ui.open.any.file.on.the.left",
         )}
       />
     );
@@ -443,18 +443,18 @@ function CodeArea({
   return (
     <div className="session-code-inner">
       <div className="code-tabs">
-        {tabs.map((t) => (
-          <div key={t} className={`code-tab ${t === active ? "on" : ""}`} title={t}>
-            <button className="code-tab-name" onClick={() => setActive(t)}>
-              {t.split("/").pop()}
-              {(status[t] || changes.some((c) => c.path === t)) && (
-                <span className="code-tab-dot" aria-label={tr("alterado")} />
+        {tabs.map((tabPath) => (
+          <div key={tabPath} className={`code-tab ${tabPath === active ? "on" : ""}`} title={tabPath}>
+            <button className="code-tab-name" onClick={() => setActive(tabPath)}>
+              {tabPath.split("/").pop()}
+              {(status[tabPath] || changes.some((c) => c.path === tabPath)) && (
+                <span className="code-tab-dot" aria-label={t("ui.modified")} />
               )}
             </button>
             <button
               className="code-tab-close"
-              aria-label={tr("Fechar {name}", { name: t })}
-              onClick={() => closeTab(t)}
+              aria-label={t("ui.close.4", { name: tabPath })}
+              onClick={() => closeTab(tabPath)}
             >
               <Icon name="close" size={10} />
             </button>
@@ -464,25 +464,25 @@ function CodeArea({
         {change ? (
           <Segmented
             tabs
-            label={tr("Como mostrar")}
+            label={t("ui.how.to.show")}
             value={mode}
             onChange={setMode}
             options={[
-              { value: "diff", icon: "code", label: tr("Diff") },
-              { value: "file", icon: "files", label: tr("Arquivo") },
+              { value: "diff", icon: "code", label: t("ui.diff") },
+              { value: "file", icon: "files", label: t("ui.file") },
             ]}
           />
         ) : (
           <span className="faint" style={{ fontSize: 12 }}>
-            {tr("sem mudanças")}
+            {t("ui.no.changes")}
           </span>
         )}
         <button className="btn sm" onClick={() => cite({ path: active })}>
-          @ {tr("Citar no chat")}
+          @ {t("ui.cite.in.chat")}
         </button>
         <button className="btn ghost sm" onClick={() => studio.openInEditor(pid, active)}>
           <Icon name="editor" size={13} />
-          {tr("Abrir no editor")}
+          {t("ui.open.in.editor")}
         </button>
       </div>
       {showDiff ? (
@@ -491,16 +491,16 @@ function CodeArea({
         </div>
       ) : !file ? (
         <div className="faint" style={{ padding: 18, fontSize: 13 }}>
-          {tr("Carregando…")}
+          {t("ui.loading")}
         </div>
       ) : file.binary || file.tooLarge ? (
         <Empty
           fill
           icon="files"
-          title={file.binary ? tr("Arquivo binário") : tr("Arquivo grande demais para mostrar aqui")}
+          title={file.binary ? t("ui.binary.file") : t("ui.file.too.large.to.show.here")}
         />
       ) : (
-        <div className="code session-file" role="region" aria-label={tr("Conteúdo de {path}", { path: file.path })}>
+        <div className="code session-file" role="region" aria-label={t("ui.contents.of", { path: file.path })}>
           {sel && (
             <div className="code-ask">
               <button
@@ -510,7 +510,7 @@ function CodeArea({
                   setSel(null);
                 }}
               >
-                {tr(
+                {t(
                   sel.from === sel.to ? "Pedir mudança na linha {from}" : "Pedir mudança nas linhas {from}–{to}",
                   sel,
                 )}
@@ -522,9 +522,9 @@ function CodeArea({
                   setSel(null);
                 }}
               >
-                {tr("Citar no chat")}
+                {t("ui.cite.in.chat")}
               </button>
-              <button className="btn ghost sm" aria-label={tr("Limpar a seleção")} onClick={() => setSel(null)}>
+              <button className="btn ghost sm" aria-label={t("ui.clear.the.selection")} onClick={() => setSel(null)}>
                 <Icon name="close" size={11} />
               </button>
             </div>
@@ -537,7 +537,7 @@ function CodeArea({
                 <button
                   className="n"
                   onClick={(e) => pick(n, e.shiftKey)}
-                  aria-label={tr("Selecionar a linha {n}", { n })}
+                  aria-label={t("ui.select.line", { n })}
                 >
                   {n}
                 </button>
@@ -553,33 +553,33 @@ function CodeArea({
 
 function HowItWorks({ onPick }: { onPick: (text: string) => void }) {
   const examples = [
-    tr("Renomeia a classe Saldo para Balance no módulo de carteira"),
-    tr("Extrai a validação do extrato para um método próprio, com teste"),
+    t("ui.rename.the.saldo.class.to.balance"),
+    t("ui.extract.the.statement.validation.into.its"),
   ];
   return (
     <div className="session-how">
-      <b style={{ fontSize: 15 }}>{tr("Como funciona uma sessão")}</b>
+      <b style={{ fontSize: 15 }}>{t("ui.how.a.session.works")}</b>
       <ol>
         <li>
           <span>1</span>
-          {tr(
-            "Navegue pelos arquivos à esquerda, alterados ou não. Cite um arquivo ou clique nos números das linhas para citar só um trecho.",
+          {t(
+            "ui.browse.the.files.on.the.left",
           )}
         </li>
         <li>
           <span>2</span>
-          {tr("Peça a mudança aqui. O agente edita os arquivos e o que mudou aparece na aba Git, com o diff.")}
+          {t("ui.ask.for.the.change.here.the")}
         </li>
         <li>
           <span>3</span>
-          {tr(
-            "Ajuste conversando até ficar bom e commite pela aba Git, como no explorador. A mensagem já vem com #SESSION-n para o rastreio.",
+          {t(
+            "ui.adjust.by.talking.until.it.s",
           )}
         </li>
       </ol>
       <div className="col" style={{ gap: 6 }}>
         <span className="faint" style={{ fontSize: 12 }}>
-          {tr("Exemplos")}
+          {t("ui.examples")}
         </span>
         {examples.map((e) => (
           <button key={e} className="session-example" onClick={() => onPick(e)}>

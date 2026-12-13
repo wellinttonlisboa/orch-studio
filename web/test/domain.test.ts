@@ -187,7 +187,7 @@ test("a tile says what happens now, in one line", () => {
       },
     }),
   );
-  assert.deepEqual([asking.tone, asking.status], ["you", { id: "Responder {n} dúvida(s)", vars: { n: 6 } }]);
+  assert.deepEqual([asking.tone, asking.status], ["you", { id: "ui.answer.question.answer.questions", vars: { n: 6 } }]);
   const working = tileView(
     summary({
       situation: "agent",
@@ -200,8 +200,8 @@ test("a tile says what happens now, in one line", () => {
     [working.tone, working.status, working.context],
     [
       "agent",
-      { id: "Editando {x}", vars: { x: "Statement.java" } },
-      { id: "{task} de {total}", vars: { task: "TASK-2", total: 4 } },
+      { id: "ui.editing", vars: { x: "Statement.java" } },
+      { id: "ui.of.2", vars: { task: "TASK-2", total: 4 } },
     ],
   );
   const done = tileView(
@@ -230,7 +230,7 @@ test("a blocked card says why in words a developer acts on", () => {
     blocked: "spec:spec.md failed 3 times; a developer must look",
     workflow: workflow("exit 1"),
   });
-  assert.deepEqual(failures?.title, { id: "O agente falhou {n} vezes seguidas", vars: { n: 3 } });
+  assert.deepEqual(failures?.title, { id: "ui.the.agent.failed.times.in.a", vars: { n: 3 } });
   assert.equal(blockNotice({ blocked: null, workflow: { status: "", message: "", runs: 0, activities: [] } }), null);
 });
 
@@ -284,12 +284,12 @@ test("a blocked card is named as on its page: the Claude limit, or the failures 
     }),
   )!;
   assert.equal(limit.kind, "blocked");
-  assert.equal(limit.reason, "Limite de uso do Claude atingido; volta às {time}");
+  assert.equal(limit.reason, "ui.claude.usage.limit.reached.it.resets");
   assert.match(String(limit.vars?.time), /^7pm/);
   const failed = pendingDecision(
     card({ situation: "blocked", gate: null, blocked: "triage:spec.md failed 2 times; a developer must look" }),
   )!;
-  assert.equal(failed.reason, "O agente falhou {n} vezes seguidas");
+  assert.equal(failed.reason, "ui.the.agent.failed.times.in.a");
   assert.equal(failed.vars?.n, 2);
 });
 

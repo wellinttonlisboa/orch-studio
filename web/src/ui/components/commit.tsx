@@ -1,6 +1,6 @@
 // The commit gate: what the build left for a task (or a fix round), read before it enters the git history. The developer
 // commits it, or asks the agent for an adjustment in a chat next to the diff and commits after.
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { useEffect, useMemo, useState } from "react";
 import type { CardDetail } from "../../domain/card.ts";
 import { byFolder, type ChangedFile } from "../../domain/change.ts";
@@ -72,26 +72,26 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
         <div className="col" style={{ gap: 6, flex: 1, minWidth: 0 }}>
           <div className="row" style={{ gap: 8 }}>
             {task ? <RefChip id={task} /> : <span className="chip mono">{pending.scope}</span>}
-            <b>{task ? tr("Task pronta, esperando o seu commit") : tr("Correção pronta, esperando o seu commit")}</b>
+            <b>{task ? t("ui.task.ready.waiting.for.your.commit") : t("ui.fix.ready.waiting.for.your.commit")}</b>
             <span className="faint mono" style={{ fontSize: 12 }}>
-              {tr("{n} arquivo(s)", { n: files.length || pending.files.length })} ·{" "}
+              {t("ui.file.files", { n: files.length || pending.files.length })} ·{" "}
               <span className="add-ink">+{added}</span> <span className="del-ink">−{removed}</span>
             </span>
           </div>
           <label className="commit-message">
-            <span className="stat-label">{tr("Mensagem do commit")}</span>
+            <span className="stat-label">{t("ui.commit.message")}</span>
             <input className="input mono" value={message} onChange={(e) => setMessage(e.target.value)} />
           </label>
           <span className="faint" style={{ fontSize: 12 }}>
-            {tr(
-              "Nada entra no histórico do git sem você. Não gostou? Peça um ajuste: o agente muda os arquivos aqui do lado e você commita depois.",
+            {t(
+              "ui.nothing.enters.the.git.history.without",
             )}
           </span>
         </div>
         {!adjusting && (
           <button className="btn" onClick={() => setAdjusting(true)}>
             <Icon name="chat" size={13} />
-            {tr("Pedir ajuste")}
+            {t("ui.ask.for.an.adjustment")}
           </button>
         )}
       </section>
@@ -105,7 +105,7 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
             </>
           ) : (
             <div className="faint" style={{ padding: 16, fontSize: 13 }}>
-              {tr("Carregando o diff…")}
+              {t("ui.loading.the.diff")}
             </div>
           )}
         </div>
@@ -115,9 +115,9 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
             root={root}
             session={session}
             compact
-            start={{ card: card.id, task, title: tr("Ajuste de {what}", { what: pending.scope }) }}
-            placeholder={tr(
-              "O que mudar em {what}? Por exemplo: extraia a validação para um método e renomeie as variáveis.",
+            start={{ card: card.id, task, title: t("ui.adjustment.of", { what: pending.scope }) }}
+            placeholder={t(
+              "ui.what.should.change.in.for.example",
               { what: pending.scope },
             )}
             onOpened={setSession}

@@ -1,6 +1,6 @@
 import { HintLayer } from "./components/hint.tsx";
 import { TerminalPage } from "./pages/Terminal.tsx";
-import { t as tr } from "./i18n/index.ts";
+import { t } from "./i18n/index.ts";
 import { useEffect, type ReactNode } from "react";
 import { ToastStack } from "./components/toast-stack.tsx";
 import { DoctorPage } from "./pages/doctor/index.ts";
@@ -112,10 +112,10 @@ export function StudioApp() {
         <Empty
           fill
           icon="folder"
-          title={tr("Página não encontrada")}
+          title={t("ui.page.not.found")}
           action={
             <button type="button" className="btn" onClick={() => navigate(href.projects())}>
-              {tr("Ver projetos")}
+              {t("ui.see.projects")}
             </button>
           }
         />
@@ -145,17 +145,17 @@ export function StudioApp() {
         <Empty
           fill
           icon="folder"
-          title={tr("Projeto não encontrado")}
+          title={t("ui.project.not.found")}
           action={
             <button type="button" className="btn" onClick={() => navigate(href.projects())}>
-              {tr("Ver projetos")}
+              {t("ui.see.projects")}
             </button>
           }
         />
       </div>
     ) : (
       <div className="page">
-        <Empty fill icon="spinner" title={tr("Carregando…")} />
+        <Empty fill icon="spinner" title={t("ui.loading")} />
       </div>
     );
   else if (route.name === "home") page = <HomePage project={project} newCard={route.newCard} sprint={route.sprint} />;

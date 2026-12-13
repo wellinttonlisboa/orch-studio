@@ -1,5 +1,5 @@
 // One screen per part of the journey. Each shows the work of the agents and the decision of the developer.
-import { money, t as tr, when } from "../i18n/index.ts";
+import { money, t, when } from "../i18n/index.ts";
 import { NextStep } from "../components/next-step.tsx";
 import { Kpi } from "../components/kpi.tsx";
 import { Segmented } from "../components/segmented.tsx";
@@ -41,17 +41,17 @@ function DocumentView({
   pid: string;
 }) {
   if (!doc)
-    return <Empty icon="read" title={empty} text={tr("O agente escreve este documento quando a etapa começar.")} />;
+    return <Empty icon="read" title={empty} text={t("ui.the.agent.writes.this.document.when")} />;
   return (
     <article className="col doc" style={{ gap: 14 }}>
       <div className="row faint doc-meta" style={{ fontSize: 12.5 }}>
         <span className="mono" style={{ color: "var(--text-2)" }}>
           {doc.file}
         </span>
-        {doc.skill && <span>{tr("escrito pelo agente {skill}", { skill: doc.skill })}</span>}
-        <span>{tr("{n} palavras", { n: doc.words })}</span>
+        {doc.skill && <span>{t("ui.written.by.the.agent", { skill: doc.skill })}</span>}
+        <span>{t("ui.words", { n: doc.words })}</span>
         <span className={`chip ${doc.status === "approved" ? "ok" : "you"}`}>
-          {doc.status === "approved" ? tr("aprovado por {who}", { who: doc.approvedBy ?? "?" }) : tr("rascunho")}
+          {doc.status === "approved" ? t("ui.approved.by", { who: doc.approvedBy ?? "?" }) : t("ui.draft")}
         </span>
       </div>
       <div className="card pad">
@@ -65,7 +65,7 @@ function QuestionsPanel({
   pid,
   card,
   targets,
-  title = tr("Sua decisão"),
+  title = t("ui.your.decision"),
 }: {
   pid: string;
   card: CardDetail;
@@ -121,9 +121,9 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
   // the document is the step chosen in the stepper above (Technical analysis, Test plan, Development plan)
   const tab: string = step === "test-design" || step === "tasks" ? step : "analysis";
   const labels: Record<string, string> = {
-    analysis: tr("Análise técnica"),
-    "test-design": tr("Plano de testes"),
-    tasks: tr("Plano de desenvolvimento"),
+    analysis: t("ui.technical.analysis"),
+    "test-design": t("ui.test.plan"),
+    tasks: t("ui.development.plan"),
   };
   const doc = docs.find((d) => d.name === tab);
   const [reading, setReading] = useState<string | null>(null);
@@ -142,12 +142,12 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
     next = {
       icon: "spinner",
       tone: "agent",
-      title: tr("Os agentes estão planejando"),
-      text: tr("A análise, o plano de testes e o plano de desenvolvimento aparecem aqui quando ficarem prontos."),
+      title: t("ui.the.agents.are.planning"),
+      text: t("ui.the.analysis.test.plan.and.development"),
       action: (
         <Link className="btn" to={href.live(pid, card.id)}>
           <Icon name="play" size={13} />
-          {tr("Ver ao vivo")}
+          {t("ui.watch.live")}
         </Link>
       ),
     };
@@ -155,36 +155,36 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
     next = {
       icon: "question",
       tone: "you",
-      title: tr("Responda {n} dúvida(s) do planejamento", { n: open.length }),
-      text: tr("As respostas valem para a análise e para os dois planos; depois você confere e aprova."),
+      title: t("ui.answer.planning.question.answer.planning.questions", { n: open.length }),
+      text: t("ui.answers.apply.to.the.analysis.and"),
     };
   else if (decision && here)
     next = {
       icon: "check",
       tone: "you",
-      title: tr("Confira os três documentos e aprove"),
-      text: tr("Abra cada um pelas etapas acima; o documento inteiro abre em Ler."),
+      title: t("ui.check.the.three.documents.and.approve"),
+      text: t("ui.open.each.one.from.the.steps"),
     };
   else if (docs.length && docs.every((d) => d.status === "approved"))
     next = {
       icon: "check",
       tone: "ok",
-      title: tr("Planejamento aprovado"),
-      text: tr("Os prompts e a implementação seguem a partir daqui."),
+      title: t("ui.planning.approved"),
+      text: t("ui.prompts.and.implementation.go.on.from"),
     };
   else if (docs.length)
     next = {
       icon: "play",
       tone: "ready",
-      title: tr("Planejamento em andamento"),
-      text: tr("Os rascunhos já estão aqui; os agentes terminam o resto quando você continuar."),
+      title: t("ui.planning.in.progress"),
+      text: t("ui.the.drafts.are.already.here.the"),
     };
   else
     next = {
       icon: "hourglass",
       tone: "",
-      title: tr("O planejamento ainda não começou"),
-      text: tr("Ele começa depois que o refinamento for aprovado."),
+      title: t("ui.planning.hasn.t.started.yet"),
+      text: t("ui.it.starts.after.refinement.is.approved"),
     };
 
   return (
@@ -212,8 +212,8 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
           ) : (
             <Empty
               icon="read"
-              title={tr("{doc} ainda não escrito", { doc: labels[tab] ?? tab })}
-              text={tr("O agente escreve este documento quando a etapa começar.")}
+              title={t("ui.not.written.yet", { doc: labels[tab] ?? tab })}
+              text={t("ui.the.agent.writes.this.document.when")}
             />
           )}
         </div>
@@ -221,7 +221,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
           <section className="card pad col" style={{ gap: 10 }}>
             <h3 className="row" style={{ gap: 8 }}>
               <Icon name="read" size={14} />
-              {tr("Documentos")}
+              {t("ui.documents")}
             </h3>
             {planDocs.map((name) => {
               const d = docs.find((x) => x.name === name);
@@ -238,16 +238,16 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
                     <>
                       <button
                         className="icon-btn"
-                        title={tr("Ler documento")}
-                        aria-label={tr("Ler documento")}
+                        title={t("ui.read.document")}
+                        aria-label={t("ui.read.document")}
                         onClick={() => setReading(d.name)}
                       >
                         <Icon name="read" size={14} />
                       </button>
                       <button
                         className="icon-btn"
-                        title={tr("Abrir no editor")}
-                        aria-label={tr("Abrir no editor")}
+                        title={t("ui.open.in.editor")}
+                        aria-label={t("ui.open.in.editor")}
                         onClick={() => studio.openInEditor(pid, `${cardDir(card)}/${d.file}`)}
                         disabled={busy === "editor"}
                       >
@@ -256,7 +256,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
                     </>
                   ) : (
                     <span className="faint" style={{ fontSize: 11.5 }}>
-                      {tr("ainda não")}
+                      {t("ui.not.yet")}
                     </span>
                   )}
                 </div>
@@ -270,7 +270,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
         <Dialog
           wide
           title={labels[reader.name] ?? reader.name}
-          subtitle={tr("{n} palavras", { n: reader.words })}
+          subtitle={t("ui.words", { n: reader.words })}
           icon={<Icon name="read" />}
           onClose={() => setReading(null)}
         >
@@ -297,13 +297,13 @@ function Coverage({ card }: { card: CardDetail }) {
     <section className="card pad col" style={{ gap: 10 }}>
       <div className="row" style={{ gap: 8 }}>
         <Icon name="check" size={14} />
-        <h3>{tr("Cobertura dos critérios")}</h3>
+        <h3>{t("ui.criteria.coverage")}</h3>
         <span className={`chip ${gaps.length ? "you" : "ok"}`} style={{ marginLeft: "auto" }}>
-          {gaps.length ? tr("{n} lacuna(s)", { n: gaps.length }) : tr("completa")}
+          {gaps.length ? t("ui.gap.gaps", { n: gaps.length }) : t("ui.complete")}
         </span>
       </div>
       <span className="faint" style={{ fontSize: 12 }}>
-        {tr("Cada critério de aceite precisa de uma task que o construa e de um teste que o prove.")}
+        {t("ui.each.acceptance.criterion.needs.a.task")}
       </span>
       {rows.map(({ c, tasks, tests }) => (
         <div key={c.id} className="cov-row">
@@ -313,19 +313,19 @@ function Coverage({ card }: { card: CardDetail }) {
           </div>
           <div className="cov-groups">
             <span className="cov-group">
-              <span className="ref-label">{tr("tasks")}</span>
+              <span className="ref-label">{t("ui.tasks.2")}</span>
               {tasks.length ? (
                 tasks.map((t) => <RefChip key={t} id={t} />)
               ) : (
-                <span className="chip cov you">{tr("sem task")}</span>
+                <span className="chip cov you">{t("ui.no.task.2")}</span>
               )}
             </span>
             <span className="cov-group">
-              <span className="ref-label">{tr("testes")}</span>
+              <span className="ref-label">{t("ui.tests.2")}</span>
               {tests.length ? (
                 tests.map((t) => <RefChip key={t} id={t} />)
               ) : (
-                <span className="chip cov you">{tr("sem teste")}</span>
+                <span className="chip cov you">{t("ui.no.test")}</span>
               )}
             </span>
           </div>
@@ -348,11 +348,11 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
     return (
       <Empty
         icon="read"
-        title={card.size === "small" ? tr("Card small: sem prompts") : tr("Os prompts ainda não foram escritos")}
+        title={card.size === "small" ? t("ui.small.card.no.prompts") : t("ui.the.prompts.haven.t.been.written")}
         text={
           card.size === "small"
-            ? tr("Cada task do plano já é executável sem prompt.")
-            : tr("Eles saem do plano de desenvolvimento, um por task.")
+            ? t("ui.each.plan.task.is.already.runnable")
+            : t("ui.they.come.from.the.development.plan")
         }
       />
     );
@@ -361,7 +361,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
     <div className="split">
       <div className="narrow col" style={{ gap: 6, maxWidth: 420 }}>
         <div className="row">
-          <h2>{tr("Prompts")}</h2>
+          <h2>{t("ui.prompts")}</h2>
           <span className="faint" style={{ fontSize: 12 }}>
             um por task · {selected.length} marcado(s)
           </span>
@@ -405,7 +405,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
                 </span>
                 <span style={{ fontSize: 13.5, fontWeight: 500 }}>{task?.title.slice(0, 90) ?? p.file}</span>
                 <span style={{ fontSize: 11.5 }} className={p.status === "approved" ? "ok" : canPick ? "you" : "faint"}>
-                  {p.status === "approved" ? tr("aprovado") : canPick ? tr("espera sua aprovação") : tr("rascunho")}
+                  {p.status === "approved" ? t("ui.approved.2") : canPick ? t("ui.awaits.your.approval") : t("ui.draft")}
                 </span>
               </button>
             </div>
@@ -414,7 +414,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
         <QuestionsPanel pid={pid} card={card} targets={card.prompts.map((p) => p.name)} />
       </div>
       <div className="wide">
-        <DocumentView doc={doc} card={card} pid={pid} empty={tr("Escolha um prompt")} />
+        <DocumentView doc={doc} card={card} pid={pid} empty={t("ui.pick.a.prompt")} />
       </div>
     </div>
   );
@@ -448,16 +448,17 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
     <div className="split">
       <div className="narrow col" style={{ gap: 6, maxWidth: 360 }}>
         <h2>
-          {tr("Tasks")}{" "}
+          {t("ui.tasks")}{" "}
           <span className="faint" style={{ fontWeight: 400 }}>
             {card.tasks.filter((t) => t.status === "done").length} de {card.tasks.length} prontas
           </span>
         </h2>
-        {card.tasks.map((t) => {
-          const now = card.running && t.status !== "done" && card.tasks.find((x) => x.status !== "done")?.id === t.id;
+        {card.tasks.map((task) => {
+          const now =
+            card.running && task.status !== "done" && card.tasks.find((x) => x.status !== "done")?.id === task.id;
           return (
             <div
-              key={t.id}
+              key={task.id}
               className="row"
               style={{
                 flexWrap: "nowrap",
@@ -478,31 +479,31 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                   display: "grid",
                   placeItems: "center",
                   marginTop: 1,
-                  border: `1.5px solid ${t.status === "done" ? "var(--text-2)" : now ? "var(--agent)" : "#3f3f46"}`,
-                  background: t.status === "done" ? "var(--text-2)" : undefined,
+                  border: `1.5px solid ${task.status === "done" ? "var(--text-2)" : now ? "var(--agent)" : "#3f3f46"}`,
+                  background: task.status === "done" ? "var(--text-2)" : undefined,
                   color: "var(--bg)",
                 }}
               >
-                {t.status === "done" && <Icon name="check" size={10} stroke={3.5} />}
+                {task.status === "done" && <Icon name="check" size={10} stroke={3.5} />}
               </span>
               <div className="col" style={{ gap: 2 }}>
                 <span className="faint" style={{ fontSize: 11.5 }}>
                   <span className="mono" style={{ color: "var(--text-2)" }}>
-                    {t.id}
+                    {task.id}
                   </span>
-                  {t.evidence ? " · verificada" : now ? " · agora" : ""}
+                  {task.evidence ? " · verificada" : now ? " · agora" : ""}
                 </span>
                 <span style={{ fontSize: 13 }}>
-                  {/^\(converge\)/i.test(t.title) && (
+                  {/^\(converge\)/i.test(task.title) && (
                     <span
                       className="chip agent"
-                      title={tr("Lacuna encontrada pela converge: um critério ainda sem código ou teste")}
+                      title={t("ui.gap.found.by.converge.a.criterion")}
                       style={{ marginRight: 6 }}
                     >
                       converge
                     </span>
                   )}
-                  {t.title.replace(/^\(converge\)\s*/i, "").slice(0, 120)}
+                  {task.title.replace(/^\(converge\)\s*/i, "").slice(0, 120)}
                 </span>
               </div>
             </div>
@@ -510,7 +511,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
         })}
         {!card.tasks.length && (
           <span className="faint" style={{ fontSize: 13 }}>
-            {tr("O plano ainda não tem tasks.")}
+            {t("ui.the.plan.has.no.tasks.yet")}
           </span>
         )}
       </div>
@@ -521,7 +522,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
               className={`dot ${card.running ? "pulse" : ""}`}
               style={{ background: card.running ? "var(--agent)" : "#52525b" }}
             />
-            <h3>{card.running ? tr("Agente trabalhando agora") : tr("Última execução")}</h3>
+            <h3>{card.running ? t("ui.agent.working.now") : t("ui.last.run")}</h3>
             <span className="faint spacer" style={{ fontSize: 12 }}>
               {card.workflow.runs} execução(ões) · {money(card.cost)}
             </span>
@@ -572,8 +573,8 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
               ) : (
                 <Empty
                   icon="play"
-                  title={tr("Nenhuma execução ainda")}
-                  text={tr("Quando os agentes rodarem, cada passo aparece aqui em tempo real.")}
+                  title={t("ui.no.runs.yet")}
+                  text={t("ui.when.agents.run.each.step.shows")}
                 />
               ))}
           </div>
@@ -581,7 +582,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
         {log && (
           <details>
             <summary className="faint" style={{ cursor: "pointer", fontSize: 12.5 }}>
-              {tr("Saída do orch run")}
+              {t("ui.orch.run.output")}
             </summary>
             <pre className="log">{log}</pre>
           </details>
@@ -595,20 +596,20 @@ function describe(e: LiveItem): string {
   switch (e.event) {
     case "start":
       return (
-        tr("Começou {skill}", { skill: String(e.skill ?? "") }) +
+        t("ui.started", { skill: String(e.skill ?? "") }) +
         (e.task ? ` · ${String(e.task)}` : "") +
         (e.model ? ` · ${String(e.model)}` : "")
       );
     case "init":
-      return tr("Sessão do Claude iniciada") + (e.model ? ` (${String(e.model)})` : "");
+      return t("ui.claude.session.started") + (e.model ? ` (${String(e.model)})` : "");
     case "text":
       return String(e.text ?? "");
     case "tool":
-      return tr("Usou {tool}", { tool: String(e.tool ?? "") });
+      return t("ui.used", { tool: String(e.tool ?? "") });
     case "tool_error":
-      return tr("Uma ferramenta falhou");
+      return t("ui.a.tool.failed");
     case "result":
-      return e.ok ? tr("Atividade concluída") : tr("Atividade terminou com erro");
+      return e.ok ? t("ui.activity.finished") : t("ui.activity.ended.with.an.error");
     default:
       return String(e.event ?? "");
   }
@@ -618,7 +619,7 @@ function detail(e: LiveItem): string {
   if (e.event === "tool") return String(e.detail ?? "");
   if (e.event === "tool_error") return String(e.text ?? "");
   if (e.event === "result")
-    return [e.cost != null ? money(Number(e.cost)) : "", e.turns ? tr("{n} turnos", { n: String(e.turns) }) : ""]
+    return [e.cost != null ? money(Number(e.cost)) : "", e.turns ? t("ui.turns", { n: String(e.turns) }) : ""]
       .filter(Boolean)
       .join(" · ");
   return "";
@@ -641,33 +642,33 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
     <div className="grid-4">
       <Kpi
         compact
-        label={tr("Code review")}
-        value={tr("{done} de {total} resolvidos", {
+        label={t("ui.code.review")}
+        value={t("ui.of.resolved", {
           done: card.findings.length - open.length,
           total: card.findings.length,
         })}
-        sub={open.length ? tr("{n} aberto(s)", { n: open.length }) : tr("nada aberto")}
+        sub={open.length ? t("ui.open.open", { n: open.length }) : t("ui.nothing.open")}
         tone={open.length ? "you" : "ok"}
       />
       <Kpi
         compact
-        label={tr("Testes")}
-        value={tr("{done} de {total}", { done: passed, total: card.tests.length })}
-        sub={card.tests.some((t) => t.result === "failed") ? tr("há casos falhando") : tr("unit e integration")}
+        label={t("ui.tests")}
+        value={t("ui.of", { done: passed, total: card.tests.length })}
+        sub={card.tests.some((t) => t.result === "failed") ? t("ui.there.are.failing.cases") : t("ui.unit.and.integration")}
         tone={passed === card.tests.length && passed ? "ok" : "you"}
       />
       <Kpi
         compact
-        label={tr("Rastreio")}
-        value={tr("{done} de {total} critérios", { done: covered, total: card.criteria.length })}
-        sub={tr("com teste aprovado")}
+        label={t("ui.traceability")}
+        value={t("ui.of.criteria", { done: covered, total: card.criteria.length })}
+        sub={t("ui.with.passing.test")}
         tone={covered === card.criteria.length && covered ? "ok" : "you"}
       />
       <Kpi
         compact
-        label={tr("Veredito")}
-        value={tr(verdictLabel(card.verdict))}
-        sub={decision?.kind === "verdict" ? tr("o motor propôs; você escolhe") : tr("do signoff")}
+        label={t("ui.verdict")}
+        value={t(verdictLabel(card.verdict))}
+        sub={decision?.kind === "verdict" ? t("ui.the.engine.proposed.you.choose") : t("ui.from.the.signoff")}
         tone={card.verdict === "approved" ? "ok" : "you"}
       />
     </div>
@@ -682,15 +683,15 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
             <Icon name={card.verdict === "approved" ? "check" : card.verdict ? "alert" : "question"} size={18} />
           </span>
           <div className="col" style={{ gap: 4, flex: 1 }}>
-            <span className="label">{tr("Veredito")}</span>
-            <h2 style={{ fontSize: 20 }}>{card.verdict ? tr(verdictLabel(card.verdict)) : tr("Ainda sem veredito")}</h2>
+            <span className="label">{t("ui.verdict")}</span>
+            <h2 style={{ fontSize: 20 }}>{card.verdict ? t(verdictLabel(card.verdict)) : t("ui.no.verdict.yet")}</h2>
             <span className="muted" style={{ fontSize: 13 }}>
-              {tr("O code review aponta os achados; o veredito é a sua decisão sobre o card ir para homologação.")}
+              {t("ui.the.code.review.lists.the.findings")}
             </span>
           </div>
           <Link className="btn" to={href.card(pid, card.id, "quality", "review")}>
             <Icon name="code" size={13} />
-            {tr("Ver o code review")}
+            {t("ui.see.the.code.review")}
           </Link>
         </section>
         {kpis}
@@ -701,8 +702,8 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
             ) : (
               <Empty
                 icon="read"
-                title={tr("O signoff ainda não foi escrito")}
-                text={tr("O agente escreve o signoff depois do code review, com o veredito proposto.")}
+                title={t("ui.the.signoff.is.not.written.yet")}
+                text={t("ui.the.agent.writes.the.signoff.after")}
               />
             )}
           </div>
@@ -722,20 +723,20 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
       {kpis}
       <div className="split">
         <div className="wide col" style={{ gap: 14 }}>
-          <h2>{tr("Achados do code review")}</h2>
+          <h2>{t("ui.code.review.findings")}</h2>
           {card.findings.map((f) => (
             <FindingCard key={f.id} pid={pid} card={card} finding={f} busy={busy} />
           ))}
           {!card.findings.length && (
             <Empty
               icon="check"
-              title={tr("Sem achados")}
-              text={tr("O review ainda não rodou ou não encontrou nada.")}
+              title={t("ui.no.findings")}
+              text={t("ui.the.review.hasn.t.run.yet")}
             />
           )}
           {card.tests.length > 0 && (
             <>
-              <h2>{tr("Critérios e testes")}</h2>
+              <h2>{t("ui.criteria.and.tests")}</h2>
               <TestRail card={card} />
             </>
           )}
@@ -743,13 +744,13 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
             <>
               <Segmented
                 tabs
-                label={tr("Documentos")}
+                label={t("ui.documents")}
                 value={doc}
                 onChange={setDoc}
                 options={docs.map((d) => ({
                   value: d.name,
                   icon: d.name === "review" ? ("code" as const) : ("flask" as const),
-                  label: d.name === "review" ? tr("Code review") : tr("Relatório de testes"),
+                  label: d.name === "review" ? t("ui.code.review") : t("ui.test.report"),
                 }))}
               />
               <DocumentView doc={docs.find((d) => d.name === doc)} card={card} pid={pid} empty="" />
@@ -759,9 +760,9 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
         <div className="narrow col" style={{ gap: 14 }}>
           {decision?.kind === "verdict" && (
             <Link className="card pad col verdict-cta" to={href.card(pid, card.id, "quality", "verdict")}>
-              <b>{tr("Escolher o veredito")}</b>
+              <b>{t("ui.choose.the.verdict")}</b>
               <span className="faint" style={{ fontSize: 12.5 }}>
-                {tr("O code review terminou; o motor já propôs um veredito.")}
+                {t("ui.the.code.review.is.done.the")}
               </span>
             </Link>
           )}
@@ -813,7 +814,7 @@ function FindingCard({
           <input
             className="input"
             style={{ flex: "1 1 240px", height: 32 }}
-            placeholder={tr("Motivo (opcional)")}
+            placeholder={t("ui.reason.optional")}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             aria-label={`Motivo para ${finding.id}`}
@@ -823,7 +824,7 @@ function FindingCard({
             disabled={busy === "fix"}
             onClick={() => studio.decideFinding(pid, card.id, finding.id, "fix", reason)}
           >
-            {tr("Corrigir no código")}
+            {t("ui.fix.in.code")}
           </button>
           <button
             className="btn sm"
@@ -832,7 +833,7 @@ function FindingCard({
               studio.decideFinding(pid, card.id, finding.id, "accept", reason || "aceito pelo desenvolvedor")
             }
           >
-            {tr("Aceitar")}
+            {t("ui.accept")}
           </button>
         </div>
       )}
@@ -846,15 +847,15 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
   const [choice, setChoice] = useState(proposed ?? "approved");
   const [reason, setReason] = useState("");
   const options = [
-    ["approved", tr("Aprovado"), tr("Tudo provado, sem ressalvas")],
-    ["approved_with_reservations", tr("Aprovado com ressalvas"), tr("Fica registrado o que foi aceito")],
-    ["rejected", tr("Reprovado"), tr("Volta para o build com o que falta")],
+    ["approved", t("ui.approved"), t("ui.everything.proven.no.caveats")],
+    ["approved_with_reservations", t("ui.approved.with.caveats"), t("ui.what.was.accepted.is.recorded")],
+    ["rejected", t("ui.rejected"), t("ui.goes.back.to.build.with.what")],
   ];
   return (
     <section className="card pad you col" style={{ gap: 10 }}>
       <div className="row">
         <span className="dot" style={{ background: "var(--you)" }} />
-        <h2>{tr("Veredito")}</h2>
+        <h2>{t("ui.verdict")}</h2>
       </div>
       {options.map(([key, label, text]) => (
         <button
@@ -869,7 +870,7 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
               {label}
               {key === proposed && (
                 <span style={{ fontWeight: 400, fontSize: 11, color: "#b9a67f", marginLeft: 8 }}>
-                  {tr("proposto pelo motor")}
+                  {t("ui.proposed.by.the.engine")}
                 </span>
               )}
             </span>
@@ -881,17 +882,17 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
       ))}
       <textarea
         className="input"
-        placeholder={tr("Por quê (vai para o signoff)")}
+        placeholder={t("ui.why.goes.into.the.signoff")}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        aria-label={tr("Motivo do veredito")}
+        aria-label={t("ui.verdict.reason")}
       />
       <button
         className="btn primary lg"
         disabled={busy === "verdict" || busy === "approve" || (choice !== "approved" && !reason.trim())}
         onClick={() => studio.verdict(pid, card.id, choice, reason.trim() || "conferido")}
       >
-        {tr("Registrar veredito")}
+        {t("ui.record.verdict")}
       </button>
     </section>
   );
@@ -920,53 +921,53 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             <span className="faint" style={{ fontSize: 12 }}>
               1
             </span>
-            <h2>{tr("Publicar em homologação")}</h2>
+            <h2>{t("ui.deploy.to.staging")}</h2>
             <span
               className={`spacer ${homolog ? "ok" : decision?.kind === "deploy-homolog" ? "you" : "faint"}`}
               style={{ fontSize: 12 }}
             >
               {homolog
-                ? tr("publicado")
+                ? t("ui.deployed")
                 : decision?.kind === "deploy-homolog"
-                  ? tr("espera você")
-                  : tr("depois do veredito")}
+                  ? t("ui.waiting.for.you")
+                  : t("ui.after.the.verdict")}
             </span>
           </div>
           {homolog && (
             <div className="grid-3" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", fontSize: 12.5 }}>
-              <Info label={tr("Versão")} value={homolog.version} mono />
-              <Info label={tr("Quando")} value={homolog.at.slice(0, 16).replace("T", " ")} />
-              <Info label={tr("Por")} value={homolog.by} />
-              <Info label={tr("Flag")} value={homolog.flag || "sem flag"} mono />
+              <Info label={t("ui.version")} value={homolog.version} mono />
+              <Info label={t("ui.when")} value={homolog.at.slice(0, 16).replace("T", " ")} />
+              <Info label={t("ui.by")} value={homolog.by} />
+              <Info label={t("ui.flag")} value={homolog.flag || "sem flag"} mono />
             </div>
           )}
           {canDeploy && (
             <>
               <Field
-                label={homolog ? tr("Publicou de novo? Nova versão") : tr("Versão publicada (tag, build ou commit)")}
+                label={homolog ? t("ui.deployed.again.new.version") : t("ui.deployed.version.tag.build.or.commit")}
               >
                 <input
                   className="input mono"
                   value={version}
                   onChange={(e) => setVersion(e.target.value)}
-                  placeholder={tr("v1.3.0-rc.1")}
+                  placeholder={t("ui.v1.3.0.rc.1")}
                 />
               </Field>
               <div className="row" style={{ flexWrap: "nowrap" }}>
-                <Field label={tr("Flag ligada")}>
+                <Field label={t("ui.flag.on")}>
                   <input
                     className="input mono"
                     value={flag}
                     onChange={(e) => setFlag(e.target.value)}
-                    placeholder={tr("opcional")}
+                    placeholder={t("ui.optional")}
                   />
                 </Field>
-                <Field label={tr("Pipeline")}>
+                <Field label={t("ui.pipeline")}>
                   <input
                     className="input"
                     value={pipeline}
                     onChange={(e) => setPipeline(e.target.value)}
-                    placeholder={tr("link, opcional")}
+                    placeholder={t("ui.link.optional")}
                   />
                 </Field>
               </div>
@@ -979,12 +980,12 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 }}
               >
                 <Icon name="rocket" size={14} />
-                {tr("Registrar publicação em homologação")}
+                {t("ui.record.staging.deploy")}
               </button>
             </>
           )}
           <span className="faint" style={{ fontSize: 12 }}>
-            {tr("Publique pelo seu pipeline ou à mão; aqui você registra o que foi publicado.")}
+            {t("ui.deploy.through.your.pipeline.or.by")}
           </span>
         </section>
       </div>
@@ -994,14 +995,14 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             <span className="faint" style={{ fontSize: 12 }}>
               2
             </span>
-            <h2>{tr("Sua validação em homologação")}</h2>
+            <h2>{t("ui.your.validation.in.staging")}</h2>
             <span className="spacer you" style={{ fontSize: 12 }}>
-              {tr("{done} de {total} validados", { done: progress.done, total: progress.total })}
-              {progress.failed ? ` · ${tr("{n} falhou", { n: progress.failed })}` : ""}
+              {t("ui.of.validated", { done: progress.done, total: progress.total })}
+              {progress.failed ? ` · ${t("ui.failed.2", { n: progress.failed })}` : ""}
             </span>
           </div>
           <span className="muted" style={{ fontSize: 13 }}>
-            {tr("Não há QA separado: quem implementou confere cada critério em homologação e registra a evidência.")}
+            {t("ui.there.s.no.separate.qa.whoever")}
           </span>
           {card.rollout.items.map((i) => {
             const on = picked.includes(i.item);
@@ -1030,7 +1031,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 </button>
                 <div className="col" style={{ gap: 3, flex: 1 }}>
                   <span className="mono" style={{ fontSize: 11.5, color: "#b9a67f" }}>
-                    {i.item === "REGRESSION" ? tr("Regressão") : i.item}
+                    {i.item === "REGRESSION" ? t("ui.regression") : i.item}
                   </span>
                   <span style={{ fontSize: 13.5 }}>{i.text}</span>
                   {(i.evidence || i.note) && (
@@ -1045,37 +1046,37 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   className={i.state === "ok" ? "ok" : i.state === "failed" ? "bad" : "faint"}
                   style={{ fontSize: 12 }}
                 >
-                  {i.state === "ok" ? tr("validado") : i.state === "failed" ? tr("falhou") : tr("pendente")}
+                  {i.state === "ok" ? t("ui.validated") : i.state === "failed" ? t("ui.failed") : t("ui.pending")}
                 </span>
               </div>
             );
           })}
           {!homolog && (
             <span className="faint" style={{ fontSize: 12.5 }}>
-              {tr("Publique em homologação para validar.")}
+              {t("ui.deploy.to.staging.to.validate")}
             </span>
           )}
           {homolog && pending.length > 0 && (
             <div className="col" style={{ gap: 8 }}>
-              <Field label={tr("Evidência (arquivo no projeto ou link)")}>
+              <Field label={t("ui.evidence.project.file.or.link")}>
                 <input
                   className="input"
                   value={evidence}
                   onChange={(e) => setEvidence(e.target.value)}
-                  placeholder={tr("evidencias/tela-confirmacao.png")}
+                  placeholder={t("evidencias/tela-confirmacao.png")}
                 />
               </Field>
-              <Field label={tr("O que você conferiu")}>
+              <Field label={t("ui.what.you.checked")}>
                 <input
                   className="input"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder={tr("o fluxo completo com um pagamento de teste")}
+                  placeholder={t("ui.the.whole.flow.with.a.test")}
                 />
               </Field>
               <div className="row">
                 <button className="btn" onClick={() => setPicked(pending.map((p) => p.item))}>
-                  {tr("Marcar todos")}
+                  {t("ui.mark.all")}
                 </button>
                 <button
                   className="btn danger spacer"
@@ -1084,7 +1085,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                     if (await studio.validate(pid, card.id, picked, false, evidence, note)) setPicked([]);
                   }}
                 >
-                  {tr("Registrar falha")}
+                  {t("ui.record.failure")}
                 </button>
                 <button
                   className="btn primary"
@@ -1097,7 +1098,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                     }
                   }}
                 >
-                  {picked.length ? tr("Validar {n} selecionado(s)", { n: picked.length }) : tr("Validar selecionados")}
+                  {picked.length ? t("ui.validate.selected", { n: picked.length }) : t("ui.validate.selected.2")}
                 </button>
               </div>
             </div>
@@ -1133,33 +1134,33 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
       <div className="wide col" style={{ gap: 14 }}>
         <section className={`card pad col ${ready ? "you" : ""}`} style={{ gap: 12 }}>
           <div className="row">
-            <h2>{tr("Publicar em produção")}</h2>
+            <h2>{t("ui.deploy.to.production")}</h2>
             <span className={`spacer ${production ? "ok" : ready ? "you" : "faint"}`} style={{ fontSize: 12 }}>
               {production
-                ? `${tr("produção")} · ${production.version}`
+                ? `${t("ui.production.2")} · ${production.version}`
                 : ready
-                  ? tr("espera você")
-                  : tr("depois da homologação validada")}
+                  ? t("ui.waiting.for.you")
+                  : t("ui.after.staging.is.validated")}
             </span>
           </div>
           <div className="grid-3" style={{ fontSize: 12.5 }}>
             <Info
-              label={tr("Homologação")}
-              value={homolog ? `${homolog.version} · ${homolog.by}` : tr("não publicado")}
+              label={t("ui.staging")}
+              value={homolog ? `${homolog.version} · ${homolog.by}` : t("ui.not.deployed")}
             />
             <Info
-              label={tr("Validação")}
-              value={tr("{done} de {total} itens", {
+              label={t("ui.validation")}
+              value={t("ui.of.items", {
                 done: validationProgress(card.rollout.items).done,
                 total: card.rollout.items.length,
               })}
             />
-            <Info label={tr("Veredito")} value={tr(verdictLabel(card.verdict))} />
+            <Info label={t("ui.verdict")} value={t(verdictLabel(card.verdict))} />
           </div>
           {ready && (
             <>
               <div className="row" style={{ flexWrap: "nowrap" }}>
-                <Field label={tr("Versão em produção")}>
+                <Field label={t("ui.production.version")}>
                   <input
                     className="input mono"
                     value={version}
@@ -1167,21 +1168,21 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                     placeholder={homolog?.version.replace(/-rc.*$/, "") || "v1.3.0"}
                   />
                 </Field>
-                <Field label={tr("Flag")}>
+                <Field label={t("ui.flag")}>
                   <input
                     className="input mono"
                     value={flag}
                     onChange={(e) => setFlag(e.target.value)}
-                    placeholder={tr("opcional")}
+                    placeholder={t("ui.optional")}
                   />
                 </Field>
               </div>
               <div className="row" style={{ gap: 6 }}>
                 <span className="faint" style={{ fontSize: 12.5 }}>
-                  {tr("Liberado para")}
+                  {t("ui.released.to")}
                 </span>
                 <Segmented
-                  label={tr("Rollout")}
+                  label={t("ui.rollout")}
                   value={rollout}
                   onChange={setRollout}
                   options={["10%", "50%", "100%"].map((r) => ({ value: r, label: r }))}
@@ -1195,18 +1196,18 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                 }
               >
                 <Icon name="rocket" size={14} />
-                {tr("Registrar publicação em produção")}
+                {t("ui.record.production.deploy")}
               </button>
               <span className="faint" style={{ fontSize: 12 }}>
-                {tr("Depois disso o agente de release escreve o release.md e você confirma a observação.")}
+                {t("ui.then.the.release.agent.writes.release")}
               </span>
             </>
           )}
           {production && (
             <div className="grid-3" style={{ fontSize: 12.5 }}>
-              <Info label={tr("Versão")} value={production.version} mono />
-              <Info label={tr("Quando")} value={production.at.slice(0, 16).replace("T", " ")} />
-              <Info label={tr("Liberação")} value={production.rollout || "100%"} />
+              <Info label={t("ui.version")} value={production.version} mono />
+              <Info label={t("ui.when")} value={production.at.slice(0, 16).replace("T", " ")} />
+              <Info label={t("ui.release")} value={production.rollout || "100%"} />
             </div>
           )}
         </section>
@@ -1216,7 +1217,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
       </div>
       <div className="narrow col" style={{ gap: 14 }}>
         <QuestionsPanel pid={pid} card={card} targets={release.map((d) => d.name)} />
-        <Panel title={tr("Do card à produção")} icon="rocket">
+        <Panel title={t("ui.from.card.to.production")} icon="rocket">
           {card.timeline
             .filter((e) => ["approve", "deploy", "validate", "verdict", "reject"].includes(String(e.type)))
             .slice(-12)
@@ -1226,7 +1227,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                   {e.ts?.slice(5, 16).replace("T", " ")}
                 </span>
                 <span>
-                  {tr(
+                  {t(
                     (
                       {
                         approve: "aprovou",

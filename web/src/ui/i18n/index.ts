@@ -1,29 +1,33 @@
-// Translations, gettext style: the Portuguese text is the message id, so the code reads as the product reads.
-// English and Spanish come from the dictionaries; a missing entry falls back to the Portuguese text.
-import { en } from "./en.ts";
-import { es } from "./es.ts";
-import { apiErrorEn, apiErrorEs, apiErrorPt } from "./api-errors.ts";
-import { overlayEn, overlayEs, overlayPt } from "./overlay.ts";
-import { pt } from "./pt.ts";
+// UI i18n: stable English dot keys, catalogs for pt-BR, en, and es.
+import { catalogEn } from "./catalog-en.ts";
+import { catalogEs } from "./catalog-es.ts";
+import { catalogPt } from "./catalog-pt.ts";
 
+export type I18nKey = keyof typeof catalogEn;
 export type Lang = "pt" | "en" | "es";
-export const LANGS: { key: Lang; label: string }[] = [
-  { key: "pt", label: "Português" },
-  { key: "en", label: "English" },
-  { key: "es", label: "Español" },
+
+export const LANGS: { key: Lang; labelKey: I18nKey }[] = [
+  { key: "pt", labelKey: "ui.language.portuguese" },
+  { key: "en", labelKey: "ui.language.english" },
+  { key: "es", labelKey: "ui.language.spanish" },
 ];
-const KEY = "orch-studio-lang";
-const DICTS: Record<Lang, Record<string, string>> = {
-  pt: { ...pt, ...overlayPt, ...apiErrorPt },
-  en: { ...en, ...overlayEn, ...apiErrorEn },
-  es: { ...es, ...overlayEs, ...apiErrorEs },
+
+const STORAGE_KEY = "orch-studio-lang";
+
+const DICTS: Record<Lang, Record<I18nKey, string>> = {
+  pt: catalogPt as Record<I18nKey, string>,
+  en: catalogEn,
+  es: catalogEs as Record<I18nKey, string>,
 };
 
 function initial(): Lang {
-  const saved = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
+  const saved = typeof localStorage !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
   if (saved === "pt" || saved === "en" || saved === "es") return saved;
-  const nav = typeof navigator !== "undefined" ? navigator.language.toLowerCase() : "en";
-  return nav.startsWith("pt") ? "pt" : nav.startsWith("es") ? "es" : "en";
+  const nav = typeof navigator !== "undefined" ? navigator.language.toLowerCase() : "";
+  if (nav.startsWith("pt")) return "pt";
+  if (nav.startsWith("es")) return "es";
+  if (nav.startsWith("en")) return "en";
+  return "pt";
 }
 
 let current: Lang = initial();
@@ -36,18 +40,18 @@ export function lang(): Lang {
 export function setLang(next: Lang): void {
   current = next;
   try {
-    localStorage.setItem(KEY, next);
+    localStorage.setItem(STORAGE_KEY, next);
   } catch {
     /* storage unavailable */
   }
   document.documentElement.lang = next === "pt" ? "pt-BR" : next;
 }
 
-/** t("{n} de {total} validados", { n: 1, total: 3 }) */
-export function t(message: string, vars?: Record<string, string | number>): string {
-  let text = DICTS[current][message] ?? message;
+/** Localize a catalog key; missing entries fall back to pt-BR, then English. */
+export function t(key: I18nKey | (string & {}), vars?: Record<string, string | number>): string {
+  const k = key as I18nKey;
+  let text = DICTS[current][k] ?? DICTS.pt[k] ?? catalogEn[k] ?? key;
   if (text.includes("|") && vars && typeof vars.n === "number") {
-    // "one|other", picked by the count
     const [one, other] = text.split("|");
     text = new Intl.PluralRules(locale()).select(vars.n) === "one" ? one! : (other ?? one!);
   }
@@ -58,7 +62,7 @@ export function locale(): string {
   return current === "pt" ? "pt-BR" : current === "es" ? "es" : "en-US";
 }
 
-/** Every cost in the studio: dollars with the plain symbol ($0,61 or $0.61), never "US$". */
+/** Every cost in the studio: dollars with the plain symbol ($0.61), never "US$". */
 export function money(value: number): string {
   return new Intl.NumberFormat(locale(), {
     style: "currency",

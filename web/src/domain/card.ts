@@ -623,16 +623,16 @@ export interface TileView {
   attention: boolean; // asks for a look: waiting for you, working, blocked
 }
 
-const LIVE_VERB: Record<string, string> = {
-  Read: "Lendo {x}",
-  Edit: "Editando {x}",
-  MultiEdit: "Editando {x}",
-  Write: "Escrevendo {x}",
-  Bash: "Rodando {x}",
-  Grep: "Buscando {x}",
-  Glob: "Buscando {x}",
-  WebFetch: "Consultando {x}",
-  WebSearch: "Pesquisando {x}",
+const LIVE_VERB: Record<string, import("../ui/i18n/index.ts").I18nKey> = {
+  Read: "ui.reading.2",
+  Edit: "ui.editing",
+  MultiEdit: "ui.editing",
+  Write: "ui.writing",
+  Bash: "ui.running",
+  Grep: "ui.searching",
+  Glob: "ui.searching",
+  WebFetch: "ui.fetching",
+  WebSearch: "ui.searching.the.web",
 };
 
 const baseName = (path: string) => (path.includes(" ") ? path : (path.split("/").pop() ?? path));
@@ -643,7 +643,7 @@ export function tileView(card: CardSummary): TileView {
   const phase: Text = { id: PHASE_LABEL[card.phase] };
   const taskContext: Text | null =
     f.task && (card.phase === "implement" || card.phase === "prompts")
-      ? { id: "{task} de {total}", vars: { task: f.task.id, total: f.task.total } }
+      ? { id: "ui.of.2", vars: { task: f.task.id, total: f.task.total } }
       : null;
   if (card.situation === "done") {
     return {
@@ -658,12 +658,12 @@ export function tileView(card: CardSummary): TileView {
     const status: Text =
       a?.event === "tool" && a.detail
         ? {
-            id: LIVE_VERB[a.tool ?? ""] ?? "Usando {x}",
+            id: LIVE_VERB[a.tool ?? ""] ?? "ui.using",
             vars: { x: LIVE_VERB[a.tool ?? ""] ? baseName(a.detail) : String(a.tool ?? "") },
           }
         : a?.event === "text" && a.text
           ? { id: a.text }
-          : { id: "Trabalhando em {skill}", vars: { skill: a?.skill ?? PHASE_LABEL[card.phase] } };
+          : { id: "ui.working.on", vars: { skill: a?.skill ?? PHASE_LABEL[card.phase] } };
     return { tone: "agent", attention: true, status, context: taskContext ?? phase };
   }
   if (card.situation === "blocked") {
@@ -671,7 +671,7 @@ export function tileView(card: CardSummary): TileView {
       tone: "bad",
       attention: true,
       context: taskContext ?? phase,
-      status: f.tests.failed ? { id: "{n} teste(s) falhando", vars: { n: f.tests.failed } } : { id: "Bloqueado" },
+      status: f.tests.failed ? { id: "ui.test.failing.tests.failing", vars: { n: f.tests.failed } } : { id: "ui.blocked.3" },
     };
   }
   const homolog = card.phase === "homolog" || card.phase === "production";
@@ -679,10 +679,10 @@ export function tileView(card: CardSummary): TileView {
     const d = pendingDecision(card);
     let status: Text = { id: d ? decisionLabel(d) : "Revisar e aprovar" };
     if (f.questions.open && card.gate?.choice === "approve")
-      status = { id: "Responder {n} dúvida(s)", vars: { n: f.questions.open } };
+      status = { id: "ui.answer.question.answer.questions", vars: { n: f.questions.open } };
     else if (d?.kind === "validate")
       status = {
-        id: "Validar {done} de {total} critérios",
+        id: "ui.validate.of.criteria",
         vars: { done: f.validation.done, total: f.validation.total },
       };
     return {
@@ -695,7 +695,7 @@ export function tileView(card: CardSummary): TileView {
   return {
     tone: homolog ? "homolog" : "ready",
     attention: false,
-    status: { id: "Continuar com os agentes" },
+    status: { id: "ui.continue.with.agents" },
     context: homolog && f.homolog ? { id: f.homolog } : (taskContext ?? phase),
   };
 }
@@ -728,8 +728,8 @@ export function blockNotice(card: Pick<CardDetail, "blocked" | "workflow">, live
       resetsAt: reset,
       detail: reason,
       title: reset
-        ? { id: "Limite de uso do Claude atingido; volta às {time}", vars: { time: reset } }
-        : { id: "Limite de uso do Claude atingido" },
+        ? { id: "ui.claude.usage.limit.reached.it.resets", vars: { time: reset } }
+        : { id: "ui.claude.usage.limit.reached" },
     };
   }
   if (/failed \d+ times/i.test(reason)) {
@@ -738,10 +738,10 @@ export function blockNotice(card: Pick<CardDetail, "blocked" | "workflow">, live
       kind: "failures",
       resetsAt: null,
       detail: failed?.error ?? reason,
-      title: { id: "O agente falhou {n} vezes seguidas", vars: { n: Number(times) } },
+      title: { id: "ui.the.agent.failed.times.in.a", vars: { n: Number(times) } },
     };
   }
-  return { kind: "other", resetsAt: null, detail: reason, title: { id: "Os agentes pararam" } };
+  return { kind: "other", resetsAt: null, detail: reason, title: { id: "ui.the.agents.stopped" } };
 }
 
 /** "Idempotente (Ana Souza, 2026-11-30)" → the answer, who and when. */

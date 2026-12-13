@@ -8,7 +8,7 @@ import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import type { CardReview, Layer, ReviewFinding, ReviewTest } from "../../../domain/review.ts";
-import { t as tr, when } from "../../i18n/index.ts";
+import { t, when } from "../../i18n/index.ts";
 import { useState } from "react";
 import { sameFile } from "../../components/diff.tsx";
 
@@ -29,7 +29,7 @@ export const STATUS_LABEL: Record<string, string> = {
   draft: "rascunho",
 };
 
-export const statusLabel = (s: string) => tr(STATUS_LABEL[s] ?? s);
+export const statusLabel = (s: string) => t(STATUS_LABEL[s] ?? s);
 
 export const testStatusTone = (status: string): StatusTone => {
   if (status === "passed") return "ok";
@@ -70,29 +70,31 @@ export function TestList({ tests }: { tests: ReviewTest[] }) {
     <DataTable className="border-0">
       <DataTableHead
         className="grid-cols-[100px_80px_minmax(0,1fr)_100px_1fr] normal-case"
-        columns={[tr("Teste"), tr("Nível"), tr("Cenário"), tr("Resultado"), ""]}
+        columns={[t("ui.test"), t("ui.level"), t("ui.scenario"), t("ui.result"), ""]}
       />
-      {tests.map((t) => (
-        <TestExpandRow key={t.id} t={t} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} />
+      {tests.map((row) => (
+        <TestExpandRow key={row.id} test={row} open={open === row.id} onToggle={() => setOpen(open === row.id ? null : row.id)} />
       ))}
     </DataTable>
   );
 }
 
-function TestExpandRow({ t, open, onToggle }: { t: ReviewTest; open: boolean; onToggle: () => void }) {
+function TestExpandRow({ test, open, onToggle }: { test: ReviewTest; open: boolean; onToggle: () => void }) {
   return (
     <div className="border-t border-line first:border-t-0">
       <DataTableRow
         className="grid-cols-[100px_80px_minmax(0,1fr)_100px_24px] min-h-[48px]"
-        onClick={t.log ? onToggle : undefined}
+        onClick={test.log ? onToggle : undefined}
       >
-        <span className="font-mono text-xs text-faint">{t.id}</span>
-        <span className="text-xs text-muted">{t.level ? tr(LEVEL_LABEL[t.level] ?? t.level.toUpperCase()) : "—"}</span>
-        <span className="truncate text-[13px] text-text">{t.scenario}</span>
-        <StatusChip tone={testStatusTone(t.status)} noBar>
-          {statusLabel(t.status)}
+        <span className="font-mono text-xs text-faint">{test.id}</span>
+        <span className="text-xs text-muted">
+          {test.level ? t(LEVEL_LABEL[test.level] ?? test.level.toUpperCase()) : "—"}
+        </span>
+        <span className="truncate text-[13px] text-text">{test.scenario}</span>
+        <StatusChip tone={testStatusTone(test.status)} noBar>
+          {statusLabel(test.status)}
         </StatusChip>
-        {t.log ? (
+        {test.log ? (
           <span className="grid place-items-center text-faint">
             <DsIcon name={open ? "chevdown" : "chev"} size={14} />
           </span>
@@ -100,9 +102,9 @@ function TestExpandRow({ t, open, onToggle }: { t: ReviewTest; open: boolean; on
           <span />
         )}
       </DataTableRow>
-      {open && t.log && <CodeLog>{t.log}</CodeLog>}
-      {(t.suite || t.ranAt) && (
-        <div className="px-4 pb-2 text-[11.5px] text-faint">{[t.suite, when(t.ranAt)].filter(Boolean).join(" · ")}</div>
+      {open && test.log && <CodeLog>{test.log}</CodeLog>}
+      {(test.suite || test.ranAt) && (
+        <div className="px-4 pb-2 text-[11.5px] text-faint">{[test.suite, when(test.ranAt)].filter(Boolean).join(" · ")}</div>
       )}
     </div>
   );
@@ -120,7 +122,7 @@ export function FindingList({
   return (
     <div className="flex flex-col gap-3">
       {findings.length > 0 && (
-        <Panel title={tr("Achados")} icon="bug" className="[&>div:last-child]:p-0">
+        <Panel title={t("ui.findings")} icon="bug" className="[&>div:last-child]:p-0">
           {findings.map((f) => (
             <div
               key={f.id}
@@ -140,7 +142,7 @@ export function FindingList({
                   type="button"
                   className="shrink-0 border-0 bg-transparent font-mono text-xs text-agent hover:underline"
                   onClick={() => onOpen(f)}
-                  title={tr("Ver na revisão guiada")}
+                  title={t("ui.view.in.the.guided.review")}
                 >
                   {f.file}
                   {f.line ? `:${f.line}` : ""}
@@ -151,7 +153,7 @@ export function FindingList({
         </Panel>
       )}
       {issues.length > 0 && (
-        <Panel title={tr("Análise estática")} icon="alert" className="[&>div:last-child]:p-0">
+        <Panel title={t("ui.static.analysis")} icon="alert" className="[&>div:last-child]:p-0">
           {issues.map((i, n) => (
             <button
               key={n}
@@ -180,7 +182,7 @@ export function CommitList({ commits }: { commits: CardReview["commits"] }) {
     <DataTable>
       <DataTableHead
         className="grid-cols-[72px_minmax(0,1fr)_auto_auto] normal-case"
-        columns={[tr("Hash"), tr("Mensagem"), tr("Refs"), tr("Quando")]}
+        columns={[t("ui.hash"), t("ui.message"), t("ui.refs"), t("ui.when")]}
       />
       {commits.map((c) => (
         <DataTableRow key={c.short} className="grid-cols-[72px_minmax(0,1fr)_auto_auto] min-h-[44px]">

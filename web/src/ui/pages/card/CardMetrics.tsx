@@ -1,4 +1,4 @@
-import { money, t as tr } from "../../i18n/index.ts";
+import { money, t } from "../../i18n/index.ts";
 import type { CardDetail, Screen } from "../../../domain/card.ts";
 import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
 
@@ -16,36 +16,36 @@ export function CardMetrics({ card, screen }: { card: CardDetail; screen: Screen
     return (
       <div className="card-metrics">
         <KpiCard
-          label={tr("Achados abertos")}
+          label={t("ui.open.findings.2")}
           value={String(openFindings)}
           sub={
             card.findings.length
-              ? tr("{done} de {total} resolvidos no code review", { done: resolved, total: card.findings.length })
-              : tr("nenhum achado registrado")
+              ? t("ui.of.resolved.in.code.review", { done: resolved, total: card.findings.length })
+              : t("ui.no.findings.recorded")
           }
           tone="bad"
           icon="bug"
         />
         <KpiCard
-          label={tr("Testes")}
-          value={tr("{done} de {total}", { done: passed, total: card.tests.length })}
+          label={t("ui.tests")}
+          value={t("ui.of", { done: passed, total: card.tests.length })}
           sub={
-            card.tests.some((t) => t.result === "failed") ? tr("há casos falhando") : tr("unit e integration passando")
+            card.tests.some((t) => t.result === "failed") ? t("ui.there.are.failing.cases") : t("ui.unit.and.integration.passing")
           }
           tone={passed === card.tests.length && passed ? "ok" : "you"}
           icon="testtube"
         />
         <KpiCard
-          label={tr("Rastreio")}
-          value={tr("{done} de {total}", { done: covered, total: card.criteria.length })}
-          sub={tr("critérios com teste aprovado")}
+          label={t("ui.traceability")}
+          value={t("ui.of", { done: covered, total: card.criteria.length })}
+          sub={t("ui.criteria.with.passing.test")}
           tone={covered === card.criteria.length && covered ? "ok" : "you"}
           icon="target"
         />
         <KpiCard
-          label={tr("Custo de IA")}
+          label={t("ui.ai.cost")}
           value={money(card.cost)}
-          sub={tr("{n} atividades", { n: card.facts.activities })}
+          sub={t("ui.activities.2", { n: card.facts.activities })}
           tone="neutral"
           icon="coin"
         />
@@ -56,16 +56,16 @@ export function CardMetrics({ card, screen }: { card: CardDetail; screen: Screen
   return (
     <div className="card-metrics">
       <KpiCard
-        label={tr("Testes")}
-        value={tr("{done} de {total}", { done: passed, total: card.tests.length })}
-        sub={tr("passando")}
+        label={t("ui.tests")}
+        value={t("ui.of", { done: passed, total: card.tests.length })}
+        sub={t("ui.passing")}
         tone={passed === card.tests.length && passed ? "ok" : "you"}
         icon="testtube"
       />
       <KpiCard
-        label={tr("Custo de IA")}
+        label={t("ui.ai.cost")}
         value={money(card.cost)}
-        sub={tr("{n} atividades", { n: card.facts.activities })}
+        sub={t("ui.activities.2", { n: card.facts.activities })}
         tone="neutral"
         icon="coin"
       />

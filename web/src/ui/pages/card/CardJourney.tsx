@@ -1,4 +1,4 @@
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import {
   journey,
   PHASE_SCREEN,
@@ -23,14 +23,14 @@ function stepTone(card: CardDetail, state: PhaseState): StatusTone {
 }
 
 function stepSub(card: CardDetail, state: PhaseState, reachable: boolean): string {
-  if (state === "done") return tr("concluída");
+  if (state === "done") return t("ui.done.3");
   if (state === "current") {
-    if (card.running || card.situation === "agent") return tr("agente");
-    if (card.situation === "you") return tr("espera você");
-    if (card.situation === "blocked") return tr("bloqueado");
-    return tr("etapa atual");
+    if (card.running || card.situation === "agent") return t("ui.agent.2");
+    if (card.situation === "you") return t("ui.waiting.for.you");
+    if (card.situation === "blocked") return t("ui.blocked.2");
+    return t("ui.current.step");
   }
-  return reachable ? tr("rascunho escrito") : tr("a seguir");
+  return reachable ? t("ui.draft.written") : t("ui.up.next");
 }
 
 export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail; step: PhaseKey | null }) {
@@ -40,14 +40,14 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
   const here = step ? stepOfPhase(step) : null;
 
   return (
-    <nav className="card-journey" aria-label={tr("Etapas do card")}>
+    <nav className="card-journey" aria-label={t("ui.card.steps")}>
       <div
         className="card-journey-grid"
         style={{ gridTemplateColumns: `repeat(${Math.max(visible.length, 1)}, minmax(0, 1fr))` }}
       >
         {visible.map((s) => {
           const on = s.key === here;
-          const label = tr(STEP_LABEL[s.key]);
+          const label = t(STEP_LABEL[s.key]);
           const reachable = s.phases.some((p) => stepReachable(card, p));
           const tone = stepTone(card, s.state);
           const col = STATUS_TONE[tone].dot;
@@ -99,7 +99,7 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
               className={`card-journey-step card-journey-step--locked ${on ? "card-journey-step--on" : ""}`}
               aria-disabled="true"
               data-hint={label}
-              data-hint-sub={tr("O card ainda não chegou nesta etapa")}
+              data-hint-sub={t("ui.the.card.hasn.t.reached.this")}
             >
               {body}
             </span>
@@ -107,8 +107,8 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
         })}
       </div>
       {skipped.length > 0 && (
-        <span className="card-journey-skipped" data-hint={skipped.map((s) => tr(STEP_LABEL[s.key])).join(", ")}>
-          {tr("{n} etapa(s) não se aplicam a {type}", { n: skipped.length, type: card.type })}
+        <span className="card-journey-skipped" data-hint={skipped.map((s) => t(STEP_LABEL[s.key])).join(", ")}>
+          {t("ui.step.doesn.t.apply.to.a", { n: skipped.length, type: card.type })}
         </span>
       )}
     </nav>

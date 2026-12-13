@@ -1,4 +1,4 @@
-import { money, t as tr } from "../i18n/index.ts";
+import { money, t } from "../i18n/index.ts";
 import {
   useEffect,
   useLayoutEffect,
@@ -75,7 +75,7 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
     if (id) setActive(id);
     navigate(href.terminal());
   };
-  const nameOf = (pid: string) => (pid ? (projects.find((p) => p.id === pid)?.name ?? pid) : tr("Pasta pessoal"));
+  const nameOf = (pid: string) => (pid ? (projects.find((p) => p.id === pid)?.name ?? pid) : t("ui.home.folder"));
 
   const open = async (body: OpenTerminalBody) => {
     setPicking(false);
@@ -108,10 +108,10 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
     <div className="page term-page">
       <div className="term-head">
         <div className="col" style={{ gap: 2, flex: 1 }}>
-          <h1>{tr("Terminal")}</h1>
+          <h1>{t("ui.terminal")}</h1>
           <span className="muted">
-            {tr(
-              "Shells na sua pasta pessoal, nos projetos e nos cards, e o Claude Code, em abas. Continuam rodando quando você troca de tela.",
+            {t(
+              "ui.shells.in.your.home.folder.projects",
             )}
           </span>
         </div>
@@ -120,33 +120,33 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
             type="button"
             className="btn"
             onClick={() => toTerminals()}
-            data-hint={tr("Terminais")}
-            data-hint-sub={tr("Volta para os terminais abertos")}
+            data-hint={t("ui.terminals.2")}
+            data-hint-sub={t("ui.back.to.the.open.terminals")}
           >
             <Icon name="terminal" size={15} />
-            {tr("Terminais")}
+            {t("ui.terminals.2")}
           </button>
         ) : (
           <button
             type="button"
             className="btn"
             onClick={() => toJournal()}
-            data-hint={tr("Journal")}
-            data-hint-sub={tr("O que você rodou nos terminais e o que os agentes rodaram nos cards")}
+            data-hint={t("ui.journal")}
+            data-hint-sub={t("ui.what.you.ran.in.the.terminals")}
           >
             <Icon name="journal" size={15} />
-            {tr("Journal")}
+            {t("ui.journal")}
           </button>
         )}
         <button
           type="button"
           className="btn primary glow"
           onClick={() => setPicking(true)}
-          data-hint={tr("Novo terminal")}
-          data-hint-sub={tr("Na pasta pessoal, num projeto ou num card")}
+          data-hint={t("ui.new.terminal")}
+          data-hint-sub={t("ui.in.your.home.folder.a.project")}
         >
           <Icon name="plus" size={16} stroke={2.2} />
-          {tr("Novo terminal")}
+          {t("ui.new.terminal")}
         </button>
       </div>
 
@@ -154,12 +154,12 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
         <div className="card">
           <Empty
             icon="terminal"
-            title={tr("O terminal precisa de macOS ou Linux")}
-            text={tr("No Windows, use o terminal do sistema: o journal mostra o que os agentes rodaram.")}
+            title={t("ui.the.terminal.needs.macos.or.linux")}
+            text={t("ui.on.windows.use.the.system.terminal")}
           />
         </div>
       ) : journal ? (
-        <section className="term-area journal-area" aria-label={tr("Journal")}>
+        <section className="term-area journal-area" aria-label={t("ui.journal")}>
           <div className="term-panel">
             <JournalView
               term={term}
@@ -171,32 +171,32 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
           </div>
         </section>
       ) : (
-        <section className="term-area" aria-label={tr("Terminais")}>
-          <div className="term-tabs" role="tablist" aria-label={tr("Terminais abertos")}>
-            {list.map((t) => (
+        <section className="term-area" aria-label={t("ui.terminals.2")}>
+          <div className="term-tabs" role="tablist" aria-label={t("ui.open.terminals")}>
+            {list.map((term) => (
               <div
-                key={t.id}
+                key={term.id}
                 role="tab"
-                aria-selected={showing === t.id}
-                className={`term-tab ${showing === t.id ? "on" : ""}`}
-                onClick={() => setActive(t.id)}
+                aria-selected={showing === term.id}
+                className={`term-tab ${showing === term.id ? "on" : ""}`}
+                onClick={() => setActive(term.id)}
                 onAuxClick={(e) => {
-                  if (e.button === 1) ask(t);
+                  if (e.button === 1) ask(term);
                 }}
               >
-                {hub.running(t.id) && t.title.startsWith("Claude") && <span className="term-live" />}
-                <Icon name={kindIcon(t)} size={13} />
-                <span className="term-tab-title" title={t.cwd}>
-                  {t.title}
+                {hub.running(term.id) && term.title.startsWith("Claude") && <span className="term-live" />}
+                <Icon name={kindIcon(term)} size={13} />
+                <span className="term-tab-title" title={term.cwd}>
+                  {term.title}
                 </span>
-                {!hub.running(t.id) && <span className="term-ended">{tr("encerrado")}</span>}
+                {!hub.running(term.id) && <span className="term-ended">{t("ui.ended.3")}</span>}
                 <button
                   type="button"
                   className="term-x"
-                  aria-label={tr("Fechar {name}", { name: t.title })}
+                  aria-label={t("ui.close.4", { name: term.title })}
                   onClick={(e) => {
                     e.stopPropagation();
-                    ask(t);
+                    ask(term);
                   }}
                 >
                   <Icon name="close" size={11} />
@@ -206,9 +206,9 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
             <button
               type="button"
               className="term-plus"
-              aria-label={tr("Novo terminal")}
-              data-hint={tr("Novo terminal")}
-              data-hint-sub={tr("Na pasta pessoal, num projeto ou num card")}
+              aria-label={t("ui.new.terminal")}
+              data-hint={t("ui.new.terminal")}
+              data-hint-sub={t("ui.in.your.home.folder.a.project")}
               onClick={() => setPicking(true)}
             >
               <Icon name="plus" size={15} />
@@ -233,25 +233,25 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
                   <span className="spacer" />
                   <BarButton
                     icon="stop"
-                    label={tr("Parar o comando (Ctrl+C)")}
+                    label={t("ui.stop.the.command.ctrl.c")}
                     onClick={() => hub.interrupt(current.id)}
                     disabled={!hub.running(current.id)}
                   />
-                  <BarButton icon="plus" label={tr("Novo terminal nesta pasta")} onClick={() => void again(current)} />
+                  <BarButton icon="plus" label={t("ui.new.terminal.in.this.folder")} onClick={() => void again(current)} />
                   <BarButton
                     icon="split"
-                    label={split ? tr("Juntar") : tr("Dividir lado a lado")}
+                    label={split ? t("ui.unsplit") : t("ui.split.side.by.side")}
                     on={!!split}
                     onClick={() => setSplit(split ? null : (list.find((t) => t.id !== current.id)?.id ?? null))}
                     disabled={!split && list.length < 2}
                   />
                   <BarButton
                     icon="journal"
-                    label={tr("Journal deste terminal")}
+                    label={t("ui.this.terminal.s.journal")}
                     onClick={() => toJournal(current.id)}
                   />
                   <span className="term-sep" />
-                  <BarButton icon="close" label={tr("Fechar o terminal")} onClick={() => ask(current)} />
+                  <BarButton icon="close" label={t("ui.close.the.terminal.2")} onClick={() => ask(current)} />
                 </div>
                 <div className={`term-body ${split ? "split" : ""}`}>
                   <TerminalView
@@ -268,7 +268,7 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
                         <select
                           className="select"
                           value={split}
-                          aria-label={tr("Terminal ao lado")}
+                          aria-label={t("ui.terminal.beside")}
                           onChange={(e) => setSplit(e.target.value)}
                         >
                           {list
@@ -289,12 +289,12 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
               <div className="term-empty">
                 <Empty
                   icon="terminal"
-                  title={tr("Nenhum terminal aberto")}
-                  text={tr("Abra um shell na sua pasta pessoal, num projeto ou na pasta de um card.")}
+                  title={t("ui.no.terminal.open")}
+                  text={t("ui.open.a.shell.in.your.home")}
                   action={
                     <button className="btn primary" onClick={() => setPicking(true)}>
                       <Icon name="plus" size={16} stroke={2.2} />
-                      {tr("Novo terminal")}
+                      {t("ui.new.terminal")}
                     </button>
                   }
                 />
@@ -306,22 +306,22 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
       {picking && <OpenTerminal onPick={open} onClose={() => setPicking(false)} />}
       {closing && (
         <Dialog
-          title={tr("Encerrar o terminal?")}
+          title={t("ui.close.the.terminal")}
           icon={<Icon name="terminal" />}
           onClose={() => setClosing(null)}
           footer={
             <>
               <button className="btn ghost spacer" onClick={() => setClosing(null)}>
-                {tr("Cancelar")}
+                {t("ui.cancel")}
               </button>
               <button className="btn danger" onClick={() => void close(closing)}>
-                {tr("Encerrar e fechar")}
+                {t("ui.terminate.and.close")}
               </button>
             </>
           }
         >
           <p className="muted" style={{ margin: 0 }}>
-            {tr("Fechar encerra o shell e o que estiver rodando nele. O journal continua com os comandos.")}
+            {t("ui.closing.ends.the.shell.and.whatever")}
           </p>
           <span className="mono faint" style={{ fontSize: 12.5 }}>
             {shortPath(closing.cwd)} · {closing.title}
@@ -438,7 +438,7 @@ function TerminalView({
       ref={box}
       tabIndex={0}
       role="textbox"
-      aria-label={tr("Terminal")}
+      aria-label={t("ui.terminal")}
       aria-multiline="true"
       onKeyDown={key}
       onPaste={(e) => {
@@ -563,8 +563,8 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
       .map((c) => ({
         icon: "card" as IconName,
         title: `#${c.id} ${c.title}`,
-        hint: stage.then === "folder" ? c.dir : tr("Claude Code na raiz, com este card"),
-        group: tr("Escolha o card"),
+        hint: stage.then === "folder" ? c.dir : t("ui.claude.code.at.the.root.with"),
+        group: t("ui.pick.the.card"),
         pick: () =>
           onPick(
             stage.then === "folder"
@@ -577,32 +577,32 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
       icon: "folder" as IconName,
       title: p.name,
       hint: shortPath(p.path),
-      group: tr("Escolha o projeto"),
+      group: t("ui.choose.the.project"),
       pick: () => inProject(p.id, stage.then),
     }));
   } else {
     items = [
       {
         icon: "home",
-        title: tr("Pasta pessoal"),
+        title: t("ui.home.folder"),
         hint: "~",
-        group: tr("Novo terminal"),
+        group: t("ui.new.terminal"),
         pick: () => onPick({ where: "home" }),
       },
       ...all.map((p) => ({
         icon: "folder" as IconName,
         title: p.name,
-        hint: shortPath(p.path) + (p.initialized ? "" : ` · ${tr("ainda não iniciado")}`),
-        group: tr("Projetos"),
+        hint: shortPath(p.path) + (p.initialized ? "" : ` · ${t("ui.not.started.yet.2")}`),
+        group: t("ui.projects"),
         pick: () => onPick({ project: p.id, where: "project" }),
       })),
       ...(projects.length
         ? [
             {
               icon: "card" as IconName,
-              title: tr("Pasta de um card…"),
-              hint: tr("a pasta do card em specs/"),
-              group: tr("Projetos"),
+              title: t("ui.a.card.s.folder"),
+              hint: t("ui.the.card.s.folder.in.specs"),
+              group: t("ui.projects"),
               pick: () => askProject("folder"),
             },
           ]
@@ -611,9 +611,9 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
         ? [
             {
               icon: "sparkle" as IconName,
-              title: tr("Claude Code em um projeto…"),
-              hint: tr("o claude na raiz do projeto"),
-              group: tr("Com o agente"),
+              title: t("ui.claude.code.in.a.project"),
+              hint: t("ui.claude.at.the.project.root"),
+              group: t("ui.with.the.agent"),
               pick: () => askProject("claude"),
             },
           ]
@@ -622,23 +622,23 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
         ? [
             {
               icon: "sparkle" as IconName,
-              title: tr("Claude Code com um card…"),
-              hint: tr("o claude na raiz, marcado com o card no journal"),
-              group: tr("Com o agente"),
+              title: t("ui.claude.code.with.a.card"),
+              hint: t("ui.claude.at.the.root.tagged.with"),
+              group: t("ui.with.the.agent"),
               pick: () => askProject("claude-card"),
             },
             {
               icon: "pulse" as IconName,
               title: "orch doctor",
-              hint: tr("verifica a máquina e o projeto"),
-              group: tr("Comandos do orch"),
+              hint: t("ui.checks.the.machine.and.the.project"),
+              group: t("ui.orch.commands"),
               pick: () => askProject("doctor"),
             },
             {
               icon: "refresh" as IconName,
               title: "orch status",
-              hint: tr("onde está cada card e o que espera você"),
-              group: tr("Comandos do orch"),
+              hint: t("ui.where.each.card.is.and.what"),
+              group: t("ui.orch.commands"),
               pick: () => askProject("status"),
             },
           ]
@@ -669,7 +669,7 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
     } else if (e.key === "Backspace" && !query && stage) back();
   };
   const placeholder =
-    stage?.kind === "card" ? tr("Buscar card…") : stage ? tr("Buscar projeto…") : tr("Abrir um terminal em…");
+    stage?.kind === "card" ? t("ui.search.card") : stage ? t("ui.search.project.2") : t("ui.open.a.terminal.in");
   let group = "";
   return (
     <div
@@ -678,7 +678,7 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="cmd-pal-dialog term-palette" role="dialog" aria-label={tr("Abrir um terminal em…")}>
+      <div className="cmd-pal-dialog term-palette" role="dialog" aria-label={t("ui.open.a.terminal.in")}>
         <div className="cmd-pal-head">
           <Icon name="search" size={15} />
           <input
@@ -727,18 +727,18 @@ function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody) => vo
           })}
           {stage?.kind === "card" && cards === null && (
             <div className="faint" style={{ padding: 14 }}>
-              <Icon name="spinner" size={13} className="spin" /> {tr("Carregando…")}
+              <Icon name="spinner" size={13} className="spin" /> {t("ui.loading")}
             </div>
           )}
           {!shown.length && !(stage?.kind === "card" && cards === null) && (
             <div className="faint" style={{ padding: 14 }}>
-              {stage?.kind === "card" ? tr("Nenhum card aberto") : tr("Nada encontrado")}
+              {stage?.kind === "card" ? t("ui.no.open.card") : t("ui.nothing.found")}
             </div>
           )}
         </div>
         <div className="cmd-pal-foot">
-          <span className="kbd">↑↓</span> {tr("mover")} <span className="kbd">↵</span> {tr("abrir")}{" "}
-          <span className="kbd">esc</span> {stage ? tr("voltar") : tr("fechar")}
+          <span className="kbd">↑↓</span> {t("ui.move")} <span className="kbd">↵</span> {t("ui.open.2")}{" "}
+          <span className="kbd">esc</span> {stage ? t("ui.back.2") : t("ui.close.3")}
         </div>
       </div>
     </div>
@@ -818,21 +818,21 @@ function JournalView({
           type="button"
           className="journal-back"
           onClick={onClose}
-          data-hint={tr("Voltar aos terminais")}
+          data-hint={t("ui.back.to.the.terminals")}
           data-hint-sub="Esc"
         >
           <Icon name="back" size={14} />
-          {tr("Terminais")}
+          {t("ui.terminals.2")}
         </button>
         <span className="faint">/</span>
-        <b>{tr("Journal")}</b>
+        <b>{t("ui.journal")}</b>
         {term && (
           <span className="chip journal-term">
             {`term-${term}`}
             <button
               type="button"
-              aria-label={tr("Ver todos os terminais")}
-              data-hint={tr("Ver todos os terminais")}
+              aria-label={t("ui.show.every.terminal")}
+              data-hint={t("ui.show.every.terminal")}
               onClick={() => onFilterTerm(null)}
             >
               <Icon name="close" size={11} />
@@ -841,7 +841,7 @@ function JournalView({
         )}
         <span className="spacer" />
         <label className="pill-select sm">
-          <span className="sr-only">{tr("Projeto")}</span>
+          <span className="sr-only">{t("ui.project.3")}</span>
           <select
             value={project}
             onChange={(e) => {
@@ -850,7 +850,7 @@ function JournalView({
               setRows(null);
             }}
           >
-            <option value="">{tr("Todos os projetos")}</option>
+            <option value="">{t("ui.all.projects")}</option>
             {projectsIn.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -860,9 +860,9 @@ function JournalView({
           <Icon name="down" size={13} />
         </label>
         <label className="pill-select sm">
-          <span className="sr-only">{tr("Card")}</span>
+          <span className="sr-only">{t("ui.card.2")}</span>
           <select value={card} onChange={(e) => setCard(e.target.value)}>
-            <option value="">{tr("Todos os cards")}</option>
+            <option value="">{t("ui.all.cards")}</option>
             {cards.map((c) => (
               <option key={c} value={c}>
                 #{c}
@@ -872,38 +872,38 @@ function JournalView({
           <Icon name="down" size={13} />
         </label>
         <label className="pill-select sm">
-          <span className="sr-only">{tr("Quem")}</span>
+          <span className="sr-only">{t("ui.who")}</span>
           <select value={who} onChange={(e) => setWho(e.target.value)}>
-            <option value="">{tr("Desenvolvedores e agentes")}</option>
-            <option value="developer">{tr("Desenvolvedores")}</option>
-            <option value="agent">{tr("Agentes")}</option>
+            <option value="">{t("ui.developers.and.agents")}</option>
+            <option value="developer">{t("ui.developers")}</option>
+            <option value="agent">{t("ui.agents.2")}</option>
           </select>
           <Icon name="down" size={13} />
         </label>
         <span className="faint" style={{ fontSize: 12 }}>
-          {tr("Mais recentes primeiro")}
+          {t("ui.newest.first")}
         </span>
         <span className="term-sep" />
-        <BarButton icon="close" label={tr("Fechar o journal")} onClick={onClose} />
+        <BarButton icon="close" label={t("ui.close.the.journal")} onClick={onClose} />
       </div>
       <div className="journal-body">
-        <div className="journal-table" role="table" aria-label={tr("Journal")}>
+        <div className="journal-table" role="table" aria-label={t("ui.journal")}>
           <div className="journal-row head" role="row">
-            <span role="columnheader">{tr("Quando")}</span>
-            <span role="columnheader">{tr("Quem")}</span>
-            <span role="columnheader">{tr("Comando")}</span>
-            <span role="columnheader">{tr("Resultado")}</span>
-            <span role="columnheader">{tr("Card e projeto")}</span>
-            <span role="columnheader">{tr("Origem")}</span>
+            <span role="columnheader">{t("ui.when")}</span>
+            <span role="columnheader">{t("ui.who")}</span>
+            <span role="columnheader">{t("ui.command")}</span>
+            <span role="columnheader">{t("ui.result")}</span>
+            <span role="columnheader">{t("ui.card.and.project")}</span>
+            <span role="columnheader">{t("ui.origin")}</span>
           </div>
           {rows === null ? (
             <div className="faint" style={{ padding: 16 }}>
-              <Icon name="spinner" size={13} className="spin" /> {tr("Carregando…")}
+              <Icon name="spinner" size={13} className="spin" /> {t("ui.loading")}
             </div>
           ) : !shown.length ? (
             <div className="faint" style={{ padding: 16 }}>
-              {tr(
-                "Nada no journal ainda: os comandos aparecem aqui quando você aperta Enter num terminal ou um agente termina uma etapa.",
+              {t(
+                "ui.nothing.in.the.journal.yet.commands",
               )}
             </div>
           ) : (
@@ -928,7 +928,7 @@ function JournalView({
                 <span role="cell" className="row" style={{ gap: 8, flexWrap: "nowrap", minWidth: 0 }}>
                   <span className={`journal-who ${r.who}`}>{r.who === "agent" ? "AG" : initialsOf(r.name)}</span>
                   <span className="ellipsis">
-                    {r.who === "agent" ? tr("agente · {model}", { model: r.name || "—" }) : r.name || tr("você")}
+                    {r.who === "agent" ? t("ui.agent", { model: r.name || "—" }) : r.name || t("ui.you")}
                   </span>
                 </span>
                 <span role="cell" className="col" style={{ minWidth: 0 }}>
@@ -956,7 +956,7 @@ function JournalView({
                     <span className="faint">—</span>
                   )}
                   <span className="faint ellipsis" style={{ fontSize: 11.5 }}>
-                    {r.projectName || (r.project ? "" : tr("pasta pessoal"))}
+                    {r.projectName || (r.project ? "" : t("ui.home.folder.2"))}
                   </span>
                 </span>
                 <span role="cell" className="muted" style={{ fontSize: 12.5 }}>
@@ -974,7 +974,7 @@ function JournalView({
         })()}
       </div>
       <div className="journal-foot faint">
-        {tr("{n} linha(s) · clique numa linha para ver o detalhe", { n: shown.length })}
+        {t("ui.row.s.click.a.row.to", { n: shown.length })}
       </div>
     </div>
   );
@@ -983,8 +983,8 @@ function JournalView({
 const rowKey = (r: JournalRow) => `${r.ts}|${r.origin}|${r.terminal}|${r.card}|${r.command}`;
 
 function resultLabel(r: JournalRow) {
-  if (r.origin === "decision") return tr("Decidido");
-  return r.result === "ok" ? tr("Terminou") : r.result === "failed" ? tr("Falhou") : tr("Enviado");
+  if (r.origin === "decision") return t("ui.decided");
+  return r.result === "ok" ? t("ui.done.6") : r.result === "failed" ? t("ui.failed.3") : t("ui.sent");
 }
 
 function fullTime(ts: string) {
@@ -1011,14 +1011,14 @@ function duration(seconds: number | null) {
 /** How the model was chosen, from the rule the run recorded (domain/models.py). */
 function ruleLabel(rule: string) {
   if (!rule) return "";
-  if (rule === "run") return tr("escolhido nesta execução");
-  if (rule.endsWith(":fixed")) return tr("fixo");
-  if (rule.startsWith("mine:skill") || rule.startsWith("team:skill")) return tr("por etapa");
-  return tr("automático");
+  if (rule === "run") return t("ui.chosen.for.this.run");
+  if (rule.endsWith(":fixed")) return t("ui.fixed.4");
+  if (rule.startsWith("mine:skill") || rule.startsWith("team:skill")) return t("ui.per.step.2");
+  return t("ui.automatic.4");
 }
 
 const thousand = (n: number) =>
-  n >= 1000 ? tr("{n} mil", { n: (n / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) }) : String(n);
+  n >= 1000 ? t("ui.k", { n: (n / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) }) : String(n);
 
 function Fact({ label, value, mono, tone }: { label: string; value: ReactNode; mono?: boolean; tone?: string }) {
   return (
@@ -1049,11 +1049,11 @@ function JournalDetail({
   const open = row.terminal ? hub.list().some((t) => t.id === row.terminal) : false;
   const copy = () => {
     void navigator.clipboard?.writeText(row.command).then(
-      () => studio.toast("ok", tr("Comando copiado")),
-      () => studio.toast("error", tr("Não foi possível copiar")),
+      () => studio.toast("ok", t("ui.command.copied")),
+      () => studio.toast("error", t("ui.could.not.copy")),
     );
   };
-  const place = row.projectName || (row.project ? "" : tr("pasta pessoal"));
+  const place = row.projectName || (row.project ? "" : t("ui.home.folder.2"));
   let kind: string,
     title: string,
     facts: ReactNode,
@@ -1061,40 +1061,40 @@ function JournalDetail({
     actions: ReactNode;
   if (row.who === "agent") {
     const failed = row.result === "failed";
-    kind = row.origin === "suite" ? tr("Testes do agente") : tr("Etapa do agente");
+    kind = row.origin === "suite" ? t("ui.agent.tests") : t("ui.agent.step.2");
     title = row.command;
     const rule = ruleLabel(str("rule"));
     facts = (
       <>
         <Fact
-          label={tr("Resultado")}
+          label={t("ui.result")}
           value={
             <>
               <i className={`jd-dot ${failed ? "bad" : "ok"}`} />
-              {failed ? tr("Falhou") : tr("Terminou")}
+              {failed ? t("ui.failed.3") : t("ui.done.6")}
             </>
           }
           tone={failed ? "bad" : "ok"}
         />
-        <Fact label={tr("Começou")} value={fullTime(str("started"))} mono />
-        <Fact label={tr("Durou")} value={duration(row.seconds)} mono />
+        <Fact label={t("ui.started.2")} value={fullTime(str("started"))} mono />
+        <Fact label={t("ui.took")} value={duration(row.seconds)} mono />
         {row.name && (
           <Fact
-            label={tr("Modelo")}
+            label={t("ui.model")}
             value={`${row.name.charAt(0).toUpperCase()}${row.name.slice(1)}${rule ? ` · ${rule}` : ""}`}
           />
         )}
-        {row.cost ? <Fact label={tr("Custo")} value={money(row.cost)} mono /> : null}
+        {row.cost ? <Fact label={t("ui.cost.2")} value={money(row.cost)} mono /> : null}
         {num("tokensIn") + num("tokensOut") > 0 && (
           <Fact
-            label={tr("Tokens")}
-            value={tr("{in} entrada · {out} saída", { in: thousand(num("tokensIn")), out: thousand(num("tokensOut")) })}
+            label={t("ui.tokens.2")}
+            value={t("ui.in.out.2", { in: thousand(num("tokensIn")), out: thousand(num("tokensOut")) })}
             mono
           />
         )}
-        {num("cacheRead") > 0 && <Fact label={tr("Cache lido")} value={thousand(num("cacheRead"))} mono />}
-        {num("attempt") > 1 && <Fact label={tr("Tentativa")} value={String(num("attempt"))} mono />}
-        {num("repairs") > 0 && <Fact label={tr("Rodadas de correção")} value={String(num("repairs"))} mono />}
+        {num("cacheRead") > 0 && <Fact label={t("ui.cache.read")} value={thousand(num("cacheRead"))} mono />}
+        {num("attempt") > 1 && <Fact label={t("ui.attempt")} value={String(num("attempt"))} mono />}
+        {num("repairs") > 0 && <Fact label={t("ui.fix.rounds")} value={String(num("repairs"))} mono />}
       </>
     );
     if (failed && str("error")) note = <pre className="jd-error">{str("error")}</pre>;
@@ -1102,54 +1102,54 @@ function JournalDetail({
       row.card && row.project ? (
         <>
           <Link to={href.card(row.project, row.card)} className="btn primary">
-            {tr("Abrir o card")}
+            {t("ui.open.card")}
           </Link>
           <Link to={href.live(row.project, row.card)} className="btn">
-            {tr("Ver a execução")}
+            {t("ui.see.the.run")}
           </Link>
         </>
       ) : null;
   } else if (row.origin === "decision") {
-    kind = tr("Decisão");
+    kind = t("ui.decision");
     title = row.command;
     facts = (
       <>
-        <Fact label={tr("Quem")} value={row.name || "—"} />
-        <Fact label={tr("Quando")} value={fullTime(row.ts)} mono />
-        {str("artifact") && <Fact label={tr("Artefato")} value={str("artifact")} mono />}
-        {str("verdict") && <Fact label={tr("Veredito")} value={str("verdict")} />}
-        {str("environment") && <Fact label={tr("Ambiente")} value={str("environment")} />}
+        <Fact label={t("ui.who")} value={row.name || "—"} />
+        <Fact label={t("ui.when")} value={fullTime(row.ts)} mono />
+        {str("artifact") && <Fact label={t("ui.artifact")} value={str("artifact")} mono />}
+        {str("verdict") && <Fact label={t("ui.verdict")} value={str("verdict")} />}
+        {str("environment") && <Fact label={t("ui.environment")} value={str("environment")} />}
       </>
     );
     if (str("note")) note = <p className="jd-note">{str("note")}</p>;
     actions =
       row.card && row.project ? (
         <Link to={href.card(row.project, row.card)} className="btn primary">
-          {tr("Abrir o card")}
+          {t("ui.open.card")}
         </Link>
       ) : null;
   } else {
-    kind = tr("Comando seu");
+    kind = t("ui.your.command");
     title = row.command;
     facts = (
       <>
-        <Fact label={tr("Quando")} value={fullTime(row.ts)} mono />
-        <Fact label={tr("Quem")} value={row.name || tr("você")} />
-        <Fact label={tr("Onde")} value={<span title={row.where}>{shortPath(row.where)}</span>} mono />
+        <Fact label={t("ui.when")} value={fullTime(row.ts)} mono />
+        <Fact label={t("ui.who")} value={row.name || t("ui.you")} />
+        <Fact label={t("ui.where")} value={<span title={row.where}>{shortPath(row.where)}</span>} mono />
         {row.terminal && (
           <Fact
-            label={tr("Terminal")}
-            value={`term-${row.terminal} · ${open ? tr("aberto") : tr("encerrado")}`}
+            label={t("ui.terminal")}
+            value={`term-${row.terminal} · ${open ? t("ui.open.4") : t("ui.ended.3")}`}
             tone={open ? "ok" : undefined}
           />
         )}
-        {row.card && <Fact label={tr("Card")} value={`#${row.card}`} />}
+        {row.card && <Fact label={t("ui.card.2")} value={`#${row.card}`} />}
       </>
     );
     note = (
       <p className="jd-note">
-        {tr(
-          "O journal guarda o que você digitou e enviou com Enter. A saída fica só no terminal: nada que apareceu na tela é gravado em disco.",
+        {t(
+          "ui.the.journal.keeps.what.you.typed",
         )}
       </p>
     );
@@ -1163,33 +1163,33 @@ function JournalDetail({
         {open ? (
           <button type="button" className="btn primary" onClick={() => onTerminal(row.terminal)}>
             <Icon name="terminal" size={14} />
-            {tr("Ir para o terminal")}
+            {t("ui.go.to.the.terminal")}
           </button>
         ) : (
           <button
             type="button"
             className="btn primary"
             onClick={() => onNew(again)}
-            data-hint={tr("Novo terminal")}
-            data-hint-sub={tr("Na mesma pasta deste comando")}
+            data-hint={t("ui.new.terminal")}
+            data-hint-sub={t("ui.in.the.same.folder.as.this")}
           >
             <Icon name="plus" size={14} stroke={2.2} />
-            {tr("Novo terminal")}
+            {t("ui.new.terminal")}
           </button>
         )}
         <button type="button" className="btn" onClick={copy}>
           <Icon name="copy" size={14} />
-          {tr("Copiar comando")}
+          {t("ui.copy.command")}
         </button>
       </>
     );
   }
   return (
-    <aside className="journal-detail" aria-label={tr("Detalhe")}>
+    <aside className="journal-detail" aria-label={t("ui.detail")}>
       <div className="jd-head">
-        <b>{tr("Detalhe")}</b>
+        <b>{t("ui.detail")}</b>
         <span className="spacer" />
-        <BarButton icon="close" label={tr("Fechar o detalhe")} onClick={onClose} />
+        <BarButton icon="close" label={t("ui.close.the.detail")} onClick={onClose} />
       </div>
       <div className="jd-title">
         <span
@@ -1209,10 +1209,10 @@ function JournalDetail({
 }
 
 function origin(r: JournalRow) {
-  if (r.origin === "terminal") return tr("você, no terminal");
-  if (r.origin === "decision") return tr("decisão");
-  if (r.origin === "skill") return tr("etapa do agente");
-  if (r.origin === "suite") return tr("testes");
+  if (r.origin === "terminal") return t("ui.you.in.the.terminal");
+  if (r.origin === "decision") return t("ui.decision.2");
+  if (r.origin === "skill") return t("ui.agent.step");
+  if (r.origin === "suite") return t("ui.tests.2");
   return r.origin;
 }
 

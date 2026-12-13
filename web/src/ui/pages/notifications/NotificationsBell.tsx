@@ -8,7 +8,7 @@ import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { NotificationRow } from "../../../shared/ui/ds/notification-row.tsx";
 import { useStudio } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { useChromeStore } from "../../chrome-store.ts";
 
@@ -97,7 +97,7 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
     <div className="relative" ref={box} onClick={(e) => e.stopPropagation()}>
       <IconButton
         icon="bell"
-        label={`${tr("Notificações")}: ${badge.tip}`}
+        label={`${t("ui.notifications")}: ${badge.tip}`}
         kbd="G N"
         open={open}
         onClick={() => (open ? close() : setOpen(true))}
@@ -117,9 +117,9 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
         />
       ) : null}
       {open ? (
-        <div className="notif-popover" role="dialog" aria-label={tr("Notificações")}>
+        <div className="notif-popover" role="dialog" aria-label={t("ui.notifications")}>
           <div className="flex items-center gap-2">
-            <b className="flex-1 text-sm text-text">{tr("Notificações")}</b>
+            <b className="flex-1 text-sm text-text">{t("ui.notifications")}</b>
             {unread > 0 ? (
               <Button
                 variant="ghost"
@@ -128,7 +128,7 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
                 disabled={mark.isPending}
                 onClick={() => void mark.mutate({ all: true })}
               >
-                {tr("Marcar todas como lidas")}
+                {t("ui.mark.all.as.read")}
               </Button>
             ) : null}
           </div>
@@ -138,8 +138,8 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
                 <span className="grid size-9 place-items-center rounded-[10px] border border-line-2 bg-raised text-ok-ink">
                   <DsIcon name="check" size={18} />
                 </span>
-                <b className="text-[13.5px] text-text">{tr("Tudo em dia")}</b>
-                <span className="text-[12.5px] text-muted">{tr("Nenhuma decisão esperando você.")}</span>
+                <b className="text-[13.5px] text-text">{t("ui.all.caught.up")}</b>
+                <span className="text-[12.5px] text-muted">{t("ui.no.decision.waiting.for.you")}</span>
               </div>
             ) : (
               unreadItems
@@ -149,7 +149,7 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
           </div>
           <div className="flex items-center gap-2 border-t border-line pt-2.5">
             <span className="flex-1 text-xs text-faint">
-              {tr("{unread} não lida(s) de {total}", { unread, total: items.length })}
+              {t("ui.unread.of", { unread, total: items.length })}
             </span>
             <Button
               size={32}
@@ -158,7 +158,7 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
                 navigate(href.notifications());
               }}
             >
-              {tr("Ver todas")}
+              {t("ui.view.all")}
             </Button>
           </div>
         </div>

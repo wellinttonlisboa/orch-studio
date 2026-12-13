@@ -9,7 +9,7 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { useStudio, useStudioState } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { LiveSidebar } from "./LiveSidebar.tsx";
 import { LiveStatusStrip } from "./LiveStatusStrip.tsx";
 import { LiveTranscript } from "./LiveTranscript.tsx";
@@ -48,9 +48,9 @@ export function LivePage({ project, card }: { project: Project; card: CardDetail
   if (liveQ.isError && !items.length) {
     const msg = liveQ.error instanceof Error ? liveQ.error.message : String(liveQ.error);
     return (
-      <EmptyState icon="alert" title={tr("Não deu para carregar a execução")} text={msg}>
+      <EmptyState icon="alert" title={t("ui.could.not.load.the.run")} text={msg}>
         <Button variant="primary" onClick={() => void liveQ.refetch()}>
-          {tr("Tentar de novo")}
+          {t("ui.try.again")}
         </Button>
       </EmptyState>
     );
@@ -90,18 +90,18 @@ export function LivePage({ project, card }: { project: Project; card: CardDetail
         <div className="live-offline" role="status">
           <span className="live-pulse-dot live-pulse-dot--muted" aria-hidden />
           <span>
-            {tr("Sem conexão ao vivo")} — {tr("As atualizações voltam quando a conexão SSE restabelecer.")}
+            {t("ui.no.live.connection")} — {t("ui.live.updates.resume.when.the.sse")}
           </span>
         </div>
       )}
       {empty ? (
         <EmptyState
           icon="pulse"
-          title={tr("Nenhuma execução ainda")}
-          text={tr("Quando os agentes rodarem, cada passo aparece aqui em tempo real.")}
+          title={t("ui.no.runs.yet")}
+          text={t("ui.when.agents.run.each.step.shows")}
         >
           <Button variant="primary" icon="play" disabled={busy === "run"} onClick={() => void studio.run(pid, card.id)}>
-            {tr("Continuar com os agentes")}
+            {t("ui.continue.with.agents")}
           </Button>
         </EmptyState>
       ) : (

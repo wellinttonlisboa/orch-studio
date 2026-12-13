@@ -1,6 +1,6 @@
 // Refinement as a guided task: answer the open questions one at a time, then review what matters and approve.
 // The full feature.md stays one click away (reader or editor), but the screen shows only what needs doing.
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { NextStep } from "../components/next-step.tsx";
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
@@ -71,21 +71,21 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
     next = {
       icon: block.kind === "limit" ? "hourglass" : "alert",
       tone: "bad",
-      title: tr(block.title.id, block.title.vars),
+      title: t(block.title.id, block.title.vars),
       text:
         block.kind === "limit"
-          ? tr("Nada se perdeu: quando o limite voltar, tente de novo e o agente continua de onde parou.")
+          ? t("ui.nothing.was.lost.when.the.limit")
           : block.kind === "failures"
-            ? tr("Veja o que aconteceu ao vivo; depois tente de novo. Se for o caso, devolva com o que mudar.")
+            ? t("ui.see.what.happened.live.then.try")
             : block.detail,
       action: (
         <div className="row" style={{ gap: 8 }}>
           <Link className="btn" to={href.live(pid, card.id)}>
             <Icon name="play" size={13} />
-            {tr("Ver o que aconteceu")}
+            {t("ui.see.what.happened")}
           </Link>
           <button className="btn primary" disabled={busy === "retry"} onClick={() => studio.retry(pid, card.id)}>
-            {tr("Tentar de novo")}
+            {t("ui.try.again")}
           </button>
         </div>
       ),
@@ -94,12 +94,12 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
     next = {
       icon: "spinner",
       tone: "agent",
-      title: tr("O agente está refinando o card"),
-      text: tr("As dúvidas e o resumo aparecem aqui assim que ele terminar."),
+      title: t("ui.the.agent.is.refining.the.card"),
+      text: t("ui.questions.and.the.summary.show.here"),
       action: (
         <Link className="btn" to={href.live(pid, card.id)}>
           <Icon name="play" size={13} />
-          {tr("Ver ao vivo")}
+          {t("ui.watch.live")}
         </Link>
       ),
     };
@@ -107,14 +107,14 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
     next = {
       icon: "play",
       tone: "",
-      title: tr("O refinamento ainda não rodou"),
+      title: t("ui.refinement.hasn.t.run.yet"),
       text: card.facts.size.set
-        ? tr("O agente vai ler o card e o contexto que você deu, e devolver as dúvidas.")
-        : tr("O agente vai ler o card e o contexto que você deu, sugerir o tamanho e devolver as dúvidas."),
+        ? t("ui.the.agent.will.read.the.card")
+        : t("ui.the.agent.will.read.the.card.2"),
       action: (
         <button className="btn primary" disabled={busy === "run"} onClick={() => studio.run(pid, card.id)}>
           <Icon name="play" size={13} />
-          {tr("Começar o refinamento")}
+          {t("ui.start.refinement")}
         </button>
       ),
     };
@@ -122,42 +122,42 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
     next = {
       icon: "hourglass",
       tone: "",
-      title: tr("O refinamento ainda não começou"),
-      text: tr("Continue com os agentes para o card ser refinado."),
+      title: t("ui.refinement.hasn.t.started.yet"),
+      text: t("ui.continue.with.the.agents.to.refine"),
     };
   } else if (open.length) {
     next = {
       icon: "question",
       tone: "you",
-      title: tr("Responda {n} dúvida(s) para fechar o refinamento", { n: open.length }),
-      text: tr("Cada resposta muda o escopo ou o tamanho; depois você confere o resumo e aprova."),
+      title: t("ui.answer.question.to.close.refinement.answer", { n: open.length }),
+      text: t("ui.each.answer.shapes.scope.or.size"),
     };
   } else if (doc.status === "approved") {
     const now = card.phases.find((p) => p.state === "current");
     next = {
       icon: "check",
       tone: "ok",
-      title: tr("Refinamento aprovado"),
+      title: t("ui.refinement.approved"),
       text:
         card.situation === "done"
-          ? tr("O card já está em produção.")
+          ? t("ui.the.card.is.already.in.production")
           : now
-            ? tr("O card está agora em {phase}.", { phase: tr(PHASE_LABEL[now.key]) })
-            : tr("O card seguiu para a próxima etapa."),
+            ? t("ui.the.card.is.now.at", { phase: t(PHASE_LABEL[now.key]) })
+            : t("ui.the.card.moved.on.to.the"),
     };
   } else if (decision && here) {
     next = {
       icon: "check",
       tone: "you",
-      title: tr("Confira o resumo e aprove"),
-      text: tr("Se algo não estiver certo, devolva com o motivo: o agente refaz lendo o que você escreveu."),
+      title: t("ui.check.the.summary.and.approve"),
+      text: t("ui.if.something.is.off.send.it"),
     };
   } else {
     next = {
       icon: "check",
       tone: "",
-      title: tr("Dúvidas respondidas"),
-      text: tr("Continue com os agentes para o card ser refinado de novo com as respostas."),
+      title: t("ui.questions.answered"),
+      text: t("ui.continue.with.the.agents.to.refine.2"),
     };
   }
 
@@ -170,14 +170,14 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
           {!doc ? (
             <Empty
               icon="read"
-              title={tr("O refinamento ainda não começou")}
-              text={tr("O agente escreve este documento quando a etapa começar.")}
+              title={t("ui.refinement.hasn.t.started.yet")}
+              text={t("ui.the.agent.writes.this.document.when")}
             />
           ) : !card.facts.refined && !open.length ? (
             <Empty
               icon="hourglass"
-              title={tr("Nada para conferir ainda")}
-              text={tr("Quando o agente terminar o refinamento, aparecem aqui as dúvidas e o que conferir.")}
+              title={t("ui.nothing.to.check.yet")}
+              text={t("ui.when.the.agent.finishes.refinement.its")}
             />
           ) : open.length ? (
             <QuestionWizard pid={pid} card={card} questions={questions} approved={doc.status === "approved"} />
@@ -190,14 +190,14 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
           <section className="card pad col" style={{ gap: 10 }}>
             <h3 className="row" style={{ gap: 8 }}>
               <Icon name="check" size={14} />
-              {tr("Critérios de aceite")}
+              {t("ui.acceptance.criteria")}
               <span className="faint" style={{ fontWeight: 400, marginLeft: "auto", fontSize: 12 }}>
                 {card.criteria.length}
               </span>
             </h3>
             {card.criteria.length > 0 && (
               <span className="faint" style={{ fontSize: 12 }}>
-                {tr("O que cada critério garante:")}
+                {t("ui.what.each.criterion.guarantees")}
               </span>
             )}
             {card.criteria.map((c, i) => (
@@ -208,7 +208,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
             ))}
             {!card.criteria.length && (
               <span className="faint" style={{ fontSize: 12.5 }}>
-                {open.length ? tr("Os critérios aparecem depois das respostas.") : tr("Ainda sem critérios.")}
+                {open.length ? t("ui.criteria.show.up.after.your.answers") : t("ui.no.criteria.yet")}
               </span>
             )}
           </section>
@@ -219,8 +219,8 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
       {reading && doc && (
         <Dialog
           wide
-          title={card.type === "feature" ? tr("Card refinado") : tr("Diagnóstico")}
-          subtitle={tr("{n} palavras", { n: doc.words })}
+          title={card.type === "feature" ? t("ui.refined.card") : t("ui.diagnosis")}
+          subtitle={t("ui.words", { n: doc.words })}
           icon={<Icon name="read" />}
           onClose={() => setReading(false)}
         >
@@ -247,25 +247,25 @@ function DocumentCard({
     <section className="card pad col" style={{ gap: 10 }}>
       <div className="row" style={{ gap: 8 }}>
         <Icon name="read" size={14} />
-        <b style={{ fontSize: 13 }}>{card.type === "feature" ? tr("Card refinado") : tr("Diagnóstico")}</b>
+        <b style={{ fontSize: 13 }}>{card.type === "feature" ? t("ui.refined.card") : t("ui.diagnosis")}</b>
         <span
           className={`chip ${doc.status === "approved" ? "ok" : card.facts.refined ? "you" : ""}`}
           style={{ marginLeft: "auto" }}
         >
-          {doc.status === "approved" ? tr("aprovado") : card.facts.refined ? tr("rascunho") : tr("aguardando o agente")}
+          {doc.status === "approved" ? t("ui.approved.2") : card.facts.refined ? t("ui.draft") : t("ui.waiting.for.the.agent")}
         </span>
       </div>
       <span className="faint" style={{ fontSize: 12 }}>
-        {tr("Tudo o que o agente escreveu, com as suas respostas.")}
+        {t("ui.everything.the.agent.wrote.with.your")}
       </span>
       <div className="row" style={{ gap: 6 }}>
         <button className="btn sm" onClick={onRead}>
           <Icon name="read" size={13} />
-          {tr("Ler documento")}
+          {t("ui.read.document")}
         </button>
         <button className="btn sm" onClick={() => studio.openInEditor(pid, `${cardDir(card)}/${doc.file}`)}>
           <Icon name="editor" size={13} />
-          {tr("Abrir no editor")}
+          {t("ui.open.in.editor")}
         </button>
       </div>
     </section>
@@ -343,12 +343,12 @@ export function QuestionWizard({
   });
 
   return (
-    <section className="card wizard" aria-label={tr("Dúvidas do refinamento")}>
+    <section className="card wizard" aria-label={t("ui.refinement.questions")}>
       <header className="wizard-head">
         <div className="row" style={{ gap: 10 }}>
-          <span className="label">{tr("Dúvida {n} de {total}", { n: index + 1, total: questions.length })}</span>
+          <span className="label">{t("ui.question.of", { n: index + 1, total: questions.length })}</span>
           <span className="faint spacer" style={{ fontSize: 12 }}>
-            {tr("{done} de {total} respondidas", { done: answered, total: questions.length })}
+            {t("ui.of.answered", { done: answered, total: questions.length })}
           </span>
         </div>
         <div className="wizard-steps" role="tablist">
@@ -396,7 +396,7 @@ export function QuestionWizard({
                 <span className="choice-text">
                   <Markdown text={option} />
                 </span>
-                {i === 0 && <span className="chip you">{tr("sugerida")}</span>}
+                {i === 0 && <span className="chip you">{t("ui.suggested")}</span>}
               </button>
             ))}
             <button
@@ -408,7 +408,7 @@ export function QuestionWizard({
               <span className="kbd">
                 <Icon name="edit" size={11} />
               </span>
-              <span className="choice-text muted">{q.options.length ? tr("Outra resposta") : tr("Sua resposta")}</span>
+              <span className="choice-text muted">{q.options.length ? t("ui.another.answer") : t("ui.your.answer")}</span>
             </button>
             {other && (
               <textarea
@@ -417,8 +417,8 @@ export function QuestionWizard({
                 rows={3}
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
-                placeholder={tr("Escreva a resposta como explicaria para o time")}
-                aria-label={tr("Resposta de {id}", { id: q.id })}
+                placeholder={t("ui.write.the.answer.as.you.d")}
+                aria-label={t("ui.answer.to", { id: q.id })}
               />
             )}
           </div>
@@ -434,18 +434,18 @@ export function QuestionWizard({
       <footer className="wizard-foot">
         <button className="btn" disabled={index === 0} onClick={() => setIndex(index - 1)}>
           <Icon name="chevron" size={13} className="flip" />
-          {tr("Voltar")}
+          {t("ui.back")}
         </button>
-        <span className="faint hint">{tr("1–9 escolhe · Enter responde · ← → navega")}</span>
+        <span className="faint hint">{t("ui.1.9.picks.enter.answers.moves")}</span>
         {isOpen ? (
           <button className="btn primary" disabled={!value || busy === "answer"} onClick={() => void submit()}>
             {busy === "answer" ? <Icon name="spinner" size={13} className="spin" /> : null}
-            {tr("Responder e seguir")}
+            {t("ui.answer.and.continue")}
             <span className="kbd">↵</span>
           </button>
         ) : (
           <button className="btn" disabled={index >= questions.length - 1} onClick={() => setIndex(index + 1)}>
-            {tr("Próxima")}
+            {t("ui.next")}
             <Icon name="chevron" size={13} />
           </button>
         )}
@@ -487,15 +487,15 @@ function ReviewChecklist({
   return (
     <section className="card col review-list">
       <header className="row" style={{ padding: "14px 18px", gap: 8 }}>
-        <h3>{tr("O que conferir")}</h3>
+        <h3>{t("ui.what.to.check")}</h3>
         <button className="btn sm spacer" onClick={onRead}>
           <Icon name="read" size={13} />
-          {tr("Ler o documento inteiro")}
+          {t("ui.read.the.whole.document")}
         </button>
       </header>
       {questions.length > 0 && (
         <Item
-          title={tr("Suas respostas")}
+          title={t("ui.your.answers")}
           count={questions.length}
           open={open === "__answers"}
           onToggle={() => setOpen(open === "__answers" ? null : "__answers")}
@@ -504,7 +504,7 @@ function ReviewChecklist({
         </Item>
       )}
       <Item
-        title={tr("Critérios de aceite")}
+        title={t("ui.acceptance.criteria")}
         count={card.criteria.length}
         open={open === "__criteria"}
         onToggle={() => setOpen(open === "__criteria" ? null : "__criteria")}
@@ -512,14 +512,14 @@ function ReviewChecklist({
         <CriteriaRail card={card} />
         {!card.criteria.length && (
           <span className="faint" style={{ fontSize: 13 }}>
-            {tr("Ainda sem critérios.")}
+            {t("ui.no.criteria.yet")}
           </span>
         )}
       </Item>
       {items.map((s) => (
         <Item
           key={s.title}
-          title={tr(s.title)}
+          title={t(s.title)}
           count={traceItems(s.text)?.length}
           open={open === s.title}
           onToggle={() => setOpen(open === s.title ? null : s.title)}
@@ -538,7 +538,7 @@ function SizeCard({ card }: { card: CardDetail }) {
     <section className="card pad col" style={{ gap: 8 }}>
       <div className="row" style={{ gap: 8 }}>
         <Icon name="bars" size={14} />
-        <b style={{ fontSize: 13 }}>{tr("Tamanho")}</b>
+        <b style={{ fontSize: 13 }}>{t("ui.size")}</b>
         <span style={{ marginLeft: "auto" }}>
           <SizeBadge card={card} />
         </span>
@@ -554,13 +554,13 @@ function SizeCard({ card }: { card: CardDetail }) {
         </>
       ) : (
         <span className="faint" style={{ fontSize: 12.5 }}>
-          {tr(
-            "Ninguém definiu ainda: o modelo sugere no refinamento e você confirma ao aprovar. Até lá o fluxo usa medium.",
+          {t(
+            "ui.nobody.set.it.yet.the.model",
           )}
         </span>
       )}
       <span className="faint" style={{ fontSize: 11.5 }}>
-        {tr("O tamanho define quanto documento o card gera.")}
+        {t("ui.the.size.sets.how.much.documentation")}
       </span>
     </section>
   );

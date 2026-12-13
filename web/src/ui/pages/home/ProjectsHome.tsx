@@ -49,7 +49,7 @@ import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
 import { ProjectCardMenu } from "../../overlays/project-card-menu.tsx";
 import { HealthDialog } from "../doctor/index.ts";
 import { Spark } from "../../components/spark.tsx";
-import { money, t as tr } from "../../i18n/index.ts";
+import { money, t } from "../../i18n/index.ts";
 import { href, Link, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { HOME_LEGEND, ORDER_KEY, STRIP_COLOR, VIEW_KEY } from "./constants.ts";
@@ -99,9 +99,10 @@ function hue(name: string) {
 
 function greetingName(profileName: string | undefined) {
   const h = new Date().getHours();
-  const part = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-  const name = profileName?.trim() || "você";
-  return `${part}, ${name}`;
+  const key =
+    h < 12 ? "ui.greeting.morning" : h < 18 ? "ui.greeting.afternoon" : ("ui.greeting.evening" as const);
+  const name = profileName?.trim() || t("ui.greeting.you");
+  return t(key, { name });
 }
 
 function stripTone(strip: HomeStrip): StatusTone {
@@ -141,24 +142,24 @@ function projectTargetHref(
 }
 
 function stripLabel(p: Project, strip: HomeStrip, s: ProjectSummary | undefined, doctorPending: number): string {
-  if (strip === "you") return tr("{n} decisão(ões) esperando você", { n: s?.waiting ?? 0 });
-  if (strip === "agent") return tr("{n} agente(s) trabalhando", { n: s?.agents ?? 0 });
+  if (strip === "you") return t("ui.decision.waiting.for.you.decisions.waiting", { n: s?.waiting ?? 0 });
+  if (strip === "agent") return t("ui.agent.working.agents.working", { n: s?.agents ?? 0 });
   if (strip === "bad")
     return doctorPending > 0
-      ? tr(doctorPending === 1 ? "1 pendência do doctor" : "{n} pendências do doctor", { n: doctorPending })
-      : tr("Erro no agente ou bloqueio");
-  if (strip === "nosprint") return tr("Sem sprint: crie a próxima");
-  if (strip === "start") return p.git ? tr("Para iniciar") : tr("Para iniciar · sem git");
-  if (strip === "gone") return tr("Pasta não encontrada");
-  return tr("Em dia");
+      ? t(doctorPending === 1 ? "1 pendência do doctor" : "{n} pendências do doctor", { n: doctorPending })
+      : t("ui.agent.error.or.blocker");
+  if (strip === "nosprint") return t("ui.no.sprint.create.the.next.one");
+  if (strip === "start") return p.git ? t("ui.to.start") : t("ui.to.start.no.git");
+  if (strip === "gone") return t("ui.folder.not.found.2");
+  return t("ui.up.to.date");
 }
 
 function subline(p: Project, s?: ProjectSummary) {
   if (!p.initialized || !p.exists) return p.path;
   const sprint = s?.sprint
-    ? tr("Sprint {id}, dia {d} de {n}", { id: s.sprint.id, d: s.sprint.day, n: s.sprint.workingDays })
+    ? t("ui.sprint.day.of", { id: s.sprint.id, d: s.sprint.day, n: s.sprint.workingDays })
     : s
-      ? tr("sem sprint hoje")
+      ? t("ui.no.sprint.today")
       : "";
   return [s?.stack, sprint].filter(Boolean).join(" · ") || p.path;
 }
@@ -300,9 +301,9 @@ export function ProjectsPage() {
   const badCount = counts.bad;
   const youProjects = counts.you;
   const subtitle = loading
-    ? tr("Carregando seus projetos…")
+    ? t("ui.loading.your.projects")
     : projects.length === 0
-      ? tr("Especifique. Orquestre. Revise. Entregue.")
+      ? t("ui.specify.orchestrate.review.ship")
       : homeSubtitle(badCount, waiting, youProjects, agents);
 
   const liveFeed = useMemo(() => {
@@ -340,7 +341,7 @@ export function ProjectsPage() {
       <PageHead title={greetingName(profile?.name)} sub={subtitle} />
 
       <div className={hasSide ? "home-layout home-layout--side" : "home-layout"}>
-        <div className="min-w-0 flex flex-col gap-[18px]">
+        <div className="flex w-full min-w-0 flex-col gap-[18px]">
           {loading ? (
             <HomeLoadingSkeleton />
           ) : projects.length === 0 ? (
@@ -480,12 +481,12 @@ export function ProjectsPage() {
                           {
                             k: "grid",
                             icon: <DsIcon name="grid" size={16} />,
-                            aria: tr("Ver em grade"),
+                            aria: t("ui.show.as.a.grid"),
                           },
                           {
                             k: "list",
                             icon: <DsIcon name="list" size={16} />,
-                            aria: tr("Ver em lista"),
+                            aria: t("ui.show.as.a.list"),
                           },
                         ]}
                       />
@@ -497,8 +498,8 @@ export function ProjectsPage() {
               {shown.length === 0 ? (
                 <EmptyState
                   icon="search"
-                  title={tr("Nenhum projeto nesta situação")}
-                  text={tr("Ajuste os filtros ou limpe a busca para ver mais projetos.")}
+                  title={t("ui.no.project.in.this.state")}
+                  text={t("ui.adjust.filters.or.clear.the.search")}
                 >
                   <Button
                     variant="ghost"
@@ -524,16 +525,16 @@ export function ProjectsPage() {
                   ))}
                 </div>
               ) : (
-                <DataTable className="home-list" aria-label={tr("Projetos")}>
+                <DataTable className="home-list" aria-label={t("ui.projects")}>
                   <DataTableHead
                     className="home-list-grid"
                     columns={[
-                      tr("Projeto"),
+                      t("ui.project.3"),
                       "Status",
                       "Sprint",
-                      tr(WORD.inProgress),
-                      tr(WORD.you),
-                      tr("{what} · 7 dias", { what: tr(WORD.cost) }),
+                      t(WORD.inProgress),
+                      t(WORD.you),
+                      t("ui.7.days", { what: t(WORD.cost) }),
                       "Equipe",
                       <span key="act" className="sr-only">
                         Ações
@@ -639,7 +640,7 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
         </p>
       </div>
       <Button variant="primary" icon="folder" onClick={onOpen}>
-        {tr("Novo projeto")}
+        {t("ui.new.project")}
       </Button>
       <ol className="m-0 grid w-full max-w-[640px] list-none gap-3 p-0 sm:grid-cols-2">
         {ONBOARD_STEPS.map((s, i) => (
@@ -685,14 +686,14 @@ function KpiRow({
       : `${costDelta > 0 ? "+" : ""}${costDelta}% vs. semana anterior`;
 
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex w-full flex-wrap gap-3">
       <button
         type="button"
         className="min-w-0 flex-[1_1_180px] cursor-pointer border-0 bg-transparent p-0 text-left"
         onClick={onFilterYou}
       >
         <KpiCard
-          label={tr(WORD.you)}
+          label={t(WORD.you)}
           value={String(waiting)}
           sub={waiting ? `em ${youProjects} projeto${youProjects === 1 ? "" : "s"}` : "nada pendente"}
           tone="you"
@@ -705,7 +706,7 @@ function KpiRow({
         onClick={onFilterAgent}
       >
         <KpiCard
-          label={tr(WORD.agents)}
+          label={t(WORD.agents)}
           value={String(agents)}
           sub={agents ? "ao vivo agora" : "nenhum rodando"}
           tone="agent"
@@ -714,7 +715,7 @@ function KpiRow({
       </button>
       <KpiCard
         className="min-w-0 flex-[1_1_180px]"
-        label={tr(WORD.inProgress)}
+        label={t(WORD.inProgress)}
         value={String(openCards)}
         sub={`em ${readyCount} projeto${readyCount === 1 ? "" : "s"}`}
         tone="neutral"
@@ -722,7 +723,7 @@ function KpiRow({
       />
       <div className="relative min-w-0 flex-[1_1_180px]">
         <KpiCard
-          label={tr("{what} · 7 dias", { what: tr(WORD.cost) })}
+          label={t("ui.7.days", { what: t(WORD.cost) })}
           value={money(costTotal)}
           sub={costSub}
           tone="neutral"
@@ -858,13 +859,13 @@ function StartButton({ project: p }: { project: Project }) {
       size={36}
       icon="sparkle"
       disabled={busy === "prepare"}
-      title={tr("git init (se faltar), orch init e o que o doctor resolve sozinho")}
+      title={t("ui.git.init.if.missing.orch.init")}
       onClick={async (e) => {
         e.stopPropagation();
         if (await studio.prepareProject(p.id)) void studio.loadHealth(p.id);
       }}
     >
-      {busy === "prepare" ? tr("Iniciando…") : tr("Iniciar projeto")}
+      {busy === "prepare" ? t("ui.starting") : t("ui.start.project")}
     </Button>
   );
 }
@@ -935,7 +936,7 @@ function ProjectCard({
             }}
           >
             <StatusChip tone="bad">
-              {tr(doctorPending === 1 ? "1 pendência do doctor" : "{n} pendências do doctor", {
+              {t(doctorPending === 1 ? "1 pendência do doctor" : "{n} pendências do doctor", {
                 n: doctorPending,
               })}
             </StatusChip>
@@ -950,11 +951,11 @@ function ProjectCard({
           <span className="text-xs text-faint">{p.path}</span>
           <p className="m-0 text-[13px] text-muted">
             {p.git
-              ? tr(
-                  "Iniciar cria o .orch/, os agentes e as skills, lê a stack e resolve o que o doctor resolve sozinho.",
+              ? t(
+                  "ui.start.creates.orch.the.agents.and",
                 )
-              : tr(
-                  "A pasta ainda não tem git. Iniciar roda o git init, cria o .orch/, os agentes e as skills e resolve o que o doctor resolve sozinho.",
+              : t(
+                  "ui.the.folder.has.no.git.yet.2",
                 )}
           </p>
           <div onClick={(e) => e.stopPropagation()}>
@@ -963,14 +964,14 @@ function ProjectCard({
         </div>
       ) : strip === "gone" ? (
         <p className="m-0 text-[13px] text-muted">
-          {tr("A pasta não está mais neste caminho. Tire da lista pelo menu ⋯.")}
+          {t("ui.the.folder.is.no.longer.at")}
         </p>
       ) : (
         <>
           {s?.sprint ? (
             <div className="min-h-[44px]">
               <div className="mb-1.5 flex justify-between text-[11.5px] font-semibold tracking-wide text-faint uppercase">
-                <span>{tr("Sprint {id}", { id: s.sprint.id })}</span>
+                <span>{t("ui.sprint.3", { id: s.sprint.id })}</span>
                 <span className="tabular-nums">
                   dia {s.sprint.day} de {s.sprint.workingDays}
                 </span>
@@ -978,7 +979,7 @@ function ProjectCard({
               <ProgressBar
                 pct={(s.sprint.day / s.sprint.workingDays) * 100}
                 tone="neutral"
-                label={tr("Sprint {id}", { id: s.sprint.id })}
+                label={t("ui.sprint.3", { id: s.sprint.id })}
               />
             </div>
           ) : (
@@ -988,18 +989,18 @@ function ProjectCard({
           )}
           <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-3.5">
             <Metric
-              label={tr(WORD.inProgress)}
+              label={t(WORD.inProgress)}
               value={String(s?.open ?? "–")}
               extra={s ? <Spark values={s.openByDay} color="var(--faint)" width={56} height={32} /> : undefined}
             />
             <Metric
-              label={tr(WORD.you)}
+              label={t(WORD.you)}
               value={String(s?.waiting ?? "–")}
               valueClass={s?.waiting ? "text-you" : undefined}
-              foot={s && s.agents > 0 ? tr("{n} com agentes", { n: s.agents }) : undefined}
+              foot={s && s.agents > 0 ? t("ui.with.agents.2", { n: s.agents }) : undefined}
             />
             <Metric
-              label={tr("{what} · 7 dias", { what: tr(WORD.cost) })}
+              label={t("ui.7.days", { what: t(WORD.cost) })}
               value={s ? money(s.cost) : "–"}
               valueSize="text-lg"
               extra={s ? <Spark values={s.costByDay} color="var(--faint)" width={44} height={32} /> : undefined}
@@ -1135,7 +1136,7 @@ function ProjectListRow({
       <span className="truncate text-[13px] text-text-2 tabular-nums">
         {ready && s?.sprint ? (
           <>
-            {tr("Sprint {id}", { id: s.sprint.id })}{" "}
+            {t("ui.sprint.3", { id: s.sprint.id })}{" "}
             <span className="text-muted">
               · dia {s.sprint.day}/{s.sprint.workingDays}
             </span>
@@ -1158,7 +1159,7 @@ function ProjectListRow({
         {strip === "start" && <StartButton project={p} />}
         <ProjectCardMenu project={p} />
         {target && (
-          <Link to={target} className="icon-btn" aria-label={tr("Abrir {name}", { name: p.name })}>
+          <Link to={target} className="icon-btn" aria-label={t("ui.open.9", { name: p.name })}>
             <DsIcon name="arrow" size={17} />
           </Link>
         )}
@@ -1197,26 +1198,26 @@ function OpenProject({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog
-      title={tr("Abrir projeto")}
-      subtitle={tr("Escolha a pasta do repositório. Nada é copiado: o orch trabalha nos arquivos dela.")}
+      title={t("ui.open.project")}
+      subtitle={t("ui.pick.the.repository.folder.nothing.is")}
       icon={<DsIcon name="folder" size={20} />}
       onClose={onClose}
       footer={
         <>
           <span className="faint text-xs">
             {listing?.orch
-              ? tr("Esta pasta já usa o orch")
+              ? t("ui.this.folder.already.uses.orch")
               : listing?.git
-                ? tr("Repositório git sem orch: dá para iniciar depois")
+                ? t("ui.git.repository.without.orch.you.can.2")
                 : listing
-                  ? tr("Pasta sem git: o Iniciar projeto roda o git init")
-                  : tr("Escolha uma pasta")}
+                  ? t("ui.folder.without.git.start.project.runs")
+                  : t("ui.pick.a.folder")}
           </span>
           <button type="button" className="btn ghost spacer" onClick={onClose}>
-            {tr("Cancelar")}
+            {t("ui.cancel")}
           </button>
           <button type="button" className="btn primary" disabled={!path || busy === "open"} onClick={() => open(path)}>
-            {tr("Abrir esta pasta")}
+            {t("ui.open.this.folder")}
           </button>
         </>
       }
@@ -1232,10 +1233,10 @@ function OpenProject({ onClose }: { onClose: () => void }) {
           className="input mono flex-1 text-[12.5px]"
           value={path}
           onChange={(e) => setPath(e.target.value)}
-          aria-label={tr("Caminho da pasta")}
+          aria-label={t("ui.folder.path")}
         />
         <button className="btn" type="submit">
-          {tr("Ir")}
+          {t("ui.go")}
         </button>
       </form>
       {error && <span className="bad text-[12.5px]">{error}</span>}
@@ -1251,17 +1252,17 @@ function OpenProject({ onClose }: { onClose: () => void }) {
             <button type="button" className="tree-row h-9 flex-1" onClick={() => browse(f.path)}>
               <DsIcon name="folder" size={14} />
               {f.name}
-              {f.orch && <span className="chip ok ml-2">{tr("orch")}</span>}
-              {!f.orch && f.git && <span className="chip ml-2">{tr("git")}</span>}
+              {f.orch && <span className="chip ok ml-2">{t("ui.orch.2")}</span>}
+              {!f.orch && f.git && <span className="chip ml-2">{t("ui.git.2")}</span>}
             </button>
             {f.git && (
               <button type="button" className="btn sm" onClick={() => open(f.path)}>
-                {tr("Abrir")}
+                {t("ui.open")}
               </button>
             )}
           </div>
         ))}
-        {listing && !listing.folders.length && <div className="empty">{tr("Sem subpastas")}</div>}
+        {listing && !listing.folders.length && <div className="empty">{t("ui.no.subfolders")}</div>}
       </div>
     </Dialog>
   );
