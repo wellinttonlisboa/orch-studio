@@ -119,8 +119,8 @@ export function partDistribution(s: SprintNumbers): { tone: SprintTone; label: s
 export const PART_BAR_COLORS: Record<string, string> = {
   you: "var(--color-you)",
   agent: "var(--color-agent-ink)",
-  ready: "#8a93b8",
-  done: "#52525b",
+  ready: "var(--color-faint)",
+  done: "var(--color-muted)",
 };
 
 export function partBarSegments(s: SprintNumbers): { flex: number; color: string }[] {
