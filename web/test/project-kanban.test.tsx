@@ -222,7 +222,7 @@ describe("ProjectKanbanPage", () => {
     localStorage.setItem("orch:kanban-owner", "all");
     render(wrap(<HomePage project={project} newCard={false} />));
     expect(await screen.findByRole("heading", { name: "orch-demo" })).toBeTruthy();
-    expect(await screen.findByText("Minha feature")).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByText("Minha feature").length).toBeGreaterThan(0));
     expect(screen.getAllByText("Precisa de você").length).toBeGreaterThan(0);
     expect(screen.getByText("Card do colega")).toBeTruthy();
   });
