@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "ladle": "ladle serve",
-    "ladle:build": "ladle build"
+    "ladle:build": "ladle build",
+    "openapi:zod": "node scripts/generate-openapi-zod.mjs && biome format --write src/infrastructure/openapi/schemas.generated.ts",
+    "openapi:check": "npm run openapi:zod && git diff --exit-code -- src/infrastructure/openapi/schemas.generated.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.3.4",
@@ -33,9 +35,10 @@
     "react-dom": "^19.2.0",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
-    "zod": "^3.25.0"
+    "zod": "^4.0.0"
   },
   "devDependencies": {
+    "openapi-zod-client": "^1.18.3",
     "@biomejs/biome": "^2.6.11",
     "@ladle/react": "^5.1.1",
     "@testing-library/jest-dom": "^8.0.0",

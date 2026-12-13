@@ -7,6 +7,8 @@ from __future__ import annotations
 import datetime as dt
 
 from ..application.use_cases.developers import today
+from ..infrastructure.live_feed import history as live_history
+from ..infrastructure.live_feed import last_action
 from .claude_mod.pane import parse_ts
 from .sprint_report import _card
 
@@ -39,7 +41,8 @@ def summary(c, stack: bool = True) -> dict:
     team = _team(c)
     cards, cost_by_day, before = [], {d: 0.0 for d in days}, 0.0
     first_prev = days[0] - dt.timedelta(days=DAYS)
-    for s in c.studio().board():
+    board = c.studio().board()
+    for s in board:
         events = c.events.read(s["id"])
         card = _card(c, s, events, team)
         cards.append(card)
@@ -58,6 +61,20 @@ def summary(c, stack: bool = True) -> dict:
             created, done = _date(x["createdAt"]), _date(x["doneAt"])
             n += bool(created and created <= d and (not done or done > d))
         return n
+
+    findings_open = sum(int((s.get("facts") or {}).get("findingsOpen") or 0) for s in board)
+    last_activity = max((str(s.get("updatedAt") or "") for s in board), default="")
+    live_card = next((s for s in board if s.get("situation") == "agent"), None)
+    live = None
+    if live_card:
+        act = last_action(live_history(c.config.root, live_card["id"], 60))
+        if act:
+            live = {"card": live_card["id"], "text": str(act.get("text") or "")[:300]}
+    try:
+        health = c.health().status()
+        doctor_pending = len(health.get("pending") or [])
+    except Exception:
+        doctor_pending = 0
 
     waiting = [x for x in cards if x["situation"] == "you"]
     agents = [x for x in cards if x["situation"] == "agent"]
@@ -81,5 +98,9 @@ def summary(c, stack: bool = True) -> dict:
         if current
         else None,
         "stack": _stack(c) if stack else "",
+        "findingsOpen": findings_open,
+        "lastActivityAt": last_activity,
+        "live": live,
+        "doctorPending": doctor_pending,
     }
     return out

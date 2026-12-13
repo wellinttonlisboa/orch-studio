@@ -16,6 +16,7 @@ import os
 import re
 import secrets
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -27,7 +28,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .. import VERSION
-from ..application.errors import FlowError, NotFound
+from ..application.errors import Blocked, FlowError, NotFound
 from ..domain.enums import ArtifactKind
 from ..infrastructure import kit, updates, workspace
 from ..infrastructure.git_panel import GitError, GitPanel
@@ -356,6 +357,10 @@ class Studio:
         parts = [unquote(p) for p in path.strip("/").split("/")][1:]  # after "api"
         if parts == ["session"]:
             return {"version": VERSION, "port": self.port, "editor": self.env.get("ORCH_EDITOR", "")}
+        if parts == ["attention"]:
+            from .attention import attention_view
+
+            return attention_view(self)
         if parts == ["projects"]:
             me = self._me()
             self.projects.claim(me.get("email", ""), me.get("name", ""))
@@ -385,6 +390,10 @@ class Studio:
             root = Path(project.path)
             if not rest:
                 return self.project_view(project)
+            if rest == ["locate"]:
+                from ..infrastructure.project_locate import locate_candidates
+
+                return {"candidates": locate_candidates(project.path, project.name)}
             if rest == ["summary"]:
                 return self.summary(pid)
             if rest == ["tree"]:
@@ -524,6 +533,15 @@ class Studio:
         if rest == ["forget"]:
             self.projects.forget(pid)
             return {"ok": True}
+        if rest == ["relocate"]:
+            path = str(body.get("path") or "")
+            if not path.strip():
+                raise FlowError("inform the new folder path")
+            try:
+                updated = self.projects.relocate(pid, path)
+            except ValueError as error:
+                raise FlowError(str(error)) from error
+            return self.project_view(updated)
         if rest == ["editor"]:
             used = workspace.open_in_editor(root, str(body.get("path") or ""), body.get("line"), self.env)
             return {"editor": used}
@@ -1191,14 +1209,6 @@ class StudioHTTPServer(ThreadingHTTPServer):
         super().handle_error(request, client_address)
 
 
-class Blocked(Exception):
-    """orch doctor has pending items: the studio shows them instead of running anything (HTTP 423)."""
-
-    def __init__(self, status: dict):
-        super().__init__("orch is stopped until the pending items of orch doctor are fixed")
-        self.status = status
-
-
 # What the studio may still do while orch doctor has pending items: fix them (health, init, kit, sprints), and the
 # housekeeping that runs no flow command.
 UNGATED_POSTS = (
@@ -1389,8 +1399,17 @@ def serve(
     opened = None
     if project and (project / ".orch").is_dir():
         opened = studio.projects.open(str(project))
-    httpd = _bind(studio, port, tries=20 if desktop else 1)
+    use_legacy = str(base.get("ORCH_LEGACY_HTTP") or "").strip().lower() in ("1", "true", "yes")
+    tries = 20 if desktop else 1
     updates.watch(studio.home, studio.env)
+    from ..infrastructure.workspace import write_secret_file
+
+    write_secret_file(studio.home / "studio-token", studio.token)
+    httpd = None
+    if use_legacy:
+        httpd = _bind(studio, port, tries=tries)
+    else:
+        _reserve_port(studio, port, tries)
     port = studio.port
     url = f"http://127.0.0.1:{port}/" + (f"p/{opened.id}" if opened else "") + f"#token={studio.token}"
     print(f"Orch Studio {VERSION} at http://127.0.0.1:{port}/  (Ctrl+C to stop)", flush=True)
@@ -1398,18 +1417,48 @@ def serve(
     if open_browser and not desktop:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
-        httpd.serve_forever()
+        if use_legacy:
+            httpd.serve_forever()
+        else:
+            import uvicorn
+
+            from .fastapi_app import create_app
+
+            config = uvicorn.Config(
+                create_app(studio),
+                host="127.0.0.1",
+                port=port,
+                log_level="warning",
+                access_log=False,
+            )
+            uvicorn.Server(config).run()
     except KeyboardInterrupt:
         print("\nOrch Studio stopped")
     finally:
         studio.terminals.close_all()
-        httpd.server_close()
+        if httpd is not None:
+            httpd.server_close()
     return 0
 
 
 def _hosts(studio: Studio) -> set[str]:
     """Hosts the server answers to; read on each request, since the desktop app may move to the next free port."""
     return {f"127.0.0.1:{studio.port}", f"localhost:{studio.port}"}
+
+
+def _reserve_port(studio: Studio, port: int, tries: int) -> int:
+    """Pick the first free TCP port from `port` on (for uvicorn before printing the URL)."""
+    for candidate in range(port, port + tries):
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.bind(("127.0.0.1", candidate))
+        except OSError:
+            if candidate == port + tries - 1:
+                raise
+            continue
+        studio.port = candidate
+        return candidate
+    raise OSError(f"no free port from {port}")
 
 
 def _bind(studio: Studio, port: int, tries: int) -> StudioHTTPServer:

@@ -1,0 +1,128 @@
+"""FastAPI layer: novos endpoints e paridade com Studio.get/post (ORCH_HOME temporário)."""
+
+import json
+import os
+import socket
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(KIT / "scripts"))
+sys.path.insert(0, str(KIT / "tests"))
+
+from fastapi.testclient import TestClient
+
+from orchstudio.interface.fastapi_app import create_app
+from orchstudio.interface.server import Studio, make_handler
+from sprint_fixture import analyzed
+from test_cli import Repo
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class FastApiTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.repo = Repo(self.tmp)
+        analyzed(self.repo.path)
+        self.repo.git("add", "-A")
+        self.repo.git("commit", "-qm", "init")
+        self.env = {**self.repo.env, "ORCH_HOME": str(self.tmp / "home")}
+        self.port = free_port()
+        self.studio = Studio(self.port, self.env)
+        self.client = TestClient(create_app(self.studio))
+        self.headers = {"X-Orch-Token": self.studio.token, "Host": f"127.0.0.1:{self.port}"}
+        self.cwd = os.getcwd()
+        os.chdir(self.repo.path)
+        self.repo.orch("doctor", env={"ORCH_HOME": str(self.tmp / "home")})
+
+    def tearDown(self):
+        os.chdir(self.cwd)
+
+    def test_attention_and_summary_fields(self):
+        status, project = self._open_project()
+        self.assertEqual(status, 200)
+        pid = project["id"]
+        attn = self.client.get("/api/attention", headers=self.headers)
+        self.assertEqual(attn.status_code, 200)
+        body = attn.json()
+        self.assertIn("items", body)
+        self.assertIn("projects", body)
+        self.assertEqual(body["total"], len(body["items"]))
+
+        summary = self.client.get(f"/api/projects/{pid}/summary", headers=self.headers)
+        self.assertEqual(summary.status_code, 200)
+        data = summary.json()
+        self.assertIn("findingsOpen", data)
+        self.assertIn("doctorPending", data)
+        self.assertIn("lastActivityAt", data)
+        self.assertIn("live", data)
+
+    def test_relocate_keeps_owner(self):
+        import shutil
+
+        status, project = self._open_project()
+        pid, owner = project["id"], project["owner"]
+        moved = self.tmp / "moved-repo"
+        shutil.copytree(self.repo.path, moved, dirs_exist_ok=True)
+
+        resp = self.client.post(
+            f"/api/projects/{pid}/relocate",
+            headers=self.headers,
+            json={"path": str(moved)},
+        )
+        self.assertEqual(resp.status_code, 200, resp.text)
+        updated = resp.json()
+        self.assertEqual(str(moved), updated["path"])
+        self.assertEqual(owner, updated["owner"])
+
+    def test_locate_candidates_by_name(self):
+        status, project = self._open_project()
+        pid = project["id"]
+        resp = self.client.get(f"/api/projects/{pid}/locate", headers=self.headers)
+        self.assertEqual(resp.status_code, 200)
+        candidates = resp.json()["candidates"]
+        paths = [c["path"] for c in candidates]
+        self.assertIn(str(self.repo.path.resolve()), paths)
+
+    def test_session_openapi_route_matches_legacy(self):
+        fast = self.client.get("/api/session", headers=self.headers).json()
+        legacy = self._legacy_get("/api/session")
+        self.assertEqual(fast["version"], legacy["version"])
+        self.assertEqual(fast["port"], legacy["port"])
+
+    def test_studio_token_file_mode(self):
+        token_file = Path(self.env["ORCH_HOME"]) / "studio-token"
+        from orchstudio.infrastructure.workspace import write_secret_file
+
+        write_secret_file(token_file, "sekret")
+        if os.name != "nt":
+            mode = token_file.stat().st_mode & 0o777
+            self.assertEqual(0o600, mode)
+
+    def _open_project(self):
+        resp = self.client.post("/api/projects", headers=self.headers, json={"path": str(self.repo.path)})
+        return resp.status_code, resp.json()
+
+    def _legacy_get(self, path):
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+
+        httpd = ThreadingHTTPServer(("127.0.0.1", self.port + 1), make_handler(self.studio))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port + 1}{path}",
+            headers={"X-Orch-Token": self.studio.token, "Host": f"127.0.0.1:{self.port}"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return json.loads(r.read())
+        finally:
+            httpd.shutdown()
