@@ -1,15 +1,15 @@
 :root {
   --bg: #070a16;
   --rail: #0b1020;
-  --panel: #0d1224;
-  --panel-2: #111832;
-  --raised: #151c36;
-  --line: #1b2240;
-  --line-2: #262f52;
-  --text: #eef0f7;
-  --text-2: #d3d7e6;
-  --muted: #a3a9c2;
-  --faint: #7c84a3;
+  --panel: #151c36;
+  --panel-2: #1a2240;
+  --raised: #1c2444;
+  --line: #2e3860;
+  --line-2: #3a4570;
+  --text: #f7f8fc;
+  --text-2: #e3e7f3;
+  --muted: #c5cbe0;
+  --faint: #b4bcd6;
   --you: #f5a524;
   --you-ink: #f5c46a;
   --you-bg: #13110c;
@@ -30,6 +30,22 @@
   --radius: 12px;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg: #f0f3fa;
+  --rail: #e8ecf5;
+  --panel: #ffffff;
+  --panel-2: #f7f8fc;
+  --raised: #eef1f8;
+  --line: #d8dde9;
+  --line-2: #c5cbe0;
+  --text: #0f172a;
+  --text-2: #1e293b;
+  --muted: #64748b;
+  --faint: #94a3b8;
+  --rail-float: #ffffff;
+  color-scheme: light;
 }
 * {
   box-sizing: border-box;

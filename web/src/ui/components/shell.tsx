@@ -1,6 +1,5 @@
 import { LANGS, t as tr, type Lang } from "../i18n/index.ts";
 import { CODE_THEMES, prefs, usePrefs, type CodeTheme } from "../prefs.ts";
-import { healthTone, workBlock } from "../../domain/health.ts";
 import { Segmented } from "./segmented.tsx";
 import { Dialog } from "./common.tsx";
 import { Children, Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -17,6 +16,9 @@ import {
   useSummariesMap,
 } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
+import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
+import { TopActions } from "../../shared/ui/ds/top-actions.tsx";
+import { Button as DsButton } from "../../shared/ui/ds/button.tsx";
 import { RailTip } from "./rail-tip.tsx";
 import { href, Link, navigate, routePid, useRoute, type Route } from "../router/index.ts";
 import { OPEN_PROJECT_EVENT } from "../pages/Projects.tsx";
@@ -52,11 +54,10 @@ export function useOpenTabs(route: Route): [string[], (card: string) => void] {
 
 export function Rail({
   route,
-  onSettings,
   onAbout,
 }: {
   route: Route;
-  onSettings: (section?: SettingsSection) => void;
+  onSettings?: (section?: SettingsSection) => void;
   onAbout: () => void;
 }) {
   const [update] = useUpdateCheck();
@@ -83,23 +84,28 @@ export function Rail({
   const pid = here ?? (last && projects.some((p) => p.id === last && p.initialized) ? last : null);
   const { board } = useBoard(pid ?? undefined);
   const waiting = board.filter((c) => pendingDecision(c)).length; // the same count as "Precisa de você" on Home
-  const item = (to: string, label: string, icon: IconName, on: boolean, sub: string, badge?: number) => (
-    <Link to={to} className={`rail-btn ${on ? "on" : ""}`} aria-label={label} aria-current={on ? "page" : undefined}>
-      <Icon name={icon} size={21} stroke={1.6} />
+  const item = (to: string, label: string, icon: DsIconName, on: boolean, sub: string, badge?: number) => (
+    <Link
+      to={to}
+      className={`rail-btn shell-rail-mark ${on ? "on" : ""}`}
+      aria-label={label}
+      aria-current={on ? "page" : undefined}
+    >
+      <DsIcon name={icon} size={21} />
       <RailTip label={label} sub={badge ? tr("{n} decisão(ões) esperando você", { n: badge }) : sub} />
       {!!badge && <span className="rail-badge">{badge}</span>}
     </Link>
   );
   return (
     <nav className="rail" aria-label={tr("Navegação principal")}>
-      <Link to={pid ? href.home(pid) : "/"} className="rail-logo" aria-label={tr("Orch Studio")}>
-        <img src="/mark.svg" alt="" width={42} height={42} />
+      <Link to={pid ? href.home(pid) : "/"} className={`rail-logo shell-rail-mark`} aria-label={tr("Orch Studio")}>
+        <OrchMark size={36} />
       </Link>
       <span className="rail-sep" aria-hidden="true" />
       {item(
         "/",
         tr("Projetos"),
-        "nav-projects",
+        "folder",
         route.name === "projects" || route.name === "splash",
         tr("Todos os projetos desta máquina"),
       )}
@@ -107,7 +113,7 @@ export function Rail({
         item(
           href.home(pid),
           tr("Início e cards"),
-          "nav-home",
+          "home",
           route.name === "home" || route.name === "card" || route.name === "review" || route.name === "live",
           tr("O quadro do projeto e o que espera você"),
           waiting,
@@ -116,7 +122,7 @@ export function Rail({
         item(
           href.sprints(pid),
           tr("Sprints"),
-          "nav-sprints",
+          "flag",
           route.name === "sprints",
           tr("A sprint de hoje e as anteriores"),
         )}
@@ -124,7 +130,7 @@ export function Rail({
         item(
           href.files(pid),
           tr("Arquivos do projeto"),
-          "nav-files",
+          "filecode",
           route.name === "files",
           tr("O código, as mudanças e o git"),
         )}
@@ -132,7 +138,7 @@ export function Rail({
         item(
           href.sessions(pid),
           tr("Sessões com o agente"),
-          "nav-sessions",
+          "chat",
           route.name === "sessions",
           tr("Conversas com o Claude Code fora de um card"),
         )}
@@ -140,7 +146,7 @@ export function Rail({
         item(
           href.knowledge(pid),
           tr("Conhecimento do projeto"),
-          "nav-knowledge",
+          "book",
           route.name === "knowledge",
           tr("ADRs, regras e memórias"),
         )}
@@ -149,16 +155,12 @@ export function Rail({
       <TerminalRailButton on={route.name === "terminal"} />
       <div className="rail-spacer" />
       <button type="button" className="rail-btn" aria-label={tr("Sobre o Orch Studio")} onClick={onAbout}>
-        <Icon name="nav-about" size={21} stroke={1.6} />
+        <DsIcon name="update" size={21} />
         <RailTip
           label={tr("Sobre o Orch Studio")}
           sub={update?.available ? tr("Há versão nova para instalar") : tr("Versão, novidades e atualização")}
         />
         {update?.available && <span className="rail-dot" aria-hidden="true" />}
-      </button>
-      <button type="button" className="rail-btn" aria-label={tr("Configurações")} onClick={() => onSettings("ui")}>
-        <Icon name="nav-settings" size={21} stroke={1.6} />
-        <RailTip label={tr("Configurações")} sub={tr("Perfil, interface, modelos e fluxo")} />
       </button>
     </nav>
   );
@@ -178,7 +180,7 @@ function TerminalRailButton({ on }: { on: boolean }) {
       aria-label={tr("Terminal")}
       aria-current={on ? "page" : undefined}
     >
-      <Icon name="nav-terminal" size={21} stroke={1.6} />
+      <DsIcon name="term" size={21} />
       <RailTip
         label={tr("Terminal")}
         sub={n ? tr("{n} aberto(s) · shells e Claude Code", { n }) : tr("Shells e Claude Code, em abas")}
@@ -195,6 +197,7 @@ export function TopBar({
   closeTab,
   onPalette,
   onProfile,
+  onSettings,
 }: {
   route: Route;
   project: Project | null;
@@ -202,25 +205,16 @@ export function TopBar({
   closeTab: (c: string) => void;
   onPalette: () => void;
   onProfile: () => void;
+  onSettings: (section?: SettingsSection) => void;
 }) {
+  const studio = useStudio();
   const { board } = useBoard(project?.id);
   const profile = useProfile();
   const health = useProjectHealth(project?.id);
+  const version = useSessionVersion();
+  const busy = useStudioState((s) => s.busy);
+  const { appTheme } = usePrefs();
   const [doctor, setDoctor] = useState(false);
-  const pending = health?.pending.length ?? 0;
-  const tone = healthTone(health);
-  const stoppedHere = !!health && !health.ok; // pending items, or the doctor still has to run
-  const blockedWork = workBlock(health);
-  const warnings = health?.checks.filter((c) => !c.ok && !c.required).length ?? 0;
-  const healthText = pending
-    ? tr("{n} pendência(s): o orch está parado", { n: pending })
-    : blockedWork
-      ? tr("Falta o contexto do projeto: cards e sessões esperam a análise")
-      : tone === "warn"
-        ? tr("{n} aviso(s), nada bloqueado", { n: warnings })
-        : tone === "ok"
-          ? tr("Tudo em dia")
-          : tr("Ainda não verificado");
   const pid = project?.id;
   const color = (card: CardSummary | undefined) =>
     !card
@@ -235,114 +229,121 @@ export function TopBar({
               ? "var(--bad)"
               : "#71717a";
   return (
-    <header className="topbar">
-      <Link to="/" className="brand" aria-label={tr("Orch Studio · Projetos")}>
-        <img src="/orch-logo.png" alt="Orch Studio" height={22} />
-      </Link>
-      {project && <span className="sep" />}
-      {project && <ProjectMenu project={project} />}
-      {pid && (
-        <>
-          <span className="sep" />
-          <Link to={href.home(pid)} className={`tab ${route.name === "home" ? "on" : ""}`}>
-            <Icon name="home" size={13} />
-            {tr("Início")}
-          </Link>
-          {route.name === "sprints" && (
-            <Link to={href.sprints(pid)} className={`tab ${route.sprint ? "" : "on"}`}>
-              <Icon name="flag" size={13} />
-              {tr("Sprints")}
-            </Link>
-          )}
-          {route.name === "sprints" && route.sprint && (
-            <span className="tab on">
-              <Icon name="flag" size={13} />
-              {tr("Sprint {id}", { id: route.sprint })}
-            </span>
-          )}
-          {tabs.map((id) => {
-            const card = board.find((c) => c.id === id);
-            const on = (route.name === "card" || route.name === "review" || route.name === "live") && route.card === id;
-            return (
-              <span key={id} className={`tab ${on ? "on" : ""}`}>
-                <Link to={href.card(pid, id)} className="row" style={{ gap: 8 }}>
-                  <span className="dot" style={{ background: color(card) }} />
-                  <span className="mono" style={{ fontSize: 12 }}>
-                    {id}
-                  </span>
-                  {card && (
-                    <span style={{ maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis" }}>{card.title}</span>
-                  )}
-                </Link>
-                <button
-                  className="tab-x btn ghost"
-                  style={{ height: 16, padding: 0, border: 0 }}
-                  aria-label={tr("Fechar {id}", { id })}
-                  onClick={() => {
-                    closeTab(id);
-                    if (on) navigate(href.home(pid));
-                  }}
+    <header className="topbar shell-topbar">
+      <div className="shell-topbar-left">
+        <Link to="/" className="inline-flex items-center gap-2.5" aria-label={tr("Orch Studio · Projetos")}>
+          <OrchMark size={36} />
+          <img
+            src="/orch-logo.png"
+            alt=""
+            className="shell-topbar-logo hidden h-5 w-auto min-[860px]:inline-block"
+            height={20}
+          />
+        </Link>
+        {project && <span className="sep tb-div" />}
+        {project && <ProjectMenu project={project} />}
+        {pid && (
+          <>
+            <span className="sep tb-div" />
+            <div className="tb-tabs flex min-w-0 items-center gap-1 overflow-hidden">
+              <Link
+                to={href.home(pid)}
+                className={`shell-topbar-tab tb-tab ${route.name === "home" ? "on tb-tab-on" : ""}`}
+              >
+                <DsIcon name="home" size={14} />
+                <span className="tb-tab-t">{tr("Início")}</span>
+              </Link>
+              {route.name === "sprints" && (
+                <Link
+                  to={href.sprints(pid)}
+                  className={`shell-topbar-tab tb-tab ${route.sprint ? "" : "on tb-tab-on"}`}
                 >
-                  <Icon name="close" size={11} />
-                </button>
-              </span>
-            );
-          })}
-        </>
-      )}
-      <div className="spacer row" style={{ gap: 10, flexWrap: "nowrap" }}>
-        <button className="top-search" onClick={onPalette}>
-          <Icon name="search" size={15} />
-          {tr("Buscar card, arquivo ou ação")}
-          <span className="kbd" style={{ marginLeft: "auto" }}>
+                  <DsIcon name="flag" size={14} />
+                  <span className="tb-tab-t">{tr("Sprints")}</span>
+                </Link>
+              )}
+              {route.name === "sprints" && route.sprint && (
+                <span className="shell-topbar-tab tb-tab on tb-tab-on">
+                  <DsIcon name="flag" size={14} />
+                  <span className="tb-tab-t">{tr("Sprint {id}", { id: route.sprint })}</span>
+                </span>
+              )}
+              {tabs.map((id) => {
+                const card = board.find((c) => c.id === id);
+                const on =
+                  (route.name === "card" || route.name === "review" || route.name === "live") && route.card === id;
+                return (
+                  <span key={id} className={`shell-topbar-tab tb-tab row ${on ? "on tb-tab-on" : ""}`}>
+                    <Link to={href.card(pid, id)} className="row" style={{ gap: 8 }}>
+                      <span className="dot" style={{ background: color(card) }} />
+                      <span className="mono" style={{ fontSize: 12 }}>
+                        {id}
+                      </span>
+                      {card && (
+                        <span className="tb-tab-t max-w-[130px] overflow-hidden text-ellipsis">{card.title}</span>
+                      )}
+                    </Link>
+                    <button
+                      className="tab-x btn ghost"
+                      style={{ height: 16, padding: 0, border: 0 }}
+                      aria-label={tr("Fechar {id}", { id })}
+                      onClick={() => {
+                        closeTab(id);
+                        if (on) navigate(href.home(pid));
+                      }}
+                    >
+                      <DsIcon name="x" size={12} />
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+      <div className="shell-topbar-center tb-c">
+        <button
+          type="button"
+          className="shell-topbar-search tb-search"
+          onClick={onPalette}
+          aria-label={tr("Buscar (⌘K)")}
+        >
+          <DsIcon name="search" size={16} />
+          <span className="shell-topbar-search-text tb-search-t">
+            {project ? tr("Buscar card, arquivo ou ação") : tr("Buscar projeto, card ou ação")}
+          </span>
+          <span className="kbd shell-topbar-kbd tb-kbd" style={{ marginLeft: "auto" }}>
             {tr("⌘K")}
           </span>
         </button>
+      </div>
+      <div className="shell-topbar-right tb-r">
         {route.name === "projects" && (
-          <button
-            type="button"
-            className="btn primary lg glow top-new"
+          <DsButton
+            variant="primary"
+            icon="plus"
+            className="top-new"
             data-hint={tr("Novo projeto")}
             data-hint-sub={tr("Abrir uma pasta desta máquina ou criar uma do zero")}
             onClick={() => window.dispatchEvent(new Event(OPEN_PROJECT_EVENT))}
           >
-            <Icon name="plus" size={18} stroke={2.2} />
             {tr("Novo projeto")}
-            <Icon name="spark-line" size={17} stroke={1.7} />
-          </button>
+          </DsButton>
         )}
-        {project && (
-          <button
-            type="button"
-            className={`top-round health-btn ${tone} ${stoppedHere ? "attn" : ""}`}
-            onClick={() => setDoctor(true)}
-            aria-label={healthText}
-            data-hint={tr("Saúde do projeto")}
-            data-hint-sub={healthText}
-          >
-            <Icon name="pulse" size={18} />
-            {(tone === "warn" || tone === "bad" || stoppedHere) && (
-              <span className={`top-dot ${tone === "unknown" ? "warn" : tone}`} />
-            )}
-          </button>
-        )}
-        <Notifications project={project} />
-        <button
-          type="button"
-          className="top-me"
-          aria-label={tr("Perfil")}
-          data-hint={profile?.name || tr("Perfil")}
-          data-hint-sub={profile ? `${profile.email} · ${tr("Abrir o perfil")}` : tr("Abrir o perfil")}
-          onClick={onProfile}
-        >
-          {profile?.avatar ? (
-            <Avatar profile={profile} size={38} />
-          ) : (
-            <span className="top-me-empty">
-              <Icon name="user" size={20} />
-            </span>
-          )}
-        </button>
+        <TopActions
+          profile={profile}
+          version={version}
+          health={health}
+          showDoctor={!!project}
+          busyHealth={busy === "health-check"}
+          appTheme={appTheme}
+          onAppTheme={(m) => prefs.setAppTheme(m)}
+          onSettings={() => onSettings("ui")}
+          onProfile={onProfile}
+          onCheckHealth={project ? () => void studio.checkHealth(project.id) : undefined}
+          onOpenHealthDialog={() => setDoctor(true)}
+          notifications={<Notifications project={project} />}
+        />
         {doctor && project && health && (
           <HealthDialog project={project} health={health} onClose={() => setDoctor(false)} />
         )}

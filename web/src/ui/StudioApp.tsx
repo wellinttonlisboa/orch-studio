@@ -172,7 +172,7 @@ export function StudioApp() {
 
   return (
     <div className="app" key={lang}>
-      <Rail route={route} onSettings={(section) => openSettings(section)} onAbout={openAbout} />
+      <Rail route={route} onAbout={openAbout} />
       <div className="main">
         <TopBar
           route={route}
@@ -181,6 +181,7 @@ export function StudioApp() {
           closeTab={closeTab}
           onPalette={openPalette}
           onProfile={() => openSettings("profile")}
+          onSettings={(section) => openSettings(section)}
         />
         <main className="content">{page}</main>
         <StatusBar project={project} onAbout={openAbout} />
