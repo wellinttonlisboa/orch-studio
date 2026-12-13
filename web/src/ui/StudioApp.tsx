@@ -2,13 +2,13 @@ import { HintLayer } from "./components/hint.tsx";
 import { TerminalPage } from "./pages/Terminal.tsx";
 import { t as tr } from "./i18n/index.ts";
 import { useEffect, type ReactNode } from "react";
-import { Toasts } from "./components/common.tsx";
+import { ToastStack } from "./components/toast-stack.tsx";
 import { DoctorPage } from "./pages/doctor/index.ts";
 import { SprintDetailPage, SprintsListPage } from "./pages/sprints/index.ts";
 import { Rail, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
 import { SettingsDialog } from "./pages/settings/index.ts";
 import { CommandPaletteDialog } from "./components/command-palette/index.ts";
-import { AboutDialog } from "./components/update.tsx";
+import { AboutDialog } from "./overlays/about-dialog.tsx";
 import { useNewShortcuts } from "./components/new-menu.tsx";
 import {
   useEnsureProfile,
@@ -188,7 +188,7 @@ export function StudioApp() {
 
   return (
     <div className="app" key={lang}>
-      <Rail route={route} onAbout={openAbout} />
+      <Rail route={route} />
       <div className="main">
         <TopBar
           route={route}
@@ -214,7 +214,7 @@ export function StudioApp() {
       )}
       {settings && <SettingsDialog pid={project?.id ?? null} section={settings} onClose={closeSettings} />}
       {about && <AboutDialog onClose={closeAbout} />}
-      <Toasts />
+      <ToastStack />
       <HintLayer />
     </div>
   );

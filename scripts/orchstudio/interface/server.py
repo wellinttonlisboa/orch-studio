@@ -28,7 +28,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .. import VERSION
-from ..application.errors import Blocked, FlowError, NotFound
+from ..application.errors import Blocked, CodedError, FlowError, NotFound
 from ..domain.enums import ArtifactKind
 from ..infrastructure import project_files, updates, workspace
 from ..infrastructure.git_panel import GitError, GitPanel
@@ -610,7 +610,7 @@ class Studio:
             try:
                 return {"opened": workspace.reveal(root)}
             except OSError as error:
-                raise FlowError(str(error)) from error
+                raise CodedError("project.reveal_failed") from error
         if rest == ["init", "analyze"]:
             return self._analyze(pid, root)
         if rest == ["init", "stop"]:
@@ -843,10 +843,7 @@ class Studio:
             raise Blocked(stopped)
         blocked = health.blocks_work()
         if blocked is not None:
-            raise FlowError(
-                "Analyze the project first: without its context (AGENTS.md) no card and no session "
-                "starts. " + "; ".join(i["detail"] for i in blocked["pending"])
-            )
+            raise CodedError("project.context.required")
 
     def _me(self) -> dict:
         try:
@@ -864,7 +861,7 @@ class Studio:
     def _update_files(self, pid: str, root: Path) -> dict:
         """orch init --update-files in one project: its skills, templates and subagents become this orch's."""
         if not (root / ".orch").is_dir():
-            raise FlowError("prepare the project for orch first")
+            raise CodedError("project.not_prepared")
         code = "import sys; from orchstudio.interface.cli import main; sys.exit(main())"
         proc = subprocess.run(
             [sys.executable, "-c", code, "init", "--update-files", "--no-input"],
@@ -875,7 +872,7 @@ class Studio:
             env={**self.env, "ORCH_NO_INDEX": "1", "PYTHONPATH": str(Path(__file__).resolve().parents[2])},
         )
         if proc.returncode != 0:
-            raise FlowError((proc.stderr or proc.stdout).strip()[-2000:] or "orch init --update-files failed")
+            raise CodedError("project.update_files_failed")
         return self.project_view(self.project(pid))
 
     def restart(self) -> None:
@@ -1328,21 +1325,13 @@ def make_handler(studio: Studio):
             return url.path, {k: v[-1] for k, v in parse_qs(url.query).items()}
 
         def _guarded(self, action) -> None:
+            from .api_dispatch import map_api_error
+
             try:
                 self._json(HTTPStatus.OK, action())
-            except NotFound as error:
-                self._json(HTTPStatus.NOT_FOUND, {"error": str(error)})
-            except Blocked as error:
-                self._json(HTTPStatus.LOCKED, {"error": str(error), "health": error.status})
-            except (FlowError, ValueError) as error:
-                report = getattr(error, "report", None)
-                detail = (report.errors + report.warnings) if report is not None else []
-                self._json(HTTPStatus.BAD_REQUEST, {"error": str(error), "detail": detail})
-            except Exception as error:
-                import traceback
-
-                traceback.print_exc()
-                self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"{type(error).__name__}: {error}"})
+            except BaseException as error:
+                status, payload = map_api_error(error)
+                self._json(status, payload)
 
         # ------------------------------------------------------------ verbs
         def do_GET(self):

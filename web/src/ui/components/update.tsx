@@ -6,7 +6,8 @@ import type { StudioApi } from "../../application/ports.ts";
 import type { Project, UpdateCheck, UpdateJob, UpdateStepId } from "../../domain/project.ts";
 import { useProjects, useSessionVersion, useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
-import { Dialog } from "./common.tsx";
+import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { Button } from "../../shared/ui/ds/button.tsx";
 import { CodeLog } from "../../shared/ui/ds/code-log.tsx";
 
 // One check for the whole page (banner and status bar), asked again on demand.
@@ -232,27 +233,26 @@ export function UpdateDialog({
               <span className="bad" style={{ fontSize: 12.5 }}>
                 {tr("A atualização parou. O andamento mostra o motivo.")}
               </span>
-              <button className="btn spacer" onClick={onClose}>
+              <Button variant="ghost" className="ml-auto" onClick={onClose}>
                 {tr("Fechar")}
-              </button>
-              <button className="btn primary" onClick={start}>
+              </Button>
+              <Button variant="primary" onClick={start}>
                 {tr("Tentar de novo")}
-              </button>
+              </Button>
             </>
           ) : (
-            <button className="btn primary spacer" onClick={onClose}>
+            <Button variant="primary" className="ml-auto" onClick={onClose}>
               {tr("Seguir usando o studio")}
-            </button>
+            </Button>
           )
         ) : (
           <>
-            <button className="btn ghost spacer" onClick={onClose}>
+            <Button variant="ghost" className="ml-auto" onClick={onClose}>
               {tr("Cancelar")}
-            </button>
-            <button className="btn primary" onClick={start}>
-              <Icon name="download" size={13} />
+            </Button>
+            <Button variant="primary" icon="update" onClick={start}>
               {tr("Atualizar agora")}
-            </button>
+            </Button>
           </>
         )
       }
@@ -339,96 +339,6 @@ export function UpdateDialog({
           {log && <CodeLog className="setup-log rounded-b-xl">{job.log}</CodeLog>}
         </div>
       )}
-    </Dialog>
-  );
-}
-
-/** About Orch Studio: the version, where it was installed from and whether a newer one is out. */
-export function AboutDialog({ onClose }: { onClose: () => void }) {
-  const studio = useStudio();
-  const [check, recheck] = useUpdateCheck();
-  const [checking, setChecking] = useState(false);
-  const [updating, setUpdating] = useState(false);
-  const projects = useProjects();
-  const version = useSessionVersion();
-  const again = async () => {
-    setChecking(true);
-    try {
-      await recheck(true);
-    } finally {
-      setChecking(false);
-    }
-  };
-  const from = !check
-    ? ""
-    : check.source.kind === "checkout"
-      ? tr("checkout em {path}", { path: check.source.path })
-      : check.source.kind === "index"
-        ? tr("registro de pacotes ({index})", { index: check.source.index })
-        : tr("não registrado: rode ./install.sh uma vez");
-  if (updating && check) return <UpdateDialog check={check} projects={projects} onClose={onClose} />;
-  return (
-    <Dialog title={tr("Sobre o Orch Studio")} icon={<Icon name="info" />} onClose={onClose}>
-      <div className="about">
-        <img src="/icon.svg" alt="" width={96} height={96} className="about-icon" />
-        <div className="col" style={{ gap: 8, alignItems: "center", textAlign: "center" }}>
-          <img src="/orch-logo.png" alt="Orch Studio" height={30} className="about-logo" />
-          <span className="about-version mono">orch {check?.current || version}</span>
-          <span className="faint" style={{ fontSize: 13, maxWidth: 400, lineHeight: 1.5 }}>
-            {tr("O fluxo do card à produção: os agentes escrevem, o desenvolvedor decide.")}
-          </span>
-        </div>
-        <dl className="about-rows">
-          <dt>{tr("Situação")}</dt>
-          <dd>
-            {!check ? (
-              tr("Verificando…")
-            ) : check.available ? (
-              <span className="about-state agent">
-                <span className="about-dot new" />
-                {check.latest && check.latest !== check.current
-                  ? tr("Nova versão: {v}", { v: check.latest })
-                  : tr("Há mudanças novas")}
-              </span>
-            ) : check.error ? (
-              <span className="about-state you" title={check.error}>
-                <span className="about-dot warn" />
-                {tr("Não deu para verificar")}
-              </span>
-            ) : (
-              <span className="about-state ok">
-                <span className="about-dot ok" />
-                {tr("Em dia")}
-              </span>
-            )}
-          </dd>
-          {check && check.ts > 0 && (
-            <>
-              <dt>{tr("Última verificação")}</dt>
-              <dd>
-                {new Date(check.ts * 1000).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" })}
-                <span className="faint"> · {tr("o studio verifica sozinho duas vezes por dia")}</span>
-              </dd>
-            </>
-          )}
-          <dt>{tr("Instalado a partir de")}</dt>
-          <dd className="mono" style={{ fontSize: 12, wordBreak: "break-all" }}>
-            {from}
-          </dd>
-        </dl>
-        <div className="row" style={{ gap: 8, justifyContent: "center" }}>
-          <button className={`btn ${check?.available ? "" : "primary glow"}`} disabled={checking} onClick={again}>
-            <Icon name="refresh" size={13} />
-            {checking ? tr("Verificando…") : tr("Verificar atualizações")}
-          </button>
-          {check?.available && (
-            <button className="btn primary glow" onClick={() => setUpdating(true)}>
-              <Icon name="download" size={13} />
-              {tr("Atualizar agora")}
-            </button>
-          )}
-        </div>
-      </div>
     </Dialog>
   );
 }

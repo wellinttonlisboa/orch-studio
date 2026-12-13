@@ -17,6 +17,7 @@ import { Store } from "./store.ts";
 import type { Health } from "../domain/health.ts";
 import type { Profile } from "../domain/profile.ts";
 import { queryKeys } from "../infrastructure/query/keys.ts";
+import { resolveApiError } from "../ui/i18n/resolve-api-message.ts";
 import {
   boardQueryOptions,
   cardQueryOptions,
@@ -388,8 +389,8 @@ export class Studio {
       this.store.set({ locked: Date.now() }); // the app reloads the pending items and shows them
       return;
     }
-    if (error instanceof ApiError) this.toast("error", error.message, error.detail);
-    else this.toast("error", error instanceof Error ? error.message : String(error));
+    if (error instanceof ApiError) this.toast("error", resolveApiError(error), error.detail);
+    else this.toast("error", resolveApiError(error));
   }
 
   private async attempt<T>(busy: string, work: () => Promise<T>): Promise<T | null> {

@@ -311,7 +311,16 @@ export const updateCheck = z.object({
   source: z
     .object({ kind: z.enum(["checkout", "index", "unknown"]).catch("unknown"), path: text, index: text })
     .catch({ kind: "unknown", path: "", index: "" }),
-  error: text,
+  error: z
+    .union([
+      z.object({
+        code: z.string(),
+        params: z.record(z.string(), z.union([z.string(), z.number()])).catch({}),
+      }),
+      z.literal("").transform(() => null),
+      z.null(),
+    ])
+    .catch(null),
 });
 
 export const updateJob = z

@@ -13,7 +13,8 @@ import { keyBytes, type JournalRow, type Line, type TerminalInfo } from "../../d
 import type { CardSummary } from "../../domain/card.ts";
 import type { OpenTerminal as OpenTerminalBody } from "../../application/terminals.ts";
 import { useProjects, useStudio } from "../context.tsx";
-import { Dialog, Empty } from "../components/common.tsx";
+import { Empty } from "../components/common.tsx";
+import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
 
@@ -790,7 +791,7 @@ function JournalView({
   useEffect(() => {
     // Esc closes the detail, then the journal
     const key = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape" || document.querySelector(".cmd-pal-overlay, .overlay")) return;
+      if (e.key !== "Escape" || document.querySelector(".cmd-pal-overlay")) return;
       const typing = (e.target as HTMLElement | null)?.closest?.("input, select, textarea");
       if (typing) return;
       if (picked) setPicked(null);

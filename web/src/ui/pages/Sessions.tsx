@@ -5,7 +5,8 @@
 import { money, t as tr, when } from "../i18n/index.ts";
 import { SearchInput } from "../components/search-input.tsx";
 import { Segmented } from "../components/segmented.tsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { MenuContent, MenuItem, MenuLabel, MenuRoot, MenuTrigger } from "../../shared/ui/ds/menu.tsx";
 import { buildTree, type FileContent, type FileTree, type Project } from "../../domain/project.ts";
 import type { ChangedFile } from "../../domain/change.ts";
 import { pendingCount, type GitStatus } from "../../domain/git.ts";
@@ -287,22 +288,6 @@ function SessionSwitcher({
 }) {
   const blocked = useWorkBlock(pid);
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: MouseEvent) => {
-      if (!box.current?.contains(e.target as Node2)) setOpen(false);
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", down);
-    window.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("mousedown", down);
-      window.removeEventListener("keydown", key);
-    };
-  }, [open]);
   const go = (to: string) => {
     setOpen(false);
     navigate(to);
@@ -316,55 +301,37 @@ function SessionSwitcher({
     closed: "encerrada",
   };
   return (
-    <div className="menu-anchor" ref={box}>
-      <button className="session-switch" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className={`session-dot ${current ? state(current) : "new"}`} />
-        {current && <span className="mono session-switch-id">{current.id}</span>}
-        <b>{current ? current.title || current.id : tr("Nova sessão")}</b>
-        <Icon name="down" size={12} />
-      </button>
-      {open && (
-        <div className="menu session-menu" role="menu">
-          <button
-            role="menuitem"
-            className="menu-item"
-            disabled={!!blocked}
-            data-hint={blocked ?? undefined}
-            onClick={() => go(href.sessions(pid, NEW))}
+    <MenuRoot open={open} onOpenChange={setOpen}>
+      <MenuTrigger asChild>
+        <button type="button" className="session-switch">
+          <span className={`session-dot ${current ? state(current) : "new"}`} />
+          {current && <span className="mono session-switch-id">{current.id}</span>}
+          <b>{current ? current.title || current.id : tr("Nova sessão")}</b>
+          <Icon name="down" size={12} />
+        </button>
+      </MenuTrigger>
+      <MenuContent align="start" className="session-menu min-w-[320px]">
+        <MenuItem disabled={!!blocked} title={blocked ?? undefined} onSelect={() => go(href.sessions(pid, NEW))}>
+          <Icon name={blocked ? "lock" : "plus"} size={13} />
+          <b>{tr("Nova sessão")}</b>
+        </MenuItem>
+        {list.length > 0 && <MenuLabel>{tr("Recentes")}</MenuLabel>}
+        {list.map((s) => (
+          <MenuItem
+            key={s.id}
+            className={s.id === current?.id ? "bg-raised" : ""}
+            onSelect={() => go(href.sessions(pid, s.id))}
           >
-            <span className="menu-mark">
-              <Icon name={blocked ? "lock" : "plus"} size={13} />
-            </span>
-            <b>{tr("Nova sessão")}</b>
-          </button>
-          {list.length > 0 && <span className="menu-label">{tr("Recentes")}</span>}
-          {list.map((s) => (
-            <button
-              key={s.id}
-              role="menuitem"
-              className={`menu-item ${s.id === current?.id ? "on" : ""}`}
-              onClick={() => go(href.sessions(pid, s.id))}
-            >
-              <span className={`session-dot ${state(s)}`} />
-              <span className="mono faint" style={{ fontSize: 11.5 }}>
-                {s.id}
-              </span>
-              <span
-                style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-              >
-                {s.title || s.id}
-              </span>
-              <span className="faint" style={{ fontSize: 11.5 }}>
-                {tr(label[state(s)]!)}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+            <span className={`session-dot ${state(s)}`} />
+            <span className="font-mono text-[11.5px] text-faint">{s.id}</span>
+            <span className="min-w-0 flex-1 truncate">{s.title || s.id}</span>
+            <span className="text-[11.5px] text-faint">{tr(label[state(s)]!)}</span>
+          </MenuItem>
+        ))}
+      </MenuContent>
+    </MenuRoot>
   );
 }
-type Node2 = globalThis.Node;
 
 function ProjectFiles({
   tree,

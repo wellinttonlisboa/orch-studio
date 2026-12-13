@@ -20,6 +20,18 @@ export { LegendButton, type LegendItem } from "./legend-button.tsx";
 export { STATUS_TONE, type StatusTone } from "./tones.ts";
 export { ActionBar } from "./action-bar.tsx";
 export { Dialog, DialogField } from "./dialog.tsx";
+export {
+  MenuRoot,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
+  MenuHint,
+  menuItemVariants,
+} from "./menu.tsx";
+export { PopoverRoot, PopoverTrigger, PopoverAnchor, PopoverContent } from "./popover.tsx";
+export { SplitButton, SplitMenuFooter } from "./split-button.tsx";
 export { Toggle } from "./toggle.tsx";
 export { SettingsField } from "./settings-field.tsx";
 export { SettingsRow } from "./settings-row.tsx";

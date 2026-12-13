@@ -291,7 +291,7 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(health["ok"])
         status, refused = self.call("POST", f"/api/projects/{pid}/cards", {"id": "79", "title": "x", "type": "feature"})
         self.assertEqual(400, status)
-        self.assertIn("Analyze the project", refused["error"])
+        self.assertEqual("project.context.required", refused["error"]["code"])
         self.assertEqual(400, self.call("POST", f"/api/projects/{pid}/sessions", {"title": "x"})[0])
         analyzed(self.repo.path)
         self.call("POST", f"/api/projects/{pid}/health", {})

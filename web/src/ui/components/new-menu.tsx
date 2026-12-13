@@ -1,14 +1,23 @@
-// "New": the two ways to start work in a project, a card (the whole flow) or a session (a change without a card).
-// On Home it is a split button (Novo repeats the last choice; the arrow opens the menu); the side bar's + opens the
-// same menu. C and S start one from anywhere in the project when no text field has the focus.
+// New: card (full flow) or session (change without a card). Shortcuts C and S in a project.
 import { t as tr } from "../i18n/index.ts";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { RailTip } from "./rail-tip.tsx";
-import { Icon, type IconName } from "../icons.tsx";
 import { workBlock } from "../../domain/health.ts";
 import { useProjectHealth } from "../context.tsx";
 import { href, navigate } from "../router/index.ts";
-import { SplitButton } from "./split-button.tsx";
+import { DsIcon } from "../../shared/ui/icons/index.ts";
+import { Kbd } from "../../shared/ui/ds/kbd.tsx";
+import {
+  MenuContent,
+  MenuHint,
+  MenuItem,
+  MenuLabel,
+  MenuRoot,
+  MenuSeparator,
+  MenuTrigger,
+} from "../../shared/ui/ds/menu.tsx";
+import { SplitButton, SplitMenuFooter } from "../../shared/ui/ds/split-button.tsx";
+import { useState } from "react";
 
 export type NewKind = "card" | "session";
 const LAST = "orch-studio-new";
@@ -25,157 +34,132 @@ export function startNew(pid: string, kind: NewKind): void {
   try {
     localStorage.setItem(LAST, kind);
   } catch {
-    /* storage may be off: only the default is lost */
+    /* storage may be off */
   }
   navigate(kind === "card" ? href.newCard(pid) : href.sessions(pid, "new"));
 }
 
-const OPTIONS: { kind: NewKind; icon: IconName; title: string; short: string; text: string; key: string }[] = [
+const OPTIONS: {
+  kind: NewKind;
+  icon: "card" | "chat";
+  titleKey: string;
+  shortKey: string;
+  textKey: string;
+  key: string;
+}[] = [
   {
     kind: "card",
     icon: "card",
-    title: "Card",
-    short: "Feature, bug ou hotfix",
+    titleKey: "overlay.new.card.title",
+    shortKey: "overlay.new.card.subtitle",
+    textKey: "overlay.new.card.description",
     key: "C",
-    text: "Feature, bug ou hotfix. Passa pelo fluxo: refinamento, planejamento, implementação, revisão e release, com as suas aprovações.",
   },
   {
     kind: "session",
     icon: "chat",
-    title: "Sessão",
-    short: "Ajuste ou refatoração sem card",
+    titleKey: "overlay.new.session.title",
+    shortKey: "overlay.new.session.subtitle",
+    textKey: "overlay.new.session.description",
     key: "S",
-    text: "Mudança pontual ou refatoração conversando com o agente. Sem card, com rastreio e commit aprovado por você.",
   },
 ];
 
-/** Why nothing new may start in the project now (a pending item, or the project's context), or null. */
 export function useWorkBlock(pid: string | null): string | null {
   const health = useProjectHealth(pid ?? undefined);
   const check = workBlock(health);
   if (!check) return null;
-  return check.key === "context"
-    ? tr("Analise o projeto antes: sem o contexto, cards e sessões não começam")
-    : tr("Resolva as pendências da saúde do projeto antes");
+  return check.key === "context" ? tr("overlay.new.blocked.noContext") : tr("overlay.new.blocked.health");
 }
 
-function useClose(open: boolean, close: () => void) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: MouseEvent) => {
-      if (!box.current?.contains(e.target as Node)) close();
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    document.addEventListener("mousedown", down);
-    window.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("mousedown", down);
-      window.removeEventListener("keydown", key);
-    };
-  }, [open, close]);
-  return box;
-}
-
-function Options({ pid, compact, done }: { pid: string; compact?: boolean; done: () => void }) {
+function NewOptions({ pid, compact, onDone }: { pid: string; compact?: boolean; onDone: () => void }) {
   const blocked = useWorkBlock(pid);
   return (
     <>
-      {compact && <span className="menu-label">{tr("Novo")}</span>}
+      {compact && <MenuLabel>{tr("overlay.new.label")}</MenuLabel>}
       {blocked && (
-        <span className="menu-block">
-          <Icon name="lock" size={12} />
+        <MenuHint className="flex items-start gap-2 text-you-ink">
+          <DsIcon name="lock" size={12} className="mt-0.5 shrink-0" />
           {blocked}
-        </span>
+        </MenuHint>
       )}
-      {OPTIONS.map((o) => (
-        <button
+      {OPTIONS.map((o, i) => (
+        <MenuItem
           key={o.kind}
-          type="button"
-          role="menuitem"
-          className={`new-option ${compact ? "compact" : ""}`}
           disabled={!!blocked}
-          onClick={() => {
-            done();
+          className={compact ? "min-h-9" : "min-h-[54px] items-start py-2"}
+          onSelect={() => {
+            onDone();
             startNew(pid, o.kind);
           }}
         >
-          <span className={`new-icon ${o.kind}`} aria-hidden="true">
-            <Icon name={o.icon} size={compact ? 14 : 15} />
+          <span
+            className={`grid size-8 shrink-0 place-items-center rounded-[9px] bg-raised text-text-2 ${i === 0 && !compact ? "ring-1 ring-line-2" : ""}`}
+          >
+            <DsIcon name={o.icon} size={16} />
           </span>
-          <span className="col" style={{ gap: compact ? 1 : 3, flex: 1, minWidth: 0 }}>
-            <span className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
-              <b>{tr(o.title)}</b>
-              {!compact && <kbd className="new-key">{o.key}</kbd>}
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2">
+              <b className="text-[13.5px]">{tr(o.titleKey)}</b>
+              {!compact && <Kbd className="ml-auto">{o.key}</Kbd>}
             </span>
-            <span className="muted new-text">{tr(compact ? o.short : o.text)}</span>
+            <span className="block text-xs text-faint">{tr(compact ? o.shortKey : o.textKey)}</span>
           </span>
-          {compact && <kbd className="new-key">{o.key}</kbd>}
-        </button>
+          {compact && <Kbd>{o.key}</Kbd>}
+        </MenuItem>
       ))}
     </>
   );
 }
 
-/** Home's split button: Novo starts what was started last; the arrow lets you choose. */
 export function NewButton({ pid }: { pid: string }) {
   const last = lastKind();
   const blocked = useWorkBlock(pid);
   return (
     <SplitButton
       icon="plus"
-      label={tr("Novo")}
-      onClick={() => startNew(pid, last)}
+      label={tr("overlay.new.label")}
       disabled={!!blocked}
-      hint={last === "card" ? tr("Novo card") : tr("Nova sessão")}
-      hintSub={blocked ?? undefined}
-      menuLabel={tr("Escolher o que criar")}
-      menuClassName="new-menu"
-      menuStyle={{ right: 0, left: "auto", width: 380 }}
-      menu={(close) => (
-        <>
-          <Options pid={pid} done={close} />
-          <div className="menu-sep" />
-          <span className="faint" style={{ padding: "4px 10px 6px", fontSize: 12 }}>
-            {tr("Clicar em Novo cria o mesmo que da última vez ({kind}).", {
-              kind: tr(last === "card" ? "card" : "sessão"),
-            })}
-          </span>
-        </>
-      )}
-    />
+      hint={last === "card" ? tr("overlay.new.card.title") : tr("overlay.new.session.title")}
+      menuLabel={tr("overlay.new.chooseKind")}
+      menuWidth={340}
+      onClick={() => startNew(pid, last)}
+    >
+      <NewOptions pid={pid} onDone={() => undefined} />
+      <SplitMenuFooter>
+        {tr("overlay.new.footer.split", {
+          kind: tr(last === "card" ? "overlay.new.kind.card" : "overlay.new.kind.session"),
+        })}
+      </SplitMenuFooter>
+    </SplitButton>
   );
 }
 
-/** The side bar's +: the same menu, beside the icon. */
 export function NewRailButton({ pid, on }: { pid: string; on: boolean }) {
   const [open, setOpen] = useState(false);
-  const box = useClose(open, () => setOpen(false));
+  const blocked = useWorkBlock(pid);
   return (
-    <div className="menu-anchor" ref={box}>
-      <button
-        type="button"
-        className={`rail-btn ${on || open ? "on" : ""}`}
-        aria-label={tr("Novo")}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <Icon name="nav-new" size={21} stroke={1.6} />
-        <RailTip label={tr("Novo")} sub={tr("Card ou sessão com o agente")} />
-      </button>
-      {open && (
-        <div className="menu new-menu rail-menu" role="menu">
-          <Options pid={pid} compact done={() => setOpen(false)} />
-        </div>
-      )}
-    </div>
+    <MenuRoot open={open} onOpenChange={setOpen}>
+      <MenuTrigger asChild>
+        <button
+          type="button"
+          className={`rail-btn shell-rail-mark ${on || open ? "on" : ""}`}
+          aria-label={tr("overlay.new.label")}
+          disabled={!!blocked}
+        >
+          <DsIcon name="plus" size={21} />
+          <RailTip label={tr("overlay.new.label")} sub={tr("overlay.new.railSub")} />
+        </button>
+      </MenuTrigger>
+      <MenuContent side="right" align="start" className="w-[340px]">
+        <NewOptions pid={pid} compact onDone={() => setOpen(false)} />
+        <MenuSeparator />
+        <MenuHint>{tr("overlay.new.footer.rail")}</MenuHint>
+      </MenuContent>
+    </MenuRoot>
   );
 }
 
-/** C and S start a card or a session from anywhere in the project, unless the developer is typing. */
 export function useNewShortcuts(pid: string | null): void {
   const blocked = useWorkBlock(pid);
   useEffect(() => {

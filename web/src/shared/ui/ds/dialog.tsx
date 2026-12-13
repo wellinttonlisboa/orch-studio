@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import type { ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "./button.tsx";
 
@@ -11,6 +12,7 @@ export function Dialog({
   children,
   wide,
   className,
+  contentClassName,
 }: {
   title: string;
   subtitle?: string;
@@ -20,56 +22,56 @@ export function Dialog({
   children: ReactNode;
   wide?: boolean;
   className?: string;
+  contentClassName?: string;
 }) {
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
-
   return (
-    <div
-      className="fixed inset-0 z-[60] grid place-items-center bg-black/55 p-4"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <DialogPrimitive.Root
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={cn(
-          "flex max-h-[min(90vh,720px)] w-full max-w-[480px] flex-col overflow-hidden rounded-2xl border border-line-2 bg-panel shadow-[0_18px_48px_-16px_#000000b3]",
-          wide && "max-w-[920px]",
-          className,
-        )}
-      >
-        <div className="flex items-start gap-3 border-b border-line px-4 py-3.5">
-          {icon && (
-            <span className="grid size-9 shrink-0 place-items-center rounded-[11px] border border-line-2 bg-raised text-muted">
-              {icon}
-            </span>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/55 data-[state=open]:animate-in data-[state=closed]:animate-out" />
+        <DialogPrimitive.Content
+          aria-label={title}
+          className={cn(
+            "fixed top-1/2 left-1/2 z-[61] flex max-h-[min(90vh,720px)] w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-line-2 bg-panel shadow-[0_18px_48px_-16px_#000000b3] outline-none",
+            wide && "w-[min(920px,calc(100vw-2rem))]",
+            className,
           )}
-          <div className="flex min-h-[34px] min-w-0 flex-1 flex-col justify-center gap-0.5">
-            <h2 className="text-[17px] font-semibold text-text">{title}</h2>
-            {subtitle && <span className="text-[12.5px] text-muted">{subtitle}</span>}
+          onEscapeKeyDown={onClose}
+          onPointerDownOutside={onClose}
+        >
+          <div className="flex items-start gap-3 border-b border-line px-4 py-3.5">
+            {icon && (
+              <span className="grid size-9 shrink-0 place-items-center rounded-[11px] border border-line-2 bg-raised text-muted">
+                {icon}
+              </span>
+            )}
+            <div className="flex min-h-[34px] min-w-0 flex-1 flex-col justify-center gap-0.5">
+              <DialogPrimitive.Title className="text-[17px] font-semibold text-text">{title}</DialogPrimitive.Title>
+              {subtitle && (
+                <DialogPrimitive.Description className="text-[12.5px] text-muted">
+                  {subtitle}
+                </DialogPrimitive.Description>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size={32}
+              className="shrink-0"
+              onClick={onClose}
+              aria-label="Fechar"
+              icon="x"
+            />
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size={32}
-            className="shrink-0"
-            onClick={onClose}
-            aria-label="Fechar"
-            icon="x"
-          />
-        </div>
-        <div className="flex flex-1 flex-col gap-3 overflow-auto p-4">{children}</div>
-        {footer && <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">{footer}</div>}
-      </div>
-    </div>
+          <div className={cn("flex flex-1 flex-col gap-3 overflow-auto p-4", contentClassName)}>{children}</div>
+          {footer && <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">{footer}</div>}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 
