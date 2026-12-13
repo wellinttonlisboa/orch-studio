@@ -145,11 +145,7 @@ class LocalDatabase:
     def open_project_count(self) -> int:
         """Projetos ativos (não removidos da lista)."""
         with self._connect() as con:
-            return int(
-                con.execute(
-                    "SELECT COUNT(*) FROM open_projects WHERE removed_at IS NULL"
-                ).fetchone()[0]
-            )
+            return int(con.execute("SELECT COUNT(*) FROM open_projects WHERE removed_at IS NULL").fetchone()[0])
 
     def list_open_projects(self, *, active_only: bool = True) -> list[dict]:
         with self._connect() as con:

@@ -139,9 +139,7 @@ def _backfill_empty_open_project_owners(con: sqlite3.Connection, home: Path) -> 
         return
     if "owner" not in cols:
         return
-    empty = con.execute(
-        "SELECT COUNT(*) FROM open_projects WHERE trim(coalesce(owner, '')) = ''"
-    ).fetchone()[0]
+    empty = con.execute("SELECT COUNT(*) FROM open_projects WHERE trim(coalesce(owner, '')) = ''").fetchone()[0]
     if not empty:
         return
     email, name = resolve_machine_owner(con, home)
