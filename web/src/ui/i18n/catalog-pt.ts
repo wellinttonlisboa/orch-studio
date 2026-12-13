@@ -870,12 +870,9 @@ export const catalogPt = {
   "ui.knowledge.mobile.edit_on_desktop.text":
     "No celular você vê sugestões e aceita o que fizer sentido. Editar arquivos no repositório e remover entradas fica no computador.",
   "ui.knowledge.mobile.edit_on_desktop.title": "Ajustes finos ficam no computador",
-<<<<<<< HEAD
-=======
   "ui.terminal.mobile.shell_on_desktop.text":
     "No celular você acompanha a saída ao vivo e navega no journal. Digitar no shell fica no computador.",
   "ui.terminal.mobile.shell_on_desktop.title": "O shell interativo fica no computador",
->>>>>>> 5740643 (feat(web): mobile Terminal layout and mockup-aligned desktop toolbar)
   "ui.files.optional": "Arquivos (opcional)",
   "ui.files.show.up.here.once.this": "Os arquivos aparecem aqui quando a implementação desta task começar.",
   "ui.files.that.changed.without.being.in":
