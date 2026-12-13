@@ -22,7 +22,7 @@ import { Icon } from "../icons.tsx";
 import { usePrefs } from "../prefs.ts";
 import { highlightLines, languageFor } from "../code.ts";
 import { href, Link, navigate } from "../router/index.ts";
-import { ancestors, Node } from "./Files.tsx";
+import { ancestors, Node } from "./files/files-tree.tsx";
 
 const NEW = "new";
 
