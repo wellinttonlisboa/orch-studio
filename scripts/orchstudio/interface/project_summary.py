@@ -42,18 +42,14 @@ def summary(c, stack: bool = True) -> dict:
     cards, cost_by_day, before = [], {d: 0.0 for d in days}, 0.0
     first_prev = days[0] - dt.timedelta(days=DAYS)
     board = c.studio().board()
+    proj = c.studio_projection
+    db_cost = proj.cost_by_day([d.isoformat() for d in days])
+    cost_by_day = {d: db_cost.get(d.isoformat(), 0.0) for d in days}
+    before = proj.cost_before(days[0].isoformat())
     for s in board:
         events = c.events.read(s["id"])
         card = _card(c, s, events, team)
         cards.append(card)
-        for a in c.journal.read(s["id"]):
-            if a.get("type") != "activity_completed" or not a.get("cost"):
-                continue
-            when = _date(str(a.get("ts") or ""))
-            if when in cost_by_day:
-                cost_by_day[when] += float(a["cost"])
-            elif when and first_prev <= when < days[0]:
-                before += float(a["cost"])
 
     def open_on(d: dt.date) -> int:
         n = 0

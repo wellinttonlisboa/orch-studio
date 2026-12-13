@@ -53,12 +53,31 @@ def words(text: str) -> int:
 
 
 class StudioQueries:
-    def __init__(self, repo, describe_gate, workflow_status, questions, rollout, events, journal):
+    def __init__(
+        self,
+        repo,
+        describe_gate,
+        workflow_status,
+        questions,
+        rollout,
+        events,
+        journal,
+        projection=None,
+        projection_rebuild=None,
+    ):
         self._repo, self._gate, self._status = repo, describe_gate, workflow_status
         self._questions, self._rollout, self._events, self._journal = questions, rollout, events, journal
+        self._projection = projection
+        self._projection_rebuild = projection_rebuild
 
     # ---------------------------------------------------------------- board
     def board(self) -> list[dict]:
+        if self._projection is not None and self._projection_rebuild is not None:
+            try:
+                self._projection_rebuild()
+                return self._projection.list_board()
+            except Exception:
+                pass
         out = []
         for card in self._repo.cards():
             try:

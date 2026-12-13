@@ -1349,7 +1349,9 @@ def cmd_trace(c: Container, a) -> int:
 
 
 def cmd_index(c: Container, a) -> int:
-    print(f"{c.rebuild_index().execute()} task(s) indexed into {c.config.orch_dir / 'orch.db'}")
+    n = c.rebuild_index().execute()
+    c.rebuild_studio_projection().execute()
+    print(f"{n} task(s) indexed into {c.config.orch_dir / 'orch.db'}")
     return 0
 
 
@@ -1941,6 +1943,7 @@ def _refresh_index(c: Container, args) -> None:
         return
     try:
         c.rebuild_index().execute()
+        c.rebuild_studio_projection().execute()
     except Exception as error:
         print(f"WARN: SQLite index not updated ({error}); run: orch index", file=sys.stderr)
 

@@ -36,6 +36,7 @@ class ServerTest(unittest.TestCase):
         analyzed(self.repo.path)  # the init skill already read the code
         self.repo.git("add", "-A")
         self.repo.git("commit", "-qm", "init")
+        open_sprint(self.repo.path, home=self.tmp / "home")
         self.port = free_port()
         env = {**self.repo.env, "ORCH_HOME": str(self.tmp / "home")}
         self.studio = Studio(self.port, env)
@@ -210,7 +211,9 @@ class ServerTest(unittest.TestCase):
             )[0],
             200,
         )
-        self.repo.orch("sprint", "move", "79", "2", "--reason", "ficou")
+        self.repo.orch(
+            "sprint", "move", "79", "2", "--reason", "ficou", env={"ORCH_HOME": str(self.tmp / "home")}
+        )
         moved = {s["id"]: s["cards"] for s in self.call("GET", f"/api/projects/{pid}/sprints")[1]["sprints"]}
         self.assertEqual(moved["2"], ["79", "81"])
         status, error = self.call(
@@ -255,7 +258,9 @@ class ServerTest(unittest.TestCase):
 
     def test_the_studio_shows_what_is_pending_and_runs_nothing_until_it_is_fixed(self):
         pid = self.call("POST", "/api/projects", {"path": str(self.repo.path)})[1]["id"]
-        (self.repo.path / ".orch" / "sprints.json").unlink()
+        from orchstudio.infrastructure.local_db import LocalDatabase
+
+        LocalDatabase(self.tmp / "home" / "orch.db").replace_sprints([])
         health = self.call("POST", f"/api/projects/{pid}/health", {})[1]
         self.assertFalse(health["ok"])
         self.assertEqual(["sprint"], [i["key"] for i in health["pending"]])
@@ -423,13 +428,14 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(
             404, self.call("POST", f"/api/projects/{pid}/cards/90/sprint", {"sprint": "2"})[0]
         )  # the CLI moves it
-        self.repo.orch("sprint", "move", "90", "2", "--reason", "depois")
+        studio_home = {"ORCH_HOME": str(self.tmp / "home")}
+        self.repo.orch("sprint", "move", "90", "2", "--reason", "depois", env=studio_home)
         edited = self.call("POST", f"/api/projects/{pid}/sprints/2", {"goal": "Extrato e PIX", "days": 6})[1]
         self.assertEqual(("Extrato e PIX", 6), (edited["sprints"][0]["goal"], edited["sprints"][0]["workingDays"]))
         self.assertEqual(400, self.call("POST", f"/api/projects/{pid}/sprints/2/remove", {})[0])  # it has a card
         detail = self.call("GET", f"/api/projects/{pid}/sprints/2")[1]["sprint"]
         self.assertEqual(["90"], [c["id"] for c in detail["items"]])
-        self.repo.orch("sprint", "move", "90", "1")
+        self.repo.orch("sprint", "move", "90", "1", env=studio_home)
         closed = self.call("POST", f"/api/projects/{pid}/sprints/1/close", {"to": "2", "cards": ["90"]})[1]
         self.assertEqual("closed", next(s for s in closed["sprints"] if s["id"] == "1")["state"])
         self.assertEqual(1, next(s for s in closed["sprints"] if s["id"] == "2")["cards"])

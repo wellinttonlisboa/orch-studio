@@ -131,7 +131,7 @@ class Repo:
         )
         self.env["GIT_CONFIG_GLOBAL"] = str(git_global)
         self.env["GIT_CONFIG_NOSYSTEM"] = "1"
-        open_sprint(self.path)
+        open_sprint(self.path, home=Path(self.env["ORCH_HOME"]))
         self.use_local_suite()
         self.checked()
 

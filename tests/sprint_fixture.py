@@ -1,31 +1,32 @@
-"""Every card needs a sprint: test repositories get one around today (as orch sprint add would write it)."""
+"""Every card needs a sprint: test repositories get one around today (como orch sprint add no banco global)."""
 
 import datetime as dt
 import json
 from pathlib import Path
 
 
-def open_sprint(root: Path, sprint_id: str = "1") -> None:
+def open_sprint(root: Path, sprint_id: str = "1", *, home: Path | None = None) -> None:
     today = dt.date.today()
+    sprint = {
+        "id": sprint_id,
+        "name": f"Sprint {sprint_id}",
+        "start": (today - dt.timedelta(days=60)).isoformat(),
+        "end": (today + dt.timedelta(days=60)).isoformat(),
+        "created_by": "ana@example.com",
+        "created_at": "",
+    }
+    if home is not None:
+        from orchstudio.domain.sprints import Sprint
+        from orchstudio.infrastructure.local_db import LocalDatabase
+        from orchstudio.infrastructure.migrations import run_migrations
+
+        db_path = home / "orch.db"
+        run_migrations(db_path)
+        LocalDatabase(db_path).replace_sprints([Sprint.from_dict(sprint)])
+        return
     path = Path(root) / ".orch" / "sprints.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(
-            {
-                "sprints": [
-                    {
-                        "id": sprint_id,
-                        "name": f"Sprint {sprint_id}",
-                        "start": (today - dt.timedelta(days=60)).isoformat(),
-                        "end": (today + dt.timedelta(days=60)).isoformat(),
-                        "created_by": "ana@example.com",
-                        "created_at": "",
-                    }
-                ]
-            }
-        ),
-        encoding="utf-8",
-    )
+    path.write_text(json.dumps({"sprints": [sprint]}), encoding="utf-8")
 
 
 def pass_doctor(root: Path, env: dict | None = None) -> str:

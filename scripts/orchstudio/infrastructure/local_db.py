@@ -10,6 +10,7 @@ rebuilt with the index (.orch/orch.db) and is kept as written, ready to be synch
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import time
 import uuid
@@ -239,3 +240,59 @@ class LocalDatabase:
             fk = con.execute("PRAGMA foreign_keys").fetchone()[0]
             busy = con.execute("PRAGMA busy_timeout").fetchone()[0]
         return {"journal_mode": journal, "foreign_keys": str(fk), "busy_timeout": str(busy)}
+
+    # ------------------------------------------------------------ sprints (global)
+    def list_sprints(self) -> list:
+        from ..domain.sprints import Sprint
+
+        with self._connect() as con:
+            rows = con.execute("SELECT * FROM sprints ORDER BY start_date, id").fetchall()
+        out = []
+        for row in rows:
+            try:
+                off = json.loads(row["off_days"] or "[]")
+            except (TypeError, ValueError):
+                off = []
+            out.append(
+                Sprint(
+                    id=row["id"],
+                    name=row["name"],
+                    start=row["start_date"],
+                    end=row["end_date"],
+                    goal=row["goal"] or "",
+                    off=tuple(off),
+                    created_by=row["created_by"] or "",
+                    created_at=row["created_at"] or "",
+                    closed_at=row["closed_at"] or "",
+                    closed_by=row["closed_by"] or "",
+                )
+            )
+        return out
+
+    def replace_sprints(self, sprints: list) -> None:
+        with self._connect() as con:
+            con.execute("DELETE FROM sprints")
+            con.executemany(
+                "INSERT INTO sprints (id, name, start_date, end_date, goal, off_days, created_by, created_at, "
+                "closed_at, closed_by) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                [
+                    (
+                        s.id,
+                        s.name,
+                        s.start,
+                        s.end,
+                        s.goal or "",
+                        json.dumps(list(s.off)),
+                        s.created_by or "",
+                        s.created_at or "",
+                        s.closed_at or "",
+                        s.closed_by or "",
+                    )
+                    for s in sprints
+                ],
+            )
+
+    def upsert_sprint(self, sprint) -> None:
+        existing = {s.id: s for s in self.list_sprints()}
+        existing[sprint.id] = sprint
+        self.replace_sprints(list(existing.values()))

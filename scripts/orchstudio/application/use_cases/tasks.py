@@ -78,6 +78,10 @@ class CreateTask:
                 flags=re.MULTILINE,
             )
         self._repo.write(card, entry, text)
+        from ...domain.identity import developer_id
+        from ...infrastructure.card_owner import backfill_sprint_ref
+
+        owner_email = developer_id(self._vcs.user_email())
         self._events.append(
             card,
             {
@@ -87,8 +91,23 @@ class CreateTask:
                 "task_type": kind.value,
                 "sprint": chosen.id,
                 "actor": self._vcs.user_name(),
+                "user": owner_email,
             },
         )
+        if owner_email:
+            self._repo.update_frontmatter(
+                card,
+                ENTRY[kind].value,
+                {
+                    "owner": owner_email,
+                    "sprint_id": chosen.id,
+                    "sprint_name": chosen.name,
+                    "sprint_start": chosen.start,
+                    "sprint_end": chosen.end,
+                },
+            )
+        else:
+            backfill_sprint_ref(self._repo, card, chosen)
         saved = self._inputs(directory, description, attachments or [])
         if saved:
             self._events.append(
