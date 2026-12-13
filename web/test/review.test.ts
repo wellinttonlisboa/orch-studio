@@ -216,7 +216,37 @@ test("durations and sections read well", () => {
   assert.equal(duration(3 * 3600 + 300), "3h 05m");
   assert.equal(duration(2 * 86400 + 4 * 3600), "2d 4h");
   assert.equal(sectionOf("costs"), "costs");
+  assert.equal(sectionOf("trace"), "trace");
+  assert.equal(sectionOf("findings"), "guided");
   assert.equal(sectionOf("nope"), "overview");
+});
+
+test("criterion trace rows ligam critério, task e teste", async () => {
+  const { criterionTraceRows } = await import("../src/domain/review.ts");
+  const rows = criterionTraceRows(review());
+  assert.ok(rows.length >= 2);
+  assert.ok(rows.some((r) => r.criterionId === "CRITERION-1" && r.taskId === "TASK-1"));
+});
+
+test("review queue filtra decisões de commit, veredito e testes falhando", async () => {
+  const { reviewQueueCards } = await import("../src/domain/review.ts");
+  const { pendingDecision } = await import("../src/domain/card.ts");
+  const base = review().steps;
+  void base;
+  const card = {
+    id: "1",
+    title: "t",
+    type: "feature" as const,
+    phase: "implement" as const,
+    stage: "",
+    situation: "you" as const,
+    running: false,
+    facts: { createdBy: "", sprint: "", size: { set: false, by: "", who: "", model: null, at: "" } },
+    updatedAt: "",
+    gate: { name: "feature", choice: "commit", reason: "", command: null, waiting: [], openQuestions: [], proposedVerdict: null },
+  };
+  assert.ok(pendingDecision(card as never));
+  assert.equal(reviewQueueCards([card as never]).length, 1);
 });
 
 test("the trace graph links tests, criteria, tasks, files and findings, and marks where the chain breaks", async () => {

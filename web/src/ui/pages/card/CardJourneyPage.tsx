@@ -18,7 +18,7 @@ import { RefsProvider } from "../../components/blocks.tsx";
 import { href, navigate } from "../../router/index.ts";
 import { t as tr } from "../../i18n/index.ts";
 import { LiveView } from "../Live.tsx";
-import { ReviewView } from "../Review.tsx";
+import { ReviewPage } from "../review/index.ts";
 import { RefineScreen } from "../Refine.tsx";
 import {
   BuildScreen,
@@ -91,7 +91,7 @@ export function CardJourneyPage({
           summary={summaryQ.data}
         />
         <div className="card-page-body">
-          {review && <ReviewView pid={pid} card={card} at={review} />}
+          {review && <ReviewPage pid={pid} card={card} at={review} />}
           {live && <LiveView project={project} card={card} />}
           {!review && !live && <CardMetrics card={card} screen={current} />}
           {!review && !live && current === "specify" && <RefineScreen {...props} />}

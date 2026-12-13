@@ -1,10 +1,12 @@
-import { modelLabel } from "../../domain/models.ts";
+import { modelLabel } from "../../../domain/models.ts";
 // The review of a card inside the studio: overview, guided review by task, tests, findings, history and costs.
-import { locale, money, t as tr, when } from "../i18n/index.ts";
-import { Segmented } from "../components/segmented.tsx";
-import { Stat } from "../components/kpi.tsx";
+import { locale, money, t as tr, when } from "../../i18n/index.ts";
+import { Segmented } from "../../components/segmented.tsx";
+import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
+import { Stat } from "../../components/kpi.tsx";
+import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import type { CardDetail } from "../../domain/card.ts";
+import type { CardDetail } from "../../../domain/card.ts";
 import {
   attention,
   duration,
@@ -24,36 +26,28 @@ import {
   type ReviewTest,
   type Section,
   type TimelineRow,
-} from "../../domain/review.ts";
-import { Empty } from "../components/common.tsx";
-import { LEVEL_LABEL, Rail, RailItem, RefChip, RichText } from "../components/blocks.tsx";
-import { FileDiff, FileList, sameFile } from "../components/diff.tsx";
-import { TraceGraphView } from "../components/trace.tsx";
-import { byFolder } from "../../domain/change.ts";
-import { useStudio, useStudioState } from "../context.tsx";
-import { Icon } from "../icons.tsx";
-import { usePrefs } from "../prefs.ts";
-import { href, Link, navigate } from "../router/index.ts";
+} from "../../../domain/review.ts";
+import { Empty } from "../../components/common.tsx";
+import { LEVEL_LABEL, Rail, RailItem, RefChip, RichText } from "../../components/blocks.tsx";
+import { FileDiff, FileList, sameFile } from "../../components/diff.tsx";
+import { TraceSection } from "./ReviewTrace.tsx";
+import { byFolder } from "../../../domain/change.ts";
+import { Icon } from "../../icons.tsx";
+import { usePrefs } from "../../prefs.ts";
+import type { DsIconName } from "../../../shared/ui/icons/index.ts";
+import { href, navigate } from "../../router/index.ts";
 
 type At = { section: string | null; layer: string | null; file: string | null };
 const ALL = "all";
 
-const SECTION_LABEL: Record<Section, string> = {
-  overview: "Visão geral",
-  guided: "Revisão guiada",
-  tests: "Testes",
-  findings: "Achados",
-  history: "Histórico",
-  costs: "Custos",
-};
-const SECTION_ICON: Record<Section, Parameters<typeof Icon>[0]["name"]> = {
-  overview: "target",
-  guided: "code",
-  tests: "test",
-  findings: "alert",
-  history: "clock",
-  costs: "coin",
-};
+export const REVIEW_NAV: { section: Section; label: string; icon: DsIconName }[] = [
+  { section: "overview", label: "Visão geral", icon: "grid" },
+  { section: "guided", label: "Revisão guiada", icon: "layers" },
+  { section: "tests", label: "Testes", icon: "testtube" },
+  { section: "trace", label: "Rastreio", icon: "route" },
+  { section: "history", label: "Linha do tempo", icon: "history" },
+  { section: "costs", label: "Custos", icon: "coin" },
+];
 const ARTIFACT_LABEL: Record<string, string> = {
   feature: "Card refinado",
   bug: "Diagnóstico do bug",
@@ -102,65 +96,49 @@ const STATUS_LABEL: Record<string, string> = {
 };
 const statusLabel = (s: string) => tr(STATUS_LABEL[s] ?? s);
 
-export function ReviewView({ pid, card, at }: { pid: string; card: CardDetail; at: At }) {
-  const studio = useStudio();
-  const [review, setReview] = useState<CardReview | null>(null);
-  const [error, setError] = useState("");
+export function reviewNavBadge(review: CardReview, cardId: string, section: Section): ReactNode {
+  switch (section) {
+    case "guided": {
+      const total = layers(review).length;
+      if (!total) return null;
+      const done = layers(review).filter((l) => seenLayers(cardId).has(l.id)).length;
+      return `${done}/${total}`;
+    }
+    case "tests":
+      return review.tests.length || null;
+    case "history":
+      return review.timeline.length || null;
+    case "costs":
+      return review.costs.summary.cost ? money(review.costs.summary.cost) : null;
+    default:
+      return null;
+  }
+}
 
-  // reload when the card moves (a build step, a fix, a decision), so the review follows the work
-  const stamp = `${card.phase}:${card.timeline.length}:${card.workflow.activities.length}:${card.tasks.filter((t) => t.status === "done").length}`;
-  useEffect(() => {
-    studio.api
-      .review(pid, card.id)
-      .then((r) => {
-        setReview(r);
-        setError("");
-      })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, [pid, card.id, stamp, studio]);
-
-  if (error) return <Empty fill icon="code" title={tr("Não deu para montar a revisão")} text={error} />;
-  if (!review) return <Empty fill icon="spinner" title={tr("Carregando…")} />;
-
+export function ReviewContent({
+  pid,
+  card,
+  review,
+  at,
+}: {
+  pid: string;
+  card: CardDetail;
+  review: CardReview;
+  at: At;
+}) {
   const section = sectionOf(at.section);
   const go = (s: Section, more: { layer?: string; file?: string } = {}) =>
     navigate(href.review(pid, card.id, { s, ...more }));
-  const counts: Record<Section, ReactNode> = {
-    overview: null,
-    guided: review.files.length || null,
-    tests: review.tests.length
-      ? `${review.tests.filter((t) => t.status === "passed").length}/${review.tests.length}`
-      : null,
-    findings: review.findings.filter((f) => f.status === "open").length || null,
-    history: review.timeline.length || null,
-    costs: review.costs.summary.cost ? money(review.costs.summary.cost) : null,
-  };
 
   return (
-    <div className="rv">
-      <nav className="rv-nav" aria-label={tr("Seções da revisão")}>
-        {(Object.keys(SECTION_LABEL) as Section[]).map((s) => (
-          <Link
-            key={s}
-            to={href.review(pid, card.id, { s })}
-            className={`rv-nav-item ${s === section ? "on" : ""}`}
-            aria-current={s === section ? "page" : undefined}
-          >
-            <Icon name={SECTION_ICON[s]} size={14} />
-            <span>{tr(SECTION_LABEL[s])}</span>
-            {counts[s] !== null && <span className={`rv-count ${s === "findings" ? "you" : ""}`}>{counts[s]}</span>}
-          </Link>
-        ))}
-      </nav>
-      <div className="rv-body">
-        {section === "overview" && <Overview pid={pid} card={card.id} review={review} go={go} />}
-        {section === "guided" && <Guided pid={pid} card={card} review={review} layerId={at.layer} file={at.file} />}
-        {section === "tests" && <Tests review={review} />}
-        {section === "findings" && <Findings review={review} go={go} />}
-        {section === "history" && <History review={review} />}
-        {section === "costs" && <Costs review={review} />}
-      </div>
-    </div>
+    <>
+      {section === "overview" && <Overview pid={pid} card={card.id} review={review} go={go} />}
+      {section === "guided" && <Guided pid={pid} card={card} review={review} layerId={at.layer} file={at.file} />}
+      {section === "tests" && <Tests review={review} />}
+      {section === "trace" && <TraceSection pid={pid} cardId={card.id} review={review} />}
+      {section === "history" && <History review={review} />}
+      {section === "costs" && <Costs review={review} />}
+    </>
   );
 }
 
@@ -198,47 +176,63 @@ function Overview({
   const testStatus = new Map(review.tests.map((t) => [t.id, t.status]));
   return (
     <div className="col" style={{ gap: 18 }}>
-      <div className="rv-stats" style={{ "--n": 6 } as CSSProperties}>
-        <Stat
-          label={tr("Arquivos")}
-          value={review.files.length}
-          sub={
-            <span className="mono">
-              <span className="add-ink">+{added}</span> <span className="del-ink">−{removed}</span>
-            </span>
-          }
-          onClick={() => go("guided")}
-        />
-        <Stat
-          label={tr("Critérios provados")}
-          value={`${p.proven}/${p.total}`}
-          tone={p.total && p.proven === p.total ? "ok" : undefined}
-          onClick={() => go("tests")}
-        />
-        <Stat
-          label={tr("Testes")}
-          value={`${passed}/${review.tests.length}`}
-          tone={review.tests.some((t) => t.status === "failed") ? "bad" : undefined}
-          onClick={() => go("tests")}
-        />
-        <Stat
-          label={tr("Achados abertos")}
-          value={open}
-          tone={open ? "you" : undefined}
-          onClick={() => go("findings")}
-        />
-        <Stat
-          label={tr("Lead time")}
-          value={s.leadSeconds ? duration(s.leadSeconds) : "—"}
-          sub={s.waitingSeconds ? tr("{t} de espera", { t: duration(s.waitingSeconds) }) : undefined}
-          onClick={() => go("costs")}
-        />
-        <Stat
-          label={tr("Custo de IA")}
-          value={money(s.cost)}
-          sub={s.cost ? tr("{p}% retrabalho", { p: Math.round(s.reworkShare * 100) }) : undefined}
-          onClick={() => go("costs")}
-        />
+      <div className="review-kpi-grid">
+        <button type="button" className="review-kpi-hit" onClick={() => go("guided")}>
+          <KpiCard
+            label={tr("Arquivos")}
+            value={String(review.files.length)}
+            sub={`+${added} −${removed}`}
+            tone="neutral"
+            icon="file"
+          />
+        </button>
+        <button type="button" className="review-kpi-hit" onClick={() => go("tests")}>
+          <KpiCard
+            label={tr("Critérios provados")}
+            value={`${p.proven} de ${p.total}`}
+            sub={p.total && p.proven < p.total ? tr("lacuna em âmbar na revisão guiada") : tr("todos provados")}
+            tone={p.total && p.proven === p.total ? "ok" : "you"}
+            icon="target"
+          />
+        </button>
+        <button type="button" className="review-kpi-hit" onClick={() => go("tests")}>
+          <KpiCard
+            label={tr("Testes")}
+            value={`${passed} de ${review.tests.length}`}
+            sub={review.tests.some((t) => t.status === "failed") ? tr("há falhas") : tr("passando")}
+            tone={
+              (review.tests.some((t) => t.status === "failed") ? "bad" : p.proven === p.total ? "ok" : "neutral") as StatusTone
+            }
+            icon="testtube"
+          />
+        </button>
+        <button type="button" className="review-kpi-hit" onClick={() => go("guided")}>
+          <KpiCard
+            label={tr("Achados abertos")}
+            value={String(open)}
+            sub={open ? tr("veja na revisão guiada") : tr("resolvidos no code review")}
+            tone="bad"
+            icon="bug"
+          />
+        </button>
+        <button type="button" className="review-kpi-hit" onClick={() => go("costs")}>
+          <KpiCard
+            label={tr("Lead time")}
+            value={s.leadSeconds ? duration(s.leadSeconds) : "—"}
+            sub={s.waitingSeconds ? tr("{t} de espera por você", { t: duration(s.waitingSeconds) }) : " "}
+            tone="neutral"
+            icon="clock"
+          />
+        </button>
+        <button type="button" className="review-kpi-hit" onClick={() => go("costs")}>
+          <KpiCard
+            label={tr("Custo de IA")}
+            value={money(s.cost)}
+            sub={s.cost ? tr("{p}% retrabalho", { p: Math.round(s.reworkShare * 100) }) : " "}
+            tone="neutral"
+            icon="coin"
+          />
+        </button>
       </div>
 
       {(review.summary.delivers || review.summary.problem) && (
@@ -734,7 +728,6 @@ function Tests({ review }: { review: CardReview }) {
           />
         ))}
       </div>
-      <TraceGraphView review={review} />
       <h3 className="rv-h">{tr("Testes por critério")}</h3>
       <Rail>
         {review.criteria.map((c) => {

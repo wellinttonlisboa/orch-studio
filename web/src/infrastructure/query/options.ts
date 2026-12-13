@@ -67,6 +67,14 @@ export function cardQueryOptions(api: StudioApi, pid: string, card: string) {
   });
 }
 
+export function reviewQueryOptions(api: StudioApi, pid: string, card: string) {
+  return queryOptions({
+    queryKey: queryKeys.review(pid, card),
+    queryFn: () => api.review(pid, card),
+    staleTime: 2_000,
+  });
+}
+
 export function knowledgeQueryOptions(api: StudioApi, pid: string) {
   return queryOptions({
     queryKey: queryKeys.knowledge(pid),

@@ -242,3 +242,60 @@ cd web && npm ci && npm run lint && npm run typecheck && npm test
 cd .. && export ORCH_HOME=$(mktemp -d) && python scripts/export_openapi.py --check && pytest tests/test_fastapi_api.py -q
 # Capturas: cd web && node scripts/capture-card-journey.mjs
 ```
+
+---
+
+## Revisão (`ReviewMockup` → rota `/p/:pid/c/:card/review`)
+
+### Objetivo
+
+Substituir `Review.tsx` e o grafo legado em `components/trace.tsx` pela tela aprovada: navegação lateral fixa (210 px), fila **Precisa de você** no projeto, KPIs com faixa de 3 px na visão geral, painel de atenção em âmbar, revisão guiada por camadas (diff, testes e achados), testes em tabela, **rastreio** critério → task → teste, linha do tempo, custos por fase/modelo, barra de ação (aprovar, commitar, pedir ajuste, veredito) e estados vazio, carregando e erro — com TanStack Query + Zod em `GET …/review`.
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| Página | Pacote `web/src/ui/pages/review/` (`ReviewPage`, `ReviewNav`, `ReviewQueue`, `ReviewActionBar`, `ReviewTrace`, `review-sections.tsx`). |
+| Dados | `reviewQueryOptions` + chave `queryKeys.review`; refetch quando o card muda. |
+| Domínio | Seção `trace` no lugar da aba Achados; `criterionTraceRows()` e `reviewQueueCards()`; URLs antigas `?s=findings` redirecionam para revisão guiada. |
+| UI | KPIs da visão geral com `KpiCard`; grafo de rastreio em 3 colunas (`DataTable` + `Panel`); fila alinhada ao kanban. |
+| Estilos | Blocos `review-*` em `web/src/ui/styles.css` (layout, nav, fila, KPI). |
+| Catálogo | `web/.ladle/review.stories.tsx` e `web/scripts/capture-review.mjs`. |
+| Testes | `web/test/review-screen.test.tsx` (MSW); domínio em `web/test/review.test.ts`. |
+
+### O que foi removido
+
+- `web/src/ui/pages/Review.tsx` (~1200 linhas, sete abas).
+- `web/src/ui/components/trace.tsx` (grafo de cinco colunas — substituído pelo rastreio critério → task → teste da proposta).
+
+### Decisões tomadas
+
+1. **Achados e commits** — sem aba própria; achados na visão geral, revisão guiada e testes, como na proposta.
+2. **Achados abertos no KPI** — tom `bad` fixo, mesmo zerado.
+3. **Fila de revisão** — cards do quadro com decisão `commit`, `verdict` ou `failing-tests`; botão **Revisar em sequência** como no kanban.
+4. **Pedir ajuste na revisão** — `RejectDialog` / evento `ADJUST_EVENT` para aprovações; commit e veredito com `ReviewActionBar` dedicada na aba Revisão.
+5. **Grafo legado** — `traceGraph()` permanece no domínio para testes; a UI usa só `criterionTraceRows()`.
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Visão geral | `docs/design/screenshots/revisao-geral.png` |
+| Revisão guiada | `docs/design/screenshots/revisao-guiada.png` |
+| Testes | `docs/design/screenshots/revisao-testes.png` |
+| Rastreio | `docs/design/screenshots/revisao-rastreio.png` |
+| Linha do tempo | `docs/design/screenshots/revisao-tempo.png` |
+| Custos | `docs/design/screenshots/revisao-custos.png` |
+| Nada para revisar | `docs/design/screenshots/revisao-vazio.png` |
+| Carregando | `docs/design/screenshots/revisao-carregando.png` |
+| Erro | `docs/design/screenshots/revisao-erro.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Capturas: cd web && node scripts/capture-review.mjs
+```

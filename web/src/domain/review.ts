@@ -1,6 +1,8 @@
 // The review of a card: the change, the tests that prove it, the findings, the history and what it cost.
 // Pure model, no I/O: the screens only arrange what these functions return.
 import type { ChangedFile } from "./change.ts";
+import type { CardSummary } from "./card.ts";
+import { pendingDecision } from "./card.ts";
 
 export interface ReviewStep {
   id: string;
@@ -221,13 +223,13 @@ export function attention(review: CardReview): Attention[] {
   );
   if (waiting.length) out.push({ kind: "gate", ids: waiting.map((g) => g.artifact), section: "overview" });
   const open = review.findings.filter((f) => f.status === "open");
-  if (open.length) out.push({ kind: "finding", ids: open.map((f) => f.id), section: "findings" });
+  if (open.length) out.push({ kind: "finding", ids: open.map((f) => f.id), section: "guided" });
   const failing = review.tests.filter((t) => t.status === "failed");
   if (failing.length) out.push({ kind: "failing", ids: failing.map((t) => t.id), section: "tests" });
   const untested = review.criteria.filter((c) => !c.tests.length);
   if (untested.length) out.push({ kind: "untested", ids: untested.map((c) => c.id), section: "tests" });
   const accepted = review.findings.filter((f) => f.status === "accepted");
-  if (accepted.length) out.push({ kind: "accepted", ids: accepted.map((f) => f.id), section: "findings" });
+  if (accepted.length) out.push({ kind: "accepted", ids: accepted.map((f) => f.id), section: "guided" });
   if (review.uncommitted.length) out.push({ kind: "uncommitted", ids: review.uncommitted, section: "guided" });
   const outside = review.files.filter((f) => !f.inPlan).map((f) => f.path);
   if (outside.length) out.push({ kind: "outside", ids: outside, section: "guided" });
@@ -245,10 +247,112 @@ export interface TerminalUsage {
   seconds: number;
 }
 
-export const SECTIONS = ["overview", "guided", "tests", "findings", "history", "costs"] as const;
+export const SECTIONS = ["overview", "guided", "tests", "trace", "history", "costs"] as const;
 export type Section = (typeof SECTIONS)[number];
-export const sectionOf = (value: string | null): Section =>
-  (SECTIONS as readonly string[]).includes(value ?? "") ? (value as Section) : "overview";
+export const sectionOf = (value: string | null): Section => {
+  if (value === "findings") return "guided";
+  return (SECTIONS as readonly string[]).includes(value ?? "") ? (value as Section) : "overview";
+};
+
+export type TraceTone = "ok" | "bad" | "you" | "neutral";
+
+/** Uma linha do grafo critério → task → teste (proposta Revisão). */
+export interface CriterionTraceRow {
+  criterionId: string;
+  criterionTitle: string;
+  criterionTone: TraceTone;
+  taskId: string;
+  taskTitle: string;
+  taskTone: TraceTone;
+  testLabel: string;
+  testDetail: string;
+  testTone: TraceTone;
+}
+
+function testToneForIds(ids: string[], status: Map<string, string>): TraceTone {
+  if (!ids.length) return "you";
+  if (ids.some((id) => status.get(id) === "failed")) return "bad";
+  if (ids.every((id) => status.get(id) === "passed")) return "ok";
+  return "neutral";
+}
+
+function criterionTitle(review: CardReview, id: string): string {
+  const c = review.criteria.find((x) => x.id === id);
+  if (!c) return id;
+  const plain = c.text.replace(/\*\*|__|`/g, "").split("\n")[0]?.trim();
+  return plain?.slice(0, 80) || id;
+}
+
+/** Linhas do rastreio critério → task → teste para a seção Rastreio. */
+export function criterionTraceRows(review: CardReview): CriterionTraceRow[] {
+  const status = new Map(review.tests.map((t) => [t.id, t.status]));
+  const testById = new Map(review.tests.map((t) => [t.id, t]));
+  const rows: CriterionTraceRow[] = [];
+  const critIds =
+    review.criteria.length > 0 ? review.criteria.map((c) => c.id) : [...new Set(review.steps.flatMap((s) => s.criteria))];
+
+  for (const critId of critIds) {
+    const critTests = review.criteria.find((c) => c.id === critId)?.tests ?? [];
+    const tasks = review.steps.filter((s) => s.criteria.includes(critId));
+    if (!tasks.length) {
+      rows.push({
+        criterionId: critId,
+        criterionTitle: criterionTitle(review, critId),
+        criterionTone: critTests.length ? testToneForIds(critTests, status) : "you",
+        taskId: "—",
+        taskTitle: "—",
+        taskTone: "neutral",
+        testLabel: "—",
+        testDetail: "nenhuma task no plano",
+        testTone: "you",
+      });
+      continue;
+    }
+    for (const task of tasks) {
+      const testIds = [...new Set([...task.tests, ...critTests])].filter(Boolean);
+      if (!testIds.length) {
+        rows.push({
+          criterionId: critId,
+          criterionTitle: criterionTitle(review, critId),
+          criterionTone: "you",
+          taskId: task.id,
+          taskTitle: task.title || task.id,
+          taskTone: task.status === "done" ? "ok" : "neutral",
+          testLabel: "Sem teste",
+          testDetail: "nenhum teste prova este critério",
+          testTone: "you",
+        });
+        continue;
+      }
+      const labels = testIds.map((id) => id).join(" · ");
+      const levels = [...new Set(testIds.map((id) => testById.get(id)?.level).filter(Boolean))];
+      const detail =
+        testIds.length > 1
+          ? levels.join(" e ") + " passando"
+          : testById.get(testIds[0]!)?.scenario || testById.get(testIds[0]!)?.status || "";
+      rows.push({
+        criterionId: critId,
+        criterionTitle: criterionTitle(review, critId),
+        criterionTone: testToneForIds(critTests.length ? critTests : testIds, status),
+        taskId: task.id,
+        taskTitle: task.title || task.id,
+        taskTone: task.status === "done" ? "ok" : "neutral",
+        testLabel: labels,
+        testDetail: detail,
+        testTone: testToneForIds(testIds, status),
+      });
+    }
+  }
+  return rows;
+}
+
+/** Cards do projeto cuja próxima decisão é típica da aba Revisão. */
+export function reviewQueueCards(cards: CardSummary[]): CardSummary[] {
+  return cards.filter((c) => {
+    const d = pendingDecision(c);
+    return d && (d.kind === "commit" || d.kind === "verdict" || d.kind === "failing-tests");
+  });
+}
 
 /** A criterion is proven when it has tests and all of them passed. */
 export function proven(review: CardReview): { proven: number; total: number } {
