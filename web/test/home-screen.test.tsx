@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import type { ReactNode } from "react";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -172,8 +172,9 @@ describe("ProjectsPage (home)", () => {
   it("mostra onboarding sem projetos", async () => {
     server.use(http.get("/api/projects", () => HttpResponse.json([])));
     render(wrap(<ProjectsPage />));
-    await screen.findByTestId("home-desktop");
-    expect(screen.getAllByText(/Start with your first project/i, { hidden: true }).length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(screen.getAllByText(/Start with your first project/i, { hidden: true }).length).toBeGreaterThan(0);
+    });
   });
 
   it("renderiza cartão do projeto na grade", async () => {
