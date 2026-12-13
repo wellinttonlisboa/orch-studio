@@ -277,11 +277,10 @@ export class HttpStudioApi implements StudioApi {
     return this.request("POST", `${this.p(pid)}/knowledge/${action}`, schema.knowledge, body);
   }
   async live(pid: string, card: string) {
-    const out = (await this.request("GET", `${this.p(pid)}/cards/${encodeURIComponent(card)}/live`, null)) as {
-      running?: boolean;
-      items?: LiveItem[];
-    };
-    return { running: !!out.running, items: Array.isArray(out.items) ? out.items : [] };
+    return this.request("GET", `${this.p(pid)}/cards/${encodeURIComponent(card)}/live`, schema.liveFeed) as Promise<{
+      running: boolean;
+      items: LiveItem[];
+    }>;
   }
   review(pid: string, card: string) {
     return this.request("GET", `${this.p(pid)}/cards/${encodeURIComponent(card)}/review`, schema.cardReview);

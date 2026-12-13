@@ -22,6 +22,7 @@ import {
   cardQueryOptions,
   healthQueryOptions,
   knowledgeQueryOptions,
+  liveQueryOptions,
   profileQueryOptions,
   projectsQueryOptions,
   sessionQueryOptions,
@@ -131,8 +132,8 @@ export class Studio {
   /** The agent's current activity from its start, for a screen that opens mid-run; live items continue it. */
   async loadLive(pid: string, card: string): Promise<void> {
     try {
-      const { items } = await this.api.live(pid, card);
-      this.store.set((s) => ({ live: { ...s.live, [card]: items.slice(-MAX_LIVE) } }));
+      const { items } = await this.queryClient.fetchQuery(liveQueryOptions(this.api, pid, card));
+      this.store.set((s) => ({ live: { ...s.live, [card]: items.slice(-MAX_LIVE) as LiveItem[] } }));
     } catch {
       /* the stream still brings what comes next */
     }

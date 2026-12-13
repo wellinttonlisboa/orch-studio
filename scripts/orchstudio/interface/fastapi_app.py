@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .. import VERSION
 from ..infrastructure.live_feed import LiveFeed
 from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error
-from .schemas_api import AttentionResponse, LocateResponse, RelocateBody, SessionOut
+from .schemas_api import AttentionResponse, LiveFeedOut, LocateResponse, RelocateBody, SessionOut
 from .server import WEB_DIR, Studio
 
 
@@ -91,6 +91,13 @@ def create_app(studio: Studio) -> FastAPI:
             studio,
             lambda: dispatch_post(studio, f"/api/projects/{pid}/relocate", body.model_dump(), ""),
         )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/cards/{card}/live", response_model=LiveFeedOut, tags=["cards"])
+    async def api_card_live(pid: str, card: str, request: Request):
+        if not _trusted(studio, request):
+            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
+        status, data = guarded(studio, lambda: dispatch_get(studio, f"/api/projects/{pid}/cards/{card}/live", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/stream")

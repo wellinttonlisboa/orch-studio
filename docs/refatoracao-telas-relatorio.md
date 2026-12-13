@@ -300,3 +300,58 @@ ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
 ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
 # Capturas: cd web && node scripts/capture-review.mjs
 ```
+
+---
+
+## Agente ao vivo (`LiveMockup` → rota `/p/:pid/c/:card/live`)
+
+### Objetivo
+
+Substituir `Live.tsx` e o CSS legado (`.live-*`) pela tela aprovada: faixa de status (agente rodando, concluído, erro), transcrição com ferramentas agrupadas, coluna fixa de 300 px (tarefas, arquivos, atividades), estados vazio, carregando, erro de API e **desconectado** (SSE) — com TanStack Query + Zod em `GET …/live` e componentes `shared/ui/ds`.
+
+### O que mudou
+
+| Área | Detalhe |
+| --- | --- |
+| Página | Pacote `web/src/ui/pages/live/` (`LivePage`, `LiveTranscript`, `LiveSidebar`, `LiveStatusStrip`, `LiveToolBlock`). |
+| Dados | `liveQueryOptions` + chave `queryKeys.live`; histórico inicial via API e itens em tempo real no store (`studio.watch` / SSE). |
+| OpenAPI | Rota tipada `GET /api/projects/{pid}/cards/{card}/live` (`LiveFeedOut`) em `fastapi_app.py`; schema Zod `liveFeed`. |
+| UI | `Panel`, `Button`, `StatusChip`, `ActionBar`, `EmptyState`, `Skeleton`; transcrição alinhada à proposta (ícones, “agora”, Parar neutro com ícone vermelho). |
+| Estilos | Classes `live-*` e utilitários de sessão `chat-agent-*` em `web/src/ui/styles.css` (sem `.live-hero` / `.live-grid` legados). |
+| Catálogo | `web/.ladle/live.stories.tsx` e `web/scripts/capture-live.mjs`. |
+| Testes | `web/test/live-screen.test.tsx` (MSW, um caso por estado); `tests/test_fastapi_api.py::test_card_live_openapi_shape`. |
+
+### O que foi removido
+
+- `web/src/ui/pages/Live.tsx` (~490 linhas, CSS classes `.live`, `.live-hero`, `.live-grid`, etc.).
+- Blocos `.live-*` correspondentes em `web/src/ui/legacy.css` (mantidos apenas estilos de chat renomeados para `chat-agent-*`).
+
+### Decisões tomadas
+
+1. **Parar** — `Button` `variant="neutral"` com ícone `stop` em vermelho (`bad-ink`), como na proposta (não botão `danger` preenchido).
+2. **Desconectado** — banner quando `connected === false` no store (mesmo sinal da barra de status do shell), sem bloquear a leitura do histórico já carregado.
+3. **Query + SSE** — `liveQueryOptions` para loading/erro e bootstrap; o store continua recebendo eventos do agente para atualização ao vivo.
+4. **`LiveToolBlock` compartilhado** — sessões (`chat.tsx`) reutilizam o mesmo componente com prop `compact`.
+5. **OpenAPI explícito** — contrato documentado para o feed ao vivo (antes só via catch-all `/api/{path}`).
+
+### Capturas (PR)
+
+| Estado | Arquivo |
+| --- | --- |
+| Agente rodando | `docs/design/screenshots/aovivo-rodando.png` |
+| Terminou | `docs/design/screenshots/aovivo-terminou.png` |
+| Parou com erro | `docs/design/screenshots/aovivo-erro.png` |
+| Sem execução | `docs/design/screenshots/aovivo-sem-execucao.png` |
+| Carregando | `docs/design/screenshots/aovivo-carregando.png` |
+| Desconectado | `docs/design/screenshots/aovivo-desconectado.png` |
+
+### Como validar
+
+```bash
+cd web && npm ci && npm run openapi:check && npm run lint && npm run typecheck && npm test && npm run build
+cd .. && python3 -m pip install -e ".[dev]"
+ORCH_HOME=$(mktemp -d) python3 scripts/export_openapi.py --check
+ORCH_HOME=$(mktemp -d) python3 -m ruff check scripts tests && ORCH_HOME=$(mktemp -d) python3 -m pytest tests/ -q
+# Manual: orch serve → /p/:pid/c/:card/live
+# Capturas: cd web && node scripts/capture-live.mjs
+```

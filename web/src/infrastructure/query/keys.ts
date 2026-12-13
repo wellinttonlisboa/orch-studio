@@ -8,5 +8,6 @@ export const queryKeys = {
   board: (pid: string) => ["orch", "board", pid] as const,
   card: (pid: string, card: string) => ["orch", "card", pid, card] as const,
   review: (pid: string, card: string) => ["orch", "review", pid, card] as const,
+  live: (pid: string, card: string) => ["orch", "live", pid, card] as const,
   knowledge: (pid: string) => ["orch", "knowledge", pid] as const,
 };

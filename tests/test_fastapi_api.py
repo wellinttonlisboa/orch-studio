@@ -123,6 +123,17 @@ class FastApiTest(unittest.TestCase):
         self.assertIn("owner: bia@example.com", entry)
         self.assertNotEqual(prev_owner, "bia@example.com")
 
+    def test_card_live_openapi_shape(self):
+        status, project = self._open_project()
+        self.assertEqual(status, 200)
+        pid = project["id"]
+        resp = self.client.get(f"/api/projects/{pid}/cards/99/live", headers=self.headers)
+        self.assertEqual(resp.status_code, 200, resp.text)
+        body = resp.json()
+        self.assertIn("running", body)
+        self.assertIn("items", body)
+        self.assertIsInstance(body["items"], list)
+
     def test_studio_token_file_mode(self):
         token_file = Path(self.env["ORCH_HOME"]) / "studio-token"
         from orchstudio.infrastructure.workspace import write_secret_file

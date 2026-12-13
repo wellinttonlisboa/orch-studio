@@ -911,6 +911,13 @@ export const journalRow = z.object({
 });
 export const journal = z.object({ rows: list(journalRow) });
 
+const liveItem = z.record(z.string(), z.unknown()).transform((v) => v as Record<string, unknown>);
+
+export const liveFeed = z.object({
+  running: z.boolean().catch(false),
+  items: list(liveItem),
+});
+
 export const anything = z.unknown();
 
 export const sessionInfo = z
