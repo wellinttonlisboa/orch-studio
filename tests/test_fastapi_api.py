@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient
 
 from orchstudio.interface.fastapi_app import create_app
 from orchstudio.interface.server import Studio, make_handler
-from sprint_fixture import analyzed
+from sprint_fixture import analyzed, open_sprint
 from test_cli import Repo
 
 
@@ -34,6 +34,7 @@ class FastApiTest(unittest.TestCase):
         analyzed(self.repo.path)
         self.repo.git("add", "-A")
         self.repo.git("commit", "-qm", "init")
+        open_sprint(self.repo.path, home=self.tmp / "home")
         self.env = {**self.repo.env, "ORCH_HOME": str(self.tmp / "home")}
         self.port = free_port()
         self.studio = Studio(self.port, self.env)

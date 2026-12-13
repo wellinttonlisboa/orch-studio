@@ -21,10 +21,15 @@ class GateTest(unittest.TestCase):
         fresh = {"ORCH_HOME": str(self.base / "fresh-home")}  # a terminal where orch was just installed
         out = r.orch("new", "1", "--type", "feature", "--title", "x", env=fresh, expect=3)
         self.assertIn("has not been checked here yet", out)
+        from sprint_fixture import open_sprint
+
+        open_sprint(r.path, home=Path(fresh["ORCH_HOME"]))
         self.assertIn("Ready", r.orch("doctor", env=fresh))
         r.orch("new", "1", "--type", "feature", "--title", "x", env=fresh)
 
-        (r.path / ".orch" / "sprints.json").unlink()
+        from orchstudio.infrastructure.local_db import LocalDatabase
+
+        LocalDatabase(self.home / "orch.db").replace_sprints([])
         self.assertIn("1 pending item(s)", r.orch("doctor", expect=1))
         refused = r.orch("next", "1", expect=3)
         self.assertIn("orch is stopped: 1 pending item(s)", refused)

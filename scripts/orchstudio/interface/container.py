@@ -153,11 +153,15 @@ class Container:
 
         return ModelSettings(self, self.model_settings)
 
+    def sprint_store(self):
+        from ..infrastructure.global_sprints import GlobalSprintStore
+
+        return GlobalSprintStore(self.local_db, self.config.orch_dir)
+
     def sprints(self):
         from ..application.use_cases.developers import ManageSprints
-        from ..infrastructure.developers import JsonSprintStore
 
-        return ManageSprints(JsonSprintStore(self.config.orch_dir), self.clock, lambda: self.identity.user)
+        return ManageSprints(self.sprint_store(), self.clock, lambda: self.identity.user)
 
     def move_to_sprint(self):
         from ..application.use_cases.developers import MoveCardToSprint
@@ -254,9 +258,21 @@ class Container:
     def decide(self):
         return Decide(self.repo, self.vcs, self.events, self.clock)
 
+    @cached_property
+    def studio_projection(self):
+        from ..infrastructure.studio_projection import StudioProjectionStore
+
+        return StudioProjectionStore(self.config.orch_dir / "orch.db", self.env)
+
+    def rebuild_studio_projection(self):
+        from ..application.use_cases.projection import RebuildStudioProjection
+
+        return RebuildStudioProjection(self)
+
     def studio(self):
         from ..application.use_cases.studio import StudioQueries
 
+        rebuild = lambda: self.rebuild_studio_projection().execute()
         return StudioQueries(
             self.repo,
             self.describe_gate(),
@@ -265,6 +281,8 @@ class Container:
             self.rollout(),
             self.events,
             self.journal,
+            self.studio_projection,
+            rebuild,
         )
 
     def rollout(self):
@@ -396,7 +414,7 @@ class Container:
         return BuildTrace(self.repo, self.vcs, self.clock)
 
     def rebuild_index(self):
-        from ..infrastructure.developers import JsonSprintStore, JsonTeamFile
+        from ..infrastructure.developers import JsonTeamFile
 
         return RebuildIndex(
             self.repo,
@@ -406,7 +424,7 @@ class Container:
             self.metrics,
             self.journal,
             self.skill_versions,
-            JsonSprintStore(self.config.orch_dir),
+            self.sprint_store(),
             JsonTeamFile(self.config.orch_dir),
         )
 

@@ -2,7 +2,7 @@
 
 identity.json  in the developer's orch folder (~/.config/orch): this machine's developer and client; never in git.
 .orch/team.json in the project (in git): every developer and client that has worked on it, for names in metrics.
-.orch/sprints.json in the project (in git): the sprints the cards are created in.
+sprints no banco global do terminal (~/.config/orch/orch.db); referências nos cards (git).
 """
 
 from __future__ import annotations

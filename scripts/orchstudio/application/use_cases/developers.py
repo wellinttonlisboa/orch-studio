@@ -229,6 +229,8 @@ class MoveCardToSprint:
         before = card_sprint(self._events.read(card))
         if before == sprint.id:
             raise FlowError(f"card {card} is already in sprint {sprint.id}")
+        from ...infrastructure.card_owner import backfill_sprint_ref
+
         self._events.append(
             card,
             {
@@ -240,4 +242,5 @@ class MoveCardToSprint:
                 "actor": self._vcs.user_name(),
             },
         )
+        backfill_sprint_ref(self._repo, card, sprint)
         return before, sprint

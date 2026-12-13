@@ -93,7 +93,9 @@ class IdentityRulesTest(unittest.TestCase):
 class PeopleAndSprintsCliTest(CliTestCase):
     def test_a_card_needs_a_sprint_and_can_move_to_another(self):
         r = self.repo
-        (r.path / ".orch" / "sprints.json").unlink()
+        from orchstudio.infrastructure.local_db import LocalDatabase
+
+        LocalDatabase(Path(r.env["ORCH_HOME"]) / "orch.db").replace_sprints([])
         out = r.orch("new", "70", "--type", "feature", "--title", "Extrato", expect=1)
         self.assertIn("no sprint covers", out)
         self.assertFalse((r.path / "specs" / "70").exists())
@@ -162,7 +164,11 @@ class PeopleAndSprintsCliTest(CliTestCase):
 
     def test_init_records_the_developer_and_says_when_there_is_no_sprint(self):
         r = self.repo
-        (r.path / ".orch" / "sprints.json").unlink()
+        from pathlib import Path
+
+        from orchstudio.infrastructure.local_db import LocalDatabase
+
+        LocalDatabase(Path(r.env["ORCH_HOME"]) / "orch.db").replace_sprints([])
         out = r.orch("init", "--no-analysis")
         self.assertIn("user: ana@example.com", out)
         self.assertIn("sprints: none yet", out)
