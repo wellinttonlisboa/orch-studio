@@ -7,6 +7,7 @@ import json
 import os
 import platform
 import shutil
+import sqlite3
 import subprocess
 import time
 from dataclasses import asdict, dataclass
@@ -65,17 +66,46 @@ def project_id(path: Path) -> str:
     return f"{slug}-{hashlib.sha1(str(path).encode()).hexdigest()[:6]}"
 
 
+def projects_json_sync_enabled(env: dict | None = None) -> bool:
+    """While true (default), gravamos também em projects.json. Desligue com ORCH_PROJECTS_JSON_SYNC=0."""
+    env = env if env is not None else dict(os.environ)
+    return env.get("ORCH_PROJECTS_JSON_SYNC", "1").strip().lower() not in ("0", "false", "no", "off")
+
+
 class ProjectRegistry:
-    """Projects opened in Orch Studio, most recent first, in <config>/projects.json."""
+    """Projetos abertos no Orch Studio. Leitura primária no SQLite (~/.config/orch/orch.db), com fallback em projects.json."""
 
-    def __init__(self, home: Path):
+    def __init__(self, home: Path, env: dict | None = None):
+        self._home = home
         self._file = home / "projects.json"
+        self._env = env if env is not None else dict(os.environ)
+        from .local_db import LocalDatabase
 
-    def _load(self) -> list[Project]:
+        self._db = LocalDatabase(home / "orch.db")
+        self._import_json_if_needed()
+
+    def _import_json_if_needed(self) -> None:
+        try:
+            if self._db.open_project_count() > 0:
+                return
+        except sqlite3.Error:
+            return
+        rows = self._load_json()
+        if not rows:
+            return
+        try:
+            self._save_db(rows)
+        except sqlite3.Error:
+            pass
+
+    def _load_json(self) -> list[Project]:
         try:
             data = json.loads(self._file.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             return []
+        return self._parse_project_list(data)
+
+    def _parse_project_list(self, data: object) -> list[Project]:
         out = []
         for item in data if isinstance(data, list) else []:
             if is_kit_source(Path(str(item.get("path", "")))):
@@ -95,9 +125,41 @@ class ProjectRegistry:
                 continue
         return out
 
-    def _save(self, projects: list[Project]) -> None:
+    def _save_json(self, projects: list[Project]) -> None:
         self._file.parent.mkdir(parents=True, exist_ok=True)
         self._file.write_text(json.dumps([asdict(p) for p in projects], ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def _save_db(self, projects: list[Project]) -> None:
+        self._db.replace_open_projects([asdict(p) for p in projects])
+
+    def _load_db(self) -> list[Project]:
+        return [
+            Project(
+                str(r["id"]),
+                str(r["name"]),
+                str(r["path"]),
+                float(r.get("opened_at") or 0),
+                str(r.get("owner") or ""),
+                str(r.get("owner_name") or ""),
+            )
+            for r in self._db.list_open_projects()
+        ]
+
+    def _load(self) -> list[Project]:
+        try:
+            return self._load_db()
+        except (OSError, sqlite3.Error):
+            return self._load_json()
+
+    def _save(self, projects: list[Project]) -> None:
+        db_ok = False
+        try:
+            self._save_db(projects)
+            db_ok = True
+        except (OSError, sqlite3.Error):
+            pass
+        if projects_json_sync_enabled(self._env) or not db_ok:
+            self._save_json(projects)
 
     def all(self) -> list[Project]:
         return sorted(self._load(), key=lambda p: -p.opened_at)
