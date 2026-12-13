@@ -32,7 +32,7 @@ export function FileList({
   return (
     <nav className="card change-list" aria-label={t("ui.changed.files")}>
       {byFolder(files).map((group) => (
-        <div key={group.folder} className="col" style={{ gap: 0 }}>
+        <div key={group.folder} className="flex flex-col gap-2.5" style={{ gap: 0 }}>
           {group.folder && <div className="text-faint font-mono change-folder">{group.folder}/</div>}
           {group.files.map((f) => {
             const st = STATUS[f.status];
@@ -95,7 +95,7 @@ export function FileDiff({
 
   return (
     <section className="card diff-panel" data-theme={theme}>
-      <header className="row diff-head">
+      <header className="flex flex-wrap items-center gap-2.5 diff-head">
         <span className="font-mono" style={{ fontSize: 12.5, color: "var(--text)" }}>
           {file.path}
         </span>
@@ -116,7 +116,7 @@ export function FileDiff({
             {t.id}
           </span>
         ))}
-        <div className="ml-auto row" style={{ gap: 6 }}>
+        <div className="ml-auto flex flex-wrap items-center gap-2.5" style={{ gap: 6 }}>
           <button className="btn sm" onClick={() => navigator.clipboard?.writeText(file.path)}>
             {t("ui.copy.path")}
           </button>

@@ -64,13 +64,13 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
     removed = files.reduce((n, f) => n + f.removed, 0);
 
   return (
-    <div className="col" style={{ gap: 14 }}>
+    <div className="flex flex-col gap-2.5" style={{ gap: 14 }}>
       <section className="card commit-head">
         <span className="commit-mark">
           <Icon name="commit" size={16} />
         </span>
-        <div className="col" style={{ gap: 6, flex: 1, minWidth: 0 }}>
-          <div className="row" style={{ gap: 8 }}>
+        <div className="flex flex-col gap-2.5" style={{ gap: 6, flex: 1, minWidth: 0 }}>
+          <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
             {task ? <RefChip id={task} /> : <span className="chip font-mono">{pending.scope}</span>}
             <b>{task ? t("ui.task.ready.waiting.for.your.commit") : t("ui.fix.ready.waiting.for.your.commit")}</b>
             <span className="text-faint font-mono" style={{ fontSize: 12 }}>

@@ -31,7 +31,7 @@ export function NextStep({ pid, card, next }: { pid: string; card: CardDetail; n
       <span className="next-icon">
         <Icon name={next.icon} size={16} className={next.icon === "spinner" ? "spin" : undefined} />
       </span>
-      <div className="col" style={{ gap: 3, flex: 1, minWidth: 0 }}>
+      <div className="flex flex-col gap-2.5" style={{ gap: 3, flex: 1, minWidth: 0 }}>
         <span className="label">{t("ui.next.step")}</span>
         <h2 style={{ fontSize: 17 }}>{next.title}</h2>
         <span className="text-muted" style={{ fontSize: 13 }}>

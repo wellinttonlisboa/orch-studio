@@ -1266,7 +1266,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
       }
     >
       <form
-        className="row flex-nowrap"
+        className="flex flex-wrap items-center gap-2.5 flex-nowrap"
         onSubmit={(e) => {
           e.preventDefault();
           void browse(path);
@@ -1291,7 +1291,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
           </button>
         )}
         {listing?.folders.map((f) => (
-          <div key={f.path} className="row flex-nowrap pr-2">
+          <div key={f.path} className="flex flex-wrap items-center gap-2.5 flex-nowrap pr-2">
             <button type="button" className="tree-row h-9 flex-1" onClick={() => browse(f.path)}>
               <DsIcon name="folder" size={14} />
               {f.name}

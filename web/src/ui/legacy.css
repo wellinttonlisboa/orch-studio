@@ -400,17 +400,6 @@ textarea.input {
   border-color: var(--you-line);
   background: var(--you-bg);
 }
-.row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);

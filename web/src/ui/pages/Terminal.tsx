@@ -553,7 +553,10 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
                   <span className="term-pick-icon">
                     <Icon name={item.icon} size={14} />
                   </span>
-                  <span className="col" style={{ minWidth: 0, flex: 1, lineHeight: 1.35, textAlign: "left" }}>
+                  <span
+                    className="flex flex-col gap-2.5"
+                    style={{ minWidth: 0, flex: 1, lineHeight: 1.35, textAlign: "left" }}
+                  >
                     <b>{item.title}</b>
                     <span className="text-faint" style={{ fontSize: 12 }}>
                       {item.hint}
@@ -770,13 +773,17 @@ export function JournalView({
                   <span role="cell" className="font-mono">
                     {when(r.ts)}
                   </span>
-                  <span role="cell" className="row" style={{ gap: 8, flexWrap: "nowrap", minWidth: 0 }}>
+                  <span
+                    role="cell"
+                    className="flex flex-wrap items-center gap-2.5"
+                    style={{ gap: 8, flexWrap: "nowrap", minWidth: 0 }}
+                  >
                     <span className={`journal-who ${r.who}`}>{r.who === "agent" ? "AG" : initialsOf(r.name)}</span>
                     <span className="ellipsis">
                       {r.who === "agent" ? t("ui.agent", { model: r.name || "—" }) : r.name || t("ui.you")}
                     </span>
                   </span>
-                  <span role="cell" className="col" style={{ minWidth: 0 }}>
+                  <span role="cell" className="flex flex-col gap-2.5" style={{ minWidth: 0 }}>
                     <b className="font-mono ellipsis" style={{ fontSize: 12.5 }}>
                       {r.command}
                     </b>
@@ -784,7 +791,7 @@ export function JournalView({
                       {[shortPath(r.where), r.terminal && `term-${r.terminal}`].filter(Boolean).join(" · ")}
                     </span>
                   </span>
-                  <span role="cell" className="col" style={{ gap: 2 }}>
+                  <span role="cell" className="flex flex-col gap-2.5" style={{ gap: 2 }}>
                     <span className={`journal-result ${r.result}`}>{resultLabel(r)}</span>
                     {r.seconds !== null && (
                       <span className="font-mono text-faint" style={{ fontSize: 11.5 }}>
@@ -792,7 +799,7 @@ export function JournalView({
                       </span>
                     )}
                   </span>
-                  <span role="cell" className="col" style={{ minWidth: 0 }}>
+                  <span role="cell" className="flex flex-col gap-2.5" style={{ minWidth: 0 }}>
                     {r.card && r.project ? (
                       <Link to={href.card(r.project, r.card)} className="you-ink" onClick={(e) => e.stopPropagation()}>
                         #{r.card}

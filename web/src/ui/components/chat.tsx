@@ -154,9 +154,9 @@ export function ChatPanel({
           <span className="chat-mark">
             <Icon name="sparkle" size={14} />
           </span>
-          <div className="col" style={{ gap: 2, minWidth: 0, flex: 1 }}>
+          <div className="flex flex-col gap-2.5" style={{ gap: 2, minWidth: 0, flex: 1 }}>
             <b className="chat-title">{view?.title || start?.title || t("ui.chat.with.the.agent")}</b>
-            <span className="text-faint row" style={{ gap: 6, fontSize: 11.5 }}>
+            <span className="text-faint flex flex-wrap items-center gap-2.5" style={{ gap: 6, fontSize: 11.5 }}>
               {view ? (
                 <span className="font-mono">{view.id}</span>
               ) : (
@@ -265,7 +265,7 @@ export function ChatPanel({
               }
             }}
           />
-          <div className="row" style={{ gap: 8 }}>
+          <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
             {blocked ? (
               <span className="you" style={{ fontSize: 11.5 }}>
                 <Icon name="lock" size={11} /> {blocked}
