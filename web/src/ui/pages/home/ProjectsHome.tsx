@@ -21,6 +21,7 @@ import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
 import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
 import { LegendButton } from "../../../shared/ui/ds/legend-button.tsx";
+import { ControlBar } from "../../components/control-bar.tsx";
 import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
 import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { ProgressBar } from "../../../shared/ui/ds/progress-bar.tsx";
@@ -370,123 +371,127 @@ export function ProjectsPage() {
                 />
               )}
 
-              <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <FilterField
-                    inputRef={filterRef}
-                    value={query}
-                    onValue={setQuery}
-                    placeholder="Buscar ou filtrar…"
-                    label="Buscar ou filtrar projetos"
-                    sections={[
-                      {
-                        id: "h-ord",
-                        title: "Prioridade",
-                        value: order,
-                        onChange: (k) => pickOrder(k as HomeOrder),
-                        options: [
-                          { k: "priority", label: "Prioridade" },
-                          { k: "recent", label: "Mais recentes" },
-                          { k: "name", label: "Nome (A–Z)" },
-                        ],
-                      },
-                    ]}
-                    tokens={[
-                      ...(team.length ? [{ id: "time", label: peopleToken, onRemove: () => setTeam([]) }] : []),
-                      ...(order !== "priority"
-                        ? [
-                            {
-                              id: "ord",
-                              label: `Ordem: ${order === "recent" ? "Mais recentes" : "Nome (A–Z)"}`,
-                              onRemove: () => pickOrder("priority"),
-                            },
-                          ]
-                        : []),
-                    ]}
-                    onClear={() => {
-                      setTeam([]);
-                      pickOrder("priority");
-                    }}
-                    people={{
-                      id: "h-time",
-                      title: "Time",
-                      people: peopleMap,
-                      selected: team,
-                      onChange: setTeam,
-                    }}
-                  />
-                  <LegendButton
-                    items={HOME_LEGEND}
-                    title="Legenda das cores"
-                    foot="Passe o mouse sobre a faixa de um card para ver o estado."
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <SegGroup
-                    scroll
-                    tabs
-                    label="Situação"
-                    value={situation}
-                    onChange={setSituation}
-                    items={[
-                      { k: "all", label: "Todos", count: counts.all },
-                      {
-                        k: "you",
-                        label: "Precisa de você",
-                        count: counts.you,
-                        bar: STRIP_COLOR.you,
-                        ink: STATUS_TONE.you.ink,
-                      },
-                      {
-                        k: "bad",
-                        label: "Com erro",
-                        count: counts.bad,
-                        bar: STRIP_COLOR.bad,
-                        ink: STATUS_TONE.bad.ink,
-                      },
-                      {
-                        k: "agent",
-                        label: "Agentes",
-                        count: counts.agent,
-                        bar: STRIP_COLOR.agent,
-                        ink: STATUS_TONE.agent.ink,
-                      },
-                      {
-                        k: "ok",
-                        label: "Em dia",
-                        count: counts.ok,
-                        bar: STRIP_COLOR.ok,
-                        ink: STATUS_TONE.ok.ink,
-                      },
-                      {
-                        k: "idle",
-                        label: "Parados",
-                        count: counts.idle,
-                        bar: STRIP_COLOR.start,
-                      },
-                    ]}
-                  />
-                  <div className="ml-auto flex">
-                    <SegGroup
-                      label="Visualização"
-                      value={view}
-                      onChange={pickView}
-                      items={[
+              <ControlBar
+                filterRow={
+                  <>
+                    <FilterField
+                      inputRef={filterRef}
+                      value={query}
+                      onValue={setQuery}
+                      placeholder="Buscar ou filtrar…"
+                      label="Buscar ou filtrar projetos"
+                      sections={[
                         {
-                          k: "grid",
-                          icon: <DsIcon name="grid" size={16} />,
-                          aria: tr("Ver em grade"),
+                          id: "h-ord",
+                          title: "Prioridade",
+                          value: order,
+                          onChange: (k) => pickOrder(k as HomeOrder),
+                          options: [
+                            { k: "priority", label: "Prioridade" },
+                            { k: "recent", label: "Mais recentes" },
+                            { k: "name", label: "Nome (A–Z)" },
+                          ],
+                        },
+                      ]}
+                      tokens={[
+                        ...(team.length ? [{ id: "time", label: peopleToken, onRemove: () => setTeam([]) }] : []),
+                        ...(order !== "priority"
+                          ? [
+                              {
+                                id: "ord",
+                                label: `Ordem: ${order === "recent" ? "Mais recentes" : "Nome (A–Z)"}`,
+                                onRemove: () => pickOrder("priority"),
+                              },
+                            ]
+                          : []),
+                      ]}
+                      onClear={() => {
+                        setTeam([]);
+                        pickOrder("priority");
+                      }}
+                      people={{
+                        id: "h-time",
+                        title: "Time",
+                        people: peopleMap,
+                        selected: team,
+                        onChange: setTeam,
+                      }}
+                    />
+                    <LegendButton
+                      items={HOME_LEGEND}
+                      title="Legenda das cores"
+                      foot="Passe o mouse sobre a faixa de um card para ver o estado."
+                    />
+                  </>
+                }
+                situationRow={
+                  <>
+                    <SegGroup
+                      scroll
+                      tabs
+                      label="Situação"
+                      value={situation}
+                      onChange={setSituation}
+                      items={[
+                        { k: "all", label: "Todos", count: counts.all },
+                        {
+                          k: "you",
+                          label: "Precisa de você",
+                          count: counts.you,
+                          bar: STRIP_COLOR.you,
+                          ink: STATUS_TONE.you.ink,
                         },
                         {
-                          k: "list",
-                          icon: <DsIcon name="list" size={16} />,
-                          aria: tr("Ver em lista"),
+                          k: "bad",
+                          label: "Com erro",
+                          count: counts.bad,
+                          bar: STRIP_COLOR.bad,
+                          ink: STATUS_TONE.bad.ink,
+                        },
+                        {
+                          k: "agent",
+                          label: "Agentes",
+                          count: counts.agent,
+                          bar: STRIP_COLOR.agent,
+                          ink: STATUS_TONE.agent.ink,
+                        },
+                        {
+                          k: "ok",
+                          label: "Em dia",
+                          count: counts.ok,
+                          bar: STRIP_COLOR.ok,
+                          ink: STATUS_TONE.ok.ink,
+                        },
+                        {
+                          k: "idle",
+                          label: "Parados",
+                          count: counts.idle,
+                          bar: STRIP_COLOR.start,
                         },
                       ]}
                     />
-                  </div>
-                </div>
-              </div>
+                    <div className="ml-auto flex">
+                      <SegGroup
+                        label="Visualização"
+                        value={view}
+                        onChange={pickView}
+                        items={[
+                          {
+                            k: "grid",
+                            icon: <DsIcon name="grid" size={16} />,
+                            aria: tr("Ver em grade"),
+                          },
+                          {
+                            k: "list",
+                            icon: <DsIcon name="list" size={16} />,
+                            aria: tr("Ver em lista"),
+                          },
+                        ]}
+                      />
+                    </div>
+                  </>
+                }
+              />
 
               {shown.length === 0 ? (
                 <EmptyState
