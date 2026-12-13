@@ -38,7 +38,7 @@ export const ShellPreview = () => (
         <div className="shell-topbar-left">
           <span className="-ml-3 inline-flex items-center gap-2.5">
             <OrchMark size={36} />
-            <img src="/orch-logo.png" alt="Orch Studio" className="h-5 w-auto" />
+            <img src="/orch-logo.png" alt="ui.orch.studio" className="h-5 w-auto" />
           </span>
           <span className="mx-1 h-5 w-px bg-line-2" aria-hidden />
           <button type="button" className="shell-topbar-tab on inline-flex items-center gap-2">

@@ -10,9 +10,9 @@ import { RefChip } from "./blocks.tsx";
 import type { CodeTheme } from "../prefs.ts";
 
 export const STATUS: Record<ChangedFile["status"], { letter: string; cls: string; label: string }> = {
-  added: { letter: "A", cls: "ok", label: "adicionado" },
-  modified: { letter: "M", cls: "you", label: "alterado" },
-  deleted: { letter: "D", cls: "bad", label: "removido" },
+  added: { letter: "A", cls: "ok", label: "ui.added" },
+  modified: { letter: "M", cls: "you", label: "ui.modified" },
+  deleted: { letter: "D", cls: "bad", label: "ui.deleted" },
 };
 
 export function sameFile(path: string, mention: string): boolean {

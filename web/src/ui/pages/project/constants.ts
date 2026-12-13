@@ -5,32 +5,32 @@ export const KANBAN_LEGEND: LegendItem[] = [
   {
     color: STATUS_TONE.you.dot,
     ink: STATUS_TONE.you.ink,
-    title: "Precisa de você",
-    detail: "Há uma decisão ou ação pendente. O card precisa de você para seguir.",
+    title: "ui.needs.you",
+    detail: "ui.kanban.legend.you.detail",
   },
   {
     color: STATUS_TONE.bad.dot,
     ink: STATUS_TONE.bad.ink,
-    title: "Com erro",
-    detail: "Um agente parou com erro e ninguém retomou.",
+    title: "ui.with.errors",
+    detail: "ui.kanban.legend.bad.detail",
   },
   {
     color: STATUS_TONE.agent.dot,
     ink: STATUS_TONE.agent.ink,
-    title: "Agente rodando",
-    detail: "Há agentes trabalhando e nada espera você.",
+    title: "ui.agent.running",
+    detail: "ui.kanban.legend.agent.detail",
   },
   {
     color: STATUS_TONE.ok.dot,
     ink: STATUS_TONE.ok.ink,
-    title: "Entregue",
-    detail: "Card concluído e entregue.",
+    title: "ui.shipped",
+    detail: "ui.kanban.legend.shipped.detail",
   },
   {
     color: STATUS_TONE.neutral.dot,
     ink: STATUS_TONE.neutral.ink,
-    title: "Parado ou aguardando",
-    detail: "Sem atividade agora, na fila ou aguardando.",
+    title: "ui.idle.or.waiting",
+    detail: "ui.kanban.legend.idle.detail",
   },
 ];
 

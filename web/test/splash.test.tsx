@@ -3,12 +3,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StudioApi } from "../src/application/ports.ts";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import * as schema from "../src/infrastructure/schemas.ts";
 import { SplashScreen } from "../src/ui/pages/SplashScreen.tsx";
 import { formatBootstrapError, runSplashBootstrap } from "../src/ui/splash/run-bootstrap.ts";
+import { setLang } from "../src/ui/i18n/index.ts";
 
 const project = {
   id: "demo",
@@ -44,9 +45,18 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 describe("SplashScreen", () => {
+  beforeEach(() => {
+    setLang("en");
+    try {
+      localStorage.setItem("orch-studio-lang", "en");
+    } catch {
+      /* jsdom */
+    }
+  });
+
   it("mostra o estado Sem a chave", () => {
     render(<SplashScreen mode="token" stepIndex={0} stepsDone={false} version="" reducedMotion replayKey={1} />);
-    expect(screen.getByText(/Abra o link que o orch serve mostrou no terminal/i)).toBeInTheDocument();
+    expect(screen.getByText(/link.*orch serve/i)).toBeInTheDocument();
     expect(screen.getByText(/#token=/i)).toBeInTheDocument();
   });
 
@@ -65,10 +75,10 @@ describe("SplashScreen", () => {
         onRetry={onRetry}
       />,
     );
-    expect(screen.getByRole("alert")).toHaveTextContent(/Não consegui falar com o orch serve/i);
-    await user.click(screen.getByRole("button", { name: /Tentar de novo/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/could not reach orch serve/i);
+    await user.click(screen.getByRole("button", { name: /Try again/i }));
     expect(onRetry).toHaveBeenCalledOnce();
-    await user.click(screen.getByRole("button", { name: /Ver detalhes/i }));
+    await user.click(screen.getByRole("button", { name: /Show details/i }));
     expect(screen.getByText(/GET \/api\/session → falhou/i)).toBeInTheDocument();
   });
 
@@ -77,7 +87,7 @@ describe("SplashScreen", () => {
       <SplashScreen mode="booting" stepIndex={2} stepsDone={false} version="2.13.0" reducedMotion replayKey={3} />,
     );
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40");
-    expect(screen.getByText(/Carregando projetos/i)).toBeInTheDocument();
+    expect(screen.getByText(/loading your projects/i)).toBeInTheDocument();
     expect(screen.getByText(/orch 2\.13\.0/i)).toBeInTheDocument();
   });
 

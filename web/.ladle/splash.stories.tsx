@@ -3,6 +3,7 @@ import { useState } from "react";
 import { SegGroup } from "../src/shared/ui/ds/seg-group.tsx";
 import { Button } from "../src/shared/ui/ds/button.tsx";
 import { SplashScreen, type SplashScreenMode } from "../src/ui/pages/SplashScreen.tsx";
+import { t } from "../src/ui/i18n/index.ts";
 
 export const SplashIniciando: Story = () => (
   <div className="color-scheme-dark bg-bg">
@@ -19,9 +20,7 @@ export const SplashErro: Story = () => (
       version=""
       reducedMotion
       replayKey={2}
-      errorDetail={
-        "GET /api/session → net::ERR_CONNECTION_REFUSED\ntentativas: 3 · última às 15:36 (UTC-3)\n\nNo terminal do projeto, rode:\n  orch serve\ne abra o link que ele mostrar."
-      }
+      errorDetail={"ui.splash.connection.refused.detail"}
       onRetry={() => {}}
     />
   </div>
@@ -56,7 +55,7 @@ export const SplashStates: Story = () => {
           }}
           items={[
             { k: "booting", label: "Iniciando" },
-            { k: "error", label: "Servidor não responde" },
+            { k: "error", label: t("ui.server.not.responding") },
             { k: "token", label: "Sem a chave" },
           ]}
         />
@@ -83,11 +82,7 @@ export const SplashStates: Story = () => {
         version="2.13.0"
         reducedMotion={reduced}
         replayKey={run}
-        errorDetail={
-          mode === "error"
-            ? "GET /api/session → net::ERR_CONNECTION_REFUSED\ntentativas: 3 · última às 15:36 (UTC-3)\n\nNo terminal do projeto, rode:\n  orch serve\ne abra o link que ele mostrar."
-            : undefined
-        }
+        errorDetail={mode === "error" ? "ui.splash.connection.refused.detail" : undefined}
         onRetry={() => {
           setMode("booting");
           setRun((r) => r + 1);

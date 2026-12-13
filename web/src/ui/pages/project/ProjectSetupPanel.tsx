@@ -9,11 +9,11 @@ import { href, navigate } from "../../router/index.ts";
 import { startNew, useWorkBlock } from "../../components/new-menu.tsx";
 
 const BLOCK_LABEL: Record<string, string> = {
-  project: "o que o sistema faz",
-  stack: "stack",
-  map: "mapa do código",
-  architecture: "arquitetura",
-  conventions: "convenções",
+  project: "ui.what.the.system.does",
+  stack: "ui.stack",
+  map: "ui.code.map",
+  architecture: "ui.architecture",
+  conventions: "ui.conventions.2",
 };
 
 const INSTALL_CMD = "curl -fsSL https://claude.ai/install.sh | bash";

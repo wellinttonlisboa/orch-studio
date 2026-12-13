@@ -12,12 +12,12 @@ import { Tests } from "./review-tests-section.tsx";
 import { TraceSection } from "./ReviewTrace.tsx";
 
 export const REVIEW_NAV: { section: Section; label: string; icon: DsIconName }[] = [
-  { section: "overview", label: "Visão geral", icon: "grid" },
-  { section: "guided", label: "Revisão guiada", icon: "layers" },
-  { section: "tests", label: "Testes", icon: "testtube" },
-  { section: "trace", label: "Rastreio", icon: "route" },
-  { section: "history", label: "Linha do tempo", icon: "history" },
-  { section: "costs", label: "Custos", icon: "coin" },
+  { section: "overview", label: "ui.overview", icon: "grid" },
+  { section: "guided", label: "ui.guided.review", icon: "layers" },
+  { section: "tests", label: "ui.tests", icon: "testtube" },
+  { section: "trace", label: "ui.traceability", icon: "route" },
+  { section: "history", label: "ui.timeline", icon: "history" },
+  { section: "costs", label: "ui.costs", icon: "coin" },
 ];
 
 type At = { section: string | null; layer: string | null; file: string | null };

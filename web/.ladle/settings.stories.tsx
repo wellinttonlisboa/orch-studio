@@ -49,9 +49,9 @@ const models = modelSettings.parse({
     },
   ],
   catalog: [
-    { name: "haiku", label: "Haiku", cost: 1, for: "rápido" },
-    { name: "sonnet", label: "Sonnet", cost: 2, for: "código" },
-    { name: "opus", label: "Opus", cost: 4, for: "raciocínio" },
+    { name: "haiku", label: "Haiku", cost: 1, for: "ui.fast" },
+    { name: "sonnet", label: "Sonnet", cost: 2, for: "ui.code.label" },
+    { name: "opus", label: "Opus", cost: 4, for: "ui.reasoning" },
     { name: "fable", label: "Fable", cost: 4, for: "capaz" },
   ],
   available: {
@@ -60,7 +60,7 @@ const models = modelSettings.parse({
       haiku: { ok: true, error: "" },
       sonnet: { ok: true, error: "" },
       opus: { ok: true, error: "" },
-      fable: { ok: false, error: "não testado" },
+      fable: { ok: false, error: "ui.not.tested" },
     },
   },
 });
@@ -110,11 +110,7 @@ function Harness({ mode, section }: { mode: Mode; section: SettingsSection }) {
             section={section}
             onClose={() => undefined}
             loadingPreview={mode === "carregando"}
-            saveErrorPreview={
-              mode === "erro-salvar"
-                ? "Não deu para salvar no git: o repositório tem um merge em andamento."
-                : undefined
-            }
+            saveErrorPreview={mode === "erro-salvar" ? "ui.git.merge.blocks.save" : undefined}
             validationPreview={mode === "validacao"}
             savedPreview={mode === "salvo"}
           />

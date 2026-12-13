@@ -115,7 +115,7 @@ function ModelsBody({
 
   const scopeHint = scope === "mine" ? t("ui.only.on.this.machine.config.orch") : t("ui.in.orch.config.json.in.git");
 
-  const segMode: "auto" | "fixo" | "etapa" = mode === "fixed" ? "fixo" : mode === "auto" ? "auto" : "etapa";
+  const segMode: "auto" | "ui.fixed.4" | "etapa" = mode === "fixed" ? "ui.fixed.4" : mode === "auto" ? "auto" : "etapa";
 
   return (
     <>
@@ -137,12 +137,12 @@ function ModelsBody({
           />
         </SettingsField>
         <SettingsField label={t("ui.model.choice")} hint={modeHint}>
-          <SegGroup<"auto" | "fixo" | "etapa">
+          <SegGroup<"auto" | "ui.fixed.4" | "etapa">
             label={t("ui.model.choice")}
             value={segMode}
             onChange={(v) => {
               if (v === "auto") void change({ mode: "auto" });
-              else if (v === "fixo")
+              else if (v === "ui.fixed.4")
                 void change({
                   mode: "fixed",
                   fixed: fixed || usable.find((m) => m.name === "sonnet")?.name || usable[0]?.name || "sonnet",
@@ -151,7 +151,7 @@ function ModelsBody({
             }}
             items={[
               { k: "auto", label: t("ui.automatic") },
-              { k: "fixo", label: t("ui.fixed.3") },
+              { k: "ui.fixed.4", label: t("ui.fixed.3") },
               { k: "etapa", label: t("ui.per.step") },
             ]}
           />

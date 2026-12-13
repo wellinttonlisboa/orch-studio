@@ -15,24 +15,24 @@ import { href, Link, navigate } from "../router/index.ts";
 const TABS: { key: KnowledgeKind; label: string; icon: IconName; what: string; where: string }[] = [
   {
     key: "adr",
-    label: "ADRs",
+    label: "ui.adrs",
     icon: "scale",
     where: "docs/adr/",
-    what: "Decisões de arquitetura que valem para o projeto inteiro, com contexto e consequências. O Claude vê o índice em toda sessão e lê o ADR quando o assunto aparece.",
+    what: "ui.architecture.decisions.for.the.whole.project",
   },
   {
     key: "rule",
-    label: "Regras",
+    label: "ui.rules",
     icon: "check",
     where: ".claude/rules/",
-    what: "Convenções que todo agente segue. Sem arquivos definidos, valem em toda sessão; com arquivos (src/**/*.java), só quando o Claude mexe neles.",
+    what: "ui.conventions.every.agent.follows.without.files",
   },
   {
     key: "memory",
-    label: "Memórias",
+    label: "ui.memories",
     icon: "brain",
     where: ".claude/rules/project-memory.md",
-    what: "Fatos curtos do projeto que evitam retrabalho: onde fica algo, o que não se toca, um passo que sempre falta.",
+    what: "ui.short.facts.about.the.project.that",
   },
 ];
 
@@ -44,21 +44,21 @@ const ADR_TONE: Record<string, string> = {
   deprecated: "",
 };
 const ADR_LABEL: Record<string, string> = {
-  proposed: "proposto",
-  accepted: "aceito",
-  rejected: "rejeitado",
-  superseded: "substituído",
-  deprecated: "obsoleto",
+  proposed: "ui.proposed",
+  accepted: "ui.accepted.2",
+  rejected: "ui.rejected.2",
+  superseded: "ui.superseded",
+  deprecated: "ui.deprecated",
 };
 const NEED_LABEL: Record<string, string> = {
-  high: "necessidade alta",
-  medium: "necessidade média",
-  low: "necessidade baixa",
+  high: "ui.high.need",
+  medium: "ui.medium.need",
+  low: "ui.low.need",
 };
 const NEED_HINT: Record<string, string> = {
-  high: "Difícil ou cara de reverter, ou com trade-off real",
-  medium: "Gerou ou pode gerar dúvida no time",
-  low: "Opcional: registrar ajuda, mas não é essencial",
+  high: "ui.hard.or.costly.to.reverse.or",
+  medium: "ui.raised.or.may.raise.doubts.in",
+  low: "ui.optional.recording.helps.but.is.not",
 };
 
 export function KnowledgePage({ project, tab }: { project: Project; tab: string | null }) {
@@ -179,7 +179,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
                           <button
                             className="btn sm"
                             disabled={!!busy}
-                            onClick={() => studio.knowledgeAct(pid, "discard", { id: p.id }, "Sugestão descartada")}
+                            onClick={() => studio.knowledgeAct(pid, "discard", { id: p.id }, "ui.suggestion.discarded")}
                           >
                             {t("ui.discard")}
                           </button>
@@ -187,7 +187,7 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
                             className="btn sm primary"
                             disabled={!!busy}
                             onClick={() =>
-                              studio.knowledgeAct(pid, "accept", { id: p.id }, "Aceito: agora vale para o projeto")
+                              studio.knowledgeAct(pid, "accept", { id: p.id }, "ui.accepted.it.now.holds.for.the")
                             }
                           >
                             <Icon name="check" size={12} stroke={2.6} />
@@ -246,7 +246,9 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
                               className="btn sm"
                               disabled={!!busy}
                               title={t("ui.leaves.the.project.and.goes.to")}
-                              onClick={() => studio.knowledgeAct(pid, "remove", { kind: e.kind, id: e.id }, "Removido")}
+                              onClick={() =>
+                                studio.knowledgeAct(pid, "remove", { kind: e.kind, id: e.id }, "ui.removed")
+                              }
                             >
                               <Icon name="trash" size={12} />
                               {t("ui.remove.2")}
@@ -406,7 +408,7 @@ function TypeSwitch({ type, onType }: { type: KnowledgeKind; onType: (t: Knowled
       options={TABS.map((tab) => ({
         value: tab.key,
         icon: tab.icon,
-        label: t(tab.key === "adr" ? "ADR" : tab.key === "rule" ? "Regra" : "Memória"),
+        label: t(tab.key === "adr" ? "ADR" : tab.key === "rule" ? "ui.rule" : "ui.memory"),
       }))}
     />
   );
@@ -430,7 +432,7 @@ function SimpleEntryDialog({
   const [paths, setPaths] = useState("");
   const ready = type === "memory" ? !!title.trim() : !!title.trim() && !!text.trim();
   const save = async () => {
-    if (await studio.knowledgeAct(pid, "add", { kind: type, title, text, paths }, "Criado")) onClose();
+    if (await studio.knowledgeAct(pid, "add", { kind: type, title, text, paths }, "ui.created.2")) onClose();
   };
   return (
     <Dialog
@@ -513,29 +515,29 @@ function AdrInterview({
   const questions: { key: keyof typeof answers; ask: string; hint: string; rows: number; required?: boolean }[] = [
     {
       key: "title",
-      ask: "Qual é o tema da decisão?",
-      hint: 'Curto e claro: "Dinheiro é sempre long em centavos".',
+      ask: "ui.what.is.the.decision.about",
+      hint: 'Curto e claro: "ui.money.is.always.a.long.in".',
       rows: 1,
       required: true,
     },
-    { key: "context", ask: "Qual problema existia?", hint: "As restrições e o que motivou a decisão agora.", rows: 4 },
+    { key: "context", ask: "ui.what.problem.was.there", hint: "ui.the.constraints.and.what.prompted.the", rows: 4 },
     {
       key: "alternatives",
-      ask: "O que mais foi avaliado?",
-      hint: "Cada alternativa e por que ficou de fora. Isso evita que alguém (ou a IA) proponha de novo.",
+      ask: "ui.what.else.was.considered",
+      hint: "ui.each.alternative.and.why.it.was",
       rows: 4,
     },
     {
       key: "text",
-      ask: "Qual caminho foi escolhido, e por quê?",
-      hint: "A decisão em si, com o motivo principal.",
+      ask: "ui.which.path.was.chosen.and.why",
+      hint: "ui.the.decision.itself.with.the.main",
       rows: 4,
       required: true,
     },
     {
       key: "consequences",
-      ask: "O que muda com isso?",
-      hint: "Ganhos, riscos, débitos técnicos e impactos esperados.",
+      ask: "ui.what.changes.with.it",
+      hint: "ui.gains.risks.technical.debt.and.expected",
       rows: 4,
     },
   ];
@@ -543,7 +545,7 @@ function AdrInterview({
   const q = questions[step];
   const ready = !!answers.title.trim() && !!answers.text.trim();
   const save = async () => {
-    if (await studio.knowledgeAct(pid, "add", { kind: "adr", ...answers }, "ADR criado")) onClose();
+    if (await studio.knowledgeAct(pid, "add", { kind: "adr", ...answers }, "ui.adr.created")) onClose();
   };
   return (
     <Dialog
@@ -651,7 +653,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
   const busy = useStudioState((s) => s.busy);
   const [focus, setFocus] = useState("");
   const start = async () => {
-    if (await studio.knowledgeAct(pid, "generate", { focus }, "O agente começou a ler o projeto")) onClose();
+    if (await studio.knowledgeAct(pid, "generate", { focus }, "ui.the.agent.started.reading.the.project")) onClose();
   };
   return (
     <Dialog

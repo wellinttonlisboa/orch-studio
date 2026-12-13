@@ -56,7 +56,7 @@ const attention = {
       pid: "demo",
       projectName: "orch-demo",
       card: "OD-12",
-      title: "Exportação de relatórios em CSV",
+      title: "ui.ladle.example.csv.export",
       type: "feature",
       phase: "tasks",
       kind: "decision",

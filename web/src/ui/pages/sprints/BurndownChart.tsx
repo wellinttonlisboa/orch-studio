@@ -69,10 +69,10 @@ export function BurndownChart({
       </svg>
       <div className="sprints-burndown-legend">
         <span>
-          <i className="real" /> {t("ui.actual")}
+          <i className="ui.actual" /> {t("ui.actual")}
         </span>
         <span>
-          <i className="ideal" /> {t("ui.ideal")}
+          <i className="ui.ideal" /> {t("ui.ideal")}
         </span>
       </div>
     </div>

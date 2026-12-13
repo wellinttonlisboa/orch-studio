@@ -15,18 +15,18 @@ import { sameFile } from "../../components/diff.tsx";
 export const ALL = "all";
 
 export const STATUS_LABEL: Record<string, string> = {
-  passed: "passou",
-  failed: "falhou",
-  "not run": "não rodou",
-  skipped: "pulado",
-  open: "aberto",
-  fixed: "corrigido",
-  accepted: "aceito",
-  done: "feita",
-  pending: "pendente",
-  doing: "em andamento",
-  approved: "aprovado",
-  draft: "rascunho",
+  passed: "ui.passed",
+  failed: "ui.failed",
+  "not run": "ui.not.run",
+  skipped: "ui.skipped",
+  open: "ui.open.4",
+  fixed: "ui.fixed",
+  accepted: "ui.accepted.2",
+  done: "ui.done.4",
+  pending: "ui.pending",
+  doing: "ui.in.progress",
+  approved: "ui.approved.2",
+  draft: "ui.draft",
 };
 
 export const statusLabel = (s: string) => t(STATUS_LABEL[s] ?? s);
@@ -45,12 +45,12 @@ export const findingTone = (status: string): StatusTone => {
 
 export function criterionMark(id: string, statuses: string[]): { marker: ReactNode; tone: StatusTone; label: string } {
   const n = /-(\d+)$/.exec(id)?.[1] ?? "";
-  if (!statuses.length) return { marker: n, tone: "bad", label: "sem teste" };
+  if (!statuses.length) return { marker: n, tone: "bad", label: "ui.no.test" };
   if (statuses.some((s) => s === "failed"))
-    return { marker: <DsIcon name="x" size={10} />, tone: "bad", label: "teste falhando" };
+    return { marker: <DsIcon name="x" size={10} />, tone: "bad", label: "ui.test.failing" };
   if (statuses.every((s) => s === "passed"))
-    return { marker: <DsIcon name="check" size={11} />, tone: "ok", label: "provado" };
-  return { marker: n, tone: "neutral", label: "testes não rodaram" };
+    return { marker: <DsIcon name="check" size={11} />, tone: "ok", label: "ui.proven" };
+  return { marker: n, tone: "neutral", label: "ui.tests.not.run" };
 }
 
 export function TestRefChip({ id, status }: { id: string; status: string }) {

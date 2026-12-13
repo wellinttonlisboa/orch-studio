@@ -18,6 +18,7 @@ import {
   TopActions,
   TypeChip,
 } from "../src/shared/ui/ds/index.ts";
+import { t } from "../src/ui/i18n/index.ts";
 const KB_PEOPLE = [
   { id: "WL", name: "Wellintton Lisboa", me: true },
   { id: "AG", name: "Agente Orch", ex: true },
@@ -61,8 +62,8 @@ export const ComponentCatalog = () => {
           32 px
         </Button>
       </CatRow>
-      <CatRow name="IconButton" desc="ghost, alvo 36 (ou 32), ícone 20; aberto em branco com ícone #4338ca">
-        <IconButton icon="bell" label="Padrão" />
+      <CatRow name="IconButton" desc="ui.ladle.component.icon.button.spec">
+        <IconButton icon="bell" label="ui.default" />
         <IconButton icon="bell" label="Aberto" open />
         <IconButton icon="copy" label="32 px" size={32} />
       </CatRow>
@@ -82,10 +83,10 @@ export const ComponentCatalog = () => {
           version="2.12.0"
           appTheme="dark"
           onAppTheme={() => undefined}
-          onSettings={() => setToast("Configurações")}
+          onSettings={() => setToast(t("ui.settings"))}
           onProfile={() => setToast("Perfil")}
           showDoctor={false}
-          notifications={<IconButton icon="bell" label="Notificações" />}
+          notifications={<IconButton icon="bell" label="ui.notifications" />}
         />
       </CatRow>
       <CatRow name="SegGroup" desc="36 px, raio 10, ativo #1c2444">
@@ -94,8 +95,8 @@ export const ComponentCatalog = () => {
           value={seg}
           onChange={setSeg}
           items={[
-            { k: "a", label: "Todas", count: 7 },
-            { k: "b", label: "Precisa de você", count: 3, bar: "#f5a524" },
+            { k: "a", label: "ui.all.3", count: 7 },
+            { k: "b", label: "ui.needs.you", count: 3, bar: "#f5a524" },
             { k: "c", label: "Com erro", count: 1, bar: "#f87171" },
           ]}
         />
@@ -105,7 +106,7 @@ export const ComponentCatalog = () => {
           <FilterField
             value={q}
             onValue={setQ}
-            placeholder="Buscar ou filtrar…"
+            placeholder={t("ui.search.or.filter")}
             label="Busca"
             onClear={() => {
               setQ("");
@@ -118,8 +119,8 @@ export const ComponentCatalog = () => {
                 value: st,
                 onChange: setSt,
                 options: [
-                  { k: "todos", label: "Todos" },
-                  { k: "abertos", label: "Abertos" },
+                  { k: "todos", label: "ui.all" },
+                  { k: "abertos", label: "ui.open.5" },
                 ],
               },
             ]}
@@ -127,7 +128,7 @@ export const ComponentCatalog = () => {
           />
         </div>
       </CatRow>
-      <CatRow name="PeopleCombo" desc="lista pesquisável com seleção múltipla">
+      <CatRow name="PeopleCombo" desc="ui.demo.searchable.multi.select">
         <div className="w-full max-w-[320px]">
           <PeopleCombo id="cat" title="Dono" people={KB_PEOPLE} selected={who} onChange={setWho} />
         </div>
@@ -141,17 +142,17 @@ export const ComponentCatalog = () => {
         <TypeChip type="bug" />
         <TypeChip type="hotfix" />
       </CatRow>
-      <CatRow name="KpiCard · PageHead · Panel" desc="cartões e cabeçalhos">
+      <CatRow name="KpiCard · PageHead · Panel" desc="ui.demo.cards.and.headers">
         <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-2">
-          <KpiCard label="Esperam você" value="2" sub="31 e 33" tone="you" icon="hand" />
-          <KpiCard label="Agentes" value="1" sub="card 34" tone="agent" icon="bot" />
+          <KpiCard label={t("ui.waiting.on.you.2")} value="2" sub="31 e 33" tone="you" icon="hand" />
+          <KpiCard label="ui.agents.2" value="1" sub="card 34" tone="agent" icon="bot" />
         </div>
         <PageHead eyebrow="Sprints ›" title="Sprint 1" sub="30 nov – 14 dez" className="w-full" />
         <Panel title="Agora" icon="pulse" sub="o que os agentes fazem" className="w-full">
           <span className="text-[13px] text-muted">Conteúdo do painel</span>
         </Panel>
       </CatRow>
-      <CatRow name="Toast · Kbd · Count · ProgressBar" desc="utilitários">
+      <CatRow name="Toast · Kbd · Count · ProgressBar" desc="ui.demo.utilities">
         <Toast text="Sprint 2 removida" className="relative" />
         <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-raised px-2 py-1 text-xs">
           Notificações <Kbd>G N</Kbd>
@@ -161,7 +162,12 @@ export const ComponentCatalog = () => {
         <ProgressBar pct={64} tone="neutral" label="Sprint" className="w-40" />
       </CatRow>
       <CatRow name="EmptyState · Skeleton" desc="vazio e carregamento">
-        <EmptyState icon="inbox" title="Tudo em dia" text="Nenhuma decisão esperando você." className="min-w-[240px]" />
+        <EmptyState
+          icon="inbox"
+          title={t("ui.all.caught.up")}
+          text={t("ui.no.decision.waiting.for.you")}
+          className="min-w-[240px]"
+        />
         <div className="grid gap-2">
           <Skeleton h={18} w={140} />
           <Skeleton h={64} r={14} />

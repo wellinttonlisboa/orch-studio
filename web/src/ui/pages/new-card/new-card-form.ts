@@ -13,13 +13,13 @@ export const newCardFormSchema = z
   })
   .superRefine((data, ctx) => {
     if (!data.title.trim()) {
-      ctx.addIssue({ code: "custom", message: "Informe um título", path: ["title"] });
+      ctx.addIssue({ code: "custom", message: "ui.enter.a.title", path: ["title"] });
     }
     if (!data.sprint) {
-      ctx.addIssue({ code: "custom", message: "Escolha uma sprint", path: ["sprint"] });
+      ctx.addIssue({ code: "custom", message: "ui.choose.a.sprint", path: ["sprint"] });
     }
     if (data.source === "tracker" && !data.trackerKey) {
-      ctx.addIssue({ code: "custom", message: "Selecione um card do tracker", path: ["trackerKey"] });
+      ctx.addIssue({ code: "custom", message: "ui.select.a.tracker.card", path: ["trackerKey"] });
     }
   });
 

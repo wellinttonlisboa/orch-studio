@@ -14,19 +14,17 @@ import { MenuContent, MenuItem, MenuRoot, MenuSeparator, MenuTrigger } from "../
 import { SplitButton } from "../../shared/ui/ds/split-button.tsx";
 
 const CODE_LABEL: Record<string, string> = {
-  M: "modificado",
-  A: "adicionado",
-  D: "apagado",
-  R: "renomeado",
-  U: "novo",
-  C: "copiado",
+  M: "ui.modified.2",
+  A: "ui.added",
+  D: "ui.deleted.2",
+  R: "ui.renamed",
+  U: "ui.new.2",
+  C: "ui.copied",
 };
 const since = (iso: string) => {
   const a = ago(iso);
   if (!a) return "";
-  return a.unit === "now"
-    ? t("ui.now")
-    : t(a.unit === "min" ? "{n} min" : a.unit === "h" ? "{n} h" : "{n} d", { n: a.n });
+  return a.unit === "now" ? t("ui.now") : t(a.unit === "min" ? "ui.min" : a.unit === "h" ? "ui.h" : "ui.d", { n: a.n });
 };
 
 export function GitPanel({
@@ -110,7 +108,7 @@ export function GitPanel({
   const commit = async (how: { all?: boolean; amend?: boolean; push?: boolean } = {}) => {
     if (!message.trim() || busy || (!anything && !how.amend)) return;
     const all = how.all ?? nothingStaged;
-    const done = how.push ? "Commit {sha} feito e enviado" : how.amend ? "Commit {sha} refeito" : "Commit {sha} feito";
+    const done = how.push ? "ui.commit.done.and.pushed" : how.amend ? "ui.commit.amended" : "ui.commit.done";
     if (await act("commit", { message, all, amend: !!how.amend, push: !!how.push }, done))
       setMessage(seedMessage ?? "");
   };
@@ -119,7 +117,7 @@ export function GitPanel({
     try {
       const out = await studio.api.gitMessage(pid, session);
       if (out.message) setMessage(out.message);
-      else studio.toast("info", "Nada para commitar ainda");
+      else studio.toast("info", "ui.nothing.to.commit.yet");
     } catch (e) {
       studio.toast("error", e instanceof Error ? e.message : String(e));
     } finally {
@@ -213,7 +211,7 @@ export function GitPanel({
                 {t("ui.discard.all.changes")}
               </MenuItem>
               <MenuSeparator />
-              <MenuItem onSelect={() => void act("push", {}, "{branch} enviada")}>
+              <MenuItem onSelect={() => void act("push", {}, "ui.pushed")}>
                 <Icon name="push" size={13} />
                 {t("ui.push")}
               </MenuItem>

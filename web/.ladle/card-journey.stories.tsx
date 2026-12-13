@@ -67,7 +67,7 @@ function makeCard(current: (typeof PHASE_KEYS)[number]) {
   return cardDetail.parse({
     id: "31",
     dir: "specs/31",
-    title: "Somar dois números",
+    title: "ui.ladle.example.sum.two.numbers",
     owner: "dev@test",
     ownerName: "Wellintton",
     type: "feature",
