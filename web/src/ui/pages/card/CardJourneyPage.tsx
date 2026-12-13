@@ -29,6 +29,7 @@ import {
   QualityScreen,
 } from "../screens.tsx";
 import { CardActionBar } from "./CardActionBar.tsx";
+import { CardDetailMobileLayout } from "./CardDetailMobileLayout.tsx";
 import { CardErrorState } from "./CardErrorState.tsx";
 import { CardHeader } from "./CardHeader.tsx";
 import { CardLoadingState } from "./CardLoadingState.tsx";
@@ -80,32 +81,50 @@ export function CardJourneyPage({
     root: project.path,
   };
 
+  const renderStageBody = () => (
+    <>
+      <CardMetrics card={card} screen={current} />
+      {current === "specify" && <RefineScreen {...props} />}
+      {current === "plan" && <PlanningScreen {...props} />}
+      {current === "prompts" && <PromptsScreen {...props} />}
+      {current === "implement" && <BuildScreen {...props} />}
+      {current === "quality" && <QualityScreen {...props} />}
+      {(current === "homolog" || current === "production") && <ReleaseSwitch pid={pid} card={card} current={current} />}
+      {current === "homolog" && <HomologScreen {...props} />}
+      {current === "production" && <ProductionScreen {...props} />}
+    </>
+  );
+
   return (
     <RefsProvider pid={pid} card={card.id} adrs={card.adrs}>
       <div className="card-page">
-        <CardHeader
-          pid={pid}
-          card={card}
-          step={review || live ? null : focus}
-          view={review ? "review" : live ? "live" : "etapas"}
-          summary={summaryQ.data}
-        />
-        <div className="card-page-body">
-          {review && <ReviewPage pid={pid} card={card} at={review} />}
-          {live && <LivePage project={project} card={card} />}
-          {!review && !live && <CardMetrics card={card} screen={current} />}
-          {!review && !live && current === "specify" && <RefineScreen {...props} />}
-          {!review && !live && current === "plan" && <PlanningScreen {...props} />}
-          {!review && !live && current === "prompts" && <PromptsScreen {...props} />}
-          {!review && !live && current === "implement" && <BuildScreen {...props} />}
-          {!review && !live && current === "quality" && <QualityScreen {...props} />}
-          {!review && !live && (current === "homolog" || current === "production") && (
-            <ReleaseSwitch pid={pid} card={card} current={current} />
-          )}
-          {!review && !live && current === "homolog" && <HomologScreen {...props} />}
-          {!review && !live && current === "production" && <ProductionScreen {...props} />}
+        {!review && !live && (
+          <div className="lg:hidden">
+            <CardDetailMobileLayout {...props} screen={current} summary={summaryQ.data} overview={renderStageBody()} />
+          </div>
+        )}
+        {(review || live) && (
+          <div className="card-page-body card-page-body--mobile lg:hidden">
+            {review && <ReviewPage pid={pid} card={card} at={review} />}
+            {live && <LivePage project={project} card={card} />}
+          </div>
+        )}
+
+        <div className="hidden min-h-0 flex-1 flex-col lg:flex">
+          <CardHeader
+            pid={pid}
+            card={card}
+            step={review || live ? null : focus}
+            view={review ? "review" : live ? "live" : "etapas"}
+            summary={summaryQ.data}
+          />
+          <div className="card-page-body">
+            {review && <ReviewPage pid={pid} card={card} at={review} />}
+            {live && <LivePage project={project} card={card} />}
+            {!review && !live && renderStageBody()}
+          </div>
+          {!live && view === "etapas" && <CardActionBar {...props} screen={current} />}
         </div>
-        {!live && view === "etapas" && <CardActionBar {...props} screen={current} />}
       </div>
     </RefsProvider>
   );
