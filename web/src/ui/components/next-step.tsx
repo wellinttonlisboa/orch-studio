@@ -29,7 +29,7 @@ export function NextStep({ pid, card, next }: { pid: string; card: CardDetail; n
   return (
     <section className={`next-step ${next.tone}`}>
       <span className="next-icon">
-        <Icon name={next.icon} size={16} className={next.icon === "spinner" ? "spin" : undefined} />
+        <Icon name={next.icon} size={16} className={next.icon === "spinner" ? "animate-spin" : undefined} />
       </span>
       <div className="flex flex-col gap-2.5" style={{ gap: 3, flex: 1, minWidth: 0 }}>
         <span className="text-[12.5px] text-faint">{t("ui.next.step")}</span>

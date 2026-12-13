@@ -445,7 +445,7 @@ export function QuestionWizard({
         <span className="text-faint hint">{t("ui.1.9.picks.enter.answers.moves")}</span>
         {isOpen ? (
           <button className="btn primary" disabled={!value || busy === "answer"} onClick={() => void submit()}>
-            {busy === "answer" ? <Icon name="spinner" size={13} className="spin" /> : null}
+            {busy === "answer" ? <Icon name="spinner" size={13} className="animate-spin" /> : null}
             {t("ui.answer.and.continue")}
             <Kbd>↵</Kbd>
           </button>

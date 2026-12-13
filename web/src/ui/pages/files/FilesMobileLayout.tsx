@@ -154,7 +154,7 @@ function FilesTab({
           aria-label={t("ui.refresh")}
           title={t("ui.refresh.the.file.list")}
         >
-          <Icon name="refresh" size={16} className={refreshing ? "spin" : undefined} />
+          <Icon name="refresh" size={16} className={refreshing ? "animate-spin" : undefined} />
         </button>
       </div>
       <FilterField

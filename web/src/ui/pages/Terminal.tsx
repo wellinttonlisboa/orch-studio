@@ -569,7 +569,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
           })}
           {stage?.kind === "card" && cards === null && (
             <div className="text-faint" style={{ padding: 14 }}>
-              <Icon name="spinner" size={13} className="spin" /> {t("ui.loading")}
+              <Icon name="spinner" size={13} className="animate-spin" /> {t("ui.loading")}
             </div>
           )}
           {!shown.length && !(stage?.kind === "card" && cards === null) && (
@@ -749,7 +749,7 @@ export function JournalView({
             </div>
             {rows === null ? (
               <div className="text-faint" style={{ padding: 16 }}>
-                <Icon name="spinner" size={13} className="spin" /> {t("ui.loading")}
+                <Icon name="spinner" size={13} className="animate-spin" /> {t("ui.loading")}
               </div>
             ) : !shown.length ? (
               <div className="text-faint" style={{ padding: 16 }}>

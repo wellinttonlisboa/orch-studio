@@ -251,7 +251,7 @@ export function GitPanel({
             data-hint={t("ui.write.the.commit.message")}
             data-hint-sub={t("ui.write.the.message.in.the.flow")}
           >
-            <Icon name={writing ? "spinner" : "sparkle"} size={14} className={writing ? "spin" : undefined} />
+            <Icon name={writing ? "spinner" : "sparkle"} size={14} className={writing ? "animate-spin" : undefined} />
           </button>
         </div>
         <SplitButton
