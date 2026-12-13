@@ -1,4 +1,4 @@
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { useStudio, useStudioState } from "../context.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { cn } from "../../shared/lib/cn.ts";
@@ -28,14 +28,14 @@ export function ToastStack({ className }: { className?: string }) {
             className={t.tone === "error" ? "text-bad-ink" : "text-ok-ink"}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span>{tr(t.text, t.vars)}</span>
+            <span>{t(t.text, t.vars)}</span>
             {t.detail?.slice(0, 6).map((d) => (
               <span key={d} className="font-mono text-[11.5px] text-faint">
                 {d}
               </span>
             ))}
           </div>
-          <IconButton icon="x" label={tr("overlay.toast.dismiss")} size={32} onClick={() => studio.dismiss(t.id)} />
+          <IconButton icon="x" label={t("overlay.toast.dismiss")} size={32} onClick={() => studio.dismiss(t.id)} />
         </div>
       ))}
     </div>

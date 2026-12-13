@@ -20,9 +20,9 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
   const t = STATUS_TONE[chipTone];
 
   const subtitle = [
-    tr("orch doctor desta máquina e deste repositório"),
+    tr("ui.orch.doctor.of.this.machine.and"),
     health.checked &&
-      tr("Verificado em {when}", {
+      tr("ui.verified", {
         when: new Date(health.checked).toLocaleString(),
       }),
     health.version && `orch ${health.version}`,
@@ -32,7 +32,7 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
 
   return (
     <Dialog
-      title={tr("Saúde de {name}", { name: project.name })}
+      title={tr("ui.health.of", { name: project.name })}
       subtitle={subtitle}
       icon={<DsIcon name="heart" size={18} />}
       onClose={onClose}
@@ -40,7 +40,7 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
       footer={
         <>
           <span className="mr-auto max-w-md text-xs text-faint">
-            {tr("As verificações ficam guardadas: só voltam a rodar na próxima versão do orch ou do Python.")}
+            {tr("ui.checks.are.kept.they.run.again")}
           </span>
           <Button
             variant="neutral"
@@ -50,7 +50,7 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
             disabled={!!busy}
             onClick={() => void studio.checkHealth(project.id)}
           >
-            {tr("Verificar de novo")}
+            {tr("ui.check.again")}
           </Button>
           {auto.length > 0 && (
             <Button
@@ -60,7 +60,7 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
               disabled={!!busy}
               onClick={() => void studio.checkHealth(project.id, true, auto)}
             >
-              {tr("Resolver as automáticas ({n})", { n: auto.length })}
+              {tr("ui.fix.the.automatic.ones", { n: auto.length })}
             </Button>
           )}
         </>

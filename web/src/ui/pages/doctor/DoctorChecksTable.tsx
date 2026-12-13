@@ -6,7 +6,11 @@ import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/da
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio, useStudioState } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t, type I18nKey } from "../../i18n/index.ts";
+
+const CHECK_LABEL: Partial<Record<string, I18nKey>> = {
+  files: "ui.orch.studio.files",
+};
 
 const GRID = "doctor-checks-grid";
 
@@ -59,14 +63,14 @@ function AnalyzeButton({ pid }: { pid: string }) {
         try {
           await studio.api.analyzeProject(pid);
           setPhase("started");
-          studio.toast("ok", tr("Análise do projeto começou"));
+          studio.toast("ok", t("ui.project.analysis.started"));
         } catch (e) {
           setPhase("idle");
           studio.toast("error", e instanceof Error ? e.message : String(e));
         }
       }}
     >
-      {phase === "started" ? tr("Analisando…") : tr("Analisar")}
+      {phase === "started" ? t("ui.analyzing") : t("ui.analyze")}
     </Button>
   );
 }
@@ -84,7 +88,7 @@ function SprintFix({ pid, health }: { pid: string; health: Health }) {
       disabled={!!busy}
       onClick={() => void studio.checkHealth(pid, true, ["sprint"], ["sprint"])}
     >
-      {tr("Abrir a {name}", { name: s.name })}
+      {t("ui.open.7", { name: s.name })}
     </Button>
   );
 }
@@ -103,7 +107,7 @@ function RowAction({ pid, check, health }: { pid: string; check: HealthCheck; he
         disabled={!!busy}
         onClick={() => void studio.checkHealth(pid, true, [check.key])}
       >
-        {fixing ? tr("Resolvendo…") : tr("Resolver")}
+        {fixing ? t("ui.resolving") : t("ui.fix")}
       </Button>
     );
   }
@@ -122,7 +126,7 @@ function RowAction({ pid, check, health }: { pid: string; check: HealthCheck; he
         disabled={!!busy}
         onClick={() => void studio.checkHealth(pid, true, [check.key], [check.key])}
       >
-        {tr("Confirmar")}
+        {t("ui.confirm")}
       </Button>
     );
   }
@@ -163,7 +167,9 @@ export function DoctorChecksTable({
         return (
           <DataTableRow key={`${check.scope}-${check.key}`} className={GRID}>
             <CheckIcon st={mark} />
-            <b className="truncate text-[13.5px] font-semibold">{tr(check.name)}</b>
+            <b className="truncate text-[13.5px] font-semibold">
+              {CHECK_LABEL[check.key] ? t(CHECK_LABEL[check.key]!) : check.name}
+            </b>
             <span className="truncate font-mono text-xs text-muted">{check.detail}</span>
             <Situation check={check} running={running} />
             <span className="flex justify-end">

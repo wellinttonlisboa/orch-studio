@@ -1,7 +1,7 @@
 // "Next step" at the top of a card's screen: what happens now and the one action that moves the card. It is the
 // only place for that action on the screen: when the card is ready and the step offers nothing else, it is
 // "Continue with the agents" (the action bar below then stays out of the way).
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import type { ReactNode } from "react";
 import type { CardDetail } from "../../domain/card.ts";
 import { useStudio, useStudioState } from "../context.tsx";
@@ -23,7 +23,7 @@ export function NextStep({ pid, card, next }: { pid: string; card: CardDetail; n
     (card.situation === "ready" && !card.running ? (
       <button className="btn primary" disabled={busy === "run"} onClick={() => studio.run(pid, card.id)}>
         <Icon name="play" size={13} />
-        {tr("Continuar com os agentes")}
+        {t("ui.continue.with.agents")}
       </button>
     ) : null);
   return (
@@ -32,7 +32,7 @@ export function NextStep({ pid, card, next }: { pid: string; card: CardDetail; n
         <Icon name={next.icon} size={16} className={next.icon === "spinner" ? "spin" : undefined} />
       </span>
       <div className="col" style={{ gap: 3, flex: 1, minWidth: 0 }}>
-        <span className="label">{tr("Próximo passo")}</span>
+        <span className="label">{t("ui.next.step")}</span>
         <h2 style={{ fontSize: 17 }}>{next.title}</h2>
         <span className="muted" style={{ fontSize: 13 }}>
           {next.text}

@@ -1,5 +1,5 @@
 // The diff of a changed file and the list of files, shared by the review screens.
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { Fragment, useMemo, useState } from "react";
 import { byFolder, diffRows, type ChangedFile } from "../../domain/change.ts";
 import type { ReviewFinding } from "../../domain/review.ts";
@@ -30,7 +30,7 @@ export function FileList({
   onPick: (p: string) => void;
 }) {
   return (
-    <nav className="card change-list" aria-label={tr("Arquivos alterados")}>
+    <nav className="card change-list" aria-label={t("ui.changed.files")}>
       {byFolder(files).map((group) => (
         <div key={group.folder} className="col" style={{ gap: 0 }}>
           {group.folder && <div className="faint mono change-folder">{group.folder}/</div>}
@@ -43,12 +43,12 @@ export function FileList({
                 onClick={() => onPick(f.path)}
                 title={f.path}
               >
-                <span className={`status-letter ${st.cls}`} title={tr(st.label)}>
+                <span className={`status-letter ${st.cls}`} title={t(st.label)}>
                   {st.letter}
                 </span>
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.path.split("/").pop()}</span>
                 {f.uncommitted && (
-                  <span className="dot" style={{ background: "var(--you)" }} title={tr("sem commit")} />
+                  <span className="dot" style={{ background: "var(--you)" }} title={t("ui.uncommitted.2")} />
                 )}
                 <span className="mono" style={{ marginLeft: "auto", fontSize: 11 }}>
                   {f.added > 0 && <span className="add-ink">+{f.added}</span>}{" "}
@@ -99,10 +99,10 @@ export function FileDiff({
         <span className="mono" style={{ fontSize: 12.5, color: "var(--text)" }}>
           {file.path}
         </span>
-        <span className={`chip ${STATUS[file.status].cls}`}>{tr(STATUS[file.status].label)}</span>
+        <span className={`chip ${STATUS[file.status].cls}`}>{t(STATUS[file.status].label)}</span>
         {plan && !file.inPlan && (
-          <span className="chip" title={tr("O plano de desenvolvimento não cita este arquivo")}>
-            {tr("fora do plano")}
+          <span className="chip" title={t("ui.the.development.plan.doesn.t.mention")}>
+            {t("ui.outside.the.plan")}
           </span>
         )}
         {file.steps.map((s) => (
@@ -118,23 +118,23 @@ export function FileDiff({
         ))}
         <div className="spacer row" style={{ gap: 6 }}>
           <button className="btn sm" onClick={() => navigator.clipboard?.writeText(file.path)}>
-            {tr("Copiar caminho")}
+            {t("ui.copy.path")}
           </button>
           {file.status !== "deleted" && (
             <button className="btn sm primary" onClick={() => studio.openInEditor(pid, file.path, firstChange)}>
               <Icon name="editor" size={13} />
-              {tr("Abrir no editor")}
+              {t("ui.open.in.editor")}
             </button>
           )}
         </div>
       </header>
-      <div className="code diff" role="region" aria-label={tr("Diferenças de {path}", { path: file.path })}>
+      <div className="code diff" role="region" aria-label={t("ui.differences.in", { path: file.path })}>
         {rows.map((r) => {
           if (r.kind === "gap") {
             return (
               <button key={r.id} className="diff-gap" onClick={() => setOpen((o) => new Set([...o, r.id]))}>
                 <Icon name="down" size={12} />
-                {tr("{n} linha(s) iguais", { n: r.count })}
+                {t("ui.unchanged.line.unchanged.lines", { n: r.count })}
               </button>
             );
           }

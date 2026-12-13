@@ -1,7 +1,7 @@
 // The steps of a card, one component wherever they show: the card's header and the review. Done steps are
 // checked, the current one rings in the tone of the card (red when blocked, amber when it waits for you), and a
 // step opens when the card reached it or its document already exists.
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import type { ReactNode } from "react";
 import {
   journey,
@@ -31,11 +31,11 @@ export function Journey({
   const skipped = steps.filter((s) => s.state === "skipped");
   const here = step ? stepOfPhase(step) : null;
   return (
-    <nav className={`journey tone-${card.situation}`} aria-label={tr("Etapas do card")}>
+    <nav className={`journey tone-${card.situation}`} aria-label={t("ui.card.steps")}>
       <ol>
         {visible.map((s, i) => {
           const on = s.key === here;
-          const label = tr(STEP_LABEL[s.key]);
+          const label = t(STEP_LABEL[s.key]);
           const reachable = s.phases.some((p) => stepReachable(card, p));
           const mark = (
             <span className="journey-mark" aria-hidden="true">
@@ -50,12 +50,12 @@ export function Journey({
           );
           const state =
             s.state === "done"
-              ? tr("concluída")
+              ? t("ui.done.3")
               : s.state === "current"
-                ? tr("etapa atual")
+                ? t("ui.current.step")
                 : reachable
-                  ? tr("rascunho escrito")
-                  : tr("ainda não começou");
+                  ? t("ui.draft.written")
+                  : t("ui.not.started.yet");
           return (
             <li key={s.key} className={`journey-step ${s.state} ${on ? "on" : ""}`}>
               {i > 0 && (
@@ -77,7 +77,7 @@ export function Journey({
                   className="journey-pill"
                   aria-disabled="true"
                   data-hint={label}
-                  data-hint-sub={tr("O card ainda não chegou nesta etapa")}
+                  data-hint-sub={t("ui.the.card.hasn.t.reached.this")}
                 >
                   {mark}
                   <span className="journey-label">{label}</span>
@@ -88,8 +88,8 @@ export function Journey({
         })}
       </ol>
       {skipped.length > 0 && (
-        <span className="journey-skipped" data-hint={skipped.map((s) => tr(STEP_LABEL[s.key])).join(", ")}>
-          {tr("{n} etapa(s) não se aplicam a {type}", { n: skipped.length, type: card.type })}
+        <span className="journey-skipped" data-hint={skipped.map((s) => t(STEP_LABEL[s.key])).join(", ")}>
+          {t("ui.step.doesn.t.apply.to.a", { n: skipped.length, type: card.type })}
         </span>
       )}
       {meta}

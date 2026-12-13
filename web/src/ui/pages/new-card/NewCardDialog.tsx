@@ -25,7 +25,7 @@ import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
 import { Input } from "../../../shared/ui/primitives/input.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { usePrefs } from "../../prefs.ts";
 import { href, navigate } from "../../router/index.ts";
 import { newCardFormSchema } from "./new-card-form.ts";
@@ -112,7 +112,7 @@ export function NewCardDialog({
         throw new z.ZodError(parsed.error.issues);
       }
       setFieldErrors({});
-      if (tooBig) throw new Error(tr("Os anexos passam de 20 MB."));
+      if (tooBig) throw new Error(t("ui.attachments.go.over.20.mb"));
       const id = suggestCardId(cardIds, trackerKey);
       const attachments = await Promise.all(files.map(async (f) => ({ name: f.name, data: await toBase64(f) })));
       return studio.api.createCard(pid, {
@@ -134,7 +134,7 @@ export function NewCardDialog({
     onSuccess: (created) => {
       if (!created) {
         setPhase("error");
-        setSubmitError(tr("Não deu para criar o card: o orch serve não respondeu. O que você escreveu continua aqui."));
+        setSubmitError(t("ui.could.not.create.the.card.the"));
         return;
       }
       setPhase("success");
@@ -153,7 +153,7 @@ export function NewCardDialog({
       setSubmitError(
         error instanceof Error && error.message
           ? error.message
-          : tr("Não deu para criar o card: o orch serve não respondeu. O que você escreveu continua aqui."),
+          : t("ui.could.not.create.the.card.the"),
       );
     },
   });
@@ -170,11 +170,11 @@ export function NewCardDialog({
   const trackerSections: FilterSection[] = [
     {
       id: "scope",
-      title: tr("Estado"),
+      title: t("ui.state"),
       value: trackerScope,
       options: [
-        { k: "open", label: tr("Abertos") },
-        { k: "all", label: tr("Todos") },
+        { k: "open", label: t("ui.open.5") },
+        { k: "all", label: t("ui.all") },
       ],
       onChange: (k) => setTrackerScope(k === "all" ? "all" : "open"),
     },
@@ -189,13 +189,13 @@ export function NewCardDialog({
   };
 
   const footerHint = start
-    ? tr("Os agentes começam o refinamento assim que o card for criado.")
-    : tr("O card fica criado, esperando você começar.");
+    ? t("ui.the.agents.start.the.refinement.as")
+    : t("ui.the.card.is.created.and.waits");
 
   return (
     <Dialog
-      title={tr("Novo card")}
-      subtitle={tr("Um card vai do refinamento até produção. Os agentes fazem o trabalho; você decide em cada etapa.")}
+      title={t("ui.new.card")}
+      subtitle={t("ui.a.card.goes.from.refinement.to")}
       icon={<DsIcon name="plus" size={18} />}
       onClose={onClose}
       className="max-w-[640px]"
@@ -206,7 +206,7 @@ export function NewCardDialog({
             {footerHint}
           </span>
           <Button type="button" variant="neutral" onClick={onClose} disabled={createMutation.isPending}>
-            {tr("Cancelar")}
+            {t("ui.cancel")}
           </Button>
           <Button
             type="button"
@@ -216,7 +216,7 @@ export function NewCardDialog({
             disabled={frozen || tooBig}
             onClick={() => createMutation.mutate()}
           >
-            {createMutation.isPending ? tr("Criando…") : start ? tr("Criar e começar") : tr("Criar card")}
+            {createMutation.isPending ? t("ui.creating") : start ? t("ui.create.and.start") : t("ui.create.card")}
           </Button>
         </>
       }
@@ -230,10 +230,10 @@ export function NewCardDialog({
             variant="you"
             icon="sparkle"
             onClick={() =>
-              void studio.api.analyzeProject(pid).then(() => studio.toast("ok", tr("Análise do projeto começou")))
+              void studio.api.analyzeProject(pid).then(() => studio.toast("ok", t("ui.project.analysis.started")))
             }
           >
-            {tr("Analisar")}
+            {t("ui.analyze")}
           </Button>
         </div>
       )}
@@ -248,14 +248,14 @@ export function NewCardDialog({
       {phase === "success" && (
         <div className="new-card-banner new-card-banner-ok" role="status">
           <DsIcon name="check" size={16} className="shrink-0 text-ok-ink" />
-          <span className="flex-1 text-[13px]">{tr("Card criado. Abrindo…")}</span>
+          <span className="flex-1 text-[13px]">{t("ui.card.created.opening")}</span>
         </div>
       )}
 
       <div className={`new-card-grid-2 ${frozen ? "opacity-50" : ""}`}>
-        <DialogField label={tr("De onde vem o card")}>
+        <DialogField label={t("ui.where.the.card.comes.from")}>
           <SegGroup
-            label={tr("Origem")}
+            label={t("ui.origin")}
             value={source}
             onChange={(v) => {
               setSource(v);
@@ -263,14 +263,14 @@ export function NewCardDialog({
               setFieldErrors((e) => ({ ...e, trackerKey: "" }));
             }}
             items={[
-              { k: "write", label: tr("Escrever"), icon: <DsIcon name="edit" size={14} /> },
-              { k: "tracker", label: tr("Do tracker"), icon: <DsIcon name="search" size={14} /> },
+              { k: "write", label: t("ui.write"), icon: <DsIcon name="edit" size={14} /> },
+              { k: "tracker", label: t("ui.from.tracker"), icon: <DsIcon name="search" size={14} /> },
             ]}
           />
         </DialogField>
-        <DialogField label={tr("Tipo")}>
+        <DialogField label={t("ui.type")}>
           <SegGroup
-            label={tr("Tipo")}
+            label={t("ui.type")}
             value={type}
             onChange={setType}
             items={[
@@ -285,8 +285,8 @@ export function NewCardDialog({
       {source === "tracker" ? (
         <div className="flex flex-col gap-3">
           <FilterField
-            label={tr("Buscar no tracker")}
-            placeholder={tr("Buscar ou filtrar…")}
+            label={t("ui.fetch.from.tracker")}
+            placeholder={t("ui.search.or.filter")}
             value={trackerQuery}
             onValue={setTrackerQuery}
             sections={trackerSections}
@@ -303,22 +303,22 @@ export function NewCardDialog({
           />
           {fieldErrors.trackerKey && <p className="text-xs text-bad-ink">{fieldErrors.trackerKey}</p>}
           {trackerQ.data?.tracker === "none" && (
-            <p className="text-[13px] text-muted">{tr("Este projeto não tem tracker configurado. Use Escrever.")}</p>
+            <p className="text-[13px] text-muted">{t("ui.this.project.has.no.tracker.configured")}</p>
           )}
-          {trackerQ.isFetching && <p className="text-xs text-faint">{tr("Buscando…")}</p>}
+          {trackerQ.isFetching && <p className="text-xs text-faint">{t("ui.searching.2")}</p>}
           {trackerQ.data &&
             trackerQ.data.tracker !== "none" &&
             trackerQuery.trim() &&
             !trackerQ.isFetching &&
             trackerQ.data.items.length === 0 && (
-              <p className="text-[13px] text-muted">{tr("Nada encontrado para “{q}”.", { q: trackerQuery.trim() })}</p>
+              <p className="text-[13px] text-muted">{t("ui.nothing.found.for", { q: trackerQuery.trim() })}</p>
             )}
           {trackerQ.data && trackerQ.data.items.length > 0 && (
             <div className="new-card-tracker-table">
               <div className="new-card-tracker-head">
                 <span>ID</span>
-                <span>{tr("Título")}</span>
-                <span className="text-right">{tr("Tipo")}</span>
+                <span>{t("ui.title")}</span>
+                <span className="text-right">{t("ui.type")}</span>
               </div>
               {trackerQ.data.items.map((item) => (
                 <button
@@ -339,7 +339,7 @@ export function NewCardDialog({
         </div>
       ) : (
         <div className="flex flex-col gap-3.5">
-          <DialogField label={tr("Título")}>
+          <DialogField label={t("ui.title")}>
             <Input
               className="h-9"
               value={title}
@@ -347,7 +347,7 @@ export function NewCardDialog({
                 setTitle(e.target.value);
                 setFieldErrors((err) => ({ ...err, title: "" }));
               }}
-              placeholder={tr("O que muda, em poucas palavras")}
+              placeholder={t("ui.what.changes.in.a.few.words")}
               disabled={frozen}
               aria-invalid={!!fieldErrors.title}
             />
@@ -356,14 +356,14 @@ export function NewCardDialog({
 
           <div className={type === "bug" || type === "hotfix" ? "new-card-grid-3" : "new-card-grid-2"}>
             {type === "feature" && (
-              <DialogField label={tr("Tamanho")} hint={tr("O agente sugere no refinamento")}>
+              <DialogField label={t("ui.size")} hint={t("ui.agent.suggests.during.refinement")}>
                 <select
                   className="new-card-select"
                   value={size}
                   disabled={frozen}
                   onChange={(e) => setSize(e.target.value as typeof size)}
                 >
-                  <option value="auto">{tr("O modelo escolhe")}</option>
+                  <option value="auto">{t("ui.let.the.model.choose")}</option>
                   <option value="small">small</option>
                   <option value="medium">medium</option>
                   <option value="large">large</option>
@@ -378,7 +378,7 @@ export function NewCardDialog({
               error={fieldErrors.sprint}
             />
             {(type === "bug" || type === "hotfix") && (
-              <DialogField label={tr("Severidade")} hint={tr("Muda a ordem na triagem")}>
+              <DialogField label={t("ui.severity")} hint={t("ui.changes.triage.order")}>
                 <select
                   className="new-card-select"
                   value={severity}
@@ -387,7 +387,7 @@ export function NewCardDialog({
                 >
                   {(Object.keys(SEVERITY_LABELS) as NewCardSeverity[]).map((k) => (
                     <option key={k} value={k}>
-                      {tr(SEVERITY_LABELS[k])}
+                      {t(SEVERITY_LABELS[k])}
                     </option>
                   ))}
                 </select>
@@ -396,8 +396,8 @@ export function NewCardDialog({
           </div>
 
           <DialogField
-            label={tr("Contexto para o refinamento")}
-            hint={tr("Quanto mais o agente souber, menos dúvidas ele devolve.")}
+            label={t("ui.context.for.refinement")}
+            hint={t("ui.the.more.the.agent.knows.the")}
           >
             <textarea
               className="new-card-textarea"
@@ -405,8 +405,8 @@ export function NewCardDialog({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               disabled={frozen}
-              placeholder={tr(
-                "Explique o pedido como explicaria para o time: o problema, quem é afetado, exemplos, regras, o que não entra…",
+              placeholder={t(
+                "ui.explain.the.request.as.you.would",
               )}
             />
           </DialogField>
@@ -419,7 +419,7 @@ export function NewCardDialog({
               disabled={frozen}
               onClick={() => picker.current?.click()}
             >
-              {tr("Anexar")}
+              {t("ui.attach")}
             </Button>
             <input
               ref={picker}
@@ -441,14 +441,14 @@ export function NewCardDialog({
                 <button
                   type="button"
                   className="text-faint hover:text-text"
-                  aria-label={tr("Remover {name}", { name: f.name })}
+                  aria-label={t("ui.remove", { name: f.name })}
                   onClick={() => setFiles((now) => now.filter((n) => n !== f))}
                 >
                   <DsIcon name="x" size={12} />
                 </button>
               </span>
             ))}
-            {tooBig && <span className="text-xs text-bad-ink">{tr("Os anexos passam de 20 MB.")}</span>}
+            {tooBig && <span className="text-xs text-bad-ink">{t("ui.attachments.go.over.20.mb")}</span>}
           </div>
         </div>
       )}
@@ -474,13 +474,13 @@ function SprintField({
   const hint = chosen ? sprintEndHint(chosen.end) : "";
   if (!sprints) {
     return (
-      <DialogField label={tr("Sprint")}>
-        <span className="text-xs text-faint">{tr("Carregando…")}</span>
+      <DialogField label={t("ui.sprint")}>
+        <span className="text-xs text-faint">{t("ui.loading")}</span>
       </DialogField>
     );
   }
   return (
-    <DialogField label={tr("Sprint")} hint={hint || undefined}>
+    <DialogField label={t("ui.sprint")} hint={hint || undefined}>
       <select
         className="new-card-select"
         value={value}
@@ -489,7 +489,7 @@ function SprintField({
       >
         {open.map((s) => (
           <option key={s.id} value={s.id}>
-            {s.state === "current" ? tr("{name} · de hoje", { name: s.name }) : sprintLabel(s)}
+            {s.state === "current" ? t("ui.from.today", { name: s.name }) : sprintLabel(s)}
           </option>
         ))}
       </select>

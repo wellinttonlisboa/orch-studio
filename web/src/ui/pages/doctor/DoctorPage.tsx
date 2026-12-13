@@ -6,7 +6,7 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { useStudio, useStudioState } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { DoctorChecksTable } from "./DoctorChecksTable.tsx";
 import { DoctorHeadBanner } from "./DoctorHeadBanner.tsx";
 import { DoctorTerminalHint } from "./DoctorTerminalHint.tsx";
@@ -21,9 +21,9 @@ export function DoctorPage({ project }: { project: Project }) {
     const msg = q.error instanceof Error ? q.error.message : String(q.error);
     return (
       <div className="doctor-stack">
-        <EmptyState icon="alert" title={tr("Servidor não responde")} text={msg}>
+        <EmptyState icon="alert" title={t("ui.server.not.responding")} text={msg}>
           <Button variant="primary" onClick={() => void q.refetch()}>
-            {tr("Tentar de novo")}
+            {t("ui.try.again")}
           </Button>
         </EmptyState>
       </div>
@@ -62,7 +62,7 @@ export function DoctorPage({ project }: { project: Project }) {
             disabled={!!busy}
             onClick={() => void studio.checkHealth(project.id)}
           >
-            {tr("Verificar de novo")}
+            {t("ui.check.again")}
           </Button>
           {auto.length > 0 && (
             <Button
@@ -72,7 +72,7 @@ export function DoctorPage({ project }: { project: Project }) {
               disabled={!!busy}
               onClick={() => void studio.checkHealth(project.id, true, auto)}
             >
-              {tr("Resolver as automáticas ({n})", { n: auto.length })}
+              {t("ui.fix.the.automatic.ones", { n: auto.length })}
             </Button>
           )}
         </>
@@ -84,10 +84,10 @@ export function DoctorPage({ project }: { project: Project }) {
           icon="sparkle"
           disabled={!!busy}
           onClick={() =>
-            void studio.api.analyzeProject(project.id).then(() => studio.toast("ok", tr("Análise do projeto começou")))
+            void studio.api.analyzeProject(project.id).then(() => studio.toast("ok", t("ui.project.analysis.started")))
           }
         >
-          {tr("Analisar o projeto")}
+          {t("ui.analyze.the.project")}
         </Button>
       )}
       {unchecked && (
@@ -98,7 +98,7 @@ export function DoctorPage({ project }: { project: Project }) {
           disabled={!!busy}
           onClick={() => void studio.checkHealth(project.id)}
         >
-          {tr("Verificar agora")}
+          {t("ui.check.now")}
         </Button>
       )}
     </>
@@ -110,9 +110,9 @@ export function DoctorPage({ project }: { project: Project }) {
       {unchecked && rows.length === 0 ? (
         <EmptyState
           icon="shield"
-          title={tr("Nenhuma verificação ainda")}
-          text={tr(
-            "O doctor confere Python, git, Claude Code, os arquivos do Orch Studio e o contexto do projeto. Depois, só volta a rodar quando o orch ou o Python mudarem.",
+          title={t("ui.no.checks.yet")}
+          text={t(
+            "ui.doctor.checks.python.git.claude.code",
           )}
         />
       ) : (

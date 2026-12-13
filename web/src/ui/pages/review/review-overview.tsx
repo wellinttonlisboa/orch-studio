@@ -7,7 +7,7 @@ import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
 import { RefChip, RichText } from "../../components/blocks.tsx";
-import { money, t as tr } from "../../i18n/index.ts";
+import { money, t } from "../../i18n/index.ts";
 import { duration } from "../../../domain/review.ts";
 import { ALL } from "./review-shared.tsx";
 import { criterionMark, TestRefChip } from "./review-shared.tsx";
@@ -34,7 +34,7 @@ const artifactLabel = (a: string) => {
     test_report: "Relatório de testes",
     signoff: "Parecer de finalização",
   };
-  return tr(ARTIFACT_LABEL[a.replace(/-/g, "_")] ?? a);
+  return t(ARTIFACT_LABEL[a.replace(/-/g, "_")] ?? a);
 };
 
 export function Overview({
@@ -58,7 +58,7 @@ export function Overview({
       <div className="review-kpi-grid">
         <button type="button" className="review-kpi-hit" onClick={() => go("guided")}>
           <KpiCard
-            label={tr("Arquivos")}
+            label={t("ui.files")}
             value={String(review.files.length)}
             sub={`+${added} −${removed}`}
             tone="neutral"
@@ -67,22 +67,22 @@ export function Overview({
         </button>
         <button type="button" className="review-kpi-hit" onClick={() => go("tests")}>
           <KpiCard
-            label={tr("Critérios provados")}
+            label={t("ui.criteria.proven")}
             value={`${p.proven} de ${p.total}`}
-            sub={p.total > p.proven ? tr("{n} sem prova", { n: p.total - p.proven }) : tr("todos com teste")}
+            sub={p.total > p.proven ? t("ui.without.proof", { n: p.total - p.proven }) : t("ui.all.with.test")}
             tone={(p.proven === p.total ? "ok" : "you") as StatusTone}
             icon="target"
           />
         </button>
         <button type="button" className="review-kpi-hit" onClick={() => go("tests")}>
           <KpiCard
-            label={tr("Testes")}
+            label={t("ui.tests")}
             value={`${passed} de ${review.tests.length || "0"}`}
             sub={
               review.tests.some((t) => t.status === "failed")
-                ? tr("com falha")
+                ? t("ui.failed.5")
                 : review.tests.length
-                  ? tr("passando")
+                  ? t("ui.passing")
                   : " "
             }
             tone={
@@ -97,27 +97,27 @@ export function Overview({
         </button>
         <button type="button" className="review-kpi-hit" onClick={() => go("guided")}>
           <KpiCard
-            label={tr("Achados abertos")}
+            label={t("ui.open.findings.2")}
             value={String(open)}
-            sub={open ? tr("veja na revisão guiada") : tr("resolvidos no code review")}
+            sub={open ? t("ui.see.in.guided.review") : t("ui.resolved.in.code.review")}
             tone="bad"
             icon="bug"
           />
         </button>
         <button type="button" className="review-kpi-hit" onClick={() => go("costs")}>
           <KpiCard
-            label={tr("Lead time")}
+            label={t("ui.lead.time")}
             value={s.leadSeconds ? duration(s.leadSeconds) : "—"}
-            sub={s.waitingSeconds ? tr("{t} de espera por você", { t: duration(s.waitingSeconds) }) : " "}
+            sub={s.waitingSeconds ? t("ui.waiting.on.you.3", { t: duration(s.waitingSeconds) }) : " "}
             tone="neutral"
             icon="clock"
           />
         </button>
         <button type="button" className="review-kpi-hit" onClick={() => go("costs")}>
           <KpiCard
-            label={tr("Custo de IA")}
+            label={t("ui.ai.cost")}
             value={money(s.cost)}
-            sub={s.cost ? tr("{p}% retrabalho", { p: Math.round(s.reworkShare * 100) }) : " "}
+            sub={s.cost ? t("ui.rework.4", { p: Math.round(s.reworkShare * 100) }) : " "}
             tone="neutral"
             icon="coin"
           />
@@ -125,17 +125,17 @@ export function Overview({
       </div>
 
       {(review.summary.delivers || review.summary.problem) && (
-        <Panel title={tr("Contexto do card")} icon="card">
+        <Panel title={t("ui.card.context")} icon="card">
           {review.summary.problem && (
             <div className="mb-4">
-              <div className="mb-1 text-[11px] font-semibold tracking-wide text-faint uppercase">{tr("Antes")}</div>
+              <div className="mb-1 text-[11px] font-semibold tracking-wide text-faint uppercase">{t("ui.before")}</div>
               <RichText text={review.summary.problem} />
             </div>
           )}
           {review.summary.delivers && (
             <div>
               <div className="mb-1 text-[11px] font-semibold tracking-wide text-faint uppercase">
-                {tr("O que o card entrega")}
+                {t("ui.what.the.card.delivers")}
               </div>
               <RichText text={review.summary.delivers} />
             </div>
@@ -143,11 +143,11 @@ export function Overview({
         </Panel>
       )}
 
-      <Panel title={tr("Precisa da sua atenção")} icon="hand" className="border-you/30 [&>div:last-child]:p-0">
+      <Panel title={t("ui.needs.your.attention")} icon="hand" className="border-you/30 [&>div:last-child]:p-0">
         {!items.length ? (
           <div className="flex items-center gap-2.5 px-4 py-3 text-[13px] text-muted">
             <DsIcon name="check" size={16} className="text-ok" />
-            {tr("Nada pendente: código, testes e achados em dia.")}
+            {t("ui.nothing.pending.code.tests.and.findings")}
           </div>
         ) : (
           items.map((a) => {
@@ -161,7 +161,7 @@ export function Overview({
                 <span className="size-2 rounded-full" style={{ background: STATUS_TONE[meta.tone].dot }} />
                 <div className="min-w-0">
                   <div className="text-[13.5px] font-semibold text-text">
-                    {tr(meta.text)}
+                    {t(meta.text)}
                     {a.ids.length > 0 && <span className="ml-1.5 font-normal text-faint">({a.ids.length})</span>}
                   </div>
                   {a.ids.length > 0 && (
@@ -187,7 +187,7 @@ export function Overview({
                   iconRight="chev"
                   onClick={() => go(a.section, files ? { layer: ALL } : {})}
                 >
-                  {tr("Ver")}
+                  {t("ui.view")}
                 </Button>
               </div>
             );
@@ -196,7 +196,7 @@ export function Overview({
       </Panel>
 
       {review.criteria.length > 0 && (
-        <Panel title={tr("Critérios e os testes que os provam")} icon="target" className="[&>div:last-child]:p-0">
+        <Panel title={t("ui.criteria.and.the.tests.that.prove")} icon="target" className="[&>div:last-child]:p-0">
           {review.criteria.map((c) => {
             const m = criterionMark(
               c.id,
@@ -207,7 +207,7 @@ export function Overview({
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <RefChip id={c.id} />
                   <span className="text-xs font-semibold" style={{ color: STATUS_TONE[m.tone].ink }}>
-                    {tr(m.label)}
+                    {t(m.label)}
                   </span>
                 </div>
                 <RichText text={c.text} />

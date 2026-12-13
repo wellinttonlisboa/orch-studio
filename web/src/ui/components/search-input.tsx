@@ -1,5 +1,5 @@
 // The filter box of the studio: a search icon, the text, and a button that clears it (Esc clears too).
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { Icon } from "../icons.tsx";
 
 export function SearchInput({
@@ -33,8 +33,8 @@ export function SearchInput({
       {value && (
         <button
           type="button"
-          aria-label={tr("Limpar")}
-          data-hint={tr("Limpar")}
+          aria-label={t("ui.clear")}
+          data-hint={t("ui.clear")}
           data-hint-sub="Esc"
           onClick={() => onChange("")}
         >

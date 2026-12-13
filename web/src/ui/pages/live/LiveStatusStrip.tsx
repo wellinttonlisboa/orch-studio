@@ -5,7 +5,7 @@ import { ActionBar } from "../../../shared/ui/ds/action-bar.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { elapsed } from "../../../domain/live.ts";
-import { money, t as tr } from "../../i18n/index.ts";
+import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { useStudio, useStudioState } from "../../context.tsx";
 import { useNow } from "./live-shared.ts";
@@ -48,8 +48,8 @@ export function LiveStatusStrip({
       act?.skill,
       act?.task,
       act?.model ? modelLabel(act.model) : "",
-      act?.started ? tr("há {t}", { t: elapsed(now - act.started) }) : "",
-      tools > 0 ? tr("{n} ação(ões)", { n: tools }) : "",
+      act?.started ? t("ui.for", { t: elapsed(now - act.started) }) : "",
+      tools > 0 ? t("ui.action.actions", { n: tools }) : "",
       act?.result?.cost != null ? money(act.result.cost) : card.cost ? money(card.cost) : "",
     ]
       .filter(Boolean)
@@ -58,7 +58,7 @@ export function LiveStatusStrip({
       <section className="live-status live-status--running">
         <span className="live-pulse-dot shrink-0" aria-hidden />
         <div className="min-w-[260px] flex-1">
-          <div className="font-semibold text-text">{tr("Agente trabalhando agora")}</div>
+          <div className="font-semibold text-text">{t("ui.agent.working.now")}</div>
           <div className="text-[12.5px] text-faint">{sub}</div>
         </div>
         <Button
@@ -68,7 +68,7 @@ export function LiveStatusStrip({
           className="[&_svg]:text-bad-ink"
           onClick={() => void studio.cancel(pid, card.id)}
         >
-          {tr("Parar")}
+          {t("ui.stop")}
         </Button>
       </section>
     );
@@ -76,8 +76,8 @@ export function LiveStatusStrip({
 
   if (!running && act?.result?.ok && decision?.kind === "commit") {
     const sub = [
-      act.result.turns ? tr("{n} turnos", { n: String(act.result.turns) }) : "",
-      act.started ? tr("há {t}", { t: elapsed(Date.now() - act.started) }) : "",
+      act.result.turns ? t("ui.turns", { n: String(act.result.turns) }) : "",
+      act.started ? t("ui.for", { t: elapsed(Date.now() - act.started) }) : "",
       act.result.cost != null ? money(act.result.cost) : "",
     ]
       .filter(Boolean)
@@ -86,11 +86,11 @@ export function LiveStatusStrip({
       <ActionBar
         tone="you"
         icon="commit"
-        message={card.gate?.reason ? `${tr("Atividade concluída")}: ${card.gate.reason}` : tr("Atividade concluída")}
+        message={card.gate?.reason ? `${t("ui.activity.finished")}: ${card.gate.reason}` : t("ui.activity.finished")}
         sub={sub}
       >
         <Button variant="you" icon="commit" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
-          {tr("Ir para o commit")}
+          {t("ui.go.to.the.commit")}
         </Button>
       </ActionBar>
     );
@@ -105,17 +105,17 @@ export function LiveStatusStrip({
         </span>
         <div className="min-w-[260px] flex-1">
           <div className="font-semibold text-text">
-            {notice ? tr(notice.title.id, notice.title.vars) : tr("O agente parou com erro")}
+            {notice ? t(notice.title.id, notice.title.vars) : t("ui.the.agent.stopped.with.an.error")}
           </div>
           <div className="text-[12.5px] text-faint">
             {limit
-              ? tr("Nada se perdeu: quando o limite voltar, tente de novo e o agente continua de onde parou.")
+              ? t("ui.nothing.was.lost.when.the.limit")
               : notice?.detail || card.blockedDetail || card.blocked}
           </div>
         </div>
         {decision && decision.kind !== "blocked" ? (
           <Button variant="primary" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
-            {tr(decisionLabel(decision))}
+            {t(decisionLabel(decision))}
           </Button>
         ) : (
           <Button
@@ -124,7 +124,7 @@ export function LiveStatusStrip({
             disabled={busy === "retry"}
             onClick={() => void studio.retry(pid, card.id)}
           >
-            {tr("Tentar de novo")}
+            {t("ui.try.again")}
           </Button>
         )}
       </section>
@@ -133,9 +133,9 @@ export function LiveStatusStrip({
 
   if (!running && decision && decision.kind !== "blocked") {
     return (
-      <ActionBar tone="you" icon="hand" message={tr(decisionLabel(decision))} sub={card.gate?.reason ?? undefined}>
+      <ActionBar tone="you" icon="hand" message={t(decisionLabel(decision))} sub={card.gate?.reason ?? undefined}>
         <Button variant="you" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
-          {tr(decisionLabel(decision))}
+          {t(decisionLabel(decision))}
         </Button>
       </ActionBar>
     );

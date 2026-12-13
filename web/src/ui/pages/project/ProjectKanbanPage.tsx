@@ -42,7 +42,7 @@ import { useBoard, useProfile, useStudio } from "../../context.tsx";
 import { ControlBar } from "../../components/control-bar.tsx";
 import { NewButton, useWorkBlock } from "../../components/new-menu.tsx";
 import { relative } from "../../components/board.tsx";
-import { locale, money, t as tr } from "../../i18n/index.ts";
+import { locale, money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { GROUP_KEY, KANBAN_LEGEND, OWNER_KEY, VIEW_KEY } from "./constants.ts";
@@ -257,19 +257,19 @@ export function ProjectKanbanPage({
   );
 
   const sprintSub = summary?.sprint
-    ? tr("Sprint {id} · dia {d} de {n}", {
+    ? t("ui.sprint.day.of.2", {
         id: summary.sprint.id,
         d: summary.sprint.day,
         n: summary.sprint.workingDays,
       })
-    : tr("sem sprint hoje");
+    : t("ui.no.sprint.today");
   const sub = [summary?.stack, sprintSub].filter(Boolean).join(" · ");
 
   const eyebrow = new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
 
   const peopleToken =
     owners.length > 0
-      ? `${tr("Dono")}: ${owners.map((id) => people.find((p) => p.id === id)?.name ?? id).join(", ")}`
+      ? `${t("ui.owner")}: ${owners.map((id) => people.find((p) => p.id === id)?.name ?? id).join(", ")}`
       : "";
 
   const onPageKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -285,10 +285,10 @@ export function ProjectKanbanPage({
     <div className="kanban-page flex flex-col gap-5 px-6 pb-10 pt-1.5 outline-none" tabIndex={0} onKeyDown={onPageKey}>
       <PageHead title={project.name} sub={sub || project.path} eyebrow={eyebrow}>
         <Button variant="ghost" size={36} icon="code" onClick={() => studio.openInEditor(pid)}>
-          {tr("Abrir no editor")}
+          {t("ui.open.in.editor")}
         </Button>
         <Button variant={gitPending ? "you" : "ghost"} size={36} icon="branch" onClick={() => navigate(href.git(pid))}>
-          {gitPending ? tr("Commitar ({n})", { n: gitPending }) : tr("Commitar")}
+          {gitPending ? t("ui.commit.2", { n: gitPending }) : t("ui.commit")}
         </Button>
         <NewButton pid={pid} />
       </PageHead>
@@ -306,41 +306,41 @@ export function ProjectKanbanPage({
           <>
             <KpiCard
               className="min-w-0 flex-[1_1_150px]"
-              label={tr(WORD.you)}
+              label={t(WORD.you)}
               value={String(decisions.length)}
-              sub={decisions.length ? tr("o fluxo anda depois de cada decisão") : tr("nada esperando")}
+              sub={decisions.length ? t("ui.the.flow.moves.after.each.decision") : t("ui.nothing.waiting")}
               tone="you"
               icon="hand"
             />
             <KpiCard
               className="min-w-0 flex-[1_1_150px]"
-              label={tr(WORD.agents)}
+              label={t(WORD.agents)}
               value={String(running.length)}
-              sub={running.map((c) => c.id).join(", ") || tr("nenhum agora")}
+              sub={running.map((c) => c.id).join(", ") || t("ui.none.now")}
               tone="agent"
               icon="bot"
             />
             <KpiCard
               className="min-w-0 flex-[1_1_150px]"
-              label={tr(WORD.staging)}
+              label={t(WORD.staging)}
               value={String(homolog.length)}
-              sub={homolog.map((c) => c.id).join(", ") || tr("nada validando")}
+              sub={homolog.map((c) => c.id).join(", ") || t("ui.nothing.in.validation")}
               tone="neutral"
               icon="target"
             />
             <KpiCard
               className="min-w-0 flex-[1_1_150px]"
-              label={tr(WORD.shipped)}
+              label={t(WORD.shipped)}
               value={String(done.length)}
-              sub={tr("em produção")}
+              sub={t("ui.in.production.2")}
               tone="ok"
               icon="check"
             />
             <KpiCard
               className="min-w-0 flex-[1_1_150px]"
-              label={tr(WORD.cost)}
+              label={t(WORD.cost)}
               value={money(board.reduce((s, c) => s + c.cost, 0))}
-              sub={tr("soma dos cards deste projeto")}
+              sub={t("ui.sum.of.this.project.s.cards")}
               tone="neutral"
               icon="coin"
             />
@@ -368,9 +368,9 @@ export function ProjectKanbanPage({
             />
           )}
 
-          <section aria-label={tr("Cards")} className="flex min-w-0 flex-col gap-2">
+          <section aria-label={t("ui.cards")} className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <b className="text-[15px] font-semibold text-text">{tr("Cards")}</b>
+              <b className="text-[15px] font-semibold text-text">{t("ui.cards")}</b>
               <span className="text-[13px] text-faint tabular-nums">
                 {loading
                   ? ""
@@ -381,23 +381,23 @@ export function ProjectKanbanPage({
               <span className="ml-auto" />
               {view === "quadro" && (
                 <SegGroup
-                  label={tr("Agrupar por")}
+                  label={t("ui.group.by")}
                   value={group}
                   onChange={pickGroup}
                   items={[
-                    { k: "estado", label: tr("Por estado") },
-                    { k: "tipo", label: tr("Por tipo") },
+                    { k: "estado", label: t("ui.by.status") },
+                    { k: "tipo", label: t("ui.by.type") },
                   ]}
                 />
               )}
               <SegGroup
                 tabs
-                label={tr("Visualização")}
+                label={t("ui.view.2")}
                 value={view}
                 onChange={pickView}
                 items={[
-                  { k: "quadro", icon: <DsIcon name="grid" size={16} />, aria: tr("Quadro") },
-                  { k: "lista", icon: <DsIcon name="list" size={16} />, aria: tr("Lista") },
+                  { k: "quadro", icon: <DsIcon name="grid" size={16} />, aria: t("ui.board") },
+                  { k: "lista", icon: <DsIcon name="list" size={16} />, aria: t("ui.list") },
                 ]}
               />
             </div>
@@ -406,33 +406,33 @@ export function ProjectKanbanPage({
               filterRow={
                 <>
                   <SegGroup
-                    label={tr("Dono dos cards")}
+                    label={t("ui.card.owner")}
                     value={ownerScope}
                     onChange={(k) => pickOwner(k)}
                     items={[
                       {
                         k: "mine",
-                        label: tr("Meus cards"),
+                        label: t("ui.my.cards"),
                         icon: <DsIcon name="user" size={13} />,
                         count: ownerCounts.mine,
                       },
-                      { k: "all", label: tr("Todos"), count: ownerCounts.all },
+                      { k: "all", label: t("ui.all"), count: ownerCounts.all },
                     ]}
                   />
                   <FilterField
                     inputRef={filterRef}
                     value={query}
                     onValue={setQuery}
-                    placeholder={tr("Buscar ou filtrar…")}
-                    label={tr("Buscar ou filtrar cards")}
+                    placeholder={t("ui.search.or.filter")}
+                    label={t("ui.search.or.filter.cards")}
                     sections={[
                       {
                         id: "kb-tipo",
-                        title: tr("Tipo"),
+                        title: t("ui.type"),
                         value: typeFilter,
                         onChange: (k) => setTypeFilter(k as "all" | CardType),
                         options: [
-                          { k: "all", label: tr("Todos") },
+                          { k: "all", label: t("ui.all") },
                           { k: "feature", label: "feature", icon: <DsIcon name="sparkle" size={13} /> },
                           { k: "bug", label: "bug", icon: <DsIcon name="bug" size={13} /> },
                           { k: "hotfix", label: "hotfix", icon: <DsIcon name="bolt" size={13} /> },
@@ -441,7 +441,7 @@ export function ProjectKanbanPage({
                     ]}
                     tokens={[
                       ...(typeFilter !== "all"
-                        ? [{ id: "tipo", label: `${tr("Tipo")}: ${typeFilter}`, onRemove: () => setTypeFilter("all") }]
+                        ? [{ id: "tipo", label: `${t("ui.type")}: ${typeFilter}`, onRemove: () => setTypeFilter("all") }]
                         : []),
                       ...(owners.length ? [{ id: "dono", label: peopleToken, onRemove: () => setOwners([]) }] : []),
                     ]}
@@ -451,36 +451,36 @@ export function ProjectKanbanPage({
                     }}
                     people={{
                       id: "kb-dono",
-                      title: tr("Dono"),
+                      title: t("ui.owner"),
                       people,
                       selected: owners,
                       onChange: (ids) => {
                         setOwners(ids);
                         if (ownerScope === "mine" && ids.some((id) => id !== profileEmail.toLowerCase())) {
                           pickOwner("all");
-                          studio.toast("ok", tr("Filtro mudou para Todos: você escolheu cards de colegas"));
+                          studio.toast("ok", t("ui.filter.switched.to.everyone.you.picked"));
                         }
                       },
                     }}
                   />
                   <LegendButton
                     items={KANBAN_LEGEND}
-                    title={tr("Legenda das cores")}
-                    foot={tr("Passe o mouse sobre a faixa de um card para ver o estado.")}
+                    title={t("ui.color.legend")}
+                    foot={t("ui.hover.a.card.s.lane.to")}
                   />
                 </>
               }
               situationRow={
                 <SegGroup
                   scroll
-                  label={tr("Filtrar por situação")}
+                  label={t("ui.filter.by.status")}
                   value={situation}
                   onChange={setSituation}
                   items={[
-                    { k: "all", label: tr("Todos"), count: counts.all },
+                    { k: "all", label: t("ui.all"), count: counts.all },
                     ...(["you", "bad", "agent", "ok", "idle"] as const).map((k) => ({
                       k,
-                      label: tr(SITUATION_LABELS[k]),
+                      label: t(SITUATION_LABELS[k]),
                       count: counts[k],
                       bar: SITUATION_BAR[k],
                       ink: SITUATION_INK[k],
@@ -496,7 +496,7 @@ export function ProjectKanbanPage({
                 {colleagueBad.length > 0 && (
                   <span className="text-bad-ink">
                     <span className="kanban-note-dot kanban-note-dot--bad" aria-hidden />
-                    {tr(
+                    {t(
                       colleagueBad.length === 1
                         ? "1 card de colega com erro na sprint"
                         : "{n} cards de colegas com erro na sprint",
@@ -510,7 +510,7 @@ export function ProjectKanbanPage({
                 {colleagueYou.length > 0 && (
                   <span className="text-you-ink">
                     <span className="kanban-note-dot kanban-note-dot--you" aria-hidden />
-                    {tr(
+                    {t(
                       colleagueYou.length === 1
                         ? "1 card de colega precisa de você"
                         : "{n} cards de colegas precisam de você",
@@ -519,7 +519,7 @@ export function ProjectKanbanPage({
                   </span>
                 )}
                 <button type="button" className="kanban-note-link" onClick={() => pickOwner("all")}>
-                  {tr("Ver todos")}
+                  {t("ui.view.all.2")}
                 </button>
               </div>
             )}
@@ -533,11 +533,11 @@ export function ProjectKanbanPage({
             ) : noMine ? (
               <EmptyState
                 icon="user"
-                title={tr("Sem cards seus")}
-                text={tr("Nenhum card deste projeto foi criado por você com os filtros atuais.")}
+                title={t("ui.no.cards.assigned.to.you")}
+                text={t("ui.you.have.not.created.any.cards")}
               >
                 <Button variant="ghost" size={36} onClick={() => pickOwner("all")}>
-                  {tr("Ver todos os cards")}
+                  {t("ui.view.all.cards")}
                 </Button>
               </EmptyState>
             ) : view === "quadro" ? (
@@ -545,15 +545,15 @@ export function ProjectKanbanPage({
                 {columns.map((col) => {
                   const cs = columnCards(col.key);
                   return (
-                    <section key={String(col.key)} className="kanban-col" aria-label={tr(col.title)}>
+                    <section key={String(col.key)} className="kanban-col" aria-label={t(col.title)}>
                       <header className="kanban-col-head">
                         <span style={{ color: col.color, display: "grid" }}>
                           <DsIcon name={COL_ICON[col.icon] ?? "card"} size={14} />
                         </span>
-                        <span className="font-semibold">{tr(col.title)}</span>
+                        <span className="font-semibold">{t(col.title)}</span>
                         <span className="kanban-col-count">{cs.length}</span>
                         {col.wip !== undefined && cs.length > col.wip && (
-                          <span className="kanban-col-wip" title={tr("Limite de WIP")}>
+                          <span className="kanban-col-wip" title={t("ui.wip.limit")}>
                             WIP {col.wip}
                           </span>
                         )}
@@ -573,7 +573,7 @@ export function ProjectKanbanPage({
                             <span className="kanban-col-empty-icon">
                               <DsIcon name={COL_ICON[col.icon] ?? "card"} size={16} />
                             </span>
-                            <span>{tr(col.empty)}</span>
+                            <span>{t(col.empty)}</span>
                           </div>
                         )}
                       </div>
@@ -589,7 +589,7 @@ export function ProjectKanbanPage({
 
         {!loading && (
           <aside className="home-side flex flex-col gap-4">
-            <Panel title={tr("Agora")}>
+            <Panel title={t("ui.now.3")}>
               {liveAgents.length > 0 ? (
                 <ul className="m-0 flex list-none flex-col gap-0 p-0">
                   {liveAgents.map((c) => (
@@ -608,24 +608,24 @@ export function ProjectKanbanPage({
                 </ul>
               ) : (
                 <p className="m-0 text-[13px] text-muted">
-                  {tr(
-                    "Nenhum agente rodando. Quando um card estiver em andamento, a ação mais recente do agente aparece aqui.",
+                  {t(
+                    "ui.no.agents.running.when.a.card",
                   )}
                 </p>
               )}
             </Panel>
             {summary?.sprint && (
-              <Panel title={tr("Sprint {id}", { id: summary.sprint.id })}>
+              <Panel title={t("ui.sprint.3", { id: summary.sprint.id })}>
                 <ProgressBar
                   pct={(summary.sprint.day / summary.sprint.workingDays) * 100}
-                  label={tr("Progresso da sprint")}
+                  label={t("ui.sprint.progress")}
                 />
                 <p className="mb-0 mt-2 text-[12.5px] text-muted">
-                  {tr("Dia {d} de {n}", { d: summary.sprint.day, n: summary.sprint.workingDays })}
+                  {t("ui.day.of.2", { d: summary.sprint.day, n: summary.sprint.workingDays })}
                 </p>
               </Panel>
             )}
-            <Panel title={tr("Atividade recente")}>
+            <Panel title={t("ui.recent.activity")}>
               {recent.length > 0 ? (
                 <ul className="m-0 flex list-none flex-col gap-0 p-0 text-[13px]">
                   {recent.map((c) => (
@@ -642,7 +642,7 @@ export function ProjectKanbanPage({
                   ))}
                 </ul>
               ) : (
-                <p className="m-0 text-[13px] text-muted">{tr("Nenhuma atividade registrada ainda.")}</p>
+                <p className="m-0 text-[13px] text-muted">{t("ui.no.activity.recorded.yet")}</p>
               )}
             </Panel>
           </aside>
@@ -673,17 +673,17 @@ function KanbanAttentionQueue({
   const sorted = [...cards].sort((a, b) => Date.parse(a.updatedAt ?? "") - Date.parse(b.updatedAt ?? ""));
   return (
     <section
-      aria-label={tr("Precisa de você")}
+      aria-label={t("ui.needs.you")}
       className="kanban-attention overflow-hidden rounded-2xl border border-line bg-panel"
       style={{ background: "linear-gradient(180deg,#f5a5240f,var(--panel))" }}
     >
       <div className="flex flex-wrap items-center gap-2.5 px-[18px] py-3.5">
         <span className="size-2 animate-pulse rounded-full bg-you" aria-hidden />
-        <b className="text-[15px] font-semibold text-text">{tr("Precisa de você")}</b>
+        <b className="text-[15px] font-semibold text-text">{t("ui.needs.you")}</b>
         <span className="text-xs font-medium text-muted tabular-nums">{cards.length}</span>
-        <span className="text-[12.5px] text-faint">{tr("uma decisão por linha, a mais antiga primeiro")}</span>
+        <span className="text-[12.5px] text-faint">{t("ui.one.decision.per.line.oldest.first")}</span>
         <Button variant="you" size={36} className="ml-auto" iconRight="arrow" onClick={onReview}>
-          {tr("Revisar em sequência")}
+          {t("ui.review.in.sequence")}
         </Button>
       </div>
       {sorted.map((c) => {
@@ -715,9 +715,9 @@ function KanbanAttentionQueue({
                 <TypeChip type={c.type} />
                 <span className="truncate">{c.title}</span>
               </span>
-              <span className="truncate text-xs text-muted">{tr(PHASE_LABEL[c.phase])}</span>
+              <span className="truncate text-xs text-muted">{t(PHASE_LABEL[c.phase])}</span>
               <span className={`truncate text-[13px] font-medium ${bad ? "text-bad-ink" : "text-you-ink"}`}>
-                {d.reason ? tr(d.reason, d.vars) : tr(decisionLabel(d))}
+                {d.reason ? t(d.reason, d.vars) : t(decisionLabel(d))}
               </span>
               <span className="text-right text-xs text-faint tabular-nums whitespace-nowrap">
                 {relative(c.updatedAt)}
@@ -733,17 +733,17 @@ function KanbanAttentionQueue({
             {open && (
               <div className="kanban-dec-detail flex flex-wrap items-center gap-2 px-[18px] py-2">
                 <span className="min-w-0 flex-[1_1_260px] text-[13px] leading-5 text-text-2">
-                  {d.reason ? tr(d.reason, d.vars) : tr(decisionLabel(d))}
+                  {d.reason ? t(d.reason, d.vars) : t(decisionLabel(d))}
                 </span>
                 <Button
                   variant="you"
                   size={32}
                   onClick={() => navigate(d.kind !== "blocked" ? href.card(pid, c.id, d.screen) : href.card(pid, c.id))}
                 >
-                  {tr(decisionLabel(d))}
+                  {t(decisionLabel(d))}
                 </Button>
                 <Button variant="ghost" size={32} onClick={() => navigate(href.card(pid, c.id))}>
-                  {tr("Abrir card")}
+                  {t("ui.open.card.2")}
                 </Button>
               </div>
             )}
@@ -767,7 +767,7 @@ function KanbanList({
     <DataTable>
       <DataTableHead
         className="kanban-list-head"
-        columns={[tr("Card"), tr("Situação"), tr("Etapa"), tr("Dono"), tr("Testes"), tr("Custo"), tr("Atualizado")]}
+        columns={[t("ui.card.2"), t("ui.status"), t("ui.step"), t("ui.owner"), t("ui.tests"), t("ui.cost.2"), t("ui.updated")]}
       />
       {cards.map((c) => {
         const kind = kanbanKind(c);
@@ -793,8 +793,8 @@ function KanbanList({
               <span className="font-mono text-xs">{c.id}</span>
               <span className="truncate font-medium">{c.title}</span>
             </span>
-            <StatusChip tone={tone}>{tr(SITUATION_LABELS[kind])}</StatusChip>
-            <span className="truncate text-sm text-muted">{tr(PHASE_LABEL[c.phase])}</span>
+            <StatusChip tone={tone}>{t(SITUATION_LABELS[kind])}</StatusChip>
+            <span className="truncate text-sm text-muted">{t(PHASE_LABEL[c.phase])}</span>
             <span className="truncate text-sm">{developerName(f.createdBy, developers)}</span>
             <span className="tabular-nums text-sm">{f.tests.total ? `${f.tests.passed}/${f.tests.total}` : "–"}</span>
             <span className="tabular-nums text-sm">{money(c.cost)}</span>
@@ -803,7 +803,7 @@ function KanbanList({
         );
       })}
       {!cards.length && (
-        <div className="px-4 py-8 text-center text-sm text-muted">{tr("Nenhum card com estes filtros.")}</div>
+        <div className="px-4 py-8 text-center text-sm text-muted">{t("ui.no.cards.match.these.filters")}</div>
       )}
     </DataTable>
   );

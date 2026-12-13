@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { useProfile, useSessionVersion } from "../../context.tsx";
 import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
@@ -39,10 +39,10 @@ export function SettingsDialog({
   const version = useSessionVersion();
   const loading = loadingPreview || (!profile && open === "profile");
   const nav: { key: SettingsSection; icon: DsIconName; label: string }[] = [
-    { key: "profile", icon: "user", label: tr("Perfil") },
-    { key: "ui", icon: "palette", label: tr("Interface") },
-    { key: "models", icon: "sparkle", label: tr("Modelos") },
-    { key: "flow", icon: "play", label: tr("Fluxo dos agentes") },
+    { key: "profile", icon: "user", label: t("ui.profile") },
+    { key: "ui", icon: "palette", label: t("ui.interface") },
+    { key: "models", icon: "sparkle", label: t("ui.models") },
+    { key: "flow", icon: "play", label: t("ui.agents.flow") },
   ];
 
   useEffect(() => setOpen(section), [section]);
@@ -68,16 +68,16 @@ export function SettingsDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={tr("Configurações")}
+        aria-label={t("ui.settings")}
         className="settings-shell grid h-[min(600px,90vh)] w-full max-w-[900px] grid-cols-1 overflow-hidden rounded-[18px] border border-line-2 bg-panel-2 shadow-[0_30px_80px_-10px_#000] md:grid-cols-[230px_minmax(0,1fr)]"
       >
         <nav
-          aria-label={tr("Seções")}
+          aria-label={t("ui.sections")}
           className="settings-nav flex flex-col gap-0.5 border-b border-line bg-rail p-3 md:border-r md:border-b-0"
         >
           <div className="flex items-center gap-2 px-2 pb-3 text-[13px] font-semibold tracking-wide text-faint uppercase">
             <DsIcon name="gear" size={17} />
-            {tr("Configurações")}
+            {t("ui.settings")}
           </div>
           {nav.map((n) => (
             <button
@@ -110,7 +110,7 @@ export function SettingsDialog({
 
         <div className="flex min-w-0 flex-col">
           <div className="flex justify-end px-3 pt-2.5">
-            <IconButton icon="x" label={tr("Fechar")} onClick={onClose} />
+            <IconButton icon="x" label={t("ui.close")} onClick={onClose} />
           </div>
           <div className="flex flex-1 flex-col gap-3.5 overflow-auto px-6 pb-5">
             {loading ? (
@@ -148,14 +148,14 @@ export function SettingsDialog({
                 <DsIcon name="alert" size={16} className="text-bad-ink shrink-0" />
                 <span className="flex-1">{saveError}</span>
                 <Button variant="primary" size={36} icon="refresh" onClick={() => setSaveError("")}>
-                  {tr("Tentar de novo")}
+                  {t("ui.try.again")}
                 </Button>
               </div>
             )}
 
             {open === "profile" && saved && !saveError && (
               <p className="text-xs text-ok-ink" role="status">
-                {tr("Perfil salvo")}
+                {t("ui.profile.saved")}
               </p>
             )}
           </div>

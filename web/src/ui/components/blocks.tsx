@@ -88,14 +88,14 @@ function linkify(html: string, refs: Refs | null): string {
       if (inCode) {
         const text = part.replace(/&amp;/g, "&").trim();
         return FILE_PATH.test(text)
-          ? `<span class="file-link" data-file="${ESC(text.replace(/:\d+(?:-\d+)?$/, ""))}" title="${ESC(tr("Abrir {file} no studio", { file: text }))}">${part}</span>`
+          ? `<span class="file-link" data-file="${ESC(text.replace(/:\d+(?:-\d+)?$/, ""))}" title="${ESC(tr("ui.open.in.the.studio", { file: text }))}">${part}</span>`
           : part;
       }
       return part.replace(ID_IN_TEXT, (id) => {
         const kind = kindOf(id);
-        const label = KIND_LABEL[kind] ? tr(KIND_LABEL[kind]!) : id;
+        const label = KIND_LABEL[kind] ? tr(KIND_LABEL[kind]! as import("../i18n/index.ts").I18nKey) : id;
         const to = refs ? refHref(refs, id) : null;
-        return `<span class="ref-chip mono k-${kind.toLowerCase()}${to ? " link" : ""}"${to ? ` data-to="${ESC(to)}"` : ""} title="${ESC(to ? tr("{kind}: abrir {id}", { kind: label, id }) : label)}">${id}</span>`;
+        return `<span class="ref-chip mono k-${kind.toLowerCase()}${to ? " link" : ""}"${to ? ` data-to="${ESC(to)}"` : ""} title="${ESC(to ? tr("ui.open.3", { kind: label, id }) : label)}">${id}</span>`;
       });
     })
     .join("");
@@ -165,7 +165,7 @@ export function RefsProvider({
 export function RefChip({ id }: { id: string }) {
   const refs = useContext(RefsContext);
   const kind = kindOf(id);
-  const label = KIND_LABEL[kind] ? tr(KIND_LABEL[kind]!) : id;
+  const label = KIND_LABEL[kind] ? tr(KIND_LABEL[kind]! as import("../i18n/index.ts").I18nKey) : id;
   const cls = `ref-chip mono k-${kind.toLowerCase()}`;
   const to = refs ? refHref(refs, id) : null;
   if (!to)
@@ -175,7 +175,7 @@ export function RefChip({ id }: { id: string }) {
       </span>
     );
   return (
-    <Link to={to} className={`${cls} link`} title={tr("{kind}: abrir {id}", { kind: label, id })}>
+    <Link to={to} className={`${cls} link`} title={tr("ui.open.3", { kind: label, id })}>
       {id}
     </Link>
   );
@@ -271,7 +271,7 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
     <div className="wizard-answer">
       <Icon name="check" size={14} />
       <div className="col" style={{ gap: 4, flex: 1, minWidth: 0 }}>
-        <span className="label">{tr("Sua resposta")}</span>
+        <span className="label">{tr("ui.your.answer")}</span>
         <Markdown text={a.text} />
         {(a.by || a.day) && (
           <span className="faint" style={{ fontSize: 11.5 }}>
@@ -285,10 +285,10 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
           className="btn sm"
           disabled={busy}
           onClick={onChange}
-          title={tr("Reabre a dúvida para responder de novo")}
+          title={tr("ui.reopens.the.question.to.answer.it")}
         >
           <Icon name="edit" size={12} />
-          {tr("Mudar resposta")}
+          {tr("ui.change.answer")}
         </button>
       )}
     </div>
@@ -321,7 +321,7 @@ export function AnswerRail({
             <>
               <span className="tl-id">{q.id}</span>
               <span className={`chip ${q.status === "open" ? "you" : "ok"}`}>
-                {q.status === "open" ? tr("sem resposta") : tr("respondida")}
+                {q.status === "open" ? tr("ui.no.answer") : tr("ui.answered.3")}
               </span>
             </>
           }
@@ -353,15 +353,15 @@ export function ScenarioLines({ text }: { text: string }) {
     );
   return (
     <dl className="crit-steps">
-      <dt>{tr("DADO")}</dt>
+      <dt>{tr("ui.given.2")}</dt>
       <dd>
         <RichText inline text={sc.given} />
       </dd>
-      <dt>{tr("QUANDO")}</dt>
+      <dt>{tr("ui.when.2")}</dt>
       <dd>
         <RichText inline text={sc.when} />
       </dd>
-      <dt className="then">{tr("ENTÃO")}</dt>
+      <dt className="then">{tr("ui.then.2")}</dt>
       <dd className="crit-then">
         <RichText inline text={sc.then} />
       </dd>
@@ -383,11 +383,11 @@ export function CriteriaRail({ card }: { card: CardDetail }) {
           foot={
             <>
               <RefGroup
-                label={tr("tasks")}
+                label={tr("ui.tasks.2")}
                 ids={card.tasks.filter((t) => t.criteria.includes(c.id)).map((t) => t.id)}
               />
               <RefGroup
-                label={tr("testes")}
+                label={tr("ui.tests.2")}
                 ids={card.tests.filter((t) => t.criteria.includes(c.id)).map((t) => t.id)}
               />
             </>
@@ -432,7 +432,11 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
                 <span
                   key={t}
                   className={`chip trace-tag ${TAG_TONE[t.toLowerCase()] ?? ""}`}
-                  title={TAG_HINT[t.toLowerCase()] ? tr(TAG_HINT[t.toLowerCase()]!) : undefined}
+                  title={
+                    TAG_HINT[t.toLowerCase()]
+                      ? tr(TAG_HINT[t.toLowerCase()]! as import("../i18n/index.ts").I18nKey)
+                      : undefined
+                  }
                 >
                   {t}
                 </span>
@@ -445,17 +449,17 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
                     to={href.knowledge(refs.pid, "adr")}
                     className="chip you link"
                     style={{ marginLeft: "auto", textDecoration: "none" }}
-                    title={tr("O agente sugeriu um ADR para esta decisão: aceite ou descarte em Conhecimento")}
+                    title={tr("ui.the.agent.suggested.an.adr.for")}
                   >
                     <Icon name="sparkle" size={11} />
-                    {tr("ADR sugerido")}
+                    {tr("ui.adr.suggested")}
                   </Link>
                 ) : refs.adrs[it.id] ? (
                   <Link
                     to={href.knowledge(refs.pid, "adr")}
                     className="chip adr link"
                     style={{ marginLeft: "auto" }}
-                    title={tr("Já é um ADR do projeto: abrir")}
+                    title={tr("ui.already.a.project.adr.open")}
                   >
                     <Icon name="scale" size={11} />
                     {refs.adrs[it.id]}
@@ -466,25 +470,23 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
                     className="btn sm"
                     style={{ marginLeft: "auto" }}
                     disabled={busy === "knowledge:promote"}
-                    title={tr(
-                      "Vira um ADR do projeto, com este card como origem; o Claude passa a seguir em todos os cards",
-                    )}
+                    title={tr("ui.becomes.a.project.adr.with.this")}
                     onClick={() => void studio.promote(refs.pid, refs.card, it.id)}
                   >
                     <Icon name="scale" size={12} />
-                    {tr("Promover a ADR")}
+                    {tr("ui.promote.to.adr")}
                   </button>
                 ))}
             </>
           }
-          foot={it.refs.length ? <RefGroup label={tr("atende")} ids={it.refs} /> : undefined}
+          foot={it.refs.length ? <RefGroup label={tr("ui.serves")} ids={it.refs} /> : undefined}
         >
           <div className="tl-title">
             <RichText inline text={it.text} />
           </div>
           {it.why && (
             <div className="trace-why">
-              <span className="trace-why-label">{tr("Por quê")}</span>
+              <span className="trace-why-label">{tr("ui.why")}</span>
               <RichText inline text={it.why} />
             </div>
           )}
@@ -508,7 +510,7 @@ export function TaskRail({ card }: { card: CardDetail }) {
             <>
               <span className="tl-id">{t.id}</span>
               <span>
-                {t.dependsOn.length ? tr("depois de {deps}", { deps: t.dependsOn.join(", ") }) : tr("começa primeiro")}
+                {t.dependsOn.length ? tr("ui.after", { deps: t.dependsOn.join(", ") }) : tr("ui.starts.first")}
               </span>
               {t.status && (
                 <span
@@ -522,9 +524,9 @@ export function TaskRail({ card }: { card: CardDetail }) {
           }
           foot={
             <>
-              <RefGroup label={tr("atende")} ids={t.criteria} />
-              <RefGroup label={tr("testes")} ids={t.tests} />
-              {t.prompt && <RefGroup label={tr("prompt")} ids={[t.prompt]} />}
+              <RefGroup label={tr("ui.serves")} ids={t.criteria} />
+              <RefGroup label={tr("ui.tests.2")} ids={t.tests} />
+              {t.prompt && <RefGroup label={tr("ui.prompt.2")} ids={[t.prompt]} />}
             </>
           }
         >
@@ -560,7 +562,9 @@ export function TestRail({ card }: { card: CardDetail }) {
           head={
             <>
               <span className="tl-id">{t.id}</span>
-              {t.level && <span className={`chip level-${t.level}`}>{tr(LEVEL_LABEL[t.level] ?? t.level)}</span>}
+              {t.level && (
+                <span className={`chip level-${t.level}`}>{LEVEL_LABEL[t.level] ?? t.level}</span>
+              )}
               {!t.automated && <span className="chip you">MANUAL</span>}
               {t.result && (
                 <span
@@ -574,9 +578,9 @@ export function TestRail({ card }: { card: CardDetail }) {
           }
           foot={
             <>
-              <RefGroup label={tr("prova")} ids={t.criteria} />
+              <RefGroup label={tr("ui.proves")} ids={t.criteria} />
               <RefGroup
-                label={tr("feito em")}
+                label={tr("ui.built.in")}
                 ids={card.tasks.filter((x) => x.tests.includes(t.id)).map((x) => x.id)}
               />
             </>
@@ -692,16 +696,16 @@ export function DocSections({
       <header className="row" style={{ padding: "14px 18px", gap: 8 }}>
         <h3>{title}</h3>
         <span className={`chip ${doc.status === "approved" ? "ok" : "you"}`}>
-          {doc.status === "approved" ? tr("aprovado") : tr("rascunho")}
+          {doc.status === "approved" ? tr("ui.approved.2") : tr("ui.draft")}
         </span>
         <button className="btn sm spacer" onClick={onRead}>
           <Icon name="read" size={13} />
-          {tr("Ler o documento inteiro")}
+          {tr("ui.read.the.whole.document")}
         </button>
       </header>
       {questions.length > 0 && (
         <Item
-          title={tr("Suas respostas")}
+          title={tr("ui.your.answers")}
           count={questions.length}
           open={open === "__answers"}
           onToggle={() => setOpen(open === "__answers" ? null : "__answers")}
@@ -712,7 +716,7 @@ export function DocSections({
       {sections.map((x) => (
         <Item
           key={x.title}
-          title={tr(x.title)}
+          title={tr(x.title as import("../i18n/index.ts").I18nKey)}
           count={countOf(x, card)}
           open={open === x.title}
           onToggle={() => setOpen(open === x.title ? null : x.title)}
@@ -722,7 +726,7 @@ export function DocSections({
       ))}
       {!sections.length && (
         <span className="faint" style={{ padding: "0 18px 16px", fontSize: 13 }}>
-          {tr("O agente ainda não escreveu este documento.")}
+          {tr("ui.the.agent.hasn.t.written.this")}
         </span>
       )}
     </section>
@@ -755,7 +759,9 @@ export function DocumentReader({ doc, card, pid }: { doc: Document; card: CardDe
         return (
           <section key={x.title} className="reader-section">
             <h4 className="reader-heading">
-              {tr(isQuestions ? "Perguntas e respostas" : x.title)}
+              {tr(
+                (isQuestions ? "ui.questions.and.answers" : x.title) as import("../i18n/index.ts").I18nKey,
+              )}
               {countOf(x, card) != null && !isQuestions && <span className="reader-count">{countOf(x, card)}</span>}
             </h4>
             {isQuestions ? (
@@ -781,7 +787,7 @@ export function CriterionGist({ id, text, gist }: { id: string; text: string; gi
     <button
       type="button"
       className={`gist ${open ? "open" : ""}`}
-      title={open ? tr("Clique para recolher") : text}
+      title={open ? tr("ui.click.to.collapse") : text}
       onClick={() => setOpen(!open)}
       aria-expanded={open}
     >

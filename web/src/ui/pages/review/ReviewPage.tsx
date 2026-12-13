@@ -12,7 +12,7 @@ import { ReviewActionBar } from "./ReviewActionBar.tsx";
 import { ReviewContent } from "./review-sections.tsx";
 import { ReviewNav } from "./ReviewNav.tsx";
 import { ReviewQueue } from "./ReviewQueue.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 
 type At = { section: string | null; layer: string | null; file: string | null };
 
@@ -28,9 +28,9 @@ export function ReviewPage({ pid, card, at }: { pid: string; card: CardDetail; a
   if (reviewQ.isError) {
     const msg = reviewQ.error instanceof Error ? reviewQ.error.message : String(reviewQ.error);
     return (
-      <EmptyState icon="alert" title={tr("Não deu para montar a revisão")} text={msg}>
+      <EmptyState icon="alert" title={t("ui.couldn.t.build.the.review")} text={msg}>
         <Button variant="primary" onClick={() => void reviewQ.refetch()}>
-          {tr("Tentar de novo")}
+          {t("ui.try.again")}
         </Button>
       </EmptyState>
     );
@@ -61,13 +61,13 @@ export function ReviewPage({ pid, card, at }: { pid: string; card: CardDetail; a
         {boardQ.data && <ReviewQueue pid={pid} cards={boardQ.data} currentCardId={card.id} />}
         <EmptyState
           icon="eye"
-          title={tr("Nada para revisar ainda")}
-          text={tr(
-            "A revisão guiada começa quando a implementação mudar arquivos: cada task vira uma camada, com o diff, os testes e os achados dela.",
+          title={t("ui.nothing.to.review.yet")}
+          text={t(
+            "ui.the.guided.review.starts.once.the",
           )}
         >
           <Button variant="neutral" icon="route" onClick={() => navigate(href.card(pid, card.id))}>
-            {tr("Ver as etapas")}
+            {t("ui.view.stages")}
           </Button>
         </EmptyState>
         <ReviewActionBar pid={pid} card={card} />
@@ -84,9 +84,9 @@ export function ReviewPage({ pid, card, at }: { pid: string; card: CardDetail; a
           {emptyGuided ? (
             <EmptyState
               icon="eye"
-              title={tr("Nada para revisar ainda")}
-              text={tr(
-                "A revisão guiada começa quando a implementação mudar arquivos: cada task vira uma camada, com o diff, os testes e os achados dela.",
+              title={t("ui.nothing.to.review.yet")}
+              text={t(
+                "ui.the.guided.review.starts.once.the",
               )}
             />
           ) : (

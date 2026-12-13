@@ -25,7 +25,7 @@ import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
 import { useWorkBlock } from "../../components/new-menu.tsx";
 import { useStudio } from "../../context.tsx";
-import { money, t as tr } from "../../i18n/index.ts";
+import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { BurndownChart } from "./BurndownChart.tsx";
 import { CloseSprintDialog, RemoveSprintDialog, SprintDialog } from "./SprintDialogs.tsx";
@@ -51,12 +51,12 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
     const msg = q.error instanceof Error ? q.error.message : String(q.error);
     return (
       <div className="sprints-stack">
-        <EmptyState icon="alert" title={tr("Não foi possível carregar a sprint")} text={msg}>
+        <EmptyState icon="alert" title={t("ui.could.not.load.sprint")} text={msg}>
           <Button variant="primary" size={36} onClick={() => void q.refetch()}>
-            {tr("Tentar de novo")}
+            {t("ui.try.again")}
           </Button>
           <Button variant="neutral" size={36} onClick={() => navigate(href.sprints(pid))}>
-            {tr("Voltar para as sprints")}
+            {t("ui.back.to.sprints")}
           </Button>
         </EmptyState>
       </div>
@@ -84,40 +84,40 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
   const openCount = items.filter((c) => c.situation !== "done").length;
   const dist = partDistribution(s);
   const segments = partBarSegments(s);
-  const sub = [sprintDateRangeShort(s), sprintDayLabel(s), s.goal ? tr("objetivo: {g}", { g: s.goal }) : ""]
+  const sub = [sprintDateRangeShort(s), sprintDayLabel(s), s.goal ? t("ui.goal.2", { g: s.goal }) : ""]
     .filter(Boolean)
     .join(" · ");
 
   return (
     <div className="sprints-stack">
-      <PageHead eyebrow={tr("Sprints ›")} title={s.name} sub={sub}>
+      <PageHead eyebrow={t("ui.sprints.2")} title={s.name} sub={sub}>
         {s.state === "current" && (
           <Button variant="neutral" size={36} icon="flag" onClick={() => setOpen({ kind: "close" })}>
-            {tr("Encerrar a sprint")}
+            {t("ui.close.the.sprint")}
           </Button>
         )}
         {editable(s) &&
           (blocked ? (
             <Button variant="primary" size={36} icon="lock" disabled title={blocked}>
-              {tr("Novo card nesta sprint")}
+              {t("ui.new.card.in.this.sprint")}
             </Button>
           ) : (
             <Button variant="primary" size={36} icon="plus" onClick={() => navigate(href.newCard(pid, s.id))}>
-              {tr("Novo card nesta sprint")}
+              {t("ui.new.card.in.this.sprint")}
             </Button>
           ))}
       </PageHead>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Panel
-          title={tr("Cards abertos por dia")}
+          title={t("ui.open.cards.per.day")}
           icon="pulse"
-          sub={tr("hoje {open} de {total}", { open: openCount, total: s.cards })}
+          sub={t("ui.today.of", { open: openCount, total: s.cards })}
         >
           <BurndownChart sprint={s} height={170} />
         </Panel>
         <div className="flex flex-col gap-4">
-          <Panel title={tr("Onde estão os {n} cards", { n: s.cards })} icon="layers">
+          <Panel title={t("ui.where.the.cards.are", { n: s.cards })} icon="layers">
             <div className="mb-3 flex h-3 gap-0.5 overflow-hidden rounded-md">
               {segments.map((seg, i) => (
                 <span key={i} style={{ flex: seg.flex, background: seg.color }} />
@@ -132,7 +132,7 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
             ))}
           </Panel>
           {!!s.developers?.length && (
-            <Panel title={tr("Quem está na sprint")} icon="users">
+            <Panel title={t("ui.who.is.in.the.sprint")} icon="users">
               {s.developers.map((p) => (
                 <div key={p.user || p.name} className="grid h-[34px] grid-cols-[30px_1fr_auto] items-center gap-2.5">
                   <span className="grid size-7 place-items-center rounded-full border border-line-2 text-[11px] font-semibold text-text-2">
@@ -141,8 +141,8 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
                   <span className="text-[13.5px]">{p.name}</span>
                   <span className="text-xs text-faint">
                     {[
-                      p.cards ? tr("{n} cards", { n: p.cards }) : "",
-                      p.decisions ? tr("decidiu em {n}", { n: p.decisions }) : "",
+                      p.cards ? t("ui.cards.2", { n: p.cards }) : "",
+                      p.decisions ? t("ui.decided.in", { n: p.decisions }) : "",
                     ]
                       .filter(Boolean)
                       .join(" · ")}
@@ -156,27 +156,27 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
 
       <div className="sprints-kpi-grid sprints-kpi-grid--detail">
         <KpiCard
-          label={tr("Cards")}
+          label={t("ui.cards")}
           value={String(s.cards)}
-          sub={tr("{n} entregues", { n: s.shipped })}
+          sub={t("ui.shipped.5", { n: s.shipped })}
           tone="neutral"
           icon="card"
         />
         <KpiCard
-          label={tr("Esperam você")}
+          label={t("ui.waiting.on.you.2")}
           value={String(s.waiting)}
-          sub={tr("decisões pendentes")}
+          sub={t("ui.pending.decisions")}
           tone={s.waiting ? "you" : "neutral"}
           icon="hand"
         />
         <KpiCard
-          label={tr("De primeira")}
+          label={t("ui.first.time")}
           value={firstTimeRate(s)}
-          sub={tr("aprovações na primeira")}
+          sub={t("ui.first.time.approvals")}
           tone="neutral"
           icon="sparkle"
         />
-        <KpiCard label={tr("Custo")} value={money(s.cost)} sub={tr("soma dos cards")} tone="neutral" icon="coin" />
+        <KpiCard label={t("ui.cost.2")} value={money(s.cost)} sub={t("ui.sum.of.cards")} tone="neutral" icon="coin" />
       </div>
 
       <DataTable>
@@ -184,13 +184,13 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
           className="sprints-cards-head"
           columns={[
             "#",
-            tr("Card"),
-            tr("Projeto"),
-            tr("Tipo"),
-            tr("Etapa"),
-            tr("Situação"),
+            t("ui.card.2"),
+            t("ui.project.3"),
+            t("ui.type"),
+            t("ui.step"),
+            t("ui.status"),
             <span key="c" className="text-right">
-              {tr("Custo")}
+              {t("ui.cost.2")}
             </span>,
           ]}
         />
@@ -198,7 +198,7 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
           const sit = cardSituationLine(c);
           const blockedLabel =
             c.situation === "blocked" && c.blocked
-              ? tr(blockTitle(c.blocked, c.blockedDetail).reason, blockTitle(c.blocked, c.blockedDetail).vars)
+              ? t(blockTitle(c.blocked, c.blockedDetail).reason, blockTitle(c.blocked, c.blockedDetail).vars)
               : sit.label;
           const cardPid = c.projectId || pid;
           return (
@@ -223,16 +223,16 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
 
       <div className="flex flex-wrap gap-2">
         <Button variant="neutral" size={36} onClick={() => navigate(href.sprints(pid))}>
-          {tr("Voltar para as sprints")}
+          {t("ui.back.to.sprints")}
         </Button>
         {editable(s) && (
           <Button variant="neutral" size={36} icon="edit" onClick={() => setOpen({ kind: "edit" })}>
-            {tr("Editar")}
+            {t("ui.edit")}
           </Button>
         )}
         {removable(s) && (
           <Button variant="destructive" size={36} icon="trash" onClick={() => setOpen({ kind: "remove" })}>
-            {tr("Remover")}
+            {t("ui.remove.2")}
           </Button>
         )}
       </div>

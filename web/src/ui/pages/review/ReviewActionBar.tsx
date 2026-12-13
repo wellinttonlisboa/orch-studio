@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ADJUST_EVENT, commitDrafts } from "../../components/commit.tsx";
 import { useStudio, useStudioState } from "../../context.tsx";
 import { href, navigate } from "../../router/index.ts";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { usePrefs } from "../../prefs.ts";
 import { RejectDialog } from "../card/RejectDialog.tsx";
 
@@ -25,19 +25,19 @@ function barMeta(
     return {
       tone: "you",
       icon: "commit",
-      msg: tr("Leia o diff antes de commitar"),
-      sub: tr("O agente pode seguir na próxima task enquanto você decide."),
+      msg: t("ui.read.the.diff.before.committing"),
+      sub: t("ui.the.agent.can.continue.on.the"),
     };
   }
   if (decision?.kind === "failing-tests") {
-    return { tone: "you", icon: "testtube", msg: tr(decision.reason || "Confira e decida") };
+    return { tone: "you", icon: "testtube", msg: t(decision.reason || "Confira e decida") };
   }
   if (decision?.kind === "verdict") {
     return {
       tone: "you",
       icon: "scale",
-      msg: tr("O code review terminou; registre o veredito"),
-      sub: tr("O veredito é a sua decisão sobre o card ir para homologação."),
+      msg: t("ui.code.review.finished.record.the.verdict"),
+      sub: t("ui.the.verdict.is.your.decision.on"),
     };
   }
   if (decision?.kind === "approve") {
@@ -45,8 +45,8 @@ function barMeta(
       tone: "you",
       icon: questions ? "help" : "check",
       msg: questions
-        ? tr("Responda {n} dúvida(s) antes de aprovar", { n: questions })
-        : tr(decision.reason || "Confira e decida"),
+        ? t("ui.answer.question.before.approving.answer.questions", { n: questions })
+        : t(decision.reason || "Confira e decida"),
     };
   }
   return { tone: "you", icon: "hand", msg: "" };
@@ -90,10 +90,10 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
     actions = (
       <>
         <Button variant="neutral" size={36} onClick={() => navigate(href.card(pid, card.id, "quality"))}>
-          {tr("Ver o code review")}
+          {t("ui.see.the.code.review")}
         </Button>
         <Button variant="you" size={36} onClick={() => navigate(href.card(pid, card.id, "quality", "verdict"))}>
-          {tr("Registrar veredito")}
+          {t("ui.record.verdict")}
         </Button>
       </>
     );
@@ -105,11 +105,11 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
     sub = m.sub;
     actions = (
       <>
-        <span className="text-xs text-faint" title={tr("Muda em Configurações")}>
-          {andRun ? tr("os agentes seguem depois") : tr("o card espera você depois")}
+        <span className="text-xs text-faint" title={t("ui.change.it.in.settings")}>
+          {andRun ? t("ui.the.agents.carry.on.after") : t("ui.the.card.waits.for.you.after")}
         </span>
         <Button variant="neutral" size={36} onClick={() => setRejecting(true)}>
-          {tr("Pedir ajuste")}
+          {t("ui.ask.for.an.adjustment")}
         </Button>
         <Button
           variant="you"
@@ -117,7 +117,7 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
           disabled={!!questions.length || !approveTargets.length || busy === "approve"}
           onClick={() => studio.approve(pid, card.id, approveTargets, andRun)}
         >
-          {decision.kind === "failing-tests" ? tr("Seguir com os casos falhando") : tr("Aprovar")}
+          {decision.kind === "failing-tests" ? t("ui.proceed.with.failing.cases") : t("ui.approve")}
           <Kbd>⌘↵</Kbd>
         </Button>
       </>
@@ -126,17 +126,17 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
     const m = barMeta(decision, 0);
     tone = m.tone;
     icon = m.icon;
-    msg = tr("Leia o diff de {what}: commite, ou peça um ajuste ao agente antes.", {
+    msg = t("ui.read.the.diff.of.commit.it", {
       what: card.commit?.scope ?? "",
     });
     sub = m.sub;
     actions = (
       <>
-        <span className="text-xs text-faint" title={tr("Muda em Configurações")}>
-          {andRun ? tr("os agentes seguem depois") : tr("o card espera você depois")}
+        <span className="text-xs text-faint" title={t("ui.change.it.in.settings")}>
+          {andRun ? t("ui.the.agents.carry.on.after") : t("ui.the.card.waits.for.you.after")}
         </span>
         <Button variant="neutral" size={36} onClick={() => window.dispatchEvent(new Event(ADJUST_EVENT))}>
-          {tr("Pedir ajuste")}
+          {t("ui.ask.for.an.adjustment")}
         </Button>
         <Button
           variant="you"
@@ -144,28 +144,28 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
           disabled={busy === "commit"}
           onClick={() => studio.commit(pid, card.id, commitDrafts.get(card.id) ?? card.commit?.message ?? "", andRun)}
         >
-          {tr("Commitar")}
+          {t("ui.commit")}
           <Kbd>⌘↵</Kbd>
         </Button>
       </>
     );
   } else if (decision && !here) {
-    msg = tr("Este card espera você em outra etapa: {what}.", { what: tr(decisionLabel(decision)) });
+    msg = t("ui.this.card.is.waiting.for.you", { what: t(decisionLabel(decision)) });
     icon = "route";
     actions = (
       <Button variant="primary" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
-        {tr(decisionLabel(decision))}
+        {t(decisionLabel(decision))}
       </Button>
     );
   } else if (card.situation === "done") {
     tone = "ok";
     icon = "check";
-    msg = tr("Card em produção e fechado.");
+    msg = t("ui.card.in.production.and.closed");
   } else if (decision) {
     const m = barMeta(decision, 0);
     tone = m.tone;
     icon = m.icon;
-    msg = decision.reason ? tr(decision.reason, decision.vars) : m.msg;
+    msg = decision.reason ? t(decision.reason, decision.vars) : m.msg;
     sub = m.sub;
   }
 

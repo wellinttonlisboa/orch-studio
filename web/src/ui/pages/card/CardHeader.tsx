@@ -15,7 +15,7 @@ import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
 import { STATUS_TONE, type StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { href, navigate } from "../../router/index.ts";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { CardJourney } from "./CardJourney.tsx";
 import { CardDetailsDialog } from "./CardDetailsDialog.tsx";
 import { SizeBadge } from "./SizeBadge.tsx";
@@ -32,9 +32,9 @@ function situationTone(card: CardDetail): StatusTone {
 
 function situationLabel(card: CardDetail) {
   const decision = pendingDecision(card);
-  if (decision?.kind === "blocked") return tr("Bloqueado");
-  if (decision) return tr(decisionLabel(decision));
-  if (card.running || card.situation === "agent") return tr("agentes trabalhando");
+  if (decision?.kind === "blocked") return t("ui.blocked.3");
+  if (decision) return t(decisionLabel(decision));
+  if (card.running || card.situation === "agent") return t("ui.agents.working.2");
   return PHASE_LABEL[card.phase] ?? card.stage;
 }
 
@@ -73,7 +73,7 @@ export function CardHeader({
           <div className="card-head-meta">
             <TypeChip type={card.type} />
             <span className="font-mono text-xs text-text-2">#{card.id}</span>
-            {sprintId && <span className="text-xs text-faint">· {tr("Sprint {id}", { id: sprintId })}</span>}
+            {sprintId && <span className="text-xs text-faint">· {t("ui.sprint.3", { id: sprintId })}</span>}
             {ownerMeta(card) && (
               <span className="text-xs text-faint" title={card.owner ?? undefined}>
                 · {ownerMeta(card)}
@@ -95,13 +95,13 @@ export function CardHeader({
             variant="neutral"
             icon="branch"
             onClick={() => navigator.clipboard?.writeText(branchName(card))}
-            title={tr("Copiar branch")}
+            title={t("ui.copy.branch")}
           >
             <span className="font-mono text-xs">{branchName(card)}</span>
             <DsIcon name="copy" size={13} />
           </Button>
           <SegGroup<CardView>
-            label={tr("Visão do card")}
+            label={t("ui.card.view")}
             tabs
             value={nav}
             onChange={(k) => {
@@ -111,10 +111,10 @@ export function CardHeader({
               else navigate(href.files(pid, cardDir(card)));
             }}
             items={[
-              { k: "etapas", label: tr("Etapas"), icon: <DsIcon name="route" size={14} /> },
+              { k: "etapas", label: t("ui.steps"), icon: <DsIcon name="route" size={14} /> },
               {
                 k: "live",
-                label: tr("Ao vivo"),
+                label: t("ui.live.2"),
                 icon: (
                   <span
                     className={running ? "card-live-dot card-live-dot--pulse" : "card-live-dot"}
@@ -123,10 +123,10 @@ export function CardHeader({
                 ),
                 bar: running ? STATUS_TONE.agent.dot : undefined,
               },
-              { k: "review", label: tr("Revisão"), icon: <DsIcon name="eye" size={14} /> },
+              { k: "review", label: t("ui.review"), icon: <DsIcon name="eye" size={14} /> },
               {
                 k: "files",
-                label: tr("Arquivos"),
+                label: t("ui.files"),
                 icon: <DsIcon name="filecode" size={14} />,
               },
             ]}

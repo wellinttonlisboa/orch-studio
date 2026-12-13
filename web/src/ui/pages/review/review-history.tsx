@@ -6,7 +6,7 @@ import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
 import { RichText } from "../../components/blocks.tsx";
-import { locale, money, t as tr } from "../../i18n/index.ts";
+import { locale, money, t } from "../../i18n/index.ts";
 import { useState } from "react";
 import { CommitList } from "./review-shared.tsx";
 
@@ -23,7 +23,7 @@ const ARTIFACT_LABEL: Record<string, string> = {
   release: "Release",
   postmortem: "Postmortem",
 };
-const artifactLabel = (a: string) => tr(ARTIFACT_LABEL[a.replace(/-/g, "_")] ?? a);
+const artifactLabel = (a: string) => t(ARTIFACT_LABEL[a.replace(/-/g, "_")] ?? a);
 
 function describe(r: TimelineRow): { text: string; detail: string; note?: boolean } {
   const a = r.args;
@@ -32,41 +32,41 @@ function describe(r: TimelineRow): { text: string; detail: string; note?: boolea
   switch (r.event) {
     case "activity":
       return {
-        text: tr(a.ok ? "{key} terminou" : "{key} falhou", { key: s("key") }),
+        text: t(a.ok ? "{key} terminou" : "{key} falhou", { key: s("key") }),
         detail: Number(a.cost) ? money(Number(a.cost)) : "",
       };
     case "blocked":
-      return { text: tr("Bloqueado"), detail: s("message") };
+      return { text: t("ui.blocked.3"), detail: s("message") };
     case "waiting":
-      return { text: tr("Esperando o desenvolvedor"), detail: s("gate") ? artifactLabel(s("gate")) : s("message") };
+      return { text: t("ui.waiting.for.the.developer"), detail: s("gate") ? artifactLabel(s("gate")) : s("message") };
     case "approve":
       return {
-        text: tr("{who} aprovou {what}", { who: who || "—", what: artifactLabel(s("artifact")) }),
+        text: t("ui.approved.4", { who: who || "—", what: artifactLabel(s("artifact")) }),
         detail: s("note"),
         note: true,
       };
     case "reject":
       return {
-        text: tr("{who} devolveu {what}", { who: who || "—", what: artifactLabel(s("artifact")) }),
+        text: t("ui.sent.back.2", { who: who || "—", what: artifactLabel(s("artifact")) }),
         detail: s("note"),
         note: true,
       };
     case "question_answered":
-      return { text: tr("{who} respondeu {id}", { who: who || "—", id: s("question") }), detail: "" };
+      return { text: t("ui.answered.4", { who: who || "—", id: s("question") }), detail: "" };
     case "answers_complete":
-      return { text: tr("Dúvidas respondidas"), detail: "" };
+      return { text: t("ui.questions.answered"), detail: "" };
     case "finding_accepted":
-      return { text: tr("{who} aceitou {id}", { who: who || "—", id: s("finding") }), detail: s("note"), note: true };
+      return { text: t("ui.accepted.3", { who: who || "—", id: s("finding") }), detail: s("note"), note: true };
     case "fix_requested":
       return {
-        text: tr("{who} pediu correção de {ids}", { who: who || "—", ids: s("findings") }),
+        text: t("ui.asked.to.fix", { who: who || "—", ids: s("findings") }),
         detail: s("note"),
         note: true,
       };
     case "verdict":
-      return { text: tr("{who} registrou o veredito", { who: who || "—" }), detail: s("verdict") };
+      return { text: t("ui.recorded.the.verdict", { who: who || "—" }), detail: s("verdict") };
     case "create":
-      return { text: tr("Card criado"), detail: s("via") };
+      return { text: t("ui.card.created"), detail: s("via") };
     default:
       return { text: r.event, detail: "" };
   }
@@ -86,7 +86,7 @@ export function History({ review }: { review: CardReview }) {
   return (
     <div className="flex flex-col gap-4">
       {review.commits.length > 0 && (
-        <Panel title={tr("Commits")} icon="commit" className="[&>div:last-child]:p-0">
+        <Panel title={t("ui.commits")} icon="commit" className="[&>div:last-child]:p-0">
           <CommitList commits={review.commits} />
         </Panel>
       )}
@@ -94,9 +94,9 @@ export function History({ review }: { review: CardReview }) {
       <HistoryFilterBar filter={filter} onFilter={setFilter} />
 
       {!days.length ? (
-        <EmptyState icon="clock" title={tr("Nada registrado ainda")} text={tr("Os eventos do card aparecem aqui.")} />
+        <EmptyState icon="clock" title={t("ui.nothing.recorded.yet")} text={t("ui.card.events.appear.here")} />
       ) : (
-        <Panel title={tr("Linha do tempo")} icon="history" sub={tr("Quem fez o quê, do card criado à entrega")}>
+        <Panel title={t("ui.timeline")} icon="history" sub={t("ui.who.did.what.from.card.creation")}>
           {days.map(({ day, rows }) => (
             <div key={day} className="mb-4 last:mb-0">
               <div className="mb-2 text-[11px] font-semibold tracking-wide text-faint uppercase">
@@ -142,12 +142,12 @@ function HistoryFilterBar({ filter, onFilter }: { filter: HistoryFilter; onFilte
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       <SegGroup<HistoryFilter>
-        label={tr("O que mostrar")}
+        label={t("ui.what.to.show")}
         value={filter}
         onChange={onFilter}
         items={(["all", "developer", "agent", "wait"] as HistoryFilter[]).map((f) => ({
           k: f,
-          label: tr({ all: "Tudo", developer: "Decisões", agent: "Agentes", wait: "Esperas" }[f]),
+          label: t({ all: "Tudo", developer: "Decisões", agent: "Agentes", wait: "Esperas" }[f]),
           icon: (
             <DsIcon
               name={({ all: "list", developer: "user", agent: "sparkle", wait: "clock" } as const)[f]}

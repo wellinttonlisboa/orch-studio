@@ -1,4 +1,4 @@
-import { locale, t as tr } from "../i18n/index.ts";
+import { locale, t } from "../i18n/index.ts";
 import { resolveStructuredError } from "../i18n/resolve-api-message.ts";
 import { useState } from "react";
 import type { UpdateCheck } from "../../domain/project.ts";
@@ -41,25 +41,25 @@ export function UpdateAboutPanel({ onInstall }: { onInstall?: () => void }) {
         <div className="min-w-0 flex-1">
           <b className="block text-sm text-text">
             {target
-              ? tr("overlay.update.newVersion", { v: target })
+              ? t("overlay.update.newVersion", { v: target })
               : check?.error
-                ? tr("overlay.update.checkFailed")
+                ? t("overlay.update.checkFailed")
                 : check?.available
-                  ? tr("overlay.update.changesAvailable")
-                  : tr("overlay.update.upToDate")}
+                  ? t("overlay.update.changesAvailable")
+                  : t("overlay.update.upToDate")}
           </b>
           <span className="font-mono text-xs text-faint">
-            {tr("overlay.update.youAreOn", { v: current })}
+            {t("overlay.update.youAreOn", { v: current })}
             {check?.error ? ` · ${resolveStructuredError(check.error)}` : ""}
           </span>
         </div>
         {check?.available && target ? (
           <StatusChip tone="agent" noBar>
-            {tr("overlay.update.badge.new")}
+            {t("overlay.update.badge.new")}
           </StatusChip>
         ) : check?.error ? (
           <StatusChip tone="bad" noBar>
-            {tr("overlay.update.badge.error")}
+            {t("overlay.update.badge.error")}
           </StatusChip>
         ) : null}
       </div>
@@ -67,7 +67,7 @@ export function UpdateAboutPanel({ onInstall }: { onInstall?: () => void }) {
       {check?.available && check.notes.length > 0 && (
         <div className="rounded-xl border border-line bg-panel px-3.5 py-2">
           <p className="mb-1 text-[10.5px] font-semibold tracking-wide text-faint uppercase">
-            {tr("overlay.update.whatsNew")}
+            {t("overlay.update.whatsNew")}
           </p>
           <ul className="flex flex-col gap-1">
             {check.notes.slice(0, 5).map((n) => (
@@ -82,7 +82,7 @@ export function UpdateAboutPanel({ onInstall }: { onInstall?: () => void }) {
 
       {check && check.ts > 0 && (
         <p className="text-[12.5px] leading-snug text-faint">
-          {tr("overlay.update.lastCheck", {
+          {t("overlay.update.lastCheck", {
             when: new Date(check.ts * 1000).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" }),
             from,
           })}
@@ -91,7 +91,7 @@ export function UpdateAboutPanel({ onInstall }: { onInstall?: () => void }) {
 
       <div className="flex flex-wrap gap-2">
         <Button variant="neutral" size={36} icon="refresh" disabled={checking} onClick={() => void again()}>
-          {checking ? tr("overlay.update.checking") : tr("overlay.update.checkNow")}
+          {checking ? t("overlay.update.checking") : t("overlay.update.checkNow")}
         </Button>
         {check?.available && (
           <Button
@@ -103,7 +103,7 @@ export function UpdateAboutPanel({ onInstall }: { onInstall?: () => void }) {
               setInstalling(true);
             }}
           >
-            {target ? tr("overlay.update.upgradeTo", { v: target }) : tr("overlay.update.upgradeNow")}
+            {target ? t("overlay.update.upgradeTo", { v: target }) : t("overlay.update.upgradeNow")}
           </Button>
         )}
       </div>
@@ -113,7 +113,7 @@ export function UpdateAboutPanel({ onInstall }: { onInstall?: () => void }) {
 
 function formatSource(check: UpdateCheck | null): string {
   if (!check) return "";
-  if (check.source.kind === "checkout") return tr("overlay.update.source.checkout", { path: check.source.path });
-  if (check.source.kind === "index") return tr("overlay.update.source.pypi", { index: check.source.index });
-  return tr("overlay.update.source.local");
+  if (check.source.kind === "checkout") return t("overlay.update.source.checkout", { path: check.source.path });
+  if (check.source.kind === "index") return t("overlay.update.source.pypi", { index: check.source.index });
+  return t("overlay.update.source.local");
 }

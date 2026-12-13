@@ -1,6 +1,6 @@
 // Source control in the file explorer, like VS Code: branch, staged and unstaged changes, new files, the history and
 // the developer's own actions (stage, unstage, discard, commit). The diff of a change or of a commit opens on the right.
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ago, citedIn, type GitCommit, type GitFile, type GitStatus } from "../../domain/git.ts";
 import { byFolder, type ChangedFile } from "../../domain/change.ts";
@@ -25,8 +25,8 @@ const since = (iso: string) => {
   const a = ago(iso);
   if (!a) return "";
   return a.unit === "now"
-    ? tr("agora")
-    : tr(a.unit === "min" ? "{n} min" : a.unit === "h" ? "{n} h" : "{n} d", { n: a.n });
+    ? t("ui.now")
+    : t(a.unit === "min" ? "{n} min" : a.unit === "h" ? "{n} h" : "{n} d", { n: a.n });
 };
 
 export function GitPanel({
@@ -78,7 +78,7 @@ export function GitPanel({
   if (!status)
     return (
       <span className="faint" style={{ padding: 12, fontSize: 12.5 }}>
-        {tr("Carregando…")}
+        {t("ui.loading")}
       </span>
     );
 
@@ -129,8 +129,8 @@ export function GitPanel({
   const discard = (paths: string[]) => {
     const text =
       paths.length === 1
-        ? tr("Descartar as mudanças de {path}? Não dá para desfazer.", { path: paths[0]! })
-        : tr("Descartar as mudanças de {n} arquivos? Não dá para desfazer.", { n: paths.length });
+        ? t("ui.discard.the.changes.in.this.can", { path: paths[0]! })
+        : t("ui.discard.the.changes.in.files.this", { n: paths.length });
     if (window.confirm(text)) void act("discard", { paths });
   };
   const toggle = (key: string) =>
@@ -169,14 +169,14 @@ export function GitPanel({
     <div className="git" ref={box}>
       <div className="git-branch">
         <Icon name="branch" size={13} />
-        <span className="mono git-branch-name" title={status.upstream || tr("sem branch remota")}>
+        <span className="mono git-branch-name" title={status.upstream || t("ui.no.remote.branch")}>
           {status.branch}
         </span>
         {status.upstream && (
           <span
             className="faint mono"
             style={{ fontSize: 11 }}
-            title={tr("{a} para enviar, {b} para receber de {up}", {
+            title={t("ui.to.push.to.pull.from", {
               a: status.ahead,
               b: status.behind,
               up: status.upstream,
@@ -188,34 +188,34 @@ export function GitPanel({
         <span className="git-tools">
           <IconAction
             icon={view === "list" ? "tree" : "list"}
-            label={view === "list" ? tr("Ver como árvore") : tr("Ver como lista")}
+            label={view === "list" ? t("ui.view.as.tree") : t("ui.view.as.list")}
             onClick={switchView}
           />
-          <IconAction icon="check" label={tr("Commitar")} onClick={() => void commit()} />
-          <IconAction icon="refresh" label={tr("Atualizar")} onClick={() => reload()} />
+          <IconAction icon="check" label={t("ui.commit")} onClick={() => void commit()} />
+          <IconAction icon="refresh" label={t("ui.refresh")} onClick={() => reload()} />
           <MenuRoot open={menu === "more"} onOpenChange={(o) => setMenu(o ? "more" : null)}>
             <MenuTrigger asChild>
               <span>
-                <IconAction icon="more" label={tr("Mais ações")} onClick={() => undefined} />
+                <IconAction icon="more" label={t("ui.more.actions")} onClick={() => undefined} />
               </span>
             </MenuTrigger>
             <MenuContent align="end" className="min-w-[240px]">
               <MenuItem disabled={!changes.length} onSelect={() => void act("stage", { all: true })}>
                 <Icon name="plus" size={13} />
-                {tr("Pôr tudo no stage")}
+                {t("ui.stage.all")}
               </MenuItem>
               <MenuItem disabled={nothingStaged} onSelect={() => void act("unstage", { all: true })}>
                 <Icon name="minus" size={13} />
-                {tr("Tirar tudo do stage")}
+                {t("ui.unstage.all")}
               </MenuItem>
               <MenuItem danger disabled={!changes.length} onSelect={() => discard(changes.map((f) => f.path))}>
                 <Icon name="undo" size={13} />
-                {tr("Descartar todas as alterações")}
+                {t("ui.discard.all.changes")}
               </MenuItem>
               <MenuSeparator />
               <MenuItem onSelect={() => void act("push", {}, "{branch} enviada")}>
                 <Icon name="push" size={13} />
-                {tr("Enviar (push)")}
+                {t("ui.push")}
               </MenuItem>
             </MenuContent>
           </MenuRoot>
@@ -234,7 +234,7 @@ export function GitPanel({
             className="input"
             rows={2}
             value={message}
-            placeholder={tr("Mensagem (⌘↵ commita em {branch})", { branch: status.branch })}
+            placeholder={t("ui.message.commits.on", { branch: status.branch })}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={(e) => {
               if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
@@ -248,9 +248,9 @@ export function GitPanel({
             className="git-sparkle"
             onClick={() => void write()}
             disabled={writing || !anything}
-            aria-label={tr("Escrever a mensagem do commit")}
-            data-hint={tr("Escrever a mensagem do commit")}
-            data-hint-sub={tr("Escrever a mensagem no padrão do fluxo, a partir do diff")}
+            aria-label={t("ui.write.the.commit.message")}
+            data-hint={t("ui.write.the.commit.message")}
+            data-hint-sub={t("ui.write.the.message.in.the.flow")}
           >
             <Icon name={writing ? "spinner" : "sparkle"} size={14} className={writing ? "spin" : undefined} />
           </button>
@@ -260,29 +260,29 @@ export function GitPanel({
           submit
           icon="check"
           disabled={busy || !message.trim() || !anything}
-          label={nothingStaged && anything ? tr("Commitar tudo") : tr("Commitar")}
-          hint={nothingStaged && anything ? tr("Commitar tudo") : tr("Commitar o que está no stage")}
-          menuLabel={tr("Outras formas de commitar")}
+          label={nothingStaged && anything ? t("ui.commit.all") : t("ui.commit")}
+          hint={nothingStaged && anything ? t("ui.commit.all") : t("ui.commit.what.is.staged")}
+          menuLabel={t("ui.other.ways.to.commit")}
           menuWidth={280}
         >
           <MenuItem disabled={!message.trim() || nothingStaged} onSelect={() => void commit({ all: false })}>
-            {tr("Commitar o que está no stage")}
+            {t("ui.commit.what.is.staged")}
           </MenuItem>
           <MenuItem disabled={!message.trim() || !anything} onSelect={() => void commit({ all: true })}>
-            {tr("Commitar tudo")}
+            {t("ui.commit.all")}
           </MenuItem>
           <MenuItem disabled={!message.trim()} onSelect={() => void commit({ amend: true, all: false })}>
-            {tr("Commitar (amend)")}
+            {t("ui.commit.amend")}
           </MenuItem>
           <MenuSeparator />
           <MenuItem disabled={!message.trim() || !anything} onSelect={() => void commit({ push: true })}>
-            {tr("Commitar e enviar (push)")}
+            {t("ui.commit.and.push")}
           </MenuItem>
         </SplitButton>
       </form>
 
       <Group
-        title={tr("Staged")}
+        title={t("ui.staged")}
         count={status.staged.length}
         closed={closed.has("staged")}
         onToggle={() => toggle("staged")}
@@ -290,7 +290,7 @@ export function GitPanel({
           status.staged.length > 0 && (
             <IconAction
               icon="minus"
-              label={tr("Tirar tudo do stage")}
+              label={t("ui.unstage.all")}
               onClick={() => void act("unstage", { all: true })}
             />
           )
@@ -300,14 +300,14 @@ export function GitPanel({
           <Row key={f.path} file={f} on={selected.change === f.path} onOpen={() => open(f.path)} tree={view === "tree"}>
             <IconAction
               icon="minus"
-              label={tr("Tirar do stage")}
+              label={t("ui.unstage")}
               onClick={() => void act("unstage", { paths: [f.path] })}
             />
           </Row>
         ))}
       </Group>
       <Group
-        title={tr("Alterações")}
+        title={t("ui.changes.3")}
         count={changes.length}
         closed={closed.has("changed")}
         onToggle={() => toggle("changed")}
@@ -316,12 +316,12 @@ export function GitPanel({
             <>
               <IconAction
                 icon="undo"
-                label={tr("Descartar todas")}
+                label={t("ui.discard.all")}
                 onClick={() => discard(changes.map((f) => f.path))}
               />
               <IconAction
                 icon="plus"
-                label={tr("Pôr tudo no stage")}
+                label={t("ui.stage.all")}
                 onClick={() => void act("stage", { paths: changes.map((f) => f.path) })}
               />
             </>
@@ -332,17 +332,17 @@ export function GitPanel({
           <Row key={f.path} file={f} on={selected.change === f.path} onOpen={() => open(f.path)} tree={view === "tree"}>
             <IconAction
               icon={f.code === "U" ? "trash" : "undo"}
-              label={f.code === "U" ? tr("Apagar") : tr("Descartar")}
+              label={f.code === "U" ? t("ui.delete") : t("ui.discard")}
               onClick={() => discard([f.path])}
             />
-            <IconAction icon="plus" label={tr("Pôr no stage")} onClick={() => void act("stage", { paths: [f.path] })} />
+            <IconAction icon="plus" label={t("ui.stage")} onClick={() => void act("stage", { paths: [f.path] })} />
           </Row>
         ))}
       </Group>
 
       {showLog && (
         <Group
-          title={tr("Commits")}
+          title={t("ui.commits")}
           count={status.log.length}
           closed={onOpenCommit ? !closed.has("log") : closed.has("log")}
           onToggle={() => toggle("log")}
@@ -457,7 +457,7 @@ function Row({
         {folder && !tree && <span className="git-folder">{folder}</span>}
       </button>
       <span className="git-actions">{children}</span>
-      <span className={`git-code c-${file.code}`} title={tr(CODE_LABEL[file.code] ?? file.code)}>
+      <span className={`git-code c-${file.code}`} title={t(CODE_LABEL[file.code] ?? file.code)}>
         {file.code}
       </span>
     </div>
@@ -543,15 +543,15 @@ export function GitViewer({
       <Empty
         fill
         icon="branch"
-        title={tr("Escolha uma mudança ou um commit")}
-        text={tr("O diff aparece aqui, como no controle de versão do VS Code.")}
+        title={t("ui.pick.a.change.or.a.commit")}
+        text={t("ui.the.diff.shows.here.like.vs")}
       />
     );
   }
   if (files === null)
     return (
       <div className="faint" style={{ padding: 18, fontSize: 13 }}>
-        {tr("Carregando o diff…")}
+        {t("ui.loading.the.diff")}
       </div>
     );
   return (
@@ -576,15 +576,15 @@ export function GitViewer({
             )}
           </div>
         ) : (
-          <Empty icon="commit" title={tr("Este commit não muda arquivos de texto")} />
+          <Empty icon="commit" title={t("ui.this.commit.changes.no.text.files")} />
         )
       ) : selected ? (
         <FileDiff key={selected.path} pid={pid} file={selected} theme={codeTheme} findings={[]} plan={false} />
       ) : (
         <Empty
           icon="files"
-          title={tr("Sem diff para mostrar")}
-          text={tr("O arquivo não tem mudança de texto em relação ao último commit.")}
+          title={t("ui.no.diff.to.show")}
+          text={t("ui.the.file.has.no.text.change")}
         />
       )}
     </div>

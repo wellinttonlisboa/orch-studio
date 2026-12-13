@@ -67,7 +67,7 @@ export function buildPaletteItems(opts: {
 }): PaletteItem[] {
   const q = opts.query.trim().toLowerCase();
   const { project, projects, board, attention, workBlock, searchRows, tr } = opts;
-  const lock = workBlock ? tr("Analise o projeto antes") : undefined;
+  const lock = workBlock ? tr("ui.analyze.the.project.first") : undefined;
 
   if (q.length > 0) {
     const fromApi = searchRows.map(mapSearchRow);
@@ -76,8 +76,8 @@ export function buildPaletteItems(opts: {
       staticRows.push(
         {
           id: "new-card",
-          group: tr("Ações"),
-          label: tr("Novo card"),
+          group: tr("ui.actions"),
+          label: tr("ui.new.card"),
           hint: "C",
           icon: "card",
           action: "new-card",
@@ -86,8 +86,8 @@ export function buildPaletteItems(opts: {
         },
         {
           id: "new-session",
-          group: tr("Ações"),
-          label: tr("Nova sessão"),
+          group: tr("ui.actions"),
+          label: tr("ui.new.session"),
           hint: "S",
           icon: "chat",
           action: "new-session",
@@ -110,7 +110,7 @@ export function buildPaletteItems(opts: {
     if (project && it.pid !== project.id) continue;
     out.push({
       id: `attn:${it.pid}:${it.card}`,
-      group: tr("Esperam você"),
+      group: tr("ui.waiting.on.you.2"),
       groupTone: "you",
       label: `${it.card} · ${it.title}`,
       hint: it.ask,
@@ -125,8 +125,8 @@ export function buildPaletteItems(opts: {
     out.push(
       {
         id: "new-card",
-        group: tr("Ações"),
-        label: tr("Novo card"),
+        group: tr("ui.actions"),
+        label: tr("ui.new.card"),
         hint: "C",
         icon: "plus",
         action: "new-card",
@@ -135,8 +135,8 @@ export function buildPaletteItems(opts: {
       },
       {
         id: "new-session",
-        group: tr("Ações"),
-        label: tr("Nova sessão"),
+        group: tr("ui.actions"),
+        label: tr("ui.new.session"),
         hint: "S",
         icon: "chat",
         action: "new-session",
@@ -145,16 +145,16 @@ export function buildPaletteItems(opts: {
       },
       {
         id: "editor",
-        group: tr("Ações"),
-        label: tr("Abrir o projeto no editor"),
+        group: tr("ui.actions"),
+        label: tr("ui.open.project.in.editor"),
         hint: "",
         icon: "ext",
         action: "editor",
       },
       {
         id: "nav-files",
-        group: tr("Ir para"),
-        label: tr("Arquivos do projeto"),
+        group: tr("ui.go.to"),
+        label: tr("ui.project.files"),
         hint: "G A",
         icon: "filecode",
         href: `/p/${encodeURIComponent(pid)}/files`,
@@ -162,8 +162,8 @@ export function buildPaletteItems(opts: {
       },
       {
         id: "nav-sprints",
-        group: tr("Ir para"),
-        label: tr("Sprints"),
+        group: tr("ui.go.to"),
+        label: tr("ui.sprints"),
         hint: "G S",
         icon: "flag",
         href: `/p/${encodeURIComponent(pid)}/sprints`,
@@ -176,9 +176,9 @@ export function buildPaletteItems(opts: {
       const agent = c.situation === "agent";
       out.push({
         id: `card-${c.id}`,
-        group: tr("Cards"),
+        group: tr("ui.cards"),
         label: `${c.id} · ${c.title}`,
-        hint: d ? tr("espera você") : agent ? tr("agentes trabalhando") : tr(PHASE_LABEL[c.phase]),
+        hint: d ? tr("ui.waiting.for.you") : agent ? tr("ui.agents.working.2") : t(PHASE_LABEL[c.phase]),
         icon: "card",
         href: `/p/${encodeURIComponent(pid)}/c/${encodeURIComponent(c.id)}`,
         tone: d ? "you" : agent ? "agent" : undefined,
@@ -189,8 +189,8 @@ export function buildPaletteItems(opts: {
   for (const p of projects.filter((x) => x.exists && x.git && x.initialized)) {
     out.push({
       id: `p-${p.id}`,
-      group: tr("Projetos"),
-      label: tr("Projeto {name}", { name: p.name }),
+      group: tr("ui.projects"),
+      label: tr("ui.project", { name: p.name }),
       hint: p.path,
       icon: "folder",
       href: `/p/${encodeURIComponent(p.id)}`,
@@ -198,17 +198,17 @@ export function buildPaletteItems(opts: {
   }
   out.push({
     id: "open-projects",
-    group: tr("Projetos"),
-    label: tr("Abrir outro projeto"),
+    group: tr("ui.projects"),
+    label: tr("ui.open.another.project"),
     hint: "",
     icon: "folder",
     action: "open-projects",
   });
   out.push({
     id: "settings",
-    group: tr("Studio"),
-    label: tr("Configurações"),
-    hint: tr("idioma, tema do código, fluxo"),
+    group: tr("ui.studio"),
+    label: tr("ui.settings"),
+    hint: tr("ui.language.code.theme.flow"),
     icon: "gear",
     action: "settings",
   });

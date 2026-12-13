@@ -1,4 +1,4 @@
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import type { Project } from "../../domain/project.ts";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { MenuContent, MenuItem, MenuLabel, MenuRoot, MenuSeparator, MenuTrigger } from "../../shared/ui/ds/menu.tsx";
@@ -21,12 +21,12 @@ export function ProjectSwitcher({ project }: { project: Project | null }) {
           aria-haspopup="menu"
         >
           <DsIcon name="folder" size={14} className="shrink-0 text-muted" />
-          <span className="truncate">{project?.name ?? tr("overlay.project.fallbackTitle")}</span>
+          <span className="truncate">{project?.name ?? t("overlay.project.fallbackTitle")}</span>
           <DsIcon name="chevdown" size={12} className="shrink-0 text-faint" />
         </button>
       </MenuTrigger>
       <MenuContent className="w-[340px]" align="start">
-        <MenuLabel>{tr("overlay.project.openList")}</MenuLabel>
+        <MenuLabel>{t("overlay.project.openList")}</MenuLabel>
         {projects.map((p) => {
           const active = p.id === project?.id;
           return (
@@ -45,7 +45,7 @@ export function ProjectSwitcher({ project }: { project: Project | null }) {
                   {p.name}
                 </span>
                 <span className="block truncate font-mono text-[11.5px] text-faint">
-                  {!p.exists ? `${p.path} · ${tr("overlay.project.folderNotFound")}` : p.path}
+                  {!p.exists ? `${p.path} · ${t("overlay.project.folderNotFound")}` : p.path}
                 </span>
               </span>
               {p.branch ? (
@@ -59,7 +59,7 @@ export function ProjectSwitcher({ project }: { project: Project | null }) {
             </MenuItem>
           );
         })}
-        {!projects.length && <p className="px-2.5 py-1.5 text-[12.5px] text-faint">{tr("overlay.project.noneOpen")}</p>}
+        {!projects.length && <p className="px-2.5 py-1.5 text-[12.5px] text-faint">{t("overlay.project.noneOpen")}</p>}
         <MenuSeparator />
         <MenuItem
           onSelect={() => {
@@ -68,12 +68,12 @@ export function ProjectSwitcher({ project }: { project: Project | null }) {
           }}
         >
           <DsIcon name="plus" size={16} />
-          {tr("overlay.project.openAnother")}
+          {t("overlay.project.openAnother")}
         </MenuItem>
         {route.name !== "projects" && (
           <MenuItem onSelect={() => go("/")}>
             <DsIcon name="folder" size={16} />
-            {tr("overlay.project.viewAll")}
+            {t("overlay.project.viewAll")}
           </MenuItem>
         )}
       </MenuContent>

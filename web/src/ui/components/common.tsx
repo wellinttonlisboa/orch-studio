@@ -1,4 +1,4 @@
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import DOMPurify from "dompurify";
 import { Marked } from "marked";
 import { useMemo, useState, type ReactNode } from "react";
@@ -20,7 +20,7 @@ const md = new Marked({
 
 /** Section headings come from Orch Studio templates, so they follow the developer's language. */
 function localizeHeadings(text: string): string {
-  return text.replace(/^(#{1,4})[ \t]+(.+?)[ \t]*$/gm, (_all, marks: string, title: string) => `${marks} ${tr(title)}`);
+  return text.replace(/^(#{1,4})[ \t]+(.+?)[ \t]*$/gm, (_all, marks: string, title: string) => `${marks} ${t(title)}`);
 }
 
 /** Markdown as sanitized HTML, inline (no paragraph) or as blocks; headings follow the developer's language. */
@@ -98,7 +98,7 @@ export function QuestionCard({
       <span style={{ fontSize: 14, lineHeight: 1.45 }}>{question.question}</span>
       {answered ? (
         <span className="ok" style={{ fontSize: 13 }}>
-          {tr("Respondida: {answer}", { answer: question.answer ?? "" })}
+          {t("ui.answered", { answer: question.answer ?? "" })}
         </span>
       ) : (
         <>
@@ -113,19 +113,19 @@ export function QuestionCard({
             >
               <span className="radio" />
               {option}
-              {i === 0 && <span style={{ marginLeft: "auto", fontSize: 11, color: "#b9a67f" }}>{tr("sugerida")}</span>}
+              {i === 0 && <span style={{ marginLeft: "auto", fontSize: 11, color: "#b9a67f" }}>{t("ui.suggested")}</span>}
             </button>
           ))}
           <input
             className="input"
-            placeholder={question.options.length ? tr("Ou escreva outra resposta") : tr("Sua resposta")}
+            placeholder={question.options.length ? t("ui.or.write.another.answer") : t("ui.your.answer")}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            aria-label={tr("Resposta de {id}", { id: question.id })}
+            aria-label={t("ui.answer.to", { id: question.id })}
           />
           <div className="row">
             <button className="btn sm primary" disabled={!value || busy} onClick={() => value && onAnswer(value)}>
-              {tr("Responder")}
+              {t("ui.answer")}
             </button>
           </div>
         </>

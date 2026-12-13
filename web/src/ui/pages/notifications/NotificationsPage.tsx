@@ -17,7 +17,7 @@ import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 
 export function NotificationsPage({
@@ -42,9 +42,9 @@ export function NotificationsPage({
     const msg = q.error instanceof Error ? q.error.message : String(q.error);
     return (
       <div className="notif-page">
-        <EmptyState icon="alert" title={tr("Não foi possível carregar as notificações")} text={msg}>
+        <EmptyState icon="alert" title={t("ui.could.not.load.notifications")} text={msg}>
           <Button variant="primary" size={36} onClick={() => void q.refetch()}>
-            {tr("Tentar de novo")}
+            {t("ui.try.again")}
           </Button>
         </EmptyState>
       </div>
@@ -82,8 +82,8 @@ export function NotificationsPage({
   return (
     <div className="notif-page">
       <PageHead
-        title={tr("Notificações")}
-        sub={tr("O que os agentes pedem de você e o que parou, em todos os projetos.")}
+        title={t("ui.notifications")}
+        sub={t("ui.what.agents.need.from.you.and")}
       >
         <Button
           variant="neutral"
@@ -92,29 +92,29 @@ export function NotificationsPage({
           disabled={unread === 0 || mark.isPending}
           onClick={() => void mark.mutate({ all: true })}
         >
-          {tr("Marcar todas como lidas")}
+          {t("ui.mark.all.as.read")}
         </Button>
       </PageHead>
 
       <div className="notif-toolbar">
         <SegGroup<NotificationFilter>
-          label={tr("Mostrar")}
+          label={t("ui.show")}
           value={filter}
           onChange={setFilter}
           items={[
-            { k: "todas", label: tr("Todas"), count: all.length },
-            { k: "naolidas", label: tr("Não lidas"), count: unread },
-            { k: "voce", label: tr("Precisa de você"), count: voceCount, bar: "#f5a524" },
+            { k: "todas", label: t("ui.all.3"), count: all.length },
+            { k: "naolidas", label: t("ui.unread"), count: unread },
+            { k: "voce", label: t("ui.needs.you"), count: voceCount, bar: "#f5a524" },
           ]}
         />
         <span className="flex-1" />
         <SegGroup<NotificationGroup>
-          label={tr("Agrupar por")}
+          label={t("ui.group.by")}
           value={group}
           onChange={setGroup}
           items={[
-            { k: "data", label: tr("Data"), icon: <DsIcon name="calendar" size={14} /> },
-            { k: "projeto", label: tr("Projeto"), icon: <DsIcon name="folder" size={14} /> },
+            { k: "data", label: t("ui.date"), icon: <DsIcon name="calendar" size={14} /> },
+            { k: "projeto", label: t("ui.project.3"), icon: <DsIcon name="folder" size={14} /> },
           ]}
         />
       </div>
@@ -122,18 +122,18 @@ export function NotificationsPage({
       {shown.length === 0 ? (
         <EmptyState
           icon="inbox"
-          title={all.length === 0 ? tr("Tudo em dia") : tr("Nada neste filtro")}
+          title={all.length === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
           text={
             all.length === 0
-              ? tr(
-                  "Nenhuma decisão esperando você. Quando um agente precisar de você ou um card parar, aparece aqui e no sino.",
+              ? t(
+                  "ui.nothing.needs.your.decision.when.an",
                 )
-              : tr("Troque o filtro para ver as outras notificações.")
+              : t("ui.change.the.filter.to.see.the")
           }
         >
           {all.length > 0 ? (
             <Button variant="primary" size={36} onClick={() => setFilter("todas")}>
-              {tr("Ver todas")}
+              {t("ui.view.all")}
             </Button>
           ) : null}
         </EmptyState>

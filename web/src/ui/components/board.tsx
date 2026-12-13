@@ -1,5 +1,5 @@
 // Board primitives shared by sprints and the project kanban.
-import { locale, t as tr } from "../i18n/index.ts";
+import { locale, t } from "../i18n/index.ts";
 import type { ReactNode } from "react";
 import { STEP_KEYS, STEP_LABEL, stepIndex, type CardSummary, type Tone } from "../../domain/card.ts";
 import { Icon, type IconName } from "../icons.tsx";
@@ -32,15 +32,15 @@ export function StepBar({ card, tone, tall }: { card: CardSummary; tone: Tone; t
   return (
     <div
       className={`stepbar ${tall ? "tall" : ""}`}
-      aria-label={tr("{n} de {total} etapas", { n: at + 1, total: STEP_KEYS.length })}
+      aria-label={t("ui.of.steps", { n: at + 1, total: STEP_KEYS.length })}
     >
       {STEP_GROUPS.map((g) => (
-        <span key={g.label} className="stepbar-group" style={{ flex: g.size }} title={tr(g.label)}>
+        <span key={g.label} className="stepbar-group" style={{ flex: g.size }} title={t(g.label)}>
           {Array.from({ length: g.size }, () => {
             const k = i++;
             const state = done || k < at ? "done" : k === at ? "now" : "";
             return (
-              <span key={k} className={`stepbar-seg ${state} tone-${tone}`} title={tr(STEP_LABEL[STEP_KEYS[k]!])} />
+              <span key={k} className={`stepbar-seg ${state} tone-${tone}`} title={t(STEP_LABEL[STEP_KEYS[k]!])} />
             );
           })}
         </span>

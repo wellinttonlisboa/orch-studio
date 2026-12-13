@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { Health } from "../../../domain/health.ts";
-import { t as tr } from "../../../ui/i18n/index.ts";
+import { t } from "../../../ui/i18n/index.ts";
 import { healthTone } from "../../../domain/health.ts";
 import type { Profile } from "../../../domain/profile.ts";
 import { initials as profileInitials } from "../../../domain/profile.ts";
@@ -37,13 +37,13 @@ function mapDoc(health: Health | null | undefined): { ui: DocUi; count: number; 
   const tone = healthTone(health);
   if (tone === "bad") {
     const n = health?.pending.length ?? 1;
-    return { ui: "bad", count: n, title: tr("overlay.doctor.status.pending", { n }), color: "#f87171" };
+    return { ui: "bad", count: n, title: t("overlay.doctor.status.pending", { n }), color: "#f87171" };
   }
   if (tone === "warn") {
     const n = health?.checks.filter((c) => !c.ok).length ?? 1;
-    return { ui: "warn", count: n, title: tr("overlay.doctor.status.warnings", { n }), color: "#f5a524" };
+    return { ui: "warn", count: n, title: t("overlay.doctor.status.warnings", { n }), color: "#f5a524" };
   }
-  return { ui: "ok", count: 0, title: tr("overlay.doctor.status.allClear"), color: "#4ade80" };
+  return { ui: "ok", count: 0, title: t("overlay.doctor.status.allClear"), color: "#4ade80" };
 }
 
 function DoctorPopoverBody({
@@ -67,7 +67,7 @@ function DoctorPopoverBody({
       </div>
       <div className="flex max-h-56 flex-col gap-1.5 overflow-y-auto">
         {checks.length === 0 ? (
-          <p className="px-1 text-xs text-muted">{tr("overlay.doctor.notCheckedYet")}</p>
+          <p className="px-1 text-xs text-muted">{t("overlay.doctor.notCheckedYet")}</p>
         ) : (
           checks.map((c) => (
             <div key={c.key} className="flex gap-2.5 rounded-[10px] border border-line/50 bg-bg/30 p-2">
@@ -92,7 +92,7 @@ function DoctorPopoverBody({
       <div className="flex flex-col gap-2 pt-1">
         {onOpenDialog && (
           <Button variant="ghost" size={32} className="w-full justify-center" onClick={onOpenDialog}>
-            {tr("overlay.doctor.openDetails")}
+            {t("overlay.doctor.openDetails")}
           </Button>
         )}
         {onRun && (
@@ -104,7 +104,7 @@ function DoctorPopoverBody({
             disabled={busy}
             onClick={onRun}
           >
-            {tr("overlay.doctor.run")}
+            {t("overlay.doctor.run")}
           </Button>
         )}
       </div>
@@ -137,7 +137,7 @@ export function TopActions({
     <div
       className={cn("flex items-center gap-1", className)}
       role="group"
-      aria-label={tr("overlay.top.statusAndAccount")}
+      aria-label={t("overlay.top.statusAndAccount")}
     >
       {showDoctor && (
         <PopoverRoot open={docOpen} onOpenChange={setDocOpen}>
@@ -167,7 +167,7 @@ export function TopActions({
             align="end"
             className="gap-0 p-3.5"
             role="dialog"
-            aria-label={tr("overlay.doctor.popoverLabel")}
+            aria-label={t("overlay.doctor.popoverLabel")}
           >
             <DoctorPopoverBody
               health={health}
@@ -187,7 +187,7 @@ export function TopActions({
       {notifications}
       <IconButton
         icon="gear"
-        label={tr("overlay.top.settings")}
+        label={t("overlay.top.settings")}
         kbd="⌘ ,"
         onClick={onSettings}
         className="group/gear"
@@ -198,7 +198,7 @@ export function TopActions({
           <button
             type="button"
             className="inline-flex size-9 items-center justify-center rounded-full border-[1.5px] border-text bg-transparent text-[12.5px] font-semibold text-[#c4b5fd] hover:bg-white/[0.08]"
-            aria-label={tr("overlay.account.aria")}
+            aria-label={t("overlay.account.aria")}
           >
             {profile?.avatar ? (
               <img src={profile.avatar} alt="" className="size-8 rounded-full object-cover" width={32} height={32} />
@@ -231,7 +231,7 @@ export function TopActions({
             }}
           >
             <DsIcon name="user" size={16} />
-            {tr("overlay.account.profile")}
+            {t("overlay.account.profile")}
             <Kbd className="ml-auto">G P</Kbd>
           </MenuItem>
           <MenuItem
@@ -241,7 +241,7 @@ export function TopActions({
             }}
           >
             <DsIcon name="gear" size={16} />
-            {tr("overlay.account.settings")}
+            {t("overlay.account.settings")}
             <Kbd className="ml-auto">⌘ ,</Kbd>
           </MenuItem>
           <div className="flex h-11 items-center gap-2.5 px-2.5">
@@ -250,22 +250,22 @@ export function TopActions({
               size={16}
               className="text-muted"
             />
-            <span className="flex-1 text-[13px] text-text-2">{tr("overlay.account.theme")}</span>
+            <span className="flex-1 text-[13px] text-text-2">{t("overlay.account.theme")}</span>
             <SegGroup<"dark" | "light" | "system">
-              label={tr("overlay.account.theme")}
+              label={t("overlay.account.theme")}
               value={themeSeg}
               onChange={(k) => onAppTheme(k)}
               items={[
-                { k: "dark", icon: <DsIcon name="moon" size={14} />, aria: tr("overlay.account.theme.dark") },
-                { k: "light", icon: <DsIcon name="sun" size={14} />, aria: tr("overlay.account.theme.light") },
-                { k: "system", icon: <DsIcon name="monitor" size={14} />, aria: tr("overlay.account.theme.system") },
+                { k: "dark", icon: <DsIcon name="moon" size={14} />, aria: t("overlay.account.theme.dark") },
+                { k: "light", icon: <DsIcon name="sun" size={14} />, aria: t("overlay.account.theme.light") },
+                { k: "system", icon: <DsIcon name="monitor" size={14} />, aria: t("overlay.account.theme.system") },
               ]}
             />
           </div>
           <MenuSeparator />
           <MenuItem onSelect={() => setAcctOpen(false)}>
             <DsIcon name="logout" size={16} />
-            {tr("overlay.account.signOut")}
+            {t("overlay.account.signOut")}
           </MenuItem>
         </MenuContent>
       </MenuRoot>

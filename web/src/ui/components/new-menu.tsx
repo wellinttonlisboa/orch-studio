@@ -1,5 +1,5 @@
 // New: card (full flow) or session (change without a card). Shortcuts C and S in a project.
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import { useEffect } from "react";
 import { RailTip } from "./rail-tip.tsx";
 import { workBlock } from "../../domain/health.ts";
@@ -69,14 +69,14 @@ export function useWorkBlock(pid: string | null): string | null {
   const health = useProjectHealth(pid ?? undefined);
   const check = workBlock(health);
   if (!check) return null;
-  return check.key === "context" ? tr("overlay.new.blocked.noContext") : tr("overlay.new.blocked.health");
+  return check.key === "context" ? t("overlay.new.blocked.noContext") : t("overlay.new.blocked.health");
 }
 
 function NewOptions({ pid, compact, onDone }: { pid: string; compact?: boolean; onDone: () => void }) {
   const blocked = useWorkBlock(pid);
   return (
     <>
-      {compact && <MenuLabel>{tr("overlay.new.label")}</MenuLabel>}
+      {compact && <MenuLabel>{t("overlay.new.label")}</MenuLabel>}
       {blocked && (
         <MenuHint className="flex items-start gap-2 text-you-ink">
           <DsIcon name="lock" size={12} className="mt-0.5 shrink-0" />
@@ -100,10 +100,10 @@ function NewOptions({ pid, compact, onDone }: { pid: string; compact?: boolean; 
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2">
-              <b className="text-[13.5px]">{tr(o.titleKey)}</b>
+              <b className="text-[13.5px]">{t(o.titleKey)}</b>
               {!compact && <Kbd className="ml-auto">{o.key}</Kbd>}
             </span>
-            <span className="block text-xs text-faint">{tr(compact ? o.shortKey : o.textKey)}</span>
+            <span className="block text-xs text-faint">{t(compact ? o.shortKey : o.textKey)}</span>
           </span>
           {compact && <Kbd>{o.key}</Kbd>}
         </MenuItem>
@@ -118,17 +118,17 @@ export function NewButton({ pid }: { pid: string }) {
   return (
     <SplitButton
       icon="plus"
-      label={tr("overlay.new.label")}
+      label={t("overlay.new.label")}
       disabled={!!blocked}
-      hint={last === "card" ? tr("overlay.new.card.title") : tr("overlay.new.session.title")}
-      menuLabel={tr("overlay.new.chooseKind")}
+      hint={last === "card" ? t("overlay.new.card.title") : t("overlay.new.session.title")}
+      menuLabel={t("overlay.new.chooseKind")}
       menuWidth={340}
       onClick={() => startNew(pid, last)}
     >
       <NewOptions pid={pid} onDone={() => undefined} />
       <SplitMenuFooter>
-        {tr("overlay.new.footer.split", {
-          kind: tr(last === "card" ? "overlay.new.kind.card" : "overlay.new.kind.session"),
+        {t("overlay.new.footer.split", {
+          kind: t(last === "card" ? "overlay.new.kind.card" : "overlay.new.kind.session"),
         })}
       </SplitMenuFooter>
     </SplitButton>
@@ -144,17 +144,17 @@ export function NewRailButton({ pid, on }: { pid: string; on: boolean }) {
         <button
           type="button"
           className={`rail-btn shell-rail-mark ${on || open ? "on" : ""}`}
-          aria-label={tr("overlay.new.label")}
+          aria-label={t("overlay.new.label")}
           disabled={!!blocked}
         >
           <DsIcon name="plus" size={21} />
-          <RailTip label={tr("overlay.new.label")} sub={tr("overlay.new.railSub")} />
+          <RailTip label={t("overlay.new.label")} sub={t("overlay.new.railSub")} />
         </button>
       </MenuTrigger>
       <MenuContent side="right" align="start" className="w-[340px]">
         <NewOptions pid={pid} compact onDone={() => setOpen(false)} />
         <MenuSeparator />
-        <MenuHint>{tr("overlay.new.footer.rail")}</MenuHint>
+        <MenuHint>{t("overlay.new.footer.rail")}</MenuHint>
       </MenuContent>
     </MenuRoot>
   );

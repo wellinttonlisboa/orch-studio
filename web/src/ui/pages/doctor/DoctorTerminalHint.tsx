@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 
 const CMD = "orch doctor --fix";
 
@@ -11,8 +11,8 @@ export function DoctorTerminalHint() {
     <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-faint">
       <DsIcon name="term" size={14} className="text-muted" />
       <span>
-        {tr("ou rode")} <code className="rounded-md border border-line-2 px-2 py-0.5 font-mono text-text-2">{CMD}</code>{" "}
-        {tr("no terminal")}
+        {t("ui.or.run")} <code className="rounded-md border border-line-2 px-2 py-0.5 font-mono text-text-2">{CMD}</code>{" "}
+        {t("ui.in.the.terminal")}
       </span>
       <Button
         variant="ghost"
@@ -24,7 +24,7 @@ export function DoctorTerminalHint() {
           setTimeout(() => setCopied(false), 1500);
         }}
       >
-        {tr("Copiar")}
+        {t("ui.copy")}
       </Button>
     </div>
   );

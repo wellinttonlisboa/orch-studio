@@ -1,4 +1,4 @@
-import { locale, t as tr } from "../../i18n/index.ts";
+import { locale, t } from "../../i18n/index.ts";
 import type { CardDetail } from "../../../domain/card.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
@@ -7,9 +7,9 @@ export function SizeBadge({ card }: { card: CardDetail }) {
   const d = card.facts.size;
   if (!d.set) {
     return (
-      <StatusChip tone="you" title={tr("O modelo define o tamanho no refinamento; até lá o fluxo usa medium")}>
+      <StatusChip tone="you" title={t("ui.the.model.sets.the.size.during")}>
         <DsIcon name="layers" size={12} />
-        {tr("tamanho a definir")}
+        {t("ui.size.to.be.decided")}
       </StatusChip>
     );
   }
@@ -27,11 +27,11 @@ export function sizeWho(d: CardDetail["facts"]["size"]): string {
       ? new Date(d.at).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" })
       : "";
   if (d.by === "developer")
-    return [tr("Escolhido por {who} ao criar o card", { who: d.who || tr("um desenvolvedor") }), when]
+    return [t("ui.chosen.by.when.creating.the.card", { who: d.who || t("ui.a.developer") }), when]
       .filter(Boolean)
       .join(" · ");
   if (d.by === "agent")
-    return [tr("Sugerido pelo agente {skill}", { skill: d.who }), d.model ?? "", when].filter(Boolean).join(" · ");
-  if (d.by === "document") return tr("Escrito direto no documento, antes de o agente rodar");
+    return [t("ui.suggested.by.the.agent", { skill: d.who }), d.model ?? "", when].filter(Boolean).join(" · ");
+  if (d.by === "document") return t("ui.written.straight.in.the.document.before");
   return "";
 }

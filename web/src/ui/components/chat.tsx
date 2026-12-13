@@ -1,6 +1,6 @@
 // A chat with an agent outside the flow of skills: the developer asks, the agent changes the code, the developer reads the
 // diff and commits. Used to adjust a task before its commit and for direct changes without a card (SESSION-n).
-import { money, t as tr, when } from "../i18n/index.ts";
+import { money, t, when } from "../i18n/index.ts";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { turns, type ChatItem, type SessionView } from "../../domain/session.ts";
 import type { LiveEvent } from "../../domain/live.ts";
@@ -155,16 +155,16 @@ export function ChatPanel({
             <Icon name="sparkle" size={14} />
           </span>
           <div className="col" style={{ gap: 2, minWidth: 0, flex: 1 }}>
-            <b className="chat-title">{view?.title || start?.title || tr("Conversa com o agente")}</b>
+            <b className="chat-title">{view?.title || start?.title || t("ui.chat.with.the.agent")}</b>
             <span className="faint row" style={{ gap: 6, fontSize: 11.5 }}>
               {view ? (
                 <span className="mono">{view.id}</span>
               ) : (
-                <span>{tr("a sessão abre com a primeira mensagem")}</span>
+                <span>{t("ui.the.session.opens.with.the.first")}</span>
               )}
               {(view?.card || start?.card) && (
                 <>
-                  · {tr("card")} <span className="mono">{view?.card || start?.card}</span>
+                  · {t("ui.card")} <span className="mono">{view?.card || start?.card}</span>
                 </>
               )}
               {(view?.task || start?.task) && <RefChip id={(view?.task || start?.task)!} />}
@@ -172,7 +172,7 @@ export function ChatPanel({
             </span>
           </div>
           {onClose && (
-            <button className="btn ghost sm" onClick={onClose} aria-label={tr("Fechar")}>
+            <button className="btn ghost sm" onClick={onClose} aria-label={t("ui.close")}>
               <Icon name="close" size={13} />
             </button>
           )}
@@ -186,7 +186,7 @@ export function ChatPanel({
             <Icon name="sparkle" size={16} />
             <span>
               {placeholder ??
-                tr("Diga o que quer mudar. O agente altera os arquivos e não commita: você lê o diff e decide.")}
+                t("ui.say.what.you.want.to.change")}
             </span>
           </div>
         )}
@@ -206,14 +206,14 @@ export function ChatPanel({
             {turn.end && (
               <div className={`chat-end ${turn.end.ok === false ? "bad" : ""}`}>
                 <Icon name={turn.end.ok === false ? "alert" : "check"} size={11} />
-                {turn.end.ok === false ? tr("O agente parou com erro") : tr("Pronto")}
+                {turn.end.ok === false ? t("ui.the.agent.stopped.with.an.error") : t("ui.done.5")}
                 {typeof turn.end.cost === "number" && turn.end.cost > 0 && <span>· {money(turn.end.cost)}</span>}
               </div>
             )}
           </Fragment>
         ))}
         {view?.running && (
-          <div className="chat-agent-typing" aria-label={tr("O agente está trabalhando")}>
+          <div className="chat-agent-typing" aria-label={t("ui.the.agent.is.working")}>
             <span />
             <span />
             <span />
@@ -222,7 +222,7 @@ export function ChatPanel({
       </div>
 
       {view?.status === "closed" ? (
-        <div className="chat-closed faint">{tr("Sessão fechada.")}</div>
+        <div className="chat-closed faint">{t("ui.session.closed")}</div>
       ) : (
         <form
           className="chat-input"
@@ -238,7 +238,7 @@ export function ChatPanel({
                   @ {refLabel(r)}
                   <button
                     type="button"
-                    aria-label={tr("Tirar {name} da mensagem", { name: refLabel(r) })}
+                    aria-label={t("ui.remove.from.the.message", { name: refLabel(r) })}
                     onClick={() => onRefsChange?.(refs.filter((_, j) => j !== i))}
                   >
                     <Icon name="close" size={10} />
@@ -255,10 +255,10 @@ export function ChatPanel({
             disabled={view?.running}
             placeholder={
               view?.running
-                ? tr("O agente está trabalhando…")
+                ? t("ui.the.agent.is.working.2")
                 : placeholder && hideHead
                   ? placeholder
-                  : tr("Escreva o pedido (⌘↵ envia)")
+                  : t("ui.write.your.request.sends")
             }
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -275,18 +275,18 @@ export function ChatPanel({
               </span>
             ) : (
               <span className="faint" style={{ fontSize: 11.5 }}>
-                {tr("O agente nunca commita.")}
+                {t("ui.the.agent.never.commits")}
               </span>
             )}
             {view?.running ? (
               <button type="button" className="btn danger sm spacer" onClick={() => void stop()}>
                 <Icon name="stop" size={12} />
-                {tr("Parar")}
+                {t("ui.stop")}
               </button>
             ) : (
               <button type="submit" className="btn primary sm spacer" disabled={!text.trim() || busy || !!blocked}>
                 <Icon name="send" size={12} />
-                {tr("Enviar")}
+                {t("ui.send")}
               </button>
             )}
           </div>

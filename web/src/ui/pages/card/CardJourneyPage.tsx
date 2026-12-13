@@ -16,7 +16,7 @@ import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { useStudio } from "../../context.tsx";
 import { RefsProvider } from "../../components/blocks.tsx";
 import { href, navigate } from "../../router/index.ts";
-import { t as tr } from "../../i18n/index.ts";
+import { t } from "../../i18n/index.ts";
 import { LivePage } from "../live/index.ts";
 import { ReviewPage } from "../review/index.ts";
 import { RefineScreen } from "../Refine.tsx";
@@ -115,7 +115,7 @@ function ReleaseSwitch({ pid, card, current }: { pid: string; card: CardDetail; 
   const open = (k: PhaseKey) => card.phases.some((p) => p.key === k && stepReachable(card, p));
   return (
     <SegGroup<Screen>
-      label={tr("Release")}
+      label={t("ui.release.2")}
       value={current}
       className="mb-3.5 self-start"
       onChange={(v) => {
@@ -123,11 +123,11 @@ function ReleaseSwitch({ pid, card, current }: { pid: string; card: CardDetail; 
         navigate(href.card(pid, card.id, v, v as PhaseKey));
       }}
       items={[
-        { k: "homolog", label: tr("Homologação") },
+        { k: "homolog", label: t("ui.staging") },
         {
           k: "production",
-          label: tr("Produção"),
-          title: open("production") ? undefined : tr("Depois da homologação validada"),
+          label: t("ui.production"),
+          title: open("production") ? undefined : t("ui.after.staging.is.validated.2"),
         },
       ]}
     />

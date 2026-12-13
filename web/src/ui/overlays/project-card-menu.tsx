@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { t as tr } from "../i18n/index.ts";
+import { t } from "../i18n/index.ts";
 import type { Project } from "../../domain/project.ts";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { IconButton } from "../../shared/ui/ds/icon-button.tsx";
@@ -28,19 +28,19 @@ export function ProjectCardMenu({ project: p }: { project: Project }) {
   return (
     <MenuRoot open={open} onOpenChange={setOpen}>
       <MenuTrigger asChild>
-        <IconButton icon="more" label={tr("overlay.projectCard.moreActions", { name: p.name })} open={open} size={32} />
+        <IconButton icon="more" label={t("overlay.projectCard.moreActions", { name: p.name })} open={open} size={32} />
       </MenuTrigger>
       <MenuContent align="end" className="min-w-[280px]">
         {p.exists && (
           <MenuItem onSelect={() => run(() => studio.openInEditor(p.id))}>
             <DsIcon name="ext" size={16} />
-            {tr("overlay.projectCard.openInEditor")}
+            {t("overlay.projectCard.openInEditor")}
           </MenuItem>
         )}
         {p.exists && (
           <MenuItem onSelect={() => run(() => studio.api.revealProject(p.id))}>
             <DsIcon name="eye" size={16} />
-            {tr("overlay.projectCard.revealFolder")}
+            {t("overlay.projectCard.revealFolder")}
           </MenuItem>
         )}
         {p.initialized && (
@@ -63,13 +63,13 @@ export function ProjectCardMenu({ project: p }: { project: Project }) {
             }}
           >
             <DsIcon name="refresh" size={16} />
-            {updating ? tr("overlay.projectCard.updating") : tr("overlay.projectCard.updateStudioFiles")}
+            {updating ? t("overlay.projectCard.updating") : t("overlay.projectCard.updateStudioFiles")}
           </MenuItem>
         )}
         <MenuSeparator />
         <MenuItem danger onSelect={() => run(() => studio.forgetProject(p.id))}>
           <DsIcon name="trash" size={16} className="text-bad-ink" />
-          {tr("overlay.projectCard.removeFromList")}
+          {t("overlay.projectCard.removeFromList")}
         </MenuItem>
       </MenuContent>
     </MenuRoot>
