@@ -29,6 +29,7 @@ import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { BurndownChart } from "./BurndownChart.tsx";
 import { CloseSprintDialog, RemoveSprintDialog, SprintDialog } from "./SprintDialogs.tsx";
+import { SprintDetailMobileLayout } from "./SprintDetailMobileLayout.tsx";
 
 type Open = { kind: "edit" } | { kind: "remove" } | { kind: "close" } | null;
 
@@ -90,151 +91,165 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
 
   return (
     <div className="sprints-stack">
-      <PageHead eyebrow={t("ui.sprints.2")} title={s.name} sub={sub}>
-        {s.state === "current" && (
-          <Button variant="neutral" size={36} icon="flag" onClick={() => setOpen({ kind: "close" })}>
-            {t("ui.close.the.sprint")}
-          </Button>
-        )}
-        {editable(s) &&
-          (blocked ? (
-            <Button variant="primary" size={36} icon="lock" disabled title={blocked}>
-              {t("ui.new.card.in.this.sprint")}
-            </Button>
-          ) : (
-            <Button variant="primary" size={36} icon="plus" onClick={() => navigate(href.newCard(pid, s.id))}>
-              {t("ui.new.card.in.this.sprint")}
-            </Button>
-          ))}
-      </PageHead>
+      <div className="lg:hidden">
+        <SprintDetailMobileLayout
+          pid={pid}
+          project={project}
+          sprint={s}
+          blocked={blocked}
+          onCloseSprint={() => setOpen({ kind: "close" })}
+          onEdit={() => setOpen({ kind: "edit" })}
+          onRemove={() => setOpen({ kind: "remove" })}
+        />
+      </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <Panel
-          title={t("ui.open.cards.per.day")}
-          icon="pulse"
-          sub={t("ui.today.of", { open: openCount, total: s.cards })}
-        >
-          <BurndownChart sprint={s} height={170} />
-        </Panel>
-        <div className="flex flex-col gap-4">
-          <Panel title={t("ui.where.the.cards.are", { n: s.cards })} icon="layers">
-            <div className="mb-3 flex h-3 gap-0.5 overflow-hidden rounded-md">
-              {segments.map((seg, i) => (
-                <span key={i} style={{ flex: seg.flex, background: seg.color }} />
-              ))}
-            </div>
-            {dist.map((row) => (
-              <div key={row.label} className="grid h-6 grid-cols-[12px_1fr_30px] items-center gap-2 text-[13px]">
-                <span className="size-2 rounded-full" style={{ background: STATUS_TONE[row.tone].dot }} aria-hidden />
-                <span>{row.label}</span>
-                <b className="text-right tabular-nums">{row.count}</b>
-              </div>
+      <div className="hidden flex-col gap-4 lg:flex" data-testid="sprints-detail-desktop">
+        <PageHead eyebrow={t("ui.sprints.2")} title={s.name} sub={sub}>
+          {s.state === "current" && (
+            <Button variant="neutral" size={36} icon="flag" onClick={() => setOpen({ kind: "close" })}>
+              {t("ui.close.the.sprint")}
+            </Button>
+          )}
+          {editable(s) &&
+            (blocked ? (
+              <Button variant="primary" size={36} icon="lock" disabled title={blocked}>
+                {t("ui.new.card.in.this.sprint")}
+              </Button>
+            ) : (
+              <Button variant="primary" size={36} icon="plus" onClick={() => navigate(href.newCard(pid, s.id))}>
+                {t("ui.new.card.in.this.sprint")}
+              </Button>
             ))}
+        </PageHead>
+
+        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <Panel
+            title={t("ui.open.cards.per.day")}
+            icon="pulse"
+            sub={t("ui.today.of", { open: openCount, total: s.cards })}
+          >
+            <BurndownChart sprint={s} height={170} />
           </Panel>
-          {!!s.developers?.length && (
-            <Panel title={t("ui.who.is.in.the.sprint")} icon="users">
-              {s.developers.map((p) => (
-                <div key={p.user || p.name} className="grid h-[34px] grid-cols-[30px_1fr_auto] items-center gap-2.5">
-                  <span className="grid size-7 place-items-center rounded-full border border-line-2 text-[11px] font-semibold text-text-2">
-                    {p.initials}
-                  </span>
-                  <span className="text-[13.5px]">{p.name}</span>
-                  <span className="text-xs text-faint">
-                    {[
-                      p.cards ? t("ui.cards.2", { n: p.cards }) : "",
-                      p.decisions ? t("ui.decided.in", { n: p.decisions }) : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
+          <div className="flex flex-col gap-4">
+            <Panel title={t("ui.where.the.cards.are", { n: s.cards })} icon="layers">
+              <div className="mb-3 flex h-3 gap-0.5 overflow-hidden rounded-md">
+                {segments.map((seg, i) => (
+                  <span key={i} style={{ flex: seg.flex, background: seg.color }} />
+                ))}
+              </div>
+              {dist.map((row) => (
+                <div key={row.label} className="grid h-6 grid-cols-[12px_1fr_30px] items-center gap-2 text-[13px]">
+                  <span className="size-2 rounded-full" style={{ background: STATUS_TONE[row.tone].dot }} aria-hidden />
+                  <span>{row.label}</span>
+                  <b className="text-right tabular-nums">{row.count}</b>
                 </div>
               ))}
             </Panel>
+            {!!s.developers?.length && (
+              <Panel title={t("ui.who.is.in.the.sprint")} icon="users">
+                {s.developers.map((p) => (
+                  <div key={p.user || p.name} className="grid h-[34px] grid-cols-[30px_1fr_auto] items-center gap-2.5">
+                    <span className="grid size-7 place-items-center rounded-full border border-line-2 text-[11px] font-semibold text-text-2">
+                      {p.initials}
+                    </span>
+                    <span className="text-[13.5px]">{p.name}</span>
+                    <span className="text-xs text-faint">
+                      {[
+                        p.cards ? t("ui.cards.2", { n: p.cards }) : "",
+                        p.decisions ? t("ui.decided.in", { n: p.decisions }) : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                ))}
+              </Panel>
+            )}
+          </div>
+        </div>
+
+        <div className="sprints-kpi-grid sprints-kpi-grid--detail">
+          <KpiCard
+            label={t("ui.cards")}
+            value={String(s.cards)}
+            sub={t("ui.shipped.5", { n: s.shipped })}
+            tone="neutral"
+            icon="card"
+          />
+          <KpiCard
+            label={t("ui.waiting.on.you.2")}
+            value={String(s.waiting)}
+            sub={t("ui.pending.decisions")}
+            tone={s.waiting ? "you" : "neutral"}
+            icon="hand"
+          />
+          <KpiCard
+            label={t("ui.first.time")}
+            value={firstTimeRate(s)}
+            sub={t("ui.first.time.approvals")}
+            tone="neutral"
+            icon="sparkle"
+          />
+          <KpiCard label={t("ui.cost.2")} value={money(s.cost)} sub={t("ui.sum.of.cards")} tone="neutral" icon="coin" />
+        </div>
+
+        <DataTable>
+          <DataTableHead
+            className="sprints-cards-head"
+            columns={[
+              "#",
+              t("ui.card.2"),
+              t("ui.project.3"),
+              t("ui.type"),
+              t("ui.step"),
+              t("ui.status"),
+              <span key="c" className="text-right">
+                {t("ui.cost.2")}
+              </span>,
+            ]}
+          />
+          {items.map((c) => {
+            const sit = cardSituationLine(c);
+            const blockedLabel =
+              c.situation === "blocked" && c.blocked
+                ? t(blockTitle(c.blocked, c.blockedDetail).reason, blockTitle(c.blocked, c.blockedDetail).vars)
+                : sit.label;
+            const cardPid = c.projectId || pid;
+            return (
+              <DataTableRow
+                key={`${c.projectId}-${c.id}`}
+                className="sprints-cards-row"
+                onClick={() => navigate(href.card(cardPid, c.id))}
+              >
+                <span className="font-mono text-xs text-faint">{c.id}</span>
+                <b className="truncate font-semibold">{c.title}</b>
+                <span className="truncate text-[13px] text-muted">{c.projectName || project.name}</span>
+                <TypeChip type={c.type} />
+                <span className="text-[13px] text-muted">{phaseLabel(c.phase)}</span>
+                <StatusChip tone={sit.tone} className={sit.pulse ? "animate-pulse" : undefined}>
+                  {blockedLabel}
+                </StatusChip>
+                <span className="text-right text-[13px] tabular-nums">{money(c.cost)}</span>
+              </DataTableRow>
+            );
+          })}
+        </DataTable>
+
+        <div className="flex flex-wrap gap-2">
+          <Button variant="neutral" size={36} onClick={() => navigate(href.sprints(pid))}>
+            {t("ui.back.to.sprints")}
+          </Button>
+          {editable(s) && (
+            <Button variant="neutral" size={36} icon="edit" onClick={() => setOpen({ kind: "edit" })}>
+              {t("ui.edit")}
+            </Button>
+          )}
+          {removable(s) && (
+            <Button variant="destructive" size={36} icon="trash" onClick={() => setOpen({ kind: "remove" })}>
+              {t("ui.remove.2")}
+            </Button>
           )}
         </div>
-      </div>
-
-      <div className="sprints-kpi-grid sprints-kpi-grid--detail">
-        <KpiCard
-          label={t("ui.cards")}
-          value={String(s.cards)}
-          sub={t("ui.shipped.5", { n: s.shipped })}
-          tone="neutral"
-          icon="card"
-        />
-        <KpiCard
-          label={t("ui.waiting.on.you.2")}
-          value={String(s.waiting)}
-          sub={t("ui.pending.decisions")}
-          tone={s.waiting ? "you" : "neutral"}
-          icon="hand"
-        />
-        <KpiCard
-          label={t("ui.first.time")}
-          value={firstTimeRate(s)}
-          sub={t("ui.first.time.approvals")}
-          tone="neutral"
-          icon="sparkle"
-        />
-        <KpiCard label={t("ui.cost.2")} value={money(s.cost)} sub={t("ui.sum.of.cards")} tone="neutral" icon="coin" />
-      </div>
-
-      <DataTable>
-        <DataTableHead
-          className="sprints-cards-head"
-          columns={[
-            "#",
-            t("ui.card.2"),
-            t("ui.project.3"),
-            t("ui.type"),
-            t("ui.step"),
-            t("ui.status"),
-            <span key="c" className="text-right">
-              {t("ui.cost.2")}
-            </span>,
-          ]}
-        />
-        {items.map((c) => {
-          const sit = cardSituationLine(c);
-          const blockedLabel =
-            c.situation === "blocked" && c.blocked
-              ? t(blockTitle(c.blocked, c.blockedDetail).reason, blockTitle(c.blocked, c.blockedDetail).vars)
-              : sit.label;
-          const cardPid = c.projectId || pid;
-          return (
-            <DataTableRow
-              key={`${c.projectId}-${c.id}`}
-              className="sprints-cards-row"
-              onClick={() => navigate(href.card(cardPid, c.id))}
-            >
-              <span className="font-mono text-xs text-faint">{c.id}</span>
-              <b className="truncate font-semibold">{c.title}</b>
-              <span className="truncate text-[13px] text-muted">{c.projectName || project.name}</span>
-              <TypeChip type={c.type} />
-              <span className="text-[13px] text-muted">{phaseLabel(c.phase)}</span>
-              <StatusChip tone={sit.tone} className={sit.pulse ? "animate-pulse" : undefined}>
-                {blockedLabel}
-              </StatusChip>
-              <span className="text-right text-[13px] tabular-nums">{money(c.cost)}</span>
-            </DataTableRow>
-          );
-        })}
-      </DataTable>
-
-      <div className="flex flex-wrap gap-2">
-        <Button variant="neutral" size={36} onClick={() => navigate(href.sprints(pid))}>
-          {t("ui.back.to.sprints")}
-        </Button>
-        {editable(s) && (
-          <Button variant="neutral" size={36} icon="edit" onClick={() => setOpen({ kind: "edit" })}>
-            {t("ui.edit")}
-          </Button>
-        )}
-        {removable(s) && (
-          <Button variant="destructive" size={36} icon="trash" onClick={() => setOpen({ kind: "remove" })}>
-            {t("ui.remove.2")}
-          </Button>
-        )}
       </div>
 
       {open?.kind === "edit" && (

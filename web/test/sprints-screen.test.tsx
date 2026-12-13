@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import type { ReactNode } from "react";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -173,9 +173,11 @@ describe("domínio sprints-page", () => {
 describe("SprintsListPage", () => {
   it("mostra lista com sprint atual e tabela", async () => {
     render(wrap(<SprintsListPage project={project} />));
-    await waitFor(() => expect(screen.getByText("Sprint 1")).toBeTruthy());
-    expect(screen.getByText(/Globais: valem para todos os projetos/)).toBeTruthy();
-    expect(screen.getByText("Sprint 2")).toBeTruthy();
+    const desktop = await screen.findByTestId("sprints-desktop");
+    await waitFor(() => expect(within(desktop).getByText("Sprint 1", { hidden: true })).toBeTruthy());
+    expect(within(desktop).getByText("Sprint 2", { hidden: true })).toBeTruthy();
+    const mobile = screen.getByTestId("sprints-mobile");
+    expect(within(mobile).getByText("Sprint 1")).toBeTruthy();
   });
 
   it("estado vazio", async () => {
@@ -212,8 +214,20 @@ describe("SprintsListPage", () => {
 describe("SprintDetailPage", () => {
   it("renderiza detalhe e cards", async () => {
     render(wrap(<SprintDetailPage project={project} id="1" />));
-    await waitFor(() => expect(screen.getByText("Pagamento por Pix")).toBeTruthy());
-    expect(screen.getByText("Encerrar a sprint")).toBeTruthy();
+    const desktop = await screen.findByTestId("sprints-detail-desktop");
+    await waitFor(() => expect(within(desktop).getByText("Pagamento por Pix")).toBeTruthy());
+    expect(within(desktop).getByText("Encerrar a sprint")).toBeTruthy();
+    const mobile = screen.getByTestId("sprints-detail-mobile");
+    expect(within(mobile).getByText("Pagamento por Pix")).toBeTruthy();
+  });
+});
+
+describe("Sprints mobile layout", () => {
+  it("shows active sprint summary and filter sheet on list", async () => {
+    render(wrap(<SprintsListPage project={project} />));
+    const mobile = await screen.findByTestId("sprints-mobile");
+    await waitFor(() => expect(within(mobile).getByText(/Progresso da sprint/i)).toBeTruthy());
+    expect(within(mobile).getAllByTestId("sprints-mobile-card").length).toBeGreaterThan(0);
   });
 });
 

@@ -1945,6 +1945,8 @@ export const catalogEn = {
   "ui.sprint.day.of.3": "Sprint {id} · day {d} of {n}",
   "ui.sprint.progress": "Sprint progress",
   "ui.sprint.progress.2": "Sprint progress",
+  "ui.sprint.days.left": "{n} days left",
+  "ui.filters.and.actions": "Filters and actions",
   "ui.sprint.transfer.time.off": "Sprint transfer, time off…",
   "ui.sprint.transfer.time.off.2": "Sprint transfer, time off…",
   "ui.sprints": "Sprints",

@@ -30,6 +30,7 @@ import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { BurndownChart } from "./BurndownChart.tsx";
 import { RemoveSprintDialog, SprintDialog } from "./SprintDialogs.tsx";
+import { SprintsListMobileLayout } from "./SprintsListMobileLayout.tsx";
 
 type Open =
   { kind: "new" } | { kind: "edit"; sprint: SprintNumbers } | { kind: "remove"; sprint: SprintNumbers } | null;
@@ -95,77 +96,94 @@ export function SprintsListPage({ project }: { project: Project }) {
 
   return (
     <div className="sprints-stack">
-      <PageHead title={t("ui.sprints")} sub={t("ui.global.settings.apply.to.every.project")}>
-        <SegGroup
-          label={t("ui.which.sprints")}
-          value={filter}
-          onChange={setFilter}
-          items={[
-            { k: "all", label: t("ui.all.3"), count: counts.all },
-            { k: "open", label: t("ui.open.8"), count: counts.open },
-            { k: "closed", label: t("ui.ended.2"), count: counts.closed },
-          ]}
-        />
-        <Button variant="primary" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
-          {t("ui.new.sprint")}
-        </Button>
-      </PageHead>
-
-      {!cur && (
-        <ActionBar
-          tone="you"
-          icon="calendar"
-          message={t("ui.no.sprint.covers.today")}
-          sub={t("ui.new.cards.need.one.create.the")}
-        >
-          <Button variant="you" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
-            {t("ui.create.next")}
+      <div className="hidden lg:block">
+        <PageHead title={t("ui.sprints")} sub={t("ui.global.settings.apply.to.every.project")}>
+          <SegGroup
+            label={t("ui.which.sprints")}
+            value={filter}
+            onChange={setFilter}
+            items={[
+              { k: "all", label: t("ui.all.3"), count: counts.all },
+              { k: "open", label: t("ui.open.8"), count: counts.open },
+              { k: "closed", label: t("ui.ended.2"), count: counts.closed },
+            ]}
+          />
+          <Button variant="primary" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
+            {t("ui.new.sprint")}
           </Button>
-        </ActionBar>
-      )}
+        </PageHead>
+      </div>
 
-      {cur && <CurrentHero pid={pid} sprint={cur} today={report.today} />}
-
-      <DataTable>
-        <DataTableHead
-          className="sprints-table-head"
-          columns={[
-            t("ui.sprint"),
-            <span key="dates" className="sprints-col-hide-narrow">
-              {t("ui.dates")}
-            </span>,
-            t("ui.projects"),
-            <span key="cards" className="text-right">
-              {t("ui.cards")}
-            </span>,
-            <span key="ship" className="sprints-col-hide-narrow text-right">
-              {t("ui.shipped.2")}
-            </span>,
-            <span key="ft" className="sprints-col-hide-narrow text-right">
-              {t("ui.first.time")}
-            </span>,
-            <span key="cost" className="sprints-col-hide-narrow text-right">
-              {t("ui.cost.2")}
-            </span>,
-            t("ui.status"),
-            "",
-          ]}
+      <div className="lg:hidden">
+        <SprintsListMobileLayout
+          pid={pid}
+          report={report}
+          filter={filter}
+          setFilter={setFilter}
+          cur={cur}
+          onNewSprint={() => setOpen({ kind: "new" })}
+          onEdit={(sprint) => setOpen({ kind: "edit", sprint })}
+          onRemove={(sprint) => setOpen({ kind: "remove", sprint })}
         />
-        {shown.length === 0 ? (
-          <MotionEmptyFilter />
-        ) : (
-          shown.map((s) => (
-            <SprintRow
-              key={s.id}
-              pid={pid}
-              sprint={s}
-              today={report.today}
-              onEdit={() => setOpen({ kind: "edit", sprint: s })}
-              onRemove={() => setOpen({ kind: "remove", sprint: s })}
-            />
-          ))
+      </div>
+
+      <div className="hidden flex-col gap-4 lg:flex" data-testid="sprints-desktop">
+        {!cur && (
+          <ActionBar
+            tone="you"
+            icon="calendar"
+            message={t("ui.no.sprint.covers.today")}
+            sub={t("ui.new.cards.need.one.create.the")}
+          >
+            <Button variant="you" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
+              {t("ui.create.next")}
+            </Button>
+          </ActionBar>
         )}
-      </DataTable>
+
+        {cur && <CurrentHero pid={pid} sprint={cur} today={report.today} />}
+
+        <DataTable>
+          <DataTableHead
+            className="sprints-table-head"
+            columns={[
+              t("ui.sprint"),
+              <span key="dates" className="sprints-col-hide-narrow">
+                {t("ui.dates")}
+              </span>,
+              t("ui.projects"),
+              <span key="cards" className="text-right">
+                {t("ui.cards")}
+              </span>,
+              <span key="ship" className="sprints-col-hide-narrow text-right">
+                {t("ui.shipped.2")}
+              </span>,
+              <span key="ft" className="sprints-col-hide-narrow text-right">
+                {t("ui.first.time")}
+              </span>,
+              <span key="cost" className="sprints-col-hide-narrow text-right">
+                {t("ui.cost.2")}
+              </span>,
+              t("ui.status"),
+              "",
+            ]}
+          />
+          {shown.length === 0 ? (
+            <MotionEmptyFilter />
+          ) : (
+            shown.map((s) => (
+              <SprintRow
+                key={s.id}
+                pid={pid}
+                sprint={s}
+                today={report.today}
+                onEdit={() => setOpen({ kind: "edit", sprint: s })}
+                onRemove={() => setOpen({ kind: "remove", sprint: s })}
+              />
+            ))
+          )}
+        </DataTable>
+      </div>
 
       {open?.kind === "new" && <SprintDialog pid={pid} report={report} onClose={() => setOpen(null)} onSaved={done} />}
       {open?.kind === "edit" && (
