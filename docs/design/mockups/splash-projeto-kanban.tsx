@@ -280,13 +280,13 @@ const lab: CSSProperties = { fontSize: 12, fontWeight: 500, color: C.muted };
 const ttl: CSSProperties = { fontWeight: 650, color: C.text };
 
 const STEPS: { k: string; t: string; d: string }[] = [
-  { k: "token", t: "Lendo a chave da sessão", d: "TokenStore.take() lê o #token= do link e limpa a barra de endereço" },
-  { k: "server", t: "Conectando ao orch serve", d: "GET /api/session (traz a versão)" },
-  { k: "projects", t: "Carregando projetos", d: "GET /api/projects" },
-  { k: "profile", t: "Lendo seu perfil", d: "GET /api/profile" },
-  { k: "doctor", t: "Verificando o doctor", d: "GET /api/projects/:pid/health, quando a rota é de um projeto" },
+  { k: "token", t: "Reading the session key", d: "TokenStore.take() reads #token= from the link and clears the address bar" },
+  { k: "server", t: "Connecting to orch serve", d: "GET /api/session (returns the version)" },
+  { k: "projects", t: "Loading projects", d: "GET /api/projects" },
+  { k: "profile", t: "Reading your profile", d: "GET /api/profile" },
+  { k: "doctor", t: "Checking Doctor", d: "GET /api/projects/:pid/health when the route is a project" },
 ];
-type SplashMode = "ok" | "erro" | "token";
+type SplashMode = "ok" | "error" | "token";
 
 function Splash({ mode, reduced, run, onRetry, mono }: { mode: SplashMode; reduced: boolean; run: number; onRetry: () => void; mono: string }) {
   const [step, setStep] = useState(0);
@@ -297,13 +297,13 @@ function Splash({ mode, reduced, run, onRetry, mono }: { mode: SplashMode; reduc
   useEffect(() => {
     if (mode === "token" || failed || step >= STEPS.length) return undefined;
     const wait = reduced ? 220 : step === 0 ? 1150 : 95;
-    const t = setTimeout(() => { if (mode === "erro" && step === 1) setFailed(true); else setStep(step + 1); }, mode === "erro" && step === 1 ? (reduced ? 400 : 700) : wait);
+    const t = setTimeout(() => { if (mode === "error" && step === 1) setFailed(true); else setStep(step + 1); }, mode === "error" && step === 1 ? (reduced ? 400 : 700) : wait);
     return () => clearTimeout(t);
   }, [step, failed, mode, run, reduced]);
   useEffect(() => { if (failed) { const opt: FocusOptions & { focusVisible?: boolean } = { focusVisible: false }; retryRef.current?.focus(opt); } }, [failed]);
   const done = step >= STEPS.length;
   const pct = Math.round((Math.min(step, STEPS.length) / STEPS.length) * 100);
-  const label = failed ? "Sem resposta do orch serve" : done ? "Pronto · abrindo seus projetos" : STEPS[step].t + "…";
+  const label = failed ? "No response from orch serve" : done ? "Ready · opening your projects" : STEPS[step].t + "…";
   return (
     <div key={run + mode + String(reduced)} className={"sp" + (reduced ? " sp-static" : "")} role="status" aria-live="polite" aria-busy={!done && !failed && mode !== "token"}>
       <div className="sp-center">
@@ -312,29 +312,29 @@ function Splash({ mode, reduced, run, onRetry, mono }: { mode: SplashMode; reduc
           <div className="sp-word"><img className="sp-orch" src={LOGO} alt="" /><img className="sp-studio" src={LOGO} alt="" /></div>
         </div>
         {mode !== "token" && !failed && <div className="sp-prog">
-          <div className="sp-track" role="progressbar" aria-label="Iniciando o Orch Studio" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className="sp-fill" style={{ width: pct + "%" }} /></div>
+          <div className="sp-track" role="progressbar" aria-label="Starting Orch Studio" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className="sp-fill" style={{ width: pct + "%" }} /></div>
           <div className="sp-line"><span>{label}</span><span className="om-n" style={{ fontFamily: mono }}>{Math.min(step + (done ? 0 : 1), STEPS.length)}/{STEPS.length}</span></div>
         </div>}
         {failed && <div className="sp-card" role="alert">
           <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
             <span className="sp-ic sp-ic-bad"><Ico n="wifioff" s={18} /></span>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 650, color: C.text }}>Não consegui falar com o orch serve</div>
-              <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>O servidor não respondeu em 127.0.0.1:4317. Ele pode ter sido fechado no terminal.</div>
+              <div style={{ fontWeight: 650, color: C.text }}>I couldn't get through to the orchid.</div>
+              <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>O servidor did not respond em 127.0.0.1:4317. Ele pode ter sido fechado no terminal.</div>
             </div>
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-            <button ref={retryRef} type="button" className="sp-btn sp-primary" onClick={onRetry}><Ico n="refresh" s={15} />Tentar de novo</button>
+            <button ref={retryRef} type="button" className="sp-btn sp-primary" onClick={onRetry}><Ico n="refresh" s={15} />Try again</button>
             <button type="button" className="sp-btn sp-ghost" aria-expanded={details} aria-controls="sp-det" onClick={() => setDetails(!details)}>Ver detalhes<span className="sp-chev" data-open={details ? "1" : "0"}><Ico n="chevdown" s={15} /></span></button>
           </div>
-          {details && <pre id="sp-det" className="sp-pre" style={{ fontFamily: mono }}>{"GET /api/session → net::ERR_CONNECTION_REFUSED\ntentativas: 3 · última às 15:36 (UTC-3)\n\nNo terminal do projeto, rode:\n  orch serve\ne abra o link que ele mostrar."}</pre>}
+          {details && <pre id="sp-det" className="sp-pre" style={{ fontFamily: mono }}>{"GET /api/session → net::ERR_CONNECTION_REFUSED\\nattempts: 3 · last at 3:36 PM (UTC-3)\\n\\nIn the project terminal, run:\\n  orch serve\\nand open the link it prints."}</pre>}
         </div>}
         {mode === "token" && <div className="sp-card">
           <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
             <span className="sp-ic"><Ico n="key" s={18} /></span>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 650, color: C.text }}>Abra o link que o orch serve mostrou no terminal</div>
-              <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>Ele traz a chave desta sessão, e só quem abriu o servidor tem esse link. Esta aba não tem a chave.</div>
+              <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>He brings the key to this session, and only whoever opened the server has that link. This tab does not have the session key.</div>
             </div>
           </div>
           <div className="sp-cmd" style={{ fontFamily: mono }}><span style={{ color: C.faint }}>$</span> orch serve<span style={{ marginLeft: "auto", color: C.faint }}>http://127.0.0.1:4317/#token=…</span></div>
@@ -358,8 +358,8 @@ function SplashDemo() {
     <div>
       <style>{SPLASH_CSS}</style>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginBottom: 12 }}>
-        <Segmented<SplashMode> options={[{ value: "ok", label: "Iniciando" }, { value: "erro", label: "Servidor não responde" }, { value: "token", label: "Sem a chave" }]} value={mode} onChange={(v: SplashMode) => { setMode(v); setRun(run + 1); }} />
-        <Segmented<"normal" | "reduzido"> options={[{ value: "normal", label: "Movimento normal" }, { value: "reduzido", label: "Movimento reduzido" }]} value={motion} onChange={(v: "normal" | "reduzido") => { setMotion(v); setRun(run + 1); }} />
+        <Segmented<SplashMode> options={[{ value: "ok", label: "Starting" }, { value: "error", label: "Server not responding" }, { value: "token", label: "Missing session key" }]} value={mode} onChange={(v: SplashMode) => { setMode(v); setRun(run + 1); }} />
+        <Segmented<"normal" | "reduzido"> options={[{ value: "normal", label: "Normal motion" }, { value: "reduzido", label: "Reduced motion" }]} value={motion} onChange={(v: "normal" | "reduzido") => { setMotion(v); setRun(run + 1); }} />
         <Button label="Reproduzir" icon="play" onClick={() => setRun(run + 1)} />
       </div>
       <Splash mode={mode} reduced={reduced} run={run} onRetry={() => { setMode("ok"); setRun(run + 1); }} mono={theme.font.mono} />
@@ -368,28 +368,28 @@ function SplashDemo() {
 }
 
 // ------------------------------------------------------------------ project screen
-type PScn = "decisoes" | "agentes" | "emdia" | "erro" | "ligar" | "semclaude" | "setup" | "pronto" | "doctor" | "carregando";
+type PScn = "decisoes" | "agentes" | "emdia" | "error" | "ligar" | "semclaude" | "setup" | "pronto" | "doctor" | "carregando";
 type Col = "agent" | "you" | "waiting" | "homolog" | "done";
 interface PCard { id: string; type: "feature" | "bug" | "hotfix"; title: string; phase: number; col: Col; status: string; when: string; criteria: number; tests: [number, number] | null; findings: number; cost: number; bad?: boolean }
 interface PDec { id: string; title: string; phase: string; ask: string; age: string; detail: string; cta: string }
-const PHASES = ["Refinamento", "Análise técnica", "Plano de testes", "Plano de desenvolvimento", "Prompts", "Implementação", "Code review e testes", "Veredito", "Homologação", "Produção"];
+const PHASES = ["Refinement", "Technical analysis", "Test plan", "Development plan", "Prompts", "Implementation", "Code review and tests", "Verdict", "Staging", "Production"];
 const COLS: { k: Col; t: string; ic: string; color: string; empty: string; hint: string; wip?: number }[] = [
-  { k: "agent", t: "Agentes rodando", ic: "bot", color: "#60a5fa", empty: "Nenhum agente rodando", hint: "Quando um agente começar, o card aparece aqui.", wip: 2 },
-  { k: "you", t: "Precisa de você", ic: "hand", color: "#f5a524", empty: "Nada espera você", hint: "Decisões e erros aparecem aqui primeiro." },
-  { k: "waiting", t: "Prontos para continuar", ic: "play", color: "#8a93b8", empty: "Nada parado", hint: "Cards prontos para o próximo passo ficam aqui." },
-  { k: "homolog", t: "Em homologação", ic: "flask", color: "#8a93b8", empty: "Nada em homologação", hint: "O que a equipe valida antes de ir para produção." },
-  { k: "done", t: "Entregues", ic: "rocket", color: "#4ade80", empty: "Nada entregue ainda", hint: "Cards em produção na sprint ficam aqui." },
+  { k: "agent", t: "Agents running", ic: "bot", color: "#60a5fa", empty: "No agent running", hint: "When an agent starts, the card appears here.", wip: 2 },
+  { k: "you", t: "Needs you", ic: "hand", color: "#f5a524", empty: "Nothing waiting on you", hint: "Decisions and errors show up here first." },
+  { k: "waiting", t: "Ready to continue", ic: "play", color: "#8a93b8", empty: "Nothing stuck", hint: "Cards ready for the next step stay here." },
+  { k: "homolog", t: "In staging", ic: "flask", color: "#8a93b8", empty: "Nothing in staging", hint: "What the team validates before production." },
+  { k: "done", t: "Shipped", ic: "rocket", color: "#4ade80", empty: "Nothing delivered yet", hint: "Cards in production for the sprint stay here." },
 ];
 const TCOLS: { k: PCard["type"]; t: string; ic: string; empty: string; hint: string }[] = [
-  { k: "feature", t: "Features", ic: "sparkle", empty: "Nenhuma feature", hint: "Funcionalidades novas do projeto." },
-  { k: "bug", t: "Bugs", ic: "bug", empty: "Nenhum bug", hint: "Defeitos abertos ou em correção." },
-  { k: "hotfix", t: "Hotfixes", ic: "bolt", empty: "Nenhum hotfix", hint: "Correções urgentes em produção." },
+  { k: "feature", t: "Features", ic: "sparkle", empty: "No features", hint: "Funcionalidades novas do project." },
+  { k: "bug", t: "Bugs", ic: "bug", empty: "No bugs", hint: "Open defects or in progress." },
+  { k: "hotfix", t: "Hotfixes", ic: "bolt", empty: "No hotfixes", hint: "Urgent production fixes." },
 ];
-// A faixa lateral do card é a classificação do estado: âmbar precisa de você, vermelho erro, azul agente rodando, verde entregue, neutro parado ou aguardando.
+// The side of the card is the status classification: amber needs you, red error, blue turning agent, green delivered, neutral stopped or waiting.
 type Kind = "bad" | "you" | "agent" | "ok" | "idle";
 const KIND_C: Record<Kind, string> = { bad: "#f87171", you: "#f5a524", agent: "#60a5fa", ok: "#4ade80", idle: "#8a93b8" };
 const KIND_INK: Record<Kind, string> = { bad: "#fca5a5", you: "#f5c46a", agent: "#93c5fd", ok: "#86efac", idle: "#c5cbe0" };
-const LEGEND: [string, string][] = [["#f5a524", "Precisa de você"], ["#60a5fa", "Agente rodando"], ["#4ade80", "Entregue"], ["#f87171", "Com erro"], ["#8a93b8", "Parado ou aguardando"]];
+const LEGEND: [string, string][] = [["#f5a524", "Needs you"], ["#60a5fa", "Agent running"], ["#4ade80", "Shipped"], ["#f87171", "With errors"], ["#8a93b8", "Idle or waiting"]];
 const stripOf = (c: string) => "inset 3px 0 0 " + c;
 const WHO: Record<string, string> = { "32": "AD" };
 const TYPE_IC: Record<string, string> = { feature: "sparkle", bug: "bug", hotfix: "bolt" };
@@ -397,25 +397,25 @@ function TypeChip({ type }: { type: string }) {
   return <span title={"Tipo: " + type} style={{ display: "inline-flex", alignItems: "center", gap: 5, height: 20, padding: "0 7px 0 5px", borderRadius: 6, border: "1px solid #3a4570", color: "#c5cbe0", fontSize: 11.5, fontWeight: 600, flex: "none", whiteSpace: "nowrap" }}><Ico n={TYPE_IC[type] || "sparkle"} s={12} />{type}</span>;
 }
 function pcards(s: PScn): PCard[] {
-  const c31: PCard = { id: "31", type: "feature", title: "Somar dois números", phase: 0, col: "you", status: "2 perguntas do refinamento esperam você", when: "há 8 min", criteria: 3, tests: null, findings: 0, cost: 0.04 };
-  const c32: PCard = { id: "32", type: "bug", title: "Exportar relatório em CSV", phase: 1, col: "agent", status: "Análise técnica · lendo report/export.py", when: "04:12", criteria: 2, tests: null, findings: 0, cost: 0.06 };
-  const c33: PCard = { id: "33", type: "feature", title: "Pagamento por Pix", phase: 8, col: "homolog", status: "Validar em homologação", when: "há 1 h", criteria: 5, tests: [14, 14], findings: 0, cost: 0.31 };
-  const c34: PCard = { id: "34", type: "hotfix", title: "Corrigir arredondamento", phase: 0, col: "waiting", status: "Pronto para refinar · S1", when: "há 2 dias", criteria: 0, tests: null, findings: 0, cost: 0 };
-  const c35: PCard = { id: "35", type: "feature", title: "Create Location", phase: 0, col: "waiting", status: "Rascunho criado", when: "há 2 dias", criteria: 0, tests: null, findings: 0, cost: 0 };
-  if (s === "erro") return [c31, { ...c32, col: "you", phase: 6, bad: true, status: "Agente parou · 3 testes falharam", when: "há 6 min", tests: [11, 14] }, c33, c34, c35];
-  if (s === "agentes") return [{ ...c31, col: "agent", status: "Refinamento · escrevendo os critérios", when: "01:48" }, c32, { ...c34, col: "agent", phase: 5, status: "Implementação · tarefa 2 de 3", when: "07:30", criteria: 2, tests: [3, 5], cost: 0.09 }, { ...c33, status: "Ana valida em homologação" }, c35];
-  if (s === "emdia" || s === "ligar" || s === "semclaude" || s === "setup" || s === "pronto") return [{ ...c31, col: "waiting", status: "Refinamento aprovado · pronto para análise" }, { ...c32, col: "waiting", status: "Análise pronta · plano de testes a seguir", when: "há 3 h" }, { ...c33, col: "done", phase: 9, status: "Em produção desde ontem", when: "ontem" }, c34, c35];
+  const c31: PCard = { id: "31", type: "feature", title: "Add two numbers", phase: 0, col: "you", status: "2 refinement questions need you", when: "8 min ago", criteria: 3, tests: null, findings: 0, cost: 0.04 };
+  const c32: PCard = { id: "32", type: "bug", title: "Export report as CSV", phase: 1, col: "agent", status: "Technical analysis · lendo report/export.py", when: "04:12", criteria: 2, tests: null, findings: 0, cost: 0.06 };
+  const c33: PCard = { id: "33", type: "feature", title: "Pix payment", phase: 8, col: "homolog", status: "Validate in staging", when: "1 h ago", criteria: 5, tests: [14, 14], findings: 0, cost: 0.31 };
+  const c34: PCard = { id: "34", type: "hotfix", title: "Fix rounding", phase: 0, col: "waiting", status: "Ready to refine · S1", when: "2 days ago", criteria: 0, tests: null, findings: 0, cost: 0 };
+  const c35: PCard = { id: "35", type: "feature", title: "Create Location", phase: 0, col: "waiting", status: "Draft created", when: "2 days ago", criteria: 0, tests: null, findings: 0, cost: 0 };
+  if (s === "error") return [c31, { ...c32, col: "you", phase: 6, bad: true, status: "Agent stopped · 3 tests failed", when: "6 min ago", tests: [11, 14] }, c33, c34, c35];
+  if (s === "agentes") return [{ ...c31, col: "agent", status: "Refinement · writing criteria", when: "01:48" }, c32, { ...c34, col: "agent", phase: 5, status: "Implementation · task 2 of 3", when: "07:30", criteria: 2, tests: [3, 5], cost: 0.09 }, { ...c33, status: "Ana validates in staging" }, c35];
+  if (s === "emdia" || s === "ligar" || s === "semclaude" || s === "setup" || s === "pronto") return [{ ...c31, col: "waiting", status: "Refinement approved · ready for analysis" }, { ...c32, col: "waiting", status: "Analysis done · test plan next", when: "3 h ago" }, { ...c33, col: "done", phase: 9, status: "In production since yesterday", when: "yesterday" }, c34, c35];
   return [c31, c32, c33, c34, c35];
 }
 function pdecs(s: PScn): PDec[] {
-  if (s !== "decisoes" && s !== "erro") return [];
+  if (s !== "decisoes" && s !== "error") return [];
   return [
-    ...(s === "erro" ? [{ id: "32", title: "Exportar relatório em CSV", phase: "Code review e testes", ask: "Ver o erro do agente", age: "há 6 min", detail: "O agente parou depois de 3 tentativas: 3 de 14 testes continuam falhando em report/export.py. Veja o log e decida se ele tenta de novo ou se você assume.", cta: "Ver o erro" }] : []),
-    { id: "33", title: "Pagamento por Pix", phase: "Homologação", ask: "Validar em homologação", age: "há 1 h", detail: "14 de 14 testes passando, nenhum achado aberto. Falta você conferir o QR Code no ambiente de homologação e aprovar a ida para produção.", cta: "Validar homologação" },
-    { id: "31", title: "Somar dois números", phase: "Refinamento", ask: "Responder 2 perguntas", age: "há 8 min", detail: "O agente quer saber se a soma aceita números negativos e quantas casas decimais o resultado mostra.", cta: "Responder perguntas" },
+    ...(s === "error" ? [{ id: "32", title: "Export report as CSV", phase: "Code review and tests", ask: "View agent error", age: "6 min ago", detail: "The agent stopped after 3 attempts: 3 out of 14 tests continue to fail in report/export.py. Check the log and decide if it tries again or if you Conservare take over.", cta: "View error" }] : []),
+    { id: "33", title: "Pix payment", phase: "Staging", ask: "Validate in staging", age: "1 h ago", detail: "14 de 14 testes passando, nenhum achado aberto. Falta you conferir o QR Code no ambiente de staging e aprovar a ida para production.", cta: "Validate staging" },
+    { id: "31", title: "Add two numbers", phase: "Refinement", ask: "Answer 2 questions", age: "8 min ago", detail: "The agent asks whether the sum accepts negative numbers and how many decimal places to show.", cta: "Answer questions" },
   ];
 }
-const PRAIL: [string, string, string][] = [["folder", "Projetos", "Todos os projetos desta máquina"], ["home", "Início e cards", "O quadro do projeto e o que espera você"], ["flag", "Sprints", "A sprint de hoje e as anteriores"], ["filecode", "Arquivos do projeto", "O código, as mudanças e o git"], ["chat", "Sessões com o agente", "Conversas com o Claude Code fora de um card"], ["book", "Conhecimento do projeto", "ADRs, regras e memórias"]];
+const PRAIL: [string, string, string][] = [["folder", "Projects", "All projects on this machine"], ["home", "Home and cards", "The project's board and what waits for you"], ["flag", "Sprints", "Today's sprint and the previous ones"], ["filecode", "Project files", "The code, the changes and git"], ["chat", "Sessions with the agent", "Conversations with Claude Code outside a card"], ["book", "Project knowledge", "ADRs, rules and memories"]];
 
 
 const TB_CSS = ".om{container:om/inline-size}.om .tb-h{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;height:64px;padding:0 20px;box-sizing:border-box;border-bottom:1px solid #2e3860;overflow:hidden;position:relative;z-index:5}.om .tb-l{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0;}.om .tb-c{flex:1 1 200px;min-width:38px;max-width:420px;margin:0 auto}.om .tb-r{display:flex;align-items:center;gap:8px;flex:none}.om .tb-tabs{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}.om .tb-tab{flex:none}.om .tb-search-t{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}.om .tb-i{display:inline-flex;align-items:center;justify-content:center;flex:none}@container om (max-width:1040px){.om .tb-doc-t,.om .tb-kbd{display:none}.om .tb-c{flex:0 1 260px}.om .tb-doc{padding:0!important;width:36px;justify-content:center}.om .tb-tab-t{max-width:90px!important}}@container om (max-width:940px){.om .tb-search-t{display:none}.om .tb-c{flex:0 0 38px;margin:0 0 0 auto}.om .tb-search{padding:0!important;justify-content:center}.om .tb-sw-t{display:none!important}}@container om (max-width:860px){.om .tb-tab-t{display:none!important}.om .tb-logo-t{display:none!important}.om .tb-tab{padding:0 8px!important}.om .tb-sw{padding:0 4px!important}}@container om (max-width:720px){.om .tb-search-t{display:none}.om .tb-c{flex:0 0 38px;margin:0 0 0 auto}.om .tb-search{padding:0!important;justify-content:center}.om .tb-h{padding:0 12px;gap:6px}.om .tb-tabs .tb-tab:not(.tb-tab-on){display:none}}@container om (max-width:520px){.om .tb-tabs,.om .tb-div{display:none}}";
@@ -440,26 +440,26 @@ function TopBar({ mono, say, open, onOpen, project, badge, tabs = [], homeOn = t
         </span>
         {isP && <>
           <span className="tb-div" aria-hidden="true" style={{ width: 1, height: 20, background: C.line2, margin: "0 4px", flex: "none" }} />
-          <div role="button" {...press(() => say("Abre o menu do projeto: trocar, abrir no editor, esquecer"))} className="tb-sw" aria-label={"Projeto " + project} style={{ ...flat, gap: 8, height: 36, padding: "0 10px 0 6px", borderRadius: 10, color: C.text, fontWeight: 600, fontSize: 13.5, flex: "none" }}>
+          <div role="button" {...press(() => say("Opens the project menu: switch, open in editor, forget"))} className="tb-sw" aria-label={"Project " + project} style={{ ...flat, gap: 8, height: 36, padding: "0 10px 0 6px", borderRadius: 10, color: C.text, fontWeight: 600, fontSize: 13.5, flex: "none" }}>
             <span style={{ width: 24, height: 24, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 10.5, fontWeight: 700, color: "#fff", background: C.violet2, flex: "none" }}>{badge || project.slice(0, 2).toUpperCase()}</span>
             <span className="tb-sw-t">{project}</span><Ico n="chevdown" s={14} />
           </div>
           <div className="tb-tabs" role="tablist" aria-label="Abas">
-            <div className={"tb-tab" + (homeOn ? " tb-tab-on" : "")} role="tab" aria-selected={homeOn} {...press(() => say("Vai para Início"))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: homeOn ? C.text : C.muted, fontWeight: homeOn ? 600 : 400, background: homeOn ? C.raised : "transparent" }}><Ico n="home" s={14} /><span className="tb-tab-t">Início</span></div>
-            {tabs.map((t) => <div key={t.id} className={"tb-tab" + (t.on ? " tb-tab-on" : "")} role="tab" aria-selected={!!t.on} {...press(() => say("Abre o card " + t.id))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: t.on ? C.text : C.muted, fontWeight: t.on ? 600 : 400, background: t.on ? C.raised : "transparent", overflow: "hidden" }}>
+            <div className={"tb-tab" + (homeOn ? " tb-tab-on" : "")} role="tab" aria-selected={homeOn} {...press(() => say("Go to Home"))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: homeOn ? C.text : C.muted, fontWeight: homeOn ? 600 : 400, background: homeOn ? C.raised : "transparent" }}><Ico n="home" s={14} /><span className="tb-tab-t">Home</span></div>
+            {tabs.map((t) => <div key={t.id} className={"tb-tab" + (t.on ? " tb-tab-on" : "")} role="tab" aria-selected={!!t.on} {...press(() => say("Opens o card " + t.id))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: t.on ? C.text : C.muted, fontWeight: t.on ? 600 : 400, background: t.on ? C.raised : "transparent", overflow: "hidden" }}>
               <span style={{ width: 7, height: 7, borderRadius: 4, background: t.dot, flex: "none" }} /><span style={{ fontFamily: mono, fontSize: 12, flex: "none" }}>{t.id}</span><span className="tb-tab-t om-ell" style={{ maxWidth: 130 }}>{t.title}</span><Ico n="x" s={12} /></div>)}
           </div>
         </>}
       </div>
       <div className="tb-c">
-        <button type="button" className="tb-search" onClick={(e) => { e.stopPropagation(); say("Abre a paleta ⌘K"); }} aria-label="Buscar (⌘K)" style={{ width: "100%", height: 38, borderRadius: 12, border: "1px solid " + C.line2, background: C.rail, color: C.faint, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", fontSize: 13, boxSizing: "border-box", cursor: "pointer" }}>
-          <Ico n="search" s={16} /><span className="tb-search-t">{isP ? "Buscar card, arquivo ou ação" : "Buscar projeto, card ou ação"}</span><span className="tb-kbd" style={{ marginLeft: "auto", fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", flex: "none" }}>⌘K</span>
+        <button type="button" className="tb-search" onClick={(e) => { e.stopPropagation(); say("Opens the ⌘K palette"); }} aria-label="Search (⌘K)" style={{ width: "100%", height: 38, borderRadius: 12, border: "1px solid " + C.line2, background: C.rail, color: C.faint, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", fontSize: 13, boxSizing: "border-box", cursor: "pointer" }}>
+          <Ico n="search" s={16} /><span className="tb-search-t">{isP ? "Search card, file or action" : "Search project, card, or action"}</span><span className="tb-kbd" style={{ marginLeft: "auto", fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", flex: "none" }}>⌘K</span>
         </button>
       </div>
       <div className="tb-r">
-        {isP && <div role="button" {...press(() => say("Abre a saúde do projeto"))} className="tb-doc" aria-label={doctor === "bad" ? "Doctor: 1 pendência" : doctor === "setup" ? "Doctor: lendo o código" : "Doctor em dia"} style={{ ...flat, gap: 8, height: 36, padding: "0 14px", borderRadius: 18, border: "1px solid " + C.line, color: C.text2, fontSize: 12.5, fontWeight: 550, whiteSpace: "nowrap", flex: "none" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: dTone, flex: "none" }} /><span className="tb-doc-t">{doctor === "bad" ? "1 pendência" : doctor === "setup" ? "Preparando" : "Doctor em dia"}</span></div>}
-        {ib("bell", "Notificações")}{ib("gear", "Configurações")}
-        <button type="button" className="om-av" aria-label="Seu perfil: Wellintton Lisboa" title="Wellintton Lisboa" onClick={(e) => { e.stopPropagation(); onOpen(""); say("Abre Configurações › Perfil"); }}>WL</button>
+        {isP && <div role="button" {...press(() => say("Opens project health"))} className="tb-doc" aria-label={doctor === "bad" ? "Doctor: 1 pending item" : doctor === "setup" ? "Doctor: reading the code" : "Doctor up to date"} style={{ ...flat, gap: 8, height: 36, padding: "0 14px", borderRadius: 18, border: "1px solid " + C.line, color: C.text2, fontSize: 12.5, fontWeight: 550, whiteSpace: "nowrap", flex: "none" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: dTone, flex: "none" }} /><span className="tb-doc-t">{doctor === "bad" ? "1 pending item" : doctor === "setup" ? "Preparing" : "Doctor up to date"}</span></div>}
+        {ib("bell", "Notifications")}{ib("gear", "Settings")}
+        <button type="button" className="om-av" aria-label="Your profile: Wellintton Lisboa" title="Wellintton Lisboa" onClick={(e) => { e.stopPropagation(); onOpen(""); say("Opens Settings › Profile"); }}>WL</button>
       </div>
     </header>
   );
@@ -469,18 +469,18 @@ const SU_CSS = ".om .su{list-style:none;margin:0;padding:0;display:grid;grid-tem
 function SetupSteps({ scn, say, mono }: { scn: "ligar" | "semclaude" | "setup" | "pronto"; say: (m: string) => void; mono: string }) {
   const now = scn === "pronto" ? 4 : scn === "setup" ? 1 : 0;
   const S: { ic: string; t: string; d: string; cta: string; done: string; next: string }[] = [
-    { ic: "bot", t: "Ligar ao Claude Code", d: scn === "semclaude" ? "O Claude Code não está instalado nesta máquina. Instale com: curl -fsSL https://claude.ai/install.sh | bash" : "Cria o CLAUDE.md e a pasta .claude/ com as skills, os subagentes e as permissões do fluxo.", cta: scn === "semclaude" ? "Verificar de novo" : "Ligar ao Claude Code", done: "CLAUDE.md e .claude/ criados", next: "criar o CLAUDE.md" },
-    { ic: "sparkle", t: "Analisar o projeto", d: scn === "setup" ? "A skill init está lendo o código e preenche o AGENTS.md e o .orch/context/. Leva alguns minutos." : "Preenche o AGENTS.md (arquitetura, convenções) para os agentes entenderem o projeto antes de escrever.", cta: "Ver o que está lendo", done: "AGENTS.md e contexto prontos", next: "ler o código" },
-    { ic: "pulse", t: "Conferir a saúde", d: "O doctor confere git, arquivos do Orch Studio e o contexto. Pendências obrigatórias travam os agentes.", cta: "Rodar o doctor", done: "Doctor em dia", next: "rodar o doctor" },
-    { ic: "rocket", t: "Pronto para os agentes", d: "Cards e sessões liberados. O primeiro card pode começar pelo refinamento.", cta: "Criar o primeiro card", done: "Cards e sessões liberados", next: "criar o primeiro card" },
+    { ic: "bot", t: "Link to Claude Code", d: scn === "semclaude" ? "Claude Code is not installed on this machine. Install with: curl -fsSL https://claude.ai/install.sh | bash" : "Creates CLAUDE.md and the .claude/ folder with the flow's skills, subagents and permissions.", cta: scn === "semclaude" ? "Check again" : "Link to Claude Code", done: "CLAUDE.md and .claude/ created", next: "create CLAUDE.md" },
+    { ic: "sparkle", t: "Analyze the project", d: scn === "setup" ? "The init skill is reading the code and filling AGENTS.md and .orch/context/. This takes a few minutes." : "Fills AGENTS.md (architecture, conventions) so agents understand the project before coding.", cta: "See what it is reading", done: "AGENTS.md and context ready", next: "read the code" },
+    { ic: "pulse", t: "Check health", d: "Doctor checks git, Orch Studio files, and context. Required pending items block agents.", cta: "Run Doctor", done: "Doctor up to date", next: "run Doctor" },
+    { ic: "rocket", t: "Ready for agents", d: "Cards and sessions unlocked. The first card can start with refinement.", cta: "Create the first card", done: "Cards and sessions unlocked", next: "create the first card" },
   ];
   return (
-    <section aria-label="Preparar o projeto" style={{ ...panel, padding: "20px 20px 22px", display: "flex", flexDirection: "column", gap: 18 }}>
+    <section aria-label="Preparar o project" style={{ ...panel, padding: "20px 20px 22px", display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 300px", minWidth: 0 }}><div style={{ ...ttl, fontSize: 16 }}>{scn === "pronto" ? "Projeto pronto para os agentes" : scn === "semclaude" ? "Falta o Claude Code" : scn === "setup" ? "Preparando o projeto · lendo o código" : "Preparar o projeto para os agentes"}</div><div style={{ fontSize: 12.5, color: C.muted }}>{scn === "pronto" ? "Tudo certo. O quadro abaixo já aceita cards e sessões." : "Quatro etapas. Enquanto isso, cards e sessões esperam; o resto do studio funciona."}</div></div>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 9px", borderRadius: 12, border: "1px solid " + (scn === "semclaude" ? "#f8717150" : scn === "pronto" ? "#4ade8048" : scn === "setup" ? "#60a5fa50" : "#3a4570"), color: scn === "semclaude" ? "#fca5a5" : scn === "pronto" ? C.okInk : scn === "setup" ? C.agentInk : C.text2, fontSize: 12, fontWeight: 550 }}><span className={scn === "setup" ? "om-pulse" : ""} style={{ width: 7, height: 7, borderRadius: 4, background: scn === "semclaude" ? C.bad : scn === "pronto" ? C.ok : scn === "setup" ? C.agent : "#8a93b8" }} />{scn === "pronto" ? "4 de 4" : scn === "setup" ? "etapa 2 de 4" : "etapa 1 de 4"}</span>
+        <div style={{ flex: "1 1 300px", minWidth: 0 }}><div style={{ ...ttl, fontSize: 16 }}>{scn === "pronto" ? "Project ready for agents" : scn === "semclaude" ? "Claude Code is missing" : scn === "setup" ? "Preparing project · reading code" : "Prepare the project for agents"}</div><div style={{ fontSize: 12.5, color: C.muted }}>{scn === "pronto" ? "All set. The board below already accepts cards and sessions." : "Four stages. Meanwhile cards and sessions wait; the rest of the studio still works."}</div></div>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 9px", borderRadius: 12, border: "1px solid " + (scn === "semclaude" ? "#f8717150" : scn === "pronto" ? "#4ade8048" : scn === "setup" ? "#60a5fa50" : "#3a4570"), color: scn === "semclaude" ? "#fca5a5" : scn === "pronto" ? C.okInk : scn === "setup" ? C.agentInk : C.text2, fontSize: 12, fontWeight: 550 }}><span className={scn === "setup" ? "om-pulse" : ""} style={{ width: 7, height: 7, borderRadius: 4, background: scn === "semclaude" ? C.bad : scn === "pronto" ? C.ok : scn === "setup" ? C.agent : "#8a93b8" }} />{scn === "pronto" ? "4 of 4" : scn === "setup" ? "stage 2 of 4" : "etapa 1 de 4"}</span>
       </div>
-      <ol className="su" aria-label="Etapas do preparo">
+      <ol className="su" aria-label="Setup stages">
         {S.map((st, i) => { const state = scn === "semclaude" && i === 0 ? "bad" : i < now ? "done" : i === now ? "now" : "next"; return (
           <li key={st.t} className="su-i" data-state={state} aria-current={state === "now" || state === "bad" ? "step" : undefined}>
             <div className="su-head">
@@ -488,15 +488,15 @@ function SetupSteps({ scn, say, mono }: { scn: "ligar" | "semclaude" | "setup" |
               {i < S.length - 1 && <span className="su-line" aria-hidden="true"><span style={{ width: i < now ? "100%" : "0%" }} /></span>}
             </div>
             <div className="su-card">
-              <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase", color: state === "done" ? C.okInk : state === "bad" ? "#fca5a5" : state === "now" ? C.text2 : C.faint }}>Etapa {i + 1}{state === "done" ? " · feita" : state === "bad" ? " · travada" : state === "now" ? (scn === "setup" ? " · rodando" : " · agora") : ""}</div>
+              <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase", color: state === "done" ? C.okInk : state === "bad" ? "#fca5a5" : state === "now" ? C.text2 : C.faint }}>Etapa {i + 1}{state === "done" ? " · done" : state === "bad" ? " · stuck" : state === "now" ? (scn === "setup" ? " · running" : " · now") : ""}</div>
               <div style={{ ...ttl, fontSize: 15 }}>{st.t}</div>
               <div style={{ fontSize: 12.5, color: C.muted, lineHeight: 1.45 }}>{st.d}</div>
               {state === "now" && scn === "setup" && i === 1 && <div style={{ fontFamily: mono, fontSize: 11.5, color: C.text2, background: C.bg, border: "1px solid " + C.line, borderRadius: 10, padding: "8px 10px", lineHeight: 1.6 }}>{"16:11  escreveu .orch/context/stack.md\n16:12  lendo testes…"}</div>}
               <div className="su-act">
                 {state === "now" || state === "bad" ? <>
                   <button type="button" className="om-b" onClick={() => say(st.cta)} style={bs("linear-gradient(135deg,#7c4dff,#6a5cff)", "#fff", { height: 34, justifyContent: "center" })}>{st.cta}</button>
-                  {state === "bad" && <button type="button" className="om-b" onClick={() => say("Comando copiado")} style={bs("transparent", C.text, { height: 34, border: "1px solid " + C.line2 })}>Copiar comando</button>}
-                  {state === "now" && scn === "setup" && i === 1 && <button type="button" className="om-b" onClick={() => say("Para a análise")} style={bs("transparent", C.text, { height: 34, border: "1px solid " + C.line2 })}>Parar</button>}
+                  {state === "bad" && <button type="button" className="om-b" onClick={() => say("Command copied")} style={bs("transparent", C.text, { height: 34, border: "1px solid " + C.line2 })}>Copiar comando</button>}
+                  {state === "now" && scn === "setup" && i === 1 && <button type="button" className="om-b" onClick={() => say("Stop analysis")} style={bs("transparent", C.text, { height: 34, border: "1px solid " + C.line2 })}>Parar</button>}
                 </> : state === "done" ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, color: C.okInk }}><Ico n="check" s={14} c={C.okInk} />{st.done}</span> : <span style={{ fontSize: 12.5, color: C.faint }}>Depois: {st.next}</span>}
               </div>
             </div>
@@ -525,7 +525,7 @@ function ProjectMockup() {
   const [toast, setToast] = useState("");
   useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(""), 2200); return () => clearTimeout(t); }, [toast]);
   const say = (m: string) => setToast(m);
-  const pick = (v: PScn) => { setScn(v); setOpenDec(v === "decisoes" ? "33" : v === "erro" ? "32" : null); setTop(""); };
+  const pick = (v: PScn) => { setScn(v); setOpenDec(v === "decisoes" ? "33" : v === "error" ? "32" : null); setTop(""); };
   const cards = pcards(scn);
   const decs = pdecs(scn);
   const loading = scn === "carregando";
@@ -541,7 +541,7 @@ function ProjectMockup() {
   const shownCards = cards.filter((c) => (tf === "all" || c.type === tf) && (!onlyYou || kind(c) === "you" || kind(c) === "bad") && (!q || (c.id + " " + c.title).toLowerCase().includes(q.toLowerCase())));
   const ibtn = (k: "bell" | "gear", label: string, icon: string) => (
     <button type="button" className={"om-ib" + (k === "gear" ? " om-gear" : "") + (top === k ? " om-on" : "")} data-state={top === k ? "open" : "closed"} data-tip={label} aria-label={label} aria-haspopup="dialog" aria-expanded={top === k}
-            onClick={(e) => { e.stopPropagation(); setTop(top === k ? "" : k); say(k === "bell" ? "Abre as notificações" : "Abre as configurações do projeto"); }}>
+            onClick={(e) => { e.stopPropagation(); setTop(top === k ? "" : k); say(k === "bell" ? "Opens notifications" : "Opens project settings"); }}>
       <Ico n={icon} s={20} force={top === k ? "#4338ca" : undefined} />{k === "bell" && waiting > 0 && <span className="om-dot-you" style={{ position: "absolute", top: 5, right: 6, width: 8, height: 8, borderRadius: 4, background: C.you, boxShadow: "0 0 0 2px " + C.bg }} />}
     </button>
   );
@@ -554,13 +554,13 @@ function ProjectMockup() {
   );
   const kcard = (c: PCard, src = false) => {
     const k = kind(c);
-    const st = k === "you" ? <span className="kb-need"><Ico n="hand" s={11} />Precisa de você</span> : k === "bad" ? <span className="kb-need kb-bad"><Ico n="alert" s={11} />Com erro</span> : k === "agent" ? <span className="om-pulse" style={{ width: 7, height: 7, borderRadius: 4, background: C.agent, flex: "none" }} /> : <span style={{ width: 7, height: 7, borderRadius: 4, background: KIND_C[k], flex: "none" }} />;
+    const st = k === "you" ? <span className="kb-need"><Ico n="hand" s={11} />Needs you</span> : k === "bad" ? <span className="kb-need kb-bad"><Ico n="alert" s={11} />With error</span> : k === "agent" ? <span className="om-pulse" style={{ width: 7, height: 7, borderRadius: 4, background: C.agent, flex: "none" }} /> : <span style={{ width: 7, height: 7, borderRadius: 4, background: KIND_C[k], flex: "none" }} />;
     return (
-      <article key={c.id} className={"kb-card" + (src ? " kb-src" : "")} tabIndex={0} aria-label={"Card " + c.id + ": " + c.title} style={{ ["--st"]: KIND_C[k] } as CSSProperties} onClick={() => say("Abre /p/orch-demo-75593e/c/" + c.id + (c.col === "agent" ? "/live" : ""))} onKeyDown={(e: KeyboardEvent<HTMLElement>) => { if (e.key === "Enter") say("Abre o card " + c.id); }}>
+      <article key={c.id} className={"kb-card" + (src ? " kb-src" : "")} tabIndex={0} aria-label={"Card " + c.id + ": " + c.title} style={{ ["--st"]: KIND_C[k] } as CSSProperties} onClick={() => say("Opens /p/orch-demo-75593e/c/" + c.id + (c.col === "agent" ? "/live" : ""))} onKeyDown={(e: KeyboardEvent<HTMLElement>) => { if (e.key === "Enter") say("Opens o card " + c.id); }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, height: 22, fontSize: 12, flex: "none" }}>
           <TypeChip type={c.type} />
           <span style={{ fontFamily: mono, color: C.text2 }}>{c.id}</span>
-          {c.col === "agent" ? <span className="kb-ag" title="Agente trabalhando" style={{ marginLeft: "auto" }}><Ico n="bot" s={13} /></span> : <span className="kb-av" title={WHO[c.id] === "AD" ? "Ana Dev" : "Wellintton"} style={{ marginLeft: "auto" }}>{WHO[c.id] || "WL"}</span>}
+          {c.col === "agent" ? <span className="kb-ag" title="Agent working" style={{ marginLeft: "auto" }}><Ico n="bot" s={13} /></span> : <span className="kb-av" title={WHO[c.id] === "AD" ? "Ana Dev" : "Wellintton"} style={{ marginLeft: "auto" }}>{WHO[c.id] || "WL"}</span>}
         </div>
         <div className="kb-ttl" title={c.title}>{c.title}</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: "none" }}>
@@ -568,10 +568,10 @@ function ProjectMockup() {
           <div title={c.status} style={{ display: "flex", alignItems: "center", gap: 7, height: 20, minWidth: 0, fontSize: 12, color: KIND_INK[k] }}>{st}<span className="om-ell" style={{ minWidth: 0 }}>{c.status}</span></div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "50px 30px minmax(0, 1fr) auto", columnGap: 8, alignItems: "center", borderTop: "1px solid " + C.line, paddingTop: 7, marginTop: "auto", fontSize: 12, color: C.muted, flex: "none" }}>
-          <span title="Testes" style={{ display: "inline-flex", gap: 4, alignItems: "center", color: c.tests && c.tests[0] === c.tests[1] ? C.okInk : C.muted }}><Ico n="testtube" s={13} />{c.tests ? c.tests[0] + "/" + c.tests[1] : "–"}</span>
-          <span title="Critérios de aceite" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Ico n="target" s={13} />{c.criteria || "–"}</span>
-          <span className="om-ell om-n" title={"Última atividade: " + c.when} style={{ color: C.faint }}>{c.when.replace("há ", "").replace(" dias", " d").replace(" dia", " d")}</span>
-          <span className="om-n" title="Custo de IA" style={{ whiteSpace: "nowrap", minWidth: 52, textAlign: "right" }}>{usd(c.cost)}</span>
+          <span title="Tests" style={{ display: "inline-flex", gap: 4, alignItems: "center", color: c.tests && c.tests[0] === c.tests[1] ? C.okInk : C.muted }}><Ico n="testtube" s={13} />{c.tests ? c.tests[0] + "/" + c.tests[1] : "–"}</span>
+          <span title="Acceptance criteria" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Ico n="target" s={13} />{c.criteria || "–"}</span>
+          <span className="om-ell om-n" title={"Last activity: " + c.when} style={{ color: C.faint }}>{c.when.replace("", "").replace(" dias", " d").replace(" dia", " d")}</span>
+          <span className="om-n" title="AI cost" style={{ whiteSpace: "nowrap", minWidth: 52, textAlign: "right" }}>{usd(c.cost)}</span>
         </div>
       </article>
     );
@@ -598,8 +598,8 @@ function ProjectMockup() {
         </div>
         {open && <div id={"pj-dec-" + d.id} className="om-dec-detail" style={{ paddingLeft: 82 }}>
           <span style={{ flex: "1 1 320px", fontSize: 13, color: C.text2 }}>{d.detail}</span>
-          <button type="button" className="om-b" onClick={() => say("Abre o card " + d.id + " na etapa " + d.phase)} style={bs(C.you, "#1a1206", { height: 36 })}>{d.cta}</button>
-          <button type="button" className="om-b" onClick={() => say("Abre o card " + d.id)} style={bs("transparent", C.text, { height: 36, border: "1px solid " + C.line2 })}>Abrir card</button>
+          <button type="button" className="om-b" onClick={() => say("Opens o card " + d.id + " na etapa " + d.phase)} style={bs(C.you, "#1a1206", { height: 36 })}>{d.cta}</button>
+          <button type="button" className="om-b" onClick={() => say("Opens o card " + d.id)} style={bs("transparent", C.text, { height: 36, border: "1px solid " + C.line2 })}>Abrir card</button>
         </div>}
       </div>
     );
@@ -612,45 +612,45 @@ function ProjectMockup() {
     <div>
       <style>{CSS + PJ_CSS + TB_CSS + SU_CSS + KB_CSS}</style>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginBottom: 12 }}>
-        <Segmented<PScn> options={[{ value: "decisoes", label: "Com decisões" }, { value: "agentes", label: "Agentes rodando" }, { value: "emdia", label: "Tudo em dia" }, { value: "erro", label: "Com erro no card" }, { value: "ligar", label: "Preparando: ligar" }, { value: "semclaude", label: "Preparando: sem Claude Code" }, { value: "setup", label: "Preparando: analisando" }, { value: "pronto", label: "Preparando: pronto" }, { value: "doctor", label: "Doctor parado" }, { value: "carregando", label: "Carregando" }]} value={scn} onChange={pick} />
+        <Segmented<PScn> options={[{ value: "decisoes", label: "With decisions" }, { value: "agentes", label: "Agents running" }, { value: "emdia", label: "All caught up" }, { value: "error", label: "With error on card" }, { value: "ligar", label: "Preparing: connect" }, { value: "semclaude", label: "Preparing: no Claude Code" }, { value: "setup", label: "Preparing: analyzing" }, { value: "pronto", label: "Preparing: ready" }, { value: "doctor", label: "Doctor blocked" }, { value: "carregando", label: "Loading" }]} value={scn} onChange={pick} />
       </div>
-      <div style={{ fontSize: 12.5, color: theme.text.tertiary, marginBottom: 10 }}>Cards 31 a 35 e a Sprint 1 vêm do banco do orch-demo (leitura). Fases, tempos, testes e custos são ilustrativos.</div>
+      <div style={{ fontSize: 12.5, color: theme.text.tertiary, marginBottom: 10 }}>Cards 31 to 35 and Sprint 1 come from the orchid bank (reading). Phases, times, tests and costs are illustrative.</div>
       <div className="om" onClick={() => setTop("")} style={{ position: "relative", background: "radial-gradient(60% 35% at 85% -8%, #8b7bff26, transparent)," + C.bg, color: C.text, border: "1px solid " + C.line, borderRadius: 18, overflow: "hidden", colorScheme: "dark", fontFamily: theme.font.family, fontSize: 14, lineHeight: 1.5 }}>
-        <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Abre as notificações"); if (k === "gear") say("Abre as configurações do projeto"); }} project="orch-demo" badge="OD" homeOn={true} tabs={[{ id: "33", title: "Pagamento por Pix", dot: scn === "emdia" || isSetup ? C.ok : "#8a93b8" }]} doctor={scn === "doctor" ? "bad" : isSetup && scn !== "pronto" ? "setup" : "ok"} waiting={waiting} />
+        <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Opens notifications"); if (k === "gear") say("Opens project settings"); }} project="orch-demo" badge="OD" homeOn={true} tabs={[{ id: "33", title: "Pix payment", dot: scn === "emdia" || isSetup ? C.ok : "#8a93b8" }]} doctor={scn === "doctor" ? "bad" : isSetup && scn !== "pronto" ? "setup" : "ok"} waiting={waiting} />
         <div style={{ display: "flex", alignItems: "stretch" }}>
-          <nav aria-label="Navegação principal" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
+          <nav aria-label="Main navigation" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
             {PRAIL.map(([ic, label, sub], i) => <span key={ic} className={"om-rail-item" + (i === 1 ? " om-rail-on" : "")} aria-label={label} title={label + " · " + sub} aria-current={i === 1 ? "page" : undefined}
               style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", position: "relative", cursor: "pointer", color: i === 1 ? "#fff" : C.faint, background: i === 1 ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />
               {i === 1 && waiting > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.you, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{waiting}</span>}</span>)}
-            <span className="om-rail-item" aria-label="Novo card ou sessão" title="Novo (C ou S)" style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", color: C.faint, border: "1px dashed " + C.line2 }}><Ico n="plus" s={16} /></span>
+            <span className="om-rail-item" aria-label="New card or session" title="New (C or S)" style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", color: C.faint, border: "1px dashed " + C.line2 }}><Ico n="plus" s={16} /></span>
             <span aria-hidden="true" style={{ width: 22, height: 1, background: C.line, margin: "4px 0" }} />
             <span className="om-rail-item" aria-label="Terminal" style={{ width: 36, height: 36, display: "grid", placeItems: "center", color: C.faint, position: "relative" }}><Ico n="term" s={18} /></span>
-            <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Atualização do orch: versão 2.13.0 disponível" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Abre o painel de atualização (o mesmo da home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
+            <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Orch update: version 2.13.0 available" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Opens the update panel (same as on home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
           </nav>
           <div style={{ flex: "1 1 0", minWidth: 0, padding: "22px 24px 26px", display: "flex", flexDirection: "column", gap: 20 }}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 12 }}>
               <div style={{ flex: "1 1 280px", minWidth: 0 }}>
-                <div style={{ ...lab }}>sábado, 12 de dezembro</div>
+                <div style={{ ...lab }}>Saturday, December 12</div>
                 <h2 style={{ margin: 0, fontSize: 28, fontWeight: 700, letterSpacing: "-0.025em" }}>orch-demo</h2>
                 <div style={{ fontSize: 13, color: C.muted }}>Python · JavaScript · Sprint 1 · dia 13 de 15</div>
               </div>
-              <button type="button" className="om-b" onClick={() => say("Abre o projeto no editor")} style={bs("transparent", C.text, { height: 36, border: "1px solid " + C.line2 })}><Ico n="code" s={15} />Abrir no editor</button>
-              <span style={{ display: "inline-flex" }} title={blocked ? "Espera a leitura do código terminar" : undefined}>
-                <button type="button" className="om-b" disabled={blocked} onClick={() => say("Abre o diálogo Novo card (C)")} style={bs("linear-gradient(135deg,#7c4dff,#6a5cff)", "#fff", { height: 36, borderRadius: "10px 0 0 10px", opacity: blocked ? 0.5 : 1, cursor: blocked ? "not-allowed" : "pointer" })}><Ico n="plus" s={15} />Novo card</button>
-                <button type="button" className="om-b" disabled={blocked} aria-label="Mais opções de novo" onClick={() => say("Abre o menu: card ou sessão")} style={bs("linear-gradient(135deg,#6a5cff,#5b6cff)", "#fff", { height: 36, padding: "0 9px", borderRadius: "0 10px 10px 0", borderLeft: "1px solid #ffffff33", opacity: blocked ? 0.5 : 1 })}><Ico n="chevdown" s={14} /></button>
+              <button type="button" className="om-b" onClick={() => say("Open project in editor")} style={bs("transparent", C.text, { height: 36, border: "1px solid " + C.line2 })}><Ico n="code" s={15} />Open in editor</button>
+              <span style={{ display: "inline-flex" }} title={blocked ? "Waits for the code read to finish" : undefined}>
+                <button type="button" className="om-b" disabled={blocked} onClick={() => say("Opens the New card dialog (C)")} style={bs("linear-gradient(135deg,#7c4dff,#6a5cff)", "#fff", { height: 36, borderRadius: "10px 0 0 10px", opacity: blocked ? 0.5 : 1, cursor: blocked ? "not-allowed" : "pointer" })}><Ico n="plus" s={15} />New card</button>
+                <button type="button" className="om-b" disabled={blocked} aria-label="More new options" onClick={() => say("Opens the menu: card or session")} style={bs("linear-gradient(135deg,#6a5cff,#5b6cff)", "#fff", { height: 36, padding: "0 9px", borderRadius: "0 10px 10px 0", borderLeft: "1px solid #ffffff33", opacity: blocked ? 0.5 : 1 })}><Ico n="chevdown" s={14} /></button>
               </span>
             </div>
             {scn === "doctor" ? (
               <div style={{ ...panel, padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
                 <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                   <span style={{ width: 36, height: 36, borderRadius: 10, display: "grid", placeItems: "center", background: C.raised, color: "#fca5a5", border: "1px solid #f8717150", flex: "none" }}><Ico n="alert" s={18} /></span>
-                  <div><div style={{ ...ttl, fontSize: 16 }}>O orch está parado neste projeto</div><div style={{ fontSize: 13, color: C.muted }}>1 pendência obrigatória. Os agentes voltam assim que ela for resolvida.</div></div>
+                  <div><div style={{ ...ttl, fontSize: 16 }}>The orchid is stopped in this project</div><div style={{ fontSize: 13, color: C.muted }}>1 pending request. The agents will be back as soon as she's settled.</div></div>
                 </div>
-                {[["ok", "Repositório git", "branch main, sem mudanças pendentes"], ["ok", "Claude Code ligado ao projeto", "hooks do orch instalados"], ["bad", "Arquivos do Orch Studio desatualizados", "skills e templates na 2.11; o studio está na 2.12.0"], ["warn", "Contexto do projeto com 9 dias", "recomendado reler o código; não bloqueia"]].map(([k, t, d]) => (
+                {[["ok", "git repository", "branch main, no pending changes"], ["ok", "Claude Code linked to the project", "orch hooks installed"], ["bad", "Orch Studio files out of date", "skills and templates on 2.11; studio is on 2.12.0"], ["warn", "Project context is 9 days old", "rereading the code is recommended; does not block"]].map(([k, t, d]) => (
                   <div key={t} style={{ display: "grid", gridTemplateColumns: "20px minmax(0,1fr) auto", alignItems: "center", columnGap: 10, padding: "10px 12px", borderRadius: 10, border: "1px solid " + C.line, background: C.panel2 }}>
                     <span style={{ color: k === "ok" ? C.okInk : k === "bad" ? "#fca5a5" : C.youInk, display: "grid" }}><Ico n={k === "ok" ? "check" : k === "bad" ? "x" : "alert"} s={16} /></span>
                     <span style={{ minWidth: 0 }}><span style={{ fontWeight: 600 }}>{t}</span><span style={{ display: "block", fontSize: 12, color: C.faint }}>{d}</span></span>
-                    {k === "bad" ? <button type="button" className="om-b" onClick={() => say("Roda orch doctor --fix files")} style={bs("linear-gradient(135deg," + C.violet + "," + C.violet2 + ")", "#fff", { height: 32 })}>Atualizar arquivos do Orch Studio</button> : k === "warn" ? <button type="button" className="om-b" onClick={() => say("Roda a skill init em segundo plano")} style={bs("transparent", C.text, { height: 32, border: "1px solid " + C.line2 })}>Reler o código</button> : <span />}
+                    {k === "bad" ? <button type="button" className="om-b" onClick={() => say("Roda orch doctor --fix files")} style={bs("linear-gradient(135deg," + C.violet + "," + C.violet2 + ")", "#fff", { height: 32 })}>Atualizar files do Orch Studio</button> : k === "warn" ? <button type="button" className="om-b" onClick={() => say("Roda a skill init em segundo plano")} style={bs("transparent", C.text, { height: 32, border: "1px solid " + C.line2 })}>Reload code</button> : <span />}
                   </div>
                 ))}
               </div>
@@ -658,43 +658,43 @@ function ProjectMockup() {
               {isSetup && <SetupSteps scn={scn as "ligar" | "semclaude" | "setup" | "pronto"} say={say} mono={mono} />}
               <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                 {loading ? [0, 1, 2, 3, 4].map((i) => <div key={i} className="om-skel" style={{ flex: "1 1 150px", height: 92 }} />) : <>
-                  {kpi("Precisa de você", String(waiting), waiting ? "o fluxo anda depois de cada decisão" : "nada esperando", C.you, C.you)}
-                  {kpi("Agentes trabalhando", String(agents), live.map((c) => c.id).join(", ") || "nenhum agora", C.agentInk, C.agent)}
-                  {kpi("Em homologação", String(homolog), cards.filter((c) => c.col === "homolog").map((c) => c.id).join(", ") || "nada validando", C.text, "#8a93b8")}
-                  {kpi("Entregues", String(shipped), "em produção", C.okInk, C.ok)}
-                  {kpi("Custo de IA", usd(cost), "soma dos cards deste projeto", C.text, "#8a93b8")}
+                  {kpi("Needs you", String(waiting), waiting ? "the flow moves after each decision" : "nothing waiting", C.you, C.you)}
+                  {kpi("Agents working", String(agents), live.map((c) => c.id).join(", ") || "none now", C.agentInk, C.agent)}
+                  {kpi("In staging", String(homolog), cards.filter((c) => c.col === "homolog").map((c) => c.id).join(", ") || "nothing in validation", C.text, "#8a93b8")}
+                  {kpi("Shipped", String(shipped), "in production", C.okInk, C.ok)}
+                  {kpi("AI cost", usd(cost), "sum of this project's cards", C.text, "#8a93b8")}
                 </>}
               </div>
               <div className="om-cq"><div className="om-layout om-has-side">
                 <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
-                  {decs.length > 0 && <section aria-label="Precisa de você" style={{ ...panel, overflow: "hidden" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 18px" }}><span className="om-pulse" style={{ width: 9, height: 9, borderRadius: 5, background: C.you }} /><b style={{ ...ttl }}>Precisa de você</b><span className="om-n" style={{ color: C.you, fontWeight: 700 }}>{waiting}</span><span style={{ fontSize: 12.5, color: C.faint }}>uma decisão por linha, a mais antiga primeiro</span></div>
+                  {decs.length > 0 && <section aria-label="Needs you" style={{ ...panel, overflow: "hidden" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 18px" }}><span className="om-pulse" style={{ width: 9, height: 9, borderRadius: 5, background: C.you }} /><b style={{ ...ttl }}>Needs you</b><span className="om-n" style={{ color: C.you, fontWeight: 700 }}>{waiting}</span><span style={{ fontSize: 12.5, color: C.faint }}>uma decision por linha, a mais antiga primeiro</span></div>
                     {decs.map(decRow)}
                   </section>}
                   <section aria-label="Cards" style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
                     <div className="kb-bar" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 10px" }}>
                       <b style={{ ...ttl, fontSize: 15 }}>Cards</b><span className="om-n" style={{ color: C.faint, fontSize: 13 }}>{loading ? "" : shownCards.length === cards.length ? cards.length : shownCards.length + " de " + cards.length}</span>
                       <span style={{ marginLeft: "auto" }} />
-                      {view === "quadro" && <div className="om-viewtoggle" role="group" aria-label="Agrupar por">
-                        {(["estado", "tipo"] as const).map((g) => <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)} style={{ width: "auto", padding: "0 12px", fontSize: 12.5, fontWeight: 600, background: group === g ? C.raised : "transparent", color: group === g ? C.text : C.faint }}>{g === "estado" ? "Por estado" : "Por tipo"}</button>)}
+                      {view === "quadro" && <div className="om-viewtoggle" role="group" aria-label="Group by">
+                        {(["estado", "tipo"] as const).map((g) => <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)} style={{ width: "auto", padding: "0 12px", fontSize: 12.5, fontWeight: 600, background: group === g ? C.raised : "transparent", color: group === g ? C.text : C.faint }}>{g === "estado" ? "By status" : "By type"}</button>)}
                       </div>}
-                      <div className="om-viewtoggle" role="tablist" aria-label="Visualização">
-                        {(["quadro", "lista"] as const).map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} aria-label={v === "quadro" ? "Quadro" : "Lista"} onClick={() => setView(v)} style={{ background: view === v ? C.raised : "transparent", color: view === v ? C.text : C.faint }}><Ico n={v === "quadro" ? "grid" : "list"} s={16} /></button>)}
+                      <div className="om-viewtoggle" role="tablist" aria-label="View">
+                        {(["quadro", "lista"] as const).map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} aria-label={v === "quadro" ? "Board" : "List"} onClick={() => setView(v)} style={{ background: view === v ? C.raised : "transparent", color: view === v ? C.text : C.faint }}><Ico n={v === "quadro" ? "grid" : "list"} s={16} /></button>)}
                       </div>
                     </div>
                     <div className="kb-filters" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 8px" }}>
-                      <input className="om-ctl" value={q} onChange={(e: ChangeEvent<HTMLInputElement>) => setQ(e.target.value)} placeholder="Buscar card ou ID" aria-label="Buscar card" style={{ width: 200, flex: "0 1 200px", minWidth: 120 }} />
+                      <input className="om-ctl" value={q} onChange={(e: ChangeEvent<HTMLInputElement>) => setQ(e.target.value)} placeholder="Search card or ID" aria-label="Search card" style={{ width: 200, flex: "0 1 200px", minWidth: 120 }} />
                       <div role="group" aria-label="Filtrar por tipo" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                         {(["all", "feature", "bug", "hotfix"] as const).map((t) => <button key={t} type="button" aria-pressed={tf === t} onClick={() => setTf(t)} style={fchip(tf === t)}>{t !== "all" && <Ico n={TYPE_IC[t]} s={13} />}{t === "all" ? "Todos os tipos" : t}</button>)}
                       </div>
-                      <button type="button" aria-pressed={onlyYou} onClick={() => setOnlyYou(!onlyYou)} style={fchip(onlyYou)}><Ico n="hand" s={13} />Só o que precisa de você</button>
+                      <button type="button" aria-pressed={onlyYou} onClick={() => setOnlyYou(!onlyYou)} style={fchip(onlyYou)}><Ico n="hand" s={13} />Just what you need</button>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", fontSize: 12, color: C.faint }}>
                       <div role="list" aria-label="Legenda da faixa lateral" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 14px" }}>
                         <span>Faixa do card:</span>
                         {LEGEND.map(([c, t]) => <span key={t} role="listitem" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 3, height: 12, borderRadius: 2, background: c, flex: "none" }} />{t}</span>)}
                       </div>
-                      {view === "quadro" && <button type="button" aria-pressed={drag} disabled={group !== "estado"} title={group !== "estado" ? "A simulação vale para o quadro por estado" : "Mostra como fica ao arrastar um card"} onClick={() => setDrag(!drag)} style={{ ...fchip(drag), height: 28, fontSize: 12, marginLeft: "auto", opacity: group !== "estado" ? 0.5 : 1 }}><Ico n="grip" s={13} />Simular arrasto</button>}
+                      {view === "quadro" && <button type="button" aria-pressed={drag} disabled={group !== "estado"} title={group !== "estado" ? "Simulation only applies to the board grouped by status" : "Shows what it looks like when dragging a card"} onClick={() => setDrag(!drag)} style={{ ...fchip(drag), height: 28, fontSize: 12, marginLeft: "auto", opacity: group !== "estado" ? 0.5 : 1 }}><Ico n="grip" s={13} />Simular arrasto</button>}
                     </div>
                     {loading ? <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(150px, 1fr))", gap: 10 }}>{[0, 1, 2, 3, 4].map((i) => <div key={i} className="om-skel" style={{ height: 180 }} />)}</div>
                     : view === "quadro" ? <div className="kb-scroll"><div style={{ position: "relative", display: "grid", gridAutoFlow: "column", gridAutoColumns: "256px", gap: 12, width: "max-content", alignItems: "stretch" }}>
@@ -704,18 +704,18 @@ function ProjectMockup() {
                             <span style={{ width: 8, height: 8, borderRadius: 4, background: col.color, flex: "none" }} />
                             <span className="om-ell" style={{ ...ttl, fontSize: 12.5, minWidth: 0 }}>{col.t}</span>
                             <span className="om-n kb-count">{col.cs.length}</span>
-                            {over && <span className="kb-wip" title={"Limite de " + col.wip + " cards em andamento estourado"}>WIP {col.cs.length}/{col.wip}</span>}
+                            {over && <span className="kb-wip" title={"Limit of " + col.wip + " in-progress cards exceeded"}>WIP {col.cs.length}/{col.wip}</span>}
                           </div>
                           <div className="kb-body">
-                            {drop && <div className="kb-ph"><span>Soltar aqui · o agente começa o card</span></div>}
+                            {drop && <div className="kb-ph"><span>Drop here · the agent starts the card</span></div>}
                             {col.cs.map((c) => kcard(c, !!dragSrc && dragSrc.id === c.id))}
                             {!col.cs.length && !drop && <div className="kb-empty"><span className="kb-empty-ic"><Ico n={col.ic} s={16} /></span><b style={{ fontSize: 12.5, color: C.text2 }}>{q || tf !== "all" || onlyYou ? "Nenhum card neste filtro" : col.empty}</b><span style={{ fontSize: 12, color: C.faint, maxWidth: 190 }}>{q || tf !== "all" || onlyYou ? "Ajuste a busca ou limpe os filtros." : col.hint}</span></div>}
                           </div>
                         </section>); })}
                       {dragSrc && dropIdx >= 0 && <div className="kb-ghost" aria-hidden="true" style={{ left: dropIdx * 268 + 40, top: 120 }}>{kcard(dragSrc)}</div>}
                     </div></div>
-                    : <div className="pj-list" role="table" aria-label="Cards do projeto" style={{ ...panel, overflow: "hidden" }}>
-                      <div className="pj-tr pj-th" role="row"><span role="columnheader">ID</span><span role="columnheader">Card</span><span role="columnheader">Fase</span><span role="columnheader">Situação</span><span role="columnheader" className="pj-num">Testes</span><span role="columnheader" className="pj-num">Custo</span><span role="columnheader" className="pj-num">Atualizado</span><span role="columnheader" className="pj-num">Ação</span></div>
+                    : <div className="pj-list" role="table" aria-label="Cards do project" style={{ ...panel, overflow: "hidden" }}>
+                      <div className="pj-tr pj-th" role="row"><span role="columnheader">ID</span><span role="columnheader">Card</span><span role="columnheader">Fase</span><span role="columnheader">Situation</span><span role="columnheader" className="pj-num">Testes</span><span role="columnheader" className="pj-num">Custo</span><span role="columnheader" className="pj-num">Atualizado</span><span role="columnheader" className="pj-num">Action</span></div>
                       {[...shownCards].sort((a, b) => COLS.findIndex((x) => x.k === a.col) - COLS.findIndex((x) => x.k === b.col)).map((c) => (
                         <div key={c.id} className="pj-tr pj-row" role="row" style={{ boxShadow: stripOf(tone(c)) }}>
                           <span role="cell" style={{ fontFamily: mono, fontSize: 12.5, color: C.text2 }}>{c.id}</span>
@@ -725,7 +725,7 @@ function ProjectMockup() {
                           <span role="cell" className="pj-num om-n" style={{ color: c.tests && c.tests[0] === c.tests[1] ? C.okInk : C.muted }}>{c.tests ? c.tests[0] + "/" + c.tests[1] : "–"}</span>
                           <span role="cell" className="pj-num om-n">{usd(c.cost)}</span>
                           <span role="cell" className="pj-num om-n" style={{ color: C.faint }}>{c.when}</span>
-                          <span role="cell" className="pj-num"><button type="button" className="om-b pj-act" onClick={() => say("Abre o card " + c.id)} style={kind(c) === "you" ? bs(C.you, "#1a1206", { height: 32 }) : bs("transparent", C.text, { height: 32, border: "1px solid " + C.line2 })}>{kind(c) === "you" ? "Decidir" : kind(c) === "bad" ? "Ver o erro" : c.col === "agent" ? <><span className="om-live-dot om-pulse" />Ao vivo</> : "Abrir"}</button></span>
+                          <span role="cell" className="pj-num"><button type="button" className="om-b pj-act" onClick={() => say("Opens o card " + c.id)} style={kind(c) === "you" ? bs(C.you, "#1a1206", { height: 32 }) : bs("transparent", C.text, { height: 32, border: "1px solid " + C.line2 })}>{kind(c) === "you" ? "Decidir" : kind(c) === "bad" ? "View error" : c.col === "agent" ? <><span className="om-live-dot om-pulse" />Ao vivo</> : "Open"}</button></span>
                         </div>))}
                     </div>}
                   </section>
@@ -734,20 +734,20 @@ function ProjectMockup() {
                   <section className="om-grow" style={{ ...panel, padding: 16 }}>
                     <b style={{ ...ttl, marginBottom: 8 }}>Agora</b>
                     <div className="om-scroll" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                      {loading ? <div className="om-skel" style={{ height: 60 }} /> : live.length ? live.map((c) => <div key={c.id} style={{ display: "flex", gap: 9 }}><span className="om-pulse" style={{ width: 8, height: 8, borderRadius: 4, background: C.agent, marginTop: 6, flex: "none" }} /><div style={{ minWidth: 0, fontSize: 13 }}><span style={{ fontFamily: mono, color: C.agentInk }}>{c.id}</span> {c.status}<div style={{ fontSize: 12, color: C.faint }}>rodando há {c.when}</div></div></div>)
-                        : <div style={{ fontSize: 13, color: C.muted }}>Nenhum agente rodando. Quando um card andar, a ação mais recente aparece aqui.</div>}
+                      {loading ? <div className="om-skel" style={{ height: 60 }} /> : live.length ? live.map((c) => <div key={c.id} style={{ display: "flex", gap: 9 }}><span className="om-pulse" style={{ width: 8, height: 8, borderRadius: 4, background: C.agent, marginTop: 6, flex: "none" }} /><div style={{ minWidth: 0, fontSize: 13 }}><span style={{ fontFamily: mono, color: C.agentInk }}>{c.id}</span> {c.status}<div style={{ fontSize: 12, color: C.faint }}>running for {c.when}</div></div></div>)
+                        : <div style={{ fontSize: 13, color: C.muted }}>No agents running. When a card walks, the latest action appears here.</div>}
                     </div>
                   </section>
                   <section className="om-fixed" style={{ ...panel, padding: 16 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><b style={{ ...ttl }}>Sprint 1</b><span className="om-n" style={{ fontSize: 12, color: C.faint }}>30/11 a 14/12</span></div>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: C.muted, margin: "8px 0 6px" }}><span>dia 13 de 15</span><span className="om-n">{shipped} de {cards.length} entregues</span></div>
                     <div style={{ height: 6, borderRadius: 3, background: C.raised }}><div style={{ width: (13 / 15) * 100 + "%", height: "100%", borderRadius: 3, background: "#8a93b8" }} /></div>
-                    <button type="button" onClick={() => say("Abre /p/orch-demo-75593e/sprints/1")} className="pj-link">Ver a sprint<Ico n="arrow" s={13} /></button>
+                    <button type="button" onClick={() => say("Opens /p/orch-demo-75593e/sprints/1")} className="pj-link">Ver a sprint<Ico n="arrow" s={13} /></button>
                   </section>
                   <section className="om-grow" style={{ ...panel, padding: 16 }}>
                     <b style={{ ...ttl, marginBottom: 8 }}>Atividade recente</b>
                     <div className="om-scroll" style={{ display: "flex", flexDirection: "column", gap: 9, fontSize: 12.5 }}>
-                      {[["33", "code review concluído, 14 de 14 testes", "há 1 h", C.ok], ["32", "bug aberto por Ana (S3)", "há 2 dias", "#8a93b8"], ["34", "hotfix aberto (S1)", "há 2 dias", "#8a93b8"], ["35", "rascunho criado", "há 2 dias", "#8a93b8"]].map(([id, t, w, col]) => <div key={id + t} style={{ display: "grid", gridTemplateColumns: "8px minmax(0,1fr) auto", alignItems: "center", columnGap: 8 }}><span style={{ width: 6, height: 6, borderRadius: 3, background: col }} /><span className="om-ell"><span style={{ fontFamily: mono, color: C.text2 }}>{id}</span> · {t}</span><span style={{ color: C.faint }}>{w}</span></div>)}
+                      {[["33", "code review completed, 14 de 14 testes", "1 h ago", C.ok], ["32", "bug aberto por Ana (S3)", "2 days ago", "#8a93b8"], ["34", "hotfix aberto (S1)", "2 days ago", "#8a93b8"], ["35", "rascunho criado", "2 days ago", "#8a93b8"]].map(([id, t, w, col]) => <div key={id + t} style={{ display: "grid", gridTemplateColumns: "8px minmax(0,1fr) auto", alignItems: "center", columnGap: 8 }}><span style={{ width: 6, height: 6, borderRadius: 3, background: col }} /><span className="om-ell"><span style={{ fontFamily: mono, color: C.text2 }}>{id}</span> · {t}</span><span style={{ color: C.faint }}>{w}</span></div>)}
                     </div>
                   </section>
                 </aside></div>
@@ -756,7 +756,7 @@ function ProjectMockup() {
           </div>
         </div>
         <footer style={{ display: "flex", alignItems: "center", flexWrap: "wrap", padding: "8px 20px", borderTop: "1px solid " + C.line, fontSize: 12.5, color: C.muted, background: C.rail }}>
-          <b style={{ color: C.text2, fontWeight: 600 }}>orch-demo</b>{sep}<span><span className={agents ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{agents ? agents + (agents === 1 ? " agente trabalhando" : " agentes trabalhando") : "Nenhum agente rodando"}</span>{sep}<span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.you, marginRight: 6 }} /><span style={{ color: C.youInk }}>{waiting}</span> {waiting === 1 ? "decisão espera você" : "decisões esperam você"}</span>
+          <b style={{ color: C.text2, fontWeight: 600 }}>orch-demo</b>{sep}<span><span className={agents ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{agents ? agents + (agents === 1 ? "agent working" : " agentes trabalhando") : "No agent running"}</span>{sep}<span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.you, marginRight: 6 }} /><span style={{ color: C.youInk }}>{waiting}</span> {waiting === 1 ? "decision waiting for you" : "decisions waiting for you"}</span>
           <span style={{ marginLeft: "auto", fontFamily: mono, color: C.faint }}>orch 2.12.0</span>
         </footer>
         {toast && <div role="status" style={{ position: "absolute", right: 16, bottom: 46, padding: "8px 12px", borderRadius: 10, background: C.raised, border: "1px solid " + C.line2, fontSize: 12.5, color: C.text, boxShadow: "0 10px 30px -10px #000" }}>{toast}</div>}
@@ -771,145 +771,145 @@ const PJ_CSS = ".om .pj-switch{display:inline-flex;align-items:center;gap:8px;he
 
 export default function App() {
   return (
-    <Page title="Orch Studio · Inventário de telas, splash e tela do projeto" width="wide" summary="Todas as telas e rotas do app em ordem de fluxo, a abertura animada do studio e a proposta da tela do projeto, com o mesmo sistema visual da home aprovada.">
-      <Callout lead="Como ler">Primeiro o mapa das telas e a ordem recomendada do redesign. Depois a splash, que é a primeira coisa do fluxo, e a tela do projeto, onde você cai ao clicar num projeto da home. As duas usam os tokens, os ícones Lucide e os critérios de cor da home.</Callout>
-      <TableOfContents items={[{ label: "Inventário de telas e rotas", id: "inventario" }, { label: "Ordem do redesign", id: "ordem" }, { label: "Cores por significado", id: "cores" }, { label: "Splash", id: "splash" }, { label: "Tela do projeto", id: "projeto" }, { label: "Quadro de cards", id: "quadro" }, { label: "Diagnóstico da tela atual", id: "diag" }, { label: "Estados", id: "estados" }, { label: "Componentes", id: "componentes" }, { label: "Dados e endpoints", id: "dados" }, { label: "Próximos passos", id: "proximos" }]} />
-      <Section heading="Inventário de telas e rotas" id="inventario">
-        <Text>Lido de web/src/ui (router.tsx, App.tsx, pages/ e components/) no Mac, só leitura. O roteador é próprio: o endereço é o estado da tela. Linhas contadas com wc -l.</Text>
-        <Table columns={["#", "Tela", "Rota", "Arquivo (linhas)", "Para que serve", "Dados"]} rows={[
-          ["0", "Splash e chave da sessão", "antes do app", "main.tsx", "Hoje só existe o aviso sem chave (texto simples). Proposta: abertura animada com as etapas reais.", "#token= do link, /api/session, /api/projects"],
-          ["1", "Projetos (home)", "/", "pages/Projects.tsx (432)", "Todos os projetos da máquina. Redesenhada e aprovada.", "/api/projects, /summary e /health por projeto, /api/profile"],
-          ["2", "Início do projeto", "/p/:pid", "pages/Home.tsx (472), board.tsx (334), kpi.tsx (55)", "KPIs, Precisa de você e quadro de 5 colunas.", "/api/projects/:pid/cards e stream SSE"],
-          ["2a", "Novo card (diálogo)", "/p/:pid/new?sprint=", "Home.tsx · NewCardDialog", "Tipo, tamanho, sprint e anexos do card novo.", "POST de criação do card"],
-          ["2b", "Doctor bloqueando", "qualquer /p/:pid com health.ok falso", "components/health.tsx (214)", "Substitui a tela do projeto até resolver as pendências.", "/api/projects/:pid/health"],
-          ["2c", "Preparar projeto (fundido no estado Preparando)", "dentro do Início", "components/project-setup.tsx (73)", "Stepper de 4 etapas: ligar, analisar, conferir e pronto.", "health e status da preparação"],
-          ["3", "Card · jornada", "/p/:pid/c/:card/:tela?step=", "CardPage.tsx (264), screens.tsx (606), Refine.tsx (305), journey.tsx (53)", "As 7 telas da jornada: refinamento, planejamento, prompts, implementação, qualidade, homologação e produção.", "/cards/:card e SSE"],
-          ["4", "Agente ao vivo", "/p/:pid/c/:card/live", "pages/Live.tsx (301)", "O agente em tempo real: mensagens, ferramentas e arquivos.", "live do card e SSE"],
-          ["5", "Revisão", "/p/:pid/c/:card/review?s=&layer=&file=", "pages/Review.tsx (676)", "Visão geral, revisão guiada, testes, achados, histórico e custos.", "/cards/:card"],
-          ["6", "Sprints", "/p/:pid/sprints[/:id]", "Sprints.tsx (229), components/sprints.tsx (277)", "A sprint atual e as anteriores.", "sprints.json e o índice do projeto"],
-          ["7", "Arquivos e git", "/p/:pid/files?path= ou ?panel=git", "Files.tsx (146), git.tsx (295), diff.tsx (113), commit.tsx (97)", "Árvore, código, mudanças, commits.", "files, git e SSE"],
-          ["8", "Sessões", "/p/:pid/sessions[/:id]", "Sessions.tsx (329), chat.tsx (201)", "Conversa com o agente sem card, com arquivos e diff ao lado.", "sessões e SSE"],
-          ["9", "Conhecimento", "/p/:pid/knowledge?tab=", "pages/Knowledge.tsx (353)", "ADRs, regras e memórias que o Claude Code carrega.", "/knowledge"],
-          ["10", "Terminal", "/terminal?view=journal&term=", "pages/Terminal.tsx (582)", "Shells e Claude Code em abas, e o diário.", "/api/terminals"],
-          ["M", "Paleta ⌘K", "sobreposta", "components/shell.tsx (446)", "Busca de card, projeto e ação.", "store em memória"],
-          ["M", "Configurações", "sobreposta", "shell.tsx · SettingsDialog, profile.tsx (151), models.tsx (163)", "Perfil, interface, modelos e fluxo; Saúde também mora aqui.", "/api/profile e modelos"],
-          ["M", "Sobre e atualização", "sobreposta", "components/update.tsx (236)", "Versão, novidades e instalar a nova.", "/api/update e /api/update/job"],
-          ["M", "Notificações, Novo, detalhes do card", "sobrepostas", "notifications.tsx (102), new-menu.tsx (132), board.tsx · CardDetails", "Avisos, menu Novo (C e S) e o popover do ⋯ do card.", "store"],
-          ["E", "Projeto não encontrado", "/p/:pid inválido", "App.tsx", "Estado vazio com Ver projetos.", "nenhum"],
+    <Page title="Orchid Studio \u00b7 Inventory of screens, splash and project screen" width="wide" summary="Todas as telas e rotas do app em ordem de fluxo, a abertura animada do studio e a proposta da tela do project, com o mesmo sistema visual da home aprovada.">
+      <Callout lead="How to read">First the screen map and the recommended order of the redesign. Then the splash, which is the first thing of the flow, and the screen of the project, where you land by clicking on a home project. Both use tokens, Lucide icons, and home color criteria.</Callout>
+      <TableOfContents items={[{ label: "Inventory of screens and routes", id: "inventario" }, { label: "Ordem do redesign", id: "ordem" }, { label: "Cores por significado", id: "cores" }, { label: "Splash", id: "splash" }, { label: "Tela do project", id: "project" }, { label: "Quadro de cards", id: "quadro" }, { label: "Current screen diagnosis", id: "diag" }, { label: "Estados", id: "estados" }, { label: "Componentes", id: "componentes" }, { label: "Dados e endpoints", id: "dados" }, { label: "Next steps", id: "proximos" }]} />
+      <Section heading="Inventory of screens and routes" id="inventario">
+        <Text>Read web/src/ui (router.tsx, App.tsx, pages/ and components/) on Mac, read only. The router is proper: the address is the state of the screen. Lines counted with wc-l.</Text>
+        <Table columns={["#", "Tela", "Rota", "File (lines)", "Para que serve", "Dados"]} rows={[
+          ["0", "Splash and session key", "before app", "main.tsx", "Today there is only partir without key (simple text). Proposal: animated opening partir the real stages.", "#token= do link, /api/session, /api/projects"],
+          ["1", "Projects (home)", "/", "pages/Projects.tsx (432)", "All machine designs. Redesigned and approved.", "/api/projects, /summary e /health por project, /api/profile"],
+          ["2", "Home do project", "/p/:pid", "pages/Home.tsx (472), board.tsx (334), kpi.tsx (55)", "KPIs, Needs you e quadro de 5 colunas.", "/api/projects/:pid/cards e stream SSE"],
+          ["2a", "New card (dialogue)", "/p/:pid/new?sprint=", "Home.tsx · NewCardDialog", "Type, size, sprint and attachments of the new card.", "Post card creation"],
+          ["2b", "Doctor bloqueando", "qualquer /p/:pid com health.ok falso", "components/health.tsx (214)", "Replace the project screen until the to-dos are resolved.", "/api/projects/:pid/health"],
+          ["2c", "Preparar project (fundido no estado Preparando)", "dentro do Home", "components/project-setup.tsx (73)", "Stepper de 4 etapas: ligar, analisar, conferir e pronto.", "health and preparation status"],
+          ["3", "Card · jornada", "/p/:pid/c/:card/:tela?step=", "CardPage.tsx (264), screens.tsx (606), Refine.tsx (305), journey.tsx (53)", "The 7 screens of the journey: refinement, planning, prompts, implementation, quality, staging and production n\u00e2o.", "/cards/:card e SSE"],
+          ["4", "Live agent", "/p/:pid/c/:card/live", "pages/Live.tsx (301)", "The agent in real time: messages, tools and files.", "live do card e SSE"],
+          ["5", "Review", "/p/:pid/c/:card/review?s=&layer=&file=", "pages/Review.tsx (676)", "Overview, guided review, tests, findings, history and costs.", "/cards/:card"],
+          ["6", "Sprints", "/p/:pid/sprints[/:id]", "Sprints.tsx (229), components/sprints.tsx (277)", "A sprint atual e as anteriores.", "sprints.json and project index"],
+          ["7", "Arquivos e git", "/p/:pid/files?path= ou ?panel=git", "Files.tsx (146), git.tsx (295), diff.tsx (113), commit.tsx (97)", "Tree, code, changes, commits.", "files, git e SSE"],
+          ["8", "Sessions", "/p/:pid/sessions[/:id]", "Sessions.tsx (329), chat.tsx (201)", "Talk to the agent without card, with files and diff next door.", "sessions and   P17  "],
+          ["9", "Knowledge", "/p/:pid/knowledge?tab=", "pages/Knowledge.tsx (353)", " P19 s, rules and memories that   P4   loads.", "/knowledge"],
+          ["10", "Terminal", "/terminal?view=journal&term=", "pages/Terminal.tsx (582)", "Shells and   P4   in tabs, and the diary.", "/api/terminals"],
+          ["M", "Paleta ⌘K", "sobreposta", "components/shell.tsx (446)", "Search card, project and action.", "store in memory"],
+          ["M", "Settings", "sobreposta", "shell.tsx · SettingsDialog, profile.tsx (151), models.tsx (163)", "Profile, interface Fotos, models and flow; primeiro Health lives here Fotos.", "/api/profile e modelos"],
+          ["M", "About and update", "sobreposta", "components/update.tsx (236)", "Version, news and install the new one.", "/api/update e /api/update/job"],
+          ["M", "Notifications, New, card details", "sobrepostas", "notifications.tsx (102), new-menu.tsx (132), board.tsx · CardDetails", "Warnings, New menu (C and S) and card Compromisso popover.", "store"],
+          ["E", "Project not found", "/p/:pid invalid", "App.tsx", "Estado vazio com Ver projects.", "none"],
         ]} />
       </Section>
       <Section heading="Ordem recomendada do redesign" id="ordem">
         <NumberedList items={[
-          "Projetos (home): feito.",
-          "Splash: proposta abaixo. É pequena e define a primeira impressão e o tratamento de erro de conexão.",
-          "Início do projeto: proposta abaixo. É onde você cai depois da home e onde nasce cada decisão.",
-          "Card · jornada (CardPage, screens, Refine): é onde as decisões são tomadas e onde há mais estilo duplicado.",
-          "Revisão: a maior tela (676 linhas), reaproveita tabela alinhada e linhas expansíveis.",
-          "Agente ao vivo: reaproveita o ponto azul pulsante e o painel Agora.",
-          "Doctor parado: aproveita o estado já desenhado aqui. Preparar projeto já está fundido na tela do projeto.",
+          "Projects (home): feito.",
+          "Splash: proposal below. It is small and defines the first impression and connection error treatment.",
+          "Project home: proposal below. It's where you land after home and where every decision is born.",
+          "Card \u00b7 journey (CardPage, screens, Refine): is where decisions are taken and where there is more duplicate style.",
+          "Review: the largest screen (676 lines), reuse aligned table and expandable lines.",
+          "Live agent: Reuse the blue pulsating point and the panel now.",
+          "Doctor still: enjoy the state already drawn here. Preparing project is already fused on the project screen.",
           "Sprints.",
-          "Modais: Novo card, Paleta, Configurações e Atualização (o painel novo da home vira o padrão).",
-          "Arquivos e git, e Sessões: telas de trabalho, com layout de IDE.",
+          "Modals: New card, Palette, Settings and Update (the new home panel becomes the default).",
+          "Files and git, and Sessions: work screens, with IDE layout.",
           "Conhecimento.",
-          "Terminal: por último, porque é quase todo conteúdo de terminal.",
+          "Terminal: lastly, because it is almost all terminal content.",
         ]} />
       </Section>
       <Section heading="Cores por significado" id="cores">
-        <Text>Uma cor por significado, que não muda com o valor. Zero continua na cor do significado. Cards de projeto e de card ficam neutros; só o estado ganha cor. A coluna Tema claro é o token para quando o app tiver tema claro; os mockups ficam sempre escuros.</Text>
-        <Table columns={["Significado", "Onde aparece", "Escuro (número e texto)", "Escuro (ponto e barra)", "Tema claro"]} rows={[
-          ["Atenção: espera você", "KPI Esperam você e Precisa de você, contador da fila, badge do rail, ponto do sino, coluna Precisa de você", "#f5c46a", "#f5a524", "#b45309"],
-          ["Concluído ou saudável", "Entregues, testes todos passando, doctor em dia, coluna Entregues", "#86efac", "#4ade80", "#15803d"],
-          ["Erro ou falha", "pendência obrigatória do doctor, servidor sem resposta, testes falhando", "#fca5a5", "#f87171", "#b91c1c"],
+        <Text>Cars. Cars continue in the color of meaning. Project and card cards alley neutral; only the state Gains color. The column Clear theme is the token for when the app has a clear theme; mockups always get dark.</Text>
+        <Table columns={["Significado", "Where it appears", "Dark (number and text)", "Escuro (ponto e barra)", "Tema claro"]} rows={[
+          ["Attention: wait for you", "KPI Waiting for you e Needs you, contador da fila, badge do rail, ponto do sino, coluna Needs you", "#f5c46a", "#f5a524", "#b45309"],
+          ["Finished or healthy", "Shipped, testes todos passando, doctor em dia, coluna Shipped", "#86efac", "#4ade80", "#15803d"],
+          ["Erro ou falha", "doctor request pending, unanswered server, failed tests", "#fca5a5", "#f87171", "#b91c1c"],
           ["Status informativo: rodando", "Agentes trabalhando, Agora, Ao vivo, barra de status", "#93c5fd", "#60a5fa", "#1d4ed8"],
-          ["Totais e neutros", "Cards em andamento, Em homologação, Prontos para continuar, Custo de IA, sparklines, barra da sprint", "#f7f8fc", "#8a93b8", "#0f172a / #64748b"],
-          ["Ação primária e preparação", "botões principais, setup, progresso de atualização e de leitura do código", "#e3e7f3", "#8b7bff → #5b6cff", "#6d28d9"],
+          ["Totais e neutros", "Cards em andamento, In staging, Ready to continue, Custo de IA, sparklines, barra da sprint", "#f7f8fc", "#8a93b8", "#0f172a / #64748b"],
+          ["Primary action and preparation", "main buttons, setup, update progress and code reading", "#e3e7f3", "#8b7bff → #5b6cff", "#6d28d9"],
         ]} />
       </Section>
       <Section heading="Splash" id="splash">
-        <Text>Primeira tela do fluxo. O ícone acende (trilhas desenhadas, depois âmbar, azul e verde), ORCH entra firme, o studio aparece como pincelada sobre o lettering original (máscara com gradiente que varre da esquerda para a direita) e só então surge a barra com as etapas reais. A marca termina em cerca de 1,2 s e a barra em cerca de 1,6 s. Com movimento reduzido, tudo aparece pronto e só o texto das etapas muda.</Text>
+        <Text>First screen of the stream. The icon lights up (trails drawn, then amber, blue and green), ORCH enters firmly, the studio appears as brushstroke on the original lettering (mask with gradient sweeping from left to right) and only then appears the bar with the actual steps. The mark ends at about 1.2 s and the bar at about 1.6 s. With reduced movement, everything appears ready and only the text of the steps changes.</Text>
         <SplashDemo />
-        <Table columns={["Etapa", "O que roda no código", "Se falhar"]} rows={STEPS.map((s) => [s.t, s.d, s.k === "token" ? "Tela Sem a chave: pede para abrir o link do terminal" : s.k === "server" ? "Card de erro com Tentar de novo e Ver detalhes" : s.k === "doctor" ? "Segue para o app; a tela do projeto mostra o doctor parado" : "Segue para o app e mostra o erro no toast, como hoje"])} />
-        <Table columns={["Tempo", "O que acontece"]} rows={[["0 a 0,45 s", "Ícone entra (escala 0,88 → 1) e as trilhas se desenham"], ["0,16 a 0,64 s", "Âmbar, azul e verde acendem em sequência"], ["0,46 a 0,76 s", "ORCH entra firme (fade e 5 px)"], ["0,72 a 1,22 s", "studio pintado como pincelada"], ["1,1 a 1,6 s", "Barra fina e linha de status com as etapas; versão no rodapé"]]} />
+        <Table columns={["Step", "What runs in the code", "Se falhar"]} rows={STEPS.map((s) => [s.t, s.d, s.k === "token" ? "Tela Missing session key: pede para abrir o link do terminal" : s.k === "server" ? "Error card with Try again and View details" : s.k === "doctor" ? "Segue para o app; a screen do project mostra o doctor parado" : "Segue para o app e mostra o erro no toast, como hoje"])} />
+        <Table columns={["Tempo", "O que acontece"]} rows={[["0 a 0,45 s", "Icon enters (scale 0.88 \u2192 1) and the trails are drawn"], ["0,16 a 0,64 s", "Âmbar, azul e verde acendem em sequência"], ["0,46 a 0,76 s", "ORCH entra firme (fade e 5 px)"], ["0,72 a 1,22 s", "studio pintado como pincelada"], ["1,1 a 1,6 s", "Thin bar and status line with steps; visualiza\u00e7\u00f5es footer version"]]} />
       </Section>
-      <Section heading="Tela do projeto" id="projeto">
-        <Text>Mesmo shell da home, com a barra superior compartilhada por todas as telas (64 px, uma linha só, sem quebra; em largura estreita some o texto da busca, do doctor e das abas, e fica o ícone): a marca, o seletor do projeto, abas, busca, chip do doctor, sino, configurações e avatar. O rail mostra as seções do projeto, com a barra violeta no item ativo. Sino, configurações e update abertos ficam com fundo branco e ícone violeta escuro. O avatar tem borda branca, fundo transparente e iniciais em lilás.</Text>
+      <Section heading="Tela do project" id="project">
+        <Text>Even home shell, with the top bar shared by all screen com panes ( raciocin64 px, a single line, unbreakable; in narrow width the search text, the doctor and the tabs are missing, and the icon is left): the mark, the project selector, tabs, search, doctor chip, bell, settings and avatar. The rail shows the project sections, with the violet bar in the active item. Bell, open settings and update are white background and dark violet icon. The avatar has white edge, transparent background and initials in lilac.</Text>
         <ProjectMockup />
       </Section>
       <Section heading="Quadro de cards" id="quadro">
-        <Text>O quadro ganhou cabeçalho fixo por coluna, rolagem vertical própria, busca, filtros, agrupamento e uma legenda das cores. Todos os cards têm a mesma largura (256 px por coluna) e a mesma altura (160 px); o título trunca em duas linhas, o resto trunca com reticências e o rodapé fica preso embaixo, em colunas fixas: testes, critérios, tempo e custo. Teste as opções acima: Por tipo, Lista, Simular arrasto e o cenário “Agentes rodando”, onde a coluna estoura o limite de WIP.</Text>
-        <Table columns={["Classificação (faixa lateral)", "Cor", "Regra", "Dado"]} rows={[
-          ["Precisa de você", "Âmbar", "Card com decisão pendente (pendingDecision) ou na coluna Precisa de você. Ganha o selo âmbar “Precisa de você”.", "pendingDecision(card)"],
-          ["Com erro", "Vermelho", "Card em situação bad. Ganha o selo vermelho “Com erro”; vem antes da decisão pendente.", "tileView(card).tone === bad"],
-          ["Agente rodando", "Azul", "situation === agent; ícone do agente no lugar do avatar e ponto pulsando.", "card.situation"],
-          ["Entregue", "Verde", "situation === done.", "card.situation"],
-          ["Parado ou aguardando", "Neutro", "Pronto para continuar, rascunho ou em homologação sem validação pendente.", "tone ready ou homolog"],
+        <Text>The frame gained fixed header by column, own vertical scrolling, search, filters, grouping and a caption of colors. All cards have the same width (256 p antecipadamente pX per column) and the same height (160 pX); the truncated title in two lines, the truncated rest with reticence and the footer is stuck below, in fixed columns: tests, criteria, time and cost. Test the above options: By type, Lista, Simular drag and the scenario “Agents Running”, where the column bursts the limit of WIP.</Text>
+        <Table columns={["Classification (sideband)", "Cor", "Rule", "Given"]} rows={[
+          ["Needs you", "Amber", "Card com decision pendente (pendingDecision) ou na coluna Needs you. Ganha o selo âmbar “Needs you”.", "pendingDecision(card)"],
+          ["With errors", "Vermelho", "Bad card. Wins the red seal \u201cWith error\u201d; comes before pending decision.", "tileView(card).tone === bad"],
+          ["Agent running", "Azul", "status===agent; agent icon in place of avatar and pulsating point.", "card.situation"],
+          ["Shipped", "Verde", "situation === done.", "card.situation"],
+          ["Idle or waiting", "Neutro", "Ready to continue, draftProcesso or in standby without pending validation.", "tone ready ou homolog"],
         ]} />
-        <Table columns={["Parte do quadro", "Comportamento", "Observação"]} rows={[
-          ["Tipo do card", "Chip pequeno com ícone Lucide: feature (sparkles), bug (bug) e hotfix (zap). O chip é neutro e nunca muda a cor da faixa.", "Os tipos reais são só esses três: CardType em domain/card.ts. Não existem chore nem spike."],
-          ["Cabeçalho da coluna", "Fixo no topo da coluna: ponto da cor do estado, nome, contador em pílula e, quando estoura, o selo âmbar “WIP 3/2”.", "O limite de WIP é opcional e novo; hoje o app não tem. Sugestão de padrão: 2 em Agentes rodando."],
-          ["Coluna", "Fundo sutil, 12 px de espaço entre colunas, rolagem vertical própria (máx. 580 px) e rolagem horizontal suave com encaixe.", "Colunas vazias mostram ícone, título e uma dica do que aparece ali."],
-          ["Card", "Tipo, ID monoespaçado, agente ou avatar, título, barra das 10 fases, status (com o selo quando precisa de você), e meta em linha: testes, critérios, tempo e custo.", "Hover eleva o card 2 px; a faixa acompanha o raio de 12 px."],
-          ["Arrastar", "Simulado: o card de origem fica esmaecido, a coluna de destino ganha borda tracejada violeta e um espaço “Soltar aqui”, e o card sobe levemente inclinado.", "O app não move card por arrasto hoje; cada passada de fase é uma ação com decisão."],
-          ["Barra de cima", "Busca por título ou ID, filtro por tipo, “Só o que precisa de você”, agrupar por estado ou por tipo, e o toggle quadro/lista na mesma linha.", "A lista usa os mesmos filtros, a mesma faixa e o mesmo chip."],
+        <Table columns={["Parte do quadro", "Comportamento", "Note"]} rows={[
+          ["Tipo do card", "Small chip with   P11  : feature (sparkles), bug (bug) and hotfix (zap). The chip is neutral and never changes the color of the track.", "The real guys are just these three: CardType in domain/card.ts. There's no crying or spike."],
+          ["Column Header", "Fixed at the top of the column: color point of the state, name, pill counter and, when burst, the amber seal \u201cWIP 3/2\u201d.", "The WIP limit is optional and new; today the doesnCIPY app does not have. Suggestion of pattern: 2 in Agents running."],
+          ["Coluna", "Subtle background, 12 px of space between columns, proper vertical scrolling (max. 580 px) and smooth horizontal scrolling with fitting.", "Empty columns show icon, title and hint of what appearsalta."],
+          ["Card", "Type, monospaced ID, agent or avatar, title, 10-phase bar, status (with the seal when needed you), and online meta: tests, criteria, time and cost.", "Hover eleva o card 2 px; a faixa acompanha o raio de 12 px."],
+          ["Arrastar", "Simulated: the source card becomes wet, the destination column gains violet dashed edge and a space \u201cLet go here\u201d, and the card rises slightly tilted.", "The don Achar dos not move card by drag today; each phase step is an action with decision."],
+          ["Barra de cima", "Search by title or ID, filter by type, \u201cOnly what needs you\u201d, group by state or by type, and the frame/list toggle in the same line.", "A lista usa os mesmos filtros, a mesma faixa e o mesmo chip."],
         ]} />
       </Section>
 
-      <Section heading="Diagnóstico da tela atual" id="diag">
-        <Table columns={["Problema", "Por que atrapalha", "Onde está"]} rows={[
-          ["Cinco KPIs com o mesmo peso e cor fixa no CSS da página", "Atenção e totais disputam o olho", "Home.tsx, grid-5 com Kpi"],
-          ["Precisa de você é uma lista sem colunas", "ID, card e fase mudam de posição entre linhas; o botão muda de largura", "Home.tsx, a seção com card list"],
-          ["Ícone da decisão em quadrado com cor fixa no estilo inline", "#2a1517 e #1c1810 fora dos tokens", "Home.tsx, decisão"],
-          ["Quadro sem rolagem própria das colunas e sem visão em lista", "Com muitos cards a página cresce sem fim", "Home.tsx e board.tsx (BoardColumn, Tile)"],
-          ["Cor de coluna em literais (#a1a1aa, #c4b5fd)", "Homologação em lilás confunde com ação primária", "Home.tsx, COLUMNS"],
-          ["Nada mostra o que o agente está fazendo agora fora do card", "Você precisa abrir o card para saber", "Live.tsx só"],
-          ["Sprint só na tela de Sprints", "Falta o dia da sprint no contexto do quadro", "Sprints.tsx"],
+      <Section heading="Current screen diagnosis" id="diag">
+        <Table columns={["Problema", "Por que atrapalha", "Where is it?"]} rows={[
+          ["Five KPIs Profissional with the same weight and color fixed on the CSS page", "Attention and totals dispute the eye", "Home.tsx, grid-5 com Kpi"],
+          ["Needs you is a list without columns", "ID, card and phase change position between lines; button changes width", "Home. P18  , the section with card list"],
+          ["\"Inline\" or \"Inline\" \"Inline\" \"Inline\" \"In \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"embrulh\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inline\" \"Inside\" \"Inline\" \"Inside\" \"Inside\" \"Inside\" \"In order \"Inside\" \"Inside\" \"Inside\" \"In\" \"Inside\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \" L\u00e2mpada \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\"\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \"In\" \" \"\" \"\" \"\" \"In\" \"In\" \"\" \"\" \"In\" \"In\" \"", "#2a1517 e #1c1810 fora dos tokens", "Home.tsx, decision"],
+          ["Table without column scrolling itself and without list view", "With many cards the page grows endless", "Home.tsx e board.tsx (BoardColumn, Tile)"],
+          ["Cor de coluna em literais (#a1a1aa, #c4b5fd)", "Approval in lilacs confuses with primary action", "Home.tsx, COLUMNS"],
+          ["Nothing shows what the agent islle is doing now off the card.", "You need to open the card to know", "Live. P18 only"],
+          ["Sprint only on Sprints screen", "Falta o dia da sprint no contexto do quadro", "Sprints.tsx"],
         ]} />
       </Section>
       <Section heading="Estados" id="estados">
-        <Table columns={["Estado", "Gatilho no código", "Tratamento"]} rows={[
-          ["Com decisões", "pendingDecision(c) em algum card", "Fila no topo com a mais antiga aberta; badge âmbar no rail e no sino"],
-          ["Agentes rodando", "situation === agent", "Coluna azul, painel Agora e Ao vivo na lista"],
-          ["Tudo em dia", "nenhuma decisão nem agente", "Sem fila; KPIs seguem com as mesmas cores, inclusive o 0 âmbar"],
-          ["Preparando o projeto", "useWorkBlock(pid) e ProjectSetup", "Stepper de 4 etapas (ligar, analisar, conferir, pronto) no topo do Início, no estilo interligado da home. Variações: falta ligar, sem Claude Code, analisando e pronto. Novo card fica desabilitado até o fim."],
-          ["Com erro no card", "tone bad em algum card", "Faixa e selo vermelhos no card, linha vermelha na fila Precisa de você com o botão “Ver o erro”"],
-          ["Doctor parado", "health.ok falso", "Painel no lugar do quadro, com o item obrigatório em vermelho e o aviso em âmbar"],
-          ["Carregando", "boardLoading", "Esqueleto dos KPIs, das colunas e do Agora"],
+        <Table columns={["State", "Code trigger", "Tratamento"]} rows={[
+          ["With decisions", "pendingDecision(c) em algum card", "Fila no topo com a mais antiga aberta; badge âmbar no rail e no sino"],
+          ["Agents running", "situation === agent", "Coluna azul, painel Agora e Ao vivo na lista"],
+          ["All caught up", "no decision or agent", "Sem fila; KPIs seguem com as mesmas cores, inclusive o 0 amber"],
+          ["Preparando o project", "useWorkBlock(pid) e ProjectSetup", "4-step Stepper (connect, analyze, check, ready) at the top of the Home, in the interconnected style of the home. Variations: missing to connect, without   P4  , analyzing and done. New card is disabled until the end."],
+          ["With error on card", "tone bad em algum card", "Track and red stamp on card, red line in row Needs you with the button \u201cSee error\u201d"],
+          ["Doctor blocked", "health.ok falso", "Panel in place of the Justi\u00e7a, with the mandatory item in red and the warning in amber"],
+          ["Loading", "boardLoading", "Esqueleto dos KPIs, das colunas e do Agora"],
         ]} />
       </Section>
       <Section heading="Componentes" id="componentes">
-        <Table columns={["Componente", "Origem", "Uso nesta tela"]} rows={[
-          ["AppShell, TopBar, Rail, StatusBar", "home aprovada", "Iguais; o rail ganha as seções do projeto"],
-          ["IconButton com estado aberto (data-state)", "home aprovada", "Sino, configurações e update"],
+        <Table columns={["Componente", "Origin", "Uso nesta tela"]} rows={[
+          ["AppShell, TopBar, Rail, StatusBar", "home aprovada", "Equaloutras Rail wins project sections"],
+          ["IconButton com estado aberto (data-state)", "home aprovada", "Bell, settings and update"],
           ["Avatar (borda branca)", "home aprovada", "Top bar"],
           ["KpiCard", "home aprovada", "Cinco KPIs com cor fixa por significado"],
-          ["AttentionQueueItem (linha expansível)", "home aprovada", "Precisa de você, sem a coluna de projeto"],
-          ["DataTable com colunas fixas", "home aprovada", "Visão em lista dos cards"],
+          ["AttentionQueueItem (expandable line)", "home aprovada", "Needs you, sem a coluna de project"],
+          ["DataTable com colunas fixas", "home aprovada", "Cards list view"],
           ["SidePanel (Agora, Atividade)", "home aprovada", "Mais o bloco Sprint"],
-          ["ProjectSwitcher, TabStrip, DoctorChip", "novos", "Top bar do projeto"],
-          ["BoardColumn, CardTile, StepBar, TypeChip", "novos, de board.tsx", "Quadro de 5 colunas ou 3 por tipo, cards de 256 x 160 px com faixa de classificação; StepBar com as 10 fases"],
-          ["SplitButton Novo", "existe em split-button.tsx", "Restilizado com o violeta primário"],
-          ["SetupSteps, TopBar", "novos, de project-setup.tsx e do shell", "Estado Preparando e a barra superior única"],
-          ["Splash", "novo", "main.tsx, antes do App"],
+          ["ProjectSwitcher, TabStrip, DoctorChip", "novos", "Top bar do project"],
+          ["BoardColumn, CardTile, StepBar, TypeChip", "novos, de board.tsx", "Table of 5 columns or 3 per type, 256 x 160 px cards with classification range; StepBar with 10 phases"],
+          ["SplitButton New", "existe em split-button.tsx", "Restilized with primary violet"],
+          ["SetupSteps, TopBar", "novos, de project-setup.tsx e do shell", "Preparing State and Single Top Bar"],
+          ["Splash", "new", "rgu  P18  , before App"],
         ]} />
       </Section>
       <Section heading="Dados e endpoints" id="dados">
-        <Table columns={["Dado", "Fonte hoje", "Falta"]} rows={[
+        <Table columns={["Given", "Fonte hoje", "Falta"]} rows={[
           ["Cards do quadro", "GET /api/projects/:pid/cards e SSE em /stream", "nada"],
-          ["Decisões", "pendingDecision(card) no front", "idade da decisão (desde quando espera)"],
+          ["Decisions", "pendingDecision(card) no front", "age of decision (since waiting)"],
           ["Doctor", "GET /api/projects/:pid/health", "nada"],
-          ["Sprint do dia", "sprints.json e tabela sprints do índice", "dia da sprint no /summary"],
-          ["Agora", "card.live e SSE agent", "última ação em texto curto"],
+          ["Sprint do dia", "sprints. json and table sprints index", "dia da sprint no /summary"],
+          ["Now", "card.live e SSE agent", "last short text action"],
           ["Custo e tokens", "soma de card.cost no front", "nada"],
-          ["Versão na splash", "GET /api/session (VERSION 2.12.0)", "nada"],
+          ["Split version", "GET /api/session (VERSION 2.12.0)", "nada"],
         ]} />
       </Section>
-      <Section heading="Próximos passos" id="proximos">
+      <Section heading="Next steps" id="proximos">
         <Steps steps={[
-          { title: "Aprovar a splash e a tela do projeto", detail: "Ajustes de texto, cor e estados." },
+          { title: "Aprovar a splash e a tela do project", detail: "Ajustes de texto, cor e estados." },
           { title: "Extrair os componentes da home", detail: "IconButton com data-state, Avatar, KpiCard, AttentionQueueItem e DataTable em ui/composites." },
-          { title: "Implementar o Splash em main.tsx", detail: "Etapas ligadas às promessas reais; erro com nova tentativa." },
-          { title: "Implementar o Início do projeto", detail: "Home.tsx vira composição; board.tsx ganha CardTile e StepBar." },
-          { title: "Seguir a ordem do redesign", detail: "Card · jornada é a próxima tela." },
+          { title: "Implementar o Splash em main.tsx", detail: "Steps linked to real promises; errorc\u00f3r new attempt." },
+          { title: "Implementar o Home do project", detail: "Home.  P18   turns composition; board.  P18   wins CardTile and StepBar." },
+          { title: "Seguir a ordem do redesign", detail: "Card \u00b7 journey is next screen. Declaro" },
         ]} />
       </Section>
     </Page>

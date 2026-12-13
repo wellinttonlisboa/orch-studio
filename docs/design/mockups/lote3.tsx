@@ -169,7 +169,7 @@ const bs = (bg: string, fg: string, x?: CSSProperties): CSSProperties => ({ heig
 const panel: CSSProperties = { background: C.panel, border: "1px solid " + C.line, borderRadius: 16 };
 const lab: CSSProperties = { fontSize: 12, fontWeight: 500, color: C.muted };
 const ttl: CSSProperties = { fontWeight: 650, color: C.text };
-const PRAIL: [string, string, string][] = [["folder", "Projetos", "Todos os projetos desta máquina"], ["home", "Início e cards", "O quadro do projeto e o que espera você"], ["flag", "Sprints", "A sprint de hoje e as anteriores"], ["filecode", "Arquivos do projeto", "O código, as mudanças e o git"], ["chat", "Sessões com o agente", "Conversas com o Claude Code fora de um card"], ["book", "Conhecimento do projeto", "ADRs, regras e memórias"]];
+const PRAIL: [string, string, string][] = [["folder", "Projects", "All projects on this machine"], ["home", "Home and cards", "The project's board and what waits for you"], ["flag", "Sprints", "Today's sprint and the previous ones"], ["filecode", "Project files", "The code, the changes and git"], ["chat", "Sessions with the agent", "Conversations with Claude Code outside a card"], ["book", "Project knowledge", "ADRs, rules and memories"]];
 const PJ_CSS = ".om .pj-switch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 6px;border-radius:10px;border:1px solid transparent;background:transparent;color:#f7f8fc;font-weight:600;font-size:13.5px;cursor:pointer}.om .pj-switch:hover{background:#ffffff0d;border-color:#2e3860}.om .pj-badge{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6d5dfc,#5b4bd6)}.om .pj-tab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:9px;font-size:13px;color:#c5cbe0;cursor:pointer;white-space:nowrap}.om .pj-tab:hover{background:#ffffff0d;color:#f7f8fc}.om .pj-tab-on{background:#1c2444;color:#f7f8fc;font-weight:600}.om .pj-search{display:flex;align-items:center;gap:8px;width:180px;height:34px;padding:0 10px;border-radius:10px;border:1px solid #3a4570;background:#0b1020;color:#b4bcd6;font-size:13px;cursor:pointer}.om .pj-doctor{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #2e3860;background:transparent;color:#e3e7f3;font-size:12.5px;font-weight:550;cursor:pointer}.om .pj-doctor:hover{background:#ffffff0d}.om .pj-type{font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:1px 6px;border-radius:6px;border:1px solid #3a4570;color:#c5cbe0;flex:none}.om .pj-tile:focus-visible{outline:2px solid #a3a9c2;outline-offset:2px}.om .pj-dec-top{grid-template-columns:52px minmax(0,1.5fr) 120px minmax(0,1.3fr) 72px 24px!important}.om .pj-list{container-type:inline-size}.om .pj-tr{display:grid;grid-template-columns:40px minmax(0,2.3fr) minmax(120px,1.1fr) minmax(0,1.3fr) 52px 72px 76px 108px;column-gap:12px;align-items:center;padding:0 14px 0 16px}.om .pj-th{height:40px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#b4bcd6;border-bottom:1px solid #2e3860;white-space:nowrap}.om .pj-row{min-height:60px;border-bottom:1px solid #2e3860;cursor:pointer}.om .pj-row:last-child{border-bottom:0}.om .pj-row:hover{background:#ffffff08}.om .pj-num{text-align:right;justify-self:end;white-space:nowrap}.om .pj-act{min-width:96px;justify-content:center}.om .pj-link{margin-top:10px;display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:#c4b5fd;font-size:12.5px;font-weight:600;cursor:pointer}@container (max-width:760px){.om .pj-tr{grid-template-columns:40px minmax(0,2fr) minmax(0,1.4fr) 76px 112px}.om .pj-tr>:nth-child(3),.om .pj-tr>:nth-child(5),.om .pj-tr>:nth-child(7){display:none}}";
 
 const TB_CSS = ".om{container:om/inline-size}.om .tb-h{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;height:64px;padding:0 20px;box-sizing:border-box;border-bottom:1px solid #2e3860;overflow:hidden;position:relative;z-index:5}.om .tb-l{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0;}.om .tb-c{flex:1 1 200px;min-width:38px;max-width:420px;margin:0 auto}.om .tb-r{display:flex;align-items:center;gap:8px;flex:none}.om .tb-tabs{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}.om .tb-tab{flex:none}.om .tb-search-t{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}.om .tb-i{display:inline-flex;align-items:center;justify-content:center;flex:none}@container om (max-width:1040px){.om .tb-doc-t,.om .tb-kbd{display:none}.om .tb-c{flex:0 1 260px}.om .tb-doc{padding:0!important;width:36px;justify-content:center}.om .tb-tab-t{max-width:90px!important}}@container om (max-width:940px){.om .tb-search-t{display:none}.om .tb-c{flex:0 0 38px;margin:0 0 0 auto}.om .tb-search{padding:0!important;justify-content:center}.om .tb-sw-t{display:none!important}}@container om (max-width:860px){.om .tb-tab-t{display:none!important}.om .tb-logo-t{display:none!important}.om .tb-tab{padding:0 8px!important}.om .tb-sw{padding:0 4px!important}}@container om (max-width:720px){.om .tb-search-t{display:none}.om .tb-c{flex:0 0 38px;margin:0 0 0 auto}.om .tb-search{padding:0!important;justify-content:center}.om .tb-h{padding:0 12px;gap:6px}.om .tb-tabs .tb-tab:not(.tb-tab-on){display:none}}@container om (max-width:520px){.om .tb-tabs,.om .tb-div{display:none}}";
@@ -194,26 +194,26 @@ function TopBar({ mono, say, open, onOpen, project, badge, tabs = [], homeOn = t
         </span>
         {isP && <>
           <span className="tb-div" aria-hidden="true" style={{ width: 1, height: 20, background: C.line2, margin: "0 4px", flex: "none" }} />
-          <div role="button" {...press(() => say("Abre o menu do projeto: trocar, abrir no editor, esquecer"))} className="tb-sw" aria-label={"Projeto " + project} style={{ ...flat, gap: 8, height: 36, padding: "0 10px 0 6px", borderRadius: 10, color: C.text, fontWeight: 600, fontSize: 13.5, flex: "none" }}>
+          <div role="button" {...press(() => say("Opens the project menu: switch, open in editor, forget"))} className="tb-sw" aria-label={"Project " + project} style={{ ...flat, gap: 8, height: 36, padding: "0 10px 0 6px", borderRadius: 10, color: C.text, fontWeight: 600, fontSize: 13.5, flex: "none" }}>
             <span style={{ width: 24, height: 24, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 10.5, fontWeight: 700, color: "#fff", background: C.violet2, flex: "none" }}>{badge || project.slice(0, 2).toUpperCase()}</span>
             <span className="tb-sw-t">{project}</span><Ico n="chevdown" s={14} />
           </div>
           <div className="tb-tabs" role="tablist" aria-label="Abas">
-            <div className={"tb-tab" + (homeOn ? " tb-tab-on" : "")} role="tab" aria-selected={homeOn} {...press(() => say("Vai para Início"))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: homeOn ? C.text : C.muted, fontWeight: homeOn ? 600 : 400, background: homeOn ? C.raised : "transparent" }}><Ico n="home" s={14} /><span className="tb-tab-t">Início</span></div>
-            {tabs.map((t) => <div key={t.id} className={"tb-tab" + (t.on ? " tb-tab-on" : "")} role="tab" aria-selected={!!t.on} {...press(() => say("Abre o card " + t.id))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: t.on ? C.text : C.muted, fontWeight: t.on ? 600 : 400, background: t.on ? C.raised : "transparent", overflow: "hidden" }}>
+            <div className={"tb-tab" + (homeOn ? " tb-tab-on" : "")} role="tab" aria-selected={homeOn} {...press(() => say("Go to Home"))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: homeOn ? C.text : C.muted, fontWeight: homeOn ? 600 : 400, background: homeOn ? C.raised : "transparent" }}><Ico n="home" s={14} /><span className="tb-tab-t">Home</span></div>
+            {tabs.map((t) => <div key={t.id} className={"tb-tab" + (t.on ? " tb-tab-on" : "")} role="tab" aria-selected={!!t.on} {...press(() => say("Opens o card " + t.id))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: t.on ? C.text : C.muted, fontWeight: t.on ? 600 : 400, background: t.on ? C.raised : "transparent", overflow: "hidden" }}>
               <span style={{ width: 7, height: 7, borderRadius: 4, background: t.dot, flex: "none" }} /><span style={{ fontFamily: mono, fontSize: 12, flex: "none" }}>{t.id}</span><span className="tb-tab-t om-ell" style={{ maxWidth: 130 }}>{t.title}</span><Ico n="x" s={12} /></div>)}
           </div>
         </>}
       </div>
       <div className="tb-c">
-        <button type="button" className="tb-search" onClick={(e) => { e.stopPropagation(); say("Abre a paleta ⌘K"); }} aria-label="Buscar (⌘K)" style={{ width: "100%", height: 38, borderRadius: 12, border: "1px solid " + C.line2, background: C.rail, color: C.faint, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", fontSize: 13, boxSizing: "border-box", cursor: "pointer" }}>
-          <Ico n="search" s={16} /><span className="tb-search-t">{isP ? "Buscar card, arquivo ou ação" : "Buscar projeto, card ou ação"}</span><span className="tb-kbd" style={{ marginLeft: "auto", fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", flex: "none" }}>⌘K</span>
+        <button type="button" className="tb-search" onClick={(e) => { e.stopPropagation(); say("Opens the ⌘K palette"); }} aria-label="Search (⌘K)" style={{ width: "100%", height: 38, borderRadius: 12, border: "1px solid " + C.line2, background: C.rail, color: C.faint, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", fontSize: 13, boxSizing: "border-box", cursor: "pointer" }}>
+          <Ico n="search" s={16} /><span className="tb-search-t">{isP ? "Search card, file or action" : "Search project, card, or action"}</span><span className="tb-kbd" style={{ marginLeft: "auto", fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", flex: "none" }}>⌘K</span>
         </button>
       </div>
       <div className="tb-r">
-        {isP && <div role="button" {...press(() => say("Abre a saúde do projeto"))} className="tb-doc" aria-label={doctor === "bad" ? "Doctor: 1 pendência" : doctor === "setup" ? "Doctor: lendo o código" : "Doctor em dia"} style={{ ...flat, gap: 8, height: 36, padding: "0 14px", borderRadius: 18, border: "1px solid " + C.line, color: C.text2, fontSize: 12.5, fontWeight: 550, whiteSpace: "nowrap", flex: "none" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: dTone, flex: "none" }} /><span className="tb-doc-t">{doctor === "bad" ? "1 pendência" : doctor === "setup" ? "Preparando" : "Doctor em dia"}</span></div>}
-        {ib("bell", "Notificações")}{ib("gear", "Configurações")}
-        <button type="button" className="om-av" aria-label="Seu perfil: Wellintton Lisboa" title="Wellintton Lisboa" onClick={(e) => { e.stopPropagation(); onOpen(""); say("Abre Configurações › Perfil"); }}>WL</button>
+        {isP && <div role="button" {...press(() => say("Opens project health"))} className="tb-doc" aria-label={doctor === "bad" ? "Doctor: 1 pending item" : doctor === "setup" ? "Doctor: reading the code" : "Doctor up to date"} style={{ ...flat, gap: 8, height: 36, padding: "0 14px", borderRadius: 18, border: "1px solid " + C.line, color: C.text2, fontSize: 12.5, fontWeight: 550, whiteSpace: "nowrap", flex: "none" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: dTone, flex: "none" }} /><span className="tb-doc-t">{doctor === "bad" ? "1 pending item" : doctor === "setup" ? "Preparing" : "Doctor up to date"}</span></div>}
+        {ib("bell", "Notifications")}{ib("gear", "Settings")}
+        <button type="button" className="om-av" aria-label="Your profile: Wellintton Lisboa" title="Wellintton Lisboa" onClick={(e) => { e.stopPropagation(); onOpen(""); say("Opens Settings › Profile"); }}>WL</button>
       </div>
     </header>
   );
@@ -308,7 +308,7 @@ function ErrBox({ title, text, onRetry }: { title: string; text: string; onRetry
   return <div role="alert" style={{ ...panel, borderColor: "#f8717150", padding: 18, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
     <span style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: C.raised, border: "1px solid #f8717150", color: "#fca5a5", flex: "none" }}><I n="alert" s={20} /></span>
     <div style={{ flex: "1 1 260px", minWidth: 0 }}><div style={{ ...ttl, fontSize: 15 }}>{title}</div><div style={{ fontSize: 13, color: C.muted }}>{text}</div></div>
-    <Btn k="primary" icon="refresh" onClick={onRetry}>Tentar de novo</Btn>
+    <Btn k="primary" icon="refresh" onClick={onRetry}>Try again</Btn>
   </div>;
 }
 function Seg<T extends string>({ options, value, onChange, label }: { options: { v: T; l: string; n?: number; icon?: string; tone?: Tone }[]; value: T; onChange: (v: T) => void; label: string }) {
@@ -320,7 +320,7 @@ function Dialog({ title, sub, icon, onClose, children, foot, w = 560, iconTone =
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 18px", borderBottom: "1px solid " + C.line }}>
         <span style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", background: TONE[iconTone].bg, border: "1px solid " + TONE[iconTone].bd, color: TONE[iconTone].ink, flex: "none" }}><I n={icon} s={18} /></span>
         <div style={{ flex: 1, minWidth: 0 }}><div style={{ ...ttl, fontSize: 16 }}>{title}</div>{sub && <div style={{ fontSize: 12.5, color: C.faint }}>{sub}</div>}</div>
-        <button type="button" className="om-ib" aria-label="Fechar" onClick={onClose}><I n="x" s={18} /></button>
+        <button type="button" className="om-ib" aria-label="Close" onClick={onClose}><I n="x" s={18} /></button>
       </div>
       <div style={{ padding: 18, display: "flex", flexDirection: "column", gap: 14 }}>{children}</div>
       {foot && <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, padding: "12px 18px", borderTop: "1px solid " + C.line, background: C.rail }}>{foot}</div>}
@@ -343,21 +343,21 @@ interface TabT { id: string; title: string; t: Tone; on?: boolean }
 function ProjShell({ rail = 1, tabs = [], doctor = "ok", agents = 0, waiting = 0, children, overlay, say, toast, bleed, mono }: { rail?: number; tabs?: TabT[]; doctor?: "ok" | "bad" | "setup"; agents?: number; waiting?: number; children: ReactNode; overlay?: ReactNode; say: (m: string) => void; toast: string; bleed?: boolean; mono: string }) {
   const [top, setTop] = useState<TopOpen>("");
   return <div className="om" onClick={() => setTop("")} style={{ position: "relative", background: "radial-gradient(60% 35% at 85% -8%, #8b7bff26, transparent)," + C.bg, color: C.text, border: "1px solid " + C.line, borderRadius: 18, overflow: "hidden", colorScheme: "dark", fontSize: 14, lineHeight: 1.5 }}>
-    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Abre as notificações (lote de modais)"); if (k === "gear") say("Abre as configurações (lote de modais)"); }} project="orch-demo" badge="OD" homeOn={rail === 1 && !tabs.some((t) => t.on)} tabs={tabs.map((t) => ({ id: t.id, title: t.title, dot: TONE[t.t].dot, on: t.on }))} doctor={doctor} waiting={waiting} />
+    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Opens notifications (modal batch)"); if (k === "gear") say("Opens settings (modal batch)"); }} project="orch-demo" badge="OD" homeOn={rail === 1 && !tabs.some((t) => t.on)} tabs={tabs.map((t) => ({ id: t.id, title: t.title, dot: TONE[t.t].dot, on: t.on }))} doctor={doctor} waiting={waiting} />
     <div style={{ display: "flex", alignItems: "stretch", minHeight: 640 }}>
-      <nav aria-label="Navegação principal" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
-        {PRAIL.map(([ic, label, sub], i) => <span key={ic} onClick={(e) => { e.stopPropagation(); say("Vai para " + label); }} className={"om-rail-item" + (i === rail ? " om-rail-on" : "")} aria-label={label} title={label + " · " + sub} aria-current={i === rail ? "page" : undefined}
+      <nav aria-label="Main navigation" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
+        {PRAIL.map(([ic, label, sub], i) => <span key={ic} onClick={(e) => { e.stopPropagation(); say("Go to " + label); }} className={"om-rail-item" + (i === rail ? " om-rail-on" : "")} aria-label={label} title={label + " · " + sub} aria-current={i === rail ? "page" : undefined}
           style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", position: "relative", cursor: "pointer", color: i === rail ? "#fff" : C.faint, background: i === rail ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />
           {i === 1 && waiting > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.you, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{waiting}</span>}</span>)}
-        <span className="om-rail-item" aria-label="Novo card ou sessão" title="Novo (C ou S)" style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", color: C.faint, border: "1px dashed " + C.line2 }}><Ico n="plus" s={16} /></span>
+        <span className="om-rail-item" aria-label="New card or session" title="New (C or S)" style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", color: C.faint, border: "1px dashed " + C.line2 }}><Ico n="plus" s={16} /></span>
         <span aria-hidden="true" style={{ width: 22, height: 1, background: C.line, margin: "4px 0" }} />
         <span className="om-rail-item" aria-label="Terminal" style={{ width: 36, height: 36, display: "grid", placeItems: "center", color: C.faint, position: "relative" }}><Ico n="term" s={18} /></span>
-        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Atualização do orch: versão 2.13.0 disponível" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Abre o painel de atualização (o mesmo da home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
+        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Orch update: version 2.13.0 available" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Opens the update panel (same as on home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
       </nav>
       <div style={{ flex: "1 1 0", minWidth: 0, padding: bleed ? 0 : "22px 24px 26px", display: "flex", flexDirection: "column", gap: 20 }}>{children}</div>
     </div>
     <footer style={{ display: "flex", alignItems: "center", flexWrap: "wrap", padding: "8px 20px", borderTop: "1px solid " + C.line, fontSize: 12.5, color: C.muted, background: "#0a0e1d" }}>
-      <b style={{ color: C.text2, fontWeight: 600 }}>orch-demo</b>{sepEl}<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><I n="branch" s={12} />main</span>{sepEl}<span><span className={agents ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{agents ? agents + (agents === 1 ? " agente trabalhando" : " agentes trabalhando") : "Nenhum agente rodando"}</span>{sepEl}<span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.you, marginRight: 6 }} /><span style={{ color: C.youInk }}>{waiting}</span> {waiting === 1 ? "decisão espera você" : "decisões esperam você"}</span>
+      <b style={{ color: C.text2, fontWeight: 600 }}>orch-demo</b>{sepEl}<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><I n="branch" s={12} />main</span>{sepEl}<span><span className={agents ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{agents ? agents + (agents === 1 ? "agent working" : " agentes trabalhando") : "No agent running"}</span>{sepEl}<span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.you, marginRight: 6 }} /><span style={{ color: C.youInk }}>{waiting}</span> {waiting === 1 ? "decision waiting for you" : "decisions waiting for you"}</span>
       <span style={{ marginLeft: "auto", fontFamily: mono, color: C.faint }}>orch 2.12.0</span>
     </footer>
     {overlay}
@@ -402,19 +402,19 @@ const DIFF: [string, string][] = [[" ", "def pagar_pix(conta, valor, qr):"], ["-
 
 function GlobalShell({ rail, children, overlay, say, toast, mono, running = 0 }: { rail: "proj" | "term" | ""; children: ReactNode; overlay?: ReactNode; say: (m: string) => void; toast: string; mono: string; running?: number }) {
   const [top, setTop] = useState<TopOpen>("");
-  const item = (k: "proj" | "term", ic: string, label: string) => <span onClick={(e) => { e.stopPropagation(); say("Vai para " + label); }} className={"om-rail-item" + (rail === k ? " om-rail-on" : "")} aria-label={label} title={label} style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", cursor: "pointer", position: "relative", color: rail === k ? "#fff" : C.faint, background: rail === k ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />{k === "term" && running > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.agent, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{running}</span>}</span>;
+  const item = (k: "proj" | "term", ic: string, label: string) => <span onClick={(e) => { e.stopPropagation(); say("Go to " + label); }} className={"om-rail-item" + (rail === k ? " om-rail-on" : "")} aria-label={label} title={label} style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", cursor: "pointer", position: "relative", color: rail === k ? "#fff" : C.faint, background: rail === k ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />{k === "term" && running > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.agent, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{running}</span>}</span>;
   return <div className="om" onClick={() => setTop("")} style={{ position: "relative", background: "radial-gradient(60% 35% at 85% -8%, #8b7bff26, transparent)," + C.bg, color: C.text, border: "1px solid " + C.line, borderRadius: 18, overflow: "hidden", colorScheme: "dark", fontSize: 14, lineHeight: 1.5 }}>
-    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Abre as notificações"); if (k === "gear") say("Abre as configurações"); }} />
+    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Opens notifications"); if (k === "gear") say("Opens settings"); }} />
     <div style={{ display: "flex", alignItems: "stretch", minHeight: 600 }}>
-      <nav aria-label="Navegação principal" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
-        {item("proj", "folder", "Projetos")}
+      <nav aria-label="Main navigation" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
+        {item("proj", "folder", "Projects")}
         {item("term", "term", "Terminal")}
-        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Atualização do orch: versão 2.13.0 disponível" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Abre o painel de atualização (o mesmo da home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
+        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Orch update: version 2.13.0 available" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Opens the update panel (same as on home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
       </nav>
       <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column" }}>{children}</div>
     </div>
     <footer style={{ display: "flex", alignItems: "center", padding: "8px 20px", borderTop: "1px solid " + C.line, fontSize: 12.5, color: C.muted, background: "#0a0e1d" }}>
-      <b style={{ color: C.text2, fontWeight: 600 }}>Orch Studio</b>{sepEl}<span>3 projetos</span>{sepEl}<span><span className={running ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{running ? running + (running === 1 ? " terminal rodando" : " terminais rodando") : "Nenhum comando rodando"}</span>
+      <b style={{ color: C.text2, fontWeight: 600 }}>Orch Studio</b>{sepEl}<span>3 projects</span>{sepEl}<span><span className={running ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{running ? running + (running === 1 ? " terminal rodando" : " terminais rodando") : "No command running"}</span>
       <span style={{ marginLeft: "auto", fontFamily: mono, color: C.faint }}>orch 2.12.0</span>
     </footer>
     {overlay}
@@ -433,7 +433,7 @@ function Row({ icon, title, d, children }: { icon: string; title: string; d: Rea
   </div>;
 }
 
-type PlScn = "tudo" | "busca" | "bloqueado" | "nada";
+type PlScn = "tudo" | "busca" | "blocked" | "nada";
 function PaletteMockup() {
   const theme = useGrokTheme(); const mono = theme.font.mono;
   const [scn, setScn] = useState<PlScn>("tudo");
@@ -442,33 +442,33 @@ function PaletteMockup() {
   const q = scn === "busca" ? "pix" : scn === "nada" ? "kubernetes" : "";
   type Cmd = { g: string; l: string; h: string; icon: string; k?: string; t?: Tone; lock?: string };
   const all: Cmd[] = [
-    { g: "Esperam você", l: "33 · Pagamento por Pix", h: "validar homologação", icon: "hand", t: "you" },
-    { g: "Esperam você", l: "31 · Somar dois números", h: "2 dúvidas", icon: "hand", t: "you" },
-    { g: "Ações", l: "Novo card", h: "C", icon: "plus", k: "C", lock: scn === "bloqueado" ? "Analise o projeto antes" : undefined },
-    { g: "Ações", l: "Nova sessão", h: "S", icon: "chat", k: "S", lock: scn === "bloqueado" ? "Analise o projeto antes" : undefined },
-    { g: "Ações", l: "Abrir o projeto no editor", h: "", icon: "ext" },
-    { g: "Ir para", l: "Arquivos do projeto", h: "G A", icon: "filecode" },
-    { g: "Ir para", l: "Sprints", h: "G S", icon: "flag" },
-    { g: "Cards", l: "34 · Corrigir arredondamento", h: "agentes trabalhando", icon: "card", t: "agent" },
-    { g: "Cards", l: "32 · Exportar relatório em CSV", h: "Triagem", icon: "card" },
-    { g: "Projetos", l: "Projeto calculator", h: "~/MoonSpace/projects/code/my/calculator", icon: "folder" },
-    { g: "Projetos", l: "Abrir outro projeto", h: "", icon: "folder" },
-    { g: "Studio", l: "Configurações", h: "idioma, tema do código, fluxo", icon: "gear" },
+    { g: "Waiting on you", l: "33 · Pagamento por Pix", h: "validate staging", icon: "hand", t: "you" },
+    { g: "Waiting on you", l: "31 \u00b7 Add two numbers", h: "2 questions", icon: "hand", t: "you" },
+    { g: "Actions", l: "New card", h: "C", icon: "plus", k: "C", lock: scn === "blocked" ? "Analyze the project first" : undefined },
+    { g: "Actions", l: "New session", h: "S", icon: "chat", k: "S", lock: scn === "blocked" ? "Analyze the project first" : undefined },
+    { g: "Actions", l: "Open project in editor", h: "", icon: "ext" },
+    { g: "Go to", l: "Project files", h: "G A", icon: "filecode" },
+    { g: "Go to", l: "Sprints", h: "G S", icon: "flag" },
+    { g: "Cards", l: "34 · Corrigir arredondamento", h: "agents working", icon: "card", t: "agent" },
+    { g: "Cards", l: "32 \u00b7 Export report in CSV", h: "Triagem", icon: "card" },
+    { g: "Projects", l: "Project calculator", h: "~/MoonSpace/projects/code/my/calculator", icon: "folder" },
+    { g: "Projects", l: "Open another project", h: "", icon: "folder" },
+    { g: "Studio", l: "Settings", h: "language, code theme, flow", icon: "gear" },
   ];
-  const cmds = q === "pix" ? [all[0], { g: "Arquivos", l: "src/pix/qrcode.py", h: "alterado", icon: "file" }, { g: "Arquivos", l: "src/pix/limite.py", h: "", icon: "file" }, { g: "Conhecimento", l: "ADR-001 · Validar o limite no serviço", h: "do card 33", icon: "scale" }] as Cmd[] : q ? [] : all;
+  const cmds = q === "pix" ? [all[0], { g: "Files", l: "src/pix/qrcode.py", h: "modified", icon: "file" }, { g: "Files", l: "src/pix/limite.py", h: "", icon: "file" }, { g: "Knowledge", l: " P19  -001 \u00b7 Validate service limit", h: "do card 33", icon: "scale" }] as Cmd[] : q ? [] : all;
   let lastG = "";
   return <div>
     <style>{CSS + PJ_CSS + SX}</style>
-    <Switcher<PlScn> note="Abre com ⌘K de qualquer tela. ↑↓ move, Enter abre, Esc fecha." value={scn} onChange={(v) => { setScn(v); setIdx(0); }} options={[{ value: "tudo", label: "Aberta" }, { value: "busca", label: "Buscando “pix”" }, { value: "bloqueado", label: "Ações bloqueadas" }, { value: "nada", label: "Nada encontrado" }]} />
+    <Switcher<PlScn> note="Opens com ⌘K de qualquer tela. ↑↓ move, Enter abre, Esc fecha." value={scn} onChange={(v) => { setScn(v); setIdx(0); }} options={[{ value: "tudo", label: "Open" }, { value: "busca", label: "Searching “pix”" }, { value: "blocked", label: "Blocked actions" }, { value: "nada", label: "Nothing found" }]} />
     <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={2}
       overlay={<div onClick={(e) => e.stopPropagation()} style={{ position: "absolute", inset: 0, background: "#04060ccc", display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "70px 16px", zIndex: 40 }}>
-        <div role="dialog" aria-label="Paleta de comandos" className="ox-pop" style={{ width: "100%", maxWidth: 620, background: C.panel2, border: "1px solid " + C.line2, borderRadius: 16, overflow: "hidden", boxShadow: "0 30px 80px -10px #000" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, height: 54, padding: "0 16px", borderBottom: "1px solid " + C.line2 }}><I n="search" s={18} c={C.muted} /><input key={scn} className="om-pal" defaultValue={q} placeholder="Buscar card, arquivo, projeto ou ação…" style={{ flex: 1, height: 40, border: 0, outline: "none", fontSize: 15, background: "transparent" }} /><span style={{ fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", color: C.faint }}>esc</span></div>
+        <div role="dialog" aria-label="Command palette" className="ox-pop" style={{ width: "100%", maxWidth: 620, background: C.panel2, border: "1px solid " + C.line2, borderRadius: 16, overflow: "hidden", boxShadow: "0 30px 80px -10px #000" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, height: 54, padding: "0 16px", borderBottom: "1px solid " + C.line2 }}><I n="search" s={18} c={C.muted} /><input key={scn} className="om-pal" defaultValue={q} placeholder="Search card, file, project, or action…" style={{ flex: 1, height: 40, border: 0, outline: "none", fontSize: 15, background: "transparent" }} /><span style={{ fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", color: C.faint }}>esc</span></div>
           <div style={{ maxHeight: 400, overflow: "auto", padding: 6 }}>
-            {cmds.length === 0 && <div style={{ padding: "28px 16px", textAlign: "center", color: C.muted, fontSize: 13.5 }}>Nada encontrado para “{q}”.<div style={{ fontSize: 12.5, color: C.faint, marginTop: 4 }}>Busque pelo número do card, um arquivo ou uma ação.</div></div>}
+            {cmds.length === 0 && <div style={{ padding: "28px 16px", textAlign: "center", color: C.muted, fontSize: 13.5 }}>Nothing found for “{q}”.<div style={{ fontSize: 12.5, color: C.faint, marginTop: 4 }}>Search for the card number, a file or an action.</div></div>}
             {cmds.map((c, i) => { const head = c.g !== lastG; lastG = c.g; return <div key={c.l}>
               {head && <div style={{ padding: "10px 10px 4px", fontSize: 11, fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase", color: c.t === "you" ? C.youInk : C.faint }}>{c.g}</div>}
-              <div role="option" aria-selected={i === idx} aria-disabled={c.lock ? true : undefined} onMouseEnter={() => setIdx(i)} onClick={() => say(c.lock ? c.lock : "Abre " + c.l)} style={{ display: "grid", gridTemplateColumns: "28px minmax(0,1fr) auto", alignItems: "center", gap: 10, height: 40, padding: "0 10px", borderRadius: 10, cursor: "pointer", background: i === idx ? C.raised : "transparent", opacity: c.lock ? 0.6 : 1 }}>
+              <div role="option" aria-selected={i === idx} aria-disabled={c.lock ? true : undefined} onMouseEnter={() => setIdx(i)} onClick={() => say(c.lock ? c.lock : "Opens " + c.l)} style={{ display: "grid", gridTemplateColumns: "28px minmax(0,1fr) auto", alignItems: "center", gap: 10, height: 40, padding: "0 10px", borderRadius: 10, cursor: "pointer", background: i === idx ? C.raised : "transparent", opacity: c.lock ? 0.6 : 1 }}>
                 <span style={{ width: 26, height: 26, borderRadius: 7, display: "grid", placeItems: "center", color: c.t ? TONE[c.t].ink : C.muted, background: c.t ? TONE[c.t].bg : "transparent" }}><I n={c.lock ? "lock" : c.icon} s={15} /></span>
                 <span className="om-ell" style={{ fontSize: 13.5 }}>{c.l}</span>
                 <span style={{ fontSize: 12, color: c.lock ? C.youInk : c.t ? TONE[c.t].ink : C.faint, fontFamily: c.k || c.h.startsWith("G ") ? mono : undefined }}>{c.lock ?? c.h}</span>
@@ -482,81 +482,81 @@ function PaletteMockup() {
   </div>;
 }
 
-type StScn = "perfil" | "interface" | "modelos" | "fluxo" | "sobre" | "loading" | "erro";
+type StScn = "profile" | "interface" | "modelos" | "fluxo" | "sobre" | "loading" | "error";
 function SettingsMockup() {
   const theme = useGrokTheme(); const mono = theme.font.mono;
-  const [scn, setScn] = useState<StScn>("perfil");
+  const [scn, setScn] = useState<StScn>("profile");
   const [toast, say] = useToast();
   const [lang, setLang] = useState("pt"); const [mode, setMode] = useState("etapa"); const [where, setWhere] = useState("mim");
   const [startOn, setStartOn] = useState(true); const [auto, setAuto] = useState(false);
-  const NAV: { v: StScn; l: string; icon: string }[] = [{ v: "perfil", l: "Perfil", icon: "user" }, { v: "interface", l: "Interface", icon: "palette" }, { v: "modelos", l: "Modelos", icon: "sparkle" }, { v: "fluxo", l: "Fluxo dos agentes", icon: "route" }, { v: "sobre", l: "Sobre", icon: "info" }];
-  const sec = NAV.some((n) => n.v === scn) ? scn : "perfil";
-  const STEPS: [string, string, string, number, string][] = [["specify", "Refinamento", "Sonnet", 2, "92%"], ["plan", "Análise técnica", "Opus", 4, "88%"], ["test-design", "Plano de testes", "Sonnet", 2, "95%"], ["tasks", "Plano de desenvolvimento", "Sonnet", 2, "90%"], ["prompt", "Prompts", "Haiku", 1, "97%"], ["implement", "Implementação", "Sonnet", 2, "81%"], ["review", "Code review", "Opus", 4, "—"], ["signoff", "Signoff", "Haiku", 1, "100%"]];
+  const NAV: { v: StScn; l: string; icon: string }[] = [{ v: "profile", l: "Profile", icon: "user" }, { v: "interface", l: "Interface", icon: "palette" }, { v: "modelos", l: "Models", icon: "sparkle" }, { v: "fluxo", l: "Agents' flow", icon: "route" }, { v: "sobre", l: "Sobre", icon: "info" }];
+  const sec = NAV.some((n) => n.v === scn) ? scn : "profile";
+  const STEPS: [string, string, string, number, string][] = [["specify", "Refinement", "Sonnet", 2, "92%"], ["plan", "Technical analysis", "Opus", 4, "88%"], ["test-design", "Test plan", "Sonnet", 2, "95%"], ["tasks", "Development plan", "Sonnet", 2, "90%"], ["prompt", "Prompts", "Haiku", 1, "97%"], ["implement", "Implementation", "Sonnet", 2, "81%"], ["review", "Code review", "Opus", 4, "—"], ["signoff", "Signoff", "Haiku", 1, "100%"]];
   let body: ReactNode = null;
-  if (sec === "perfil") body = <>
-    <div><h3 style={{ margin: 0, fontSize: 20 }}>Perfil</h3><div style={{ fontSize: 13, color: C.muted }}>Quem assina cada card, decisão e execução. Nome e e-mail vêm do git; a foto fica no Orch Studio.</div></div>
+  if (sec === "profile") body = <>
+    <div><h3 style={{ margin: 0, fontSize: 20 }}>Profile</h3><div style={{ fontSize: 13, color: C.muted }}>Who signs every card, decision and execution. Name and e-mail come from git; the photo is at Orchid Studio.</div></div>
     <div style={{ ...panel, borderRadius: 14, padding: 16, display: "flex", alignItems: "center", gap: 16 }}>
       <span style={{ width: 64, height: 64, borderRadius: 32, border: "2px solid #f7f8fc", display: "grid", placeItems: "center", color: "#c4b5fd", fontSize: 20, fontWeight: 600, flex: "none" }}>WL</span>
-      <div style={{ flex: 1 }}><b style={{ fontSize: 15 }}>Wellintton Lisboa</b><div style={{ fontSize: 12.5, color: C.faint }}>wlisboa@outlook.com · é o seu id no orch</div></div>
+      <div style={{ flex: 1 }}><b style={{ fontSize: 15 }}>Wellintton Lisboa</b><div style={{ fontSize: 12.5, color: C.faint }}>wlisboa@outlook.com · is your id in the orchid</div></div>
       <Btn k="outline" icon="camera" onClick={() => say("Escolhe uma imagem PNG, JPG ou WebP")}>Trocar foto</Btn>
     </div>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-      <Field label="Nome" hint="Do git · vale para todos os repositórios desta máquina"><input className="om-ctl" defaultValue="Wellintton Lisboa" /></Field>
-      <Field label="E-mail" hint="Trocar muda quem você é no orch; os registros antigos ficam no e-mail anterior."><input className="om-ctl" defaultValue="wlisboa@outlook.com" /></Field>
+      <Field label="Name" hint="From git · applies to every repository on this machine"><input className="om-ctl" defaultValue="Wellintton Lisboa" /></Field>
+      <Field label="Email" hint="Switching changes who you are in orch; past records stay on the previous email."><input className="om-ctl" defaultValue="wlisboa@outlook.com" /></Field>
     </div>
-    <div style={{ ...panel, borderRadius: 14, padding: "4px 16px" }}>{[["Máquina", "MacBook de Wellintton"], ["Terminal", "zsh · iTerm2"], ["Desde", "30 de novembro de 2026"]].map(([k, v]) => <div key={k} style={{ display: "grid", gridTemplateColumns: "140px 1fr", height: 36, alignItems: "center", fontSize: 13, borderTop: k === "Máquina" ? "none" : "1px solid " + C.line }}><span style={{ color: C.faint }}>{k}</span><span>{v}</span></div>)}</div>
+    <div style={{ ...panel, borderRadius: 14, padding: "4px 16px" }}>{[["Machine", "Wellintton's MacBook"], ["Terminal", "zsh · iTerm2"], ["Since", "November 30, 2026"]].map(([k, v]) => <div key={k} style={{ display: "grid", gridTemplateColumns: "140px 1fr", height: 36, alignItems: "center", fontSize: 13, borderTop: k === "Machine" ? "none" : "1px solid " + C.line }}><span style={{ color: C.faint }}>{k}</span><span>{v}</span></div>)}</div>
   </>;
   if (sec === "interface") body = <>
-    <div><h3 style={{ margin: 0, fontSize: 20 }}>Interface</h3><div style={{ fontSize: 13, color: C.muted }}>Valem para todos os projetos, neste navegador ou no Orch Studio.</div></div>
-    <Row icon="globe" title="Idioma" d="A interface muda na hora. Os documentos dos cards continuam no idioma do projeto."><Seg<string> label="Idioma" value={lang} onChange={setLang} options={[{ v: "pt", l: "Português" }, { v: "en", l: "English" }, { v: "es", l: "Español" }]} /></Row>
-    <Row icon="code" title="Tema do código" d="Cores do código em Arquivos, Revisão e nos blocos dos documentos."><select className="om-ctl" defaultValue="cursor" style={{ width: 180 }}><option value="cursor">Cursor Dark</option><option value="gh">GitHub Dark</option><option value="one">One Dark Pro</option><option value="mono">Monokai</option></select></Row>
+    <div><h3 style={{ margin: 0, fontSize: 20 }}>Interface</h3><div style={{ fontSize: 13, color: C.muted }}>Valem para todos os projects, neste navegador ou no Orch Studio.</div></div>
+    <Row icon="globe" title="Language" d="The interface changes right away. Card documents stay in the project's language."><Seg<string> label="Language" value={lang} onChange={setLang} options={[{ v: "pt", l: "Portuguese" }, { v: "en", l: "English" }, { v: "es", l: "Spanish" }]} /></Row>
+    <Row icon="code" title="Code theme" d="Code colors in Files, Review and document blocks."><select className="om-ctl" defaultValue="cursor" style={{ width: 180 }}><option value="cursor">Cursor Dark</option><option value="gh">GitHub Dark</option><option value="one">One Dark Pro</option><option value="mono">Monokai</option></select></Row>
     <div style={{ borderRadius: 12, overflow: "hidden", border: "1px solid " + C.line, background: C.bg, fontFamily: mono, fontSize: 12.5, lineHeight: "20px", padding: "10px 14px" }}><span style={{ color: "#c4b5fd" }}>def</span> <span style={{ color: "#93c5fd" }}>gerar_br_code</span>(chave, valor):<br />{"    "}<span style={{ color: "#c4b5fd" }}>return</span> montar_payload(chave, valor) + crc16(<span style={{ color: "#86efac" }}>"6304"</span>)</div>
   </>;
   if (sec === "modelos") body = <>
     <div><h3 style={{ margin: 0, fontSize: 20 }}>Modelos</h3><div style={{ fontSize: 13, color: C.muted }}>Qual LLM roda cada etapa do card no Claude Code.</div></div>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-      <Field label="Onde salvar" hint={where === "mim" ? "Só nesta máquina (~/.config/orch), fora do git. Ganha do que o time escolheu." : "No .orch/config.json, no git: vale para todos e vira uma alteração para você commitar."}><Seg<string> label="Onde salvar" value={where} onChange={setWhere} options={[{ v: "mim", l: "Só para mim", icon: "user" }, { v: "time", l: "Time · git", icon: "users" }]} /></Field>
-      <Field label="Escolha do modelo" hint={mode === "auto" ? "O studio escolhe pelo tipo de trabalho e registra qual rodou." : mode === "fixo" ? "Um modelo só para todas as etapas." : "A etapa que você não mudar usa o sugerido."}><Seg<string> label="Escolha do modelo" value={mode} onChange={setMode} options={[{ v: "auto", l: "Automático" }, { v: "fixo", l: "Fixo" }, { v: "etapa", l: "Por etapa" }]} /></Field>
+      <Field label="Where to save" hint={where === "mim" ? "Only on this machine (~/.config/orch), outside git. Wins over the team's choice." : "In .orch/config.json, in git: applies to everyone and becomes a change for you to commit."}><Seg<string> label="Where to save" value={where} onChange={setWhere} options={[{ v: "mim", l: "Just for me", icon: "user" }, { v: "time", l: "Team · git", icon: "users" }]} /></Field>
+      <Field label="Model choice" hint={mode === "auto" ? "The studio picks by work type and records which model ran." : mode === "fixed" ? "One model for every stage." : "Any stage you leave unchanged keeps the suggested model."}><Seg<string> label="Model choice" value={mode} onChange={setMode} options={[{ v: "auto", l: "Automatic" }, { v: "fixed", l: "Fixed" }, { v: "etapa", l: "Per step" }]} /></Field>
     </div>
     <div style={{ ...panel, borderRadius: 14, overflow: "hidden", opacity: mode === "etapa" ? 1 : 0.5 }}>
       <div className="ox-th" style={{ gridTemplateColumns: "minmax(0,1.4fr) 150px 90px 120px" }}><span>Etapa</span><span>Modelo</span><span>Custo</span><span style={{ textAlign: "right" }}>De primeira · 30 d</span></div>
       {STEPS.map(([k, l, m, c, p]) => <div key={k} className="ox-row" style={{ gridTemplateColumns: "minmax(0,1.4fr) 150px 90px 120px", minHeight: 46 }}><span style={{ minWidth: 0 }}><b style={{ fontSize: 13, fontWeight: 600 }}>{l}</b> <span style={{ fontFamily: mono, fontSize: 11.5, color: C.faint }}>{k}</span></span><select className="om-ctl" defaultValue={m} disabled={mode !== "etapa"} style={{ height: 32 }}><option>Haiku</option><option>Sonnet</option><option>Opus</option></select><span style={{ display: "flex", gap: 3 }} title={"custo " + c + " de 4"}>{[1, 2, 3, 4].map((i) => <span key={i} style={{ width: 8, height: 8, borderRadius: 2, background: i <= c ? C.muted : C.line2 }} />)}</span><span className="om-n" style={{ textAlign: "right", fontSize: 13 }}>{p}</span></div>)}
     </div>
-    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 12.5 }}><span style={{ color: C.faint }}>Disponíveis neste Claude Code · testados há 2 dias</span><Pill t="ok">Haiku</Pill><Pill t="ok">Sonnet</Pill><Pill t="ok">Opus</Pill><Pill t="neutral">Fable · não testado</Pill><span style={{ flex: 1 }} /><Btn k="outline" icon="refresh" onClick={() => say("Faz uma chamada mínima a cada modelo")}>Testar de novo</Btn></div>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 12.5 }}><span style={{ color: C.faint }}>Available in this Claude Code · tested 2 days ago</span><Pill t="ok">Haiku</Pill><Pill t="ok">Sonnet</Pill><Pill t="ok">Opus</Pill><Pill t="neutral">Fable · not tested</Pill><span style={{ flex: 1 }} /><Btn k="outline" icon="refresh" onClick={() => say("Makes a minimal call to each model")}>Test again</Btn></div>
   </>;
   if (sec === "sobre") body = <>
-    <div><h3 style={{ margin: 0, fontSize: 20 }}>Sobre</h3><div style={{ fontSize: 13, color: C.muted }}>O fluxo do card à produção: os agentes escrevem, o desenvolvedor decide.</div></div>
+    <div><h3 style={{ margin: 0, fontSize: 20 }}>Sobre</h3><div style={{ fontSize: 13, color: C.muted }}>O fluxo do card à production: os agentes escrevem, o desenvolvedor decide.</div></div>
     <div style={{ ...panel, borderRadius: 14, padding: 16, display: "flex", alignItems: "center", gap: 16 }}>
       <OrchMark size={56} />
-      <div style={{ flex: 1 }}><img src={LOGO} alt="ORCH studio" style={{ height: 22, width: "auto", maxWidth: "none", display: "block" }} /><span style={{ fontFamily: mono, fontSize: 12.5, color: C.faint }}>versão 2.12.0 · CLI, studio e app em sincronia</span></div>
-      <Btn k="outline" icon="update" onClick={() => say("Abre o painel de atualização: versão e novidades")}>Versão e novidades</Btn>
+      <div style={{ flex: 1 }}><img src={LOGO} alt="ORCH studio" style={{ height: 22, width: "auto", maxWidth: "none", display: "block" }} /><span style={{ fontFamily: mono, fontSize: 12.5, color: C.faint }}>2.12.0 · CLI, studio and app in sync</span></div>
+      <Btn k="outline" icon="update" onClick={() => say("Opens the update panel: version and news")}>Version and news</Btn>
     </div>
-    <div style={{ ...panel, borderRadius: 14, padding: "4px 16px" }}>{[["Créditos", "A definir pelo projeto"], ["Licença", "A definir pelo projeto (hoje o app não mostra nenhuma)"], ["Instalado a partir de", "pipx · registro de pacotes (pypi)"]].map(([k, v], i) => <div key={k} style={{ display: "grid", gridTemplateColumns: "170px 1fr", minHeight: 40, alignItems: "center", fontSize: 13, borderTop: i ? "1px solid " + C.line : "none" }}><span style={{ color: C.faint }}>{k}</span><span>{v}</span></div>)}</div>
-    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{[["scroll", "Notas de versão"], ["book", "Documentação"], ["ext", "Repositório"]].map(([ic, t]) => <Btn key={t} k="outline" icon={ic} onClick={() => say("Abre " + t + " (link a definir)")}>{t}</Btn>)}</div>
+    <div style={{ ...panel, borderRadius: 14, padding: "4px 16px" }}>{[["Credits", "A definir pelo project"], ["License", "A definir pelo project (hoje o app does not show nenhuma)"], ["Installed from", "pipx · registro de pacotes (pypi)"]].map(([k, v], i) => <div key={k} style={{ display: "grid", gridTemplateColumns: "170px 1fr", minHeight: 40, alignItems: "center", fontSize: 13, borderTop: i ? "1px solid " + C.line : "none" }}><span style={{ color: C.faint }}>{k}</span><span>{v}</span></div>)}</div>
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{[["scroll", "Version notes"], ["book", "Documentation"], ["ext", "Repository"]].map(([ic, t]) => <Btn key={t} k="outline" icon={ic} onClick={() => say("Opens " + t + " (link a definir)")}>{t}</Btn>)}</div>
   </>;
   if (sec === "fluxo") body = <>
-    <div><h3 style={{ margin: 0, fontSize: 20 }}>Fluxo dos agentes</h3><div style={{ fontSize: 13, color: C.muted }}>Como os agentes andam pelo card. Nenhuma das duas aprova nada por você.</div></div>
-    <Row icon="card" title="Começar o refinamento ao criar um card" d={startOn ? "Ligado: os agentes leem o pedido e escrevem a spec assim que o card nasce." : "Desligado: o card fica no Início, esperando você começar."}><Toggle on={startOn} onChange={setStartOn} label="Começar o refinamento ao criar" /></Row>
-    <Row icon="play" title="Seguir com os agentes depois de aprovar" d={auto ? "Ligado: ao aprovar uma etapa, os agentes começam a próxima sozinhos." : "Desligado: o card espera você clicar em Continuar com os agentes."}><Toggle on={auto} onChange={setAuto} label="Seguir depois de aprovar" /></Row>
+    <div><h3 style={{ margin: 0, fontSize: 20 }}>Fluxo dos agentes</h3><div style={{ fontSize: 13, color: C.muted }}>Como os agentes andam pelo card. Nenhuma das duas aprova nada por you.</div></div>
+    <Row icon="card" title="Start refinement when a card is created" d={startOn ? "On: agents read the request and write the spec as soon as the card is created." : "Off: the card stays on Home until you start it."}><Toggle on={startOn} onChange={setStartOn} label="Start refinement on create" /></Row>
+    <Row icon="play" title="Keep the agents going after approving" d={auto ? "On: when you approve a stage, agents start the next one automatically." : "Off: the card waits until you click Continue with agents."}><Toggle on={auto} onChange={setAuto} label="Continue after approve" /></Row>
   </>;
   return <div>
     <style>{CSS + PJ_CSS + SX}</style>
-    <Switcher<StScn> note="Abre pelo ícone de configurações na barra superior; o avatar abre direto em Perfil. Nome, e-mail e modelos seguem os dados reais desta máquina; créditos, links e licença do Sobre são provisórios." value={scn} onChange={setScn} options={[{ value: "perfil", label: "Perfil" }, { value: "interface", label: "Interface" }, { value: "modelos", label: "Modelos" }, { value: "fluxo", label: "Fluxo dos agentes" }, { value: "sobre", label: "Sobre" }, { value: "loading", label: "Carregando" }, { value: "erro", label: "Erro ao salvar" }]} />
+    <Switcher<StScn> note="Opens by the settings icon in the top bar; avatar opens directly in Profile. Name, email and templates follow the actual data of this machine; credits, links and Sob license are provisional." value={scn} onChange={setScn} options={[{ value: "profile", label: "Profile" }, { value: "interface", label: "Interface" }, { value: "modelos", label: "Models" }, { value: "fluxo", label: "Agents' flow" }, { value: "sobre", label: "Sobre" }, { value: "loading", label: "Loading" }, { value: "error", label: "Erro ao salvar" }]} />
     <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={2}
       overlay={<div onClick={(e) => e.stopPropagation()} style={{ position: "absolute", inset: 0, background: "#04060ccc", display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "40px 16px", zIndex: 40 }}>
-        <div role="dialog" aria-label="Configurações" className="ox-pop" style={{ width: "100%", maxWidth: 900, height: 600, background: C.panel2, border: "1px solid " + C.line2, borderRadius: 18, overflow: "hidden", boxShadow: "0 30px 80px -10px #000", display: "grid", gridTemplateColumns: "230px minmax(0,1fr)" }}>
+        <div role="dialog" aria-label="Settings" className="ox-pop" style={{ width: "100%", maxWidth: 900, height: 600, background: C.panel2, border: "1px solid " + C.line2, borderRadius: 18, overflow: "hidden", boxShadow: "0 30px 80px -10px #000", display: "grid", gridTemplateColumns: "230px minmax(0,1fr)" }}>
           <nav className="ox-nav" style={{ background: C.rail, borderRight: "1px solid " + C.line, padding: 12, display: "flex", flexDirection: "column", gap: 2 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px 12px", ...ttl }}><I n="gear" s={17} />Configurações</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px 12px", ...ttl }}><I n="gear" s={17} />Settings</div>
             {NAV.map((n) => <button key={n.v} type="button" className={sec === n.v ? "on" : ""} onClick={(e) => { e.stopPropagation(); setScn(n.v); }}><I n={n.icon} s={16} />{n.l}</button>)}
             <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 10, padding: "10px 8px 2px", borderTop: "1px solid " + C.line }}><span style={{ width: 32, height: 32, borderRadius: 16, border: "1.5px solid #f7f8fc", display: "grid", placeItems: "center", color: "#c4b5fd", fontSize: 11.5, fontWeight: 600 }}>WL</span><span style={{ minWidth: 0 }}><b style={{ display: "block", fontSize: 13 }}>Wellintton Lisboa</b><span style={{ fontFamily: mono, fontSize: 11.5, color: C.faint }}>orch 2.12.0</span></span></div>
           </nav>
           <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-            <div style={{ display: "flex", justifyContent: "flex-end", padding: "10px 12px 0" }}><button type="button" className="om-ib" aria-label="Fechar" onClick={() => say("Fecha as configurações")}><I n="x" s={18} /></button></div>
+            <div style={{ display: "flex", justifyContent: "flex-end", padding: "10px 12px 0" }}><button type="button" className="om-ib" aria-label="Close" onClick={() => say("Close settings")}><I n="x" s={18} /></button></div>
             <div style={{ flex: 1, overflow: "auto", padding: "0 24px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
               {scn === "loading" ? <><Skel h={26} w={180} /><Skel h={76} r={14} /><Skel h={76} r={14} /><Skel h={76} r={14} /></> : body}
-              {scn === "erro" && <div role="alert" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, border: "1px solid #f8717150", background: "#f8717112", fontSize: 13 }}><I n="alert" s={16} c="#fca5a5" /><span style={{ flex: 1 }}>Não deu para salvar no git: o repositório tem um merge em andamento.</span><Btn k="primary" icon="refresh" onClick={() => setScn("perfil")}>Tentar de novo</Btn></div>}
+              {scn === "error" && <div role="alert" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, border: "1px solid #f8717150", background: "#f8717112", fontSize: 13 }}><I n="alert" s={16} c="#fca5a5" /><span style={{ flex: 1 }}>Could not save on git: the repository has a merge in progress.</span><Btn k="primary" icon="refresh" onClick={() => setScn("profile")}>Try again</Btn></div>}
             </div>
-            {(sec === "perfil") && scn !== "loading" && <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, padding: "12px 24px", borderTop: "1px solid " + C.line }}><Btn k="outline" onClick={() => say("Descarta")}>Descartar</Btn><Btn k="primary" icon="check" onClick={() => setScn("erro")}>Salvar no git</Btn></div>}
+            {(sec === "profile") && scn !== "loading" && <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, padding: "12px 24px", borderTop: "1px solid " + C.line }}><Btn k="outline" onClick={() => say("Descarta")}>Descartar</Btn><Btn k="primary" icon="check" onClick={() => setScn("error")}>Salvar no git</Btn></div>}
           </div>
         </div>
       </div>}>
@@ -565,42 +565,42 @@ function SettingsMockup() {
   </div>;
 }
 
-type PpScn = "notif" | "notifvazio" | "novo" | "detalhes" | "update" | "updateerro";
+type PpScn = "notif" | "notifvazio" | "new" | "detalhes" | "update" | "updateerro";
 function PopoversMockup() {
   const theme = useGrokTheme(); const mono = theme.font.mono;
   const [scn, setScn] = useState<PpScn>("notif");
   const [toast, say] = useToast();
   const pop = (right: number, w: number, children: ReactNode) => <div onClick={(e) => e.stopPropagation()} className="ox-pop" style={{ position: "absolute", top: 58, right, width: w, background: "#1a2240", border: "1px solid " + C.line2, borderRadius: 16, boxShadow: "0 18px 48px -16px #000000b3", zIndex: 40, overflow: "hidden" }}>{children}</div>;
   const notif = pop(110, 380, <>
-    <div style={{ display: "flex", alignItems: "center", gap: 10, height: 52, padding: "0 16px", borderBottom: "1px solid " + C.line }}><b style={{ flex: 1 }}>Notificações</b>{scn === "notif" && <button type="button" className="ox-link" onClick={(e) => { e.stopPropagation(); setScn("notifvazio"); }} title="Esconde as de agora; uma decisão nova aparece de novo">Limpar tudo</button>}</div>
-    {scn === "notifvazio" ? <div style={{ padding: "28px 16px", textAlign: "center" }}><span style={{ display: "inline-grid", placeItems: "center", width: 40, height: 40, borderRadius: 12, background: "#4ade8014", border: "1px solid #4ade8048", color: C.okInk }}><I n="check" s={18} /></span><div style={{ fontWeight: 600, marginTop: 8 }}>Tudo tranquilo</div><div style={{ fontSize: 12.5, color: C.faint }}>Nenhuma decisão esperando você.</div></div> : <>
-      <div style={{ padding: "10px 16px 4px", fontSize: 11, fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase", color: C.youInk }}>2 decisões esperando você</div>
-      {[["33", "Pagamento por Pix", "Validar homologação", "há 1 h"], ["31", "Somar dois números", "Responder 2 dúvidas", "há 8 min"]].map(([id, t, a, h]) => <div key={id} className="ox-row" style={{ gridTemplateColumns: "10px minmax(0,1fr) auto", borderTop: "1px solid " + C.line, minHeight: 60, cursor: "pointer" }} onClick={() => say("Abre o card " + id)}><span style={{ width: 8, height: 8, borderRadius: 4, background: C.you }} /><span style={{ minWidth: 0 }}><b className="om-ell" style={{ display: "block", fontSize: 13.5, fontWeight: 600 }}><span style={{ fontFamily: mono, color: C.youInk, marginRight: 6 }}>{id}</span>{t}</b><span style={{ fontSize: 12.5, color: C.youInk }}>{a}</span></span><span style={{ fontSize: 12, color: C.faint }}>{h}</span></div>)}
+    <div style={{ display: "flex", alignItems: "center", gap: 10, height: 52, padding: "0 16px", borderBottom: "1px solid " + C.line }}><b style={{ flex: 1 }}>Notifications</b>{scn === "notif" && <button type="button" className="ox-link" onClick={(e) => { e.stopPropagation(); setScn("notifvazio"); }} title="Hides the current ones; a new decision shows up again">Limpar tudo</button>}</div>
+    {scn === "notifvazio" ? <div style={{ padding: "28px 16px", textAlign: "center" }}><span style={{ display: "inline-grid", placeItems: "center", width: 40, height: 40, borderRadius: 12, background: "#4ade8014", border: "1px solid #4ade8048", color: C.okInk }}><I n="check" s={18} /></span><div style={{ fontWeight: 600, marginTop: 8 }}>Tudo tranquilo</div><div style={{ fontSize: 12.5, color: C.faint }}>No decisions waiting for you.</div></div> : <>
+      <div style={{ padding: "10px 16px 4px", fontSize: 11, fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase", color: C.youInk }}>2 decisions esperando you</div>
+      {[["33", "Pix payment", "Validate staging", "1 h ago"], ["31", "Add two numbers", "Answer 2 questions", "8 min ago"]].map(([id, t, a, h]) => <div key={id} className="ox-row" style={{ gridTemplateColumns: "10px minmax(0,1fr) auto", borderTop: "1px solid " + C.line, minHeight: 60, cursor: "pointer" }} onClick={() => say("Opens o card " + id)}><span style={{ width: 8, height: 8, borderRadius: 4, background: C.you }} /><span style={{ minWidth: 0 }}><b className="om-ell" style={{ display: "block", fontSize: 13.5, fontWeight: 600 }}><span style={{ fontFamily: mono, color: C.youInk, marginRight: 6 }}>{id}</span>{t}</b><span style={{ fontSize: 12.5, color: C.youInk }}>{a}</span></span><span style={{ fontSize: 12, color: C.faint }}>{h}</span></div>)}
       <div style={{ padding: "10px 16px 4px", fontSize: 11, fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase", color: C.faint }}>Recentes</div>
-      {[["34", "Agentes começaram Corrigir arredondamento", "agent"], ["33", "Code review terminou: 3 achados resolvidos", "ok"]].map(([id, t, tone]) => <div key={t} className="ox-row" style={{ gridTemplateColumns: "10px minmax(0,1fr)", borderTop: "1px solid " + C.line, minHeight: 48 }}><span style={{ width: 8, height: 8, borderRadius: 4, background: TONE[tone as Tone].dot }} /><span className="om-ell" style={{ fontSize: 13, color: C.text2 }}><span style={{ fontFamily: mono, color: C.faint, marginRight: 6 }}>{id}</span>{t}</span></div>)}
+      {[["34", "Agents began to correct rounding", "agent"], ["33", "Code review terminou: 3 achados resolvidos", "ok"]].map(([id, t, tone]) => <div key={t} className="ox-row" style={{ gridTemplateColumns: "10px minmax(0,1fr)", borderTop: "1px solid " + C.line, minHeight: 48 }}><span style={{ width: 8, height: 8, borderRadius: 4, background: TONE[tone as Tone].dot }} /><span className="om-ell" style={{ fontSize: 13, color: C.text2 }}><span style={{ fontFamily: mono, color: C.faint, marginRight: 6 }}>{id}</span>{t}</span></div>)}
     </>}
   </>);
   const novo = <div onClick={(e) => e.stopPropagation()} className="ox-pop" style={{ position: "absolute", top: 278, left: 64, width: 340, background: "#1a2240", border: "1px solid " + C.line2, borderRadius: 14, boxShadow: "0 18px 48px -16px #000000b3", zIndex: 40, padding: 6 }}>
-    <div style={{ padding: "6px 10px", ...lab }}>Novo</div>
-    {[["card", "Novo card", "Do refinamento até produção", "C"], ["chat", "Nova sessão", "Conversa com o agente fora de um card", "S"]].map(([ic, t, d, k], i) => <div key={t} onClick={() => say("Abre " + t)} style={{ display: "grid", gridTemplateColumns: "32px 1fr auto", alignItems: "center", gap: 10, height: 54, padding: "0 10px", borderRadius: 10, background: i === 0 ? C.raised : "transparent", cursor: "pointer" }}><span style={{ width: 32, height: 32, borderRadius: 9, display: "grid", placeItems: "center", background: C.raised, color: C.text2 }}><I n={ic} s={16} /></span><span><b style={{ display: "block", fontSize: 13.5 }}>{t}</b><span style={{ fontSize: 12, color: C.faint }}>{d}</span></span><span style={{ fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", color: C.faint }}>{k}</span></div>)}
-    <div style={{ padding: "6px 10px 4px", fontSize: 11.5, color: C.faint, borderTop: "1px solid " + C.line, marginTop: 4 }}>Clicar em + cria o mesmo que da última vez (card).</div>
+    <div style={{ padding: "6px 10px", ...lab }}>New</div>
+    {[["card", "New card", "From refinement to production", "C"], ["chat", "New session", "Agent conversation outside a card", "S"]].map(([ic, t, d, k], i) => <div key={t} onClick={() => say("Opens " + t)} style={{ display: "grid", gridTemplateColumns: "32px 1fr auto", alignItems: "center", gap: 10, height: 54, padding: "0 10px", borderRadius: 10, background: i === 0 ? C.raised : "transparent", cursor: "pointer" }}><span style={{ width: 32, height: 32, borderRadius: 9, display: "grid", placeItems: "center", background: C.raised, color: C.text2 }}><I n={ic} s={16} /></span><span><b style={{ display: "block", fontSize: 13.5 }}>{t}</b><span style={{ fontSize: 12, color: C.faint }}>{d}</span></span><span style={{ fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", color: C.faint }}>{k}</span></div>)}
+    <div style={{ padding: "6px 10px 4px", fontSize: 11.5, color: C.faint, borderTop: "1px solid " + C.line, marginTop: 4 }}>Clicking + creates the same as last time (card).</div>
   </div>;
   const det = <div onClick={(e) => e.stopPropagation()} className="ox-pop" style={{ position: "absolute", top: 160, left: 300, width: 360, background: "#1a2240", border: "1px solid " + C.line2, borderRadius: 16, boxShadow: "0 18px 48px -16px #000000b3", zIndex: 40, padding: 16, display: "flex", flexDirection: "column", gap: 4 }}>
     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}><span className="pj-type">feature</span><span style={{ fontFamily: mono, fontSize: 12.5 }}>#33</span><b>Pagamento por Pix</b></div>
-    {[["Tamanho", "medium · sugerido pelo agente specify"], ["Sprint", "Sprint 1 · 30/11 – 14/12"], ["Branch", "card/33"], ["Criado", "10/12, 18:22 · Ana Dev"], ["Etapa", "Homologação · espera você"], ["Custo de IA", usd(0.11) + " · 15 atividades"], ["Pasta", "specs/33/"]].map(([k, v]) => <div key={k} style={{ display: "grid", gridTemplateColumns: "100px 1fr", alignItems: "center", height: 30, fontSize: 13, borderTop: "1px solid " + C.line }}><span style={{ color: C.faint }}>{k}</span><span className="om-ell" style={{ fontFamily: k === "Branch" || k === "Pasta" ? mono : undefined, color: k === "Etapa" ? C.youInk : C.text }}>{v}</span></div>)}
-    <div style={{ display: "flex", gap: 8, marginTop: 8 }}><Btn k="outline" icon="copy" onClick={() => say("Copia a branch")}>Copiar branch</Btn><Btn k="outline" icon="ext" onClick={() => say("Abre specs/33 no editor")}>Abrir no editor</Btn></div>
+    {[["Size", "medium \u00b7 suggested by agent specify"], ["Sprint", "Sprint 1 · 30/11 – 14/12"], ["Branch", "card/33"], ["Created", "10/12, 18:22 · Ana Dev"], ["Step", "Staging · espera you"], ["AI cost", usd(0.11) + " · 15 atividades"], ["Folder", "specs/33/"]].map(([k, v]) => <div key={k} style={{ display: "grid", gridTemplateColumns: "100px 1fr", alignItems: "center", height: 30, fontSize: 13, borderTop: "1px solid " + C.line }}><span style={{ color: C.faint }}>{k}</span><span className="om-ell" style={{ fontFamily: k === "Branch" || k === "Folder" ? mono : undefined, color: k === "Step" ? C.youInk : C.text }}>{v}</span></div>)}
+    <div style={{ display: "flex", gap: 8, marginTop: 8 }}><Btn k="outline" icon="copy" onClick={() => say("Copia a branch")}>Copiar branch</Btn><Btn k="outline" icon="ext" onClick={() => say("Opens specs/33 no editor")}>Open in editor</Btn></div>
   </div>;
-  const upd = <div onClick={(e) => e.stopPropagation()} className="ox-pop" role="dialog" aria-label="Atualização do orch" style={{ position: "absolute", left: 64, bottom: 52, width: 368, background: C.panel2, border: "1px solid " + C.line2, borderRadius: 16, boxShadow: "0 18px 48px -16px #000000b3", zIndex: 40, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 12 }}><span style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: C.raised, border: "1px solid " + C.line2, color: C.text2 }}><I n="update" s={20} /></span><div style={{ flex: 1 }}><b style={{ display: "block" }}>{scn === "update" ? "Nova versão 2.13.0" : "Não deu para verificar"}</b><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{scn === "update" ? "você está na 2.12.0" : "você está na 2.12.0 · sem conexão com o registro"}</span></div>{scn === "update" ? <Pill t="agent">nova</Pill> : <Pill t="bad">erro</Pill>}</div>
-    {scn === "update" && <div style={{ ...panel, borderRadius: 12, padding: "8px 14px" }}><div style={{ ...lab, marginBottom: 4 }}>Novidades</div>{["Paleta ⌘K com decisões no topo", "Diff lado a lado na revisão guiada", "Modelos por etapa com taxa de aprovação"].map((t) => <div key={t} style={{ display: "flex", gap: 8, fontSize: 13, minHeight: 28, alignItems: "center" }}><span style={{ color: C.okInk, display: "grid" }}><I n="check" s={14} /></span>{t}</div>)}</div>}
-    <div style={{ fontSize: 12.5, color: C.faint }}>Última verificação hoje, 15:20 · o studio verifica sozinho duas vezes por dia. Instalado a partir de pipx · pypi.</div>
-    <div style={{ display: "flex", gap: 8 }}><Btn k="outline" icon="refresh" onClick={() => say("Verifica atualizações")}>Verificar agora</Btn>{scn === "update" && <Btn k="primary" icon="update" onClick={() => say("Atualiza para 2.13.0")}>Atualizar para 2.13.0</Btn>}</div>
+  const upd = <div onClick={(e) => e.stopPropagation()} className="ox-pop" role="dialog" aria-label="orch update" style={{ position: "absolute", left: 64, bottom: 52, width: 368, background: C.panel2, border: "1px solid " + C.line2, borderRadius: 16, boxShadow: "0 18px 48px -16px #000000b3", zIndex: 40, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 12 }}><span style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: C.raised, border: "1px solid " + C.line2, color: C.text2 }}><I n="update" s={20} /></span><div style={{ flex: 1 }}><b style={{ display: "block" }}>{scn === "update" ? "New version 2.13.0" : "Couldn't check"}</b><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{scn === "update" ? "You're on 2.12.0." : "You are on 2.12.0 \u00b7 no connection to the record"}</span></div>{scn === "update" ? <Pill t="agent">new</Pill> : <Pill t="bad">erro</Pill>}</div>
+    {scn === "update" && <div style={{ ...panel, borderRadius: 12, padding: "8px 14px" }}><div style={{ ...lab, marginBottom: 4 }}>Novidades</div>{["Paleta ⌘K com decisions no topo", "Diff side by side int\u00edssimo Guided Review", "Step models with approval rate"].map((t) => <div key={t} style={{ display: "flex", gap: 8, fontSize: 13, minHeight: 28, alignItems: "center" }}><span style={{ color: C.okInk, display: "grid" }}><I n="check" s={14} /></span>{t}</div>)}</div>}
+    <div style={{ fontSize: 12.5, color: C.faint }}>Last checked today, 15:20 · the studio checks alone twice a day. Installed from pipx · pypi.</div>
+    <div style={{ display: "flex", gap: 8 }}><Btn k="outline" icon="refresh" onClick={() => say("Check updates")}>Verificar agora</Btn>{scn === "update" && <Btn k="primary" icon="update" onClick={() => say("Atualiza para 2.13.0")}>Atualizar para 2.13.0</Btn>}</div>
   </div>;
   return <div>
     <style>{CSS + PJ_CSS + SX}</style>
-    <Switcher<PpScn> note="Notificações abrem pelo sino; Novo pelo + da rail; Detalhes pelo título do card; versão e novidades (ilustrativas) pelo ícone de atualização na rail. O Sobre agora é uma seção de Configurações." value={scn} onChange={setScn} options={[{ value: "notif", label: "Notificações" }, { value: "notifvazio", label: "Notificações vazias" }, { value: "novo", label: "Menu Novo" }, { value: "detalhes", label: "Detalhes do card" }, { value: "update", label: "Atualização" }, { value: "updateerro", label: "Atualização sem conexão" }]} />
-    <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={scn === "notifvazio" ? 0 : 2} tabs={scn === "detalhes" ? [{ id: "33", title: "Pagamento por Pix", t: "you", on: true }] : []}
-      overlay={scn === "notif" || scn === "notifvazio" ? notif : scn === "novo" ? novo : scn === "detalhes" ? det : upd}>
+    <Switcher<PpScn> note="Notifications open by the bell; New by rail +; Details by the title of the card; version and novelties (illustrative) by the update icon on the rail. About Now is a Settings section." value={scn} onChange={setScn} options={[{ value: "notif", label: "Notifications" }, { value: "notifvazio", label: "Notifications vazias" }, { value: "new", label: "New Menu" }, { value: "detalhes", label: "Detalhes do card" }, { value: "update", label: "Update" }, { value: "updateerro", label: "Update without connection" }]} />
+    <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={scn === "notifvazio" ? 0 : 2} tabs={scn === "detalhes" ? [{ id: "33", title: "Pix payment", t: "you", on: true }] : []}
+      overlay={scn === "notif" || scn === "notifvazio" ? notif : scn === "new" ? novo : scn === "detalhes" ? det : upd}>
       <Skel h={40} w={300} /><div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12 }}>{[1, 2, 3, 4].map((k) => <Skel key={k} h={108} r={16} />)}</div><Skel h={280} r={16} />
     </ProjShell>
   </div>;
@@ -608,42 +608,42 @@ function PopoversMockup() {
 
 export default function App() {
   return (
-    <Page title="Orch Studio · Lote 3: paleta, configurações e popovers" width="wide" summary="Tudo o que abre por cima das telas: a paleta ⌘K, as configurações, as notificações, o menu Novo, os detalhes do card e o painel de atualização. Mesma moldura e componentes dos lotes 1 e 2.">
-      <Callout lead="Como aprovar">Cada seção tem o seu mockup. Por baixo de cada modal fica a tela do projeto esmaecida, só para dar o contexto.</Callout>
+    <Page title="Orchid Studio \u00b7 Lot 3: palette, settings and popovers valeu" width="wide" summary="Everything that opens over the screens: the  Same frame and components of lots 1 and 2.">
+      <Callout lead="How to approve">Each section has its mockup. Underneath each modal is the screen of the fainted project, just to give the context.</Callout>
       <Section heading="1. Paleta ⌘K" id="paleta">
-        <Text>Hoje: Palette em components/shell.tsx, uma lista plana. A proposta agrupa por tipo e põe as decisões que esperam você no topo, em âmbar.</Text>
+        <Text>Today: Palette in components/shell. Tsx, a flat list. The proposal groups by type and puts the decisions that await you at the top, in amber.</Text>
         <PaletteMockup />
-        <Table columns={["Decisão", "Por quê"]} rows={[
-          ["Grupos fixos: Esperam você, Ações, Ir para, Cards, Projetos, Studio", "A mesma ordem sempre; a busca junta cards, arquivos e ADRs."],
-          ["Linhas de 40 px em 3 colunas: ícone, texto e dica", "Atalhos (C, S, G A) ficam na coluna da dica, em monoespaçado."],
-          ["Ação bloqueada mostra o cadeado e o motivo", "Em vez de sumir, Novo card fica visível e diz por que não abre."],
+        <Table columns={["Decision", "Why"]} rows={[
+          ["Fixed Groups: Waiting for you, Actions, Go to, Cards, Projects, Studio", "A mesma ordem sempre; a busca junta cards, arquivos e ADRs."],
+          ["Lines of 40 px in 3 columns: icon, text and hint Corrida", "Shortcuts (C, S, G A) are in the tip column in monospace."],
+          ["Blocked action shows lock and motive", "Instead of disappearing, New Card becomes visible and tells why it does not open."],
         ]} />
       </Section>
-      <Section heading="2. Configurações" id="configuracoes">
-        <Text>Hoje: SettingsDialog em shell.tsx, ProfileSettings em profile.tsx e ModelsSettings em models.tsx. Um diálogo grande com navegação lateral fixa de 230 px.</Text>
+      <Section heading="2. Settings" id="configuracoes">
+        <Text>Today: SettingsDialog in shell.tsx, ProfileSettings in profile. tsx and ModelsSettings in models. Tsx. A large dialogue with fixed side navigation of 230 px.</Text>
         <SettingsMockup />
-        <Table columns={["Decisão", "Por quê"]} rows={[
-          ["Linhas de configuração de 76 px", "Ícone, título com explicação e o controle à direita, sempre na mesma coluna."],
-          ["Modelos numa tabela por etapa", "Modelo, custo em 4 níveis e taxa de aprovação de primeira nos últimos 30 dias lado a lado, para escolher com dados."],
-          ["O avatar segue o da barra superior", "Borda branca, fundo transparente e iniciais WL em #c4b5fd, no Perfil e no rodapé da navegação."],
+        <Table columns={["Decision", "Why"]} rows={[
+          ["76 px configuration lines", "Icon, title with explanation and control to the right, always in the same column."],
+          ["Modelos numa tabela por etapa", "Model, cost at 4 levels and first approval rate in the last 30 days side by side, to choose with data."],
+          ["O avatar segue o da barra superior", "White edge, transparent background and initials WL in #c4b5fd, Profile and footer of navigation."],
         ]} />
       </Section>
-      <Section heading="3. Notificações, menu Novo, detalhes do card e atualização" id="popovers">
-        <Text>Hoje: notifications.tsx, new-menu.tsx, o cabeçalho de CardPage.tsx e AboutDialog em update.tsx. Decisão do produto: o diálogo Sobre deixa de existir. Versão e novidades ficam no painel de atualização (o da rail); créditos, links e licença viram a seção Sobre em Configurações.</Text>
+      <Section heading="3. Notifications, New menu, card details and update" id="popovers">
+        <Text>Today: notifications. tsx, new-micos.tsx, the CardPage header. tsx and AboutDialog update. Tsx. Product decision: The About dialogue ceases to exist. Version and news stay in the update panel (rail); credits, links and licenses have seen the section About Settings.</Text>
         <PopoversMockup />
-        <Table columns={["Decisão", "Por quê"]} rows={[
-          ["Notificações separam decisões e recentes", "As decisões vêm primeiro, em âmbar; o recente usa a cor do estado (azul agente, verde concluído)."],
-          ["Menu Novo com duas opções grandes e atalhos", "Card e sessão com descrição; o + repete o último."],
-          ["Detalhes do card como popover", "Tamanho, sprint, branch, criação, etapa, custo e pasta numa grade de 2 colunas, sem sair da tela."],
-          ["Painel de atualização absorve o Sobre", "Mostra versão, novidades, última verificação e origem; Atualizar é violeta (ação principal) e Verificar é contorno neutro."],
-          ["Sobre vira seção de Configurações", "Créditos, links e licença no fim da navegação lateral; Versão e novidades leva ao painel de atualização."],
+        <Table columns={["Decision", "Why"]} rows={[
+          ["Notifications separam decisions e recentes", "The decisions come first, in amber; the recent uses the color of the state (blue agent, green completed)."],
+          ["New Menu with two large options and shortcuts", "Card and session with description; the + repeats the last."],
+          ["Detalhes do card como popover", "Size, sprint, branch, creation, step, cost and folder in aux\u00edlios grate of 2 columns, without leaving the screen."],
+          ["Update Panel absorbs About", "Shows version, news, last check and source; Update is violet (main action) and Check is neutral contour."],
+          ["About turns section of Settings", "Credits, links and license at the end of the side navigation; Version and news leads to the update panel."],
         ]} />
       </Section>
-      <Section heading="Dúvidas para você" id="duvidas">
-        <Table columns={["Dúvida", "O que propus"]} rows={[
+      <Section heading="Questions for you" id="duvidas">
+        <Table columns={["Question", "O que propus"]} rows={[
           ["“Detalhes do card”", "Entendi como o resumo do card (tamanho, sprint, branch, custo). Se era outra coisa, me diga qual."],
-          ["Textos do Sobre", "Créditos e links são provisórios: o app de hoje não tem licença nem links. Preciso que o produto defina esses textos."],
-          ["Notificações recentes", "Hoje o sino mostra só decisões. A seção Recentes é nova e pede um evento a mais no orch serve."],
+          ["Textos do Sobre", "Credits UTILIZADO links are provisional: today's app does not have license or links. I need the product to define these texts."],
+          ["Notifications recentes", "Today the bell shows only decisions. The Recent section is new and asks for an extra event in   P3  ."],
         ]} />
       </Section>
     </Page>

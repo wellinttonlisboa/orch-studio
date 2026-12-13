@@ -107,11 +107,11 @@ Pixel comparison (1440×900) between **main** and **F3** builds, serving static 
 
 Screenshots in `docs/refactor-f3/screenshots/` (`*-before-main.png` × `*-after-f3.png`).
 
-Scripts: `web/scripts/visual-compare.mjs`, `web/scripts/capture-studio.mjs` (reproducible locally).
+Historical screenshots only (see `docs/refactor-f3/screenshots/`). Automated capture scripts were removed after design screenshots were suspended.
 
 ## CI
 
-`.github/workflows/ci.yml`: **`npm run ladle:build`** step in the `web` job, after `npm run build`.
+`.github/workflows/ci.yml`: `web` job runs lint, typecheck, test, and production build.
 
 ## How to run local checks
 

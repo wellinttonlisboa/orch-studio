@@ -169,7 +169,7 @@ const bs = (bg: string, fg: string, x?: CSSProperties): CSSProperties => ({ heig
 const panel: CSSProperties = { background: C.panel, border: "1px solid " + C.line, borderRadius: 16 };
 const lab: CSSProperties = { fontSize: 12, fontWeight: 500, color: C.muted };
 const ttl: CSSProperties = { fontWeight: 650, color: C.text };
-const PRAIL: [string, string, string][] = [["folder", "Projetos", "Todos os projetos desta máquina"], ["home", "Início e cards", "O quadro do projeto e o que espera você"], ["flag", "Sprints", "A sprint de hoje e as anteriores"], ["filecode", "Arquivos do projeto", "O código, as mudanças e o git"], ["chat", "Sessões com o agente", "Conversas com o Claude Code fora de um card"], ["book", "Conhecimento do projeto", "ADRs, regras e memórias"]];
+const PRAIL: [string, string, string][] = [["folder", "Projects", "All projects on this machine"], ["home", "Home and cards", "The project's board and what waits for you"], ["flag", "Sprints", "Today's sprint and the previous ones"], ["filecode", "Project files", "The code, the changes and git"], ["chat", "Sessions with the agent", "Conversations with Claude Code outside a card"], ["book", "Project knowledge", "ADRs, rules and memories"]];
 const PJ_CSS = ".om .pj-switch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 6px;border-radius:10px;border:1px solid transparent;background:transparent;color:#f7f8fc;font-weight:600;font-size:13.5px;cursor:pointer}.om .pj-switch:hover{background:#ffffff0d;border-color:#2e3860}.om .pj-badge{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6d5dfc,#5b4bd6)}.om .pj-tab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:9px;font-size:13px;color:#c5cbe0;cursor:pointer;white-space:nowrap}.om .pj-tab:hover{background:#ffffff0d;color:#f7f8fc}.om .pj-tab-on{background:#1c2444;color:#f7f8fc;font-weight:600}.om .pj-search{display:flex;align-items:center;gap:8px;width:180px;height:34px;padding:0 10px;border-radius:10px;border:1px solid #3a4570;background:#0b1020;color:#b4bcd6;font-size:13px;cursor:pointer}.om .pj-doctor{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #2e3860;background:transparent;color:#e3e7f3;font-size:12.5px;font-weight:550;cursor:pointer}.om .pj-doctor:hover{background:#ffffff0d}.om .pj-type{font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:1px 6px;border-radius:6px;border:1px solid #3a4570;color:#c5cbe0;flex:none}.om .pj-tile:focus-visible{outline:2px solid #a3a9c2;outline-offset:2px}.om .pj-dec-top{grid-template-columns:52px minmax(0,1.5fr) 120px minmax(0,1.3fr) 72px 24px!important}.om .pj-list{container-type:inline-size}.om .pj-tr{display:grid;grid-template-columns:40px minmax(0,2.3fr) minmax(120px,1.1fr) minmax(0,1.3fr) 52px 72px 76px 108px;column-gap:12px;align-items:center;padding:0 14px 0 16px}.om .pj-th{height:40px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#b4bcd6;border-bottom:1px solid #2e3860;white-space:nowrap}.om .pj-row{min-height:60px;border-bottom:1px solid #2e3860;cursor:pointer}.om .pj-row:last-child{border-bottom:0}.om .pj-row:hover{background:#ffffff08}.om .pj-num{text-align:right;justify-self:end;white-space:nowrap}.om .pj-act{min-width:96px;justify-content:center}.om .pj-link{margin-top:10px;display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:#c4b5fd;font-size:12.5px;font-weight:600;cursor:pointer}@container (max-width:760px){.om .pj-tr{grid-template-columns:40px minmax(0,2fr) minmax(0,1.4fr) 76px 112px}.om .pj-tr>:nth-child(3),.om .pj-tr>:nth-child(5),.om .pj-tr>:nth-child(7){display:none}}";
 
 const TB_CSS = ".om{container:om/inline-size}.om .tb-h{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;height:64px;padding:0 20px;box-sizing:border-box;border-bottom:1px solid #2e3860;overflow:hidden;position:relative;z-index:5}.om .tb-l{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0;}.om .tb-c{flex:1 1 200px;min-width:38px;max-width:420px;margin:0 auto}.om .tb-r{display:flex;align-items:center;gap:8px;flex:none}.om .tb-tabs{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}.om .tb-tab{flex:none}.om .tb-search-t{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}.om .tb-i{display:inline-flex;align-items:center;justify-content:center;flex:none}@container om (max-width:1040px){.om .tb-doc-t,.om .tb-kbd{display:none}.om .tb-c{flex:0 1 260px}.om .tb-doc{padding:0!important;width:36px;justify-content:center}.om .tb-tab-t{max-width:90px!important}}@container om (max-width:940px){.om .tb-search-t{display:none}.om .tb-c{flex:0 0 38px;margin:0 0 0 auto}.om .tb-search{padding:0!important;justify-content:center}.om .tb-sw-t{display:none!important}}@container om (max-width:860px){.om .tb-tab-t{display:none!important}.om .tb-logo-t{display:none!important}.om .tb-tab{padding:0 8px!important}.om .tb-sw{padding:0 4px!important}}@container om (max-width:720px){.om .tb-search-t{display:none}.om .tb-c{flex:0 0 38px;margin:0 0 0 auto}.om .tb-search{padding:0!important;justify-content:center}.om .tb-h{padding:0 12px;gap:6px}.om .tb-tabs .tb-tab:not(.tb-tab-on){display:none}}@container om (max-width:520px){.om .tb-tabs,.om .tb-div{display:none}}";
@@ -194,26 +194,26 @@ function TopBar({ mono, say, open, onOpen, project, badge, tabs = [], homeOn = t
         </span>
         {isP && <>
           <span className="tb-div" aria-hidden="true" style={{ width: 1, height: 20, background: C.line2, margin: "0 4px", flex: "none" }} />
-          <div role="button" {...press(() => say("Abre o menu do projeto: trocar, abrir no editor, esquecer"))} className="tb-sw" aria-label={"Projeto " + project} style={{ ...flat, gap: 8, height: 36, padding: "0 10px 0 6px", borderRadius: 10, color: C.text, fontWeight: 600, fontSize: 13.5, flex: "none" }}>
+          <div role="button" {...press(() => say("Opens the project menu: switch, open in editor, forget"))} className="tb-sw" aria-label={"Project " + project} style={{ ...flat, gap: 8, height: 36, padding: "0 10px 0 6px", borderRadius: 10, color: C.text, fontWeight: 600, fontSize: 13.5, flex: "none" }}>
             <span style={{ width: 24, height: 24, borderRadius: 7, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 10.5, fontWeight: 700, color: "#fff", background: C.violet2, flex: "none" }}>{badge || project.slice(0, 2).toUpperCase()}</span>
             <span className="tb-sw-t">{project}</span><Ico n="chevdown" s={14} />
           </div>
           <div className="tb-tabs" role="tablist" aria-label="Abas">
-            <div className={"tb-tab" + (homeOn ? " tb-tab-on" : "")} role="tab" aria-selected={homeOn} {...press(() => say("Vai para Início"))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: homeOn ? C.text : C.muted, fontWeight: homeOn ? 600 : 400, background: homeOn ? C.raised : "transparent" }}><Ico n="home" s={14} /><span className="tb-tab-t">Início</span></div>
-            {tabs.map((t) => <div key={t.id} className={"tb-tab" + (t.on ? " tb-tab-on" : "")} role="tab" aria-selected={!!t.on} {...press(() => say("Abre o card " + t.id))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: t.on ? C.text : C.muted, fontWeight: t.on ? 600 : 400, background: t.on ? C.raised : "transparent", overflow: "hidden" }}>
+            <div className={"tb-tab" + (homeOn ? " tb-tab-on" : "")} role="tab" aria-selected={homeOn} {...press(() => say("Go to Home"))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: homeOn ? C.text : C.muted, fontWeight: homeOn ? 600 : 400, background: homeOn ? C.raised : "transparent" }}><Ico n="home" s={14} /><span className="tb-tab-t">Home</span></div>
+            {tabs.map((t) => <div key={t.id} className={"tb-tab" + (t.on ? " tb-tab-on" : "")} role="tab" aria-selected={!!t.on} {...press(() => say("Opens o card " + t.id))} style={{ ...flat, gap: 7, height: 34, padding: "0 10px", borderRadius: 9, fontSize: 13, whiteSpace: "nowrap", color: t.on ? C.text : C.muted, fontWeight: t.on ? 600 : 400, background: t.on ? C.raised : "transparent", overflow: "hidden" }}>
               <span style={{ width: 7, height: 7, borderRadius: 4, background: t.dot, flex: "none" }} /><span style={{ fontFamily: mono, fontSize: 12, flex: "none" }}>{t.id}</span><span className="tb-tab-t om-ell" style={{ maxWidth: 130 }}>{t.title}</span><Ico n="x" s={12} /></div>)}
           </div>
         </>}
       </div>
       <div className="tb-c">
-        <button type="button" className="tb-search" onClick={(e) => { e.stopPropagation(); say("Abre a paleta ⌘K"); }} aria-label="Buscar (⌘K)" style={{ width: "100%", height: 38, borderRadius: 12, border: "1px solid " + C.line2, background: C.rail, color: C.faint, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", fontSize: 13, boxSizing: "border-box", cursor: "pointer" }}>
-          <Ico n="search" s={16} /><span className="tb-search-t">{isP ? "Buscar card, arquivo ou ação" : "Buscar projeto, card ou ação"}</span><span className="tb-kbd" style={{ marginLeft: "auto", fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", flex: "none" }}>⌘K</span>
+        <button type="button" className="tb-search" onClick={(e) => { e.stopPropagation(); say("Opens the ⌘K palette"); }} aria-label="Search (⌘K)" style={{ width: "100%", height: 38, borderRadius: 12, border: "1px solid " + C.line2, background: C.rail, color: C.faint, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", fontSize: 13, boxSizing: "border-box", cursor: "pointer" }}>
+          <Ico n="search" s={16} /><span className="tb-search-t">{isP ? "Search card, file or action" : "Search project, card, or action"}</span><span className="tb-kbd" style={{ marginLeft: "auto", fontFamily: mono, fontSize: 11, padding: "1px 6px", borderRadius: 5, border: "1px solid #3a4468", flex: "none" }}>⌘K</span>
         </button>
       </div>
       <div className="tb-r">
-        {isP && <div role="button" {...press(() => say("Abre a saúde do projeto"))} className="tb-doc" aria-label={doctor === "bad" ? "Doctor: 1 pendência" : doctor === "setup" ? "Doctor: lendo o código" : "Doctor em dia"} style={{ ...flat, gap: 8, height: 36, padding: "0 14px", borderRadius: 18, border: "1px solid " + C.line, color: C.text2, fontSize: 12.5, fontWeight: 550, whiteSpace: "nowrap", flex: "none" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: dTone, flex: "none" }} /><span className="tb-doc-t">{doctor === "bad" ? "1 pendência" : doctor === "setup" ? "Preparando" : "Doctor em dia"}</span></div>}
-        {ib("bell", "Notificações")}{ib("gear", "Configurações")}
-        <button type="button" className="om-av" aria-label="Seu perfil: Wellintton Lisboa" title="Wellintton Lisboa" onClick={(e) => { e.stopPropagation(); onOpen(""); say("Abre Configurações › Perfil"); }}>WL</button>
+        {isP && <div role="button" {...press(() => say("Opens project health"))} className="tb-doc" aria-label={doctor === "bad" ? "Doctor: 1 pending item" : doctor === "setup" ? "Doctor: reading the code" : "Doctor up to date"} style={{ ...flat, gap: 8, height: 36, padding: "0 14px", borderRadius: 18, border: "1px solid " + C.line, color: C.text2, fontSize: 12.5, fontWeight: 550, whiteSpace: "nowrap", flex: "none" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: dTone, flex: "none" }} /><span className="tb-doc-t">{doctor === "bad" ? "1 pending item" : doctor === "setup" ? "Preparing" : "Doctor up to date"}</span></div>}
+        {ib("bell", "Notifications")}{ib("gear", "Settings")}
+        <button type="button" className="om-av" aria-label="Your profile: Wellintton Lisboa" title="Wellintton Lisboa" onClick={(e) => { e.stopPropagation(); onOpen(""); say("Opens Settings › Profile"); }}>WL</button>
       </div>
     </header>
   );
@@ -308,7 +308,7 @@ function ErrBox({ title, text, onRetry }: { title: string; text: string; onRetry
   return <div role="alert" style={{ ...panel, borderColor: "#f8717150", padding: 18, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
     <span style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: C.raised, border: "1px solid #f8717150", color: "#fca5a5", flex: "none" }}><I n="alert" s={20} /></span>
     <div style={{ flex: "1 1 260px", minWidth: 0 }}><div style={{ ...ttl, fontSize: 15 }}>{title}</div><div style={{ fontSize: 13, color: C.muted }}>{text}</div></div>
-    <Btn k="primary" icon="refresh" onClick={onRetry}>Tentar de novo</Btn>
+    <Btn k="primary" icon="refresh" onClick={onRetry}>Try again</Btn>
   </div>;
 }
 function Seg<T extends string>({ options, value, onChange, label }: { options: { v: T; l: string; n?: number; icon?: string; tone?: Tone }[]; value: T; onChange: (v: T) => void; label: string }) {
@@ -320,7 +320,7 @@ function Dialog({ title, sub, icon, onClose, children, foot, w = 560, iconTone =
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 18px", borderBottom: "1px solid " + C.line }}>
         <span style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", background: TONE[iconTone].bg, border: "1px solid " + TONE[iconTone].bd, color: TONE[iconTone].ink, flex: "none" }}><I n={icon} s={18} /></span>
         <div style={{ flex: 1, minWidth: 0 }}><div style={{ ...ttl, fontSize: 16 }}>{title}</div>{sub && <div style={{ fontSize: 12.5, color: C.faint }}>{sub}</div>}</div>
-        <button type="button" className="om-ib" aria-label="Fechar" onClick={onClose}><I n="x" s={18} /></button>
+        <button type="button" className="om-ib" aria-label="Close" onClick={onClose}><I n="x" s={18} /></button>
       </div>
       <div style={{ padding: 18, display: "flex", flexDirection: "column", gap: 14 }}>{children}</div>
       {foot && <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, padding: "12px 18px", borderTop: "1px solid " + C.line, background: C.rail }}>{foot}</div>}
@@ -343,21 +343,21 @@ interface TabT { id: string; title: string; t: Tone; on?: boolean }
 function ProjShell({ rail = 1, tabs = [], doctor = "ok", agents = 0, waiting = 0, children, overlay, say, toast, bleed, mono }: { rail?: number; tabs?: TabT[]; doctor?: "ok" | "bad" | "setup"; agents?: number; waiting?: number; children: ReactNode; overlay?: ReactNode; say: (m: string) => void; toast: string; bleed?: boolean; mono: string }) {
   const [top, setTop] = useState<TopOpen>("");
   return <div className="om" onClick={() => setTop("")} style={{ position: "relative", background: "radial-gradient(60% 35% at 85% -8%, #8b7bff26, transparent)," + C.bg, color: C.text, border: "1px solid " + C.line, borderRadius: 18, overflow: "hidden", colorScheme: "dark", fontSize: 14, lineHeight: 1.5 }}>
-    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Abre as notificações (lote de modais)"); if (k === "gear") say("Abre as configurações (lote de modais)"); }} project="orch-demo" badge="OD" homeOn={rail === 1 && !tabs.some((t) => t.on)} tabs={tabs.map((t) => ({ id: t.id, title: t.title, dot: TONE[t.t].dot, on: t.on }))} doctor={doctor} waiting={waiting} />
+    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Opens notifications (modal batch)"); if (k === "gear") say("Opens settings (modal batch)"); }} project="orch-demo" badge="OD" homeOn={rail === 1 && !tabs.some((t) => t.on)} tabs={tabs.map((t) => ({ id: t.id, title: t.title, dot: TONE[t.t].dot, on: t.on }))} doctor={doctor} waiting={waiting} />
     <div style={{ display: "flex", alignItems: "stretch", minHeight: 640 }}>
-      <nav aria-label="Navegação principal" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
-        {PRAIL.map(([ic, label, sub], i) => <span key={ic} onClick={(e) => { e.stopPropagation(); say("Vai para " + label); }} className={"om-rail-item" + (i === rail ? " om-rail-on" : "")} aria-label={label} title={label + " · " + sub} aria-current={i === rail ? "page" : undefined}
+      <nav aria-label="Main navigation" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
+        {PRAIL.map(([ic, label, sub], i) => <span key={ic} onClick={(e) => { e.stopPropagation(); say("Go to " + label); }} className={"om-rail-item" + (i === rail ? " om-rail-on" : "")} aria-label={label} title={label + " · " + sub} aria-current={i === rail ? "page" : undefined}
           style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", position: "relative", cursor: "pointer", color: i === rail ? "#fff" : C.faint, background: i === rail ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />
           {i === 1 && waiting > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.you, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{waiting}</span>}</span>)}
-        <span className="om-rail-item" aria-label="Novo card ou sessão" title="Novo (C ou S)" style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", color: C.faint, border: "1px dashed " + C.line2 }}><Ico n="plus" s={16} /></span>
+        <span className="om-rail-item" aria-label="New card or session" title="New (C or S)" style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", color: C.faint, border: "1px dashed " + C.line2 }}><Ico n="plus" s={16} /></span>
         <span aria-hidden="true" style={{ width: 22, height: 1, background: C.line, margin: "4px 0" }} />
         <span className="om-rail-item" aria-label="Terminal" style={{ width: 36, height: 36, display: "grid", placeItems: "center", color: C.faint, position: "relative" }}><Ico n="term" s={18} /></span>
-        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Atualização do orch: versão 2.13.0 disponível" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Abre o painel de atualização (o mesmo da home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
+        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Orch update: version 2.13.0 available" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Opens the update panel (same as on home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
       </nav>
       <div style={{ flex: "1 1 0", minWidth: 0, padding: bleed ? 0 : "22px 24px 26px", display: "flex", flexDirection: "column", gap: 20 }}>{children}</div>
     </div>
     <footer style={{ display: "flex", alignItems: "center", flexWrap: "wrap", padding: "8px 20px", borderTop: "1px solid " + C.line, fontSize: 12.5, color: C.muted, background: "#0a0e1d" }}>
-      <b style={{ color: C.text2, fontWeight: 600 }}>orch-demo</b>{sepEl}<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><I n="branch" s={12} />main</span>{sepEl}<span><span className={agents ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{agents ? agents + (agents === 1 ? " agente trabalhando" : " agentes trabalhando") : "Nenhum agente rodando"}</span>{sepEl}<span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.you, marginRight: 6 }} /><span style={{ color: C.youInk }}>{waiting}</span> {waiting === 1 ? "decisão espera você" : "decisões esperam você"}</span>
+      <b style={{ color: C.text2, fontWeight: 600 }}>orch-demo</b>{sepEl}<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><I n="branch" s={12} />main</span>{sepEl}<span><span className={agents ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{agents ? agents + (agents === 1 ? "agent working" : " agentes trabalhando") : "No agent running"}</span>{sepEl}<span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.you, marginRight: 6 }} /><span style={{ color: C.youInk }}>{waiting}</span> {waiting === 1 ? "decision waiting for you" : "decisions waiting for you"}</span>
       <span style={{ marginLeft: "auto", fontFamily: mono, color: C.faint }}>orch 2.12.0</span>
     </footer>
     {overlay}
@@ -402,19 +402,19 @@ const DIFF: [string, string][] = [[" ", "def pagar_pix(conta, valor, qr):"], ["-
 
 function GlobalShell({ rail, children, overlay, say, toast, mono, running = 0 }: { rail: "proj" | "term" | ""; children: ReactNode; overlay?: ReactNode; say: (m: string) => void; toast: string; mono: string; running?: number }) {
   const [top, setTop] = useState<TopOpen>("");
-  const item = (k: "proj" | "term", ic: string, label: string) => <span onClick={(e) => { e.stopPropagation(); say("Vai para " + label); }} className={"om-rail-item" + (rail === k ? " om-rail-on" : "")} aria-label={label} title={label} style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", cursor: "pointer", position: "relative", color: rail === k ? "#fff" : C.faint, background: rail === k ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />{k === "term" && running > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.agent, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{running}</span>}</span>;
+  const item = (k: "proj" | "term", ic: string, label: string) => <span onClick={(e) => { e.stopPropagation(); say("Go to " + label); }} className={"om-rail-item" + (rail === k ? " om-rail-on" : "")} aria-label={label} title={label} style={{ width: 36, height: 36, borderRadius: 11, display: "grid", placeItems: "center", cursor: "pointer", position: "relative", color: rail === k ? "#fff" : C.faint, background: rail === k ? "linear-gradient(135deg," + C.violet + "," + C.violet2 + ")" : "transparent" }}><Ico n={ic} s={18} />{k === "term" && running > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, background: C.agent, color: C.bg, fontSize: 10, fontWeight: 700, display: "grid", placeItems: "center", padding: "0 4px" }}>{running}</span>}</span>;
   return <div className="om" onClick={() => setTop("")} style={{ position: "relative", background: "radial-gradient(60% 35% at 85% -8%, #8b7bff26, transparent)," + C.bg, color: C.text, border: "1px solid " + C.line, borderRadius: 18, overflow: "hidden", colorScheme: "dark", fontSize: 14, lineHeight: 1.5 }}>
-    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Abre as notificações"); if (k === "gear") say("Abre as configurações"); }} />
+    <TopBar mono={mono} say={say} open={top} onOpen={(k) => { setTop(k); if (k === "bell") say("Opens notifications"); if (k === "gear") say("Opens settings"); }} />
     <div style={{ display: "flex", alignItems: "stretch", minHeight: 600 }}>
-      <nav aria-label="Navegação principal" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
-        {item("proj", "folder", "Projetos")}
+      <nav aria-label="Main navigation" style={{ flex: "0 0 52px", borderRight: "1px solid " + C.line, background: C.rail, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 0" }}>
+        {item("proj", "folder", "Projects")}
         {item("term", "term", "Terminal")}
-        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Atualização do orch: versão 2.13.0 disponível" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Abre o painel de atualização (o mesmo da home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
+        <button type="button" className={"om-upd-btn" + (top === "upd" ? " om-on" : "")} data-state={top === "upd" ? "open" : "closed"} aria-label="Orch update: version 2.13.0 available" aria-haspopup="dialog" aria-expanded={top === "upd"} onClick={(e) => { e.stopPropagation(); setTop(top === "upd" ? "" : "upd"); say("Opens the update panel (same as on home)"); }}><Ico n="update" s={20} force={top === "upd" ? "#4338ca" : undefined} /><span className="om-upd-dot" aria-hidden="true" /></button>
       </nav>
       <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column" }}>{children}</div>
     </div>
     <footer style={{ display: "flex", alignItems: "center", padding: "8px 20px", borderTop: "1px solid " + C.line, fontSize: 12.5, color: C.muted, background: "#0a0e1d" }}>
-      <b style={{ color: C.text2, fontWeight: 600 }}>Orch Studio</b>{sepEl}<span>3 projetos</span>{sepEl}<span><span className={running ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{running ? running + (running === 1 ? " terminal rodando" : " terminais rodando") : "Nenhum comando rodando"}</span>
+      <b style={{ color: C.text2, fontWeight: 600 }}>Orch Studio</b>{sepEl}<span>3 projects</span>{sepEl}<span><span className={running ? "om-pulse" : ""} style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: C.agent, marginRight: 6 }} />{running ? running + (running === 1 ? " terminal rodando" : " terminais rodando") : "No command running"}</span>
       <span style={{ marginLeft: "auto", fontFamily: mono, color: C.faint }}>orch 2.12.0</span>
     </footer>
     {overlay}
@@ -428,98 +428,98 @@ function Check({ s }: { s: "ok" | "bad" | "warn" | "run" | "todo" }) {
   return <span style={{ width: 22, height: 22, borderRadius: 11, display: "grid", placeItems: "center", color: m[0], background: s === "todo" ? "transparent" : m[0] + "1f", border: "1.5px solid " + (s === "todo" ? C.line2 : m[0] + "66"), justifySelf: "center" }}>{m[1] && <I n={m[1]} s={13} />}</span>;
 }
 
-type DrScn = "parado" | "primeira" | "contexto" | "avisos" | "verificando";
+type DrScn = "stopped" | "primeira" | "contexto" | "avisos" | "verificando";
 function DoctorMockup() {
   const theme = useGrokTheme(); const mono = theme.font.mono;
-  const [scn, setScn] = useState<DrScn>("parado");
+  const [scn, setScn] = useState<DrScn>("stopped");
   const [toast, say] = useToast();
   const CHECKS: [string, string, "ok" | "bad" | "warn", string, string][] = [
-    ["Python", "3.15.2 (pipx · sdd-kit)", "ok", "", "obrigatória"],
-    ["git", "git version 2.54.0", "ok", "", "obrigatória"],
-    ["Usuário do git", "Wellintton Lisboa <wlisboa@outlook.com>", "ok", "", "obrigatória"],
+    ["Python", "3.15.2 (pipx · sdd-kit)", "ok", "", "required"],
+    ["git", "git version 2.54.0", "ok", "", "required"],
+    ["git user", "Wellintton Lisboa <wlisboa@outlook.com>", "ok", "", "required"],
     ["Claude Code", "2.1.332", "ok", "", "recomendada"],
     ["Mod sdd-studio", "sdd-studio@sdd-kit 1.29.1", "ok", "", "recomendada"],
-    ["Arquivos do Orch Studio", scn === "parado" ? "skills/triage 1.8.1 no disco; 1.8.2 liberada" : "skills e templates na 2.12.0", scn === "parado" ? "bad" : "ok", "auto", "obrigatória"],
-    ["Contexto do projeto", scn === "contexto" ? "AGENTS.md sem arquitetura e convenções" : "lido há 9 dias", scn === "contexto" ? "bad" : "warn", "analyze", scn === "contexto" ? "bloqueia cards e sessões" : "não bloqueia"],
-    ["Sprint de hoje", "nenhuma sprint cobre 12/12", "warn", "sprint", "não bloqueia"],
+    ["Orch Studio files", scn === "stopped" ? "skills/triage 1.8.1 no disco; 1.8.2 liberada" : "skills e templates na 2.12.0", scn === "stopped" ? "bad" : "ok", "auto", "required"],
+    ["Project context", scn === "contexto" ? "AGENTS.md missing architecture and conventions" : "read 9 days ago", scn === "contexto" ? "bad" : "warn", "analyze", scn === "contexto" ? "blocks cards and sessions" : "does not block"],
+    ["Sprint de hoje", "nenhuma sprint cobre 12/12", "warn", "Sprint", "does not block"],
   ];
-  const head = scn === "parado" ? { t: "bad" as Tone, title: "O orch está parado neste projeto", text: "1 pendência obrigatória. Enquanto ela existir, nenhum card anda e nenhum comando do orch roda: nem no studio, nem no terminal, nem pelos agentes." }
-    : scn === "contexto" ? { t: "you" as Tone, title: "Falta o contexto do projeto", text: "O orch roda, mas nenhum card e nenhuma sessão começam antes da análise: é ela que faz os agentes entenderem o código antes de escrever." }
-    : scn === "primeira" ? { t: "violet" as Tone, title: "Esta máquina ainda não foi verificada", text: "Depois de instalar ou atualizar o orch, o doctor roda uma vez antes de qualquer comando. Leva alguns segundos." }
-    : { t: "ok" as Tone, title: "Em dia, com 2 avisos", text: "Nada bloqueia o trabalho. Os avisos abaixo melhoram o que os agentes fazem." };
+  const head = scn === "stopped" ? { t: "bad" as Tone, title: "orch is stopped in this project", text: "1 pending request. As long as it exists, no card walks and no command of the orchid runs: neither in the studio, nor in the terminal, nor by f\u00f4lego agents." }
+    : scn === "contexto" ? { t: "you" as Tone, title: "The project's context is missing", text: "Orch runs, but no card and no session starts before analysis: it makes agents understand the code before writing." }
+    : scn === "primeira" ? { t: "violet" as Tone, title: "This machine has not been checked yet", text: "After installing or updating orch, the doctor runs once before any command. It takes a few seconds." }
+    : { t: "ok" as Tone, title: "Em dia, com 2 avisos", text: "Nothing blocks the work. The warnings below improve what the agents do." };
   const table = (dlg: boolean) => <div style={{ ...panel, padding: 0, overflow: "hidden" }}>
-    <div className="ox-th" style={{ gridTemplateColumns: "30px 170px minmax(0,1fr) 150px 170px" }}><span /><span>Verificação</span><span>Detalhe</span><span>Situação</span><span style={{ textAlign: "right" }}>Ação</span></div>
+    <div className="ox-th" style={{ gridTemplateColumns: "30px 170px minmax(0,1fr) 150px 170px" }}><span /><span>Verification</span><span>Detalhe</span><span>Situation</span><span style={{ textAlign: "right" }}>Action</span></div>
     {CHECKS.map(([n, d, s, act, req]) => <div key={n} className="ox-row" style={{ gridTemplateColumns: "30px 170px minmax(0,1fr) 150px 170px" }}>
-      {scn === "verificando" ? <Check s={n === "Arquivos do Orch Studio" || n === "Contexto do projeto" || n === "Sprint de hoje" ? "run" : "ok"} /> : <Check s={s} />}
+      {scn === "verificando" ? <Check s={n === "Orch Studio files" || n === "Project context" || n === "Sprint de hoje" ? "run" : "ok"} /> : <Check s={s} />}
       <b style={{ fontSize: 13.5, fontWeight: 600 }}>{n}</b>
       <span className="om-ell" style={{ fontFamily: mono, fontSize: 12, color: C.muted }}>{d}</span>
-      <span>{scn === "verificando" && (n === "Arquivos do Orch Studio" || n === "Contexto do projeto" || n === "Sprint de hoje") ? <Pill t="agent" pulse>verificando</Pill> : s === "ok" ? <Pill t="ok">em dia</Pill> : s === "bad" ? <Pill t="bad">pendente · {req === "obrigatória" ? "bloqueia" : "bloqueia"}</Pill> : <Pill t="you">aviso</Pill>}</span>
-      <span style={{ display: "flex", justifyContent: "flex-end" }}>{scn !== "verificando" && s !== "ok" && (act === "auto" ? <Btn k="primary" icon="wrench" onClick={() => say("Roda orch init --update-files")}>Resolver</Btn> : act === "analyze" ? <Btn k={s === "bad" ? "primary" : "outline"} icon="sparkle" onClick={() => say("Começa a análise do projeto")}>Analisar</Btn> : act === "sprint" ? <Btn k="outline" icon="calendar" onClick={() => say("Abre a Sprint 3 começando hoje")}>Abrir a Sprint 3</Btn> : null)}</span>
+      <span>{scn === "verificando" && (n === "Orch Studio files" || n === "Project context" || n === "Sprint de hoje") ? <Pill t="agent" pulse>verificando</Pill> : s === "ok" ? <Pill t="ok">em dia</Pill> : s === "bad" ? <Pill t="bad">pendente · {req === "required" ? "bloqueia" : "bloqueia"}</Pill> : <Pill t="you">aviso</Pill>}</span>
+      <span style={{ display: "flex", justifyContent: "flex-end" }}>{scn !== "verificando" && s !== "ok" && (act === "auto" ? <Btn k="primary" icon="wrench" onClick={() => say("Roda orch init --update-files")}>Resolver</Btn> : act === "analyze" ? <Btn k={s === "bad" ? "primary" : "outline"} icon="sparkle" onClick={() => say("Start project analysis")}>Analisar</Btn> : act === "Sprint" ? <Btn k="outline" icon="calendar" onClick={() => say("Opens to Sprint 3 starting today")}>Abrir a Sprint 3</Btn> : null)}</span>
     </div>)}
   </div>;
   return <div>
     <style>{CSS + PJ_CSS + SX}</style>
-    <Switcher<DrScn> note="Verificações e versões vêm do banco global do orch (health_checks) e do terminal desta máquina." value={scn} onChange={setScn} options={[{ value: "parado", label: "Pendência obrigatória" }, { value: "contexto", label: "Falta o contexto" }, { value: "primeira", label: "Primeira verificação" }, { value: "avisos", label: "Diálogo: em dia com avisos" }, { value: "verificando", label: "Verificando" }]} />
-    <ProjShell rail={1} mono={mono} say={say} toast={toast} doctor={scn === "parado" || scn === "contexto" ? "bad" : "ok"} waiting={scn === "avisos" ? 2 : 0}
-      overlay={scn === "avisos" ? <Dialog title="Saúde de orch-demo" sub="orch doctor desta máquina e deste repositório · verificado há 5 min · orch 2.12.0" icon="heart" iconTone="ok" w={880} onClose={() => setScn("parado")} foot={<><span style={{ marginRight: "auto", fontSize: 12, color: C.faint }}>As verificações ficam guardadas: só voltam a rodar na próxima versão do orch ou do Python.</span><Btn k="outline" icon="refresh" onClick={() => say("Verifica de novo")}>Verificar de novo</Btn></>}>{table(true)}</Dialog> : undefined}>
-      {scn === "avisos" ? <><PageHead title="orch-demo" eyebrow="sábado, 12 de dezembro" sub="A tela do projeto fica por trás; o diálogo abre pelo selo do doctor na barra superior." /><Skel h={300} r={16} /></> : <>
+    <Switcher<DrScn> note="Checks and versions come from the global bank of the orchid (health checks) and the terminal of this machine." value={scn} onChange={setScn} options={[{ value: "stopped", label: "Required pending item" }, { value: "contexto", label: "Falta o contexto" }, { value: "primeira", label: "First check" }, { value: "avisos", label: "Dialog: all clear with warnings" }, { value: "verificando", label: "Verificando" }]} />
+    <ProjShell rail={1} mono={mono} say={say} toast={toast} doctor={scn === "stopped" || scn === "contexto" ? "bad" : "ok"} waiting={scn === "avisos" ? 2 : 0}
+      overlay={scn === "avisos" ? <Dialog title="Health of   P2  " sub="orch doctor of this machine and of this repository acidental \u00b7 checked 5 min \u00b7 orch 2.12. 0" icon="heart" iconTone="ok" w={880} onClose={() => setScn("stopped")} foot={<><span style={{ marginRight: "auto", fontSize: 12, color: C.faint }}>Checks are saved: only run again in the next version of the orchid or Python.</span><Btn k="outline" icon="refresh" onClick={() => say("Check again")}>Recheck</Btn></>}>{table(true)}</Dialog> : undefined}>
+      {scn === "avisos" ? <><PageHead title="orch-demo" eyebrow="Saturday, December 12" sub="The project screen is behind; the dialogue opens by the doctor's seal in the top bar." /><Skel h={300} r={16} /></> : <>
         <div style={{ ...panel, borderColor: TONE[head.t].bd, padding: 20, display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <span style={{ width: 48, height: 48, borderRadius: 14, display: "grid", placeItems: "center", background: TONE[head.t].bg, border: "1px solid " + TONE[head.t].bd, color: TONE[head.t].ink, flex: "none" }}><I n={scn === "primeira" ? "shield" : scn === "verificando" ? "heart" : "lock"} s={22} /></span>
-          <div style={{ flex: "1 1 360px", minWidth: 0 }}><div style={{ ...ttl, fontSize: 19 }}>{scn === "verificando" ? "Verificando a máquina e o repositório" : head.title}</div><div style={{ fontSize: 13.5, color: C.muted }}>{scn === "verificando" ? "5 de 8 verificações prontas. Leva alguns segundos." : head.text}</div></div>
-          {scn === "parado" && <><Btn k="outline" icon="refresh" onClick={() => say("Verifica de novo")}>Verificar de novo</Btn><Btn k="primary" icon="wrench" onClick={() => say("Resolve 1 pendência automática")}>Resolver as automáticas (1)</Btn></>}
-          {scn === "contexto" && <Btn k="primary" icon="sparkle" onClick={() => say("Começa a análise")}>Analisar o projeto</Btn>}
+          <div style={{ flex: "1 1 360px", minWidth: 0 }}><div style={{ ...ttl, fontSize: 19 }}>{scn === "verificando" ? "Checkingfentanil machine and repository" : head.title}</div><div style={{ fontSize: 13.5, color: C.muted }}>{scn === "verificando" ? "Five of eight checks ready. It takes a few seconds." : head.text}</div></div>
+          {scn === "stopped" && <><Btn k="outline" icon="refresh" onClick={() => say("Check again")}>Recheck</Btn><Btn k="primary" icon="wrench" onClick={() => say("pula Solve 1 automatic to-do")}>Solve the automatics</Btn></>}
+          {scn === "contexto" && <Btn k="primary" icon="sparkle" onClick={() => say("Start analysis")}>Analisar o project</Btn>}
           {scn === "primeira" && <Btn k="primary" icon="shield" onClick={() => setScn("verificando")}>Verificar agora</Btn>}
         </div>
-        {scn === "primeira" ? <Empty icon="shield" title="Nenhuma verificação ainda" text="O doctor confere Python, git, Claude Code, os arquivos do Orch Studio e o contexto do projeto. Depois, só volta a rodar quando o orch ou o Python mudarem." /> : table(false)}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: C.faint }}><I n="term" s={14} />ou rode <span style={{ fontFamily: mono, color: C.text2, padding: "2px 8px", border: "1px solid " + C.line2, borderRadius: 6 }}>orch doctor --fix</span> no terminal<button type="button" className="ox-link" onClick={(e) => { e.stopPropagation(); say("Comando copiado"); }}><I n="copy" s={13} />Copiar</button></div>
+        {scn === "primeira" ? <Empty icon="shield" title="No checks yet" text="Doctor checks Python, git, Claude Code, Orch Studio files, and project context. After that it only runs again when orch or Python changes." /> : table(false)}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: C.faint }}><I n="term" s={14} />ou rode <span style={{ fontFamily: mono, color: C.text2, padding: "2px 8px", border: "1px solid " + C.line2, borderRadius: 6 }}>orch doctor --fix</span> no terminal<button type="button" className="ox-link" onClick={(e) => { e.stopPropagation(); say("Command copied"); }}><I n="copy" s={13} />Copiar</button></div>
       </>}
     </ProjShell>
   </div>;
 }
 
-type NcScn = "escrever" | "bug" | "tracker" | "bloqueado" | "erro";
+type NcScn = "escrever" | "bug" | "Tracker" | "blocked" | "error";
 function NewCardMockup() {
   const theme = useGrokTheme(); const mono = theme.font.mono;
   const [scn, setScn] = useState<NcScn>("escrever");
   const [toast, say] = useToast();
   const [size, setSize] = useState("auto");
   const type = scn === "bug" ? "bug" : "feature";
-  const src = scn === "tracker" ? "tracker" : "escrever";
-  const blocked = scn === "bloqueado";
+  const src = scn === "Tracker" ? "Tracker" : "escrever";
+  const blocked = scn === "blocked";
   return <div>
     <style>{CSS + PJ_CSS + SX}</style>
-    <Switcher<NcScn> note="Abre por /p/:pid/new, pelo botão Novo card, pelo + da rail ou pela tecla C." value={scn} onChange={setScn} options={[{ value: "escrever", label: "Escrever o card" }, { value: "bug", label: "Bug com severidade" }, { value: "tracker", label: "Buscar no tracker" }, { value: "bloqueado", label: "Projeto sem contexto" }, { value: "erro", label: "Erro ao criar" }]} />
+    <Switcher<NcScn> note="Opens by /p/ Ter\u00e1:pid/new, by the New card button, by the rail + or by the C key." value={scn} onChange={setScn} options={[{ value: "escrever", label: "Escrever o card" }, { value: "bug", label: "Bug com severidade" }, { value: "Tracker", label: "Fetch from tracker" }, { value: "blocked", label: "Project without context" }, { value: "error", label: "Erro ao criar" }]} />
     <ProjShell rail={1} mono={mono} say={say} toast={toast} waiting={2}
-      overlay={<Dialog title="Novo card" sub="Um card vai do refinamento até produção. Os agentes fazem o trabalho; você decide em cada etapa." icon="plus" w={640} onClose={() => say("Fecha e volta ao Início")}
-        foot={<><span style={{ marginRight: "auto", fontSize: 12, color: C.faint, display: "inline-flex", alignItems: "center", gap: 6 }}><I n="play" s={12} />Os agentes começam o refinamento assim que o card for criado.</span><Btn k="outline" onClick={() => say("Cancela")}>Cancelar</Btn><Btn k="primary" icon="sparkle" disabled={blocked} onClick={() => setScn("erro")}>Criar e começar</Btn></>}>
-        {blocked && <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, border: "1px solid #f5a52455", background: "#f5a52412", fontSize: 13 }}><I n="lock" s={16} c={C.youInk} /><span style={{ flex: 1 }}>Analise o projeto antes: sem o contexto, cards e sessões não começam.</span><Btn k="you" icon="sparkle" onClick={() => say("Começa a análise")}>Analisar</Btn></div>}
-        {scn === "erro" && <div role="alert" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, border: "1px solid #f8717150", background: "#f8717112", fontSize: 13 }}><I n="alert" s={16} c="#fca5a5" /><span style={{ flex: 1 }}>Não deu para criar o card: o orch serve não respondeu. O que você escreveu continua aqui.</span></div>}
+      overlay={<Dialog title="New card" sub="A card goes from refinement to production. Agents do the work; you decide at each step." icon="plus" w={640} onClose={() => say("Fecha e volta ao Home")}
+        foot={<><span style={{ marginRight: "auto", fontSize: 12, color: C.faint, display: "inline-flex", alignItems: "center", gap: 6 }}><I n="play" s={12} />Agents start refining as soon as the card is created.</span><Btn k="outline" onClick={() => say("Cancel")}>Cancel</Btn><Btn k="primary" icon="sparkle" disabled={blocked} onClick={() => setScn("error")}>Create and Start</Btn></>}>
+        {blocked && <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, border: "1px solid #f5a52455", background: "#f5a52412", fontSize: 13 }}><I n="lock" s={16} c={C.youInk} /><span style={{ flex: 1 }}>Analyze the project before: without context, cards and sessions do not start.</span><Btn k="you" icon="sparkle" onClick={() => say("Start analysis")}>Analisar</Btn></div>}
+        {scn === "error" && <div role="alert" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, border: "1px solid #f8717150", background: "#f8717112", fontSize: 13 }}><I n="alert" s={16} c="#fca5a5" /><span style={{ flex: 1 }}>Could not criar o card: o orch serve did not respond. O que you escreveu continua aqui.</span></div>}
         <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, opacity: blocked ? 0.5 : 1 }}>
-          <Field label="De onde vem o card"><Seg<string> label="Origem" value={src} onChange={(v) => setScn(v === "tracker" ? "tracker" : "escrever")} options={[{ v: "escrever", l: "Escrever", icon: "edit" }, { v: "tracker", l: "Do tracker", icon: "search" }]} /></Field>
-          <Field label="Tipo"><Seg<string> label="Tipo" value={type} onChange={(v) => setScn(v === "bug" ? "bug" : "escrever")} options={[{ v: "feature", l: "feature", icon: "sparkle" }, { v: "bug", l: "bug", icon: "bug" }, { v: "hotfix", l: "hotfix", icon: "bolt" }]} /></Field>
+          <Field label="Where the card comes from"><Seg<string> label="Origin" value={src} onChange={(v) => setScn(v === "Tracker" ? "Tracker" : "escrever")} options={[{ v: "escrever", l: "Write", icon: "edit" }, { v: "Tracker", l: "From tracker", icon: "search" }]} /></Field>
+          <Field label="Type"><Seg<string> label="Type" value={type} onChange={(v) => setScn(v === "bug" ? "bug" : "escrever")} options={[{ v: "feature", l: "feature", icon: "sparkle" }, { v: "bug", l: "bug", icon: "bug" }, { v: "hotfix", l: "hotfix", icon: "bolt" }]} /></Field>
         </div>
-        {src === "tracker" ? <>
-          <input className="om-ctl" placeholder="Buscar no tracker" defaultValue="pix" />
-          <div style={{ ...panel, borderRadius: 12, overflow: "hidden" }}>{[["ORCH-212", "Pagamento por Pix com QR dinâmico", "feature"], ["ORCH-219", "Pix: estorno parcial", "feature"], ["ORCH-224", "QR do Pix não abre no iOS", "bug"]].map(([k, t, ty], i) => <div key={k} className="ox-row" style={{ gridTemplateColumns: "84px minmax(0,1fr) 70px", borderTop: i ? undefined : "none", background: i === 1 ? C.raised : undefined }}><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{k}</span><span className="om-ell" style={{ fontSize: 13.5 }}>{t}</span><span className="pj-type" style={{ justifySelf: "end" }}>{ty}</span></div>)}</div>
+        {src === "Tracker" ? <>
+          <input className="om-ctl" placeholder="Fetch from tracker" defaultValue="pix" />
+          <div style={{ ...panel, borderRadius: 12, overflow: "hidden" }}>{[["ORCH-212", "Pagamento por Pix com QR dinâmico", "feature"], ["ORCH-219", "Pix: estorno parcial", "feature"], ["ORCH-224", "Pix QR does not open on iOS", "bug"]].map(([k, t, ty], i) => <div key={k} className="ox-row" style={{ gridTemplateColumns: "84px minmax(0,1fr) 70px", borderTop: i ? undefined : "none", background: i === 1 ? C.raised : undefined }}><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{k}</span><span className="om-ell" style={{ fontSize: 13.5 }}>{t}</span><span className="pj-type" style={{ justifySelf: "end" }}>{ty}</span></div>)}</div>
         </> : <div key={scn} style={{ display: "contents" }}>
-          <Field label="Título"><input className="om-ctl" placeholder="O que muda, em poucas palavras" defaultValue={scn === "bug" ? "Relatório em CSV sai com acentos quebrados" : "Pagamento por Pix"} disabled={blocked} /></Field>
+          <Field label="Title"><input className="om-ctl" placeholder="What changes, in a few words" defaultValue={scn === "bug" ? "Report in CSV leaves with broken accents" : "Pix payment"} disabled={blocked} /></Field>
           <div style={{ display: "grid", gridTemplateColumns: scn === "bug" ? "1fr 1fr 1fr" : "1fr 1fr", gap: 14 }}>
-            <Field label="Tamanho" hint="O agente sugere no refinamento"><select className="om-ctl" value={size} onChange={(e: ChangeEvent<HTMLSelectElement>) => setSize(e.target.value)}><option value="auto">O modelo escolhe</option><option value="small">small</option><option value="medium">medium</option><option value="large">large</option></select></Field>
+            <Field label="Size" hint="Agent suggests during refinement"><select className="om-ctl" value={size} onChange={(e: ChangeEvent<HTMLSelectElement>) => setSize(e.target.value)}><option value="auto">O modelo escolhe</option><option value="small">small</option><option value="medium">medium</option><option value="large">large</option></select></Field>
             <Field label="Sprint" hint="Termina em 14/12"><select className="om-ctl" defaultValue="1"><option value="1">Sprint 1 · de hoje</option><option value="2">Sprint 2 · 15/12</option></select></Field>
-            {scn === "bug" && <Field label="Severidade" hint="Muda a ordem na triagem"><select className="om-ctl" defaultValue="alta"><option value="critica">crítica</option><option value="alta">alta</option><option value="media">média</option><option value="baixa">baixa</option></select></Field>}
+            {scn === "bug" && <Field label="Severity" hint="Changes triage order"><select className="om-ctl" defaultValue="alta"><option value="critica">critical</option><option value="alta">alta</option><option value="media">medium</option><option value="baixa">baixa</option></select></Field>}
           </div>
-          <Field label="Contexto para o refinamento" hint="Quanto mais o agente souber, menos dúvidas ele devolve."><textarea className="om-ctl" defaultValue={scn === "bug" ? "Ao exportar o relatório mensal, nomes como João e Conceição saem como JoÃ£o. Acontece no Excel do Windows." : "Cliente paga com Pix lendo um QR Code. Respeitar o limite diário da conta."} disabled={blocked} /></Field>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><Btn k="outline" icon="plus" onClick={() => say("Anexa um arquivo ou print")}>Anexar</Btn>{scn === "bug" && <Pill t="neutral" noDot>relatorio-dez.csv · 12 KB</Pill>}</div>
+          <Field label="Context for refinement" hint="The more the agent knows, the fewer questions it sends back."><textarea className="om-ctl" defaultValue={scn === "bug" ? "When exporting the monthly report, names like Jo\u00e3o and Conceicao come out as   P22  . Happens in   P7      P8  ." : "Client pays with   P6   by reading a QR Code. Respect the daily limit of the account."} disabled={blocked} /></Field>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><Btn k="outline" icon="plus" onClick={() => say("Attach file or print")}>Anexar</Btn>{scn === "bug" && <Pill t="neutral" noDot>relatorio-dez.csv · 12 KB</Pill>}</div>
         </div>}
       </Dialog>}>
-      <PageHead title="orch-demo" eyebrow="sábado, 12 de dezembro" sub="A tela do projeto fica por trás do diálogo." />
+      <PageHead title="orch-demo" eyebrow="Saturday, December 12" sub="The project screen is behind the dialogue." />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 12 }}>{[1, 2, 3, 4].map((k) => <Skel key={k} h={108} r={16} />)}</div>
       <Skel h={280} r={16} />
     </ProjShell>
   </div>;
 }
 
-type SpScn = "lista" | "detalhe" | "nova" | "encerrar" | "semhoje" | "vazio" | "loading";
+type SpScn = "lista" | "detalhe" | "new" | "encerrar" | "semhoje" | "vazio" | "loading";
 function Burn({ w = 520, h = 170 }: { w?: number; h?: number }) {
   const real = [4, 4, 4, 4, 3, 3, 3, 3, 3, 3]; const n = 11; const x = (i: number) => 30 + (i * (w - 40)) / (n - 1); const y = (v: number) => 12 + ((4 - v) / 4) * (h - 40);
   return <svg viewBox={"0 0 " + w + " " + h} width="100%" height={h} aria-label="Cards abertos por dia: hoje 3 de 4">
@@ -537,70 +537,70 @@ function SprintsMockup() {
   const [filter, setFilter] = useState("todas");
   const [days, setDays] = useState(10);
   const [off, setOff] = useState<string[]>(["01/01"]);
-  const CARDS: [string, string, string, string, Tone, string, number][] = [["31", "Somar dois números", "feature", "Refinamento", "you", "2 dúvidas esperam você", 0.02], ["32", "Exportar relatório em CSV", "bug", "Triagem", "neutral", "pronto para os agentes", 0], ["33", "Pagamento por Pix", "feature", "Homologação", "you", "validar homologação", 0.11], ["34", "Corrigir arredondamento", "hotfix", "Triagem", "agent", "agentes trabalhando", 0.01]];
+  const CARDS: [string, string, string, string, Tone, string, number][] = [["31", "Add two numbers", "feature", "Refinement", "you", "2 questions awaitceiro you", 0.02], ["32", "Export report as CSV", "bug", "Triagem", "neutral", "ready for the agents", 0], ["33", "Pix payment", "feature", "Staging", "you", "validate staging", 0.11], ["34", "Fix rounding", "hotfix", "Triagem", "agent", "agents working", 0.01]];
   const list = <>
-    <PageHead title="Sprints" sub="Os ciclos do time: todo card nasce numa sprint. Uma sprint sem cards pode ser removida."><Seg<string> label="Quais sprints" value={filter} onChange={setFilter} options={[{ v: "todas", l: "Todas", n: 2 }, { v: "abertas", l: "Abertas", n: 2 }, { v: "encerradas", l: "Encerradas", n: 0 }]} /><Btn k="primary" icon="plus" h={36} onClick={() => setScn("nova")}>Nova sprint</Btn></PageHead>
-    {scn === "semhoje" && <ActionBar t="you" icon="calendar" msg="Nenhuma sprint cobre hoje" sub="Novos cards precisam de uma. A Sprint 1 terminou em 14/12 e a Sprint 2 ainda não começou."><Btn k="you" icon="plus" onClick={() => setScn("nova")}>Criar a próxima</Btn></ActionBar>}
+    <PageHead title="Sprints" sub="The team's cycles: every card is born in a sprint. A sprint without cards can be removed."><Seg<string> label="Which sprints" value={filter} onChange={setFilter} options={[{ v: "todas", l: "All", n: 2 }, { v: "abertas", l: "Open", n: 2 }, { v: "encerradas", l: "Ended", n: 0 }]} /><Btn k="primary" icon="plus" h={36} onClick={() => setScn("new")}>New sprint</Btn></PageHead>
+    {scn === "semhoje" && <ActionBar t="you" icon="calendar" msg="No sprint covers today" sub="New cards need one. Sprint 1 ended on 14/12 and Sprint 2 has not yet begun."><Btn k="you" icon="plus" onClick={() => setScn("new")}>Create Next</Btn></ActionBar>}
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.3fr) minmax(0,1fr)", gap: 16 }}>
-      <Panel title="Sprint 1 · de hoje" icon="flag" sub="30 nov – 14 dez · dia 10 de 11 úteis" right={<Btn k="outline" iconRight="chev" onClick={() => setScn("detalhe")}>Abrir</Btn>}><Burn h={150} /></Panel>
+      <Panel title="Sprint 1 · de hoje" icon="flag" sub="30 Nov \u2013 14 Dec \u00b7 day 10 of 11 Useful" right={<Btn k="outline" iconRight="chev" onClick={() => setScn("detalhe")}>Abrir</Btn>}><Burn h={150} /></Panel>
       <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        <Kpi label="Cards na sprint" value="4" sub="1 entregue" t="neutral" icon="card" />
-        <Kpi label="Esperam você" value="2" sub="31 e 33" t="you" icon="hand" />
-        <Kpi label="Agentes trabalhando" value="1" sub="card 34" t="agent" icon="bot" />
-        <Kpi label="Custo de IA" value={usd(0.14)} sub="na sprint" t="neutral" icon="coin" />
+        <Kpi label="Cards in sprint" value="4" sub="1 entregue" t="neutral" icon="card" />
+        <Kpi label="Waiting on you" value="2" sub="31 e 33" t="you" icon="hand" />
+        <Kpi label="Agents working" value="1" sub="card 34" t="agent" icon="bot" />
+        <Kpi label="AI cost" value={usd(0.14)} sub="in sprint" t="neutral" icon="coin" />
       </div>
     </div>
     <div style={{ ...panel, overflow: "hidden" }}>
-      <div className="ox-th" style={{ gridTemplateColumns: "minmax(0,1.2fr) 150px 90px 80px 90px 100px 90px 150px 80px" }}><span>Sprint</span><span>Datas</span><span style={{ textAlign: "right" }}>Dias úteis</span><span style={{ textAlign: "right" }}>Cards</span><span style={{ textAlign: "right" }}>Entregues</span><span style={{ textAlign: "right" }}>De primeira</span><span style={{ textAlign: "right" }}>Custo</span><span>Situação</span><span /></div>
-      {[["Sprint 2", "15/12 – 29/12", "11", "0", "—", "—", "—", "neutral", "começa em 3 dias"], ["Sprint 1", "30/11 – 14/12", "11", "4", "1", "100%", usd(0.14), "agent", "em andamento"]].map((r) => <div key={r[0]} className="ox-row" style={{ gridTemplateColumns: "minmax(0,1.2fr) 150px 90px 80px 90px 100px 90px 150px 80px", cursor: "pointer" }} onClick={() => setScn("detalhe")}>
+      <div className="ox-th" style={{ gridTemplateColumns: "minmax(0,1.2fr) 150px 90px 80px 90px 100px 90px 150px 80px" }}><span>Sprint</span><span>Datas</span><span style={{ textAlign: "right" }}>Organisation</span><span style={{ textAlign: "right" }}>Cards</span><span style={{ textAlign: "right" }}>Entregues</span><span style={{ textAlign: "right" }}>De primeira</span><span style={{ textAlign: "right" }}>Custo</span><span>Situation</span><span /></div>
+      {[["Sprint 2", "15/12 – 29/12", "11", "0", "—", "—", "—", "neutral", "starts in 3 days"], ["Sprint 1", "30/11 – 14/12", "11", "4", "1", "100%", usd(0.14), "agent", "in progress"]].map((r) => <div key={r[0]} className="ox-row" style={{ gridTemplateColumns: "minmax(0,1.2fr) 150px 90px 80px 90px 100px 90px 150px 80px", cursor: "pointer" }} onClick={() => setScn("detalhe")}>
         <b style={{ fontWeight: 600 }}>{r[0]}</b><span className="om-n" style={{ fontSize: 13, color: C.muted }}>{r[1]}</span>{[2, 3, 4, 5, 6].map((i) => <span key={i} className="om-n" style={{ textAlign: "right", fontSize: 13 }}>{r[i]}</span>)}
         <span><Pill t={r[7] as Tone}>{r[8]}</Pill></span>
-        <span style={{ display: "flex", justifyContent: "flex-end", gap: 2 }}><button type="button" className="om-ib" aria-label={"Editar " + r[0]} onClick={(e) => { e.stopPropagation(); setScn("nova"); }}><I n="edit" s={15} /></button><button type="button" className="om-ib" aria-label={"Remover " + r[0]} disabled={r[3] !== "0"} title={r[3] !== "0" ? "Tem 4 cards: mova-os para outra sprint antes" : "Remover"} style={{ opacity: r[3] !== "0" ? 0.35 : 1 }} onClick={(e) => { e.stopPropagation(); say("Remove a Sprint 2"); }}><I n="trash" s={15} /></button></span>
+        <span style={{ display: "flex", justifyContent: "flex-end", gap: 2 }}><button type="button" className="om-ib" aria-label={"Editar " + r[0]} onClick={(e) => { e.stopPropagation(); setScn("new"); }}><I n="edit" s={15} /></button><button type="button" className="om-ib" aria-label={"Remover " + r[0]} disabled={r[3] !== "0"} title={r[3] !== "0" ? "Has 4 cards: move them to another sprint before" : "Remove"} style={{ opacity: r[3] !== "0" ? 0.35 : 1 }} onClick={(e) => { e.stopPropagation(); say("Remove a Sprint 2"); }}><I n="trash" s={15} /></button></span>
       </div>)}
     </div>
   </>;
   const detail = <>
-    <PageHead eyebrow="Sprints ›" title="Sprint 1" sub="30 nov – 14 dez · dia 10 de 11 úteis · objetivo: Pix em produção"><Btn k="outline" icon="flag" h={36} onClick={() => setScn("encerrar")}>Encerrar a sprint</Btn><Btn k="primary" icon="plus" h={36} onClick={() => say("Abre Novo card nesta sprint")}>Novo card nesta sprint</Btn></PageHead>
+    <PageHead eyebrow="Sprints ›" title="Sprint 1" sub="30 Nov \u2013 Harmoniza \u00b7 day 10 of 11 useful \u00b7 goal:   P6   in production"><Btn k="outline" icon="flag" h={36} onClick={() => setScn("encerrar")}>Encerrar a sprint</Btn><Btn k="primary" icon="plus" h={36} onClick={() => say("Opens New card in this sprint")}>New card in this sprint</Btn></PageHead>
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)", gap: 16 }}>
-      <Panel title="Cards abertos por dia" icon="pulse" sub="hoje 3 de 4 · real e ideal"><Burn h={170} /><div style={{ display: "flex", gap: 14, fontSize: 12, color: C.faint }}><span><span style={{ display: "inline-block", width: 14, height: 3, background: C.violet, marginRight: 6, verticalAlign: "middle" }} />real</span><span><span style={{ display: "inline-block", width: 14, height: 0, borderTop: "2px dashed " + C.faint, marginRight: 6, verticalAlign: "middle" }} />ideal</span></div></Panel>
+      <Panel title="Open cards per day" icon="pulse" sub="hoje 3 de 4 · real e ideal"><Burn h={170} /><div style={{ display: "flex", gap: 14, fontSize: 12, color: C.faint }}><span><span style={{ display: "inline-block", width: 14, height: 3, background: C.violet, marginRight: 6, verticalAlign: "middle" }} />real</span><span><span style={{ display: "inline-block", width: 14, height: 0, borderTop: "2px dashed " + C.faint, marginRight: 6, verticalAlign: "middle" }} />ideal</span></div></Panel>
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <Panel title="Onde estão os 4 cards" icon="layers">
+        <Panel title="Where are the 4 cards" icon="layers">
           <div style={{ display: "flex", height: 12, borderRadius: 6, overflow: "hidden", gap: 2 }}><span style={{ flex: 2, background: C.you }} /><span style={{ flex: 1, background: C.agent }} /><span style={{ flex: 1, background: "#8a93b8" }} /></div>
-          {[["you", "Esperam você", 2], ["agent", "Agentes trabalhando", 1], ["neutral", "Prontos para os agentes", 1]].map(([t, l, n]) => <div key={l as string} style={{ display: "grid", gridTemplateColumns: "12px 1fr 30px", alignItems: "center", gap: 8, height: 24, fontSize: 13 }}><span style={{ width: 8, height: 8, borderRadius: 4, background: TONE[t as Tone].dot }} /><span>{l}</span><b className="om-n" style={{ textAlign: "right", color: t === "you" ? C.youInk : C.text }}>{n}</b></div>)}
+          {[["you", "Waiting on you", 2], ["agent", "Agents working", 1], ["neutral", "Prontos para os agentes", 1]].map(([t, l, n]) => <div key={l as string} style={{ display: "grid", gridTemplateColumns: "12px 1fr 30px", alignItems: "center", gap: 8, height: 24, fontSize: 13 }}><span style={{ width: 8, height: 8, borderRadius: 4, background: TONE[t as Tone].dot }} /><span>{l}</span><b className="om-n" style={{ textAlign: "right", color: t === "you" ? C.youInk : C.text }}>{n}</b></div>)}
         </Panel>
-        <Panel title="Quem está na sprint" icon="users">{[["AD", "Ana Dev", "4 cards · decidiu em 2"], ["WL", "Wellintton Lisboa", "0 cards"]].map(([a, n, d]) => <div key={n} style={{ display: "grid", gridTemplateColumns: "30px 1fr auto", alignItems: "center", gap: 10, height: 34 }}><span style={{ width: 28, height: 28, borderRadius: 14, border: "1.5px solid " + C.line2, display: "grid", placeItems: "center", fontSize: 11, fontWeight: 600, color: C.text2 }}>{a}</span><span style={{ fontSize: 13.5 }}>{n}</span><span style={{ fontSize: 12, color: C.faint }}>{d}</span></div>)}</Panel>
+        <Panel title="Who is in the sprint" icon="users">{[["AD", "Ana Dev", "4 cards · decidiu em 2"], ["WL", "Wellintton Lisboa", "0 cards"]].map(([a, n, d]) => <div key={n} style={{ display: "grid", gridTemplateColumns: "30px 1fr auto", alignItems: "center", gap: 10, height: 34 }}><span style={{ width: 28, height: 28, borderRadius: 14, border: "1.5px solid " + C.line2, display: "grid", placeItems: "center", fontSize: 11, fontWeight: 600, color: C.text2 }}>{a}</span><span style={{ fontSize: 13.5 }}>{n}</span><span style={{ fontSize: 12, color: C.faint }}>{d}</span></div>)}</Panel>
       </div>
     </div>
     <div style={{ ...panel, overflow: "hidden" }}>
-      <div className="ox-th" style={{ gridTemplateColumns: "56px minmax(0,1.6fr) 90px 140px minmax(0,1.2fr) 90px" }}><span>#</span><span>Card</span><span>Tipo</span><span>Etapa</span><span>Situação</span><span style={{ textAlign: "right" }}>Custo</span></div>
+      <div className="ox-th" style={{ gridTemplateColumns: "56px minmax(0,1.6fr) 90px 140px minmax(0,1.2fr) 90px" }}><span>#</span><span>Card</span><span>Tipo</span><span>Etapa</span><span>Situation</span><span style={{ textAlign: "right" }}>Custo</span></div>
       {CARDS.map(([id, t, ty, ph, tone, s, c]) => <div key={id} className="ox-row" style={{ gridTemplateColumns: "56px minmax(0,1.6fr) 90px 140px minmax(0,1.2fr) 90px" }}><span style={{ fontFamily: mono, fontSize: 12.5, color: C.faint }}>{id}</span><b className="om-ell" style={{ fontWeight: 600 }}>{t}</b><span><span className="pj-type">{ty}</span></span><span style={{ fontSize: 13, color: C.muted }}>{ph}</span><span><Pill t={tone} pulse={tone === "agent"}>{s}</Pill></span><span className="om-n" style={{ textAlign: "right", fontSize: 13 }}>{usd(c)}</span></div>)}
     </div>
   </>;
   const DAYS = ["30/12", "31/12", "01/01", "02/01", "05/01", "06/01", "07/01", "08/01", "09/01", "12/01", "13/01", "14/01"];
   return <div>
     <style>{CSS + PJ_CSS + SX}</style>
-    <Switcher<SpScn> note="Sprint 1 e Sprint 2, datas, dias úteis e cards 31 a 34 vêm do .orch/sprints.json e do banco do orch-demo." value={scn} onChange={setScn} options={[{ value: "lista", label: "Lista" }, { value: "detalhe", label: "Detalhe da sprint" }, { value: "nova", label: "Nova sprint" }, { value: "encerrar", label: "Encerrar sprint" }, { value: "semhoje", label: "Nenhuma sprint hoje" }, { value: "vazio", label: "Primeira sprint" }, { value: "loading", label: "Carregando" }]} />
+    <Switcher<SpScn> note="Sprint 1 and Sprint 2, dates, business days and cards 31 to 34 come from .orch/sprints.json and   P2  bank." value={scn} onChange={setScn} options={[{ value: "lista", label: "List" }, { value: "detalhe", label: "Detalhe da sprint" }, { value: "new", label: "New sprint" }, { value: "encerrar", label: "Encerrar sprint" }, { value: "semhoje", label: "Nenhuma sprint hoje" }, { value: "vazio", label: "Primeira sprint" }, { value: "loading", label: "Loading" }]} />
     <ProjShell rail={2} mono={mono} say={say} toast={toast} waiting={2} agents={1}
       overlay={<>
-        {scn === "nova" && <Dialog title="Nova sprint" sub="A numeração segue a última: Sprint 3" icon="flag" w={600} onClose={() => setScn("lista")} foot={<><Btn k="outline" onClick={() => setScn("lista")}>Cancelar</Btn><Btn k="primary" icon="check" onClick={() => { setScn("lista"); say("Cria a Sprint 3"); }}>Criar a Sprint 3</Btn></>}>
-          <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}><Field label="Nome"><input className="om-ctl" defaultValue="Sprint 3" /></Field><Field label="Objetivo (opcional)"><input className="om-ctl" placeholder="O que o time quer entregar" /></Field></div>
+        {scn === "new" && <Dialog title="New sprint" sub="The numbering follows the last: Sprint 3" icon="flag" w={600} onClose={() => setScn("lista")} foot={<><Btn k="outline" onClick={() => setScn("lista")}>Cancelar</Btn><Btn k="primary" icon="check" onClick={() => { setScn("lista"); say("Cria a Sprint 3"); }}>Criar a Sprint 3</Btn></>}>
+          <div className="rs-b" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}><Field label="Name"><input className="om-ctl" defaultValue="Sprint 3" /></Field><Field label="Goal (optional)"><input className="om-ctl" placeholder="What the team wants to deliver" /></Field></div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, alignItems: "end" }}>
-            <Field label="Início"><input className="om-ctl" defaultValue="30/12/2026" /></Field>
-            <Field label="Dias úteis"><div style={{ display: "grid", gridTemplateColumns: "36px 1fr 36px", gap: 6 }}><Btn k="outline" icon="minus" h={36} title="Menos um dia" onClick={() => setDays(Math.max(1, days - 1))} /><span className="om-ctl om-n" style={{ display: "grid", placeItems: "center", fontWeight: 650 }}>{days}</span><Btn k="outline" icon="plus" h={36} title="Mais um dia" onClick={() => setDays(days + 1)} /></div></Field>
-            <Field label="Fim · calculado"><span className="om-ctl" style={{ display: "flex", alignItems: "center", padding: "0 12px", color: C.muted }}>{DAYS[Math.min(days + off.length - 1, DAYS.length - 1)]}/{days + off.length > 2 ? "2027" : "2026"}</span></Field>
+            <Field label="Home"><input className="om-ctl" defaultValue="30/12/2026" /></Field>
+            <Field label="Working days"><div style={{ display: "grid", gridTemplateColumns: "36px 1fr 36px", gap: 6 }}><Btn k="outline" icon="minus" h={36} title="One day less" onClick={() => setDays(Math.max(1, days - 1))} /><span className="om-ctl om-n" style={{ display: "grid", placeItems: "center", fontWeight: 650 }}>{days}</span><Btn k="outline" icon="plus" h={36} title="One more day" onClick={() => setDays(days + 1)} /></div></Field>
+            <Field label="End · calculated"><span className="om-ctl" style={{ display: "flex", alignItems: "center", padding: "0 12px", color: C.muted }}>{DAYS[Math.min(days + off.length - 1, DAYS.length - 1)]}/{days + off.length > 2 ? "2027" : "2026"}</span></Field>
           </div>
-          <Field label="Dias fora" hint="Clique num dia para tirá-lo da conta (feriado). Tudo fica no .orch/sprints.json, no git.">
+          <Field label="Days off" hint="Click a day to leave it out (holiday). Everything goes to .orch/sprints.json, in git.">
             <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 6 }}>{DAYS.slice(0, Math.min(DAYS.length, days + off.length)).map((d) => { const o = off.includes(d); return <button key={d} type="button" onClick={(e) => { e.stopPropagation(); setOff(o ? off.filter((x) => x !== d) : [...off, d]); }} style={{ height: 40, borderRadius: 10, border: "1px solid " + (o ? C.line : C.line2), background: o ? "transparent" : C.rail, color: o ? C.faint : C.text, textDecoration: o ? "line-through" : "none", fontSize: 12.5 }} className="om-n">{d}</button>; })}</div>
           </Field>
         </Dialog>}
-        {scn === "encerrar" && <Dialog title="Encerrar a Sprint 1?" sub="1 entregue fica nela, com as métricas" icon="flag" iconTone="neutral" w={560} onClose={() => setScn("detalhe")} foot={<><Btn k="outline" onClick={() => setScn("detalhe")}>Cancelar</Btn><Btn k="primary" icon="arrow" onClick={() => { setScn("lista"); say("Encerra e leva 3 cards para a Sprint 2"); }}>Encerrar e levar 3 para a Sprint 2</Btn></>}>
+        {scn === "encerrar" && <Dialog title="Encerrar a Sprint 1?" sub="1 delivered stays on it, with metrics" icon="flag" iconTone="neutral" w={560} onClose={() => setScn("detalhe")} foot={<><Btn k="outline" onClick={() => setScn("detalhe")}>Cancelar</Btn><Btn k="primary" icon="arrow" onClick={() => { setScn("lista"); say("Encerra e leva 3 cards para a Sprint 2"); }}>Encerrar e levar 3 para a Sprint 2</Btn></>}>
           <div style={{ fontSize: 13.5, color: C.muted }}>Os cards abertos passam para outra sprint. Cada um registra a passagem.</div>
-          <Field label="Para"><select className="om-ctl" defaultValue="2"><option value="2">Sprint 2 · 15/12 – 29/12</option></select></Field>
+          <Field label="To"><select className="om-ctl" defaultValue="2"><option value="2">Sprint 2 · 15/12 – 29/12</option></select></Field>
           <div style={{ ...panel, borderRadius: 12, overflow: "hidden" }}>{CARDS.filter((c) => c[0] !== "33").map(([id, t, , ph], i) => <div key={id} className="ox-row" style={{ gridTemplateColumns: "48px minmax(0,1fr) 120px", borderTop: i ? undefined : "none", minHeight: 44 }}><span style={{ fontFamily: mono, fontSize: 12, color: C.faint }}>{id}</span><span className="om-ell" style={{ fontSize: 13.5 }}>{t}</span><span style={{ fontSize: 12.5, color: C.muted }}>{ph}</span></div>)}</div>
         </Dialog>}
       </>}>
       {scn === "loading" ? <><Skel h={40} w={300} /><div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 16 }}><Skel h={220} r={16} /><Skel h={220} r={16} /></div><Skel h={160} r={16} /></>
-        : scn === "vazio" ? <><PageHead title="Sprints" sub="Os ciclos do time: todo card nasce numa sprint." /><Empty icon="flag" title="Nenhuma sprint ainda" text="Crie a primeira para começar a criar cards. Ela começa hoje e conta só os dias úteis."><Btn k="primary" icon="plus" onClick={() => setScn("nova")}>Nova sprint</Btn></Empty></>
+        : scn === "vazio" ? <><PageHead title="Sprints" sub="Team cycles: every card starts in a sprint." /><Empty icon="flag" title="No sprints yet" text="Create the first sprint to start adding cards. It starts today and counts only business days."><Btn k="primary" icon="plus" onClick={() => setScn("new")}>New sprint</Btn></Empty></>
         : scn === "detalhe" || scn === "encerrar" ? detail : list}
     </ProjShell>
   </div>;
@@ -608,40 +608,40 @@ function SprintsMockup() {
 
 export default function App() {
   return (
-    <Page title="Orch Studio · Lote 2: doctor, novo card e sprints" width="wide" summary="As telas que destravam e organizam o trabalho: o doctor quando o orch para, o diálogo de novo card e as sprints. Mesma moldura e componentes do lote 1.">
-      <Callout lead="Como aprovar">Cada seção é uma tela com o seu mockup e as suas decisões. As cores seguem o significado: vermelho bloqueia, âmbar espera você, azul é estado, verde está em dia, violeta é a ação principal ou de preparo. O preparo do projeto agora é o estado Preparando da tela do projeto (Page do inventário).</Callout>
+    <Page title="Orchid Studio \u00b7 Lot 2: doctor, new card and sprints" width="wide" summary="The screens that unlock and organize the work: the doctor when the orchid stops, the new card dialogue and the sprints. Same frame and batch components 1.">
+      <Callout lead="How to approve">Each section is a screen with your mockup and your decisions. The colors follow the meaning: red blocks, amber waits you, blue is state, green is day, violet is the main action or preparation. The preparation of the project is now the state Preparing the project screen (Inventory Page).</Callout>
       <Section heading="1. Doctor bloqueando" id="doctor">
-        <Text>Hoje: HealthPage e HealthDialog em components/health.tsx. A página toma o lugar de qualquer rota do projeto enquanto houver pendência obrigatória; o diálogo abre pelo selo do doctor na barra superior.</Text>
+        <Text>Today: HealthPage and HealthDialog in components/health.tsx. The page takes the place of any route of the project as long as it is pending; the dialogue opens by the doctor's seal in the top bar.</Text>
         <DoctorMockup />
-        <Table columns={["Decisão", "Por quê"]} rows={[
-          ["Um cabeçalho que diz o tamanho do problema", "Vermelho quando o orch está parado, âmbar quando só falta o contexto, violeta na primeira verificação e verde em dia."],
-          ["Verificações numa tabela de 5 colunas fixas", "Estado, nome, detalhe em monoespaçado, situação e ação. A ação fica sempre na mesma coluna, alinhada à direita."],
-          ["Resolver é violeta e corrige sozinho", "Resolver as automáticas junta tudo o que o doctor sabe corrigir; o comando orch doctor --fix fica abaixo para quem prefere o terminal."],
+        <Table columns={["Decision", "Why"]} rows={[
+          ["A header that tells the size of the problem", "Red when the orchid is stopped, amber when only the context is missing Harmoniza, violet at first check and green on time."],
+          ["Checks in a table of 5 fixed columns", "State, name, single-space detail, situation and action. The action is always in the same column, aligned to the right."],
+          ["Solving is violet and corrects alone", "Solving automatics brings together everything the doctor can fix; the --fix orchid doctor command is below for those who prefer the terminal."],
         ]} />
       </Section>
-      <Section heading="2. Novo card" id="novocard">
-        <Text>Rota /p/:pid/new. Hoje: NewCardDialog em pages/Home.tsx. Um diálogo só para escrever ou buscar no tracker, com os campos em duas e três colunas fixas.</Text>
+      <Section heading="2. New card" id="novocard">
+        <Text>Route /p/:pid/new. Today: NewCardDialog on pages/Home.tsx. A dialogue just to write or search the tracker, with the fields in two and three fixed columns.</Text>
         <NewCardMockup />
-        <Table columns={["Decisão", "Por quê"]} rows={[
-          ["Origem e tipo lado a lado, como seletores", "São as duas escolhas que mudam o resto do formulário: severidade só aparece em bug e hotfix."],
-          ["O rodapé diz o que acontece ao criar", "Segue a preferência Começar o refinamento ao criar; o botão vira Criar card quando ela está desligada."],
-          ["Bloqueio explicado dentro do diálogo", "Sem contexto, o motivo e o atalho Analisar aparecem em âmbar no topo, e Criar fica desligado."],
+        <Table columns={["Decision", "Why"]} rows={[
+          ["Origem e tipo lado a lado, como seletores", "These are the two choices that change the rest of the form: severity only appears in bug and hotfix."],
+          ["The footer tells what happens when creating", "Follow the preference Start refining when creating; the button turns Create card when it is turned off."],
+          ["Blocking explained within the dialogue", "Sem contexto, o motivo e o atalho Analisar aparecem em âmbar no topo, e Criar fica desligado."],
         ]} />
       </Section>
       <Section heading="3. Sprints" id="sprints">
-        <Text>Rotas /p/:pid/sprints e /p/:pid/sprints/:id. Hoje: pages/Sprints.tsx e components/sprints.tsx. Lista com a sprint de hoje em destaque, detalhe com burndown e diálogos de criar e encerrar.</Text>
+        <Text>Routes /p/:pid/sprints and /p/:pid/sprints/:id. Today: pages/Sprints. tsx and components/sprints.tsx tô. Listfazendo with today's highlighted sprint, detail with burndown and dialogues to create and close.</Text>
         <SprintsMockup />
-        <Table columns={["Decisão", "Por quê"]} rows={[
-          ["A sprint de hoje no topo, com burndown e 4 números", "Esperam você é sempre âmbar e Agentes trabalhando sempre azul, como na home."],
-          ["Tabela com 9 colunas fixas e números à direita", "Datas, dias úteis, cards, entregues, de primeira e custo alinham em todas as linhas; editar e remover ficam no fim, e remover se desliga com o motivo quando há cards."],
-          ["Dias fora como uma grade de datas", "Clicar risca o dia e o fim é recalculado na hora, sem campo de data a mais."],
+        <Table columns={["Decision", "Why"]} rows={[
+          ["Today legislaturas sprint on top, with burndown and 4 numbers", "Waiting for you is always amber and agents always working blue, like at home."],
+          ["Table with 9", "Dates, business days, cards, delivered, first and cost line up on all lines; edit and remove stay at the end, and remove turns off with the reason when there are cards."],
+          ["Dias fora como uma grade de datas", "Clicking scratches the day and the end is recalculated on time, no more date field."],
         ]} />
       </Section>
-      <Section heading="Dúvidas para você" id="duvidas">
-        <Table columns={["Dúvida", "O que propus"]} rows={[
-          ["Aviso do doctor em âmbar", "Usei âmbar porque o aviso pede uma ação sua, mas não bloqueia. Se preferir, fica neutro."],
-          ["Preparar projeto", "Fundido com o estado Preparando da tela do projeto (decisão do produto): uma tela só, com um stepper de 4 etapas. Está na Page do inventário e da tela do projeto."],
-          ["Origem do tracker no novo card", "Mostrei a busca no tracker com ids de exemplo; não encontrei um tracker ligado ao orch-demo."],
+      <Section heading="Questions for you" id="duvidas">
+        <Table columns={["Question", "O que propus"]} rows={[
+          ["Aviso do doctor em âmbar", "I used amber because the warning asks for your action, but it doesn't block. If you prefer, stay neutral."],
+          ["Prepare project", "fused with the state Preparing the project screen (product decision): a single screen with a 4-step stepper. It's on the inventory page and the project screen."],
+          ["Tracker origin in new card", "I showed the tracker search with example ids; I did not find a tracker connected to   P2  ."],
         ]} />
       </Section>
     </Page>
