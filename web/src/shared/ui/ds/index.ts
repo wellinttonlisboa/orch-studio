@@ -57,6 +57,37 @@ export {
   wizardAnswerClassName,
   type NextStepTone,
 } from "./refine-flow.tsx";
+export {
+  TERM_CURSOR_ATTR,
+  jdActionsClassName,
+  jdDotClassName,
+  jdErrorClassName,
+  jdFactClassName,
+  jdFactsClassName,
+  jdHeadClassName,
+  jdKindClassName,
+  jdNoteClassName,
+  jdTitleClassName,
+  journalBackClassName,
+  journalBodyClassName,
+  journalDetailClassName,
+  journalFilterSelectClassName,
+  journalFootClassName,
+  journalResultClassName,
+  journalRootClassName,
+  journalRowClassName,
+  journalRowHeadClassName,
+  journalTableClassName,
+  journalTermChipClassName,
+  journalToolbarClassName,
+  journalWhoClassName,
+  termBtnClassName,
+  termLineClassName,
+  termPickIconClassName,
+  termProbeClassName,
+  termScreenClassName,
+  termSepClassName,
+} from "./terminal-ui.tsx";
 export { Count } from "./count.tsx";
 export { ProgressBar } from "./progress-bar.tsx";
 export { KpiCard } from "./kpi-card.tsx";
