@@ -62,7 +62,7 @@ describe("IconButton", () => {
         <span aria-hidden>⚙</span>
       </IconButton>,
     );
-    expect(screen.getByRole("button")).toHaveClass("from-violet", "to-violet-2", "text-white");
+    expect(screen.getByRole("button")).toHaveClass("from-[#6c57ff]", "to-[#4e61ff]", "text-white");
     expect(screen.getByRole("button")).not.toHaveClass("bg-text");
   });
 });
