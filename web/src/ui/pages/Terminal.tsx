@@ -595,14 +595,9 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
                   <span className={termPickIconClassName()}>
                     <Icon name={item.icon} size={14} />
                   </span>
-                  <span
-                    className="flex flex-col gap-2.5"
-                    style={{ minWidth: 0, flex: 1, lineHeight: 1.35, textAlign: "left" }}
-                  >
-                    <b>{item.title}</b>
-                    <span className="text-faint" style={{ fontSize: 12 }}>
-                      {item.hint}
-                    </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left leading-snug">
+                    <b className="truncate text-[13.5px] font-semibold">{item.title}</b>
+                    <span className="truncate text-xs text-faint">{item.hint}</span>
                   </span>
                 </button>
               </div>
