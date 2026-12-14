@@ -5,6 +5,7 @@ import {
   shellRailNavClassName,
   shellStatusBarClassName,
   shellTopbarClassName,
+  studioAppShellClassName,
 } from "../src/shared/ui/ds/shell-chrome.tsx";
 import { Rail, StatusBar } from "../src/ui/components/shell.tsx";
 import { setLang } from "../src/ui/i18n/index.ts";
@@ -54,6 +55,15 @@ describe("desktop shell layout (lg+)", () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it("keeps the studio shell root as a full-width column at lg+", () => {
+    const root = studioAppShellClassName();
+    expect(root).toContain("flex-col");
+    expect(root).not.toContain("max-lg:flex-col");
+    expect(root).toContain("overflow-hidden");
+    expect(shellStatusBarClassName()).toContain("w-full");
+    expect(shellTopbarClassName()).toContain("border-b");
   });
 
   it("exposes approved chrome class names (full-width top bar, 52px flush rail, flat status bar)", () => {

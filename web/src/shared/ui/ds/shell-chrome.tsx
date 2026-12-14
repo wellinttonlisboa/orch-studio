@@ -135,9 +135,14 @@ export function shellStatusBarTermClassName(className?: string) {
   );
 }
 
+/** Root studio shell: always a vertical stack (top bar, body row, status bar on desktop). */
+export function studioAppShellClassName(className?: string) {
+  return cn("app orch-app-shell flex h-dvh min-h-0 flex-col overflow-hidden bg-bg", className);
+}
+
 /** Primary column beside the rail (topbar + page + status). */
 export function shellMainClassName(className?: string) {
-  return cn("main bg-transparent", className);
+  return cn("main min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-transparent", className);
 }
 
 /** Scrollable page region on mobile/tablet shell. */

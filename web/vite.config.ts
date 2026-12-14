@@ -6,6 +6,8 @@ import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
+import { computeShellCacheId, SHELL_URLS } from "./pwa/shell-cache-id.ts";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const out = resolve(here, "../scripts/orchstudio/interface/web");
 const icons = ["icon.svg", "icon-256.png", "mark.svg", "orch-logo.png"];
@@ -18,21 +20,9 @@ function contentType(name: string): string | undefined {
 function emitPwaAssets() {
   execSync(`node scripts/generate-pwa-icons.mjs ${JSON.stringify(out)}`, { cwd: here, stdio: "inherit" });
   cpSync(resolve(here, "manifest.webmanifest"), resolve(out, "manifest.webmanifest"));
-  const version = JSON.parse(readFileSync(resolve(here, "package.json"), "utf-8")).version as string;
-  const cacheId = `orch-studio-shell-v${version}`;
-  const shell = [
-    "/index.html",
-    "/assets/app.js",
-    "/assets/app.css",
-    "/icon.svg",
-    "/icon-192.png",
-    "/icon-512.png",
-    "/icon-maskable-512.png",
-    "/apple-touch-icon.png",
-    "/manifest.webmanifest",
-  ];
+  const cacheId = computeShellCacheId(out);
   let sw = readFileSync(resolve(here, "sw-source.js"), "utf-8");
-  sw = sw.replace("__ORCH_SW_CACHE__", cacheId).replace("__ORCH_SW_SHELL__", JSON.stringify(shell));
+  sw = sw.replace("__ORCH_SW_CACHE__", cacheId).replace("__ORCH_SW_SHELL__", JSON.stringify([...SHELL_URLS]));
   writeFileSync(resolve(out, "sw.js"), sw);
 }
 

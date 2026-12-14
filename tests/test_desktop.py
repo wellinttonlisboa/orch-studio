@@ -10,11 +10,12 @@ import threading
 import unittest
 import urllib.request
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from orchstudio.interface import desktop
+from orchstudio.interface import cli_i18n, desktop
 from orchstudio.interface.server import Studio, _bind
 
 
@@ -22,8 +23,9 @@ class BundleTest(unittest.TestCase):
     def test_bundle_without_swiftc_opens_the_studio_in_the_browser(self):
         with tempfile.TemporaryDirectory() as tmp:
             app = Path(tmp) / "Orch Studio.app"
-            native = desktop.build(app, login_shell=True, swiftc=None)
-            self.assertFalse(native)
+            built = desktop.build(app, login_shell=True, swiftc=None)
+            self.assertFalse(built.native)
+            self.assertTrue(built.missing_swiftc)
             plist = plistlib.loads((app / "Contents" / "Info.plist").read_bytes())
             self.assertEqual(plist["CFBundleExecutable"], "OrchStudio")
             self.assertEqual(plist["CFBundleIconFile"], "AppIcon")
@@ -53,6 +55,49 @@ class BundleTest(unittest.TestCase):
             self.skipTest("on a Mac this would install the app")
         with self.assertRaises(desktop.DesktopError):
             desktop.install(Path(tempfile.gettempdir()))
+
+    def test_swift_sources_include_desktop_i18n(self):
+        names = [path.name for path in desktop.swift_sources()]
+        self.assertEqual(names, sorted(names))
+        self.assertIn("main.swift", names)
+        self.assertIn("DesktopI18n.swift", names)
+
+    def test_swift_compile_command_includes_every_swift_source(self):
+        binary = Path("/tmp/OrchStudio-test")
+        sources = [Path("/tmp/main.swift"), Path("/tmp/DesktopI18n.swift")]
+        argv = desktop.swift_compile_argv("/usr/bin/swiftc", binary, sources)
+        joined = " ".join(argv)
+        self.assertIn("main.swift", joined)
+        self.assertIn("DesktopI18n.swift", joined)
+
+    def test_compile_failure_yields_build_failed_message(self):
+        stderr = "main.swift:42: error: cannot find 'DesktopI18n' in scope"
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp) / "Orch Studio.app"
+            with patch("orchstudio.interface.desktop.subprocess.run") as run:
+                run.return_value = subprocess.CompletedProcess([], 1, "", stderr)
+                built = desktop.build(app, login_shell=True, swiftc="/usr/bin/swiftc")
+                argv = " ".join(run.call_args[0][0])
+                self.assertIn("DesktopI18n.swift", argv)
+            self.assertFalse(built.native)
+            self.assertFalse(built.missing_swiftc)
+            self.assertEqual(built.compile_stderr, stderr)
+            done = desktop.Installed(
+                app,
+                built.native,
+                missing_swiftc=built.missing_swiftc,
+                compile_stderr=built.compile_stderr,
+            )
+            msg = desktop.install_followup_message(done)
+            self.assertEqual(msg, cli_i18n.t("cli.app.install.fallback.compile_failed", {"detail": stderr}))
+
+    def test_missing_swiftc_followup_message(self):
+        done = desktop.Installed(Path("/Applications/Orch Studio.app"), False, missing_swiftc=True)
+        self.assertEqual(done.missing_swiftc, True)
+        self.assertEqual(
+            desktop.install_followup_message(done),
+            cli_i18n.t("cli.app.install.fallback.no_swiftc"),
+        )
 
 
 class DesktopPortTest(unittest.TestCase):

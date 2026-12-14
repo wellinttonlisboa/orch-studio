@@ -1,9 +1,10 @@
 """Orch Studio, the desktop app (macOS): a native window around `orch serve`.
 
-`orch app install` builds "Orch Studio.app" on this Mac from main.swift (swiftc, from the Xcode Command Line Tools) and
-the icon, and writes launch.json with the command the app runs. Credentials never go into the bundle: the app starts
-the server through the developer's login shell, which loads the same environment (tokens, PATH) as their terminal.
-Without swiftc the bundle still works: its launcher starts the server and opens the studio in the browser.
+`orch app install` builds "Orch Studio.app" on this Mac from the Swift sources in this package (swiftc, from the Xcode
+Command Line Tools) and the icon, and writes launch.json with the command the app runs. Credentials never go into the
+bundle: the app starts the server through the developer's login shell, which loads the same environment (tokens, PATH)
+as their terminal. Without swiftc, or when compilation fails, the bundle still works: a shell launcher starts the
+server and opens the studio in the browser.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ... import VERSION
+from ..cli_i18n import t as cli_t
 
 HERE = Path(__file__).resolve().parent
 APP_NAME = "Orch Studio"
@@ -35,9 +37,18 @@ class DesktopError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class BuildResult:
+    native: bool
+    missing_swiftc: bool = False
+    compile_stderr: str | None = None
+
+
+@dataclass(frozen=True)
 class Installed:
     path: Path
-    native: bool  # False: no swiftc here, the app opens the studio in the browser
+    native: bool
+    missing_swiftc: bool = False
+    compile_stderr: str | None = None
 
 
 def command(login_shell: bool = True, shell: str | None = None) -> list[str]:
@@ -90,8 +101,34 @@ def fallback_launcher(login_shell: bool = True) -> str:
     )
 
 
-def build(target: Path, login_shell: bool = True, swiftc: str | None = None) -> bool:
-    """Writes the bundle at target (an .app folder). True when the native app was compiled."""
+def swift_sources() -> tuple[Path, ...]:
+    return tuple(sorted(HERE.glob("*.swift")))
+
+
+def swift_compile_argv(swiftc: str, binary: Path, sources: list[Path]) -> list[str]:
+    return [
+        swiftc,
+        "-O",
+        "-o",
+        str(binary),
+        *[str(path) for path in sources],
+        "-framework",
+        "Cocoa",
+        "-framework",
+        "WebKit",
+    ]
+
+
+def install_followup_message(done: Installed) -> str:
+    if done.native:
+        return cli_t("cli.app.install.native")
+    if done.missing_swiftc:
+        return cli_t("cli.app.install.fallback.no_swiftc")
+    return cli_t("cli.app.install.fallback.compile_failed", {"detail": (done.compile_stderr or "").strip()})
+
+
+def build(target: Path, login_shell: bool = True, swiftc: str | None = None) -> BuildResult:
+    """Writes the bundle at target (an .app folder)."""
     contents = target / "Contents"
     (contents / "MacOS").mkdir(parents=True)
     (contents / "Resources").mkdir()
@@ -100,26 +137,36 @@ def build(target: Path, login_shell: bool = True, swiftc: str | None = None) -> 
     shutil.copy(HERE / "AppIcon.icns", contents / "Resources" / "AppIcon.icns")
     (contents / "Resources" / "launch.json").write_text(json.dumps(launch_json(login_shell), indent=2) + "\n")
     binary = contents / "MacOS" / EXECUTABLE
-    native = bool(swiftc) and _compile(swiftc, binary)
-    if not native:
+    if not swiftc:
         binary.write_text(fallback_launcher(login_shell))
+        binary.chmod(0o755)
+        return BuildResult(native=False, missing_swiftc=True)
+    ok, stderr = _compile(swiftc, binary)
+    if not ok:
+        binary.write_text(fallback_launcher(login_shell))
+        binary.chmod(0o755)
+        return BuildResult(native=False, compile_stderr=stderr)
     binary.chmod(0o755)
-    return native
+    return BuildResult(native=True)
 
 
-def _compile(swiftc: str, binary: Path) -> bool:
+def _compile(swiftc: str, binary: Path) -> tuple[bool, str | None]:
     with tempfile.TemporaryDirectory() as tmp:
-        source = Path(tmp) / "main.swift"
-        shutil.copy(HERE / "main.swift", source)
+        sources = []
+        for src in swift_sources():
+            dest = Path(tmp) / src.name
+            shutil.copy(src, dest)
+            sources.append(dest)
         done = subprocess.run(
-            [swiftc, "-O", "-o", str(binary), str(source), "-framework", "Cocoa", "-framework", "WebKit"],
+            swift_compile_argv(swiftc, binary, sources),
             capture_output=True,
             text=True,
         )
     if done.returncode != 0:
-        print(f"swiftc failed; the app will open the studio in the browser:\n{done.stderr.strip()}", file=sys.stderr)
-        return False
-    return True
+        detail = (done.stderr or done.stdout or "").strip()
+        print(cli_t("cli.app.install.fallback.compile_failed", {"detail": detail}), file=sys.stderr)
+        return False, detail or None
+    return True, None
 
 
 def find_swiftc() -> str | None:
@@ -145,7 +192,7 @@ def install(folder: Path | None = None, login_shell: bool = True) -> Installed:
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         staged = Path(tmp) / target.name
-        native = build(staged, login_shell, find_swiftc())
+        built = build(staged, login_shell, find_swiftc())
         subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(staged)], capture_output=True)
         if target.exists():
             shutil.rmtree(target)
@@ -154,7 +201,12 @@ def install(folder: Path | None = None, login_shell: bool = True) -> Installed:
     legacy = target.with_name("SDD Studio.app")  # 2.0.0: the app of sdd-kit
     if legacy.exists():
         shutil.rmtree(legacy)
-    return Installed(target, native)
+    return Installed(
+        target,
+        built.native,
+        missing_swiftc=built.missing_swiftc,
+        compile_stderr=built.compile_stderr,
+    )
 
 
 def uninstall(folder: Path | None = None) -> Path | None:
