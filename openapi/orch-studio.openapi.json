@@ -1528,6 +1528,16 @@
             "type": "string",
             "title": "Editor",
             "default": ""
+          },
+          "webUi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebUiSessionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1596,6 +1606,24 @@
           "subject"
         ],
         "title": "VapidPublicOut"
+      },
+      "WebUiSessionOut": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "fix": {
+            "type": "string",
+            "title": "Fix",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "WebUiSessionOut"
       }
     }
   }

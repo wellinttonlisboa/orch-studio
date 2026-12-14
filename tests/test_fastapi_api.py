@@ -136,6 +136,9 @@ class FastApiTest(unittest.TestCase):
         legacy = self._legacy_get("/api/session")
         self.assertEqual(fast["version"], legacy["version"])
         self.assertEqual(fast["port"], legacy["port"])
+        self.assertIn("webUi", fast)
+        self.assertEqual(fast["webUi"], legacy["webUi"])
+        self.assertTrue(fast["webUi"]["ok"])
 
     def test_reassign_owner(self):
         status, project = self._open_project()

@@ -66,7 +66,24 @@ def machine_checks(vcs=None, env: dict | None = None) -> list[Check]:
     )
     if claude and not (env or {}).get("ORCH_NO_MOD"):
         checks.append(_mod_check())
+    checks.append(_web_ui_check())
     return checks
+
+
+def _web_ui_check() -> Check:
+    from .web_ui import WEB_UI_BUILD_FIX, web_ui_built
+
+    built = web_ui_built()
+    return Check(
+        "web-ui",
+        "Orch Studio web app",
+        built,
+        "built in this install" if built else "not built in this install",
+        WEB_UI_BUILD_FIX,
+        scope="machine",
+        how="manual",
+        required=False,
+    )
 
 
 def _git_user(vcs) -> Check:

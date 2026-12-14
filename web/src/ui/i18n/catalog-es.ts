@@ -1199,6 +1199,26 @@ export const catalogEs = {
   "ui.message.commits.on": "Mensaje (⌘↵ hace commit en {branch})",
   "ui.min": "{n} min",
   "ui.minimal.context": "Contexto mínimo",
+  "ui.mobile.connection.invalid_key.body":
+    "orch serve se reinició y emitió una clave nueva. En la computadora donde corre, abre el enlace que orch mostró en la terminal; solo esa sesión tiene la clave.",
+  "ui.mobile.connection.invalid_key.title": "Clave de sesión no válida",
+  "ui.mobile.connection.no_build.body":
+    "orch serve está en marcha, pero esta instalación no incluye la app web compilada. En la computadora, ejecuta el comando de corrección del Doctor abajo y vuelve a abrir Orch Studio en este dispositivo.",
+  "ui.mobile.connection.no_build.title": "App sin build",
+  "ui.mobile.connection.offline.retry": "Intentar ahora",
+  "ui.mobile.connection.offline.retry.aria": "Intentar reconectar ahora",
+  "ui.mobile.connection.offline.sub":
+    "Lo que ves puede estar desactualizado. Última actualización a las {time}. Las acciones se pausan hasta que vuelva la conexión.",
+  "ui.mobile.connection.offline.title": "Sin conexión",
+  "ui.mobile.connection.open_on_computer": "Abrir en la computadora",
+  "ui.mobile.connection.open_on_computer.aria": "Copiar pasos para abrir el enlace de sesión en la computadora",
+  "ui.mobile.connection.open_on_computer.clipboard":
+    "En la computadora con orch serve: abre la terminal donde ejecutaste orch serve y usa el enlace de Orch Studio que imprimió (con #token=…). Luego empareja este teléfono otra vez en Configuración → Dispositivos si hace falta.",
+  "ui.mobile.connection.reconnecting.sub":
+    "Intento {n} de {max}. Los datos se actualizarán solos cuando el servidor responda.",
+  "ui.mobile.connection.reconnecting.title": "Reconectando a orch serve…",
+  "ui.mobile.connection.retry.aria": "Intentar de nuevo",
+  "ui.doctor.checks.web-ui.name": "App web de Orch Studio",
   "ui.missing.from.agents.md": "Falta en AGENTS.md: {missing}.",
   "ui.missing.from.agents.md.2": "Falta en AGENTS.md: {missing}.",
   "ui.missing.in.agents.md.with.it":

@@ -2,11 +2,13 @@
 import { makeApi, Zodios, type ZodiosOptions } from "@zodios/core";
 import { z } from "zod";
 
+const WebUiSessionOut = z.object({ ok: z.boolean(), fix: z.string().optional().default("") }).passthrough();
 const SessionOut = z
   .object({
     version: z.string(),
     port: z.number().int(),
     editor: z.string().optional().default(""),
+    webUi: z.union([WebUiSessionOut, z.null()]).optional(),
   })
   .passthrough();
 const AttentionProjectCount = z
@@ -186,6 +188,7 @@ const PushPreferencesBody = z
   .passthrough();
 
 export const schemas = {
+  WebUiSessionOut,
   SessionOut,
   AttentionProjectCount,
   AttentionItem,
