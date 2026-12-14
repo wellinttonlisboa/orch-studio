@@ -1305,6 +1305,7 @@ export const catalogEs = {
   "ui.no.diff.to.show": "Sin diff para mostrar",
   "ui.no.e.mail.in.git": "Sin e-mail en git",
   "ui.no.files.yet": "Ningún archivo aún",
+  "ui.no.agent.tasks.in.this.run": "Aún no hay tareas del agente en esta ejecución",
   "ui.no.findings": "Sin hallazgos",
   "ui.no.findings.in.this.filter": "Ningún hallazgo en este filtro",
   "ui.no.findings.in.this.layer": "Sin hallazgos en esta capa",

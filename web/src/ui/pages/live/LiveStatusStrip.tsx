@@ -16,12 +16,15 @@ export function LiveStatusStrip({
   act,
   live,
   tools,
+  showStopButton = true,
 }: {
   pid: string;
   card: CardDetail;
   act: Activity | undefined;
   live: boolean;
   tools: number;
+  /** Phone layout puts Stop in the fixed bottom bar. */
+  showStopButton?: boolean;
 }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
@@ -61,15 +64,17 @@ export function LiveStatusStrip({
           <div className="font-semibold text-text">{t("ui.agent.working.now")}</div>
           <div className="text-[12.5px] text-faint">{sub}</div>
         </div>
-        <Button
-          variant="neutral"
-          icon="stop"
-          disabled={busy === "cancel"}
-          className="[&_svg]:text-bad-ink"
-          onClick={() => void studio.cancel(pid, card.id)}
-        >
-          {t("ui.stop")}
-        </Button>
+        {showStopButton ? (
+          <Button
+            variant="neutral"
+            icon="stop"
+            disabled={busy === "cancel"}
+            className="[&_svg]:text-bad-ink"
+            onClick={() => void studio.cancel(pid, card.id)}
+          >
+            {t("ui.stop")}
+          </Button>
+        ) : null}
       </section>
     );
   }

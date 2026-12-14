@@ -10,6 +10,8 @@ import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { useStudio, useStudioState } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
+import { useViewportTier } from "../../shell/viewport.ts";
+import { LiveMobileLayout } from "./LiveMobileLayout.tsx";
 import { LiveSidebar } from "./LiveSidebar.tsx";
 import { LiveStatusStrip } from "./LiveStatusStrip.tsx";
 import { LiveTranscript } from "./LiveTranscript.tsx";
@@ -19,6 +21,7 @@ const NO_LIVE: LiveEvent[] = [];
 export function LivePage({ project, card }: { project: Project; card: CardDetail }) {
   const studio = useStudio();
   const pid = project.id;
+  const mobile = useViewportTier() !== "desktop";
   const connected = useStudioState((s) => s.connected);
   const busy = useStudioState((s) => s.busy);
   const streamItems = useStudioState((s) => (s.live[card.id] as LiveEvent[] | undefined) ?? NO_LIVE);
@@ -100,6 +103,21 @@ export function LivePage({ project, card }: { project: Project; card: CardDetail
             {t("ui.continue.with.agents")}
           </Button>
         </EmptyState>
+      ) : mobile ? (
+        <LiveMobileLayout
+          project={project}
+          card={card}
+          pid={pid}
+          items={items}
+          act={act}
+          actIndex={index}
+          onPickActivity={setPicked}
+          live={live}
+          running={running}
+          tools={tools}
+          limitNotice={limitNotice}
+          connected={connected}
+        />
       ) : (
         <>
           <LiveStatusStrip pid={pid} card={card} act={act} live={live} tools={tools} />

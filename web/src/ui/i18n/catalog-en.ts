@@ -1293,6 +1293,7 @@ export const catalogEn = {
   "ui.no.diff.to.show": "No diff to show",
   "ui.no.e.mail.in.git": "No e-mail in git",
   "ui.no.files.yet": "No files yet",
+  "ui.no.agent.tasks.in.this.run": "No agent tasks in this run yet",
   "ui.no.findings": "No findings",
   "ui.no.findings.in.this.filter": "No findings in this filter",
   "ui.no.findings.in.this.layer": "No findings in this layer",

@@ -1302,6 +1302,7 @@ export const catalogPt = {
   "ui.no.diff.to.show": "Sem diff para mostrar",
   "ui.no.e.mail.in.git": "Sem e-mail no git",
   "ui.no.files.yet": "Nenhum arquivo ainda",
+  "ui.no.agent.tasks.in.this.run": "Nenhuma tarefa do agente nesta execução ainda",
   "ui.no.findings": "Sem achados",
   "ui.no.findings.in.this.filter": "Nenhum achado neste filtro",
   "ui.no.findings.in.this.layer": "Sem achados nesta camada",
