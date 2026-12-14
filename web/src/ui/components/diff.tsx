@@ -1,5 +1,6 @@
 // The diff of a changed file and the list of files, shared by the review screens.
 import { t } from "../i18n/index.ts";
+import { diffAddedClassName, diffRemovedClassName, statusLetterClassName } from "../../shared/ui/ds/diff-chrome.tsx";
 import { statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { Fragment, useMemo, useState } from "react";
 import { byFolder, diffRows, type ChangedFile } from "../../domain/change.ts";
@@ -10,7 +11,7 @@ import { Icon } from "../icons.tsx";
 import { RefChip } from "./blocks.tsx";
 import type { CodeTheme } from "../prefs.ts";
 
-export const STATUS: Record<ChangedFile["status"], { letter: string; cls: string; label: string }> = {
+export const STATUS: Record<ChangedFile["status"], { letter: string; cls: "ok" | "you" | "bad"; label: string }> = {
   added: { letter: "A", cls: "ok", label: "ui.added" },
   modified: { letter: "M", cls: "you", label: "ui.modified" },
   deleted: { letter: "D", cls: "bad", label: "ui.deleted" },
@@ -44,7 +45,7 @@ export function FileList({
                 onClick={() => onPick(f.path)}
                 title={f.path}
               >
-                <span className={`status-letter ${st.cls}`} title={t(st.label)}>
+                <span className={statusLetterClassName(st.cls)} title={t(st.label)}>
                   {st.letter}
                 </span>
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.path.split("/").pop()}</span>
@@ -56,8 +57,8 @@ export function FileList({
                   />
                 )}
                 <span className="font-mono" style={{ marginLeft: "auto", fontSize: 11 }}>
-                  {f.added > 0 && <span className="add-ink">+{f.added}</span>}{" "}
-                  {f.removed > 0 && <span className="del-ink">−{f.removed}</span>}
+                  {f.added > 0 && <span className={diffAddedClassName}>+{f.added}</span>}{" "}
+                  {f.removed > 0 && <span className={diffRemovedClassName}>−{f.removed}</span>}
                 </span>
               </button>
             );

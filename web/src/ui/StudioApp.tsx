@@ -20,6 +20,7 @@ import {
   useProjectsQuery,
   useProjectHealth,
 } from "./context.tsx";
+import { pageClassName } from "../shared/ui/ds/layout.tsx";
 import { CardPage } from "./pages/CardPage.tsx";
 import { KnowledgePage } from "./pages/Knowledge.tsx";
 import { SessionsPage } from "./pages/Sessions.tsx";
@@ -151,7 +152,7 @@ export function StudioApp() {
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
   else if (pid && (projectsQuery.isPending || (projectsQuery.isFetching && !projects.length)))
     page = (
-      <div className="page">
+      <div className={pageClassName()}>
         <Empty fill icon="spinner" title={t("ui.loading")} />
       </div>
     );
@@ -160,7 +161,7 @@ export function StudioApp() {
   else if (showDoctor && project) page = <DoctorPage project={project} />;
   else if (!project)
     page = (
-      <div className="page">
+      <div className={pageClassName()}>
         <Empty fill icon="spinner" title={t("ui.loading")} />
       </div>
     );
