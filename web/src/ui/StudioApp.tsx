@@ -21,6 +21,8 @@ import {
   useProjectHealth,
 } from "./context.tsx";
 import { pageClassName } from "../shared/ui/ds/layout.tsx";
+import { cn } from "../shared/lib/cn.ts";
+import { shellMainClassName, studioAppShellClassName } from "../shared/ui/ds/shell-chrome.tsx";
 import { CardPage } from "./pages/CardPage.tsx";
 import { KnowledgePage } from "./pages/Knowledge.tsx";
 import { SessionsPage } from "./pages/Sessions.tsx";
@@ -207,7 +209,7 @@ export function StudioApp() {
   const shellPid = routePid(route);
 
   return (
-    <div className="app orch-app-shell flex h-dvh max-lg:min-h-dvh max-lg:flex-col" key={lang}>
+    <div className={studioAppShellClassName()} data-testid="studio-app-shell" key={lang}>
       <div className="hidden shrink-0 lg:block" data-testid="desktop-shell-topbar-slot">
         <TopBar
           route={route}
@@ -224,7 +226,7 @@ export function StudioApp() {
           <Rail route={route} />
         </div>
         <TabletNavRail route={route} />
-        <div className="main flex min-h-0 min-w-0 flex-1 flex-col bg-transparent max-lg:max-h-dvh">
+        <div className={cn(shellMainClassName(), "flex flex-col max-lg:max-h-dvh")}>
           <div className="max-md:hidden lg:hidden">
             <TopBar
               route={route}

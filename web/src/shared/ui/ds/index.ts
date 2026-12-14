@@ -46,6 +46,7 @@ export {
 export {
   shellContentClassName,
   shellMainClassName,
+  studioAppShellClassName,
   shellRailBadgeClassName,
   shellRailBtnClassName,
   shellRailDotClassName,

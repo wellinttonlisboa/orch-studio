@@ -36,24 +36,29 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api")) return;
 
-  const isShell = SHELL_URLS.includes(url.pathname);
-  if (isShell) {
-    event.respondWith(
-      caches.match(request).then(
-        (hit) =>
-          hit ||
-          fetch(request).then((res) => {
-            const copy = res.clone();
-            caches.open(CACHE_ID).then((cache) => cache.put(request, copy));
-            return res;
-          }),
-      ),
-    );
+  const networkFirst = (req) =>
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_ID).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req));
+
+  const cacheFirst = (req) => caches.match(req).then((hit) => hit || networkFirst(req));
+
+  const isShellHtml = url.pathname === "/index.html" || request.mode === "navigate";
+  if (isShellHtml) {
+    event.respondWith(networkFirst(request));
     return;
   }
 
-  if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match("/index.html")));
+  const isShell = SHELL_URLS.includes(url.pathname);
+  if (isShell) {
+    event.respondWith(cacheFirst(request));
+    return;
   }
 });
 
