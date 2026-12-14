@@ -27,6 +27,22 @@ import {
   reviewToggleClassName,
   wizardAnswerClassName,
 } from "../../shared/ui/ds/refine-flow.tsx";
+import {
+  BLOCK_RAIL_CARD_FLASH,
+  blockRailCardClassName,
+  blockRailClassName,
+  blockRailFootClassName,
+  blockRailHeadClassName,
+  blockRailIdClassName,
+  blockRailItemClassName,
+  blockRailMarkClassName,
+  blockRailMarkColClassName,
+  blockRailProseClassName,
+  blockRailTitleClassName,
+  refChipClassName,
+  refGroupClassName,
+  refLabelClassName,
+} from "../../shared/ui/ds/block-rail.tsx";
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
 
 // ------------------------------------------------------------------------------------------- references
@@ -104,7 +120,8 @@ function linkify(html: string, refs: Refs | null): string {
         const kind = kindOf(id);
         const label = KIND_LABEL[kind] ? tr(KIND_LABEL[kind]! as import("../i18n/index.ts").I18nKey) : id;
         const to = refs ? refHref(refs, id) : null;
-        return `<span class="ref-chip font-mono k-${kind.toLowerCase()}${to ? " link" : ""}"${to ? ` data-to="${ESC(to)}"` : ""} title="${ESC(to ? tr("ui.open.3", { kind: label, id }) : label)}">${id}</span>`;
+        const chipClass = refChipClassName(kind.toLowerCase(), !!to, "font-mono");
+        return `<span class="${chipClass}"${to ? ` data-to="${ESC(to)}"` : ""} title="${ESC(to ? tr("ui.open.3", { kind: label, id }) : label)}">${id}</span>`;
       });
     })
     .join("");
@@ -159,9 +176,9 @@ export function RefsProvider({
         window.clearInterval(timer);
         if (!el) return;
         el.scrollIntoView({ behavior: "smooth", block: "center" });
-        el.classList.remove("flash");
+        el.classList.remove(BLOCK_RAIL_CARD_FLASH);
         void el.offsetWidth;
-        el.classList.add("flash");
+        el.classList.add(BLOCK_RAIL_CARD_FLASH);
       }
     }, 80);
     return () => window.clearInterval(timer);
@@ -175,16 +192,20 @@ export function RefChip({ id }: { id: string }) {
   const refs = useContext(RefsContext);
   const kind = kindOf(id);
   const label = KIND_LABEL[kind] ? tr(KIND_LABEL[kind]! as import("../i18n/index.ts").I18nKey) : id;
-  const cls = `ref-chip font-mono k-${kind.toLowerCase()}`;
+  const chip = refChipClassName(kind.toLowerCase(), false, "font-mono");
   const to = refs ? refHref(refs, id) : null;
   if (!to)
     return (
-      <span className={cls} title={label}>
+      <span className={chip} title={label}>
         {id}
       </span>
     );
   return (
-    <Link to={to} className={`${cls} link`} title={tr("ui.open.3", { kind: label, id })}>
+    <Link
+      to={to}
+      className={refChipClassName(kind.toLowerCase(), true, "font-mono")}
+      title={tr("ui.open.3", { kind: label, id })}
+    >
       {id}
     </Link>
   );
@@ -194,8 +215,8 @@ export function RefChip({ id }: { id: string }) {
 export function RefGroup({ label, ids }: { label: string; ids: string[] }) {
   if (!ids.length) return null;
   return (
-    <span className="ref-group">
-      <span className="ref-label">{label}</span>
+    <span className={refGroupClassName()}>
+      <span className={refLabelClassName()}>{label}</span>
       {ids.map((r) => (
         <RefChip key={r} id={r} />
       ))}
@@ -206,7 +227,7 @@ export function RefGroup({ label, ids }: { label: string; ids: string[] }) {
 // ------------------------------------------------------------------------------------------- rail
 
 export function Rail({ children }: { children: ReactNode }) {
-  return <div className="tl">{children}</div>;
+  return <div className={blockRailClassName()}>{children}</div>;
 }
 
 /** One item: a marker on the rail, then a card with a header line, the body and the references. */
@@ -226,14 +247,14 @@ export function RailItem({
   children?: ReactNode;
 }) {
   return (
-    <div className="tl-item">
-      <div className="tl-mark-col">
-        <span className={`tl-mark ${tone ?? ""}`}>{marker}</span>
+    <div className={blockRailItemClassName()}>
+      <div className={blockRailMarkColClassName()} data-rail-mark>
+        <span className={blockRailMarkClassName(tone)}>{marker}</span>
       </div>
-      <article className="tl-card" data-ref={refId}>
-        {head && <header className="tl-head">{head}</header>}
+      <article className={blockRailCardClassName()} data-ref={refId}>
+        {head && <header className={blockRailHeadClassName()}>{head}</header>}
         {children}
-        {foot && <footer className="tl-foot">{foot}</footer>}
+        {foot && <footer className={blockRailFootClassName()}>{foot}</footer>}
       </article>
     </div>
   );
@@ -324,14 +345,14 @@ export function AnswerRail({
           tone={q.status === "open" ? "you" : "done"}
           head={
             <>
-              <span className="tl-id">{q.id}</span>
+              <span className={blockRailIdClassName()}>{q.id}</span>
               <span className={`chip ${q.status === "open" ? "text-you-ink" : "text-ok-ink"}`}>
                 {q.status === "open" ? tr("ui.no.answer") : tr("ui.answered.3")}
               </span>
             </>
           }
         >
-          <div className="tl-title">
+          <div className={blockRailTitleClassName()}>
             <RichText text={q.question} />
           </div>
           {q.status !== "open" && (
@@ -352,7 +373,7 @@ export function ScenarioLines({ text }: { text: string }) {
   const sc = scenarioOf(text);
   if (!sc)
     return (
-      <div className="tl-title">
+      <div className={blockRailTitleClassName()}>
         <RichText inline text={text} />
       </div>
     );
@@ -384,7 +405,7 @@ export function CriteriaRail({ card }: { card: CardDetail }) {
           refId={c.id}
           marker={numberOf(c.id, i)}
           tone="k-criterion"
-          head={<span className="tl-id">{c.id}</span>}
+          head={<span className={blockRailIdClassName()}>{c.id}</span>}
           foot={
             <>
               <RefGroup
@@ -432,7 +453,7 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
           tone={`k-${it.kind.toLowerCase()}`}
           head={
             <>
-              <span className="tl-id">{it.id}</span>
+              <span className={blockRailIdClassName()}>{it.id}</span>
               {it.tags.map((t) => (
                 <span
                   key={t}
@@ -486,7 +507,7 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
           }
           foot={it.refs.length ? <RefGroup label={tr("ui.serves")} ids={it.refs} /> : undefined}
         >
-          <div className="tl-title">
+          <div className={blockRailTitleClassName()}>
             <RichText inline text={it.text} />
           </div>
           {it.why && (
@@ -513,7 +534,7 @@ export function TaskRail({ card }: { card: CardDetail }) {
           marker={t.status === "done" ? <Icon name="check" size={11} stroke={3} /> : numberOf(t.id, i)}
           head={
             <>
-              <span className="tl-id">{t.id}</span>
+              <span className={blockRailIdClassName()}>{t.id}</span>
               <span>
                 {t.dependsOn.length ? tr("ui.after", { deps: t.dependsOn.join(", ") }) : tr("ui.starts.first")}
               </span>
@@ -535,7 +556,7 @@ export function TaskRail({ card }: { card: CardDetail }) {
             </>
           }
         >
-          <div className="tl-title">
+          <div className={blockRailTitleClassName()}>
             <RichText inline text={t.title} />
           </div>
         </RailItem>
@@ -566,7 +587,7 @@ export function TestRail({ card }: { card: CardDetail }) {
           marker={t.result === "passed" ? <Icon name="check" size={11} stroke={3} /> : numberOf(t.id, i)}
           head={
             <>
-              <span className="tl-id">{t.id}</span>
+              <span className={blockRailIdClassName()}>{t.id}</span>
               {t.level && <span className={`chip level-${t.level}`}>{LEVEL_LABEL[t.level] ?? t.level}</span>}
               {!t.automated && <span className="chip you">MANUAL</span>}
               {t.result && (
@@ -636,7 +657,7 @@ export function BulletRail({ items }: { items: string[] }) {
             marker={checked ? <Icon name="check" size={11} stroke={3} /> : checked === false ? "" : i + 1}
             tone={checked ? "done" : checked === false ? "unchecked" : "k-note"}
           >
-            <div className="tl-title">
+            <div className={blockRailTitleClassName()}>
               <RichText inline text={text} />
             </div>
           </RailItem>
@@ -651,7 +672,7 @@ export function ProseCard({ text }: { text: string }) {
   return (
     <Rail>
       <RailItem marker={<Icon name="read" size={11} />} tone="k-note">
-        <RichText text={text} className="tl-prose" />
+        <RichText text={text} className={blockRailProseClassName()} />
       </RailItem>
     </Rail>
   );

@@ -11,6 +11,7 @@ import { Button } from "../../shared/ui/ds/button.tsx";
 import { EmptyState } from "../../shared/ui/ds/empty-state.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { refineWizardBarClassName, refineWizardBarFillClassName } from "../../shared/ui/ds/refine-flow.tsx";
+import { refLabelClassName } from "../../shared/ui/ds/block-rail.tsx";
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
 import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
@@ -365,7 +366,7 @@ function AdrInterview({
                 (x) =>
                   answers[x.key].trim() && (
                     <div key={x.key} className="flex flex-col gap-2.5" style={{ gap: 2 }}>
-                      <span className="ref-label">{t(x.ask)}</span>
+                      <span className={refLabelClassName()}>{t(x.ask)}</span>
                       <span style={{ fontSize: 13 }}>{answers[x.key]}</span>
                     </div>
                   ),

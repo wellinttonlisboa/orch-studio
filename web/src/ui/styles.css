@@ -126,6 +126,21 @@ html[data-theme="light"] .color-scheme-dark {
     @apply bg-raised font-semibold text-text;
   }
 
+  .block-rail-flash {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 2px #60a5fa66;
+  }
+
+  .kb-body .block-rail-prose h1,
+  .kb-body .block-rail-prose h2 {
+    @apply mt-3 mb-1 text-xs uppercase tracking-wide text-faint;
+  }
+
+  .kb-body .block-rail-prose h1:first-child,
+  .kb-body .block-rail-prose h2:first-child {
+    @apply mt-0;
+  }
+
   .splash-screen {
     @apply relative flex min-h-dvh items-center justify-center overflow-hidden bg-bg text-text;
     color-scheme: dark;
