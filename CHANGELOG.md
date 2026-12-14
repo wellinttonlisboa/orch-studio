@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.14.2
+
+- The "Open a terminal in..." picker shows each row's title and path on two lines without overlapping the next row; section headers have more room and the list scrolls above the footer.
+
 ## 2.14.1
 
 - The update notes list no longer shows list markers or extra indentation: the "and N more" line lines up with the note text.

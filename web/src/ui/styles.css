@@ -2684,6 +2684,36 @@ html[data-theme="light"] .color-scheme-dark {
   border-bottom: 1px solid var(--color-line);
 }
 
+/* The terminal picker rows are two lines (title and path), so they size to their content instead of the
+   palette's fixed single-line height, and the list scrolls inside the dialog instead of under the footer. */
+.term-palette {
+  max-height: calc(100dvh - 140px);
+}
+
+.term-palette .cmd-pal-list {
+  min-height: 0;
+  padding: 8px;
+}
+
+.term-palette .cmd-pal-group {
+  padding: 14px 10px 6px;
+}
+
+.term-palette .cmd-pal-list > div:first-child > .cmd-pal-group {
+  padding-top: 6px;
+}
+
+.term-palette .cmd-pal-row {
+  height: auto;
+  min-height: 48px;
+  gap: 8px;
+  padding: 7px 10px;
+}
+
+.term-palette .cmd-pal-foot {
+  flex: none;
+}
+
 @media (max-width: 1023px) {
   .splash-screen-touch {
     padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
