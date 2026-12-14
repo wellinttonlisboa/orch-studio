@@ -1,6 +1,7 @@
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "../../lib/cn.ts";
+import { selectedStateOnClassName } from "../ds/selected.ts";
 
 export type SegmentedProps = ComponentPropsWithoutRef<typeof ToggleGroup.Root>;
 
@@ -20,7 +21,8 @@ export function SegmentedItem({ className, ...props }: ComponentPropsWithoutRef<
   return (
     <ToggleGroup.Item
       className={cn(
-        "inline-flex h-7 min-w-9 items-center justify-center rounded-[7px] px-2.5 text-[13px] font-medium text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-raised data-[state=on]:text-text data-[state=on]:shadow-[inset_0_0_0_1px_#3a4570]",
+        "inline-flex h-7 min-w-9 items-center justify-center rounded-[7px] px-2.5 text-[13px] font-medium text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-50 ",
+        selectedStateOnClassName,
         className,
       )}
       {...props}

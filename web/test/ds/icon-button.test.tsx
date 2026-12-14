@@ -6,9 +6,10 @@ import { IconButton } from "../../src/shared/ui/ds/icon-button.tsx";
 afterEach(() => cleanup());
 
 describe("DS IconButton", () => {
-  test("open tone uses light background", () => {
+  test("open tone uses the violet selected gradient", () => {
     render(<IconButton icon="bell" label="Notificações" open />);
-    expect(screen.getByRole("button")).toHaveClass("bg-text");
+    expect(screen.getByRole("button")).toHaveClass("from-violet", "to-violet-2", "text-white");
+    expect(screen.getByRole("button")).not.toHaveClass("bg-text");
   });
 
   test("32 px size", () => {

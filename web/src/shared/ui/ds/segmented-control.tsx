@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn.ts";
+import { selectedClassName } from "./selected.ts";
 
 export type SegmentedSize = "sm" | "md" | "lg";
 
@@ -19,7 +20,7 @@ export function segmentedItemClassName(selected: boolean, size: SegmentedSize = 
     "hover:bg-white/[0.05] hover:text-text",
     "disabled:cursor-default disabled:opacity-45",
     "focus-visible:outline-2 focus-visible:outline-offset-px focus-visible:outline-[#8b7bff88]",
-    selected && "bg-[#1b2342] text-white shadow-[inset_0_0_0_1px_#2e3962]",
+    selected && selectedClassName,
     className,
   );
 }

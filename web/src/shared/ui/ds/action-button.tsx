@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn.ts";
+import { selectedClassName } from "./selected.ts";
 
 export type ActionButtonVariant = "default" | "primary" | "danger" | "ghost";
 export type ActionButtonSize = "sm" | "md" | "lg";
@@ -24,7 +25,7 @@ export function actionButtonClassName(opts?: ActionButtonOpts, className?: strin
     variant === "danger" && "border-bad-line bg-bad-bg text-bad-ink",
     variant === "ghost" &&
       "border-transparent bg-transparent text-muted hover:enabled:border-transparent hover:enabled:bg-transparent hover:enabled:text-text",
-    opts?.selected && "border-[#4c3f8f] bg-[#8b7bff1f] text-[#d9d3ff]",
+    opts?.selected && cn(selectedClassName, "border-transparent"),
     className,
   );
 }

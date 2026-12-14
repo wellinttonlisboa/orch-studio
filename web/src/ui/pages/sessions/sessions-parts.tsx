@@ -25,6 +25,7 @@ import {
 } from "../../../shared/ui/ds/code-viewer.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { cn } from "../../../shared/lib/cn.ts";
+import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 
 export const NEW = "new";
 
@@ -112,7 +113,7 @@ export function SessionSwitcher({
         {list.map((s) => (
           <MenuItem
             key={s.id}
-            className={s.id === current?.id ? "bg-raised" : ""}
+            className={s.id === current?.id ? selectedWithChildrenClassName : ""}
             onSelect={() => go(href.sessions(pid, s.id))}
           >
             <SessionStatusDot state={sessionState(s)} />
@@ -164,7 +165,7 @@ export function SessionRail({
               type="button"
               className={cn(
                 "flex min-h-[60px] items-center gap-2 rounded-[10px] px-2.5 text-left",
-                on && "border-l-[3px] border-violet bg-raised",
+                on && selectedWithChildrenClassName,
               )}
               onClick={() => navigate(href.sessions(pid, s.id))}
             >

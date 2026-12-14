@@ -56,13 +56,14 @@ describe("IconButton", () => {
     expect(screen.getByRole("button", { name: "Configurações" })).toBeInTheDocument();
   });
 
-  test("open tone uses light background", () => {
+  test("open tone uses the violet selected gradient", () => {
     render(
       <IconButton tone="open" label="Aberto">
         <span aria-hidden>⚙</span>
       </IconButton>,
     );
-    expect(screen.getByRole("button")).toHaveClass("bg-text");
+    expect(screen.getByRole("button")).toHaveClass("from-violet", "to-violet-2", "text-white");
+    expect(screen.getByRole("button")).not.toHaveClass("bg-text");
   });
 });
 

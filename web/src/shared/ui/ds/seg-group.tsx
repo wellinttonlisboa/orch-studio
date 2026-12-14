@@ -1,6 +1,7 @@
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
+import { selectedStateOnClassName } from "./selected.ts";
 
 export type SegItem<K extends string> = {
   k: K;
@@ -57,7 +58,7 @@ export function SegGroup<K extends string>({
               "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[7px] border-0 px-2.5 text-[13px] font-medium text-muted transition-colors",
               "hover:bg-white/[0.04] hover:text-text",
               "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-muted",
-              "data-[state=on]:bg-raised data-[state=on]:text-text data-[state=on]:shadow-[inset_0_0_0_1px_#3a4570]",
+              selectedStateOnClassName,
               !o.label && "w-8 px-0",
             )}
           >
@@ -70,7 +71,7 @@ export function SegGroup<K extends string>({
               <span
                 className={cn(
                   "inline-grid min-w-5 place-items-center rounded-md border border-line-2 bg-raised px-1.5 text-xs font-semibold tabular-nums text-text-2",
-                  on && "bg-panel",
+                  on && "border-white/40 bg-white/15 text-white",
                 )}
                 style={o.ink ? { color: o.ink } : undefined}
               >

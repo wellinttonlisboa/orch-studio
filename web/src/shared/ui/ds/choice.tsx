@@ -1,25 +1,26 @@
 import { cn } from "../../lib/cn.ts";
+import { selectedClassName, selectedWithChildrenClassName } from "./selected.ts";
 
 /** Full-width selectable row for single-choice questions and verdict options. */
 export function optionChoiceClassName(on: boolean, className?: string) {
   return cn(
     "flex w-full min-h-10 items-center gap-2.5 rounded-[9px] border px-3 py-2 text-left text-[13.5px]",
     "border-[#2e2617] bg-[#16140f] hover:border-[#5a4a2a]",
-    on && "border-you bg-[#2a2213]",
+    on && cn(selectedWithChildrenClassName, "border-transparent"),
     className,
   );
 }
 
 /** Radio indicator shown at the start of an option row. */
 export function radioChoiceClassName(on: boolean, className?: string) {
-  return cn("size-3.5 shrink-0 rounded-full border-2 border-[#6b5f48]", on && "border-you bg-you", className);
+  return cn("size-3.5 shrink-0 rounded-full border-2 border-[#6b5f48]", on && "border-violet bg-violet", className);
 }
 
 /** Square toggle for multi-select checklists on card screens. */
 export function checkChoiceClassName(on: boolean, className?: string) {
   return cn(
     "grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-[#4d5778] bg-transparent p-0",
-    on && "border-text bg-text text-bg",
+    on && cn(selectedClassName, "border-transparent"),
     className,
   );
 }

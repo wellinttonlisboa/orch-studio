@@ -89,7 +89,7 @@ export const ComponentCatalog = () => {
           notifications={<IconButton icon="bell" label="ui.notifications" />}
         />
       </CatRow>
-      <CatRow name="SegGroup" desc="36 px, raio 10, ativo #1c2444">
+      <CatRow name="SegGroup" desc="36 px, radius 10, active = selected violet gradient, white text">
         <SegGroup<"a" | "b" | "c">
           label="Exemplo"
           value={seg}
