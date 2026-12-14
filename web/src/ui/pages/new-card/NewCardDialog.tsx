@@ -19,6 +19,8 @@ import {
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
+import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
+import { useViewportTier } from "../../shell/viewport.ts";
 import { FilterField, type FilterSection } from "../../../shared/ui/ds/filter-field.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
@@ -188,36 +190,63 @@ export function NewCardDialog({
   };
 
   const footerHint = start ? t("ui.the.agents.start.the.refinement.as") : t("ui.the.card.is.created.and.waits");
+  const tier = useViewportTier();
+  const mobileShell = tier !== "desktop";
 
-  return (
-    <Dialog
-      title={t("ui.new.card")}
-      subtitle={t("ui.a.card.goes.from.refinement.to")}
-      icon={<DsIcon name="plus" size={18} />}
-      onClose={onClose}
-      className="max-w-[640px]"
-      footer={
-        <>
-          <span className="mr-auto inline-flex items-center gap-1.5 text-xs text-faint">
-            <DsIcon name="play" size={12} />
-            {footerHint}
-          </span>
-          <Button type="button" variant="neutral" onClick={onClose} disabled={createMutation.isPending}>
-            {t("ui.cancel")}
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            icon="sparkle"
-            data-testid="new-card-submit"
-            disabled={frozen || tooBig}
-            onClick={() => createMutation.mutate()}
-          >
-            {createMutation.isPending ? t("ui.creating") : start ? t("ui.create.and.start") : t("ui.create.card")}
-          </Button>
-        </>
-      }
+  const shellTitle = t("ui.new.card");
+  const shellSubtitle = t("ui.a.card.goes.from.refinement.to");
+  const shellIcon = <DsIcon name="plus" size={18} />;
+
+  const submitButton = (
+    <Button
+      type="button"
+      variant="primary"
+      icon="sparkle"
+      data-testid="new-card-submit"
+      disabled={frozen || tooBig}
+      className={mobileShell ? "mobile-touch min-h-11 flex-1" : undefined}
+      onClick={() => createMutation.mutate()}
     >
+      {createMutation.isPending ? t("ui.creating") : start ? t("ui.create.and.start") : t("ui.create.card")}
+    </Button>
+  );
+
+  const cancelButton = (
+    <Button
+      type="button"
+      variant="neutral"
+      onClick={onClose}
+      disabled={createMutation.isPending}
+      className={mobileShell ? "mobile-touch min-h-11 flex-1" : undefined}
+    >
+      {t("ui.cancel")}
+    </Button>
+  );
+
+  const footer = mobileShell ? (
+    <div className="flex w-full flex-col gap-2">
+      <span className="inline-flex items-center justify-center gap-1.5 text-center text-xs text-faint">
+        <DsIcon name="play" size={12} />
+        {footerHint}
+      </span>
+      <div className="flex w-full gap-2">
+        {cancelButton}
+        {submitButton}
+      </div>
+    </div>
+  ) : (
+    <>
+      <span className="mr-auto inline-flex items-center gap-1.5 text-xs text-faint">
+        <DsIcon name="play" size={12} />
+        {footerHint}
+      </span>
+      {cancelButton}
+      {submitButton}
+    </>
+  );
+
+  const body = (
+    <>
       {blocked && (
         <div className="new-card-banner new-card-banner-you" role="status">
           <DsIcon name="lock" size={16} className="text-you-ink shrink-0" />
@@ -444,6 +473,35 @@ export function NewCardDialog({
           </div>
         </div>
       )}
+    </>
+  );
+
+  if (mobileShell) {
+    return (
+      <Sheet
+        open
+        onOpenChange={(open) => !open && onClose()}
+        title={shellTitle}
+        subtitle={shellSubtitle}
+        icon={shellIcon}
+        footer={footer}
+        fullScreen
+      >
+        {body}
+      </Sheet>
+    );
+  }
+
+  return (
+    <Dialog
+      title={shellTitle}
+      subtitle={shellSubtitle}
+      icon={shellIcon}
+      onClose={onClose}
+      className="max-w-[640px]"
+      footer={footer}
+    >
+      {body}
     </Dialog>
   );
 }
