@@ -1,6 +1,11 @@
 // Hints: any element with data-hint (and optionally data-hint-sub) shows one, below or beside it, after a short
 // pause. One layer for the whole app, fixed on the screen, so a scrolling or clipped container never cuts it.
 import { useEffect, useState } from "react";
+import {
+  hintTooltipClassName,
+  hintTooltipSubClassName,
+  hintTooltipTitleClassName,
+} from "../../shared/ui/ds/hint-layer.tsx";
 
 interface Shown {
   label: string;
@@ -55,9 +60,9 @@ export function HintLayer() {
   }, []);
   if (!shown?.label) return null;
   return (
-    <div className={`hint ${shown.side}`} role="tooltip" style={{ left: shown.x, top: shown.y }}>
-      <b>{shown.label}</b>
-      {shown.sub && <span>{shown.sub}</span>}
+    <div className={hintTooltipClassName(shown.side)} role="tooltip" style={{ left: shown.x, top: shown.y }}>
+      <b className={hintTooltipTitleClassName()}>{shown.label}</b>
+      {shown.sub && <span className={hintTooltipSubClassName()}>{shown.sub}</span>}
     </div>
   );
 }

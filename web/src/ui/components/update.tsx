@@ -329,7 +329,9 @@ export function UpdateDialog({
             <Icon name="down" size={12} />
             {log ? t("ui.hide.progress") : t("ui.see.progress")}
           </Button>
-          {log && <CodeLog className="setup-log rounded-b-xl">{job.log}</CodeLog>}
+          {log && (
+            <CodeLog className="mt-1.5 max-h-[220px] rounded-b-xl border border-line opacity-60">{job.log}</CodeLog>
+          )}
         </div>
       )}
     </Dialog>

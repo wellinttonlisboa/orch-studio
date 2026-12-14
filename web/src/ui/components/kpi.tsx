@@ -5,6 +5,13 @@ import { cn } from "../../shared/lib/cn.ts";
 import { Link } from "../router/index.ts";
 import { statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import {
+  kpiTileClassName,
+  kpiTileInteractiveClassName,
+  kpiTileLabelClassName,
+  kpiTileSubClassName,
+  kpiTileValueClassName,
+} from "../../shared/ui/ds/kpi-tile.tsx";
+import {
   statLabelClassName,
   statLinkClassName,
   statRingClassName,
@@ -50,29 +57,29 @@ export function Kpi({
 }) {
   const body = (
     <>
-      <span className="kpi-label">
+      <span className={kpiTileLabelClassName()}>
         {dot && <span className={statusDotClassName()} style={{ background: DOT[dot] }} />}
         {label}
       </span>
-      <span className={`kpi-value ${tone ?? ""} ${compact ? "compact" : ""}`}>{value}</span>
-      {sub !== undefined && sub !== "" && <span className="kpi-sub">{sub}</span>}
+      <span className={kpiTileValueClassName(tone, compact)}>{value}</span>
+      {sub !== undefined && sub !== "" && <span className={kpiTileSubClassName()}>{sub}</span>}
       {extra}
     </>
   );
   if (to)
     return (
-      <Link to={to} className="kpi link" data-hint={hint}>
+      <Link to={to} className={kpiTileInteractiveClassName()} data-hint={hint}>
         {body}
       </Link>
     );
   if (onClick)
     return (
-      <button type="button" className="kpi link" onClick={onClick} data-hint={hint}>
+      <button type="button" className={kpiTileInteractiveClassName()} onClick={onClick} data-hint={hint}>
         {body}
       </button>
     );
   return (
-    <div className="kpi" data-hint={hint}>
+    <div className={kpiTileClassName()} data-hint={hint}>
       {body}
     </div>
   );

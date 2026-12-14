@@ -43,6 +43,11 @@ import {
 } from "../../shared/ui/ds/surface.tsx";
 import { monoLogClassName, statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
+import {
+  planDocMetaClassName,
+  planDocRowClassName,
+  planDocRowLinkClassName,
+} from "../../shared/ui/ds/plan-doc-nav.tsx";
 import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
@@ -68,7 +73,7 @@ function DocumentView({
   if (!doc) return <Empty icon="read" title={empty} text={t("ui.the.agent.writes.this.document.when")} />;
   return (
     <article className="flex flex-col gap-2.5 doc" style={{ gap: 14 }}>
-      <div className="flex flex-wrap items-center gap-2.5 text-faint doc-meta" style={{ fontSize: 12.5 }}>
+      <div className={planDocMetaClassName("flex flex-wrap items-center gap-2.5 text-[12.5px] text-faint")}>
         <span className="font-mono" style={{ color: "var(--text-2)" }}>
           {doc.file}
         </span>
@@ -250,12 +255,15 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
             {planDocs.map((name) => {
               const d = docs.find((x) => x.name === name);
               return (
-                <div key={name} className={`doc-row ${name === tab ? "on" : ""}`}>
+                <div key={name} className={planDocRowClassName()}>
                   <span
                     className={statusDotClassName()}
                     style={{ background: !d ? "var(--line-2)" : d.status === "approved" ? "var(--ok)" : "var(--you)" }}
                   />
-                  <Link className="doc-row-link" to={href.card(pid, card.id, "plan", name as PhaseKey)}>
+                  <Link
+                    className={planDocRowLinkClassName(name === tab)}
+                    to={href.card(pid, card.id, "plan", name as PhaseKey)}
+                  >
                     {labels[name]}
                   </Link>
                   {d ? (

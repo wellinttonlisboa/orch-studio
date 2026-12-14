@@ -28,6 +28,7 @@ import { ProgressBar } from "../../../shared/ui/ds/progress-bar.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
+import { avatarClassName } from "../../../shared/ui/ds/avatar.tsx";
 import { inlineChipClassName } from "../../../shared/ui/ds/inline-chip.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { TypeChip, type CardType } from "../../../shared/ui/ds/type-chip.tsx";
@@ -883,14 +884,17 @@ function ProjectPeople({ project, list }: { project: Project; list: ProjectSumma
   return (
     <span className="inline-flex">
       {project.owner && (
-        <span className="avatar initials owner z-[1]" title={project.ownerName || project.owner}>
+        <span
+          className={avatarClassName(true, "owner z-[1] size-[26px] text-xs")}
+          title={project.ownerName || project.owner}
+        >
           {initials(project.ownerName, project.owner)}
         </span>
       )}
       {others.map((x, i) => (
         <span
           key={x.user}
-          className="avatar initials"
+          className={avatarClassName(true, "size-[26px] text-xs")}
           style={{ marginLeft: project.owner || i ? -7 : 0 }}
           title={x.name || x.user}
         >
