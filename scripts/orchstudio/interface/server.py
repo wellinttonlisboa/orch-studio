@@ -411,6 +411,10 @@ class Studio:
             from .notifications import notifications_view
 
             return notifications_view(self)
+        if parts == ["push", "vapid-public"]:
+            from .web_push import vapid_public_view
+
+            return vapid_public_view(self.home)
         if parts == ["command-palette"]:
             from .command_palette import command_palette_view
 
@@ -539,6 +543,26 @@ class Studio:
             store = DeviceAuthStore(self.home / "orch.db")
             challenge = store.start_pairing(public_host, self.port)
             return pairing_view(challenge)
+        if parts == ["push", "subscribe"]:
+            from .api_auth import cookie_value
+            from .device_auth import DeviceAuthStore
+            from .web_push import subscribe_view
+
+            store = DeviceAuthStore(self.home / "orch.db")
+            device_id = store.verify_token(cookie_value(getattr(self._local, "cookie", None)))
+            if not device_id:
+                raise CodedError("api.error.auth.required")
+            return subscribe_view(self, device_id, body)
+        if parts == ["push", "unsubscribe"]:
+            from .api_auth import cookie_value
+            from .device_auth import DeviceAuthStore
+            from .web_push import unsubscribe_view
+
+            store = DeviceAuthStore(self.home / "orch.db")
+            device_id = store.verify_token(cookie_value(getattr(self._local, "cookie", None)))
+            if not device_id:
+                raise CodedError("api.error.auth.required")
+            return unsubscribe_view(self, device_id, body)
         if parts == ["pairing", "claim"]:
             from .api_auth import client_host
             from .device_auth import DeviceAuthStore, device_view
@@ -1376,6 +1400,8 @@ def make_handler(studio: Studio):
             path, _ = self._query()
             if path.rstrip("/") == "/api/pairing/claim" and self.command == "POST":
                 return True
+            if path.rstrip("/") == "/api/push/vapid-public" and self.command == "GET":
+                return True
             return (
                 authorize(
                     studio,
@@ -1434,6 +1460,7 @@ def make_handler(studio: Studio):
             studio._local.lang = str(self.headers.get("X-Orch-Lang") or "").lower()[:2]
             studio._local.peer = self.client_address[0]
             studio._local.forwarded = self.headers.get("X-Forwarded-For")
+            studio._local.cookie = self.headers.get("Cookie")
             self._guarded(lambda: studio.post(path, body if isinstance(body, dict) else {}))
 
         # ------------------------------------------------------------ static and stream
@@ -1537,6 +1564,9 @@ def serve(
     use_legacy = str(base.get("ORCH_LEGACY_HTTP") or "").strip().lower() in ("1", "true", "yes")
     tries = 20 if desktop else 1
     updates.watch(studio.home, studio.env)
+    from .web_push import watch_push_delivery
+
+    watch_push_delivery(studio)
     from ..infrastructure.workspace import write_secret_file
 
     write_secret_file(studio.home / "studio-token", studio.token)

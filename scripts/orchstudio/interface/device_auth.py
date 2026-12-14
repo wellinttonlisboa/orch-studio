@@ -249,6 +249,9 @@ class DeviceAuthStore:
             )
             if cur.rowcount == 0:
                 raise CodedError("device.not_found")
+        from .web_push import PushSubscriptionStore
+
+        PushSubscriptionStore(self.db_path).remove_device(device_id)
 
     def verify_token(self, cookie_value: str) -> str | None:
         raw = str(cookie_value or "").strip()
