@@ -43,12 +43,14 @@ export function LiveTranscript({
   pid,
   root,
   limit,
+  mobile,
 }: {
   act: Activity | undefined;
   live: boolean;
   pid: string;
   root: string;
   limit: Limit;
+  mobile?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [follow, setFollow] = useState(true);
@@ -77,10 +79,14 @@ export function LiveTranscript({
       sub={t("ui.what.the.agent.does.step.by")}
       className="live-transcript [&>div:last-child]:p-0"
     >
-      <div className="relative flex min-h-[380px] flex-col">
+      <div className={`relative flex flex-col ${mobile ? "min-h-[240px]" : "min-h-[380px]"}`}>
         <div
           ref={box}
-          className="live-transcript-scroll max-h-[calc(100vh-340px)] min-h-[380px] overflow-auto"
+          className={
+            mobile
+              ? "live-transcript-scroll live-transcript-scroll--mobile max-h-[min(52vh,520px)] min-h-[240px] overflow-auto"
+              : "live-transcript-scroll max-h-[calc(100vh-340px)] min-h-[380px] overflow-auto"
+          }
           onScroll={(e) => {
             const el = e.currentTarget;
             setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 48);
