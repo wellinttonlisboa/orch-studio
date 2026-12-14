@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { pendingDecision } from "../../domain/card.ts";
 import { initials } from "../../domain/profile.ts";
 import type { Project } from "../../domain/project.ts";
@@ -10,6 +10,7 @@ import { t } from "../i18n/index.ts";
 import { href, Link, navigate, type Route } from "../router/index.ts";
 import { useTerminals } from "../pages/Terminal.tsx";
 import { isMobileDetailRoute, mobileTabForRoute, showMobileFab, type MobileTabId } from "./route-chrome.ts";
+import { readInAppBellEnabled, subscribeInAppBell } from "../../pwa/in-app-bell.ts";
 
 const LAST_PROJECT = "orch:last-project";
 
@@ -68,6 +69,7 @@ export function MobileTopBar({
 }) {
   const profile = useProfile();
   const attention = useAttention();
+  const inAppBell = useSyncExternalStore(subscribeInAppBell, readInAppBellEnabled, () => true);
   const detail = isMobileDetailRoute(route);
   const title = routeTitle(route);
   const avatar = profile ? initials(profile.name, profile.email).slice(0, 2) : "…";
@@ -112,14 +114,16 @@ export function MobileTopBar({
       >
         <DsIcon name="search" size={22} />
       </button>
-      <button
-        type="button"
-        className="mobile-touch relative grid size-11 shrink-0 place-items-center rounded-xl border border-line-2 bg-transparent text-text-2"
-        aria-label={t("ui.notifications")}
-        onClick={() => navigate(href.notifications())}
-      >
-        <DsIcon name="bell" size={22} />
-      </button>
+      {inAppBell ? (
+        <button
+          type="button"
+          className="mobile-touch relative grid size-11 shrink-0 place-items-center rounded-xl border border-line-2 bg-transparent text-text-2"
+          aria-label={t("ui.notifications")}
+          onClick={() => navigate(href.notifications())}
+        >
+          <DsIcon name="bell" size={22} />
+        </button>
+      ) : null}
       <button
         type="button"
         className="mobile-touch grid size-11 shrink-0 place-items-center rounded-xl bg-transparent text-[#c4b5fd]"

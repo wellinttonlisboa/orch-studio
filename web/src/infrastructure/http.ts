@@ -16,6 +16,7 @@ import {
   pairingClaimSchema,
   pairingStartSchema,
 } from "./device-pairing-schemas.ts";
+import { okPushSchema, pushPreferencesSchema, vapidPublicSchema } from "./push-schemas.ts";
 import type { KnowledgeAction } from "../domain/knowledge.ts";
 
 const DEVICE_PAIRED_KEY = "orch-device-paired";
@@ -138,6 +139,28 @@ export class HttpStudioApi implements StudioApi {
 
   devicesRevoke(deviceId: string) {
     return this.request("POST", "/api/devices/revoke", devicesRevokeSchema, { deviceId });
+  }
+
+  pushVapidPublic() {
+    return this.request("GET", "/api/push/vapid-public", vapidPublicSchema);
+  }
+
+  pushSubscribe(body: { endpoint: string; keys: { p256dh: string; auth: string } }) {
+    return this.request("POST", "/api/push/subscribe", okPushSchema, body);
+  }
+
+  pushUnsubscribe(body: { endpoint: string }) {
+    return this.request("POST", "/api/push/unsubscribe", okPushSchema, body);
+  }
+
+  pushPreferences() {
+    return this.request("GET", "/api/push/preferences", pushPreferencesSchema);
+  }
+
+  pushPreferencesUpdate(
+    body: Partial<{ enabled: boolean; notifyYou: boolean; notifyBad: boolean; notifyOk: boolean }>,
+  ) {
+    return this.request("POST", "/api/push/preferences", pushPreferencesSchema, body);
   }
 
   projects() {

@@ -23,6 +23,7 @@ class OpenApiDevicePushTest(unittest.TestCase):
             "/api/push/vapid-public": {"get"},
             "/api/push/subscribe": {"post"},
             "/api/push/unsubscribe": {"post"},
+            "/api/push/preferences": {"get", "post"},
         }
         for path, methods in expected.items():
             self.assertIn(path, paths, path)

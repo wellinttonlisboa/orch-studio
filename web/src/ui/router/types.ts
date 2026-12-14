@@ -1,6 +1,6 @@
 import type { PhaseKey, Screen } from "../../domain/card.ts";
 
-export type SettingsRouteSection = "profile" | "ui" | "devices" | "models" | "flow";
+export type SettingsRouteSection = "profile" | "ui" | "devices" | "notifications" | "models" | "flow";
 
 /** Estado de navegação legível pelo shell e pelas telas (espelha o endereço). */
 export type Route =

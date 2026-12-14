@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS push_preferences (
+  device_id TEXT PRIMARY KEY,
+  enabled INTEGER NOT NULL DEFAULT 0,
+  notify_you INTEGER NOT NULL DEFAULT 1,
+  notify_bad INTEGER NOT NULL DEFAULT 1,
+  notify_ok INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+);

@@ -558,6 +558,66 @@
         }
       }
     },
+    "/api/push/preferences": {
+      "get": {
+        "tags": [
+          "push"
+        ],
+        "summary": "Push notification preferences for the current device",
+        "operationId": "api_push_preferences_get_api_push_preferences_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushPreferencesOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "push"
+        ],
+        "summary": "Update push notification preferences for the current device",
+        "operationId": "api_push_preferences_post_api_push_preferences_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushPreferencesBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushPreferencesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/{path}": {
       "get": {
         "summary": "Api Get",
@@ -1308,6 +1368,89 @@
           "qr"
         ],
         "title": "PairingStartOut"
+      },
+      "PushPreferencesBody": {
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "notifyYou": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notifyyou"
+          },
+          "notifyBad": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notifybad"
+          },
+          "notifyOk": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notifyok"
+          }
+        },
+        "type": "object",
+        "title": "PushPreferencesBody"
+      },
+      "PushPreferencesOut": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "subscribed": {
+            "type": "boolean",
+            "title": "Subscribed"
+          },
+          "notifyYou": {
+            "type": "boolean",
+            "title": "Notifyyou"
+          },
+          "notifyBad": {
+            "type": "boolean",
+            "title": "Notifybad"
+          },
+          "notifyOk": {
+            "type": "boolean",
+            "title": "Notifyok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "subscribed",
+          "notifyYou",
+          "notifyBad",
+          "notifyOk"
+        ],
+        "title": "PushPreferencesOut"
       },
       "PushSubscribeBody": {
         "properties": {

@@ -97,12 +97,27 @@ export interface DevicesListResponse {
   currentDeviceId?: string | null;
 }
 
+export interface PushPreferences {
+  enabled: boolean;
+  subscribed: boolean;
+  notifyYou: boolean;
+  notifyBad: boolean;
+  notifyOk: boolean;
+}
+
 export interface StudioApi {
   session(): Promise<{ version: string; editor: string }>;
   pairingStart(body?: { publicHost?: string }): Promise<PairingChallenge>;
   pairingClaim(body: { pairingId: string; code: string; label?: string }): Promise<{ device: PairedDevice }>;
   devices(): Promise<DevicesListResponse>;
   devicesRevoke(deviceId: string): Promise<{ ok: true }>;
+  pushVapidPublic(): Promise<{ publicKey: string; subject: string }>;
+  pushSubscribe(body: { endpoint: string; keys: { p256dh: string; auth: string } }): Promise<{ ok: true }>;
+  pushUnsubscribe(body: { endpoint: string }): Promise<{ ok: true }>;
+  pushPreferences(): Promise<PushPreferences>;
+  pushPreferencesUpdate(
+    body: Partial<Pick<PushPreferences, "enabled" | "notifyYou" | "notifyBad" | "notifyOk">>,
+  ): Promise<PushPreferences>;
   attention(): Promise<AttentionResponse>;
   commandPaletteSearch(q: string, pid: string | null): Promise<{ items: CommandPaletteSearchItem[] }>;
   notifications(): Promise<NotificationsResponse>;

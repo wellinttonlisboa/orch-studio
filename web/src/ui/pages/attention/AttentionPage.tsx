@@ -12,8 +12,10 @@ import { AttentionDecisionSheet } from "./AttentionDecisionSheet.tsx";
 import { attentionTabItems, itemKey, type AttentionTabKey } from "./attention-filters.ts";
 import { AttentionQueueList } from "./AttentionQueueList.tsx";
 import type { AttentionItem } from "../../../domain/attention.ts";
+import { useAttentionPushPrompt } from "../../push/useAttentionPushPrompt.tsx";
 
 export function AttentionPage() {
+  const pushPrompt = useAttentionPushPrompt();
   const attentionQ = useAttentionQuery();
   const [tab, setTab] = useState<AttentionTabKey>("all");
   const [selected, setSelected] = useState<AttentionItem | null>(null);
@@ -63,53 +65,56 @@ export function AttentionPage() {
   );
 
   return (
-    <div className="attention-page mx-auto flex w-full max-w-lg flex-col gap-4 p-4 text-text lg:max-w-4xl lg:gap-5 lg:p-6">
-      <header className="flex flex-wrap items-center gap-2 max-md:sr-only lg:flex">
-        <h1 className="text-[22px] font-semibold lg:text-[24px]">{t("ui.needs.you")}</h1>
-        {attention.total > 0 && <StatusChip tone="you">{attention.total}</StatusChip>}
-      </header>
-      <p className="hidden text-[13px] leading-relaxed text-muted lg:block">{t("ui.attention.page.lead")}</p>
+    <>
+      {pushPrompt.sheet}
+      <div className="attention-page mx-auto flex w-full max-w-lg flex-col gap-4 p-4 text-text lg:max-w-4xl lg:gap-5 lg:p-6">
+        <header className="flex flex-wrap items-center gap-2 max-md:sr-only lg:flex">
+          <h1 className="text-[22px] font-semibold lg:text-[24px]">{t("ui.needs.you")}</h1>
+          {attention.total > 0 && <StatusChip tone="you">{attention.total}</StatusChip>}
+        </header>
+        <p className="hidden text-[13px] leading-relaxed text-muted lg:block">{t("ui.attention.page.lead")}</p>
 
-      {items.length === 0 ? (
-        <Empty
-          icon="hand"
-          title={t("ui.all.caught.up")}
-          text={t("ui.nothing.needs.your.decision.when.an")}
-          action={
-            <Link to={href.projects()} className={actionButtonClassName({ variant: "primary" })}>
-              {t("ui.projects")}
-            </Link>
-          }
-          fill
-        />
-      ) : (
-        <SwipeTabs
-          label={t("ui.needs.you")}
-          value={tab}
-          onChange={(k) => setTab(k as AttentionTabKey)}
-          stretch
-          mobileShell
-          items={[
-            { key: "all", label: t("ui.all"), count: items.length, tone: "you", panel: panel("all") },
-            {
-              key: "approve",
-              label: t("ui.approve"),
-              count: approve.length,
-              tone: "you",
-              panel: panel("approve"),
-            },
-            {
-              key: "questions",
-              label: t("ui.questions"),
-              count: questions.length,
-              tone: "you",
-              panel: panel("questions"),
-            },
-          ]}
-        />
-      )}
+        {items.length === 0 ? (
+          <Empty
+            icon="hand"
+            title={t("ui.all.caught.up")}
+            text={t("ui.nothing.needs.your.decision.when.an")}
+            action={
+              <Link to={href.projects()} className={actionButtonClassName({ variant: "primary" })}>
+                {t("ui.projects")}
+              </Link>
+            }
+            fill
+          />
+        ) : (
+          <SwipeTabs
+            label={t("ui.needs.you")}
+            value={tab}
+            onChange={(k) => setTab(k as AttentionTabKey)}
+            stretch
+            mobileShell
+            items={[
+              { key: "all", label: t("ui.all"), count: items.length, tone: "you", panel: panel("all") },
+              {
+                key: "approve",
+                label: t("ui.approve"),
+                count: approve.length,
+                tone: "you",
+                panel: panel("approve"),
+              },
+              {
+                key: "questions",
+                label: t("ui.questions"),
+                count: questions.length,
+                tone: "you",
+                panel: panel("questions"),
+              },
+            ]}
+          />
+        )}
 
-      <AttentionDecisionSheet item={selected} open={!!selected} onClose={() => setSelected(null)} />
-    </div>
+        <AttentionDecisionSheet item={selected} open={!!selected} onClose={() => setSelected(null)} />
+      </div>
+    </>
   );
 }

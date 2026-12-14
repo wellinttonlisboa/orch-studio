@@ -81,6 +81,85 @@ class WebPushTest(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertIn("publicKey", res.json())
 
+    def test_push_preferences_default_and_post(self):
+        cookie = self._pair_phone()
+        headers = {**self.remote_headers, "Cookie": f"{COOKIE_NAME}={cookie}"}
+        res = self.client.get("/api/push/preferences", headers=headers)
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertFalse(body["enabled"])
+        self.assertTrue(body["notifyYou"])
+        self.assertTrue(body["notifyBad"])
+        self.assertFalse(body["notifyOk"])
+        self.assertFalse(body["subscribed"])
+        updated = self.client.post(
+            "/api/push/preferences",
+            headers=headers,
+            json={"enabled": True, "notifyOk": True, "notifyYou": False},
+        )
+        self.assertEqual(updated.status_code, 200)
+        out = updated.json()
+        self.assertTrue(out["enabled"])
+        self.assertFalse(out["notifyYou"])
+        self.assertTrue(out["notifyOk"])
+
+    def test_push_preferences_update_via_stdlib_server(self):
+        import urllib.error
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+
+        from orchstudio.interface.server import make_handler
+
+        cookie = self._pair_phone()
+        port = free_port()
+        httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(self.studio))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            payload = json.dumps({"enabled": True, "notifyBad": False}).encode()
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/push/preferences",
+                data=payload,
+                method="POST",
+                headers={
+                    "Content-Type": "application/json",
+                    "Cookie": f"{COOKIE_NAME}={cookie}",
+                    **self.remote_headers,
+                },
+            )
+            with urllib.request.urlopen(req, timeout=10) as response:
+                self.assertEqual(response.status, 200)
+                out = json.loads(response.read())
+            self.assertTrue(out["enabled"])
+            self.assertFalse(out["notifyBad"])
+        finally:
+            httpd.shutdown()
+
+    def test_subscribe_then_preferences_matches_enable_sheet(self):
+        """Enable-push sheet: subscribe, then POST preferences with enabled=true."""
+        cookie = self._pair_phone()
+        headers = {**self.remote_headers, "Cookie": f"{COOKIE_NAME}={cookie}"}
+        sub = {
+            "endpoint": "https://push.example/enable-flow",
+            "keys": {"p256dh": "BB", "auth": "CC"},
+        }
+        self.assertEqual(self.client.post("/api/push/subscribe", headers=headers, json=sub).status_code, 200)
+        prefs = self.client.post(
+            "/api/push/preferences",
+            headers=headers,
+            json={"enabled": True, "notifyYou": True, "notifyBad": True, "notifyOk": False},
+        )
+        self.assertEqual(prefs.status_code, 200)
+        out = prefs.json()
+        self.assertTrue(out["enabled"])
+        self.assertTrue(out["subscribed"])
+        self.assertTrue(out["notifyYou"])
+        self.assertTrue(out["notifyBad"])
+        self.assertFalse(out["notifyOk"])
+
+    def test_push_preferences_requires_device_cookie(self):
+        res = self.client.get("/api/push/preferences", headers=self.remote_headers)
+        self.assertEqual(res.status_code, 403)
+
     def test_subscribe_requires_device_cookie(self):
         res = self.client.post(
             "/api/push/subscribe",
@@ -135,6 +214,9 @@ class WebPushTest(unittest.TestCase):
             device_id,
             {"endpoint": "https://push.example/e", "keys": {"p256dh": "p", "auth": "a"}},
         )
+        from orchstudio.interface.web_push import PushPreferencesStore
+
+        PushPreferencesStore(self.studio.home / "orch.db").save(device_id, enabled=True)
         item = {
             "id": "demo/1/you",
             "kind": "you",
@@ -160,6 +242,61 @@ class WebPushTest(unittest.TestCase):
             self.assertEqual(1, mock_webpush.call_count)
 
     @mock.patch("orchstudio.interface.web_push.webpush")
+    def test_deliver_skips_when_notify_you_disabled(self, mock_webpush):
+        cookie = self._pair_phone()
+        device_id = cookie.split(".", 1)[0]
+        headers = {**self.remote_headers, "Cookie": f"{COOKIE_NAME}={cookie}"}
+        db = self.studio.home / "orch.db"
+        store = PushSubscriptionStore(db)
+        store.subscribe(
+            device_id,
+            {"endpoint": "https://push.example/e2", "keys": {"p256dh": "p", "auth": "a"}},
+        )
+        from orchstudio.interface.web_push import PushPreferencesStore, deliver_needs_you
+
+        PushPreferencesStore(db).save(device_id, enabled=True, notify_you=False)
+        item = {
+            "id": "demo/3/you",
+            "kind": "you",
+            "projectName": "demo",
+            "card": "3",
+            "title": "Task",
+            "type": "Review",
+            "href": "/p/demo/c/3",
+        }
+        with mock.patch("orchstudio.interface.notifications._collect_items", return_value=[item]):
+            sent = deliver_needs_you(self.studio)
+        self.assertEqual(0, sent)
+        mock_webpush.assert_not_called()
+
+    @mock.patch("orchstudio.interface.web_push.webpush")
+    def test_deliver_skips_when_notify_bad_disabled(self, mock_webpush):
+        cookie = self._pair_phone()
+        device_id = cookie.split(".", 1)[0]
+        db = self.studio.home / "orch.db"
+        store = PushSubscriptionStore(db)
+        store.subscribe(
+            device_id,
+            {"endpoint": "https://push.example/bad-off", "keys": {"p256dh": "p", "auth": "a"}},
+        )
+        from orchstudio.interface.web_push import PushPreferencesStore, deliver_needs_you
+
+        PushPreferencesStore(db).save(device_id, enabled=True, notify_bad=False)
+        item = {
+            "id": "demo/4/bad",
+            "kind": "bad",
+            "projectName": "demo",
+            "card": "4",
+            "title": "Task",
+            "type": "Error",
+            "href": "/p/demo/c/4",
+        }
+        with mock.patch("orchstudio.interface.notifications._collect_items", return_value=[item]):
+            sent = deliver_needs_you(self.studio)
+        self.assertEqual(0, sent)
+        mock_webpush.assert_not_called()
+
+    @mock.patch("orchstudio.interface.web_push.webpush")
     def test_deliver_drops_subscription_on_410(self, mock_webpush):
         mock_webpush.side_effect = WebPushException("gone", response=type("R", (), {"status_code": 410})())
         cookie = self._pair_phone()
@@ -169,6 +306,9 @@ class WebPushTest(unittest.TestCase):
             device_id,
             {"endpoint": "https://push.example/expired", "keys": {"p256dh": "p", "auth": "a"}},
         )
+        from orchstudio.interface.web_push import PushPreferencesStore
+
+        PushPreferencesStore(self.studio.home / "orch.db").save(device_id, enabled=True)
         item = {
             "id": "demo/2/you",
             "kind": "you",

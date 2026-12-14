@@ -62,7 +62,11 @@ function pushNotificationContent(payload) {
     return { title: "Orch Studio", body: "", data: {} };
   }
   const params = payload.params && typeof payload.params === "object" ? payload.params : {};
-  if (payload.code === "push.needs_you") {
+  if (
+    payload.code === "push.needs_you" ||
+    payload.code === "push.card_error" ||
+    payload.code === "push.delivered"
+  ) {
     const title = params.title ? String(params.title) : String(params.card || "Orch Studio");
     const body = [params.projectName, params.type].filter(Boolean).join(" · ");
     return {
