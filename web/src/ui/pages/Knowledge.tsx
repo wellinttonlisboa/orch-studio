@@ -13,6 +13,7 @@ import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { refineWizardBarClassName, refineWizardBarFillClassName } from "../../shared/ui/ds/refine-flow.tsx";
 import { refLabelClassName } from "../../shared/ui/ds/block-rail.tsx";
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
@@ -172,10 +173,14 @@ function SimpleEntryDialog({
       onClose={onClose}
       footer={
         <>
-          <button className="btn" onClick={onClose}>
+          <button className={actionButtonClassName()} onClick={onClose}>
             {t("ui.cancel")}
           </button>
-          <button className="btn primary" disabled={!ready || busy === "knowledge:add"} onClick={save}>
+          <button
+            className={actionButtonClassName({ variant: "primary" })}
+            disabled={!ready || busy === "knowledge:add"}
+            onClick={save}
+          >
             {t("ui.create")}
           </button>
         </>
@@ -289,17 +294,21 @@ function AdrInterview({
       onClose={onClose}
       footer={
         <>
-          <button className="btn" disabled={step === 0} onClick={() => setStep(step - 1)}>
+          <button className={actionButtonClassName()} disabled={step === 0} onClick={() => setStep(step - 1)}>
             {t("ui.back")}
           </button>
           {last ? (
-            <button className="btn primary" disabled={!ready || busy === "knowledge:add"} onClick={save}>
+            <button
+              className={actionButtonClassName({ variant: "primary" })}
+              disabled={!ready || busy === "knowledge:add"}
+              onClick={save}
+            >
               <Icon name="check" size={12} stroke={2.6} />
               {t("ui.create.adr")}
             </button>
           ) : (
             <button
-              className="btn primary"
+              className={actionButtonClassName({ variant: "primary" })}
               disabled={!!q?.required && !answers[q.key].trim()}
               onClick={() => setStep(step + 1)}
             >
@@ -393,10 +402,14 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
       onClose={onClose}
       footer={
         <>
-          <button className="btn" onClick={onClose}>
+          <button className={actionButtonClassName()} onClick={onClose}>
             {t("ui.cancel")}
           </button>
-          <button className="btn primary" disabled={busy === "knowledge:generate"} onClick={start}>
+          <button
+            className={actionButtonClassName({ variant: "primary" })}
+            disabled={busy === "knowledge:generate"}
+            onClick={start}
+          >
             <Icon name="play" size={12} />
             {t("ui.start")}
           </button>

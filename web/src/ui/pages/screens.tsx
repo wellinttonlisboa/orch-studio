@@ -41,6 +41,8 @@ import {
   verdictIconClassName,
 } from "../../shared/ui/ds/surface.tsx";
 import { monoLogClassName, statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
+import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import type { ScreenProps } from "./card/screen-props.ts";
@@ -71,7 +73,7 @@ function DocumentView({
         </span>
         {doc.skill && <span>{t("ui.written.by.the.agent", { skill: doc.skill })}</span>}
         <span>{t("ui.words", { n: doc.words })}</span>
-        <span className={`chip ${doc.status === "approved" ? "text-ok-ink" : "text-you-ink"}`}>
+        <span className={inlineChipClassName({ tone: doc.status === "approved" ? "ok" : "you" })}>
           {doc.status === "approved" ? t("ui.approved.by", { who: doc.approvedBy ?? "?" }) : t("ui.draft")}
         </span>
       </div>
@@ -166,7 +168,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
       title: t("ui.the.agents.are.planning"),
       text: t("ui.the.analysis.test.plan.and.development"),
       action: (
-        <Link className="btn" to={href.live(pid, card.id)}>
+        <Link className={actionButtonClassName()} to={href.live(pid, card.id)}>
           <Icon name="play" size={13} />
           {t("ui.watch.live")}
         </Link>
@@ -316,10 +318,10 @@ function Coverage({ card }: { card: CardDetail }) {
   const gaps = rows.filter((r) => (card.tasks.length && !r.tasks.length) || (card.tests.length && !r.tests.length));
   return (
     <section className={cardClassName({ pad: true }, "flex flex-col gap-2.5")}>
-      <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
+      <div className="flex flex-wrap items-center gap-2">
         <Icon name="check" size={14} />
         <h3>{t("ui.criteria.coverage")}</h3>
-        <span className={`chip ${gaps.length ? "text-you-ink" : "text-ok-ink"}`} style={{ marginLeft: "auto" }}>
+        <span className={inlineChipClassName({ tone: gaps.length ? "you" : "ok" }, "ml-auto")}>
           {gaps.length ? t("ui.gap.gaps", { n: gaps.length }) : t("ui.complete")}
         </span>
       </div>
@@ -338,7 +340,7 @@ function Coverage({ card }: { card: CardDetail }) {
               {tasks.length ? (
                 tasks.map((t) => <RefChip key={t} id={t} />)
               ) : (
-                <span className="chip cov you">{t("ui.no.task.2")}</span>
+                <span className={inlineChipClassName({ tone: "you", coverage: true })}>{t("ui.no.task.2")}</span>
               )}
             </span>
             <span className={coverageGroupClassName()}>
@@ -346,7 +348,7 @@ function Coverage({ card }: { card: CardDetail }) {
               {tests.length ? (
                 tests.map((t) => <RefChip key={t} id={t} />)
               ) : (
-                <span className="chip cov you">{t("ui.no.test")}</span>
+                <span className={inlineChipClassName({ tone: "you", coverage: true })}>{t("ui.no.test")}</span>
               )}
             </span>
           </div>
@@ -524,9 +526,8 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                 <span style={{ fontSize: 13 }}>
                   {/^\(converge\)/i.test(task.title) && (
                     <span
-                      className="chip agent"
+                      className={inlineChipClassName({ tone: "agent" }, "mr-1.5")}
                       title={t("ui.gap.found.by.converge.a.criterion")}
-                      style={{ marginRight: 6 }}
                     >
                       converge
                     </span>
@@ -721,7 +722,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
               {t("ui.the.code.review.lists.the.findings")}
             </span>
           </div>
-          <Link className="btn" to={href.card(pid, card.id, "quality", "review")}>
+          <Link className={actionButtonClassName()} to={href.card(pid, card.id, "quality", "review")}>
             <Icon name="code" size={13} />
             {t("ui.see.the.code.review")}
           </Link>
@@ -826,12 +827,14 @@ function FindingCard({
         </span>
         {finding.severity && (
           <span
-            className={`chip ${finding.severity === "blocker" || finding.severity === "major" ? "text-bad-ink" : ""}`}
+            className={inlineChipClassName({
+              tone: finding.severity === "blocker" || finding.severity === "major" ? "bad" : undefined,
+            })}
           >
             {finding.severity}
           </span>
         )}
-        {finding.kind !== "code" && <span className="chip adr">{finding.kind}</span>}
+        {finding.kind !== "code" && <span className={inlineChipClassName({ tone: "adr" })}>{finding.kind}</span>}
         {finding.task && (
           <span className="font-mono text-faint" style={{ fontSize: 11.5 }}>
             {finding.task}
@@ -843,7 +846,7 @@ function FindingCard({
       </div>
       <span style={{ fontSize: 14 }}>{finding.text}</span>
       {open && (
-        <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 6 }}>
+        <div className="flex flex-wrap items-center gap-1.5">
           <input
             className={inputClassName()}
             style={{ flex: "1 1 240px", height: 32 }}
@@ -853,14 +856,14 @@ function FindingCard({
             aria-label={`Motivo para ${finding.id}`}
           />
           <button
-            className="btn sm"
+            className={actionButtonClassName({ size: "sm" })}
             disabled={busy === "fix"}
             onClick={() => studio.decideFinding(pid, card.id, finding.id, "fix", reason)}
           >
             {t("ui.fix.in.code")}
           </button>
           <button
-            className="btn sm"
+            className={actionButtonClassName({ size: "sm" })}
             disabled={busy === "accept"}
             onClick={() =>
               studio.decideFinding(pid, card.id, finding.id, "accept", reason || "aceito pelo desenvolvedor")
@@ -919,7 +922,7 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
         aria-label={t("ui.verdict.reason")}
       />
       <button
-        className="btn primary lg"
+        className={actionButtonClassName({ variant: "primary", size: "lg" })}
         disabled={busy === "verdict" || busy === "approve" || (choice !== "approved" && !reason.trim())}
         onClick={() => studio.verdict(pid, card.id, choice, reason.trim() || "conferido")}
       >
@@ -1006,7 +1009,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 </Field>
               </div>
               <button
-                className="btn primary"
+                className={actionButtonClassName({ variant: "primary" })}
                 disabled={!version.trim() || busy === "deploy"}
                 onClick={async () => {
                   if (await studio.deploy(pid, card.id, { env: "homolog", version: version.trim(), flag, pipeline }))
@@ -1112,11 +1115,11 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 />
               </Field>
               <div className="flex flex-wrap items-center gap-2.5">
-                <button className="btn" onClick={() => setPicked(pending.map((p) => p.item))}>
+                <button className={actionButtonClassName()} onClick={() => setPicked(pending.map((p) => p.item))}>
                   {t("ui.mark.all")}
                 </button>
                 <button
-                  className="btn danger ml-auto"
+                  className={actionButtonClassName({ variant: "danger" }, "ml-auto")}
                   disabled={picked.length !== 1 || !note.trim() || busy === "validate"}
                   onClick={async () => {
                     if (await studio.validate(pid, card.id, picked, false, evidence, note)) setPicked([]);
@@ -1125,7 +1128,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   {t("ui.record.failure")}
                 </button>
                 <button
-                  className="btn primary"
+                  className={actionButtonClassName({ variant: "primary" })}
                   disabled={!picked.length || busy === "validate"}
                   onClick={async () => {
                     if (await studio.validate(pid, card.id, picked, true, evidence, note)) {
@@ -1229,7 +1232,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                 />
               </div>
               <button
-                className="btn primary lg"
+                className={actionButtonClassName({ variant: "primary", size: "lg" })}
                 disabled={!version.trim() || busy === "deploy"}
                 onClick={() =>
                   studio.deploy(pid, card.id, { env: "production", version: version.trim(), flag, rollout })

@@ -9,6 +9,7 @@ import { Icon } from "../icons.tsx";
 import { RefChip, RichText } from "./blocks.tsx";
 import { LiveToolBlock } from "../pages/live/live-tool-block.tsx";
 import { useWorkBlock } from "./new-menu.tsx";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import {
   chatAskClassName,
   chatBubbleClassName,
@@ -189,7 +190,11 @@ export function ChatPanel({
             </span>
           </div>
           {onClose && (
-            <button className="btn ghost sm" onClick={onClose} aria-label={t("ui.close")}>
+            <button
+              className={actionButtonClassName({ variant: "ghost", size: "sm" })}
+              onClick={onClose}
+              aria-label={t("ui.close")}
+            >
               <Icon name="close" size={13} />
             </button>
           )}
@@ -282,7 +287,7 @@ export function ChatPanel({
               }
             }}
           />
-          <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
+          <div className="flex flex-wrap items-center gap-2">
             {blocked ? (
               <span className="text-xs text-you-ink">
                 <Icon name="lock" size={11} /> {blocked}
@@ -291,12 +296,20 @@ export function ChatPanel({
               <span className="text-xs text-faint">{t("ui.the.agent.never.commits")}</span>
             )}
             {view?.running ? (
-              <button type="button" className="btn danger sm ml-auto" onClick={() => void stop()}>
+              <button
+                type="button"
+                className={actionButtonClassName({ variant: "danger", size: "sm" }, "ml-auto")}
+                onClick={() => void stop()}
+              >
                 <Icon name="stop" size={12} />
                 {t("ui.stop")}
               </button>
             ) : (
-              <button type="submit" className="btn primary sm ml-auto" disabled={!text.trim() || busy || !!blocked}>
+              <button
+                type="submit"
+                className={actionButtonClassName({ variant: "primary", size: "sm" }, "ml-auto")}
+                disabled={!text.trim() || busy || !!blocked}
+              >
                 <Icon name="send" size={12} />
                 {t("ui.send")}
               </button>

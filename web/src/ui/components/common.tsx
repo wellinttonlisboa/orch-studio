@@ -8,6 +8,7 @@ import { highlight } from "../code.ts";
 import { usePrefs } from "../prefs.ts";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { cn } from "../../shared/lib/cn.ts";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
 
 const md = new Marked({
@@ -147,7 +148,11 @@ export function QuestionCard({
             aria-label={t("ui.answer.to", { id: question.id })}
           />
           <div className="flex flex-wrap items-center gap-2.5">
-            <button className="btn sm primary" disabled={!value || busy} onClick={() => value && onAnswer(value)}>
+            <button
+              className={actionButtonClassName({ variant: "primary", size: "sm" })}
+              disabled={!value || busy}
+              onClick={() => value && onAnswer(value)}
+            >
               {t("ui.answer")}
             </button>
           </div>

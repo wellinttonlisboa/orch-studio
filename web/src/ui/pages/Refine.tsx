@@ -21,6 +21,8 @@ import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { cardSplitClassName, cardSplitNarrowClassName, cardSplitWideClassName } from "../../shared/ui/ds/layout.tsx";
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
+import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
 import {
   chevronFlipClassName,
   refineChoiceClassName,
@@ -99,11 +101,15 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
             : block.detail,
       action: (
         <div className="flex flex-wrap items-center gap-2">
-          <Link className="btn" to={href.live(pid, card.id)}>
+          <Link className={actionButtonClassName()} to={href.live(pid, card.id)}>
             <Icon name="play" size={13} />
             {t("ui.see.what.happened")}
           </Link>
-          <button className="btn primary" disabled={busy === "retry"} onClick={() => studio.retry(pid, card.id)}>
+          <button
+            className={actionButtonClassName({ variant: "primary" })}
+            disabled={busy === "retry"}
+            onClick={() => studio.retry(pid, card.id)}
+          >
             {t("ui.try.again")}
           </button>
         </div>
@@ -116,7 +122,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
       title: t("ui.the.agent.is.refining.the.card"),
       text: t("ui.questions.and.the.summary.show.here"),
       action: (
-        <Link className="btn" to={href.live(pid, card.id)}>
+        <Link className={actionButtonClassName()} to={href.live(pid, card.id)}>
           <Icon name="play" size={13} />
           {t("ui.watch.live")}
         </Link>
@@ -129,7 +135,11 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
       title: t("ui.refinement.hasn.t.run.yet"),
       text: card.facts.size.set ? t("ui.the.agent.will.read.the.card") : t("ui.the.agent.will.read.the.card.2"),
       action: (
-        <button className="btn primary" disabled={busy === "run"} onClick={() => studio.run(pid, card.id)}>
+        <button
+          className={actionButtonClassName({ variant: "primary" })}
+          disabled={busy === "run"}
+          onClick={() => studio.run(pid, card.id)}
+        >
           <Icon name="play" size={13} />
           {t("ui.start.refinement")}
         </button>
@@ -266,8 +276,10 @@ function DocumentCard({
         <Icon name="read" size={14} />
         <b style={{ fontSize: 13 }}>{card.type === "feature" ? t("ui.refined.card") : t("ui.diagnosis")}</b>
         <span
-          className={`chip ${doc.status === "approved" ? "text-ok-ink" : card.facts.refined ? "text-you-ink" : ""}`}
-          style={{ marginLeft: "auto" }}
+          className={inlineChipClassName(
+            { tone: doc.status === "approved" ? "ok" : card.facts.refined ? "you" : undefined },
+            "ml-auto",
+          )}
         >
           {doc.status === "approved"
             ? t("ui.approved.2")
@@ -280,11 +292,14 @@ function DocumentCard({
         {t("ui.everything.the.agent.wrote.with.your")}
       </span>
       <div className="flex flex-wrap items-center gap-1.5">
-        <button className="btn sm" onClick={onRead}>
+        <button className={actionButtonClassName({ size: "sm" })} onClick={onRead}>
           <Icon name="read" size={13} />
           {t("ui.read.document")}
         </button>
-        <button className="btn sm" onClick={() => studio.openInEditor(pid, `${cardDir(card)}/${doc.file}`)}>
+        <button
+          className={actionButtonClassName({ size: "sm" })}
+          onClick={() => studio.openInEditor(pid, `${cardDir(card)}/${doc.file}`)}
+        >
           <Icon name="editor" size={13} />
           {t("ui.open.in.editor")}
         </button>
@@ -422,7 +437,7 @@ export function QuestionWizard({
                 <span className={refineChoiceTextClassName()}>
                   <Markdown text={option} />
                 </span>
-                {i === 0 && <span className="chip you">{t("ui.suggested")}</span>}
+                {i === 0 && <span className={inlineChipClassName({ tone: "you" })}>{t("ui.suggested")}</span>}
               </button>
             ))}
             <button
@@ -460,19 +475,27 @@ export function QuestionWizard({
       </div>
 
       <footer className={refineWizardFootClassName()}>
-        <button className="btn" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+        <button className={actionButtonClassName()} disabled={index === 0} onClick={() => setIndex(index - 1)}>
           <Icon name="chevron" size={13} className={chevronFlipClassName()} />
           {t("ui.back")}
         </button>
         <span className={refineWizardFootHintClassName()}>{t("ui.1.9.picks.enter.answers.moves")}</span>
         {isOpen ? (
-          <button className="btn primary" disabled={!value || busy === "answer"} onClick={() => void submit()}>
+          <button
+            className={actionButtonClassName({ variant: "primary" })}
+            disabled={!value || busy === "answer"}
+            onClick={() => void submit()}
+          >
             {busy === "answer" ? <Icon name="spinner" size={13} className="animate-spin" /> : null}
             {t("ui.answer.and.continue")}
             <Kbd>↵</Kbd>
           </button>
         ) : (
-          <button className="btn" disabled={index >= questions.length - 1} onClick={() => setIndex(index + 1)}>
+          <button
+            className={actionButtonClassName()}
+            disabled={index >= questions.length - 1}
+            onClick={() => setIndex(index + 1)}
+          >
             {t("ui.next")}
             <Icon name="chevron" size={13} />
           </button>
@@ -516,7 +539,7 @@ function ReviewChecklist({
     <section className={reviewListClassName(cardClassName(undefined, "flex flex-col gap-2.5"))}>
       <header className="flex flex-wrap items-center gap-2 px-[18px] py-3.5">
         <h3>{t("ui.what.to.check")}</h3>
-        <button className="btn sm ml-auto" onClick={onRead}>
+        <button className={actionButtonClassName({ size: "sm" }, "ml-auto")} onClick={onRead}>
           <Icon name="read" size={13} />
           {t("ui.read.the.whole.document")}
         </button>

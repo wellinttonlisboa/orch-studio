@@ -27,6 +27,8 @@ import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { ProgressBar } from "../../../shared/ui/ds/progress-bar.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
+import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
+import { inlineChipClassName } from "../../../shared/ui/ds/inline-chip.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { TypeChip, type CardType } from "../../../shared/ui/ds/type-chip.tsx";
 import { cardListClassName } from "../../../shared/ui/ds/surface.tsx";
@@ -1258,10 +1260,15 @@ function OpenProject({ onClose }: { onClose: () => void }) {
                   ? t("ui.folder.without.git.start.project.runs")
                   : t("ui.pick.a.folder")}
           </span>
-          <button type="button" className="btn ghost ml-auto" onClick={onClose}>
+          <button type="button" className={actionButtonClassName({ variant: "ghost" }, "ml-auto")} onClick={onClose}>
             {t("ui.cancel")}
           </button>
-          <button type="button" className="btn primary" disabled={!path || busy === "open"} onClick={() => open(path)}>
+          <button
+            type="button"
+            className={actionButtonClassName({ variant: "primary" })}
+            disabled={!path || busy === "open"}
+            onClick={() => open(path)}
+          >
             {t("ui.open.this.folder")}
           </button>
         </>
@@ -1280,7 +1287,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
           onChange={(e) => setPath(e.target.value)}
           aria-label={t("ui.folder.path")}
         />
-        <button className="btn" type="submit">
+        <button className={actionButtonClassName()} type="submit">
           {t("ui.go")}
         </button>
       </form>
@@ -1297,11 +1304,11 @@ function OpenProject({ onClose }: { onClose: () => void }) {
             <button type="button" className="tree-row h-9 flex-1" onClick={() => browse(f.path)}>
               <DsIcon name="folder" size={14} />
               {f.name}
-              {f.orch && <span className="chip ok ml-2">{t("ui.orch.2")}</span>}
-              {!f.orch && f.git && <span className="chip ml-2">{t("ui.git.2")}</span>}
+              {f.orch && <span className={inlineChipClassName({ tone: "ok" }, "ml-2")}>{t("ui.orch.2")}</span>}
+              {!f.orch && f.git && <span className={inlineChipClassName(undefined, "ml-2")}>{t("ui.git.2")}</span>}
             </button>
             {f.git && (
-              <button type="button" className="btn sm" onClick={() => open(f.path)}>
+              <button type="button" className={actionButtonClassName({ size: "sm" })} onClick={() => open(f.path)}>
                 {t("ui.open")}
               </button>
             )}

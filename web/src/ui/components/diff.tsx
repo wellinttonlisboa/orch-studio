@@ -8,6 +8,8 @@ import {
 } from "../../shared/ui/ds/code-review-surface.tsx";
 import { diffAddedClassName, diffRemovedClassName, statusLetterClassName } from "../../shared/ui/ds/diff-chrome.tsx";
 import { statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
+import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
 import { Fragment, useMemo, useState } from "react";
 import { byFolder, diffRows, type ChangedFile } from "../../domain/change.ts";
 import type { ReviewFinding } from "../../domain/review.ts";
@@ -111,9 +113,9 @@ export function FileDiff({
         <span className="font-mono" style={{ fontSize: 12.5, color: "var(--text)" }}>
           {file.path}
         </span>
-        <span className={`chip ${STATUS[file.status].cls}`}>{t(STATUS[file.status].label)}</span>
+        <span className={inlineChipClassName({ tone: STATUS[file.status].cls })}>{t(STATUS[file.status].label)}</span>
         {plan && !file.inPlan && (
-          <span className="chip" title={t("ui.the.development.plan.doesn.t.mention")}>
+          <span className={inlineChipClassName()} title={t("ui.the.development.plan.doesn.t.mention")}>
             {t("ui.outside.the.plan")}
           </span>
         )}
@@ -126,17 +128,25 @@ export function FileDiff({
         {file.tests.map((t) => (
           <span
             key={t.id}
-            className={`chip ${t.status === "passed" ? "text-ok-ink" : t.status === "failed" ? "text-bad-ink" : ""}`}
+            className={inlineChipClassName({
+              tone: t.status === "passed" ? "ok" : t.status === "failed" ? "bad" : undefined,
+            })}
           >
             {t.id}
           </span>
         ))}
-        <div className="ml-auto flex flex-wrap items-center gap-2.5" style={{ gap: 6 }}>
-          <button className="btn sm" onClick={() => navigator.clipboard?.writeText(file.path)}>
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <button
+            className={actionButtonClassName({ size: "sm" })}
+            onClick={() => navigator.clipboard?.writeText(file.path)}
+          >
             {t("ui.copy.path")}
           </button>
           {file.status !== "deleted" && (
-            <button className="btn sm primary" onClick={() => studio.openInEditor(pid, file.path, firstChange)}>
+            <button
+              className={actionButtonClassName({ variant: "primary", size: "sm" })}
+              onClick={() => studio.openInEditor(pid, file.path, firstChange)}
+            >
               <Icon name="editor" size={13} />
               {t("ui.open.in.editor")}
             </button>
@@ -167,7 +177,7 @@ export function FileDiff({
                 <div key={f.id + r.new} className={`diff-note ${f.status === "open" ? "open" : ""}`}>
                   <Icon name="alert" size={12} />
                   <b className="font-mono">{f.id}</b>
-                  {f.severity && <span className="chip">{f.severity}</span>}
+                  {f.severity && <span className={inlineChipClassName()}>{f.severity}</span>}
                   <span>{f.text}</span>
                 </div>
               ))}

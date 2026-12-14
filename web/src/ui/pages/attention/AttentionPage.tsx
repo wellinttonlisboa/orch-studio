@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
@@ -75,7 +76,7 @@ export function AttentionPage() {
           title={t("ui.all.caught.up")}
           text={t("ui.nothing.needs.your.decision.when.an")}
           action={
-            <Link to={href.projects()} className="btn primary">
+            <Link to={href.projects()} className={actionButtonClassName({ variant: "primary" })}>
               {t("ui.projects")}
             </Link>
           }

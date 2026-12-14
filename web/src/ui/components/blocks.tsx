@@ -44,6 +44,8 @@ import {
   refLabelClassName,
 } from "../../shared/ui/ds/block-rail.tsx";
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
+import { inlineChipClassName, type InlineChipLevel, type InlineChipTone } from "../../shared/ui/ds/inline-chip.tsx";
 
 // ------------------------------------------------------------------------------------------- references
 
@@ -308,7 +310,7 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
       {onChange && (
         <button
           type="button"
-          className="btn sm"
+          className={actionButtonClassName({ size: "sm" })}
           disabled={busy}
           onClick={onChange}
           title={tr("ui.reopens.the.question.to.answer.it")}
@@ -346,7 +348,7 @@ export function AnswerRail({
           head={
             <>
               <span className={blockRailIdClassName()}>{q.id}</span>
-              <span className={`chip ${q.status === "open" ? "text-you-ink" : "text-ok-ink"}`}>
+              <span className={inlineChipClassName({ tone: q.status === "open" ? "you" : "ok" })}>
                 {q.status === "open" ? tr("ui.no.answer") : tr("ui.answered.3")}
               </span>
             </>
@@ -457,7 +459,10 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
               {it.tags.map((t) => (
                 <span
                   key={t}
-                  className={`chip trace-tag ${TAG_TONE[t.toLowerCase()] ?? ""}`}
+                  className={inlineChipClassName({
+                    traceTag: true,
+                    ...(TAG_TONE[t.toLowerCase()] ? { tone: TAG_TONE[t.toLowerCase()] as InlineChipTone } : {}),
+                  })}
                   title={
                     TAG_HINT[t.toLowerCase()]
                       ? tr(TAG_HINT[t.toLowerCase()]! as import("../i18n/index.ts").I18nKey)
@@ -473,8 +478,7 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
                 (refs.adrs[it.id] === "proposed" ? (
                   <Link
                     to={href.knowledge(refs.pid, "adr")}
-                    className="chip you link"
-                    style={{ marginLeft: "auto", textDecoration: "none" }}
+                    className={inlineChipClassName({ tone: "you", link: true }, "ml-auto no-underline")}
                     title={tr("ui.the.agent.suggested.an.adr.for")}
                   >
                     <Icon name="sparkle" size={11} />
@@ -483,8 +487,7 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
                 ) : refs.adrs[it.id] ? (
                   <Link
                     to={href.knowledge(refs.pid, "adr")}
-                    className="chip adr link"
-                    style={{ marginLeft: "auto" }}
+                    className={inlineChipClassName({ tone: "adr", link: true }, "ml-auto")}
                     title={tr("ui.already.a.project.adr.open")}
                   >
                     <Icon name="scale" size={11} />
@@ -493,8 +496,7 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
                 ) : (
                   <button
                     type="button"
-                    className="btn sm"
-                    style={{ marginLeft: "auto" }}
+                    className={actionButtonClassName({ size: "sm" }, "ml-auto")}
                     disabled={busy === "knowledge:promote"}
                     title={tr("ui.becomes.a.project.adr.with.this")}
                     onClick={() => void studio.promote(refs.pid, refs.card, it.id)}
@@ -540,8 +542,12 @@ export function TaskRail({ card }: { card: CardDetail }) {
               </span>
               {t.status && (
                 <span
-                  className={`chip ${t.status === "done" ? "text-ok-ink" : t.status === "blocked" ? "text-bad-ink" : ""}`}
-                  style={{ marginLeft: "auto" }}
+                  className={inlineChipClassName(
+                    {
+                      tone: t.status === "done" ? "ok" : t.status === "blocked" ? "bad" : undefined,
+                    },
+                    "ml-auto",
+                  )}
                 >
                   {t.status}
                 </span>
@@ -588,12 +594,20 @@ export function TestRail({ card }: { card: CardDetail }) {
           head={
             <>
               <span className={blockRailIdClassName()}>{t.id}</span>
-              {t.level && <span className={`chip level-${t.level}`}>{LEVEL_LABEL[t.level] ?? t.level}</span>}
-              {!t.automated && <span className="chip you">MANUAL</span>}
+              {t.level && (
+                <span className={inlineChipClassName({ level: t.level as InlineChipLevel })}>
+                  {LEVEL_LABEL[t.level] ?? t.level}
+                </span>
+              )}
+              {!t.automated && <span className={inlineChipClassName({ tone: "you" })}>MANUAL</span>}
               {t.result && (
                 <span
-                  className={`chip ${t.result === "passed" ? "text-ok-ink" : t.result === "failed" ? "text-bad-ink" : ""}`}
-                  style={{ marginLeft: "auto" }}
+                  className={inlineChipClassName(
+                    {
+                      tone: t.result === "passed" ? "ok" : t.result === "failed" ? "bad" : undefined,
+                    },
+                    "ml-auto",
+                  )}
                 >
                   {t.result}
                 </span>
@@ -719,10 +733,10 @@ export function DocSections({
     <section className={reviewListClassName(cardClassName(undefined, "flex flex-col gap-2.5"))}>
       <header className="flex flex-wrap items-center gap-2 px-[18px] py-3.5">
         <h3>{title}</h3>
-        <span className={`chip ${doc.status === "approved" ? "text-ok-ink" : "text-you-ink"}`}>
+        <span className={inlineChipClassName({ tone: doc.status === "approved" ? "ok" : "you" })}>
           {doc.status === "approved" ? tr("ui.approved.2") : tr("ui.draft")}
         </span>
-        <button className="btn sm ml-auto" onClick={onRead}>
+        <button className={actionButtonClassName({ size: "sm" }, "ml-auto")} onClick={onRead}>
           <Icon name="read" size={13} />
           {tr("ui.read.the.whole.document")}
         </button>
