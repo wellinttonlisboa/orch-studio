@@ -1,8 +1,15 @@
 /** Auto-generated UI message catalog (catalogPt). */
 export const catalogPt = {
+  "api.error.auth.required": "Entre neste dispositivo ou abra o Orch Studio na máquina onde o orch serve roda",
   "api.error.generic": "Algo deu errado",
   "api.error.internal": "Erro interno",
   "api.error.not_found": "Não encontrado",
+  "device.not_found": "Dispositivo não encontrado",
+  "pairing.expired": "Este código de pareamento expirou. Gere outro no computador.",
+  "pairing.invalid_code": "Código de pareamento inválido",
+  "pairing.unavailable": "Não foi possível criar um código de pareamento. Tente de novo.",
+  "pairing.too_many_attempts": "Muitas tentativas erradas. Gere outro código de pareamento no computador.",
+  "pairing.rate_limited": "Muitas tentativas de pareamento. Aguarde um minuto e tente de novo.",
   "evidencias/tela-confirmacao.png": "evidencias/tela-confirmacao.png",
   "overlay.account.aria": "Conta",
   "overlay.account.profile": "Perfil",
