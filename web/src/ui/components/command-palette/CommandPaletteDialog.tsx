@@ -5,8 +5,11 @@ import type { Project } from "../../../domain/project.ts";
 import { commandPaletteSearchQueryOptions } from "../../../infrastructure/query/options.ts";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
+import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { cn } from "../../../shared/lib/cn.ts";
 import { useAttention, useBoard, useProjects, useSessionVersion, useStudio } from "../../context.tsx";
+import { useViewportTier } from "../../shell/viewport.ts";
 import { startNew, useWorkBlock } from "../new-menu.tsx";
 import { t } from "../../i18n/index.ts";
 import { navigate } from "../../router/index.ts";
@@ -63,11 +66,13 @@ function runItem(
 function PaletteRow({
   item,
   active,
+  touch,
   onPick,
   onHover,
 }: {
   item: PaletteItem;
   active: boolean;
+  touch?: boolean;
   onPick: () => void;
   onHover: () => void;
 }) {
@@ -82,7 +87,7 @@ function PaletteRow({
         role="option"
         aria-selected={active}
         aria-disabled={locked || undefined}
-        className={`cmd-pal-row ${active ? "cmd-pal-row-on" : ""}`}
+        className={cn("cmd-pal-row", active && "cmd-pal-row-on", touch && "mobile-touch cmd-pal-row-touch")}
         style={{ opacity: locked ? 0.6 : 1 }}
         onMouseEnter={onHover}
         onClick={onPick}
@@ -108,6 +113,134 @@ function PaletteRow({
   );
 }
 
+function CommandPaletteBody({
+  mobile,
+  version,
+  query,
+  setQuery,
+  inputRef,
+  showError,
+  showLoading,
+  searching,
+  items,
+  index,
+  setIndex,
+  onKeyDown,
+  pick,
+  searchQ,
+}: {
+  mobile: boolean;
+  version: string;
+  query: string;
+  setQuery: (q: string) => void;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  showError: boolean;
+  showLoading: boolean;
+  searching: boolean;
+  items: PaletteItem[];
+  index: number;
+  setIndex: (n: number | ((i: number) => number)) => void;
+  onKeyDown: (e: KeyboardEvent) => void;
+  pick: (item: PaletteItem) => void;
+  searchQ: { refetch: () => unknown };
+}) {
+  let lastGroup = "";
+
+  const list = (
+    <div className="cmd-pal-list" role="listbox">
+      {showLoading && items.length === 0 && <div className="cmd-pal-empty">{t("ui.searching.2")}</div>}
+      {searching && !showLoading && items.length === 0 && !showError && (
+        <div className="cmd-pal-empty">
+          <p>{t("ui.nothing.found.for", { q: query.trim() })}</p>
+          <p className="cmd-pal-empty-sub">{t("ui.search.by.card.number.file.or")}</p>
+        </div>
+      )}
+      {items.map((item, i) => {
+        const head = item.group !== lastGroup;
+        lastGroup = item.group;
+        return (
+          <div key={item.id}>
+            {head && (
+              <div className={`cmd-pal-group ${item.groupTone === "you" ? "cmd-pal-group-you" : ""}`}>{item.group}</div>
+            )}
+            <PaletteRow
+              item={item}
+              active={i === index}
+              touch={mobile}
+              onPick={() => pick(item)}
+              onHover={() => setIndex(i)}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const inner = (
+    <>
+      <div className="cmd-pal-head">
+        <DsIcon name="search" size={18} className="text-muted shrink-0" />
+        <input
+          ref={inputRef}
+          className="cmd-pal-input"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("ui.search.card.file.project.or.action")}
+          aria-label={t("ui.search")}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        {!mobile && <Kbd>{t("ui.esc")}</Kbd>}
+      </div>
+
+      {showError && (
+        <div className="cmd-pal-error" role="alert">
+          <DsIcon name="alert" size={16} className="text-bad-ink shrink-0" />
+          <span className="min-w-0 flex-1 text-[13px]">{t("ui.could.not.search.right.now.try")}</span>
+          <button
+            type="button"
+            className={cn("cmd-pal-retry", mobile && "mobile-touch min-h-11")}
+            onClick={() => void searchQ.refetch()}
+          >
+            {t("ui.try.again")}
+          </button>
+        </div>
+      )}
+
+      {list}
+
+      <div className={cn("cmd-pal-foot", mobile && "cmd-pal-foot-mobile")}>
+        <span>
+          <Kbd>↑↓</Kbd> {t("ui.move")}
+        </span>
+        <span>
+          <Kbd>↵</Kbd> {t("ui.open.2")}
+        </span>
+        {!mobile && (
+          <span>
+            <Kbd>{t("ui.esc")}</Kbd> {t("ui.close.3")}
+          </span>
+        )}
+        <span className="ml-auto font-mono text-faint">orch {version}</span>
+      </div>
+    </>
+  );
+
+  if (mobile) {
+    return (
+      <div className="cmd-pal-sheet flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown} data-testid="cmd-pal-sheet">
+        {inner}
+      </div>
+    );
+  }
+
+  return (
+    <div className="cmd-pal-dialog" role="dialog" aria-label={t("ui.command.palette")} onKeyDown={onKeyDown}>
+      {inner}
+    </div>
+  );
+}
+
 export function CommandPaletteDialog({
   project,
   onClose,
@@ -123,6 +256,8 @@ export function CommandPaletteDialog({
   const { board } = useBoard(project?.id);
   const workBlock = useWorkBlock(project?.id ?? null);
   const version = useSessionVersion();
+  const tier = useViewportTier();
+  const mobile = tier !== "desktop";
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -174,10 +309,41 @@ export function CommandPaletteDialog({
     }
   };
 
-  let lastGroup = "";
   const searching = query.trim().length > 0;
   const showError = searching && searchQ.isError;
   const showLoading = searching && searchQ.isFetching && !searchQ.data;
+
+  const bodyProps = {
+    mobile,
+    version,
+    query,
+    setQuery,
+    inputRef,
+    showError,
+    showLoading,
+    searching,
+    items,
+    index,
+    setIndex,
+    onKeyDown,
+    pick,
+    searchQ,
+  };
+
+  if (mobile) {
+    return (
+      <Sheet
+        open
+        onOpenChange={(open) => !open && onClose()}
+        title={t("ui.command.palette")}
+        icon={<DsIcon name="search" size={18} />}
+        fullScreen
+        className="cmd-pal-sheet-shell bg-panel-2"
+      >
+        <CommandPaletteBody {...bodyProps} />
+      </Sheet>
+    );
+  }
 
   return (
     <div
@@ -186,69 +352,7 @@ export function CommandPaletteDialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="cmd-pal-dialog" role="dialog" aria-label={t("ui.command.palette")} onKeyDown={onKeyDown}>
-        <div className="cmd-pal-head">
-          <DsIcon name="search" size={18} className="text-muted shrink-0" />
-          <input
-            ref={inputRef}
-            className="cmd-pal-input"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("ui.search.card.file.project.or.action")}
-            aria-label={t("ui.search")}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <Kbd>{t("ui.esc")}</Kbd>
-        </div>
-
-        {showError && (
-          <div className="cmd-pal-error" role="alert">
-            <DsIcon name="alert" size={16} className="text-bad-ink shrink-0" />
-            <span className="min-w-0 flex-1 text-[13px]">{t("ui.could.not.search.right.now.try")}</span>
-            <button type="button" className="cmd-pal-retry" onClick={() => void searchQ.refetch()}>
-              {t("ui.try.again")}
-            </button>
-          </div>
-        )}
-
-        <div className="cmd-pal-list" role="listbox">
-          {showLoading && items.length === 0 && <div className="cmd-pal-empty">{t("ui.searching.2")}</div>}
-          {searching && !showLoading && items.length === 0 && !showError && (
-            <div className="cmd-pal-empty">
-              <p>{t("ui.nothing.found.for", { q: query.trim() })}</p>
-              <p className="cmd-pal-empty-sub">{t("ui.search.by.card.number.file.or")}</p>
-            </div>
-          )}
-          {items.map((item, i) => {
-            const head = item.group !== lastGroup;
-            lastGroup = item.group;
-            return (
-              <div key={item.id}>
-                {head && (
-                  <div className={`cmd-pal-group ${item.groupTone === "you" ? "cmd-pal-group-you" : ""}`}>
-                    {item.group}
-                  </div>
-                )}
-                <PaletteRow item={item} active={i === index} onPick={() => pick(item)} onHover={() => setIndex(i)} />
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="cmd-pal-foot">
-          <span>
-            <Kbd>↑↓</Kbd> {t("ui.move")}
-          </span>
-          <span>
-            <Kbd>↵</Kbd> {t("ui.open.2")}
-          </span>
-          <span>
-            <Kbd>{t("ui.esc")}</Kbd> {t("ui.close.3")}
-          </span>
-          <span className="ml-auto font-mono text-faint">orch {version}</span>
-        </div>
-      </div>
+      <CommandPaletteBody {...bodyProps} />
     </div>
   );
 }
