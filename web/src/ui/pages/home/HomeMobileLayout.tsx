@@ -130,7 +130,7 @@ function MobileFiltersSheet({
           }}
           people={{
             id: "h-time",
-            title: "ui.team",
+            title: t("ui.team"),
             people: props.peopleMap,
             selected: props.team,
             onChange: props.setTeam,

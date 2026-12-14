@@ -431,8 +431,8 @@ export function ProjectsPage() {
                           onChange: (k) => pickOrder(k as HomeOrder),
                           options: [
                             { k: "priority", label: t("ui.sort.the.projects") },
-                            { k: "recent", label: "ui.most.recent" },
-                            { k: "name", label: "ui.name.a.z" },
+                            { k: "recent", label: t("ui.most.recent") },
+                            { k: "name", label: t("ui.name.a.z") },
                           ],
                         },
                       ]}
@@ -442,7 +442,7 @@ export function ProjectsPage() {
                           ? [
                               {
                                 id: "ord",
-                                label: `Ordem: ${order === "recent" ? "ui.most.recent" : "ui.name.a.z"}`,
+                                label: `${t("ui.order")}: ${order === "recent" ? t("ui.most.recent") : t("ui.name.a.z")}`,
                                 onRemove: () => pickOrder("priority"),
                               },
                             ]
@@ -454,7 +454,7 @@ export function ProjectsPage() {
                       }}
                       people={{
                         id: "h-time",
-                        title: "ui.team",
+                        title: t("ui.team"),
                         people: peopleMap,
                         selected: team,
                         onChange: setTeam,
@@ -476,38 +476,38 @@ export function ProjectsPage() {
                       value={situation}
                       onChange={setSituation}
                       items={[
-                        { k: "all", label: "ui.all", count: counts.all },
+                        { k: "all", label: t("ui.all"), count: counts.all },
                         {
                           k: "you",
-                          label: "ui.needs.you",
+                          label: t("ui.needs.you"),
                           count: counts.you,
                           bar: STRIP_COLOR.you,
                           ink: STATUS_TONE.you.ink,
                         },
                         {
                           k: "bad",
-                          label: "ui.with.errors",
+                          label: t("ui.with.errors"),
                           count: counts.bad,
                           bar: STRIP_COLOR.bad,
                           ink: STATUS_TONE.bad.ink,
                         },
                         {
                           k: "agent",
-                          label: "ui.agents.2",
+                          label: t("ui.agents.2"),
                           count: counts.agent,
                           bar: STRIP_COLOR.agent,
                           ink: STATUS_TONE.agent.ink,
                         },
                         {
                           k: "ok",
-                          label: "ui.up.to.date",
+                          label: t("ui.up.to.date"),
                           count: counts.ok,
                           bar: STRIP_COLOR.ok,
                           ink: STATUS_TONE.ok.ink,
                         },
                         {
                           k: "idle",
-                          label: "ui.home.legend.neutral.title",
+                          label: t("ui.home.legend.neutral.title"),
                           count: counts.idle,
                           bar: STRIP_COLOR.start,
                         },
@@ -782,7 +782,7 @@ function ProjectCard({
         target ? "cursor-pointer hover:-translate-y-px hover:border-[#4a5688]" : ""
       } ${dashed ? "border-dashed border-[#4a5688]" : "border-line"}`}
       style={{ boxShadow: `inset 3px 0 0 ${STRIP_COLOR[strip]}` }}
-      title={`Faixa: ${stripLabel(p, strip, s, doctorPending)}`}
+      title={stripLabel(p, strip, s, doctorPending)}
       onClick={go}
       onKeyDown={(e) => {
         if (e.key === "Enter" && target) navigate(target);
@@ -800,7 +800,7 @@ function ProjectCard({
         <div className="min-w-0 flex-1">
           <h2 className="m-0 truncate text-base font-semibold tracking-tight text-text">{p.name}</h2>
           <div className="truncate text-[12.5px] font-medium text-muted">
-            {strip === "start" ? "ui.not.an.orch.project.yet" : subline(p, s)}
+            {strip === "start" ? loc("ui.not.an.orch.project.yet") : subline(p, s)}
           </div>
         </div>
         <ProjectCardMenu project={p} />
@@ -998,7 +998,7 @@ function ProjectListRow({
         <span className="min-w-0">
           <span className="block truncate font-semibold text-text">{p.name}</span>
           <span className="block truncate text-xs text-muted">
-            {strip === "start" ? "ui.not.an.orch.project.yet" : s?.stack || p.path}
+            {strip === "start" ? loc("ui.not.an.orch.project.yet") : s?.stack || p.path}
           </span>
         </span>
       </span>
@@ -1014,7 +1014,7 @@ function ProjectListRow({
             </span>
           </>
         ) : ready ? (
-          <span className="text-muted">Sem sprint</span>
+          <span className="text-muted">{t("ui.no.sprint.today")}</span>
         ) : (
           dash
         )}

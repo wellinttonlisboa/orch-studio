@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { DsIcon } from "../icons/index.ts";
 import { cn } from "../../lib/cn.ts";
+import { t } from "../../../ui/i18n/index.ts";
 
 export type Person = { id: string; name: string; me?: boolean; ex?: boolean };
 
@@ -74,6 +75,7 @@ export function PeopleCombo({
   let sepDone = false;
   const labelId = `ff-l-${id}`;
   const listId = `pc-l-${id}`;
+  const selectedLabel = t("ui.people.selected.count", { n: selected.length });
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
@@ -90,8 +92,8 @@ export function PeopleCombo({
           aria-expanded
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-label={`Buscar em ${title}`}
-          placeholder="Buscar pessoa"
+          aria-label={t("ui.search.in.section", { section: title })}
+          placeholder={t("ui.search.person.placeholder")}
           value={qs}
           onChange={(e) => {
             setQs(e.target.value);
@@ -103,7 +105,7 @@ export function PeopleCombo({
           className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md border border-line-2 bg-raised px-1.5 text-xs font-semibold text-text-2"
           aria-live="polite"
         >
-          {selected.length} {selected.length === 1 ? "selecionado" : "selecionados"}
+          {selectedLabel}
         </span>
       </div>
       <div
@@ -115,7 +117,7 @@ export function PeopleCombo({
         ref={listRef}
       >
         {rows.length === 0 && (
-          <div className="px-2 py-2.5 text-center text-[12.5px] text-faint">Nenhuma pessoa encontrada.</div>
+          <div className="px-2 py-2.5 text-center text-[12.5px] text-faint">{t("ui.people.none.found")}</div>
         )}
         {rows.map((p, i) => {
           const on = selected.includes(p.id);
@@ -137,10 +139,14 @@ export function PeopleCombo({
                 </span>
                 <span className="min-w-0 flex-1 truncate">{p.name}</span>
                 {p.me && (
-                  <span className="rounded-md border border-line-2 px-1 text-xs font-semibold text-faint">Eu</span>
+                  <span className="rounded-md border border-line-2 px-1 text-xs font-semibold text-faint">
+                    {t("ui.people.badge.me")}
+                  </span>
                 )}
                 {p.ex && (
-                  <span className="rounded-md border border-line-2 px-1 text-xs font-semibold text-faint">exemplo</span>
+                  <span className="rounded-md border border-line-2 px-1 text-xs font-semibold text-faint">
+                    {t("ui.people.badge.sample")}
+                  </span>
                 )}
                 <span
                   className={cn(

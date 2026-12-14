@@ -439,12 +439,13 @@ class Studio:
             from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore
             from .request_context import get_request_ctx
-            from .web_push import preferences_view
+            from .web_push import PushPreferencesStore, _prefs_view, preferences_view
 
             store = DeviceAuthStore(self.home / "orch.db")
             device_id = store.verify_token(cookie_value(get_request_ctx().cookie))
             if not device_id:
-                raise CodedError("api.error.auth.required")
+                prefs = PushPreferencesStore(self.home / "orch.db").get("")
+                return _prefs_view(prefs, subscribed=False)
             return preferences_view(self, device_id)
         if parts == ["command-palette"]:
             from .command_palette import command_palette_view
@@ -1418,13 +1419,15 @@ def make_handler(studio: Studio):
 
         # ------------------------------------------------------------ plumbing
         def _send(self, status: int, body: bytes, ctype: str, extra: dict | None = None) -> None:
+            headers = dict(extra or {})
+            cache_control = headers.pop("Cache-Control", "no-store")
             self.send_response(status)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", cache_control)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
-            for k, v in (extra or {}).items():
+            for k, v in headers.items():
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(body)
@@ -1541,16 +1544,17 @@ def make_handler(studio: Studio):
 
         # ------------------------------------------------------------ static and stream
         def _static(self, path: str) -> None:
+            from .web_cache import web_file_etag, web_path_cache_control
+
+            norm = "/" + path.lstrip("/")
             if path in ("", "/") or "." not in path.rsplit("/", 1)[-1]:
-                return self._send(
-                    HTTPStatus.OK,
-                    studio.index_html().encode(),
-                    "text/html; charset=utf-8",
-                    {
-                        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
-                        "style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; worker-src 'self'"
-                    },
-                )
+                html = studio.index_html().encode()
+                extra = {
+                    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
+                    "style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; worker-src 'self'",
+                    "Cache-Control": "no-cache",
+                }
+                return self._send(HTTPStatus.OK, html, "text/html; charset=utf-8", extra)
             target = (WEB_DIR / path.lstrip("/")).resolve()
             if WEB_DIR.resolve() not in target.parents or not target.is_file():
                 return self._send(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
@@ -1564,11 +1568,23 @@ def make_handler(studio: Studio):
                 ".ico": "image/x-icon",
                 ".webmanifest": "application/manifest+json",
             }
+            extra = web_path_cache_control(norm) or {}
+            if extra.get("Cache-Control") == "no-cache":
+                etag = web_file_etag(target)
+                if_none = self.headers.get("If-None-Match")
+                if if_none and if_none == etag:
+                    return self._send(
+                        HTTPStatus.NOT_MODIFIED,
+                        b"",
+                        types.get(target.suffix, "application/octet-stream"),
+                        extra | {"ETag": etag},
+                    )
+                extra["ETag"] = etag
             self._send(
                 HTTPStatus.OK,
                 target.read_bytes(),
                 types.get(target.suffix, "application/octet-stream"),
-                {"Cache-Control": "public, max-age=31536000, immutable"} if "/assets/" in path else None,
+                extra or None,
             )
 
         def _stream(self, pid: str, card: str | None) -> None:
@@ -1647,10 +1663,11 @@ def serve(
 
     write_secret_file(studio.home / "studio-token", studio.token)
     httpd = None
+    uvicorn_listener: socket.socket | None = None
     if use_legacy:
         httpd = _bind(studio, port, tries=tries)
     else:
-        _reserve_port(studio, port, tries)
+        uvicorn_listener = _listen_for_uvicorn(studio, port, tries)
     port = studio.port
     url = f"http://127.0.0.1:{port}/" + (f"p/{opened.id}" if opened else "") + f"#token={studio.token}"
     print(f"Orch Studio {VERSION} at http://127.0.0.1:{port}/  (Ctrl+C to stop)", flush=True)
@@ -1672,13 +1689,18 @@ def serve(
                 log_level="warning",
                 access_log=False,
             )
-            uvicorn.Server(config).run()
+            uvicorn.Server(config).run(sockets=[uvicorn_listener])
     except KeyboardInterrupt:
         print("\nOrch Studio stopped")
     finally:
         studio.terminals.close_all()
         if httpd is not None:
             httpd.server_close()
+        if uvicorn_listener is not None:
+            try:
+                uvicorn_listener.close()
+            except OSError:
+                pass
     return 0
 
 
@@ -1687,19 +1709,22 @@ def _hosts(studio: Studio) -> set[str]:
     return {f"127.0.0.1:{studio.port}", f"localhost:{studio.port}"}
 
 
-def _reserve_port(studio: Studio, port: int, tries: int) -> int:
-    """Pick the first free TCP port from `port` on (for uvicorn before printing the URL)."""
+def _listen_for_uvicorn(studio: Studio, port: int, tries: int) -> socket.socket:
+    """Listen on the first free port before `open:` is printed (desktop WKWebView must connect immediately)."""
+    last_error: OSError | None = None
     for candidate in range(port, port + tries):
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-                sock.bind(("127.0.0.1", candidate))
-        except OSError:
-            if candidate == port + tries - 1:
-                raise
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind(("127.0.0.1", candidate))
+            sock.listen(128)
+        except OSError as error:
+            last_error = error
+            sock.close()
             continue
         studio.port = candidate
-        return candidate
-    raise OSError(f"no free port from {port}")
+        return sock
+    raise last_error or OSError(f"no free port from {port}")
 
 
 def _bind(studio: Studio, port: int, tries: int) -> StudioHTTPServer:

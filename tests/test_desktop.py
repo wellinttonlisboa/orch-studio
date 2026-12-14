@@ -3,12 +3,14 @@
 import json
 import plistlib
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
 import unittest
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -76,6 +78,62 @@ class DesktopPortTest(unittest.TestCase):
                 httpd.shutdown()
             finally:
                 httpd.server_close()
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+class DesktopServeListenTest(unittest.TestCase):
+    def test_open_line_emitted_only_after_tcp_port_accepts(self):
+        """Desktop app reads `open:` and loads immediately; the listener must exist before that line."""
+        root = Path(__file__).resolve().parents[1]
+        home = Path(tempfile.mkdtemp()) / "home"
+        home.mkdir(parents=True)
+        port = _free_port()
+        code = f"""
+import os
+import sys
+
+sys.path.insert(0, {str(root / "scripts")!r})
+os.environ["ORCH_HOME"] = {str(home)!r}
+os.environ.pop("ORCH_AGENT", None)
+os.environ.pop("CLAUDECODE", None)
+
+from orchstudio.interface.server import serve
+
+serve(port={port}, open_browser=False, desktop=True, env=os.environ)
+"""
+        proc = subprocess.Popen(
+            [sys.executable, "-c", code],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
+        self.assertIsNotNone(proc.stdout)
+        try:
+            found = False
+            for line in proc.stdout:
+                if not line.startswith("open:"):
+                    continue
+                url = line.split("open:", 1)[1].strip()
+                listen_port = urlparse(url).port
+                self.assertIsNotNone(listen_port)
+                with socket.create_connection(("127.0.0.1", listen_port), timeout=1.0):
+                    pass
+                found = True
+                break
+            self.assertTrue(found, "expected an open: line on stdout")
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
 
 
 if __name__ == "__main__":

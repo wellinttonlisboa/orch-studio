@@ -36,7 +36,7 @@ include = ["orchstudio*"]
 [tool.setuptools.package-data]
 "orchstudio.infrastructure" = ["migrations/*.sql"]
 "orchstudio.interface.web" = ["*.html", "*.svg", "*.png", "*.js", "*.webmanifest", "assets/*"]
-"orchstudio.interface.desktop" = ["main.swift", "AppIcon.icns"]
+"orchstudio.interface.desktop" = ["main.swift", "DesktopI18n.swift", "AppIcon.icns"]
 "orchstudio.interface.claude_mod" = ["marketplace/.claude-plugin/*.json", "marketplace/orch-studio/.claude-plugin/*.json",
                                  "marketplace/orch-studio/hooks/*", "marketplace/orch-studio/tests/*.ts",
                                  "marketplace/orch-studio/README.md"]

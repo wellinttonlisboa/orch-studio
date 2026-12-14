@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private var log = ""
     private var quitting = false
     private var activity: NSObjectProtocol?   // keeps macOS from napping the app while agents run in the background
+    private var connectionRetryURL: URL?
+    private var connectionRetryDeadline: Date?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
@@ -69,8 +71,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         parts.percentEncodedQuery = split.count > 1 ? split[1] : nil
         if let target = parts.url {
             wanted = nil
-            web.load(URLRequest(url: target))
+            loadStudioPage(target)
         }
+    }
+
+    private func loadStudioPage(_ url: URL) {
+        connectionRetryURL = url
+        connectionRetryDeadline = Date().addingTimeInterval(20)
+        web.load(URLRequest(url: url))
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -89,12 +97,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         studio = nil
         pending = ""
         log = ""
-        web.loadHTMLString(page(title: "Abrindo o Orch Studio…", body: "<div class=\"spin\"></div>"), baseURL: nil)
+        connectionRetryURL = nil
+        connectionRetryDeadline = nil
+        web.loadHTMLString(page(title: DesktopI18n.t("desktop.shell.opening"), body: "<div class=\"spin\"></div>"), baseURL: nil)
         guard let path = Bundle.main.path(forResource: "launch", ofType: "json"),
               let data = FileManager.default.contents(atPath: path),
               let launch = try? JSONDecoder().decode(Launch.self, from: data),
               let executable = launch.command.first else {
-            return fail("O app não achou o comando do orch. Reinstale com: orch app install")
+            return fail(DesktopI18n.t("desktop.error.missing.launch"))
         }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
@@ -121,7 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             try process.run()
             server = process
         } catch {
-            fail("Não deu para iniciar o orch: \(error.localizedDescription)")
+            fail(DesktopI18n.t("desktop.error.cannot.start", ["error": error.localizedDescription]))
         }
     }
 
@@ -133,7 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             pending = String(pending[pending.index(after: newline)...])
             if studio == nil, line.hasPrefix("open: "), let url = URL(string: String(line.dropFirst(6))) {
                 studio = url
-                if let path = wanted { show(path, on: url) } else { web.load(URLRequest(url: url)) }
+                if let path = wanted { show(path, on: url) } else { loadStudioPage(url) }
             }
         }
     }
@@ -142,7 +152,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         guard process === server else { return }   // a server stopped on purpose is no longer `server`
         server = nil
         if quitting { return }
-        fail("O Orch Studio parou (código \(process.terminationStatus)).", detail: log)
+        fail(DesktopI18n.t("desktop.error.server.stopped", ["code": String(process.terminationStatus)]), detail: log)
     }
 
     private func stop() {
@@ -163,8 +173,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     private func fail(_ message: String, detail: String = "") {
         let pre = detail.isEmpty ? "" : "<pre>\(escape(detail))</pre>"
+        let tryAgain = escape(DesktopI18n.t("desktop.shell.try.again"))
         web.loadHTMLString(page(title: escape(message),
-                                body: "<a class=\"btn\" href=\"orch-desktop://restart\">Tentar de novo</a>\(pre)"), baseURL: nil)
+                                body: "<a class=\"btn\" href=\"orch-desktop://restart\">\(tryAgain)</a>\(pre)"), baseURL: nil)
     }
 
     private func escape(_ s: String) -> String {
@@ -180,13 +191,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         h1{font-size:15px;font-weight:600;color:#f4f4f5;margin:0;text-align:center}
         .btn{color:#09090b;background:#f4f4f5;border-radius:8px;padding:8px 14px;text-decoration:none;font-weight:600}
         pre{max-width:900px;max-height:45vh;overflow:auto;background:#111114;border:1px solid #1e1e22;border-radius:10px;padding:12px;font:12px ui-monospace,Menlo,monospace;color:#a1a1aa;white-space:pre-wrap}
-        .spin{width:22px;height:22px;border:2.5px solid #2a2a30;border-top-color:#60a5fa;border-radius:50%;animation:s .8s linear infinite}
+        .spin{width:22px;height:22px;border:2.5px solid #2a2a30;border-top-color:#8b7bff;border-radius:50%;animation:s .8s linear infinite}
         @keyframes s{to{transform:rotate(360deg)}}
         </style></head><body><main><h1>\(title)</h1>\(body)</main></body></html>
         """
     }
 
     // MARK: navigation: the studio stays in the window, every other link opens in the browser
+
+    private func isConnectionError(_ error: NSError) -> Bool {
+        guard error.domain == NSURLErrorDomain else { return false }
+        switch error.code {
+        case NSURLErrorCannotConnectToHost, NSURLErrorNetworkConnectionLost, NSURLErrorTimedOut:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func handleLoadFailure(_ error: NSError) {
+        if error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled { return }
+        guard studio != nil else { return }
+        if isConnectionError(error), let url = connectionRetryURL, let deadline = connectionRetryDeadline,
+           Date() < deadline {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self = self, self.studio != nil else { return }
+                self.web.load(URLRequest(url: url))
+            }
+            return
+        }
+        let message = isConnectionError(error)
+            ? DesktopI18n.t("desktop.error.connection.timeout")
+            : DesktopI18n.t("desktop.error.load.failed", ["error": error.localizedDescription])
+        fail(message, detail: log)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        connectionRetryURL = nil
+        connectionRetryDeadline = nil
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+                 withError error: Error) {
+        handleLoadFailure(error as NSError)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        handleLoadFailure(error as NSError)
+    }
 
     private func isStudio(_ url: URL) -> Bool {
         guard let studio = studio else { return false }
@@ -218,7 +270,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
         let alert = NSAlert()
         alert.messageText = message
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: DesktopI18n.t("desktop.dialog.ok"))
         alert.beginSheetModal(for: window) { _ in completionHandler() }
     }
 
@@ -226,8 +278,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         let alert = NSAlert()
         alert.messageText = message
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancelar")
+        alert.addButton(withTitle: DesktopI18n.t("desktop.dialog.ok"))
+        alert.addButton(withTitle: DesktopI18n.t("desktop.dialog.cancel"))
         alert.beginSheetModal(for: window) { response in completionHandler(response == .alertFirstButtonReturn) }
     }
 
@@ -238,8 +290,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 24))
         field.stringValue = defaultText ?? ""
         alert.accessoryView = field
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancelar")
+        alert.addButton(withTitle: DesktopI18n.t("desktop.dialog.ok"))
+        alert.addButton(withTitle: DesktopI18n.t("desktop.dialog.cancel"))
         alert.beginSheetModal(for: window) { response in
             completionHandler(response == .alertFirstButtonReturn ? field.stringValue : nil)
         }
@@ -272,42 +324,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let main = NSMenu()
 
         let app = NSMenu()
-        app.addItem(withTitle: "Sobre o Orch Studio", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(withTitle: DesktopI18n.t("desktop.menu.app.about"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: "Ocultar Orch Studio", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        let others = app.addItem(withTitle: "Ocultar os outros", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: DesktopI18n.t("desktop.menu.app.hide"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        let others = app.addItem(withTitle: DesktopI18n.t("desktop.menu.app.hide.others"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         others.keyEquivalentModifierMask = [.command, .option]
-        app.addItem(withTitle: "Mostrar todos", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+        app.addItem(withTitle: DesktopI18n.t("desktop.menu.app.show.all"), action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: "Encerrar Orch Studio", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: DesktopI18n.t("desktop.menu.app.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         add(app, to: main)
 
-        let edit = NSMenu(title: "Editar")
-        edit.addItem(withTitle: "Desfazer", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "Refazer", action: Selector(("redo:")), keyEquivalent: "Z")
+        let edit = NSMenu(title: DesktopI18n.t("desktop.menu.edit"))
+        edit.addItem(withTitle: DesktopI18n.t("desktop.menu.edit.undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: DesktopI18n.t("desktop.menu.edit.redo"), action: Selector(("redo:")), keyEquivalent: "Z")
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Recortar", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Copiar", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Colar", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Selecionar tudo", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: DesktopI18n.t("desktop.menu.edit.cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: DesktopI18n.t("desktop.menu.edit.copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: DesktopI18n.t("desktop.menu.edit.paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: DesktopI18n.t("desktop.menu.edit.select.all"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         add(edit, to: main)
 
-        let view = NSMenu(title: "Visualizar")
-        view.addItem(withTitle: "Recarregar", action: #selector(reload(_:)), keyEquivalent: "r").target = self
-        view.addItem(withTitle: "Reiniciar o servidor", action: #selector(restartServer(_:)), keyEquivalent: "R").target = self
+        let view = NSMenu(title: DesktopI18n.t("desktop.menu.view"))
+        view.addItem(withTitle: DesktopI18n.t("desktop.menu.view.reload"), action: #selector(reload(_:)), keyEquivalent: "r").target = self
+        view.addItem(withTitle: DesktopI18n.t("desktop.menu.view.restart.server"), action: #selector(restartServer(_:)), keyEquivalent: "R").target = self
         view.addItem(.separator())
-        view.addItem(withTitle: "Aumentar", action: #selector(zoomIn(_:)), keyEquivalent: "+").target = self
-        view.addItem(withTitle: "Diminuir", action: #selector(zoomOut(_:)), keyEquivalent: "-").target = self
-        view.addItem(withTitle: "Tamanho real", action: #selector(zoomReset(_:)), keyEquivalent: "0").target = self
+        view.addItem(withTitle: DesktopI18n.t("desktop.menu.view.zoom.in"), action: #selector(zoomIn(_:)), keyEquivalent: "+").target = self
+        view.addItem(withTitle: DesktopI18n.t("desktop.menu.view.zoom.out"), action: #selector(zoomOut(_:)), keyEquivalent: "-").target = self
+        view.addItem(withTitle: DesktopI18n.t("desktop.menu.view.zoom.reset"), action: #selector(zoomReset(_:)), keyEquivalent: "0").target = self
         view.addItem(.separator())
-        let full = view.addItem(withTitle: "Tela cheia", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+        let full = view.addItem(withTitle: DesktopI18n.t("desktop.menu.view.fullscreen"), action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
         full.keyEquivalentModifierMask = [.command, .control]
         add(view, to: main)
 
-        let windows = NSMenu(title: "Janela")
-        windows.addItem(withTitle: "Minimizar", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windows.addItem(withTitle: "Zoom", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
-        windows.addItem(withTitle: "Fechar", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let windows = NSMenu(title: DesktopI18n.t("desktop.menu.window"))
+        windows.addItem(withTitle: DesktopI18n.t("desktop.menu.window.minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windows.addItem(withTitle: DesktopI18n.t("desktop.menu.window.zoom"), action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+        windows.addItem(withTitle: DesktopI18n.t("desktop.menu.window.close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         add(windows, to: main)
 
         NSApp.mainMenu = main

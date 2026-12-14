@@ -10,6 +10,21 @@ test("i18n catalogs share the same keys in pt-BR, en, and es", () => {
   assert.deepEqual(Object.keys(catalogEs).sort(), enKeys);
 });
 
+test("every catalog value differs from its key in pt-BR, en, and es", () => {
+  const catalogs = [
+    ["pt", catalogPt],
+    ["en", catalogEn],
+    ["es", catalogEs],
+  ] as const;
+  for (const [lang, catalog] of catalogs) {
+    for (const key of Object.keys(catalogEn)) {
+      if (!key.startsWith("ui.") && !key.startsWith("overlay.")) continue;
+      const out = catalog[key as keyof typeof catalogEn];
+      assert.notEqual(out, key, `missing ${lang} translation for ${key}`);
+    }
+  }
+});
+
 test("plural pipe forms use the same placeholders", () => {
   for (const key of Object.keys(catalogEn)) {
     const en = catalogEn[key as keyof typeof catalogEn];
