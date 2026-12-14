@@ -17,6 +17,7 @@ export {
   radioChoiceClassName,
   selectClassName,
 } from "./choice.tsx";
+export { monoLogClassName, statusDotClassName, toolbarDividerClassName } from "./indicator.tsx";
 export { Count } from "./count.tsx";
 export { ProgressBar } from "./progress-bar.tsx";
 export { KpiCard } from "./kpi-card.tsx";

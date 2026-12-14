@@ -235,19 +235,6 @@ h3 {
   opacity: 1;
   background: #262f52;
 }
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 4px;
-  flex: none;
-  display: inline-block;
-}
-.sep {
-  width: 1px;
-  height: 18px;
-  background: var(--line-2);
-  margin: 0 6px;
-}
 .content {
   flex: 1;
   min-height: 0;
@@ -795,36 +782,11 @@ a.journey-pill:hover {
 .event.now {
   background: var(--agent-bg);
 }
-.pulse {
-  animation: pulse 1.4s ease-in-out infinite;
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
-.spin {
-  animation: spin 1s linear infinite;
-}
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
-.log {
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  color: var(--text-2);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 14px;
-  max-height: 420px;
-  overflow: auto;
-}
-
 .code {
   font-family: var(--mono);
   font-size: 12.5px;
@@ -3689,9 +3651,6 @@ body {
   display: block;
   height: 22px;
   width: auto;
-}
-.topbar .sep {
-  background: var(--line-2);
 }
 .top-search {
   display: inline-flex;

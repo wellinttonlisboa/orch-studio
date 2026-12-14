@@ -18,6 +18,7 @@ import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.t
 import { TopActions } from "../../shared/ui/ds/top-actions.tsx";
 import { Button as DsButton } from "../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
+import { statusDotClassName, toolbarDividerClassName } from "../../shared/ui/ds/indicator.tsx";
 import { RailTip } from "./rail-tip.tsx";
 import { href, Link, navigate, routePid, type Route } from "../router/index.ts";
 import { OPEN_PROJECT_EVENT } from "../pages/Projects.tsx";
@@ -220,11 +221,11 @@ export function TopBar({
             height={20}
           />
         </Link>
-        {project && <span className="sep tb-div" />}
+        {project && <span className={toolbarDividerClassName("tb-div")} />}
         {project && <ProjectSwitcher project={project} />}
         {pid && (
           <>
-            <span className="sep tb-div" />
+            <span className={toolbarDividerClassName("tb-div")} />
             <div className="tb-tabs flex min-w-0 items-center gap-1 overflow-hidden">
               <Link
                 to={href.home(pid)}
@@ -258,7 +259,7 @@ export function TopBar({
                     className={`shell-topbar-tab tb-tab flex flex-wrap items-center gap-2.5 ${on ? "on tb-tab-on" : ""}`}
                   >
                     <Link to={href.card(pid, id)} className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
-                      <span className="dot" style={{ background: color(card) }} />
+                      <span className={statusDotClassName()} style={{ background: color(card) }} />
                       <span className="font-mono" style={{ fontSize: 12 }}>
                         {id}
                       </span>
@@ -357,12 +358,17 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
             <b>{t(projects.length === 1 ? "ui.project.2" : "ui.projects.2", { n: projects.length })}</b>
           </span>
           <span className={`sb-item ${agents ? "text-agent-ink" : ""}`}>
-            <span className={`dot ${agents ? "pulse" : ""}`} />
+            <span
+              className={statusDotClassName(
+                agents ? "bg-agent shadow-[0_0_8px_var(--color-agent)]" : "bg-[#4d5778]",
+                Boolean(agents),
+              )}
+            />
             {agents ? t("ui.agent.working.agents.working", { n: agents }) : t("ui.no.agent.running")}
           </span>
           {you > 0 && (
             <span className="sb-item you">
-              <span className="dot" />
+              <span className={statusDotClassName("bg-you")} />
               {t("ui.decision.waiting.for.you.decisions.waiting", { n: you })}
             </span>
           )}
@@ -384,7 +390,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
             className={`sb-item ${connected ? "text-ok-ink" : "off"}`}
             title={connected ? t("ui.receiving.live.updates") : t("ui.no.live.connection")}
           >
-            <span className={`dot ${connected ? "pulse" : ""}`} />
+            <span className={statusDotClassName(connected ? "bg-ok" : "bg-[#4d5778]", Boolean(connected))} />
             {connected ? t("ui.live") : t("ui.offline")}
           </span>
         )}
@@ -408,7 +414,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
               to={href.live(pid, working[0]!.id)}
               title={working.map((c) => c.id).join(", ")}
             >
-              <Icon name="spinner" size={12} className="spin" />
+              <Icon name="spinner" size={12} className="animate-spin" />
               {t("ui.agent.working.agents.working", { n: working.length })}
             </Link>
           ) : (

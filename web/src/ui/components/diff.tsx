@@ -1,5 +1,6 @@
 // The diff of a changed file and the list of files, shared by the review screens.
 import { t } from "../i18n/index.ts";
+import { statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { Fragment, useMemo, useState } from "react";
 import { byFolder, diffRows, type ChangedFile } from "../../domain/change.ts";
 import type { ReviewFinding } from "../../domain/review.ts";
@@ -48,7 +49,11 @@ export function FileList({
                 </span>
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.path.split("/").pop()}</span>
                 {f.uncommitted && (
-                  <span className="dot" style={{ background: "var(--you)" }} title={t("ui.uncommitted.2")} />
+                  <span
+                    className={statusDotClassName()}
+                    style={{ background: "var(--you)" }}
+                    title={t("ui.uncommitted.2")}
+                  />
                 )}
                 <span className="font-mono" style={{ marginLeft: "auto", fontSize: 11 }}>
                   {f.added > 0 && <span className="add-ink">+{f.added}</span>}{" "}

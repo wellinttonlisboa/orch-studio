@@ -21,6 +21,7 @@ import { Empty, Field, QuestionCard } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { checkChoiceClassName, optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
+import { monoLogClassName, statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import type { ScreenProps } from "./card/screen-props.ts";
@@ -81,7 +82,7 @@ function QuestionsPanel({
   return (
     <section className="card pad you flex flex-col gap-2.5" style={{ gap: 12 }}>
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="dot" style={{ background: "var(--you)" }} />
+        <span className={statusDotClassName()} style={{ background: "var(--you)" }} />
         <h2>{title}</h2>
         <span className="ml-auto" style={{ fontSize: 12, color: "#b9a67f" }}>
           {all.length - open.length} de {all.length} dúvidas respondidas
@@ -229,7 +230,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
               return (
                 <div key={name} className={`doc-row ${name === tab ? "on" : ""}`}>
                   <span
-                    className="dot"
+                    className={statusDotClassName()}
                     style={{ background: !d ? "var(--line-2)" : d.status === "approved" ? "var(--ok)" : "var(--you)" }}
                   />
                   <Link className="doc-row-link" to={href.card(pid, card.id, "plan", name as PhaseKey)}>
@@ -533,7 +534,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             style={{ padding: "12px 18px", borderBottom: "1px solid var(--line)" }}
           >
             <span
-              className={`dot ${card.running ? "pulse" : ""}`}
+              className={statusDotClassName(undefined, card.running)}
               style={{ background: card.running ? "var(--agent)" : "#52525b" }}
             />
             <h3>{card.running ? t("ui.agent.working.now") : t("ui.last.run")}</h3>
@@ -597,7 +598,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             <summary className="text-faint" style={{ cursor: "pointer", fontSize: 12.5 }}>
               {t("ui.orch.run.output")}
             </summary>
-            <pre className="log">{log}</pre>
+            <pre className={monoLogClassName()}>{log}</pre>
           </details>
         )}
       </div>
@@ -870,7 +871,7 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
   return (
     <section className="card pad you flex flex-col gap-2.5" style={{ gap: 10 }}>
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="dot" style={{ background: "var(--you)" }} />
+        <span className={statusDotClassName()} style={{ background: "var(--you)" }} />
         <h2>{t("ui.verdict")}</h2>
       </div>
       {options.map(([key, label, text]) => {

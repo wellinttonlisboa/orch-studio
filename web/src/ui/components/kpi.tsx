@@ -2,6 +2,7 @@
 // Stat: the small tile inside a panel (card details, review). Same names, colors and click behavior everywhere.
 import type { ReactNode } from "react";
 import { Link } from "../router/index.ts";
+import { statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 
 export type KpiTone = "you" | "agent" | "ok" | "bad" | "staging" | "muted";
 
@@ -40,7 +41,7 @@ export function Kpi({
   const body = (
     <>
       <span className="kpi-label">
-        {dot && <span className="dot" style={{ background: DOT[dot] }} />}
+        {dot && <span className={statusDotClassName()} style={{ background: DOT[dot] }} />}
         {label}
       </span>
       <span className={`kpi-value ${tone ?? ""} ${compact ? "compact" : ""}`}>{value}</span>
