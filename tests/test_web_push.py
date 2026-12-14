@@ -92,7 +92,6 @@ class WebPushTest(unittest.TestCase):
     def test_subscribe_and_unsubscribe_via_fastapi_middleware_cookie(self):
         """FastAPI catch-all POST must read Cookie from the request (middleware), not only stdlib HTTP."""
         cookie = self._pair_phone()
-        self.studio._local.cookie = None
         headers = {**self.remote_headers, "Cookie": f"{COOKIE_NAME}={cookie}"}
         sub = {
             "endpoint": "https://push.example/end/1",

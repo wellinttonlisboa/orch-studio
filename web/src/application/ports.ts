@@ -92,10 +92,17 @@ export interface PairedDevice {
   revoked: boolean;
 }
 
+export interface DevicesListResponse {
+  devices: PairedDevice[];
+  currentDeviceId?: string | null;
+}
+
 export interface StudioApi {
   session(): Promise<{ version: string; editor: string }>;
   pairingStart(body?: { publicHost?: string }): Promise<PairingChallenge>;
   pairingClaim(body: { pairingId: string; code: string; label?: string }): Promise<{ device: PairedDevice }>;
+  devices(): Promise<DevicesListResponse>;
+  devicesRevoke(deviceId: string): Promise<{ ok: true }>;
   attention(): Promise<AttentionResponse>;
   commandPaletteSearch(q: string, pid: string | null): Promise<{ items: CommandPaletteSearchItem[] }>;
   notifications(): Promise<NotificationsResponse>;

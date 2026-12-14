@@ -12,9 +12,7 @@ if TYPE_CHECKING:
 
 AuthMode = Literal["studio", "device"]
 _LOCAL_CLIENTS = frozenset({"127.0.0.1", "::1", "testclient"})
-_LOCAL_ONLY_PATHS = frozenset(
-    {("/api/pairing/start", "POST"), ("/api/devices", "GET"), ("/api/devices/revoke", "POST")}
-)
+_LOCAL_ONLY_PATHS = frozenset({("/api/pairing/start", "POST")})
 
 
 def _hosts(studio: Studio) -> set[str]:
@@ -98,9 +96,29 @@ def authorize(
     method = method.upper()
     local = is_direct_local_access(studio, peer, forwarded, host_header)
 
-    if (path, method) in _LOCAL_ONLY_PATHS:
+    path_key = path.rstrip("/") or path
+
+    if (path_key, method) in _LOCAL_ONLY_PATHS:
         if local and studio_token_ok(studio, token_header, query_token):
             return "studio"
+        return None
+
+    if path_key == "/api/devices" and method == "GET":
+        if local and studio_token_ok(studio, token_header, query_token):
+            return "studio"
+        store = DeviceAuthStore(studio.home / "orch.db")
+        device_cookie = cookie_value(cookie_header)
+        if device_cookie and store.verify_token(device_cookie):
+            return "device"
+        return None
+
+    if path_key == "/api/devices/revoke" and method == "POST":
+        if local and studio_token_ok(studio, token_header, query_token):
+            return "studio"
+        store = DeviceAuthStore(studio.home / "orch.db")
+        device_cookie = cookie_value(cookie_header)
+        if device_cookie and store.verify_token(device_cookie):
+            return "device"
         return None
 
     if local and studio_token_ok(studio, token_header, query_token):

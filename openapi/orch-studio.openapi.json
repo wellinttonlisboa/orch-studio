@@ -933,6 +933,18 @@
             },
             "type": "array",
             "title": "Devices"
+          },
+          "currentDeviceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currentdeviceid",
+            "description": "Device id for the current remote session cookie, when applicable"
           }
         },
         "type": "object",

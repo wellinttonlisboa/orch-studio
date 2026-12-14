@@ -19,7 +19,9 @@ def dispatch_get(studio: Studio, path: str, query: dict[str, str]) -> Any:
 
 def request_lang(studio: Studio) -> str:
     """Language from middleware (`X-Orch-Lang`) for this API request."""
-    return str(getattr(studio._local, "lang", "") or "")[:2]
+    from .request_context import get_request_ctx
+
+    return str(get_request_ctx().lang or "")[:2]
 
 
 def dispatch_post(studio: Studio, path: str, body: dict[str, Any], lang: str | None = None) -> Any:

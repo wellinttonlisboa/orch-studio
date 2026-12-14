@@ -169,6 +169,10 @@ class PairingClaimOut(BaseModel):
 
 class DevicesListOut(BaseModel):
     devices: list[DeviceOut]
+    currentDeviceId: str | None = Field(
+        default=None,
+        description="Device id for the current remote session cookie, when applicable",
+    )
 
 
 class DeviceRevokeBody(BaseModel):

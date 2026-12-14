@@ -124,12 +124,16 @@ class Studio:
 
         self.terminals = Terminals(self.env, journal=self._journal_command)
         self.updater = updates.Updater(self.home, self.env, self.restart, self.runs.any)
-        self._local = threading.local()  # per request: the language of the developer's studio
+        from .request_context import RequestLocal
+
+        self._local = RequestLocal()
 
     # ---------------------------------------------------------------- helpers
     def run_env(self) -> dict:
         """The environment of a run started here: the agent narrates in the language the studio shows."""
-        lang = getattr(self._local, "lang", "")
+        from .request_context import get_request_ctx
+
+        lang = get_request_ctx().lang
         return {**self.env, "ORCH_NARRATION_LANG": lang} if lang in ("en", "es") else dict(self.env)
 
     def project(self, pid: str) -> workspace.Project:
@@ -399,10 +403,19 @@ class Studio:
         if parts == ["session"]:
             return {"version": VERSION, "port": self.port, "editor": self.env.get("ORCH_EDITOR", "")}
         if parts == ["devices"]:
+            from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore, device_view
 
             store = DeviceAuthStore(self.home / "orch.db")
-            return {"devices": [device_view(d) for d in store.list_devices()]}
+            devices = [device_view(d) for d in store.list_devices() if not d.revoked]
+            from .request_context import get_request_ctx
+
+            cookie = cookie_value(get_request_ctx().cookie)
+            current = store.verify_token(cookie) if cookie else None
+            payload: dict = {"devices": devices}
+            if get_request_ctx().auth == "device" and current:
+                payload["currentDeviceId"] = current
+            return payload
         if parts == ["attention"]:
             from .attention import attention_view
 
@@ -549,27 +562,32 @@ class Studio:
             from .web_push import subscribe_view
 
             store = DeviceAuthStore(self.home / "orch.db")
-            device_id = store.verify_token(cookie_value(getattr(self._local, "cookie", None)))
+            from .request_context import get_request_ctx
+
+            device_id = store.verify_token(cookie_value(get_request_ctx().cookie))
             if not device_id:
                 raise CodedError("api.error.auth.required")
             return subscribe_view(self, device_id, body)
         if parts == ["push", "unsubscribe"]:
             from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore
+            from .request_context import get_request_ctx
             from .web_push import unsubscribe_view
 
             store = DeviceAuthStore(self.home / "orch.db")
-            device_id = store.verify_token(cookie_value(getattr(self._local, "cookie", None)))
+            device_id = store.verify_token(cookie_value(get_request_ctx().cookie))
             if not device_id:
                 raise CodedError("api.error.auth.required")
             return unsubscribe_view(self, device_id, body)
         if parts == ["pairing", "claim"]:
             from .api_auth import client_host
             from .device_auth import DeviceAuthStore, device_view
+            from .request_context import get_request_ctx
 
             store = DeviceAuthStore(self.home / "orch.db")
-            peer = getattr(self._local, "peer", None)
-            forwarded = getattr(self._local, "forwarded", None)
+            ctx = get_request_ctx()
+            peer = ctx.peer
+            forwarded = ctx.forwarded
             token, session = store.claim_pairing(
                 str(body.get("pairingId") or ""),
                 str(body.get("code") or ""),
@@ -578,10 +596,22 @@ class Studio:
             )
             return {"device": device_view(session), "_deviceToken": token}
         if parts == ["devices", "revoke"]:
+            from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore
 
             store = DeviceAuthStore(self.home / "orch.db")
-            store.revoke_device(str(body.get("deviceId") or ""))
+            target = str(body.get("deviceId") or "").strip()
+            if not target:
+                raise CodedError("api.error.generic")
+            from .request_context import get_request_ctx, invoke_revoke_auth_barrier
+
+            invoke_revoke_auth_barrier()
+            ctx = get_request_ctx()
+            if ctx.auth == "device":
+                caller = store.verify_token(cookie_value(ctx.cookie))
+                if not caller or caller != target:
+                    raise CodedError("device.revoke_forbidden")
+            store.revoke_device(target)
             return {"ok": True}
         if parts == ["projects"]:
             me = self._me()
@@ -1394,28 +1424,37 @@ def make_handler(studio: Studio):
                 headers or None,
             )
 
-        def _trusted(self, query: dict) -> bool:
-            from .api_auth import authorize
+        def _api_request_auth(self, path: str, query: dict) -> tuple[bool, str | None]:
+            from .api_auth import AuthMode, authorize
 
-            path, _ = self._query()
-            if path.rstrip("/") == "/api/pairing/claim" and self.command == "POST":
-                return True
-            if path.rstrip("/") == "/api/push/vapid-public" and self.command == "GET":
-                return True
-            return (
-                authorize(
-                    studio,
-                    method=self.command,
-                    path=path,
-                    host_header=self.headers.get("Host", ""),
-                    peer=self.client_address[0],
-                    forwarded=self.headers.get("X-Forwarded-For"),
-                    token_header=self.headers.get("X-Orch-Token"),
-                    query_token=query.get("token"),
-                    cookie_header=self.headers.get("Cookie"),
-                )
-                is not None
+            path_key = path.rstrip("/")
+            if path_key == "/api/pairing/claim" and self.command == "POST":
+                return True, None
+            if path_key == "/api/push/vapid-public" and self.command == "GET":
+                return True, None
+            mode: AuthMode | None = authorize(
+                studio,
+                method=self.command,
+                path=path,
+                host_header=self.headers.get("Host", ""),
+                peer=self.client_address[0],
+                forwarded=self.headers.get("X-Forwarded-For"),
+                token_header=self.headers.get("X-Orch-Token"),
+                query_token=query.get("token"),
+                cookie_header=self.headers.get("Cookie"),
             )
+            if mode is None:
+                return False, None
+            return True, mode
+
+        def _request_scope_kwargs(self, auth: str | None) -> dict:
+            return {
+                "lang": str(self.headers.get("X-Orch-Lang") or "").lower()[:2],
+                "peer": self.client_address[0],
+                "forwarded": self.headers.get("X-Forwarded-For"),
+                "cookie": self.headers.get("Cookie"),
+                "auth": auth,
+            }
 
         def _query(self) -> tuple[str, dict]:
             url = urlparse(self.path)
@@ -1432,23 +1471,34 @@ def make_handler(studio: Studio):
 
         # ------------------------------------------------------------ verbs
         def do_GET(self):
+            from .request_context import request_scope
+
             path, query = self._query()
             if path.startswith("/api/"):
-                if not self._trusted(query):
+                ok, auth = self._api_request_auth(path, query)
+                if not ok:
                     from .api_auth import forbidden_body
 
                     return self._json(HTTPStatus.FORBIDDEN, forbidden_body())
-                stream = re.match(r"^/api/projects/([^/]+)/stream$", path)
-                if stream:
-                    return self._stream(stream.group(1), query.get("card"))
-                return self._guarded(lambda: studio.get(path, query))
+                with request_scope(**self._request_scope_kwargs(auth)):
+                    stream = re.match(r"^/api/projects/([^/]+)/stream$", path)
+                    if stream:
+                        return self._stream(stream.group(1), query.get("card"))
+                    return self._guarded(lambda: studio.get(path, query))
             if self.headers.get("Host", "") not in _hosts(studio):
                 return self._send(HTTPStatus.FORBIDDEN, b"forbidden", "text/plain")
             self._static(path)
 
         def do_POST(self):
+            from .request_context import request_scope
+
             path, query = self._query()
-            if not path.startswith("/api/") or not self._trusted(query):
+            if not path.startswith("/api/"):
+                from .api_auth import forbidden_body
+
+                return self._json(HTTPStatus.FORBIDDEN, forbidden_body())
+            ok, auth = self._api_request_auth(path, query)
+            if not ok:
                 from .api_auth import forbidden_body
 
                 return self._json(HTTPStatus.FORBIDDEN, forbidden_body())
@@ -1457,11 +1507,8 @@ def make_handler(studio: Studio):
                 body = json.loads(self.rfile.read(length) or b"{}")
             except json.JSONDecodeError:
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": "invalid JSON"})
-            studio._local.lang = str(self.headers.get("X-Orch-Lang") or "").lower()[:2]
-            studio._local.peer = self.client_address[0]
-            studio._local.forwarded = self.headers.get("X-Forwarded-For")
-            studio._local.cookie = self.headers.get("Cookie")
-            self._guarded(lambda: studio.post(path, body if isinstance(body, dict) else {}))
+            with request_scope(**self._request_scope_kwargs(auth)):
+                self._guarded(lambda: studio.post(path, body if isinstance(body, dict) else {}))
 
         # ------------------------------------------------------------ static and stream
         def _static(self, path: str) -> None:
