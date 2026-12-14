@@ -49,6 +49,7 @@ function orchStudioPackage(): Plugin {
     if (!existsSync(indexPath)) return;
     let html = readFileSync(indexPath, "utf-8");
     html = html
+      .replace(/href="\/assets\/manifest\.webmanifest"/g, 'href="/manifest.webmanifest"')
       .replace(/href="\/assets\/icon\.svg"/g, 'href="/icon.svg"')
       .replace(/href="\/assets\/icon-256\.png"/g, 'href="/icon-256.png"');
     writeFileSync(indexPath, html);

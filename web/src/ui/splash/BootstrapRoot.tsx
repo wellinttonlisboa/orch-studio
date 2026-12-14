@@ -113,7 +113,7 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
   );
 
   useEffect(() => {
-    if (!auth || phase === "auth-loading" || phase === "token" || phase.startsWith("pair")) return;
+    if (!auth) return;
     const queryClient = createStudioQueryClient();
     const httpToken = auth.kind === "studio" ? auth.token : null;
     const studio = new Studio(
@@ -123,7 +123,7 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
     );
     setRuntime({ studio, queryClient });
     void startBoot(studio, queryClient);
-  }, [auth, phase, replayKey, startBoot]);
+  }, [auth, replayKey, startBoot]);
 
   const onPaired = useCallback(() => {
     setAuth({ kind: "device", token: null });
