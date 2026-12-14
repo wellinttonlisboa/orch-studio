@@ -1,5 +1,8 @@
 /** Auto-generated UI message catalog (catalogPt). */
 export const catalogPt = {
+  "ui.n.files.will.be.updated": "{n} arquivos serão atualizados",
+  "ui.1.file.will.be.updated": "1 arquivo será atualizado",
+  "ui.and.n.more.changes": "e mais {n}",
   "api.error.auth.required": "Entre neste dispositivo ou abra o Orch Studio na máquina onde o orch serve roda",
   "api.error.generic": "Algo deu errado",
   "api.error.internal": "Erro interno",
@@ -890,7 +893,7 @@ export const catalogPt = {
   "ui.files.that.changed.without.being.in":
     "Arquivos que mudaram sem estar no plano de nenhuma task: confira se deviam mudar, ou se algo escapou do plano.",
   "ui.files.touched": "Arquivos tocados",
-  "ui.files.up.to.date": "Arquivos em dia",
+  "ui.files.up.to.date": "Em dia",
   "ui.fills.agents.md.architecture.conventions.so":
     "Preenche o AGENTS.md (arquitetura, convenções) para os agentes entenderem o projeto antes de escrever.",
   "ui.fills.agents.md.architecture.conventions.so.2":
@@ -973,7 +976,6 @@ export const catalogPt = {
   "ui.gap.found.by.converge.a.criterion": "Lacuna encontrada pela converge: um critério ainda sem código ou teste",
   "ui.gap.gaps": "{n} lacuna|{n} lacunas",
   "ui.generate.with.the.agent": "Gerar com o agente",
-  "ui.gets.whatever.the.new.version.brings": "recebe o que vier na versão nova",
   "ui.git": "Git",
   "ui.git.2": "git",
   "ui.git.3": "git",
@@ -2554,10 +2556,10 @@ export const catalogPt = {
   "ui.up.to.date": "Em dia",
   "ui.up.to.date.with.warning.s": "Em dia, com {n} aviso(s)",
   "ui.update.now": "Atualizar agora",
-  "ui.update.orch": "Atualizar o orch",
+  "ui.update.orch": "Atualizar o Orch Studio",
   "ui.update.orch.studio.files.in.the": "Atualizar os arquivos do Orch Studio nos projetos marcados",
   "ui.update.orch.studio.files.in.this": "Atualizar os arquivos do Orch Studio neste projeto",
-  "ui.update.orch.to": "Atualizar o orch para {v}",
+  "ui.update.orch.to": "Atualizar o Orch Studio para {v}",
   "ui.update.the.claude.code.mod": "Atualizar o mod do Claude Code",
   "ui.updated": "Atualizado",
   "ui.updated.2": "Atualizado",

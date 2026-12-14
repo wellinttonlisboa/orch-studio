@@ -16,11 +16,11 @@ export function updateVersionPillClassName(className?: string) {
 }
 
 export function updateNotesListClassName(className?: string) {
-  return cn("mt-1.5 flex max-h-[180px] flex-col gap-0.5 overflow-auto pl-[18px] text-[12.5px] text-text-2", className);
+  return cn("mt-1.5 flex max-h-[180px] min-w-0 flex-col gap-1 overflow-auto text-[12.5px] text-text-2", className);
 }
 
-export function updateNotesItemClassName(mono?: boolean, className?: string) {
-  return cn(mono && "font-mono text-xs", className);
+export function updateNotesItemClassName(className?: string) {
+  return cn("flex min-w-0 items-start gap-2 leading-snug", className);
 }
 
 export function updateBannerGhostButtonClassName(className?: string) {
@@ -64,16 +64,17 @@ export function updateSkillsCalloutClassName(className?: string) {
   );
 }
 
-export function updateProjectsFieldsetClassName(className?: string) {
-  return cn(
-    "m-0 flex flex-col gap-2.5 rounded-xl border border-line px-3.5 py-3",
-    "[&_legend]:px-1.5 [&_legend]:text-xs [&_legend]:text-muted",
-    className,
-  );
+/** A section label above its card (never a fieldset legend, which cuts into the card's border). */
+export function updateSectionLabelClassName(className?: string) {
+  return cn("px-0.5 text-xs font-semibold tracking-wide text-faint uppercase", className);
+}
+
+export function updateProjectsCardClassName(className?: string) {
+  return cn("flex flex-col gap-2.5 rounded-xl border border-line bg-panel px-3.5 py-3", className);
 }
 
 export function updateProjectRowClassName(className?: string) {
-  return cn("flex flex-nowrap items-center gap-2.5 text-[13.5px]", className);
+  return cn("flex min-w-0 cursor-pointer flex-nowrap items-center gap-2.5 text-[13.5px]", className);
 }
 
 export function updateProjectNameClassName(className?: string) {

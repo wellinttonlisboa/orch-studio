@@ -128,7 +128,7 @@ def check(home: Path, env: dict, refresh: bool = False) -> dict:
     }
     try:
         if src.kind == "checkout":
-            result.update(_check_checkout(Path(src.path), env))
+            result.update(_check_checkout(Path(src.path), env, home))
         elif src.kind == "index":
             result.update(_check_index(src, env))
         else:
@@ -152,7 +152,7 @@ def _git(path: Path, *args: str, timeout: int = 20) -> subprocess.CompletedProce
     return subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True, timeout=timeout)
 
 
-def _check_checkout(path: Path, env: dict) -> dict:
+def _check_checkout(path: Path, env: dict, home: Path) -> dict:
     init = path / "scripts" / "orchstudio" / "__init__.py"
     if not init.is_file():
         return _err("update.check.checkout_gone", path=str(path))
@@ -163,25 +163,67 @@ def _check_checkout(path: Path, env: dict) -> dict:
         counted = _git(path, "rev-list", "--count", "HEAD..@{u}")
         behind = int(counted.stdout.strip() or 0) if counted.returncode == 0 else 0
         if behind:
-            log = _git(path, "log", "--format=%s", "-20", "HEAD..@{u}")
-            notes = [line for line in log.stdout.splitlines() if line.strip()] if log.returncode == 0 else []
+            log = _git(path, "log", "--format=%s", "--no-merges", "-50", "HEAD..@{u}")
+            notes = summaries(log.stdout.splitlines()) if log.returncode == 0 else []
             remote = _git(path, "show", "@{u}:scripts/orchstudio/__init__.py")
             latest = (_version_in(remote.stdout) if remote.returncode == 0 else None) or latest
-    if latest != VERSION and not notes:
-        notes = changelog(path, latest)
     differences = _differences(path)
     newer = version_key(latest) > version_key(VERSION)
     skills = project_files.unreleased_skills(path)  # the update releases them first, in the developer's name
     reason = "remote" if behind else "version" if newer else "changes" if differences else "skills" if skills else ""
+    if not notes and reason in ("changes", "version", "skills"):
+        # The installed orch is older than the checkout: what changed is the merged pull requests since it was installed.
+        notes = changes_since_install(path, home)
+    if not notes and latest != VERSION:
+        notes = changelog(path, latest)
     return {
         "latest": latest,
         "behind": behind,
         "changes": len(differences),
         "available": bool(reason),
         "reason": reason,
-        "notes": notes or differences[:15],
+        "notes": notes,
         "skills": skills,
     }
+
+
+_CONVENTIONAL = re.compile(
+    r"^(?:feat|fix|chore|docs|refactor|perf|test|build|ci|style|revert)(?:\([^)]*\))?!?:\s*", re.I
+)
+_PR_NUMBER = re.compile(r"\s*\(#\d+\)\s*$")
+
+
+def summary(subject: str) -> str:
+    """A commit subject as a person reads it: the Conventional Commit prefix and the trailing (#123) removed."""
+    text = _PR_NUMBER.sub("", subject.strip())
+    text = _CONVENTIONAL.sub("", text).strip()
+    return text[:1].upper() + text[1:] if text else ""
+
+
+def summaries(subjects: list[str]) -> list[str]:
+    out: list[str] = []
+    for subject in subjects:
+        text = summary(subject)
+        if text and text not in out:
+            out.append(text)
+    return out
+
+
+def changes_since_install(checkout: Path, home: Path) -> list[str]:
+    """The titles of what was merged into the checkout after the installed orch was built: the commits since the last
+    install (install.json), or, without that record, since the version changed to the installed one."""
+    if not (checkout / ".git").exists():
+        return []
+    try:
+        at = float(json.loads((home / INSTALL_FILE).read_text()).get("at") or 0)
+    except (OSError, ValueError, TypeError):
+        at = 0.0
+    since_at = max(at, _installed_stamp())
+    if not since_at:
+        return []
+    log = _git(checkout, "log", "--format=%s", "--no-merges", f"--since=@{int(since_at)}", "-50", "HEAD")
+    lines = [line for line in log.stdout.splitlines() if line.strip()] if log.returncode == 0 else []
+    return summaries(lines)
 
 
 def changelog(checkout: Path, version: str, since: str = VERSION) -> list[str]:

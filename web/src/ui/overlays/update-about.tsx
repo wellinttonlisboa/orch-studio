@@ -71,11 +71,16 @@ export function UpdateAboutPanel({ onInstall }: { onInstall?: () => void }) {
           </p>
           <ul className="flex flex-col gap-1">
             {check.notes.slice(0, 5).map((n) => (
-              <li key={n} className="flex min-h-7 items-center gap-2 text-[13px]">
-                <DsIcon name="check" size={14} className="text-ok-ink" />
-                {n}
+              <li key={n} className="flex min-h-7 min-w-0 items-start gap-2 text-[13px] leading-snug">
+                <DsIcon name="check" size={14} className="mt-[3px] shrink-0 text-ok-ink" />
+                <span className="min-w-0 break-words">{n}</span>
               </li>
             ))}
+            {check.notes.length > 5 && (
+              <li className="min-h-7 pl-[22px] text-[12.5px] leading-snug text-faint">
+                {t("ui.and.n.more.changes", { n: check.notes.length - 5 })}
+              </li>
+            )}
           </ul>
         </div>
       )}

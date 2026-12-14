@@ -17,7 +17,8 @@ import {
   updateNotesListClassName,
   updateProjectNameClassName,
   updateProjectRowClassName,
-  updateProjectsFieldsetClassName,
+  updateProjectsCardClassName,
+  updateSectionLabelClassName,
   updateSkillsCalloutClassName,
   updateStepBodyClassName,
   updateStepDotClassName,
@@ -122,11 +123,17 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
           <span className="text-sm leading-normal text-muted">{what}</span>
           {notes && check.notes.length > 0 && (
             <ul className={updateNotesListClassName()}>
-              {check.notes.map((n) => (
-                <li key={n} className={updateNotesItemClassName(check.reason === "changes")}>
-                  {n}
+              {check.notes.slice(0, NOTES_SHOWN).map((n) => (
+                <li key={n} className={updateNotesItemClassName()}>
+                  <Icon name="check" size={13} className="mt-[3px] shrink-0 text-ok-ink" />
+                  <span className="min-w-0 break-words">{n}</span>
                 </li>
               ))}
+              {check.notes.length > NOTES_SHOWN && (
+                <li className={updateNotesItemClassName("pl-[21px] text-faint")}>
+                  {t("ui.and.n.more.changes", { n: check.notes.length - NOTES_SHOWN })}
+                </li>
+              )}
             </ul>
           )}
         </div>
@@ -151,6 +158,8 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
     </>
   );
 }
+
+const NOTES_SHOWN = 5;
 
 const STEP_LABEL: Record<UpdateStepId, string> = {
   pull: "ui.pull.changes.from.the.orch.studio",
@@ -303,24 +312,35 @@ export function UpdateDialog({
         </div>
       )}
       {!job && (
-        <fieldset className={updateProjectsFieldsetClassName()}>
-          <legend>{t("ui.orch.studio.files.in.projects.skills")}</legend>
-          {prepared.map((p) => (
-            <label key={p.id} className={updateProjectRowClassName()}>
-              <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
-              <span className={updateProjectNameClassName()}>{p.name}</span>
-              <span className={p.filesOutdated ? "text-xs text-you-ink" : "text-xs text-faint"}>
-                {p.filesOutdated
-                  ? t("ui.files.2", { n: p.filesOutdated })
-                  : t("ui.gets.whatever.the.new.version.brings")}
-              </span>
-            </label>
-          ))}
-          {!prepared.length && (
-            <span className="text-[12.5px] text-faint">{t("ui.no.project.prepared.for.orch.yet")}</span>
-          )}
-          <span className="text-xs leading-normal text-faint">{t("ui.only.orch.studio.files.change.each")}</span>
-        </fieldset>
+        <section className="flex flex-col gap-1.5" aria-labelledby="update-projects-label">
+          <span id="update-projects-label" className={updateSectionLabelClassName()}>
+            {t("ui.orch.studio.files.in.projects.skills")}
+          </span>
+          <div className={updateProjectsCardClassName()}>
+            {prepared.map((p) => (
+              <label key={p.id} className={updateProjectRowClassName()}>
+                <input
+                  type="checkbox"
+                  className="size-4 shrink-0 cursor-pointer accent-violet"
+                  checked={chosen.has(p.id)}
+                  onChange={() => toggle(p.id)}
+                />
+                <span className={updateProjectNameClassName()}>{p.name}</span>
+                <span className={p.filesOutdated ? "text-xs text-you-ink" : "text-xs text-faint"}>
+                  {p.filesOutdated
+                    ? t(p.filesOutdated === 1 ? "ui.1.file.will.be.updated" : "ui.n.files.will.be.updated", {
+                        n: p.filesOutdated,
+                      })
+                    : t("ui.files.up.to.date")}
+                </span>
+              </label>
+            ))}
+            {!prepared.length && (
+              <span className="text-[12.5px] text-faint">{t("ui.no.project.prepared.for.orch.yet")}</span>
+            )}
+            <span className="text-xs leading-normal text-faint">{t("ui.only.orch.studio.files.change.each")}</span>
+          </div>
+        </section>
       )}
       {error && <span className="text-[12.5px] text-bad-ink">{error}</span>}
       {job?.log && (
