@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.request
 from pathlib import Path
@@ -183,3 +184,124 @@ serve(port={port}, open_browser=False, desktop=True, env=os.environ)
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def no_codesign(real):
+    def run(argv, *a, **k):
+        return None if argv and argv[0] == "codesign" else real(argv, *a, **k)
+
+    return run
+
+
+class InstallRelaunchTest(unittest.TestCase):
+    """orch app install quits the running app before replacing its bundle, and reopens it afterwards."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.app = self.tmp / "Orch Studio.app"
+        self.app.mkdir()
+        (self.app / "old").write_text("old bundle")
+        self.events: list[str] = []
+
+    def install(self, running: bool, quits: bool = True):
+        state = {"running": running}
+
+        def fake_build(staged, login_shell=True, swiftc=None):
+            self.events.append("build")
+            (staged / "Contents").mkdir(parents=True)
+            return desktop.BuildResult(native=True)
+
+        def fake_quit(target):
+            self.events.append(f"quit {target == self.app}")
+            if not state["running"]:
+                return False
+            if quits:
+                state["running"] = False
+                return True
+            raise desktop.DesktopError("still running")
+
+        def fake_relaunch(target):
+            self.events.append(f"relaunch old-gone={not (target / 'old').exists()}")
+
+        real_rmtree = desktop.shutil.rmtree
+
+        def spy_rmtree(path, *a, **k):
+            if Path(path) == self.app:
+                self.events.append(f"replace while running={state['running']}")
+            return real_rmtree(path, *a, **k)
+
+        with (
+            patch.object(desktop.sys, "platform", "darwin"),
+            patch.object(desktop, "build", fake_build),
+            patch.object(desktop, "quit_running", fake_quit),
+            patch.object(desktop, "relaunch", fake_relaunch),
+            patch.object(desktop, "_register", lambda app: None),
+            patch.object(desktop.shutil, "rmtree", spy_rmtree),
+            patch.object(desktop.subprocess, "run", no_codesign(desktop.subprocess.run)),
+        ):
+            return desktop.install(self.tmp)
+
+    def test_a_running_app_is_quit_before_its_bundle_is_replaced_and_reopened_after(self):
+        done = self.install(running=True)
+        self.assertEqual(["quit True", "build", "replace while running=False", "relaunch old-gone=True"], self.events)
+        self.assertTrue(done.relaunched)
+
+    def test_an_app_that_was_not_running_is_not_opened(self):
+        done = self.install(running=False)
+        self.assertFalse(any(e.startswith("relaunch") for e in self.events))
+        self.assertFalse(done.relaunched)
+
+    def test_an_app_that_does_not_quit_is_left_as_it_is(self):
+        with self.assertRaises(desktop.DesktopError):
+            self.install(running=True, quits=False)
+        self.assertTrue((self.app / "old").exists())
+        self.assertNotIn("build", self.events)
+
+
+@unittest.skipUnless(sys.platform == "darwin", "process listing of macOS")
+class QuitRunningTest(unittest.TestCase):
+    def test_quit_running_asks_the_app_to_quit_and_waits_for_it_and_its_server(self):
+        app = Path(tempfile.mkdtemp()) / "Orch Studio.app"
+        server = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        script = (
+            "import signal, subprocess, sys, time\n"
+            "kid = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+            "def bye(*_):\n    kid.terminate(); kid.wait(); sys.exit(0)\n"
+            "signal.signal(signal.SIGTERM, bye)\n"
+            "print(kid.pid, flush=True)\n"
+            "time.sleep(60)\n"
+        )
+        fake_app = subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.PIPE, text=True)
+        try:
+            kid = int(fake_app.stdout.readline())
+            asked: list[list[str]] = []
+
+            real_run = desktop.subprocess.run
+
+            def fake_osascript(argv, **kwargs):
+                if argv[0] != "osascript":
+                    return real_run(argv, **kwargs)
+                asked.append(argv)
+                fake_app.terminate()  # the quit event ends the app, which stops its server
+                fake_app.wait()  # reaped, as launchd reaps the app
+                return None
+
+            with (
+                patch.object(desktop, "running_pids", lambda target: [fake_app.pid]),
+                patch.object(desktop.subprocess, "run", fake_osascript),
+            ):
+                self.assertTrue(desktop.quit_running(app))
+            self.assertEqual(["osascript", "-e", f'tell application "{app}" to quit'], asked[0])
+            self.assertIsNotNone(fake_app.poll())
+            deadline = time.time() + 5
+            while desktop._alive([kid]) and time.time() < deadline:
+                time.sleep(0.1)
+            self.assertEqual([], desktop._alive([kid]))
+        finally:
+            for p in (fake_app, server):
+                if p.poll() is None:
+                    p.kill()
+
+    def test_nothing_is_asked_when_the_app_is_not_running(self):
+        with patch.object(desktop, "running_pids", lambda target: []):
+            self.assertFalse(desktop.quit_running(Path("/nowhere/Orch Studio.app")))
