@@ -10,8 +10,37 @@ import { usePrefs } from "../prefs.ts";
 import { href, navigate } from "../router/index.ts";
 import { Empty } from "./common.tsx";
 import { FileDiff, FileList } from "./diff.tsx";
+import { cn } from "../../shared/lib/cn.ts";
 import { MenuContent, MenuItem, MenuRoot, MenuSeparator, MenuTrigger } from "../../shared/ui/ds/menu.tsx";
 import { SplitButton } from "../../shared/ui/ds/split-button.tsx";
+import {
+  gitActionsClassName,
+  gitBranchNameClassName,
+  gitBranchRowClassName,
+  gitChangeCodeClassName,
+  gitCommitFormClassName,
+  gitCommitMetaClassName,
+  gitCommitRowClassName,
+  gitCommitSubjectClassName,
+  gitCountClassName,
+  gitDirRowClassName,
+  gitFileIconClassName,
+  gitFileNameClassName,
+  gitFolderClassName,
+  gitGroupClassName,
+  gitGroupHeadClassName,
+  gitGroupToggleClassName,
+  gitIconButtonClassName,
+  gitMessageTextareaClassName,
+  gitMessageWrapClassName,
+  gitPanelClassName,
+  gitRefClassName,
+  gitRowClassName,
+  gitRowOpenButtonClassName,
+  gitSparkleButtonClassName,
+  gitToolsClassName,
+  gitViewerHeadClassName,
+} from "../../shared/ui/ds/git-panel.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 
 const CODE_LABEL: Record<string, string> = {
@@ -155,7 +184,7 @@ export function GitPanel({
       : byDir(list).map(([dir, items]) => (
           <div key={dir || "."}>
             {dir && (
-              <div className="git-dir">
+              <div className={gitDirRowClassName()}>
                 <Icon name="folder" size={12} />
                 {dir}
               </div>
@@ -165,16 +194,15 @@ export function GitPanel({
         ));
 
   return (
-    <div className="git" ref={box}>
-      <div className="git-branch">
+    <div className={gitPanelClassName()} ref={box}>
+      <div className={gitBranchRowClassName()}>
         <Icon name="branch" size={13} />
-        <span className="font-mono git-branch-name" title={status.upstream || t("ui.no.remote.branch")}>
+        <span className={cn("font-mono", gitBranchNameClassName())} title={status.upstream || t("ui.no.remote.branch")}>
           {status.branch}
         </span>
         {status.upstream && (
           <span
-            className="text-faint font-mono"
-            style={{ fontSize: 11 }}
+            className="text-faint font-mono text-xs"
             title={t("ui.to.push.to.pull.from", {
               a: status.ahead,
               b: status.behind,
@@ -184,7 +212,7 @@ export function GitPanel({
             ↑{status.ahead} ↓{status.behind}
           </span>
         )}
-        <span className="git-tools">
+        <span className={gitToolsClassName()}>
           <IconAction
             icon={view === "list" ? "tree" : "list"}
             label={view === "list" ? t("ui.view.as.tree") : t("ui.view.as.list")}
@@ -222,15 +250,15 @@ export function GitPanel({
       </div>
 
       <form
-        className="git-commit"
+        className={gitCommitFormClassName()}
         onSubmit={(e) => {
           e.preventDefault();
           void commit();
         }}
       >
-        <div className="git-message">
+        <div className={gitMessageWrapClassName()}>
           <textarea
-            className={inputClassName()}
+            className={inputClassName(gitMessageTextareaClassName(), { textarea: true })}
             rows={2}
             value={message}
             placeholder={t("ui.message.commits.on", { branch: status.branch })}
@@ -244,7 +272,7 @@ export function GitPanel({
           />
           <button
             type="button"
-            className="git-sparkle"
+            className={gitSparkleButtonClassName()}
             onClick={() => void write()}
             disabled={writing || !anything}
             aria-label={t("ui.write.the.commit.message")}
@@ -405,14 +433,14 @@ function Group({
   children: ReactNode;
 }) {
   return (
-    <section className="git-group">
-      <div className="git-group-head">
-        <button className="git-group-toggle" onClick={onToggle} aria-expanded={!closed}>
+    <section className={gitGroupClassName()}>
+      <div className={gitGroupHeadClassName()}>
+        <button className={gitGroupToggleClassName()} onClick={onToggle} aria-expanded={!closed}>
           <Icon name={closed ? "chevron" : "down"} size={11} />
           <span>{title}</span>
-          <span className="git-count">{count}</span>
+          <span className={gitCountClassName()}>{count}</span>
         </button>
-        <span className="git-actions">{actions}</span>
+        <span className={gitActionsClassName()}>{actions}</span>
       </div>
       {!closed && children}
     </section>
@@ -435,16 +463,16 @@ function Row({
   const name = file.path.split("/").pop() ?? file.path;
   const folder = file.path.slice(0, file.path.length - name.length).replace(/\/$/, "");
   return (
-    <div className={`git-row ${on ? "on" : ""} ${tree ? "nested" : ""}`}>
-      <button className="git-row-open" onClick={onOpen} title={file.path}>
-        <span className={`git-file-icon ${fileTone(file.path)}`} aria-hidden="true">
+    <div className={gitRowClassName({ selected: on, nested: tree })}>
+      <button className={gitRowOpenButtonClassName(on)} onClick={onOpen} title={file.path}>
+        <span className={gitFileIconClassName(fileTone(file.path))} aria-hidden="true">
           <Icon name="files" size={12} />
         </span>
-        <span className="git-name">{name}</span>
-        {folder && !tree && <span className="git-folder">{folder}</span>}
+        <span className={gitFileNameClassName()}>{name}</span>
+        {folder && !tree && <span className={gitFolderClassName()}>{folder}</span>}
       </button>
-      <span className="git-actions">{children}</span>
-      <span className={`git-code c-${file.code}`} title={t(CODE_LABEL[file.code] ?? file.code)}>
+      <span className={gitActionsClassName(on)}>{children}</span>
+      <span className={gitChangeCodeClassName(file.code)} title={t(CODE_LABEL[file.code] ?? file.code)}>
         {file.code}
       </span>
     </div>
@@ -463,7 +491,7 @@ function IconAction({
   return (
     <button
       type="button"
-      className="git-icon"
+      className={gitIconButtonClassName()}
       onClick={(e) => {
         e.stopPropagation();
         onClick();
@@ -479,13 +507,13 @@ function IconAction({
 function CommitRow({ c, on, onOpen }: { c: GitCommit; on: boolean; onOpen: () => void }) {
   const cited = citedIn(c.subject);
   return (
-    <button className={`git-commit-row ${on ? "on" : ""}`} onClick={onOpen} title={`${c.short} · ${c.author}`}>
-      <span className="git-commit-subject">{c.subject}</span>
-      <span className="git-commit-meta">
+    <button className={gitCommitRowClassName(on)} onClick={onOpen} title={`${c.short} · ${c.author}`}>
+      <span className={gitCommitSubjectClassName()}>{c.subject}</span>
+      <span className={gitCommitMetaClassName()}>
         <span className="font-mono">{c.short}</span>
-        {cited.card && <span className="git-ref card">#{cited.card}</span>}
+        {cited.card && <span className={gitRefClassName(true)}>#{cited.card}</span>}
         {c.refs.slice(0, 2).map((r) => (
-          <span key={r} className="git-ref">
+          <span key={r} className={gitRefClassName()}>
             {r.replace("HEAD -> ", "")}
           </span>
         ))}
@@ -537,9 +565,9 @@ export function GitViewer({
       </div>
     );
   return (
-    <div className="flex flex-col gap-2.5 git-viewer" style={{ gap: 12 }}>
+    <div className="flex flex-col gap-3">
       {commit && (
-        <div className="git-viewer-head">
+        <div className={gitViewerHeadClassName()}>
           <Icon name="commit" size={15} />
           <div className="flex flex-col gap-2.5" style={{ gap: 2, minWidth: 0 }}>
             <b style={{ fontSize: 14 }}>{commit.subject}</b>

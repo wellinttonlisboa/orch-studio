@@ -6,6 +6,7 @@ import { pendingCount, type GitStatus } from "../../../domain/git.ts";
 import type { SessionSummary } from "../../../domain/session.ts";
 import { ChatPanel, type ChatRef } from "../../components/chat.tsx";
 import { GitPanel, GitViewer } from "../../components/git.tsx";
+import { gitCountClassName } from "../../../shared/ui/ds/git-panel.tsx";
 import { t } from "../../i18n/index.ts";
 import type { FileTree } from "../../../domain/project.ts";
 import { CodeArea, HowItWorks, ProjectFiles, SessionMeta, SessionRail } from "./sessions-parts.tsx";
@@ -104,7 +105,7 @@ export function SessionsDesktopLayout({
                   value: "git",
                   icon: "branch",
                   label: t("ui.git"),
-                  after: changed > 0 ? <span className="git-count">{changed}</span> : null,
+                  after: changed > 0 ? <span className={gitCountClassName()}>{changed}</span> : null,
                 },
               ]}
             />
