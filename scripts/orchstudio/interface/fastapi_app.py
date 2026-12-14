@@ -44,8 +44,6 @@ def _peer(request: Request) -> str | None:
     return request.client.host if request.client else None
 
 
-
-
 def _json_device_cookie(data: dict, status: int, request: Request) -> JSONResponse:
     payload = dict(data)
     token = payload.pop("_deviceToken", None)
