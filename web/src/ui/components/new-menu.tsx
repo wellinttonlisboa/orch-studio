@@ -2,6 +2,7 @@
 import { t } from "../i18n/index.ts";
 import { useEffect } from "react";
 import { RailTip } from "./rail-tip.tsx";
+import { shellRailBtnClassName } from "../../shared/ui/ds/shell-chrome.tsx";
 import { workBlock } from "../../domain/health.ts";
 import { useProjectHealth } from "../context.tsx";
 import { href, navigate } from "../router/index.ts";
@@ -143,7 +144,7 @@ export function NewRailButton({ pid, on }: { pid: string; on: boolean }) {
       <MenuTrigger asChild>
         <button
           type="button"
-          className={`rail-btn shell-rail-mark ${on || open ? "on" : ""}`}
+          className={shellRailBtnClassName(on || open)}
           aria-label={t("overlay.new.label")}
           disabled={!!blocked}
         >

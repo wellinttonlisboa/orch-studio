@@ -201,7 +201,7 @@ export function StudioApp() {
         <Rail route={route} />
       </div>
       <TabletNavRail route={route} />
-      <div className="main flex min-h-0 min-w-0 flex-1 flex-col max-lg:max-h-dvh">
+      <div className="main flex min-h-0 min-w-0 flex-1 flex-col bg-transparent max-lg:max-h-dvh">
         <div className="max-md:hidden">
           <TopBar
             route={route}
