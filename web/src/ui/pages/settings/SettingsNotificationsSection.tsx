@@ -10,7 +10,6 @@ import { currentPushPermission, pushEnvironmentUsable } from "../../../pwa/push-
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { SettingsRow } from "../../../shared/ui/ds/settings-row.tsx";
 import { Toggle } from "../../../shared/ui/ds/toggle.tsx";
-import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
 import { EnablePushSheet, type EnablePushSheetMode } from "../../push/EnablePushSheet.tsx";

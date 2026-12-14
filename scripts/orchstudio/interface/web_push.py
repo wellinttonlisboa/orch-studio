@@ -371,11 +371,7 @@ def deliver_needs_you(studio: Studio) -> int:
     subs = store.all_subscriptions()
     if not subs:
         return 0
-    items = [
-        row
-        for row in _collect_items(studio)
-        if row.get("kind") in (_KIND_YOU, _KIND_BAD, _KIND_OK)
-    ]
+    items = [row for row in _collect_items(studio) if row.get("kind") in (_KIND_YOU, _KIND_BAD, _KIND_OK)]
     sent = 0
     prefs_cache: dict[str, PushPreferences] = {}
     for item in items:

@@ -17,11 +17,7 @@ export function pushNotificationContent(payload: PushPayload | null | undefined)
     return { title: "Orch Studio", body: "", data: {}, tag: "orch-push" };
   }
   const params = payload.params && typeof payload.params === "object" ? payload.params : {};
-  if (
-    payload.code === "push.needs_you" ||
-    payload.code === "push.card_error" ||
-    payload.code === "push.delivered"
-  ) {
+  if (payload.code === "push.needs_you" || payload.code === "push.card_error" || payload.code === "push.delivered") {
     const title = params.title ? String(params.title) : String(params.card || "Orch Studio");
     const body = [params.projectName, params.type].filter(Boolean).join(" · ");
     return {

@@ -26,10 +26,7 @@ export function pushPromptCooldownActive(now = Date.now()): boolean {
   return now - at < SEVEN_DAYS_MS;
 }
 
-export function shouldOfferAttentionPushPrompt(opts: {
-  deviceSession: boolean;
-  now?: number;
-}): boolean {
+export function shouldOfferAttentionPushPrompt(opts: { deviceSession: boolean; now?: number }): boolean {
   if (!opts.deviceSession) return false;
   return !pushPromptCooldownActive(opts.now);
 }

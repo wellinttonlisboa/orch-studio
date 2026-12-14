@@ -315,7 +315,9 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_push_preferences_patch(body: PushPreferencesBody, request: Request):
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, "/api/push/preferences", body.model_dump(exclude_none=True), request_lang(studio)),
+            lambda: dispatch_post(
+                studio, "/api/push/preferences", body.model_dump(exclude_none=True), request_lang(studio)
+            ),
         )
         return JSONResponse(content=data, status_code=status)
 

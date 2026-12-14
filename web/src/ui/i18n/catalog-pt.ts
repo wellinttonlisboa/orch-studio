@@ -1798,7 +1798,8 @@ export const catalogPt = {
   "ui.push.settings.bell.aria": "Alternar sininho de notificações no app",
   "ui.push.settings.bell.meta": "Mostra o sininho no topo neste aparelho. Funciona mesmo com push desligado.",
   "ui.push.settings.bell.title": "Sininho no app",
-  "ui.push.settings.blocked.body": "As notificações estão bloqueadas no navegador ou no sistema. Abra as configurações para permitir alertas do Orch Studio.",
+  "ui.push.settings.blocked.body":
+    "As notificações estão bloqueadas no navegador ou no sistema. Abra as configurações para permitir alertas do Orch Studio.",
   "ui.push.settings.blocked.title": "Notificações bloqueadas",
   "ui.push.settings.categories.title": "Categorias",
   "ui.push.settings.category.bad.meta": "Aviso quando um card falha ou precisa de correção",
@@ -1807,25 +1808,30 @@ export const catalogPt = {
   "ui.push.settings.category.ok.meta": "Aviso quando o trabalho é entregue ou concluído",
   "ui.push.settings.category.ok.title": "Entregas",
   "ui.push.settings.category.you.meta": "Aviso quando um card precisa da sua decisão",
-  "ui.push.settings.device_note": "Push e categorias valem só neste aparelho. Outros aparelhos pareados têm suas próprias preferências.",
+  "ui.push.settings.device_note":
+    "Push e categorias valem só neste aparelho. Outros aparelhos pareados têm suas próprias preferências.",
   "ui.push.settings.master.aria": "Notificações push neste aparelho",
   "ui.push.settings.master.meta": "Receba alertas neste celular ou tablet",
   "ui.push.settings.master.meta_blocked": "Bloqueado em {device} — abra as configurações do sistema",
   "ui.push.settings.master.meta_off": "Desligado em {device}",
   "ui.push.settings.master.meta_on": "Ligado em {device}",
   "ui.push.settings.master.title": "Notificações push",
-  "ui.push.settings.studio_only.body": "O push é configurado em cada celular ou tablet pareado. Abra o Orch Studio nesse aparelho para ativar alertas, ou pareie este navegador em Configurações → Aparelhos.",
+  "ui.push.settings.studio_only.body":
+    "O push é configurado em cada celular ou tablet pareado. Abra o Orch Studio nesse aparelho para ativar alertas, ou pareie este navegador em Configurações → Aparelhos.",
   "ui.push.settings.studio_only.sub": "Sessão no computador",
   "ui.push.settings.sub": "Alertas neste aparelho. O sininho no app é separado abaixo.",
-  "ui.push.sheet.ask.body": "Avisamos quando um card precisa de você, dá erro ou é entregue — mesmo com o app em segundo plano.",
+  "ui.push.sheet.ask.body":
+    "Avisamos quando um card precisa de você, dá erro ou é entregue — mesmo com o app em segundo plano.",
   "ui.push.sheet.ask.hint": "Você pode mudar as categorias a qualquer momento em Configurações → Notificações.",
   "ui.push.sheet.ask.title": "Ativar notificações push?",
   "ui.push.sheet.denied.android.heading": "Android (Chrome)",
   "ui.push.sheet.denied.android.step1": "Abra Configurações → Apps → Chrome → Notificações e ative as notificações.",
   "ui.push.sheet.denied.android.step2": "Volte aqui e toque em Verificar de novo.",
   "ui.push.sheet.denied.ios.heading": "iPhone / iPad (Safari)",
-  "ui.push.sheet.denied.ios.step1": "Abra Ajustes → Notificações → Safari (ou Orch Studio, se instalado) e permita notificações.",
-  "ui.push.sheet.denied.ios.step2": "Se usar o ícone na Tela de Início, confira também Ajustes → Notificações para Orch Studio.",
+  "ui.push.sheet.denied.ios.step1":
+    "Abra Ajustes → Notificações → Safari (ou Orch Studio, se instalado) e permita notificações.",
+  "ui.push.sheet.denied.ios.step2":
+    "Se usar o ícone na Tela de Início, confira também Ajustes → Notificações para Orch Studio.",
   "ui.push.sheet.denied.ios.step3": "Volte aqui e toque em Verificar de novo.",
   "ui.push.sheet.denied.subtitle": "As notificações estão desligadas neste navegador.",
   "ui.push.sheet.denied.title": "Permitir notificações",
@@ -1833,8 +1839,10 @@ export const catalogPt = {
   "ui.push.sheet.install_help": "Ajuda para instalar",
   "ui.push.sheet.not_now": "Agora não",
   "ui.push.sheet.recheck": "Verificar de novo",
-  "ui.push.sheet.unsupported.body": "Este navegador ainda não recebe push. Instale o Orch Studio na Tela de Início (PWA) para alertas confiáveis no celular.",
-  "ui.push.sheet.unsupported.meanwhile.body": "Você ainda pode usar o sininho no app e abrir Precisa de você pela barra de abas.",
+  "ui.push.sheet.unsupported.body":
+    "Este navegador ainda não recebe push. Instale o Orch Studio na Tela de Início (PWA) para alertas confiáveis no celular.",
+  "ui.push.sheet.unsupported.meanwhile.body":
+    "Você ainda pode usar o sininho no app e abrir Precisa de você pela barra de abas.",
   "ui.push.sheet.unsupported.meanwhile.title": "Enquanto isso",
   "ui.push.sheet.unsupported.subtitle": "Push não disponível aqui",
   "ui.push.sheet.unsupported.title": "Instale para receber push",

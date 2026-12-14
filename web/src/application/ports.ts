@@ -115,7 +115,9 @@ export interface StudioApi {
   pushSubscribe(body: { endpoint: string; keys: { p256dh: string; auth: string } }): Promise<{ ok: true }>;
   pushUnsubscribe(body: { endpoint: string }): Promise<{ ok: true }>;
   pushPreferences(): Promise<PushPreferences>;
-  pushPreferencesUpdate(body: Partial<Pick<PushPreferences, "enabled" | "notifyYou" | "notifyBad" | "notifyOk">>): Promise<PushPreferences>;
+  pushPreferencesUpdate(
+    body: Partial<Pick<PushPreferences, "enabled" | "notifyYou" | "notifyBad" | "notifyOk">>,
+  ): Promise<PushPreferences>;
   attention(): Promise<AttentionResponse>;
   commandPaletteSearch(q: string, pid: string | null): Promise<{ items: CommandPaletteSearchItem[] }>;
   notifications(): Promise<NotificationsResponse>;
