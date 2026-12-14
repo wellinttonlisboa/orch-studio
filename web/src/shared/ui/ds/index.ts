@@ -185,6 +185,24 @@ export {
   type StatTileTone,
 } from "./kpi-stat.tsx";
 export {
+  kpiTileClassName,
+  kpiTileInteractiveClassName,
+  kpiTileLabelClassName,
+  kpiTileSubClassName,
+  kpiTileValueClassName,
+} from "./kpi-tile.tsx";
+export { avatarClassName } from "./avatar.tsx";
+export {
+  hintTooltipClassName,
+  hintTooltipSubClassName,
+  hintTooltipTitleClassName,
+} from "./hint-layer.tsx";
+export {
+  planDocMetaClassName,
+  planDocRowClassName,
+  planDocRowLinkClassName,
+} from "./plan-doc-nav.tsx";
+export {
   codeDiffGutterClassName,
   codeDiffLineClassName,
   codeDiffSignClassName,

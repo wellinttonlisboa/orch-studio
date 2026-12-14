@@ -263,7 +263,7 @@ export function ProjectFiles({
     });
   return (
     <div className="flex flex-col">
-      <SearchInput className="tree-filter" value={filter} onChange={setFilter} placeholder={t("ui.filter.files.2")} />
+      <SearchInput className="mb-2" value={filter} onChange={setFilter} placeholder={t("ui.filter.files.2")} />
       {!tree && <span className="p-1.5 text-xs text-muted">{t("ui.loading")}</span>}
       {root.children.map((n) => (
         <Node
