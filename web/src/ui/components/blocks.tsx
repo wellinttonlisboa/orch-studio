@@ -282,7 +282,7 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
         <span className="text-[12.5px] text-faint">{tr("ui.your.answer")}</span>
         <Markdown text={a.text} />
         {(a.by || a.day) && (
-          <span className="text-faint" style={{ fontSize: 11.5 }}>
+          <span className="text-xs text-faint">
             {[a.by, a.day].filter(Boolean).join(" · ")}
           </span>
         )}

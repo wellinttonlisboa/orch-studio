@@ -46,7 +46,7 @@ export function refineWizardStepsClassName(className?: string) {
 
 export function refineWizardDotClassName(opts: { on?: boolean; done?: boolean }, className?: string) {
   return cn(
-    "grid size-[26px] place-items-center rounded-lg border border-line-2 bg-panel-2 text-[11.5px] text-muted",
+    "grid size-[26px] place-items-center rounded-lg border border-line-2 bg-panel-2 text-xs text-muted",
     "hover:border-[#4d5778] hover:text-text",
     opts.done && "border-[#1d3a2b] bg-[#12261d] text-ok-ink",
     opts.on && "border-you text-text shadow-[0_0_0_3px_rgba(245,158,11,0.15)]",
@@ -100,7 +100,7 @@ export function refineWizardFootClassName(className?: string) {
 }
 
 export function refineWizardFootHintClassName(className?: string) {
-  return cn("mx-auto text-[11.5px] text-faint max-[760px]:hidden", className);
+  return cn("mx-auto text-xs text-faint max-[760px]:hidden", className);
 }
 
 export function reviewListClassName(className?: string) {

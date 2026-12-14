@@ -396,7 +396,7 @@ export function QuestionWizard({
       </header>
 
       <div className={refineWizardBodyClassName()} key={q.id}>
-        <span className="font-mono text-faint" style={{ fontSize: 11.5 }}>
+        <span className="font-mono text-xs text-faint">
           {q.id}
           {docLabel ? ` · ${docLabel(q.target)}` : ""}
         </span>
@@ -584,7 +584,7 @@ function SizeCard({ card }: { card: CardDetail }) {
           {t("ui.nobody.set.it.yet.the.model")}
         </span>
       )}
-      <span className="text-faint" style={{ fontSize: 11.5 }}>
+      <span className="text-xs text-faint">
         {t("ui.the.size.sets.how.much.documentation")}
       </span>
     </section>
