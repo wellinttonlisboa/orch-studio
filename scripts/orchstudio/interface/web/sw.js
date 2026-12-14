@@ -56,3 +56,60 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(() => caches.match("/index.html")));
   }
 });
+
+function pushNotificationContent(payload) {
+  if (!payload || typeof payload !== "object") {
+    return { title: "Orch Studio", body: "", data: {} };
+  }
+  const params = payload.params && typeof payload.params === "object" ? payload.params : {};
+  if (payload.code === "push.needs_you") {
+    const title = params.title ? String(params.title) : String(params.card || "Orch Studio");
+    const body = [params.projectName, params.type].filter(Boolean).join(" · ");
+    return {
+      title,
+      body,
+      data: { url: payload.url || "/", code: payload.code, params },
+      tag: payload.tag || payload.url || "orch-push",
+    };
+  }
+  return {
+    title: "Orch Studio",
+    body: payload.code ? String(payload.code) : "",
+    data: payload,
+    tag: payload.tag || "orch-push",
+  };
+}
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = {};
+  }
+  const content = pushNotificationContent(payload);
+  event.waitUntil(
+    self.registration.showNotification(content.title, {
+      body: content.body,
+      data: content.data,
+      tag: content.tag,
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || "/";
+  const url = new URL(target, self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(url);
+      return undefined;
+    }),
+  );
+});

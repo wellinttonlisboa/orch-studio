@@ -10,6 +10,8 @@ export const catalogPt = {
   "pairing.unavailable": "Não foi possível criar um código de pareamento. Tente de novo.",
   "pairing.too_many_attempts": "Muitas tentativas erradas. Gere outro código de pareamento no computador.",
   "pairing.rate_limited": "Muitas tentativas de pareamento. Aguarde um minuto e tente de novo.",
+  "push.invalid_subscription": "Assinatura push inválida",
+  "push.needs_you": "{projectName}: {title} precisa de você ({type})",
   "evidencias/tela-confirmacao.png": "evidencias/tela-confirmacao.png",
   "overlay.account.aria": "Conta",
   "overlay.account.profile": "Perfil",

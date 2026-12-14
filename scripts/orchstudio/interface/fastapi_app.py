@@ -102,6 +102,8 @@ def create_app(studio: Studio) -> FastAPI:
         if request.url.path.startswith("/api/"):
             if path == "/api/pairing/claim" and request.method == "POST":
                 return await call_next(request)
+            if path == "/api/push/vapid-public" and request.method == "GET":
+                return await call_next(request)
             if not _authorized(studio, request):
                 return JSONResponse(forbidden_body(), status_code=HTTPStatus.FORBIDDEN)
             return await call_next(request)
@@ -206,6 +208,7 @@ def create_app(studio: Studio) -> FastAPI:
         lang = str(request.headers.get("x-orch-lang") or "").lower()[:2]
         studio._local.peer = _peer(request)
         studio._local.forwarded = request.headers.get("x-forwarded-for")
+        studio._local.cookie = request.headers.get("cookie")
         status, data = guarded(
             studio,
             lambda: dispatch_post(studio, f"/api/{path}", body if isinstance(body, dict) else {}, lang),

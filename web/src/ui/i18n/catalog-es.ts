@@ -12,6 +12,8 @@ export const catalogEs = {
   "pairing.too_many_attempts":
     "Demasiados intentos incorrectos. Genera un nuevo código de emparejamiento en tu computadora.",
   "pairing.rate_limited": "Demasiados intentos de emparejamiento. Espera un minuto e inténtalo de nuevo.",
+  "push.invalid_subscription": "Suscripción push no válida",
+  "push.needs_you": "{projectName}: {title} te necesita ({type})",
   "evidencias/tela-confirmacao.png": "evidencias/pantalla-confirmacion.png",
   "overlay.account.aria": "Cuenta",
   "overlay.account.profile": "Perfil",

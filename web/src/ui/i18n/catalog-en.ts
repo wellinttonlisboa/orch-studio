@@ -10,6 +10,8 @@ export const catalogEn = {
   "pairing.unavailable": "Could not create a pairing code. Try again.",
   "pairing.too_many_attempts": "Too many wrong attempts. Start a new pairing code on your computer.",
   "pairing.rate_limited": "Too many pairing attempts. Wait a minute and try again.",
+  "push.invalid_subscription": "Invalid push subscription",
+  "push.needs_you": "{projectName}: {title} needs you ({type})",
   "evidencias/tela-confirmacao.png": "evidence/confirmation-screen.png",
   "overlay.account.aria": "Account",
   "overlay.account.profile": "Profile",
