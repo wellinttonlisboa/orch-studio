@@ -76,16 +76,48 @@ const attentionPayload = {
   ],
 };
 
+const pushPrefs = {
+  enabled: false,
+  subscribed: false,
+  notifyYou: true,
+  notifyBad: true,
+  notifyOk: false,
+};
+
 const server = setupServer(
   http.get("/api/session", () => HttpResponse.json({ version: "2.13.0", port: 4317, editor: "" })),
   http.get("/api/profile", () => HttpResponse.json(profile)),
   http.get("/api/projects", () => HttpResponse.json([projectReady])),
   http.get("/api/attention", () => HttpResponse.json(attentionPayload)),
+  http.get("/api/notifications", () => HttpResponse.json({ items: [], total: 0, unread: 0, actionUnread: 0 })),
+  http.get("/api/update", () =>
+    HttpResponse.json({
+      current: "2.13.0",
+      latest: null,
+      available: false,
+      reason: "",
+      behind: 0,
+      changes: 0,
+      notes: [],
+      ts: 0,
+      skills: [],
+      source: { kind: "unknown", path: "", index: "" },
+      error: null,
+    }),
+  ),
+  http.get("/api/update/job", () => HttpResponse.json(null)),
+  http.get("/api/push/preferences", () => HttpResponse.json(pushPrefs)),
   http.get("/api/projects/demo/summary", () => HttpResponse.json(summaryReady)),
   http.get("/api/projects/demo/health", () => HttpResponse.json({ ok: true, checks: [], pending: [] })),
 );
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() =>
+  server.listen({
+    onUnhandledRequest: (req) => {
+      throw new Error(`Unhandled ${req.method} ${req.url}`);
+    },
+  }),
+);
 afterEach(() => {
   cleanup();
   server.resetHandlers();

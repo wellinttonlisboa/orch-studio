@@ -156,9 +156,13 @@ class WebPushTest(unittest.TestCase):
         self.assertTrue(out["notifyBad"])
         self.assertFalse(out["notifyOk"])
 
-    def test_push_preferences_requires_device_cookie(self):
-        res = self.client.get("/api/push/preferences", headers=self.remote_headers)
-        self.assertEqual(res.status_code, 403)
+    def test_push_preferences_get_without_device_returns_defaults(self):
+        """Studio token on loopback: read prefs without a paired device (no 400)."""
+        res = self.client.get("/api/push/preferences", headers=self.local_headers)
+        self.assertEqual(res.status_code, 200)
+        out = res.json()
+        self.assertFalse(out["enabled"])
+        self.assertFalse(out["subscribed"])
 
     def test_subscribe_requires_device_cookie(self):
         res = self.client.post(

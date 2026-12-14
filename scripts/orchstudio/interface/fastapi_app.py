@@ -354,27 +354,32 @@ def create_app(studio: Studio) -> FastAPI:
 
     @app.get("/{full_path:path}")
     async def static_or_index(full_path: str, request: Request):
+        from .web_cache import web_file_etag, web_path_cache_control
+
         path = "/" + full_path
         if path in ("", "/") or "." not in path.rsplit("/", 1)[-1]:
             html = studio.index_html()
             return HTMLResponse(
                 html,
                 headers={
+                    "Cache-Control": "no-cache",
                     "Content-Security-Policy": (
                         "default-src 'self'; img-src 'self' data:; "
                         "style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; worker-src 'self'"
-                    )
+                    ),
                 },
             )
         target = (WEB_DIR / path.lstrip("/")).resolve()
         if WEB_DIR.resolve() not in target.parents or not target.is_file():
             return Response("not found", status_code=HTTPStatus.NOT_FOUND)
-        headers = {"Cache-Control": "public, max-age=31536000, immutable"} if "/assets/" in path else None
+        headers = dict(web_path_cache_control(path) or {})
+        if headers.get("Cache-Control") == "no-cache":
+            etag = web_file_etag(target)
+            if request.headers.get("if-none-match") == etag:
+                return Response(status_code=HTTPStatus.NOT_MODIFIED, headers={**headers, "ETag": etag})
+            headers["ETag"] = etag
         content = target.read_bytes()
-        resp = Response(content, media_type=_static_types().get(target.suffix, "application/octet-stream"))
-        if headers:
-            for key, value in headers.items():
-                resp.headers[key] = value
+        resp = Response(content, media_type=_static_types().get(target.suffix, "application/octet-stream"), headers=headers)
         return resp
 
     return app

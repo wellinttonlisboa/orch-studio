@@ -20,7 +20,7 @@ const SKIP = /\/(i18n\/catalog-|i18n\/en\.ts|i18n\/pt\.ts|i18n\/es\.ts|i18n\/api
 
 /** Portuguese diacritics or very common PT-only words in user-facing literals */
 const PT_LITERAL =
-  /(["'`])(?:(?!\1).)*(?:[ãõçáéêíóúÃÕÇÁÉÊÍÓÚ]|(?:você|decisões|decisão|agentes estão|nada pendente|ao vivo agora|semana anterior|Buscar ou filtrar|Precisa de você|Agentes trabalhando|Tudo em dia|em 1 projeto|Legenda das cores|Mais recentes|Passe o mouse))(?:(?!\1).)*\1/;
+  /(["'`])(?:(?!\1).)*(?:[ãõçáéêíóúÃÕÇÁÉÊÍÓÚ]|(?:você|decisões|decisão|agentes estão|nada pendente|ao vivo agora|semana anterior|Buscar ou filtrar|Buscar pessoa|Buscar em |Precisa de você|Agentes trabalhando|Tudo em dia|em 1 projeto|Legenda das cores|Mais recentes|Passe o mouse|Filtros|Limpar|Ordem:|Sem sprint|selecionado|Nenhuma pessoa))(?:(?!\1).)*\1/;
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {

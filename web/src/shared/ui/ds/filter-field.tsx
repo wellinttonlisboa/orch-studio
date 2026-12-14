@@ -88,20 +88,20 @@ export function FilterField({
       <span className="text-faint" aria-hidden>
         <DsIcon name="search" size={15} />
       </span>
-      {tokens.map((t) => (
+      {tokens.map((token) => (
         <span
-          key={t.id}
+          key={token.id}
           className="inline-flex h-6 max-w-[180px] items-center gap-1 rounded-[7px] border border-line-2 bg-raised px-2 text-xs font-medium text-text-2"
-          title={t.label}
+          title={token.label}
         >
-          <span className="truncate">{t.label}</span>
+          <span className="truncate">{token.label}</span>
           <button
             type="button"
             className="grid size-[18px] place-items-center rounded-[5px] text-muted hover:bg-white/[0.08] hover:text-text"
-            aria-label={`Remover filtro ${t.label}`}
+            aria-label={t("ui.filter.remove", { label: token.label })}
             onClick={(e) => {
               e.stopPropagation();
-              t.onRemove();
+              token.onRemove();
             }}
           >
             <DsIcon name="x" size={11} />
@@ -116,7 +116,7 @@ export function FilterField({
         className="color-scheme-dark h-7 min-w-12 flex-1 border-0 bg-transparent text-[13px] text-text outline-none placeholder:text-faint"
         value={value}
         onChange={(e) => onValue(e.target.value)}
-        placeholder={tokens.length ? "Buscar…" : placeholder}
+        placeholder={tokens.length ? t("ui.search") : placeholder}
         aria-label={label}
       />
       <span className="min-w-5 rounded-md border border-line-2 px-1 text-center text-xs text-faint" aria-hidden>
@@ -134,7 +134,7 @@ export function FilterField({
         onClick={toggle}
       >
         <DsIcon name="filters" size={15} />
-        <span className="max-[520px]:hidden">Filtros</span>
+        <span className="max-[520px]:hidden">{t("ui.filters")}</span>
         {active > 0 && (
           <span className="inline-grid min-w-[18px] place-items-center rounded-md border border-line-2 bg-panel px-1 text-xs font-semibold text-text">
             {active}
@@ -151,20 +151,20 @@ export function FilterField({
           aria-label={t("ui.filters")}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-text">Filtros</span>
+            <span className="text-sm font-semibold text-text">{t("ui.filters")}</span>
             <button
               type="button"
               className="rounded-md px-1 text-[12.5px] font-semibold text-muted hover:text-text disabled:opacity-45"
               disabled={!active}
               onClick={() => active && onClear()}
             >
-              Limpar
+              {t("ui.clear")}
             </button>
           </div>
           {sections.map((s) => (
             <div key={s.id} className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold tracking-wide text-faint uppercase" id={`ff-l-${s.id}`}>
-                {s.title}
+                {loc(s.title)}
               </span>
               <div className="flex flex-wrap gap-1" role="radiogroup" aria-labelledby={`ff-l-${s.id}`}>
                 {s.options.map((o) => {
@@ -192,7 +192,7 @@ export function FilterField({
           {people && (
             <PeopleCombo
               id={people.id}
-              title={people.title}
+              title={loc(people.title)}
               people={people.people}
               selected={people.selected}
               onChange={people.onChange}
