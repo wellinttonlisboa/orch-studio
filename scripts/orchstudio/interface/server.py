@@ -1663,10 +1663,11 @@ def serve(
 
     write_secret_file(studio.home / "studio-token", studio.token)
     httpd = None
+    uvicorn_listener: socket.socket | None = None
     if use_legacy:
         httpd = _bind(studio, port, tries=tries)
     else:
-        _reserve_port(studio, port, tries)
+        uvicorn_listener = _listen_for_uvicorn(studio, port, tries)
     port = studio.port
     url = f"http://127.0.0.1:{port}/" + (f"p/{opened.id}" if opened else "") + f"#token={studio.token}"
     print(f"Orch Studio {VERSION} at http://127.0.0.1:{port}/  (Ctrl+C to stop)", flush=True)
@@ -1688,13 +1689,18 @@ def serve(
                 log_level="warning",
                 access_log=False,
             )
-            uvicorn.Server(config).run()
+            uvicorn.Server(config).run(sockets=[uvicorn_listener])
     except KeyboardInterrupt:
         print("\nOrch Studio stopped")
     finally:
         studio.terminals.close_all()
         if httpd is not None:
             httpd.server_close()
+        if uvicorn_listener is not None:
+            try:
+                uvicorn_listener.close()
+            except OSError:
+                pass
     return 0
 
 
@@ -1703,19 +1709,22 @@ def _hosts(studio: Studio) -> set[str]:
     return {f"127.0.0.1:{studio.port}", f"localhost:{studio.port}"}
 
 
-def _reserve_port(studio: Studio, port: int, tries: int) -> int:
-    """Pick the first free TCP port from `port` on (for uvicorn before printing the URL)."""
+def _listen_for_uvicorn(studio: Studio, port: int, tries: int) -> socket.socket:
+    """Listen on the first free port before `open:` is printed (desktop WKWebView must connect immediately)."""
+    last_error: OSError | None = None
     for candidate in range(port, port + tries):
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-                sock.bind(("127.0.0.1", candidate))
-        except OSError:
-            if candidate == port + tries - 1:
-                raise
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind(("127.0.0.1", candidate))
+            sock.listen(128)
+        except OSError as error:
+            last_error = error
+            sock.close()
             continue
         studio.port = candidate
-        return candidate
-    raise OSError(f"no free port from {port}")
+        return sock
+    raise last_error or OSError(f"no free port from {port}")
 
 
 def _bind(studio: Studio, port: int, tries: int) -> StudioHTTPServer:

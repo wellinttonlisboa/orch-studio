@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private var log = ""
     private var quitting = false
     private var activity: NSObjectProtocol?   // keeps macOS from napping the app while agents run in the background
+    private var connectionRetryURL: URL?
+    private var connectionRetryDeadline: Date?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
@@ -69,8 +71,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         parts.percentEncodedQuery = split.count > 1 ? split[1] : nil
         if let target = parts.url {
             wanted = nil
-            web.load(URLRequest(url: target))
+            loadStudioPage(target)
         }
+    }
+
+    private func loadStudioPage(_ url: URL) {
+        connectionRetryURL = url
+        connectionRetryDeadline = Date().addingTimeInterval(20)
+        web.load(URLRequest(url: url))
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -89,6 +97,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         studio = nil
         pending = ""
         log = ""
+        connectionRetryURL = nil
+        connectionRetryDeadline = nil
         web.loadHTMLString(page(title: DesktopI18n.t("desktop.shell.opening"), body: "<div class=\"spin\"></div>"), baseURL: nil)
         guard let path = Bundle.main.path(forResource: "launch", ofType: "json"),
               let data = FileManager.default.contents(atPath: path),
@@ -133,7 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             pending = String(pending[pending.index(after: newline)...])
             if studio == nil, line.hasPrefix("open: "), let url = URL(string: String(line.dropFirst(6))) {
                 studio = url
-                if let path = wanted { show(path, on: url) } else { web.load(URLRequest(url: url)) }
+                if let path = wanted { show(path, on: url) } else { loadStudioPage(url) }
             }
         }
     }
@@ -188,6 +198,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     // MARK: navigation: the studio stays in the window, every other link opens in the browser
+
+    private func isConnectionError(_ error: NSError) -> Bool {
+        guard error.domain == NSURLErrorDomain else { return false }
+        switch error.code {
+        case NSURLErrorCannotConnectToHost, NSURLErrorNetworkConnectionLost, NSURLErrorTimedOut:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func handleLoadFailure(_ error: NSError) {
+        if error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled { return }
+        guard studio != nil else { return }
+        if isConnectionError(error), let url = connectionRetryURL, let deadline = connectionRetryDeadline,
+           Date() < deadline {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self = self, self.studio != nil else { return }
+                self.web.load(URLRequest(url: url))
+            }
+            return
+        }
+        let message = isConnectionError(error)
+            ? DesktopI18n.t("desktop.error.connection.timeout")
+            : DesktopI18n.t("desktop.error.load.failed", ["error": error.localizedDescription])
+        fail(message, detail: log)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        connectionRetryURL = nil
+        connectionRetryDeadline = nil
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+                 withError error: Error) {
+        handleLoadFailure(error as NSError)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        handleLoadFailure(error as NSError)
+    }
 
     private func isStudio(_ url: URL) -> Bool {
         guard let studio = studio else { return false }

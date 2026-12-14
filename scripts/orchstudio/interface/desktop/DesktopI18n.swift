@@ -34,6 +34,16 @@ enum DesktopI18n {
       .en: "Orch Studio stopped (exit code {code}).",
       .es: "Orch Studio se detuvo (código {code}).",
     ],
+    "desktop.error.load.failed": [
+      .pt: "Não foi possível abrir o Orch Studio: {error}",
+      .en: "Could not open Orch Studio: {error}",
+      .es: "No fue posible abrir Orch Studio: {error}",
+    ],
+    "desktop.error.connection.timeout": [
+      .pt: "O servidor não respondeu a tempo. Verifique o log abaixo.",
+      .en: "The server did not respond in time. Check the log below.",
+      .es: "El servidor no respondió a tiempo. Revise el registro abajo.",
+    ],
     "desktop.dialog.ok": [.pt: "OK", .en: "OK", .es: "OK"],
     "desktop.dialog.cancel": [.pt: "Cancelar", .en: "Cancel", .es: "Cancelar"],
     "desktop.menu.app.about": [
