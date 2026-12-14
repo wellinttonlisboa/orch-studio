@@ -19,6 +19,14 @@ import { InlineMarkdown, Markdown, markdownHtml } from "./common.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 import { href, Link, navigate, useRoute } from "../router/index.ts";
+import {
+  chevronRotClassName,
+  reviewBodyClassName,
+  reviewItemClassName,
+  reviewListClassName,
+  reviewToggleClassName,
+  wizardAnswerClassName,
+} from "../../shared/ui/ds/refine-flow.tsx";
 
 // ------------------------------------------------------------------------------------------- references
 
@@ -249,9 +257,9 @@ export function Item({
   children: ReactNode;
 }) {
   return (
-    <div className={`review-item ${open ? "open" : ""}`}>
-      <button className="review-toggle" onClick={onToggle} aria-expanded={open}>
-        <Icon name="chevron" size={13} className={open ? "rot" : undefined} />
+    <div className={reviewItemClassName()}>
+      <button type="button" className={reviewToggleClassName()} onClick={onToggle} aria-expanded={open}>
+        <Icon name="chevron" size={13} className={chevronRotClassName(open)} />
         <span>{title}</span>
         {count != null && (
           <span className="text-faint" style={{ marginLeft: "auto", fontSize: 12 }}>
@@ -259,7 +267,7 @@ export function Item({
           </span>
         )}
       </button>
-      {open && <div className="review-body">{children}</div>}
+      {open && <div className={reviewBodyClassName()}>{children}</div>}
     </div>
   );
 }
@@ -268,16 +276,12 @@ export function Item({
 export function AnswerCard({ answer, onChange, busy }: { answer: string; onChange?: () => void; busy?: boolean }) {
   const a = splitAnswer(answer);
   return (
-    <div className="wizard-answer">
+    <div className={wizardAnswerClassName()}>
       <Icon name="check" size={14} />
-      <div className="flex flex-col gap-2.5" style={{ gap: 4, flex: 1, minWidth: 0 }}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-[12.5px] text-faint">{tr("ui.your.answer")}</span>
         <Markdown text={a.text} />
-        {(a.by || a.day) && (
-          <span className="text-faint" style={{ fontSize: 11.5 }}>
-            {[a.by, a.day].filter(Boolean).join(" · ")}
-          </span>
-        )}
+        {(a.by || a.day) && <span className="text-xs text-faint">{[a.by, a.day].filter(Boolean).join(" · ")}</span>}
       </div>
       {onChange && (
         <button
@@ -690,8 +694,8 @@ export function DocSections({
     }
   }, [focus, doc.name]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className="card flex flex-col gap-2.5 review-list">
-      <header className="flex flex-wrap items-center gap-2.5" style={{ padding: "14px 18px", gap: 8 }}>
+    <section className={reviewListClassName("card flex flex-col gap-2.5")}>
+      <header className="flex flex-wrap items-center gap-2 px-[18px] py-3.5">
         <h3>{title}</h3>
         <span className={`chip ${doc.status === "approved" ? "text-ok-ink" : "text-you-ink"}`}>
           {doc.status === "approved" ? tr("ui.approved.2") : tr("ui.draft")}
@@ -788,7 +792,7 @@ export function CriterionGist({ id, text, gist }: { id: string; text: string; gi
       aria-expanded={open}
     >
       <span className="gist-text">{open ? <ScenarioLines text={text} /> : <InlineMarkdown text={gist} />}</span>
-      <Icon name="chevron" size={12} className={open ? "rot" : undefined} />
+      <Icon name="chevron" size={12} className={chevronRotClassName(open)} />
       <span className="sr-only">{id}</span>
     </button>
   );

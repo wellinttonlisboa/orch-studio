@@ -5,6 +5,7 @@ import { t } from "../i18n/index.ts";
 import type { ReactNode } from "react";
 import type { CardDetail } from "../../domain/card.ts";
 import { useStudio, useStudioState } from "../context.tsx";
+import { nextStepClassName, nextStepIconClassName } from "../../shared/ui/ds/refine-flow.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 
 export interface Next {
@@ -27,11 +28,11 @@ export function NextStep({ pid, card, next }: { pid: string; card: CardDetail; n
       </button>
     ) : null);
   return (
-    <section className={`next-step ${next.tone}`}>
-      <span className="next-icon">
+    <section className={nextStepClassName(next.tone)}>
+      <span className={nextStepIconClassName(next.tone)}>
         <Icon name={next.icon} size={16} className={next.icon === "spinner" ? "animate-spin" : undefined} />
       </span>
-      <div className="flex flex-col gap-2.5" style={{ gap: 3, flex: 1, minWidth: 0 }}>
+      <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
         <span className="text-[12.5px] text-faint">{t("ui.next.step")}</span>
         <h2 style={{ fontSize: 17 }}>{next.title}</h2>
         <span className="text-muted" style={{ fontSize: 13 }}>

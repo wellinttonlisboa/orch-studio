@@ -10,6 +10,7 @@ import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { EmptyState } from "../../shared/ui/ds/empty-state.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { refineWizardBarClassName, refineWizardBarFillClassName } from "../../shared/ui/ds/refine-flow.tsx";
 import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
@@ -306,10 +307,10 @@ function AdrInterview({
         </>
       }
     >
-      <div className="flex flex-col gap-2.5" style={{ gap: 14 }}>
+      <div className="flex flex-col gap-3.5">
         <TypeSwitch type="adr" onType={onType} />
-        <div className="wizard-bar">
-          <span style={{ width: `${(step / questions.length) * 100}%` }} />
+        <div className={refineWizardBarClassName("mx-0")}>
+          <span className={refineWizardBarFillClassName()} style={{ width: `${(step / questions.length) * 100}%` }} />
         </div>
         {q ? (
           <Field label={t(q.ask)}>
