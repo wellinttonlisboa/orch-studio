@@ -16,7 +16,10 @@ export function updateVersionPillClassName(className?: string) {
 }
 
 export function updateNotesListClassName(className?: string) {
-  return cn("mt-1.5 flex max-h-[180px] min-w-0 flex-col gap-1 overflow-auto text-[12.5px] text-text-2", className);
+  return cn(
+    "m-0 mt-1.5 flex max-h-[180px] min-w-0 list-none flex-col gap-1 overflow-auto p-0 text-[12.5px] text-text-2",
+    className,
+  );
 }
 
 export function updateNotesItemClassName(className?: string) {
