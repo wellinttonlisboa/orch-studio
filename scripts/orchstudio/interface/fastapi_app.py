@@ -15,7 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .. import VERSION
 from ..infrastructure.live_feed import LiveFeed
 from .api_auth import _hosts, authorize, device_cookie_secure, forbidden_body
-from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error
+from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error, request_lang
 from .device_auth import COOKIE_NAME, SESSION_SECONDS
 from .schemas_api import (
     AttentionResponse,
@@ -144,7 +144,9 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_notifications_read(body: NotificationsReadBody, request: Request):
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, "/api/notifications/read", body.model_dump(exclude_none=True), ""),
+            lambda: dispatch_post(
+                studio, "/api/notifications/read", body.model_dump(exclude_none=True), request_lang(studio)
+            ),
         )
         return JSONResponse(content=data, status_code=status)
 
@@ -163,7 +165,7 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_relocate(pid: str, body: RelocateBody, request: Request):
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, f"/api/projects/{pid}/relocate", body.model_dump(), ""),
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/relocate", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
 
@@ -210,7 +212,9 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_pairing_start(body: PairingStartBody, request: Request):
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, "/api/pairing/start", body.model_dump(exclude_none=True), ""),
+            lambda: dispatch_post(
+                studio, "/api/pairing/start", body.model_dump(exclude_none=True), request_lang(studio)
+            ),
         )
         return JSONResponse(content=data, status_code=status)
 
@@ -226,7 +230,9 @@ def create_app(studio: Studio) -> FastAPI:
         },
     )
     async def api_pairing_claim(body: PairingClaimBody, request: Request):
-        status, data = guarded(studio, lambda: dispatch_post(studio, "/api/pairing/claim", body.model_dump(), ""))
+        status, data = guarded(
+            studio, lambda: dispatch_post(studio, "/api/pairing/claim", body.model_dump(), request_lang(studio))
+        )
         if isinstance(data, dict) and "_deviceToken" in data:
             return _json_device_cookie(data, status, request)
         return JSONResponse(content=data, status_code=status)
@@ -250,7 +256,7 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_devices_revoke(body: DeviceRevokeBody, request: Request):
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, "/api/devices/revoke", body.model_dump(), ""),
+            lambda: dispatch_post(studio, "/api/devices/revoke", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
 
@@ -273,7 +279,7 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_push_subscribe(body: PushSubscribeBody, request: Request):
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, "/api/push/subscribe", body.model_dump(), ""),
+            lambda: dispatch_post(studio, "/api/push/subscribe", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
 
@@ -286,7 +292,7 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_push_unsubscribe(body: PushUnsubscribeBody, request: Request):
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, "/api/push/unsubscribe", body.model_dump(), ""),
+            lambda: dispatch_post(studio, "/api/push/unsubscribe", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
 
@@ -314,7 +320,7 @@ def create_app(studio: Studio) -> FastAPI:
                 studio,
                 f"/api/{path}",
                 body if isinstance(body, dict) else {},
-                getattr(studio._local, "lang", "") or "",
+                request_lang(studio),
             ),
         )
         if isinstance(data, dict) and "_deviceToken" in data:

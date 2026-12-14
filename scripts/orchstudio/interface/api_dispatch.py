@@ -17,8 +17,16 @@ def dispatch_get(studio: Studio, path: str, query: dict[str, str]) -> Any:
     return studio.get(path, query)
 
 
-def dispatch_post(studio: Studio, path: str, body: dict[str, Any], lang: str = "") -> Any:
-    studio._local.lang = (lang or "")[:2]
+def request_lang(studio: Studio) -> str:
+    """Language from middleware (`X-Orch-Lang`) for this API request."""
+    return str(getattr(studio._local, "lang", "") or "")[:2]
+
+
+def dispatch_post(studio: Studio, path: str, body: dict[str, Any], lang: str | None = None) -> Any:
+    if lang is None or lang == "":
+        studio._local.lang = request_lang(studio)
+    else:
+        studio._local.lang = lang[:2]
     return studio.post(path, body if isinstance(body, dict) else {})
 
 
