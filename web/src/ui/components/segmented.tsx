@@ -1,6 +1,11 @@
 // One segmented control for the whole studio: views (Grade/Lista), filters (Todas/Abertas), tabs (Arquivos/Git),
 // choices (Só para mim/Time). Same look, hover, icons and hints everywhere; tabs or radio buttons for screen readers.
 import type { CSSProperties, ReactNode } from "react";
+import {
+  segmentedItemClassName,
+  segmentedRootClassName,
+  type SegmentedSize,
+} from "../../shared/ui/ds/segmented-control.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 
 export interface SegmentOption<T extends string> {
@@ -29,13 +34,13 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
   label?: string;
   tabs?: boolean; // role tablist/tab (switches a view); otherwise radiogroup/radio (a choice)
-  size?: "sm" | "md" | "lg";
+  size?: SegmentedSize;
   className?: string;
   style?: CSSProperties;
 }) {
   return (
     <div
-      className={`segmented ${size} ${className ?? ""}`}
+      className={segmentedRootClassName(size, className)}
       role={tabs ? "tablist" : "radiogroup"}
       aria-label={label}
       style={style}
@@ -49,7 +54,7 @@ export function Segmented<T extends string>({
             role={tabs ? "tab" : "radio"}
             disabled={o.disabled}
             {...(tabs ? { "aria-selected": on } : { "aria-checked": on })}
-            className={`${on ? "on" : ""} ${o.className ?? ""}`}
+            className={segmentedItemClassName(on, size, o.className)}
             onClick={() => {
               if (!on) onChange(o.value);
             }}
