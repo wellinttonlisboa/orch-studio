@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .. import VERSION
 from ..infrastructure.live_feed import LiveFeed
 from .api_auth import _hosts, authorize, device_cookie_secure, forbidden_body
+from .request_context import request_scope
 from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error, request_lang
 from .device_auth import COOKIE_NAME, SESSION_SECONDS
 from .schemas_api import (
@@ -93,29 +94,31 @@ def create_app(studio: Studio) -> FastAPI:
     async def enforce_host(request: Request, call_next):
         path = request.url.path.rstrip("/") or "/"
         if request.url.path.startswith("/api/"):
-            studio._local.lang = str(request.headers.get("x-orch-lang") or "").lower()[:2]
-            studio._local.peer = _peer(request)
-            studio._local.forwarded = request.headers.get("x-forwarded-for")
-            studio._local.cookie = request.headers.get("cookie")
+            lang = str(request.headers.get("x-orch-lang") or "").lower()[:2]
+            peer = _peer(request)
+            forwarded = request.headers.get("x-forwarded-for")
+            cookie = request.headers.get("cookie")
             if path == "/api/pairing/claim" and request.method == "POST":
-                return await call_next(request)
+                with request_scope(lang=lang, peer=peer, forwarded=forwarded, cookie=cookie, auth=None):
+                    return await call_next(request)
             if path == "/api/push/vapid-public" and request.method == "GET":
-                return await call_next(request)
+                with request_scope(lang=lang, peer=peer, forwarded=forwarded, cookie=cookie, auth=None):
+                    return await call_next(request)
             mode = authorize(
                 studio,
                 method=request.method,
                 path=request.url.path,
                 host_header=request.headers.get("host", ""),
-                peer=_peer(request),
-                forwarded=request.headers.get("x-forwarded-for"),
+                peer=peer,
+                forwarded=forwarded,
                 token_header=request.headers.get("x-orch-token"),
                 query_token=request.query_params.get("token"),
-                cookie_header=request.headers.get("cookie"),
+                cookie_header=cookie,
             )
             if mode is None:
                 return JSONResponse(forbidden_body(), status_code=HTTPStatus.FORBIDDEN)
-            studio._local.auth = mode
-            return await call_next(request)
+            with request_scope(lang=lang, peer=peer, forwarded=forwarded, cookie=cookie, auth=mode):
+                return await call_next(request)
         if request.headers.get("host", "") not in _hosts(studio):
             return Response("forbidden", status_code=HTTPStatus.FORBIDDEN)
         return await call_next(request)

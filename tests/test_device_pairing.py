@@ -1,11 +1,16 @@
 """Device pairing and remote API auth (httpOnly per-device cookie)."""
 
+import asyncio
 import socket
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
+
+from httpx import ASGITransport, AsyncClient
 
 from fastapi.testclient import TestClient
 
@@ -17,6 +22,7 @@ from orchstudio.interface.api_auth import authorize, client_host
 from orchstudio.interface.api_dispatch import request_lang
 from orchstudio.interface.device_auth import COOKIE_NAME, PAIRING_MAX_FAILED_ATTEMPTS, DeviceAuthStore
 from orchstudio.interface.fastapi_app import create_app
+from orchstudio.interface.request_context import set_revoke_auth_barrier
 from orchstudio.interface.server import Studio
 from sprint_fixture import analyzed, open_sprint
 from test_cli import Repo
@@ -171,6 +177,49 @@ class DevicePairingTest(unittest.TestCase):
         self.assertEqual(ok.status_code, 200)
         blocked = self.client.get("/api/session", headers=remote)
         self.assertEqual(blocked.status_code, 403)
+
+    def test_concurrent_studio_request_does_not_widen_device_revoke(self):
+        """Concurrent asyncio tasks must not share per-request auth on one event-loop thread."""
+        _device_a, remote_a = self._pair_device("Phone A")
+        device_b, remote_b = self._pair_device("Phone B")
+        device_at_barrier = threading.Event()
+        host = f"127.0.0.1:{self.port}"
+
+        def barrier() -> None:
+            device_at_barrier.set()
+            # While this worker sleeps, the studio list request runs on the event loop and may
+            # set auth=studio; revoke must still see auth=device in this task afterward.
+            time.sleep(0.35)
+
+        set_revoke_auth_barrier(barrier)
+        try:
+            transport = ASGITransport(app=create_app(self.studio))
+
+            async def run_race() -> tuple[object, object]:
+                async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+
+                    async def async_revoke():
+                        return await client.post(
+                            "/api/devices/revoke",
+                            headers={**remote_a, "Host": host},
+                            json={"deviceId": device_b["id"]},
+                        )
+
+                    async def async_studio():
+                        assert await asyncio.to_thread(device_at_barrier.wait, 5)
+                        return await client.get("/api/devices", headers={**self.local_headers, "Host": host})
+
+                    return await asyncio.gather(async_revoke(), async_studio())
+
+            revoke_res, list_res = asyncio.run(run_race())
+            self.assertEqual(list_res.status_code, 200)
+            self.assertEqual(revoke_res.status_code, 400)
+            self.assertEqual(revoke_res.json()["error"]["code"], "device.revoke_forbidden")
+        finally:
+            set_revoke_auth_barrier(None)
+
+        still_ok = self.client.get("/api/session", headers=remote_b)
+        self.assertEqual(still_ok.status_code, 200)
 
     def test_remote_cannot_start_pairing(self):
         res = self.client.post("/api/pairing/start", headers=self.remote_headers, json={})
