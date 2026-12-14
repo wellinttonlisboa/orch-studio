@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-import secrets
 import time
 from http import HTTPStatus
 
@@ -15,7 +14,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .. import VERSION
 from ..infrastructure.live_feed import LiveFeed
+from .api_auth import _hosts, authorize, forbidden_body
 from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error
+from .device_auth import COOKIE_NAME, SESSION_SECONDS
 from .schemas_api import (
     AttentionResponse,
     CommandPaletteResponse,
@@ -29,16 +30,41 @@ from .schemas_api import (
 from .server import WEB_DIR, Studio
 
 
-def _hosts(studio: Studio) -> set[str]:
-    return {f"127.0.0.1:{studio.port}", f"localhost:{studio.port}"}
+def _peer(request: Request) -> str | None:
+    return request.client.host if request.client else None
 
 
-def _trusted(studio: Studio, request: Request) -> bool:
-    host = request.headers.get("host", "")
-    if host not in _hosts(studio):
-        return False
-    token = request.headers.get("x-orch-token") or request.query_params.get("token", "")
-    return secrets.compare_digest(str(token), studio.token)
+def _authorized(studio: Studio, request: Request) -> bool:
+    return (
+        authorize(
+            studio,
+            method=request.method,
+            path=request.url.path,
+            host_header=request.headers.get("host", ""),
+            peer=_peer(request),
+            forwarded=request.headers.get("x-forwarded-for"),
+            token_header=request.headers.get("x-orch-token"),
+            query_token=request.query_params.get("token"),
+            cookie_header=request.headers.get("cookie"),
+        )
+        is not None
+    )
+
+
+def _json_device_cookie(data: dict, status: int) -> JSONResponse:
+    payload = dict(data)
+    token = payload.pop("_deviceToken", None)
+    resp = JSONResponse(content=payload, status_code=status, media_type="application/json")
+    if token:
+        resp.set_cookie(
+            COOKIE_NAME,
+            str(token),
+            httponly=True,
+            max_age=SESSION_SECONDS,
+            samesite="lax",
+            path="/",
+        )
+    return resp
 
 
 def _static_types() -> dict[str, str]:
@@ -66,7 +92,12 @@ def create_app(studio: Studio) -> FastAPI:
 
     @app.middleware("http")
     async def enforce_host(request: Request, call_next):
+        path = request.url.path.rstrip("/") or "/"
         if request.url.path.startswith("/api/"):
+            if path == "/api/pairing/claim" and request.method == "POST":
+                return await call_next(request)
+            if not _authorized(studio, request):
+                return JSONResponse(forbidden_body(), status_code=HTTPStatus.FORBIDDEN)
             return await call_next(request)
         if request.headers.get("host", "") not in _hosts(studio):
             return Response("forbidden", status_code=HTTPStatus.FORBIDDEN)
@@ -74,29 +105,21 @@ def create_app(studio: Studio) -> FastAPI:
 
     @app.get("/api/session", response_model=SessionOut, tags=["studio"])
     async def api_session(request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         status, data = guarded(studio, lambda: dispatch_get(studio, "/api/session", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/attention", response_model=AttentionResponse, tags=["studio"])
     async def api_attention(request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         status, data = guarded(studio, lambda: dispatch_get(studio, "/api/attention", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/notifications", response_model=NotificationsResponse, tags=["studio"])
     async def api_notifications(request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         status, data = guarded(studio, lambda: dispatch_get(studio, "/api/notifications", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.post("/api/notifications/read", response_model=NotificationsResponse, tags=["studio"])
     async def api_notifications_read(body: NotificationsReadBody, request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         status, data = guarded(
             studio,
             lambda: dispatch_post(studio, "/api/notifications/read", body.model_dump(exclude_none=True), ""),
@@ -105,23 +128,17 @@ def create_app(studio: Studio) -> FastAPI:
 
     @app.get("/api/command-palette", response_model=CommandPaletteResponse, tags=["studio"])
     async def api_command_palette(request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         q = {k: request.query_params.get(k, "") for k in ("q", "pid")}
         status, data = guarded(studio, lambda: dispatch_get(studio, "/api/command-palette", q))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/locate", response_model=LocateResponse, tags=["projects"])
     async def api_locate(pid: str, request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         status, data = guarded(studio, lambda: dispatch_get(studio, f"/api/projects/{pid}/locate", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.post("/api/projects/{pid}/relocate", tags=["projects"])
     async def api_relocate(pid: str, body: RelocateBody, request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         status, data = guarded(
             studio,
             lambda: dispatch_post(studio, f"/api/projects/{pid}/relocate", body.model_dump(), ""),
@@ -130,15 +147,11 @@ def create_app(studio: Studio) -> FastAPI:
 
     @app.get("/api/projects/{pid}/cards/{card}/live", response_model=LiveFeedOut, tags=["cards"])
     async def api_card_live(pid: str, card: str, request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         status, data = guarded(studio, lambda: dispatch_get(studio, f"/api/projects/{pid}/cards/{card}/live", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/stream")
     async def project_stream(pid: str, request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         card = request.query_params.get("card")
         try:
             c = studio.container(pid)
@@ -168,8 +181,6 @@ def create_app(studio: Studio) -> FastAPI:
 
     @app.get("/api/{path:path}")
     async def api_get(path: str, request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         if re.fullmatch(r"projects/[^/]+/stream", path):
             raise StarletteHTTPException(HTTPStatus.NOT_FOUND)
         query = {k: request.query_params[k] for k in request.query_params}
@@ -178,8 +189,6 @@ def create_app(studio: Studio) -> FastAPI:
 
     @app.post("/api/{path:path}")
     async def api_post(path: str, request: Request):
-        if not _trusted(studio, request):
-            return JSONResponse({"error": "missing or wrong token"}, status_code=HTTPStatus.FORBIDDEN)
         length = min(int(request.headers.get("content-length") or 0), 30_000_000)
         raw = await request.body()
         if length and len(raw) > length:
@@ -193,6 +202,8 @@ def create_app(studio: Studio) -> FastAPI:
             studio,
             lambda: dispatch_post(studio, f"/api/{path}", body if isinstance(body, dict) else {}, lang),
         )
+        if isinstance(data, dict) and "_deviceToken" in data:
+            return _json_device_cookie(data, status)
         return JSONResponse(content=data, status_code=status, media_type="application/json")
 
     @app.get("/{full_path:path}")

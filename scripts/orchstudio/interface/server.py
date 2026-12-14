@@ -395,6 +395,11 @@ class Studio:
         parts = [unquote(p) for p in path.strip("/").split("/")][1:]  # after "api"
         if parts == ["session"]:
             return {"version": VERSION, "port": self.port, "editor": self.env.get("ORCH_EDITOR", "")}
+        if parts == ["devices"]:
+            from .device_auth import DeviceAuthStore, device_view
+
+            store = DeviceAuthStore(self.home / "orch.db")
+            return {"devices": [device_view(d) for d in store.list_devices()]}
         if parts == ["attention"]:
             from .attention import attention_view
 
@@ -524,6 +529,29 @@ class Studio:
 
     def post(self, path: str, body: dict) -> object:
         parts = [unquote(p) for p in path.strip("/").split("/")][1:]
+        if parts == ["pairing", "start"]:
+            from .device_auth import DeviceAuthStore, pairing_view
+
+            public_host = str(body.get("publicHost") or body.get("host") or self.env.get("ORCH_PUBLIC_HOST") or "")
+            store = DeviceAuthStore(self.home / "orch.db")
+            challenge = store.start_pairing(public_host, self.port)
+            return pairing_view(challenge)
+        if parts == ["pairing", "claim"]:
+            from .device_auth import DeviceAuthStore, device_view
+
+            store = DeviceAuthStore(self.home / "orch.db")
+            token, session = store.claim_pairing(
+                str(body.get("pairingId") or ""),
+                str(body.get("code") or ""),
+                str(body.get("label") or ""),
+            )
+            return {"device": device_view(session), "_deviceToken": token}
+        if parts == ["devices", "revoke"]:
+            from .device_auth import DeviceAuthStore
+
+            store = DeviceAuthStore(self.home / "orch.db")
+            store.revoke_device(str(body.get("deviceId") or ""))
+            return {"ok": True}
         if parts == ["projects"]:
             me = self._me()
             return self.project_view(
@@ -1311,14 +1339,44 @@ def make_handler(studio: Studio):
             self.end_headers()
             self.wfile.write(body)
 
-        def _json(self, status: int, data) -> None:
-            self._send(status, json.dumps(data, ensure_ascii=False, default=str).encode(), "application/json")
+        def _json(self, status: int, data, extra: dict | None = None) -> None:
+            payload = data
+            headers = dict(extra or {})
+            if isinstance(data, dict) and "_deviceToken" in data:
+                from .device_auth import COOKIE_NAME, SESSION_SECONDS
+
+                token = data["_deviceToken"]
+                payload = {k: v for k, v in data.items() if k != "_deviceToken"}
+                headers["Set-Cookie"] = (
+                    f"{COOKIE_NAME}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_SECONDS}"
+                )
+            self._send(
+                status,
+                json.dumps(payload, ensure_ascii=False, default=str).encode(),
+                "application/json",
+                headers or None,
+            )
 
         def _trusted(self, query: dict) -> bool:
-            if self.headers.get("Host", "") not in _hosts(studio):
-                return False
-            token = self.headers.get("X-Orch-Token") or query.get("token", "")
-            return secrets.compare_digest(str(token), studio.token)
+            from .api_auth import authorize
+
+            path, _ = self._query()
+            if path.rstrip("/") == "/api/pairing/claim" and self.command == "POST":
+                return True
+            return (
+                authorize(
+                    studio,
+                    method=self.command,
+                    path=path,
+                    host_header=self.headers.get("Host", ""),
+                    peer=self.client_address[0],
+                    forwarded=self.headers.get("X-Forwarded-For"),
+                    token_header=self.headers.get("X-Orch-Token"),
+                    query_token=query.get("token"),
+                    cookie_header=self.headers.get("Cookie"),
+                )
+                is not None
+            )
 
         def _query(self) -> tuple[str, dict]:
             url = urlparse(self.path)
@@ -1338,7 +1396,9 @@ def make_handler(studio: Studio):
             path, query = self._query()
             if path.startswith("/api/"):
                 if not self._trusted(query):
-                    return self._json(HTTPStatus.FORBIDDEN, {"error": "missing or wrong token"})
+                    from .api_auth import forbidden_body
+
+                    return self._json(HTTPStatus.FORBIDDEN, forbidden_body())
                 stream = re.match(r"^/api/projects/([^/]+)/stream$", path)
                 if stream:
                     return self._stream(stream.group(1), query.get("card"))
@@ -1350,7 +1410,9 @@ def make_handler(studio: Studio):
         def do_POST(self):
             path, query = self._query()
             if not path.startswith("/api/") or not self._trusted(query):
-                return self._json(HTTPStatus.FORBIDDEN, {"error": "missing or wrong token"})
+                from .api_auth import forbidden_body
+
+                return self._json(HTTPStatus.FORBIDDEN, forbidden_body())
             length = min(int(self.headers.get("Content-Length") or 0), 30_000_000)
             try:
                 body = json.loads(self.rfile.read(length) or b"{}")

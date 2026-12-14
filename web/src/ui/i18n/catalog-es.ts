@@ -1,8 +1,13 @@
 /** Auto-generated UI message catalog (catalogEs). */
 export const catalogEs = {
+  "api.error.auth.required": "Inicia sesión en este dispositivo o abre Orch Studio en la máquina donde corre orch serve",
   "api.error.generic": "Algo salió mal",
   "api.error.internal": "Error interno",
   "api.error.not_found": "No encontrado",
+  "device.not_found": "Dispositivo no encontrado",
+  "pairing.expired": "Este código de emparejamiento expiró. Genera uno nuevo en tu computadora.",
+  "pairing.invalid_code": "Código de emparejamiento inválido",
+  "pairing.unavailable": "No se pudo crear un código de emparejamiento. Inténtalo de nuevo.",
   "evidencias/tela-confirmacao.png": "evidencias/pantalla-confirmacion.png",
   "overlay.account.aria": "Cuenta",
   "overlay.account.profile": "Perfil",
