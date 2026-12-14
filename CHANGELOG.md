@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.14.1
+
+- The update notes list no longer shows list markers or extra indentation: the "and N more" line lines up with the note text.
+
 ## 2.14.0
 
 - The Terminal screen answers the shell's queries again: fish no longer waits 10 seconds for the device attributes reply, and typing is no longer held back by the terminal reads.

@@ -1,7 +1,7 @@
 {
   "name": "orch-studio",
   "private": true,
-  "version": "2.14.0",
+  "version": "2.14.1",
   "type": "module",
   "description": "Orch Studio: the browser app of orch serve, from the card to production",
   "scripts": {
