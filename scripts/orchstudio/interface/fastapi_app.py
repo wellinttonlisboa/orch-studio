@@ -14,7 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .. import VERSION
 from ..infrastructure.live_feed import LiveFeed
-from .api_auth import _hosts, authorize, forbidden_body
+from .api_auth import _hosts, authorize, device_cookie_secure, forbidden_body
 from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error
 from .device_auth import COOKIE_NAME, SESSION_SECONDS
 from .schemas_api import (
@@ -51,11 +51,16 @@ def _authorized(studio: Studio, request: Request) -> bool:
     )
 
 
-def _json_device_cookie(data: dict, status: int) -> JSONResponse:
+def _json_device_cookie(data: dict, status: int, request: Request) -> JSONResponse:
     payload = dict(data)
     token = payload.pop("_deviceToken", None)
     resp = JSONResponse(content=payload, status_code=status, media_type="application/json")
     if token:
+        secure = device_cookie_secure(
+            peer=_peer(request),
+            forwarded_proto=request.headers.get("x-forwarded-proto"),
+            scheme=request.url.scheme,
+        )
         resp.set_cookie(
             COOKIE_NAME,
             str(token),
@@ -63,6 +68,7 @@ def _json_device_cookie(data: dict, status: int) -> JSONResponse:
             max_age=SESSION_SECONDS,
             samesite="lax",
             path="/",
+            secure=secure,
         )
     return resp
 
@@ -198,12 +204,14 @@ def create_app(studio: Studio) -> FastAPI:
         except json.JSONDecodeError:
             return JSONResponse({"error": "invalid JSON"}, status_code=HTTPStatus.BAD_REQUEST)
         lang = str(request.headers.get("x-orch-lang") or "").lower()[:2]
+        studio._local.peer = _peer(request)
+        studio._local.forwarded = request.headers.get("x-forwarded-for")
         status, data = guarded(
             studio,
             lambda: dispatch_post(studio, f"/api/{path}", body if isinstance(body, dict) else {}, lang),
         )
         if isinstance(data, dict) and "_deviceToken" in data:
-            return _json_device_cookie(data, status)
+            return _json_device_cookie(data, status, request)
         return JSONResponse(content=data, status_code=status, media_type="application/json")
 
     @app.get("/{full_path:path}")

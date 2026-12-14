@@ -6,7 +6,10 @@ import hashlib
 import hmac
 import secrets
 import sqlite3
+import threading
+import time
 import uuid
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,9 +17,42 @@ from ..application.errors import CodedError
 from ..domain.timeutil import utc_now_iso
 
 PAIRING_TTL_SECONDS = 300
+PAIRING_MAX_FAILED_ATTEMPTS = 5
+PAIRING_CLAIM_FAILURES_PER_MINUTE = 60
 SESSION_DAYS = 30
 SESSION_SECONDS = SESSION_DAYS * 24 * 3600
 COOKIE_NAME = "orch_device"
+
+_pairing_fail_lock = threading.Lock()
+_pairing_failures: dict[str, list[float]] = defaultdict(list)
+
+
+def _prune_failures(now: float, window: float = 60.0) -> None:
+    cutoff = now - window
+    dead = [k for k, times in _pairing_failures.items() if not times or times[-1] < cutoff]
+    for k in dead:
+        _pairing_failures.pop(k, None)
+    for times in _pairing_failures.values():
+        while times and times[0] < cutoff:
+            times.pop(0)
+
+
+def check_pairing_claim_rate_limit(client_key: str) -> None:
+    key = (client_key or "").strip() or "unknown"
+    now = time.monotonic()
+    with _pairing_fail_lock:
+        _prune_failures(now)
+        times = _pairing_failures.get(key, [])
+        if len(times) >= PAIRING_CLAIM_FAILURES_PER_MINUTE:
+            raise CodedError("pairing.rate_limited")
+
+
+def record_pairing_claim_failure(client_key: str) -> None:
+    key = (client_key or "").strip() or "unknown"
+    now = time.monotonic()
+    with _pairing_fail_lock:
+        _prune_failures(now)
+        _pairing_failures[key].append(now)
 
 
 def _hash_secret(secret: str) -> str:
@@ -72,12 +108,11 @@ class DeviceSession:
 class DeviceAuthStore:
     def __init__(self, db_path: Path):
         self.db_path = db_path
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
     def _connect(self) -> sqlite3.Connection:
-        from ..infrastructure.migrations import configure_sqlite_connection, run_migrations
+        from ..infrastructure.migrations import configure_sqlite_connection
 
-        run_migrations(self.db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
         con = sqlite3.connect(self.db_path, timeout=10)
         con.row_factory = sqlite3.Row
         configure_sqlite_connection(con)
@@ -113,13 +148,18 @@ class DeviceAuthStore:
         qr = {"v": 1, "pairingId": pairing_id, "host": host, "port": int(port)}
         return PairingChallenge(pairing_id=pairing_id, code=code, expires_at=expires_at, qr=qr)
 
-    def claim_pairing(self, pairing_id: str, code: str, label: str = "") -> tuple[str, DeviceSession]:
+    def claim_pairing(
+        self, pairing_id: str, code: str, label: str = "", *, client_key: str = ""
+    ) -> tuple[str, DeviceSession]:
         pairing_id = str(pairing_id or "").strip()
         code = str(code or "").strip()
         if not pairing_id or not code:
+            record_pairing_claim_failure(client_key)
             raise CodedError("pairing.invalid_code")
         if len(code) != 6 or not code.isdigit():
+            record_pairing_claim_failure(client_key)
             raise CodedError("pairing.invalid_code")
+        check_pairing_claim_rate_limit(client_key)
         from datetime import UTC, datetime, timedelta
 
         now = utc_now_iso()
@@ -132,15 +172,30 @@ class DeviceAuthStore:
         with self._connect() as con:
             self._purge_expired(con)
             row = con.execute(
-                "SELECT code, expires_at FROM pairing_challenges WHERE id=?",
+                "SELECT code, expires_at, failed_attempts FROM pairing_challenges WHERE id=?",
                 (pairing_id,),
             ).fetchone()
             if row is None:
+                record_pairing_claim_failure(client_key)
                 raise CodedError("pairing.expired")
             if str(row["expires_at"]) < now:
                 con.execute("DELETE FROM pairing_challenges WHERE id=?", (pairing_id,))
+                con.commit()
+                record_pairing_claim_failure(client_key)
                 raise CodedError("pairing.expired")
             if not hmac.compare_digest(str(row["code"]), code):
+                failed = int(row["failed_attempts"] or 0) + 1
+                if failed >= PAIRING_MAX_FAILED_ATTEMPTS:
+                    con.execute("DELETE FROM pairing_challenges WHERE id=?", (pairing_id,))
+                    con.commit()
+                    record_pairing_claim_failure(client_key)
+                    raise CodedError("pairing.too_many_attempts")
+                con.execute(
+                    "UPDATE pairing_challenges SET failed_attempts=? WHERE id=?",
+                    (failed, pairing_id),
+                )
+                con.commit()
+                record_pairing_claim_failure(client_key)
                 raise CodedError("pairing.invalid_code")
             con.execute("DELETE FROM pairing_challenges WHERE id=?", (pairing_id,))
             con.execute(

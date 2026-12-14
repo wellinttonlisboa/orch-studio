@@ -115,6 +115,9 @@ class Studio:
         self.port, self.token = port, token
         self.desktop = False
         self.home = workspace.config_home(base)
+        from ..infrastructure.migrations import run_migrations
+
+        run_migrations(self.home / "orch.db")
         self.projects = workspace.ProjectRegistry(self.home, self.env)
         self.runs = Runs()
         from ..infrastructure.terminals import Terminals
@@ -537,13 +540,17 @@ class Studio:
             challenge = store.start_pairing(public_host, self.port)
             return pairing_view(challenge)
         if parts == ["pairing", "claim"]:
+            from .api_auth import client_host
             from .device_auth import DeviceAuthStore, device_view
 
             store = DeviceAuthStore(self.home / "orch.db")
+            peer = getattr(self._local, "peer", None)
+            forwarded = getattr(self._local, "forwarded", None)
             token, session = store.claim_pairing(
                 str(body.get("pairingId") or ""),
                 str(body.get("code") or ""),
                 str(body.get("label") or ""),
+                client_key=client_host(peer, forwarded),
             )
             return {"device": device_view(session), "_deviceToken": token}
         if parts == ["devices", "revoke"]:
@@ -1343,13 +1350,19 @@ def make_handler(studio: Studio):
             payload = data
             headers = dict(extra or {})
             if isinstance(data, dict) and "_deviceToken" in data:
+                from .api_auth import device_cookie_secure
                 from .device_auth import COOKIE_NAME, SESSION_SECONDS
 
                 token = data["_deviceToken"]
                 payload = {k: v for k, v in data.items() if k != "_deviceToken"}
-                headers["Set-Cookie"] = (
-                    f"{COOKIE_NAME}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_SECONDS}"
+                secure = device_cookie_secure(
+                    peer=self.client_address[0],
+                    forwarded_proto=self.headers.get("X-Forwarded-Proto"),
                 )
+                cookie = f"{COOKIE_NAME}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_SECONDS}"
+                if secure:
+                    cookie += "; Secure"
+                headers["Set-Cookie"] = cookie
             self._send(
                 status,
                 json.dumps(payload, ensure_ascii=False, default=str).encode(),
@@ -1419,6 +1432,8 @@ def make_handler(studio: Studio):
             except json.JSONDecodeError:
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": "invalid JSON"})
             studio._local.lang = str(self.headers.get("X-Orch-Lang") or "").lower()[:2]
+            studio._local.peer = self.client_address[0]
+            studio._local.forwarded = self.headers.get("X-Forwarded-For")
             self._guarded(lambda: studio.post(path, body if isinstance(body, dict) else {}))
 
         # ------------------------------------------------------------ static and stream

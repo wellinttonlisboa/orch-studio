@@ -8,6 +8,8 @@ export const catalogEn = {
   "pairing.expired": "This pairing code expired. Start a new one on your computer.",
   "pairing.invalid_code": "Invalid pairing code",
   "pairing.unavailable": "Could not create a pairing code. Try again.",
+  "pairing.too_many_attempts": "Too many wrong attempts. Start a new pairing code on your computer.",
+  "pairing.rate_limited": "Too many pairing attempts. Wait a minute and try again.",
   "evidencias/tela-confirmacao.png": "evidence/confirmation-screen.png",
   "overlay.account.aria": "Account",
   "overlay.account.profile": "Profile",

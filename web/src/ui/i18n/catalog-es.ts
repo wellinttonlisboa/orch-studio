@@ -9,6 +9,9 @@ export const catalogEs = {
   "pairing.expired": "Este código de emparejamiento expiró. Genera uno nuevo en tu computadora.",
   "pairing.invalid_code": "Código de emparejamiento inválido",
   "pairing.unavailable": "No se pudo crear un código de emparejamiento. Inténtalo de nuevo.",
+  "pairing.too_many_attempts":
+    "Demasiados intentos incorrectos. Genera un nuevo código de emparejamiento en tu computadora.",
+  "pairing.rate_limited": "Demasiados intentos de emparejamiento. Espera un minuto e inténtalo de nuevo.",
   "evidencias/tela-confirmacao.png": "evidencias/pantalla-confirmacion.png",
   "overlay.account.aria": "Cuenta",
   "overlay.account.profile": "Perfil",

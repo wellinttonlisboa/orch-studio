@@ -21,21 +21,51 @@ def _hosts(studio: Studio) -> set[str]:
     return {f"127.0.0.1:{studio.port}", f"localhost:{studio.port}"}
 
 
+def _peer_addr(peer: str | None) -> str:
+    return (peer or "").strip() or "127.0.0.1"
+
+
+def is_loopback_peer(peer: str | None) -> bool:
+    host = _peer_addr(peer)
+    return host in _LOCAL_CLIENTS or host.startswith("127.")
+
+
 def client_host(peer: str | None, forwarded: str | None) -> str:
-    if forwarded:
+    """Client IP for rate limits. X-Forwarded-For is only trusted from a loopback TCP peer."""
+    p = _peer_addr(peer)
+    if is_loopback_peer(p) and forwarded:
         first = forwarded.split(",")[0].strip()
         if first:
             return first
-    return (peer or "").strip() or "127.0.0.1"
+    return p
 
 
 def host_ok(studio: Studio, host_header: str) -> bool:
     return host_header in _hosts(studio)
 
 
-def is_local_peer(peer: str | None, forwarded: str | None) -> bool:
-    host = client_host(peer, forwarded)
-    return host in _LOCAL_CLIENTS or host.startswith("127.")
+def is_direct_local_access(
+    studio: Studio,
+    peer: str | None,
+    forwarded: str | None,
+    host_header: str,
+) -> bool:
+    """Direct orch serve on loopback (studio token). Proxied traffic (XFF) is always remote."""
+    if not is_loopback_peer(peer):
+        return False
+    if forwarded and forwarded.strip():
+        return False
+    return host_ok(studio, host_header)
+
+
+def device_cookie_secure(*, peer: str | None, forwarded_proto: str | None, scheme: str = "http") -> bool:
+    if str(scheme or "").lower() == "https":
+        return True
+    if is_loopback_peer(peer) and forwarded_proto:
+        first = forwarded_proto.split(",")[0].strip().lower()
+        if first == "https":
+            return True
+    return False
 
 
 def studio_token_ok(studio: Studio, token_header: str | None, query_token: str | None) -> bool:
@@ -66,7 +96,7 @@ def authorize(
 ) -> AuthMode | None:
     path = path.split("?", 1)[0]
     method = method.upper()
-    local = is_local_peer(peer, forwarded) and host_ok(studio, host_header)
+    local = is_direct_local_access(studio, peer, forwarded, host_header)
 
     if (path, method) in _LOCAL_ONLY_PATHS:
         if local and studio_token_ok(studio, token_header, query_token):
@@ -81,8 +111,6 @@ def authorize(
     if device_cookie and store.verify_token(device_cookie):
         return "device"
 
-    if local:
-        return None
     return None
 
 
