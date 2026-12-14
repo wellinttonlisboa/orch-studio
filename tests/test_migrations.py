@@ -26,24 +26,26 @@ class MigrationRunnerTest(unittest.TestCase):
 
     def test_migrations_from_empty_db(self):
         applied = run_migrations(self.db)
-        self.assertEqual([1, 2, 3, 4, 5, 6, 7], applied)
+        self.assertEqual([1, 2, 3, 4, 5, 6, 7, 8], applied)
         with sqlite3.connect(self.db) as con:
             tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             self.assertIn("schema_migrations", tables)
             self.assertIn("health_runs", tables)
             self.assertIn("open_projects", tables)
             self.assertEqual(
-                [1, 2, 3, 4, 5, 6, 7],
+                [1, 2, 3, 4, 5, 6, 7, 8],
                 [row[0] for row in con.execute("SELECT version FROM schema_migrations ORDER BY 1")],
             )
             self.assertIn("sprints", tables)
             self.assertIn("machine_settings", tables)
+            self.assertIn("pairing_challenges", tables)
+            self.assertIn("device_sessions", tables)
 
     def test_migrations_are_idempotent(self):
-        self.assertEqual([1, 2, 3, 4, 5, 6, 7], run_migrations(self.db))
+        self.assertEqual([1, 2, 3, 4, 5, 6, 7, 8], run_migrations(self.db))
         self.assertEqual([], run_migrations(self.db))
         with sqlite3.connect(self.db) as con:
-            self.assertEqual(7, len(applied_versions(con)))
+            self.assertEqual(8, len(applied_versions(con)))
 
     def test_existing_health_data_survives_baseline_migration(self):
         self.db.parent.mkdir(parents=True, exist_ok=True)
