@@ -6,8 +6,16 @@ import type { CardDetail } from "../../domain/card.ts";
 import { byFolder, type ChangedFile } from "../../domain/change.ts";
 import { useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
+import {
+  commitBodyClassName,
+  commitHeadSectionClassName,
+  commitMarkClassName,
+  commitMessageClassName,
+} from "../../shared/ui/ds/commit-gate.tsx";
+import { codeReviewClassName } from "../../shared/ui/ds/code-review-surface.tsx";
 import { diffAddedClassName, diffRemovedClassName } from "../../shared/ui/ds/diff-chrome.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { statLabelClassName } from "../../shared/ui/ds/kpi-stat.tsx";
 import { usePrefs } from "../prefs.ts";
 import { ChatPanel } from "./chat.tsx";
 import { FileDiff, FileList } from "./diff.tsx";
@@ -66,9 +74,9 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
     removed = files.reduce((n, f) => n + f.removed, 0);
 
   return (
-    <div className="flex flex-col gap-2.5" style={{ gap: 14 }}>
-      <section className="card commit-head">
-        <span className="commit-mark">
+    <div className="flex flex-col gap-3.5">
+      <section className={commitHeadSectionClassName()}>
+        <span className={commitMarkClassName()}>
           <Icon name="commit" size={16} />
         </span>
         <div className="flex flex-col gap-2.5" style={{ gap: 6, flex: 1, minWidth: 0 }}>
@@ -81,8 +89,8 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
               <span className={diffRemovedClassName}>−{removed}</span>
             </span>
           </div>
-          <label className="commit-message">
-            <span className="stat-label">{t("ui.commit.message")}</span>
+          <label className={commitMessageClassName()}>
+            <span className={statLabelClassName()}>{t("ui.commit.message")}</span>
             <input
               className={inputClassName("font-mono text-[12.5px]")}
               value={message}
@@ -101,8 +109,8 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
         )}
       </section>
 
-      <div className={`commit-body ${adjusting ? "with-chat" : ""}`}>
-        <div className="code-review commit-diff">
+      <div className={commitBodyClassName(adjusting)}>
+        <div className={codeReviewClassName("commit-diff")}>
           {ordered.length ? (
             <>
               <FileList files={ordered} selected={selected?.path ?? ""} onPick={setPicked} />

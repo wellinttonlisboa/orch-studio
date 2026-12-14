@@ -27,6 +27,7 @@ import {
   reviewToggleClassName,
   wizardAnswerClassName,
 } from "../../shared/ui/ds/refine-flow.tsx";
+import { cardClassName } from "../../shared/ui/ds/surface.tsx";
 
 // ------------------------------------------------------------------------------------------- references
 
@@ -694,7 +695,7 @@ export function DocSections({
     }
   }, [focus, doc.name]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className={reviewListClassName("card flex flex-col gap-2.5")}>
+    <section className={reviewListClassName(cardClassName(undefined, "flex flex-col gap-2.5"))}>
       <header className="flex flex-wrap items-center gap-2 px-[18px] py-3.5">
         <h3>{title}</h3>
         <span className={`chip ${doc.status === "approved" ? "text-ok-ink" : "text-you-ink"}`}>

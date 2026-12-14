@@ -1,5 +1,11 @@
 // The diff of a changed file and the list of files, shared by the review screens.
 import { t } from "../i18n/index.ts";
+import {
+  changeFolderClassName,
+  changeListNavClassName,
+  diffHeadClassName,
+  diffPanelSectionClassName,
+} from "../../shared/ui/ds/code-review-surface.tsx";
 import { diffAddedClassName, diffRemovedClassName, statusLetterClassName } from "../../shared/ui/ds/diff-chrome.tsx";
 import { statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { Fragment, useMemo, useState } from "react";
@@ -32,10 +38,10 @@ export function FileList({
   onPick: (p: string) => void;
 }) {
   return (
-    <nav className="card change-list" aria-label={t("ui.changed.files")}>
+    <nav className={changeListNavClassName()} aria-label={t("ui.changed.files")}>
       {byFolder(files).map((group) => (
         <div key={group.folder} className="flex flex-col gap-2.5" style={{ gap: 0 }}>
-          {group.folder && <div className="text-faint font-mono change-folder">{group.folder}/</div>}
+          {group.folder && <div className={changeFolderClassName("font-mono text-faint")}>{group.folder}/</div>}
           {group.files.map((f) => {
             const st = STATUS[f.status];
             return (
@@ -56,7 +62,7 @@ export function FileList({
                     title={t("ui.uncommitted.2")}
                   />
                 )}
-                <span className="font-mono" style={{ marginLeft: "auto", fontSize: 11 }}>
+                <span className="ml-auto font-mono text-xs">
                   {f.added > 0 && <span className={diffAddedClassName}>+{f.added}</span>}{" "}
                   {f.removed > 0 && <span className={diffRemovedClassName}>−{f.removed}</span>}
                 </span>
@@ -100,8 +106,8 @@ export function FileDiff({
   const firstChange = rows.find((r) => r.kind === "add")?.new ?? undefined;
 
   return (
-    <section className="card diff-panel" data-theme={theme}>
-      <header className="flex flex-wrap items-center gap-2.5 diff-head">
+    <section className={diffPanelSectionClassName()} data-theme={theme}>
+      <header className={diffHeadClassName()}>
         <span className="font-mono" style={{ fontSize: 12.5, color: "var(--text)" }}>
           {file.path}
         </span>

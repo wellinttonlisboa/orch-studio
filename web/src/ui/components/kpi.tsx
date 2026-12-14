@@ -1,8 +1,18 @@
 // The numbers of the studio in one shape. Kpi: the big indicator of a screen (Home, Sprints, the quality step);
 // Stat: the small tile inside a panel (card details, review). Same names, colors and click behavior everywhere.
 import type { ReactNode } from "react";
+import { cn } from "../../shared/lib/cn.ts";
 import { Link } from "../router/index.ts";
 import { statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
+import {
+  statLabelClassName,
+  statLinkClassName,
+  statRingClassName,
+  statSubClassName,
+  statTileClassName,
+  statValueClassName,
+  type StatTileTone,
+} from "../../shared/ui/ds/kpi-stat.tsx";
 
 export type KpiTone = "you" | "agent" | "ok" | "bad" | "staging" | "muted";
 
@@ -95,13 +105,7 @@ export function Stat({
   const body = (
     <>
       {ring && ring.total > 0 && (
-        <svg
-          className={`stat-ring ${complete ? "complete" : ""}`}
-          width="36"
-          height="36"
-          viewBox="0 0 38 38"
-          aria-hidden="true"
-        >
+        <svg className={statRingClassName(complete)} width="36" height="36" viewBox="0 0 38 38" aria-hidden="true">
           <circle cx="19" cy="19" r={r} fill="none" stroke="#2a2a30" strokeWidth="4" />
           <circle
             cx="19"
@@ -117,21 +121,21 @@ export function Stat({
           />
         </svg>
       )}
-      <span className="stat-label">{label}</span>
-      <span className={`stat-value ${complete ? "complete" : ""}`}>{value}</span>
-      {sub !== undefined && sub !== "" && <span className="stat-sub">{sub}</span>}
+      <span className={statLabelClassName()}>{label}</span>
+      <span className={statValueClassName(complete, tone as StatTileTone | undefined)}>{value}</span>
+      {sub !== undefined && sub !== "" && <span className={statSubClassName()}>{sub}</span>}
     </>
   );
-  const cls = `stat ${tone ? `tone-${tone}` : ""}`;
+  const cls = cn(statTileClassName(), (to || onClick) && statLinkClassName());
   if (to)
     return (
-      <Link to={to} className={`${cls} link`} data-hint={hint} onClick={onClick}>
+      <Link to={to} className={cls} data-hint={hint} onClick={onClick}>
         {body}
       </Link>
     );
   if (onClick)
     return (
-      <button type="button" className={`${cls} link`} data-hint={hint} onClick={onClick}>
+      <button type="button" className={cls} data-hint={hint} onClick={onClick}>
         {body}
       </button>
     );

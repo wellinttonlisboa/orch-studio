@@ -20,6 +20,7 @@ import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { cardSplitClassName, cardSplitNarrowClassName, cardSplitWideClassName } from "../../shared/ui/ds/layout.tsx";
+import { cardClassName } from "../../shared/ui/ds/surface.tsx";
 import {
   chevronFlipClassName,
   refineChoiceClassName,
@@ -203,7 +204,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
         </div>
         <aside className={cardSplitNarrowClassName("flex flex-col gap-3.5")}>
           {doc && <DocumentCard pid={pid} card={card} doc={doc} onRead={() => setReading(true)} />}
-          <section className="card pad flex flex-col gap-2.5">
+          <section className={cardClassName({ pad: true }, "flex flex-col gap-2.5")}>
             <h3 className="flex flex-wrap items-center gap-2">
               <Icon name="check" size={14} />
               {t("ui.acceptance.criteria")}
@@ -260,7 +261,7 @@ function DocumentCard({
 }) {
   const studio = useStudio();
   return (
-    <section className="card pad flex flex-col gap-2.5">
+    <section className={cardClassName({ pad: true }, "flex flex-col gap-2.5")}>
       <div className="flex flex-wrap items-center gap-2">
         <Icon name="read" size={14} />
         <b style={{ fontSize: 13 }}>{card.type === "feature" ? t("ui.refined.card") : t("ui.diagnosis")}</b>
@@ -363,7 +364,7 @@ export function QuestionWizard({
   });
 
   return (
-    <section className={refineWizardClassName("card")} aria-label={t("ui.refinement.questions")}>
+    <section className={refineWizardClassName(cardClassName())} aria-label={t("ui.refinement.questions")}>
       <header className={refineWizardHeadClassName()}>
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-[12.5px] text-faint">
@@ -512,7 +513,7 @@ function ReviewChecklist({
     }
   }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className={reviewListClassName("card flex flex-col gap-2.5")}>
+    <section className={reviewListClassName(cardClassName(undefined, "flex flex-col gap-2.5"))}>
       <header className="flex flex-wrap items-center gap-2 px-[18px] py-3.5">
         <h3>{t("ui.what.to.check")}</h3>
         <button className="btn sm ml-auto" onClick={onRead}>
@@ -562,7 +563,7 @@ function ReviewChecklist({
 function SizeCard({ card }: { card: CardDetail }) {
   const d = card.facts.size;
   return (
-    <section className="card pad flex flex-col gap-2">
+    <section className={cardClassName({ pad: true }, "flex flex-col gap-2")}>
       <div className="flex flex-wrap items-center gap-2">
         <Icon name="bars" size={14} />
         <b style={{ fontSize: 13 }}>{t("ui.size")}</b>

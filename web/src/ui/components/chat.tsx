@@ -9,6 +9,22 @@ import { Icon } from "../icons.tsx";
 import { RefChip, RichText } from "./blocks.tsx";
 import { LiveToolBlock } from "../pages/live/live-tool-block.tsx";
 import { useWorkBlock } from "./new-menu.tsx";
+import {
+  chatAskClassName,
+  chatBubbleClassName,
+  chatClosedClassName,
+  chatEmptyClassName,
+  chatEndClassName,
+  chatHeadClassName,
+  chatInputClassName,
+  chatMarkClassName,
+  chatMetaClassName,
+  chatPanelClassName,
+  chatRefClassName,
+  chatRefsClassName,
+  chatScrollClassName,
+  chatTitleClassName,
+} from "../../shared/ui/ds/chat-panel.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 
 interface Props {
@@ -149,15 +165,15 @@ export function ChatPanel({
   };
 
   return (
-    <section className={`card chat ${compact ? "compact" : ""} ${hideHead ? "headless" : ""}`}>
+    <section className={chatPanelClassName({ compact, headless: hideHead })}>
       {!hideHead && (
-        <header className="chat-head">
-          <span className="chat-mark">
+        <header className={chatHeadClassName()}>
+          <span className={chatMarkClassName()}>
             <Icon name="sparkle" size={14} />
           </span>
-          <div className="flex flex-col gap-2.5" style={{ gap: 2, minWidth: 0, flex: 1 }}>
-            <b className="chat-title">{view?.title || start?.title || t("ui.chat.with.the.agent")}</b>
-            <span className="text-faint flex flex-wrap items-center gap-2.5" style={{ gap: 6, fontSize: 11.5 }}>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <b className={chatTitleClassName()}>{view?.title || start?.title || t("ui.chat.with.the.agent")}</b>
+            <span className="flex flex-wrap items-center gap-1.5 text-xs text-faint">
               {view ? (
                 <span className="font-mono">{view.id}</span>
               ) : (
@@ -180,10 +196,10 @@ export function ChatPanel({
         </header>
       )}
 
-      <div className="chat-scroll" ref={box}>
+      <div className={chatScrollClassName()} ref={box}>
         {!items.length && empty}
         {!items.length && !empty && (
-          <div className="chat-empty text-faint">
+          <div className={chatEmptyClassName("text-faint")}>
             <Icon name="sparkle" size={16} />
             <span>{placeholder ?? t("ui.say.what.you.want.to.change")}</span>
           </div>
@@ -191,18 +207,18 @@ export function ChatPanel({
         {turns(items).map((turn, i, all) => (
           <Fragment key={i}>
             {turn.ask && (
-              <div className="chat-ask">
-                <div className="chat-bubble">
+              <div className={chatAskClassName()}>
+                <div className={chatBubbleClassName()}>
                   <RichText text={String(turn.ask.text ?? "")} />
                 </div>
-                <span className="text-faint chat-meta">
+                <span className={chatMetaClassName("text-faint")}>
                   {[turn.ask.by, when(String(turn.ask.ts ?? ""))].filter(Boolean).join(" · ")}
                 </span>
               </div>
             )}
             <AgentTurn items={turn.agent} pid={pid} root={root} live={!!view?.running && i === all.length - 1} />
             {turn.end && (
-              <div className={`chat-end ${turn.end.ok === false ? "bad" : ""}`}>
+              <div className={chatEndClassName(turn.end.ok === false)}>
                 <Icon name={turn.end.ok === false ? "alert" : "check"} size={11} />
                 {turn.end.ok === false ? t("ui.the.agent.stopped.with.an.error") : t("ui.done.5")}
                 {typeof turn.end.cost === "number" && turn.end.cost > 0 && <span>· {money(turn.end.cost)}</span>}
@@ -220,19 +236,19 @@ export function ChatPanel({
       </div>
 
       {view?.status === "closed" ? (
-        <div className="chat-closed text-faint">{t("ui.session.closed")}</div>
+        <div className={chatClosedClassName("text-faint")}>{t("ui.session.closed")}</div>
       ) : (
         <form
-          className="chat-input"
+          className={chatInputClassName()}
           onSubmit={(e) => {
             e.preventDefault();
             void send();
           }}
         >
           {refs.length > 0 && (
-            <div className="chat-refs">
+            <div className={chatRefsClassName()}>
               {refs.map((r, i) => (
-                <span key={`${r.path}-${r.from ?? 0}-${i}`} className="chat-ref font-mono" title={r.path}>
+                <span key={`${r.path}-${r.from ?? 0}-${i}`} className={chatRefClassName("font-mono")} title={r.path}>
                   @ {refLabel(r)}
                   <button
                     type="button"
@@ -247,7 +263,7 @@ export function ChatPanel({
           )}
           <textarea
             ref={input}
-            className={inputClassName()}
+            className={inputClassName("min-h-[54px] resize-y text-[13px]")}
             rows={compact ? 2 : 3}
             value={text}
             disabled={view?.running}
@@ -268,13 +284,11 @@ export function ChatPanel({
           />
           <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
             {blocked ? (
-              <span className="text-you-ink" style={{ fontSize: 11.5 }}>
+              <span className="text-xs text-you-ink">
                 <Icon name="lock" size={11} /> {blocked}
               </span>
             ) : (
-              <span className="text-faint" style={{ fontSize: 11.5 }}>
-                {t("ui.the.agent.never.commits")}
-              </span>
+              <span className="text-xs text-faint">{t("ui.the.agent.never.commits")}</span>
             )}
             {view?.running ? (
               <button type="button" className="btn danger sm ml-auto" onClick={() => void stop()}>

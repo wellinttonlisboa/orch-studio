@@ -27,6 +27,61 @@ export {
   pageClassName,
 } from "./layout.tsx";
 export {
+  cardClassName,
+  cardListClassName,
+  verdictCtaLinkClassName,
+  verdictHeroClassName,
+  verdictIconClassName,
+  type CardSurfaceOpts,
+  type VerdictKey,
+} from "./surface.tsx";
+export {
+  boardColumnClassName,
+  boardColumnHeadClassName,
+  stepBarClassName,
+  stepBarGroupClassName,
+  stepBarSegClassName,
+  stepBarSegStyle,
+} from "./board-ui.tsx";
+export {
+  changeFolderClassName,
+  changeListNavClassName,
+  codeReviewClassName,
+  diffHeadClassName,
+  diffPanelSectionClassName,
+} from "./code-review-surface.tsx";
+export {
+  commitBodyClassName,
+  commitHeadSectionClassName,
+  commitMarkClassName,
+  commitMessageClassName,
+} from "./commit-gate.tsx";
+export {
+  chatAskClassName,
+  chatBubbleClassName,
+  chatClosedClassName,
+  chatEmptyClassName,
+  chatEndClassName,
+  chatHeadClassName,
+  chatInputClassName,
+  chatMarkClassName,
+  chatMetaClassName,
+  chatPanelClassName,
+  chatRefClassName,
+  chatRefsClassName,
+  chatScrollClassName,
+  chatTitleClassName,
+} from "./chat-panel.tsx";
+export {
+  statLabelClassName,
+  statLinkClassName,
+  statRingClassName,
+  statSubClassName,
+  statTileClassName,
+  statValueClassName,
+  type StatTileTone,
+} from "./kpi-stat.tsx";
+export {
   diffAddedClassName,
   diffRemovedClassName,
   statusLetterClassName,
