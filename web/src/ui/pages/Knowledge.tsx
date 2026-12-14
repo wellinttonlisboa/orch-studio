@@ -11,6 +11,7 @@ import { Button } from "../../shared/ui/ds/button.tsx";
 import { EmptyState } from "../../shared/ui/ds/empty-state.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { refineWizardBarClassName, refineWizardBarFillClassName } from "../../shared/ui/ds/refine-flow.tsx";
+import { cardClassName } from "../../shared/ui/ds/surface.tsx";
 import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
@@ -358,7 +359,7 @@ function AdrInterview({
                 ))}
               </select>
             </Field>
-            <section className="card pad flex flex-col gap-2.5" style={{ gap: 6 }}>
+            <section className={cardClassName({ pad: true }, "flex flex-col gap-1.5")}>
               <b style={{ fontSize: 13.5 }}>{answers.title || t("ui.untitled")}</b>
               {questions.slice(1).map(
                 (x) =>

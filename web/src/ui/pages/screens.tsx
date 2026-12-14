@@ -28,6 +28,12 @@ import {
   grid3ClassName,
   grid4ClassName,
 } from "../../shared/ui/ds/layout.tsx";
+import {
+  cardClassName,
+  verdictCtaLinkClassName,
+  verdictHeroClassName,
+  verdictIconClassName,
+} from "../../shared/ui/ds/surface.tsx";
 import { monoLogClassName, statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
@@ -63,7 +69,7 @@ function DocumentView({
           {doc.status === "approved" ? t("ui.approved.by", { who: doc.approvedBy ?? "?" }) : t("ui.draft")}
         </span>
       </div>
-      <div className="card pad">
+      <div className={cardClassName({ pad: true })}>
         <DocumentReader doc={doc} card={card} pid={pid} />
       </div>
     </article>
@@ -87,7 +93,7 @@ function QuestionsPanel({
   const open = openQuestions(card, targets);
   if (!all.length) return null;
   return (
-    <section className="card pad you flex flex-col gap-2.5" style={{ gap: 12 }}>
+    <section className={cardClassName({ pad: true, you: true }, "flex flex-col gap-3")}>
       <div className="flex flex-wrap items-center gap-2.5">
         <span className={statusDotClassName()} style={{ background: "var(--you)" }} />
         <h2>{title}</h2>
@@ -109,7 +115,7 @@ function QuestionsPanel({
 
 function Panel({ title, children, icon }: { title: string; children: ReactNode; icon?: IconName }) {
   return (
-    <section className="card pad flex flex-col gap-2.5" style={{ gap: 12 }}>
+    <section className={cardClassName({ pad: true }, "flex flex-col gap-3")}>
       <h3 className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
         {icon && <Icon name={icon} size={14} />}
         {title}
@@ -227,7 +233,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
           )}
         </div>
         <aside className={cardSplitNarrowClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
-          <section className="card pad flex flex-col gap-2.5" style={{ gap: 10 }}>
+          <section className={cardClassName({ pad: true }, "flex flex-col gap-2.5")}>
             <h3 className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
               <Icon name="read" size={14} />
               {t("ui.documents")}
@@ -303,7 +309,7 @@ function Coverage({ card }: { card: CardDetail }) {
   }));
   const gaps = rows.filter((r) => (card.tasks.length && !r.tasks.length) || (card.tests.length && !r.tests.length));
   return (
-    <section className="card pad flex flex-col gap-2.5" style={{ gap: 10 }}>
+    <section className={cardClassName({ pad: true }, "flex flex-col gap-2.5")}>
       <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
         <Icon name="check" size={14} />
         <h3>{t("ui.criteria.coverage")}</h3>
@@ -535,7 +541,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
         )}
       </div>
       <div className={cardSplitWideClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
-        <section className="card flex flex-col gap-2.5" style={{ gap: 0 }}>
+        <section className={cardClassName(undefined, "flex flex-col gap-0")}>
           <div
             className="flex flex-wrap items-center gap-2.5"
             style={{ padding: "12px 18px", borderBottom: "1px solid var(--line)" }}
@@ -701,8 +707,8 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
     // the verdict is the developer's decision after the code review: what the review found, then the choice
     return (
       <>
-        <section className={`verdict-hero ${card.verdict ?? "none"}`}>
-          <span className="verdict-icon">
+        <section className={verdictHeroClassName(card.verdict ?? "none")}>
+          <span className={verdictIconClassName(card.verdict ?? "none")}>
             <Icon name={card.verdict === "approved" ? "check" : card.verdict ? "alert" : "question"} size={18} />
           </span>
           <div className="flex flex-col gap-2.5" style={{ gap: 4, flex: 1 }}>
@@ -779,7 +785,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
         <div className={cardSplitNarrowClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
           {decision?.kind === "verdict" && (
             <Link
-              className="card pad flex flex-col gap-2.5 verdict-cta"
+              className={verdictCtaLinkClassName("flex flex-col gap-2.5")}
               to={href.card(pid, card.id, "quality", "verdict")}
             >
               <b>{t("ui.choose.the.verdict")}</b>
@@ -810,7 +816,7 @@ function FindingCard({
   const [reason, setReason] = useState("");
   const open = finding.status === "open";
   return (
-    <div className={`card pad flex flex-col gap-2.5 ${open ? "you" : ""}`} style={{ gap: 10 }}>
+    <div className={cardClassName({ pad: true, you: open }, "flex flex-col gap-2.5")}>
       <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
         <span className="font-mono" style={{ fontSize: 12 }}>
           {finding.id}
@@ -876,7 +882,7 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
     ["rejected", t("ui.rejected"), t("ui.goes.back.to.build.with.what")],
   ];
   return (
-    <section className="card pad you flex flex-col gap-2.5" style={{ gap: 10 }}>
+    <section className={cardClassName({ pad: true, you: true }, "flex flex-col gap-2.5")}>
       <div className="flex flex-wrap items-center gap-2.5">
         <span className={statusDotClassName()} style={{ background: "var(--you)" }} />
         <h2>{t("ui.verdict")}</h2>
@@ -939,7 +945,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
     <div className={cardSplitClassName()}>
       <div className={cardSplitNarrowClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
         <section
-          className={`card pad flex flex-col gap-2.5 ${decision?.kind === "deploy-homolog" ? "you" : ""}`}
+          className={cardClassName({ pad: true, you: decision?.kind === "deploy-homolog" }, "flex flex-col gap-2.5")}
           style={{ gap: 12 }}
         >
           <div className="flex flex-wrap items-center gap-2.5">
@@ -1016,7 +1022,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
       </div>
       <div className={cardSplitWideClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
         <section
-          className={`card pad flex flex-col gap-2.5 ${decision?.kind === "validate" ? "you" : ""}`}
+          className={cardClassName({ pad: true, you: decision?.kind === "validate" }, "flex flex-col gap-2.5")}
           style={{ gap: 12 }}
         >
           <div className="flex flex-wrap items-center gap-2.5">
@@ -1160,7 +1166,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
   return (
     <div className={cardSplitClassName()}>
       <div className={cardSplitWideClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
-        <section className={`card pad flex flex-col gap-2.5 ${ready ? "you" : ""}`} style={{ gap: 12 }}>
+        <section className={cardClassName({ pad: true, you: ready }, "flex flex-col gap-3")}>
           <div className="flex flex-wrap items-center gap-2.5">
             <h2>{t("ui.deploy.to.production")}</h2>
             <span

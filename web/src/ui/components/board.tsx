@@ -2,6 +2,14 @@
 import { locale, t } from "../i18n/index.ts";
 import type { ReactNode } from "react";
 import { STEP_KEYS, STEP_LABEL, stepIndex, type CardSummary, type Tone } from "../../domain/card.ts";
+import {
+  boardColumnClassName,
+  boardColumnHeadClassName,
+  stepBarClassName,
+  stepBarGroupClassName,
+  stepBarSegClassName,
+  stepBarSegStyle,
+} from "../../shared/ui/ds/board-ui.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 
 /** The four parts of the journey; the nine steps (STEP_KEYS) are drawn in these groups. */
@@ -30,17 +38,19 @@ export function StepBar({ card, tone, tall }: { card: CardSummary; tone: Tone; t
   const at = stepIndex(card.phase);
   let i = 0;
   return (
-    <div
-      className={`stepbar ${tall ? "tall" : ""}`}
-      aria-label={t("ui.of.steps", { n: at + 1, total: STEP_KEYS.length })}
-    >
+    <div className={stepBarClassName()} aria-label={t("ui.of.steps", { n: at + 1, total: STEP_KEYS.length })}>
       {STEP_GROUPS.map((g) => (
-        <span key={g.label} className="stepbar-group" style={{ flex: g.size }} title={t(g.label)}>
+        <span key={g.label} className={stepBarGroupClassName()} style={{ flex: g.size }} title={t(g.label)}>
           {Array.from({ length: g.size }, () => {
             const k = i++;
-            const state = done || k < at ? "done" : k === at ? "now" : "";
+            const state: "" | "done" | "now" = done || k < at ? "done" : k === at ? "now" : "";
             return (
-              <span key={k} className={`stepbar-seg ${state} tone-${tone}`} title={t(STEP_LABEL[STEP_KEYS[k]!])} />
+              <span
+                key={k}
+                className={stepBarSegClassName(state, tone, tall)}
+                style={stepBarSegStyle(state, tone)}
+                title={t(STEP_LABEL[STEP_KEYS[k]!])}
+              />
             );
           })}
         </span>
@@ -66,8 +76,8 @@ export function BoardColumn({
   children: ReactNode;
 }) {
   return (
-    <div className="column">
-      <div className="column-head">
+    <div className={boardColumnClassName()}>
+      <div className={boardColumnHeadClassName()}>
         <span style={{ color, display: "grid" }}>
           <Icon name={icon} size={14} stroke={2} />
         </span>

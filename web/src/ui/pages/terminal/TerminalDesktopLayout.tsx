@@ -4,6 +4,7 @@ import { Empty } from "../../components/common.tsx";
 import { Segmented } from "../../components/segmented.tsx";
 import { Icon } from "../../icons.tsx";
 import { href, Link } from "../../router/index.ts";
+import { cardClassName } from "../../../shared/ui/ds/surface.tsx";
 import { t } from "../../i18n/index.ts";
 import { BarButton, JournalView, TerminalView, kindIcon, shortPath } from "../Terminal.tsx";
 
@@ -64,7 +65,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
           <span className="text-muted">{t("ui.shells.in.your.home.folder.projects")}</span>
         </div>
       </div>
-      <div className="card">
+      <div className={cardClassName()}>
         <Empty
           icon="terminal"
           title={t("ui.the.terminal.needs.macos.or.linux")}

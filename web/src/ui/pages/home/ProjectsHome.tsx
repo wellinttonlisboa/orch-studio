@@ -29,6 +29,7 @@ import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { TypeChip, type CardType } from "../../../shared/ui/ds/type-chip.tsx";
+import { cardListClassName } from "../../../shared/ui/ds/surface.tsx";
 import { STATUS_TONE, type StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { OrchMark } from "../../../shared/ui/icons/index.ts";
@@ -1284,7 +1285,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
         </button>
       </form>
       {error && <span className="text-bad-ink text-[12.5px]">{error}</span>}
-      <div className="card list max-h-[360px] overflow-auto">
+      <div className={cardListClassName("max-h-[360px] overflow-auto")}>
         {listing?.parent && (
           <button type="button" className="tree-row h-9" onClick={() => browse(listing.parent ?? undefined)}>
             <DsIcon name="chevdown" size={14} className="rotate-180" />
