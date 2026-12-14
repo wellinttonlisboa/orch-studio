@@ -5,7 +5,7 @@ import { TypeChip, type CardType } from "../../../shared/ui/ds/type-chip.tsx";
 import { locale, t } from "../../i18n/index.ts";
 import { itemKey } from "./attention-filters.ts";
 
-const AMBER_STRIPE = "shadow-[inset_3px_0_0_0_#f5a524]";
+const AMBER_STRIPE = "shadow-[inset_3px_0_0_0_var(--you)]";
 
 export function AttentionQueueList({
   items,
