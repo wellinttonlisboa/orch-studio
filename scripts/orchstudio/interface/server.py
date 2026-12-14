@@ -1573,7 +1573,12 @@ def make_handler(studio: Studio):
                 etag = web_file_etag(target)
                 if_none = self.headers.get("If-None-Match")
                 if if_none and if_none == etag:
-                    return self._send(HTTPStatus.NOT_MODIFIED, b"", types.get(target.suffix, "application/octet-stream"), extra | {"ETag": etag})
+                    return self._send(
+                        HTTPStatus.NOT_MODIFIED,
+                        b"",
+                        types.get(target.suffix, "application/octet-stream"),
+                        extra | {"ETag": etag},
+                    )
                 extra["ETag"] = etag
             self._send(
                 HTTPStatus.OK,

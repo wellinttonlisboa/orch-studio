@@ -379,7 +379,9 @@ def create_app(studio: Studio) -> FastAPI:
                 return Response(status_code=HTTPStatus.NOT_MODIFIED, headers={**headers, "ETag": etag})
             headers["ETag"] = etag
         content = target.read_bytes()
-        resp = Response(content, media_type=_static_types().get(target.suffix, "application/octet-stream"), headers=headers)
+        resp = Response(
+            content, media_type=_static_types().get(target.suffix, "application/octet-stream"), headers=headers
+        )
         return resp
 
     return app
