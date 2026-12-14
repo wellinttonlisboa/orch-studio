@@ -6,6 +6,7 @@ type ChromeState = {
   settings: SettingsSection | null;
   about: boolean;
   notificationsOpen: boolean;
+  pairingOpen: boolean;
   openPalette: () => void;
   closePalette: () => void;
   togglePalette: () => void;
@@ -14,6 +15,8 @@ type ChromeState = {
   openAbout: () => void;
   closeAbout: () => void;
   setNotificationsOpen: (open: boolean) => void;
+  openPairing: () => void;
+  closePairing: () => void;
 };
 
 export const useChromeStore = create<ChromeState>((set) => ({
@@ -21,6 +24,7 @@ export const useChromeStore = create<ChromeState>((set) => ({
   settings: null,
   about: false,
   notificationsOpen: false,
+  pairingOpen: false,
   openPalette: () => set({ palette: true }),
   closePalette: () => set({ palette: false }),
   togglePalette: () => set((s) => ({ palette: !s.palette })),
@@ -29,4 +33,6 @@ export const useChromeStore = create<ChromeState>((set) => ({
   openAbout: () => set({ about: true }),
   closeAbout: () => set({ about: false }),
   setNotificationsOpen: (notificationsOpen) => set({ notificationsOpen }),
+  openPairing: () => set({ pairingOpen: true }),
+  closePairing: () => set({ pairingOpen: false }),
 }));

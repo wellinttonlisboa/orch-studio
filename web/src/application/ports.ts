@@ -76,8 +76,26 @@ export interface Deploy {
   pipeline?: string;
 }
 
+export interface PairingChallenge {
+  pairingId: string;
+  code: string;
+  expiresAt: string;
+  qr: { v: number; pairingId: string; host: string; port: number };
+}
+
+export interface PairedDevice {
+  id: string;
+  label: string;
+  createdAt: string;
+  expiresAt: string;
+  lastSeenAt: string;
+  revoked: boolean;
+}
+
 export interface StudioApi {
   session(): Promise<{ version: string; editor: string }>;
+  pairingStart(body?: { publicHost?: string }): Promise<PairingChallenge>;
+  pairingClaim(body: { pairingId: string; code: string; label?: string }): Promise<{ device: PairedDevice }>;
   attention(): Promise<AttentionResponse>;
   commandPaletteSearch(q: string, pid: string | null): Promise<{ items: CommandPaletteSearchItem[] }>;
   notifications(): Promise<NotificationsResponse>;

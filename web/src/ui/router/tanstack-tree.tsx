@@ -11,6 +11,7 @@ const shellRoutes = [
   createRoute({ getParentRoute: () => rootRoute, path: "/", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/splash", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/connection-error", component: app }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/pair", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/notifications", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/attention", component: app }),
