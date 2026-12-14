@@ -5,6 +5,7 @@ import { t } from "../i18n/index.ts";
 import type { ReactNode } from "react";
 import type { CardDetail } from "../../domain/card.ts";
 import { useStudio, useStudioState } from "../context.tsx";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { nextStepClassName, nextStepIconClassName } from "../../shared/ui/ds/refine-flow.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 
@@ -22,7 +23,11 @@ export function NextStep({ pid, card, next }: { pid: string; card: CardDetail; n
   const action =
     next.action ??
     (card.situation === "ready" && !card.running ? (
-      <button className="btn primary" disabled={busy === "run"} onClick={() => studio.run(pid, card.id)}>
+      <button
+        className={actionButtonClassName({ variant: "primary" })}
+        disabled={busy === "run"}
+        onClick={() => studio.run(pid, card.id)}
+      >
         <Icon name="play" size={13} />
         {t("ui.continue.with.agents")}
       </button>

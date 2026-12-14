@@ -3,6 +3,7 @@ import type { OpenTerminal as OpenTerminalBody } from "../../../application/term
 import type { TerminalHub } from "../../../application/terminals.ts";
 import type { TerminalInfo } from "../../../domain/terminal.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
+import { inlineChipClassName } from "../../../shared/ui/ds/inline-chip.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { SwipeTabs } from "../../../shared/ui/primitives/swipe-tabs.tsx";
@@ -127,7 +128,7 @@ function MobileTerminalsPanel({
               {shortPath(current.cwd)}
             </b>
             {current.card && current.project && (
-              <Link to={href.card(current.project, current.card)} className="chip">
+              <Link to={href.card(current.project, current.card)} className={inlineChipClassName()}>
                 #{current.card}
               </Link>
             )}

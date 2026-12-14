@@ -1,3 +1,11 @@
+export {
+  actionButtonClassName,
+  type ActionButtonOpts,
+  type ActionButtonSize,
+  type ActionButtonVariant,
+} from "./action-button.tsx";
+export { filterFieldBoxClassName, filterFieldClearClassName, filterFieldInputClassName } from "./filter-field-box.tsx";
+export { inlineChipClassName, type InlineChipLevel, type InlineChipOpts, type InlineChipTone } from "./inline-chip.tsx";
 export { Button, type DsButtonProps, type DsButtonVariant } from "./button.tsx";
 export { IconButton, type DsIconButtonProps } from "./icon-button.tsx";
 export { StatusChip, type StatusChipProps } from "./status-chip.tsx";

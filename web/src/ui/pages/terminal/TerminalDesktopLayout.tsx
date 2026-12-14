@@ -4,6 +4,8 @@ import { Empty } from "../../components/common.tsx";
 import { Segmented } from "../../components/segmented.tsx";
 import { Icon } from "../../icons.tsx";
 import { href, Link } from "../../router/index.ts";
+import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
+import { inlineChipClassName } from "../../../shared/ui/ds/inline-chip.tsx";
 import { cardClassName } from "../../../shared/ui/ds/surface.tsx";
 import { t } from "../../i18n/index.ts";
 import { BarButton, JournalView, TerminalView, kindIcon, shortPath } from "../Terminal.tsx";
@@ -84,7 +86,11 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
           <h1 className="text-[28px] font-bold">{t("ui.terminal")}</h1>
           <span className="text-muted">{t("ui.shells.in.your.home.folder.projects")}</span>
         </div>
-        <button type="button" className="btn primary glow" onClick={() => setPicking(true)}>
+        <button
+          type="button"
+          className={actionButtonClassName({ variant: "primary", glow: true })}
+          onClick={() => setPicking(true)}
+        >
           <Icon name="plus" size={16} stroke={2.2} />
           {t("ui.new.terminal")}
         </button>
@@ -195,7 +201,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                   {shortPath(current.cwd)}
                 </b>
                 {current.card && current.project && (
-                  <Link to={href.card(current.project, current.card)} className="chip">
+                  <Link to={href.card(current.project, current.card)} className={inlineChipClassName()}>
                     #{current.card}
                   </Link>
                 )}
@@ -234,7 +240,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                 title={t("ui.no.terminal.open")}
                 text={t("ui.open.a.shell.in.your.home")}
                 action={
-                  <button className="btn primary" onClick={() => setPicking(true)}>
+                  <button className={actionButtonClassName({ variant: "primary" })} onClick={() => setPicking(true)}>
                     <Icon name="plus" size={16} stroke={2.2} />
                     {t("ui.new.terminal")}
                   </button>

@@ -1,5 +1,10 @@
 // The filter box of the studio: a search icon, the text, and a button that clears it (Esc clears too).
 import { t } from "../i18n/index.ts";
+import {
+  filterFieldBoxClassName,
+  filterFieldClearClassName,
+  filterFieldInputClassName,
+} from "../../shared/ui/ds/filter-field-box.tsx";
 import { Icon } from "../icons.tsx";
 
 export function SearchInput({
@@ -16,9 +21,10 @@ export function SearchInput({
   className?: string;
 }) {
   return (
-    <div className={`search-input ${className ?? ""}`}>
+    <div className={filterFieldBoxClassName(className)}>
       <Icon name="search" size={13} />
       <input
+        className={filterFieldInputClassName()}
         value={value}
         placeholder={placeholder}
         aria-label={label ?? placeholder}
@@ -33,12 +39,13 @@ export function SearchInput({
       {value && (
         <button
           type="button"
+          className={filterFieldClearClassName()}
           aria-label={t("ui.clear")}
           data-hint={t("ui.clear")}
           data-hint-sub="Esc"
           onClick={() => onChange("")}
         >
-          <Icon name="clear" size={11} stroke={2.4} />
+          <Icon name="clear" size={12} stroke={2.4} />
         </button>
       )}
     </div>

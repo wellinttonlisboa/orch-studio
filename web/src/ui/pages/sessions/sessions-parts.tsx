@@ -17,6 +17,7 @@ import { highlightLines, languageFor } from "../../code.ts";
 import { href, Link, navigate } from "../../router/index.ts";
 import { ancestors, Node } from "../files/files-tree.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { cn } from "../../../shared/lib/cn.ts";
 
@@ -217,7 +218,11 @@ export function SessionMeta({
       )}
       <span className="ml-auto" />
       {session && summary?.status === "open" && (
-        <button className="btn sm" onClick={onClose} title={t("ui.the.conversation.is.kept.you.can")}>
+        <button
+          className={actionButtonClassName({ size: "sm" })}
+          onClick={onClose}
+          title={t("ui.the.conversation.is.kept.you.can")}
+        >
           {t("ui.end.session")}
         </button>
       )}
@@ -370,11 +375,14 @@ export function CodeArea({
         ) : (
           <span className="text-xs text-muted">{t("ui.no.changes")}</span>
         )}
-        <button className="btn sm" onClick={() => cite({ path: active })}>
+        <button className={actionButtonClassName({ size: "sm" })} onClick={() => cite({ path: active })}>
           @ {t("ui.cite.in.chat")}
         </button>
         {!readOnly && (
-          <button className="btn ghost sm" onClick={() => studio.openInEditor(pid, active)}>
+          <button
+            className={actionButtonClassName({ variant: "ghost", size: "sm" })}
+            onClick={() => studio.openInEditor(pid, active)}
+          >
             <Icon name="editor" size={13} />
             {t("ui.open.in.editor")}
           </button>
@@ -397,7 +405,7 @@ export function CodeArea({
           {sel && !readOnly && (
             <div className="sticky top-2 z-[2] mb-2 ml-16 flex w-max gap-1.5 rounded-[10px] border border-[#2c3e5c] bg-[#131a33] p-1.5 shadow-[0_10px_30px_#00000080]">
               <button
-                className="btn primary sm"
+                className={actionButtonClassName({ variant: "primary", size: "sm" })}
                 onClick={() => {
                   cite({ path: file.path, ...sel }, true);
                   setSel(null);
@@ -406,7 +414,7 @@ export function CodeArea({
                 {t(sel.from === sel.to ? "ui.ask.for.a.change.in.line" : "ui.ask.for.a.change.in.lines", sel)}
               </button>
               <button
-                className="btn sm"
+                className={actionButtonClassName({ size: "sm" })}
                 onClick={() => {
                   cite({ path: file.path, ...sel });
                   setSel(null);
@@ -414,7 +422,11 @@ export function CodeArea({
               >
                 {t("ui.cite.in.chat")}
               </button>
-              <button className="btn ghost sm" aria-label={t("ui.clear.the.selection")} onClick={() => setSel(null)}>
+              <button
+                className={actionButtonClassName({ variant: "ghost", size: "sm" })}
+                aria-label={t("ui.clear.the.selection")}
+                onClick={() => setSel(null)}
+              >
                 <Icon name="close" size={11} />
               </button>
             </div>

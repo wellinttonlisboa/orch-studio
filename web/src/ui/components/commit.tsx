@@ -20,6 +20,8 @@ import { usePrefs } from "../prefs.ts";
 import { ChatPanel } from "./chat.tsx";
 import { FileDiff, FileList } from "./diff.tsx";
 import { RefChip } from "./blocks.tsx";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
+import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
 
 /** The message the developer is writing, read by the action bar when it commits. */
 export const commitDrafts = new Map<string, string>();
@@ -80,8 +82,12 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
           <Icon name="commit" size={16} />
         </span>
         <div className="flex flex-col gap-2.5" style={{ gap: 6, flex: 1, minWidth: 0 }}>
-          <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
-            {task ? <RefChip id={task} /> : <span className="chip font-mono">{pending.scope}</span>}
+          <div className="flex flex-wrap items-center gap-2">
+            {task ? (
+              <RefChip id={task} />
+            ) : (
+              <span className={inlineChipClassName({ mono: true })}>{pending.scope}</span>
+            )}
             <b>{task ? t("ui.task.ready.waiting.for.your.commit") : t("ui.fix.ready.waiting.for.your.commit")}</b>
             <span className="text-faint font-mono" style={{ fontSize: 12 }}>
               {t("ui.file.files", { n: files.length || pending.files.length })} ·{" "}
@@ -102,7 +108,7 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
           </span>
         </div>
         {!adjusting && (
-          <button className="btn" onClick={() => setAdjusting(true)}>
+          <button className={actionButtonClassName()} onClick={() => setAdjusting(true)}>
             <Icon name="chat" size={13} />
             {t("ui.ask.for.an.adjustment")}
           </button>

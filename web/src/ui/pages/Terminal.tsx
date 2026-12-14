@@ -13,6 +13,8 @@ import { keyBytes, type JournalRow, type Line, type TerminalInfo } from "../../d
 import type { CardSummary } from "../../domain/card.ts";
 import type { OpenTerminal as OpenTerminalBody } from "../../application/terminals.ts";
 import { useProjects, useStudio } from "../context.tsx";
+import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
+import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import {
@@ -173,10 +175,13 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
           onClose={() => setClosing(null)}
           footer={
             <>
-              <button className="btn ghost ml-auto" onClick={() => setClosing(null)}>
+              <button
+                className={actionButtonClassName({ variant: "ghost" }, "ml-auto")}
+                onClick={() => setClosing(null)}
+              >
                 {t("ui.cancel")}
               </button>
-              <button className="btn danger" onClick={() => void close(closing)}>
+              <button className={actionButtonClassName({ variant: "danger" })} onClick={() => void close(closing)}>
                 {t("ui.terminate.and.close")}
               </button>
             </>
@@ -708,7 +713,7 @@ export function JournalView({
             <span className="text-faint">/</span>
             <b>{t("ui.journal")}</b>
             {term && (
-              <span className={journalTermChipClassName("chip")}>
+              <span className={journalTermChipClassName(inlineChipClassName())}>
                 {`term-${term}`}
                 <button
                   type="button"
@@ -1010,10 +1015,10 @@ function JournalDetail({
     actions =
       row.card && row.project ? (
         <>
-          <Link to={href.card(row.project, row.card)} className="btn primary">
+          <Link to={href.card(row.project, row.card)} className={actionButtonClassName({ variant: "primary" })}>
             {t("ui.open.card")}
           </Link>
-          <Link to={href.live(row.project, row.card)} className="btn">
+          <Link to={href.live(row.project, row.card)} className={actionButtonClassName()}>
             {t("ui.see.the.run")}
           </Link>
         </>
@@ -1033,7 +1038,7 @@ function JournalDetail({
     if (str("note")) note = <p className={jdNoteClassName()}>{str("note")}</p>;
     actions =
       row.card && row.project ? (
-        <Link to={href.card(row.project, row.card)} className="btn primary">
+        <Link to={href.card(row.project, row.card)} className={actionButtonClassName({ variant: "primary" })}>
           {t("ui.open.card")}
         </Link>
       ) : null;
@@ -1064,14 +1069,18 @@ function JournalDetail({
     actions = (
       <>
         {open ? (
-          <button type="button" className="btn primary" onClick={() => onTerminal(row.terminal)}>
+          <button
+            type="button"
+            className={actionButtonClassName({ variant: "primary" })}
+            onClick={() => onTerminal(row.terminal)}
+          >
             <Icon name="terminal" size={14} />
             {t("ui.go.to.the.terminal")}
           </button>
         ) : (
           <button
             type="button"
-            className="btn primary"
+            className={actionButtonClassName({ variant: "primary" })}
             onClick={() => onNew(again)}
             data-hint={t("ui.new.terminal")}
             data-hint-sub={t("ui.in.the.same.folder.as.this")}
@@ -1080,7 +1089,7 @@ function JournalDetail({
             {t("ui.new.terminal")}
           </button>
         )}
-        <button type="button" className="btn" onClick={copy}>
+        <button type="button" className={actionButtonClassName()} onClick={copy}>
           <Icon name="copy" size={14} />
           {t("ui.copy.command")}
         </button>
