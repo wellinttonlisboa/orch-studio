@@ -782,12 +782,7 @@ def cmd_app(c: Container | None, a) -> int:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2
     print(f"installed {done.path}")
-    print(
-        "native window (WKWebView)"
-        if done.native
-        else "no swiftc here (install it with: xcode-select --install, then run orch app install again); "
-        "for now the app opens Orch Studio in the browser"
-    )
+    print(desktop.install_followup_message(done))
     if a.open:
         import subprocess
 
