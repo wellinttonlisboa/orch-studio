@@ -10,6 +10,8 @@ Catalog = Mapping[str, str]
 
 _CATALOGS: dict[str, Catalog] = {
     "en": {
+        "cli.app.install.still.running": "The Orch Studio app did not quit; close it and run orch app install again",
+        "cli.app.install.relaunched": "Orch Studio was running: reopened with the new version",
         "cli.app.install.native": "native window (WKWebView)",
         "cli.app.install.fallback.no_swiftc": (
             "swift compiler not found (install Xcode Command Line Tools: xcode-select --install, "
@@ -20,6 +22,8 @@ _CATALOGS: dict[str, Catalog] = {
         ),
     },
     "es": {
+        "cli.app.install.still.running": "La app Orch Studio no se cerró; ciérrala y ejecuta orch app install de nuevo",
+        "cli.app.install.relaunched": "Orch Studio estaba abierto: se volvió a abrir con la versión nueva",
         "cli.app.install.native": "ventana nativa (WKWebView)",
         "cli.app.install.fallback.no_swiftc": (
             "no se encontró el compilador Swift (instala las Command Line Tools de Xcode: xcode-select --install, "
@@ -30,6 +34,8 @@ _CATALOGS: dict[str, Catalog] = {
         ),
     },
     "pt": {
+        "cli.app.install.still.running": "O app Orch Studio não fechou; feche-o e rode orch app install de novo",
+        "cli.app.install.relaunched": "O Orch Studio estava aberto: foi reaberto com a versão nova",
         "cli.app.install.native": "janela nativa (WKWebView)",
         "cli.app.install.fallback.no_swiftc": (
             "compilador Swift não encontrado (instale as Command Line Tools do Xcode: xcode-select --install, "

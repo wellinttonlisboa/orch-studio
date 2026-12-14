@@ -783,7 +783,11 @@ def cmd_app(c: Container | None, a) -> int:
         return 2
     print(f"installed {done.path}")
     print(desktop.install_followup_message(done))
-    if a.open:
+    if done.relaunched:
+        from .cli_i18n import t as cli_t
+
+        print(cli_t("cli.app.install.relaunched"))
+    if a.open and not done.relaunched:
         import subprocess
 
         subprocess.run(["open", str(done.path)])

@@ -13,9 +13,11 @@ import json
 import os
 import plistlib
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -49,6 +51,7 @@ class Installed:
     native: bool
     missing_swiftc: bool = False
     compile_stderr: str | None = None
+    relaunched: bool = False
 
 
 def command(login_shell: bool = True, shell: str | None = None) -> list[str]:
@@ -117,6 +120,93 @@ def swift_compile_argv(swiftc: str, binary: Path, sources: list[Path]) -> list[s
         "-framework",
         "WebKit",
     ]
+
+
+QUIT_SECONDS = 20.0
+STOP_SECONDS = 10.0
+
+
+def running_pids(target: Path) -> list[int]:
+    """The processes of the Orch Studio app installed at target (its executable inside the bundle)."""
+    exe = str(target / "Contents" / "MacOS" / EXECUTABLE)
+    out = subprocess.run(["ps", "-axo", "pid=,comm="], capture_output=True, text=True).stdout
+    pids = []
+    for line in out.splitlines():
+        pid, _, comm = line.strip().partition(" ")
+        if comm.strip() == exe and pid.isdigit():
+            pids.append(int(pid))
+    return pids
+
+
+def _alive(pids: list[int]) -> list[int]:
+    alive = []
+    for pid in pids:
+        try:
+            os.kill(pid, 0)
+            alive.append(pid)
+        except ProcessLookupError:
+            pass
+        except PermissionError:
+            alive.append(pid)
+    return alive
+
+
+def _wait_gone(pids: list[int], seconds: float) -> list[int]:
+    deadline = time.monotonic() + seconds
+    left = _alive(pids)
+    while left and time.monotonic() < deadline:
+        time.sleep(0.2)
+        left = _alive(left)
+    return left
+
+
+def children(pids: list[int]) -> list[int]:
+    """Every descendant of these processes (the login shell and the server it runs)."""
+    out = subprocess.run(["ps", "-axo", "pid=,ppid="], capture_output=True, text=True).stdout
+    kids: dict[int, list[int]] = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+            kids.setdefault(int(parts[1]), []).append(int(parts[0]))
+    found, todo = [], list(pids)
+    while todo:
+        for kid in kids.get(todo.pop(), []):
+            if kid not in found:
+                found.append(kid)
+                todo.append(kid)
+    return found
+
+
+def quit_running(target: Path) -> bool:
+    """Quits the Orch Studio app running from target the way Cmd+Q does (it stops its server on the way out) and waits
+    until the app and its server are gone, so the bundle can be replaced under no running process.
+    Returns whether the app was running."""
+    pids = running_pids(target)
+    if not pids:
+        return False
+    servers = children(pids)
+    # A quit Apple event, as Cmd+Q sends: the app runs applicationWillTerminate, which stops its server.
+    quit_event = f'tell application "{target}" to quit'
+    try:
+        subprocess.run(["osascript", "-e", quit_event], capture_output=True, timeout=QUIT_SECONDS)
+    except subprocess.TimeoutExpired:
+        pass  # checked below: the app is still running
+    left = _wait_gone(pids, QUIT_SECONDS)
+    if left:
+        raise DesktopError(cli_t("cli.app.install.still.running"))
+    left = _wait_gone(servers, STOP_SECONDS)
+    for pid in left:  # a server left behind by the app: stop it before the new instance takes the port
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    if _wait_gone(left, STOP_SECONDS):
+        raise DesktopError(cli_t("cli.app.install.still.running"))
+    return True
+
+
+def relaunch(target: Path) -> None:
+    subprocess.run(["open", str(target)], capture_output=True)
 
 
 def install_followup_message(done: Installed) -> str:
@@ -190,21 +280,30 @@ def install(folder: Path | None = None, login_shell: bool = True) -> Installed:
         raise DesktopError("the Orch Studio app is macOS only for now; elsewhere use: orch serve")
     target = app_path(folder)
     target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
-        staged = Path(tmp) / target.name
-        built = build(staged, login_shell, find_swiftc())
-        subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(staged)], capture_output=True)
-        if target.exists():
-            shutil.rmtree(target)
-        staged.rename(target)
-    _register(target)
-    legacy = target.with_name("SDD Studio.app")  # 2.0.0: the app of sdd-kit
-    if legacy.exists():
-        shutil.rmtree(legacy)
+    was_running = quit_running(target)
+    try:
+        with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+            staged = Path(tmp) / target.name
+            built = build(staged, login_shell, find_swiftc())
+            subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(staged)], capture_output=True)
+            if target.exists():
+                shutil.rmtree(target)
+            staged.rename(target)
+        _register(target)
+        legacy = target.with_name("SDD Studio.app")  # 2.0.0: the app of sdd-kit
+        if legacy.exists():
+            shutil.rmtree(legacy)
+    except BaseException:
+        if was_running and target.exists():
+            relaunch(target)  # the update failed: the app that was open comes back on the version still installed
+        raise
+    if was_running:
+        relaunch(target)
     return Installed(
         target,
         built.native,
         missing_swiftc=built.missing_swiftc,
+        relaunched=was_running,
         compile_stderr=built.compile_stderr,
     )
 
