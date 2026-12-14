@@ -33,7 +33,7 @@ export function pairingPageUrl(qr: PairingQr, code?: string, opts?: { secure?: b
   const secure = opts?.secure ?? (typeof location !== "undefined" && location.protocol === "https:");
   const scheme = secure ? "https" : "http";
   const host = qr.host.includes(":") ? qr.host : `${qr.host}:${qr.port}`;
-  const base = opts?.origin && opts.origin.startsWith("http") ? opts.origin.replace(/\/$/, "") : `${scheme}://${host}`;
+  const base = opts?.origin?.startsWith("http") ? opts.origin.replace(/\/$/, "") : `${scheme}://${host}`;
   const params = new URLSearchParams({ pairingId: qr.pairingId });
   const normalized = (code ?? "").replace(/\D/g, "").slice(0, 6);
   if (normalized) params.set("code", normalized);
