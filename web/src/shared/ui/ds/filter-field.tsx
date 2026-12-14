@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DsIcon } from "../icons/index.ts";
 import { PeopleCombo, type Person } from "./people-combo.tsx";
 import { cn } from "../../lib/cn.ts";
+import { selectedWithChildrenClassName } from "./selected.ts";
 import { t, type I18nKey } from "../../../ui/i18n/index.ts";
 
 function loc(s: string) {
@@ -126,7 +127,7 @@ export function FilterField({
         type="button"
         className={cn(
           "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] px-2 text-[12.5px] font-semibold text-muted hover:bg-white/[0.05] hover:text-text",
-          (open || active > 0) && "bg-raised text-text shadow-[inset_0_0_0_1px_#3a4570]",
+          (open || active > 0) && selectedWithChildrenClassName,
         )}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -177,7 +178,7 @@ export function FilterField({
                       aria-checked={on}
                       className={cn(
                         "inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium text-muted hover:bg-white/[0.04] hover:text-text",
-                        on && "bg-raised text-text shadow-[inset_0_0_0_1px_#3a4570]",
+                        on && selectedWithChildrenClassName,
                       )}
                       onClick={() => s.onChange(o.k)}
                     >

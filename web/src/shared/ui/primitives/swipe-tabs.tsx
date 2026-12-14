@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
+import { selectedWithChildrenClassName } from "../ds/selected.ts";
 import { t } from "../../../ui/i18n/index.ts";
 
 export type SwipeTabTone = "you" | "bad" | "agent" | "ok" | "idle";
@@ -59,7 +60,7 @@ export function SwipeTabs({
   label: string;
   /** Distribute segment buttons evenly when there are few tabs. */
   stretch?: boolean;
-  /** Mobile shell segment palette (#151c36 / #1c2444, border #6b77a3). */
+  /** Mobile shell segment palette (#151c36, border #6b77a3); the active segment uses the shared selected look. */
   mobileShell?: boolean;
   className?: string;
 }) {
@@ -155,8 +156,7 @@ export function SwipeTabs({
               tabIndex={active ? 0 : -1}
               className={cn(
                 "inline-flex h-9 min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[14px] font-medium whitespace-nowrap text-muted",
-                active && "bg-raised font-semibold text-text",
-                mobileShell && active && "max-md:bg-[#1c2444] max-md:text-text",
+                active && selectedWithChildrenClassName,
                 mobileShell && !active && "max-md:bg-transparent",
                 fill && "flex-1",
               )}

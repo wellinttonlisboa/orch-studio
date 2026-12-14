@@ -212,10 +212,6 @@ html[data-theme="light"] .color-scheme-dark {
     @apply inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[9px] px-2.5 text-[13px] text-muted hover:text-text;
   }
 
-  .shell-topbar-tab.on {
-    @apply bg-raised font-semibold text-text;
-  }
-
   .block-rail-flash {
     border-color: #60a5fa;
     box-shadow: 0 0 0 2px #60a5fa66;
@@ -1419,12 +1415,6 @@ html[data-theme="light"] .color-scheme-dark {
   background: #151c36;
 }
 
-.card-journey-step--on {
-  border-color: #3a4570;
-  background: #18203d;
-  box-shadow: inset 0 1px 0 #ffffff0a;
-}
-
 .card-journey-step--locked {
   cursor: not-allowed;
   opacity: 0.85;
@@ -1812,11 +1802,6 @@ html[data-theme="light"] .color-scheme-dark {
   text-align: left;
 }
 
-.card-mobile-file-row--on {
-  color: var(--text);
-  background: color-mix(in srgb, var(--violet) 12%, transparent);
-}
-
 .card-mobile-files-viewer {
   min-height: 160px;
   overflow: auto;
@@ -1937,12 +1922,6 @@ html[data-theme="light"] .color-scheme-dark {
 .review-nav-item:hover {
   background: var(--raised);
   color: var(--text);
-}
-
-.review-nav-item--on {
-  background: var(--raised);
-  color: var(--text);
-  box-shadow: inset 3px 0 0 var(--violet);
 }
 
 .review-nav-badge {
@@ -2084,12 +2063,6 @@ html[data-theme="light"] .color-scheme-dark {
 .review-layer:hover {
   background: var(--raised);
   color: var(--text);
-}
-
-.review-layer--on {
-  background: var(--raised);
-  color: var(--text);
-  box-shadow: inset 3px 0 0 var(--violet);
 }
 
 .review-layer--all {
@@ -2242,10 +2215,6 @@ html[data-theme="light"] .color-scheme-dark {
 }
 
 .live-activity-row:hover {
-  background: var(--raised);
-}
-
-.live-activity-row--on {
   background: var(--raised);
 }
 
@@ -2428,9 +2397,6 @@ html[data-theme="light"] .color-scheme-dark {
 .new-card-tracker-row:hover {
   background: color-mix(in srgb, var(--color-raised) 60%, transparent);
 }
-.new-card-tracker-row.is-selected {
-  background: var(--color-raised);
-}
 .new-card-attach {
   background: var(--color-raised);
 }
@@ -2455,12 +2421,6 @@ html[data-theme="light"] .color-scheme-dark {
   background: color-mix(in srgb, var(--color-raised) 70%, transparent);
   color: var(--color-text);
 }
-.settings-nav-btn.is-on {
-  background: var(--color-raised);
-  color: var(--color-text);
-  box-shadow: inset 3px 0 0 var(--color-violet);
-}
-
 /* Notifications (full-page and bell popover) */
 .notif-page {
   display: flex;
@@ -2623,10 +2583,6 @@ html[data-theme="light"] .color-scheme-dark {
   text-align: left;
   cursor: pointer;
   color: var(--color-text-2);
-}
-
-.cmd-pal-row-on {
-  background: var(--color-raised);
 }
 
 .cmd-pal-row-icon {
@@ -2810,4 +2766,48 @@ html[data-theme="light"] .color-scheme-dark {
     gap: 8px;
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
+}
+
+/* Selected/active state of tabs, segments, choices and selected rows: the violet gradient of the rail's
+   active item, with white text. Below 1024px the violet tokens switch to the mobile AA pair. */
+.shell-topbar-tab.on,
+.card-mobile-file-row--on,
+.card-journey-step--on,
+.review-nav-item--on,
+.review-layer--on,
+.live-activity-row--on,
+.new-card-tracker-row.is-selected,
+.settings-nav-btn.is-on,
+.cmd-pal-row-on {
+  background: linear-gradient(to bottom right, var(--color-violet), var(--color-violet-2));
+  color: #fff;
+}
+
+.shell-topbar-tab.on:hover,
+.card-mobile-file-row--on:hover,
+.card-journey-step--on:hover,
+.review-nav-item--on:hover,
+.review-layer--on:hover,
+.live-activity-row--on:hover,
+.new-card-tracker-row.is-selected:hover,
+.settings-nav-btn.is-on:hover,
+.cmd-pal-row-on:hover {
+  background: linear-gradient(to bottom right, var(--color-violet), var(--color-violet-2));
+  color: #fff;
+}
+
+.shell-topbar-tab.on *,
+.card-mobile-file-row--on *,
+.card-journey-step--on *,
+.review-nav-item--on *,
+.review-layer--on *,
+.live-activity-row--on *,
+.new-card-tracker-row.is-selected *,
+.settings-nav-btn.is-on *,
+.cmd-pal-row-on * {
+  color: #fff;
+}
+
+.card-journey-step--on {
+  border-color: transparent;
 }

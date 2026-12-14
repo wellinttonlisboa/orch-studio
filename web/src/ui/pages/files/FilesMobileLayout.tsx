@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { cn } from "../../../shared/lib/cn.ts";
+import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
@@ -68,9 +70,10 @@ function GitChangeRow({ file, selected, onOpen }: { file: GitFile; selected: boo
   return (
     <button
       type="button"
-      className={`mobile-touch flex min-h-11 w-full items-center gap-2.5 border-b border-line/60 px-3 py-2 text-left last:border-b-0 ${
-        selected ? "bg-violet/10" : ""
-      }`}
+      className={cn(
+        "mobile-touch flex min-h-11 w-full items-center gap-2.5 border-b border-line/60 px-3 py-2 text-left last:border-b-0",
+        selected && selectedWithChildrenClassName,
+      )}
       onClick={onOpen}
     >
       <span className="font-mono text-xs font-bold text-you">{file.code}</span>

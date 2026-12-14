@@ -2,6 +2,7 @@ import type { OpenTerminal as OpenTerminalBody, TerminalHub } from "../../../app
 import type { TerminalInfo } from "../../../domain/terminal.ts";
 import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import { cn } from "../../../shared/lib/cn.ts";
+import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 import { IconButton } from "../../../shared/ui/primitives/icon-button.tsx";
 import { Empty } from "../../components/common.tsx";
 import { Segmented } from "../../components/segmented.tsx";
@@ -144,7 +145,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                     aria-selected={showing === termInfo.id}
                     className={cn(
                       "inline-flex h-8 shrink-0 cursor-pointer select-none items-center gap-[7px] whitespace-nowrap rounded-[9px] px-2.5 text-[13px] text-muted",
-                      on ? "bg-raised font-semibold text-text" : "hover:bg-white/5 hover:text-text",
+                      on ? selectedWithChildrenClassName : "hover:bg-white/5 hover:text-text",
                     )}
                     onClick={() => setActive(termInfo.id)}
                     onAuxClick={(e) => e.button === 1 && ask(termInfo)}

@@ -1,11 +1,12 @@
 import { cn } from "../../lib/cn.ts";
+import { selectedWithChildrenClassName } from "./selected.ts";
 
 /** Toolbar icon control on terminal and journal chrome. */
 export function termBtnClassName(on?: boolean, className?: string) {
   return cn(
     "grid size-[30px] place-items-center rounded-lg border-0 bg-transparent p-0 text-muted",
     "hover:enabled:bg-[#18203d] hover:enabled:text-text",
-    on && "bg-[#18203d] text-text",
+    on && selectedWithChildrenClassName,
     "disabled:opacity-35",
     className,
   );
@@ -99,7 +100,7 @@ export function journalRowClassName(on?: boolean, className?: string) {
   return cn(
     JOURNAL_ROW_GRID,
     "cursor-pointer transition-colors hover:bg-white/[0.024] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#8b7bff66]",
-    on && "bg-[#151c38] shadow-[inset_3px_0_0_var(--color-violet)]",
+    on && selectedWithChildrenClassName,
     className,
   );
 }

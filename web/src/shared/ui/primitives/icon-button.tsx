@@ -12,7 +12,7 @@ const iconButtonVariants = cva(
         md: "size-9 [&_svg]:size-5",
       },
       tone: {
-        open: "bg-text text-icon-ink shadow-[0_0_0_1px_#ffffff55,0_6px_18px_-6px_#8b7bff99] hover:brightness-105",
+        open: "bg-gradient-to-br from-violet to-violet-2 text-white hover:brightness-110",
         closed: "bg-transparent text-muted hover:bg-white/[0.08] hover:text-text",
       },
     },

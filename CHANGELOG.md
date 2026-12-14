@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.0
+
+- The selected or active tab, segment, choice and row is the violet gradient of the rail's active item, with white text, across the app.
+
 ## 2.14.2
 
 - The "Open a terminal in..." picker shows each row's title and path on two lines without overlapping the next row; section headers have more room and the list scrolls above the footer.

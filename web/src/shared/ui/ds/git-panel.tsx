@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn.ts";
+import { selectedWithChildrenClassName } from "./selected.ts";
 
 export function gitPanelClassName(className?: string) {
   return cn("flex flex-col gap-1.5", className);
@@ -79,7 +80,7 @@ export function gitIconButtonClassName(className?: string) {
 export function gitRowClassName(opts?: { selected?: boolean; nested?: boolean }, className?: string) {
   return cn(
     "group/row flex h-[26px] items-center gap-1 rounded-md px-1.5 pl-[22px] hover:bg-[#131a33]",
-    opts?.selected && "bg-[#1b2342]",
+    opts?.selected && selectedWithChildrenClassName,
     opts?.nested && "pl-9",
     className,
   );
@@ -141,7 +142,7 @@ export function gitChangeCodeClassName(code: string, className?: string) {
 export function gitCommitRowClassName(selected?: boolean, className?: string) {
   return cn(
     "flex w-full flex-col gap-0.5 rounded-md border-0 bg-transparent py-1.5 pr-2 pl-[22px] text-left text-text-2 hover:bg-[#131a33]",
-    selected && "bg-[#1b2342] text-text",
+    selected && selectedWithChildrenClassName,
     className,
   );
 }

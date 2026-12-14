@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SettingsRouteSection } from "../../router/types.ts";
+import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { SettingsAvatar } from "./settings-avatar.tsx";
 import { SETTINGS_SECTIONS } from "./settings-sections.ts";
@@ -38,7 +39,7 @@ function SettingsNavList({
             const label = t(n.labelKey);
             const className = [
               "settings-mobile-row mobile-touch flex min-h-11 w-full items-center gap-3 border-b border-line px-3 py-2 text-left text-[14.5px] font-semibold last:border-b-0",
-              active === n.key ? "text-text bg-white/[0.04]" : "text-text-2",
+              active === n.key ? selectedWithChildrenClassName : "text-text-2",
             ].join(" ");
             const inner = (
               <>

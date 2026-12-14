@@ -1,6 +1,7 @@
 import { Icon } from "../../icons.tsx";
 import type { TreeNode } from "../../../domain/project.ts";
 import { cn } from "../../../shared/lib/cn.ts";
+import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 
 export function ancestors(path: string): string[] {
   const parts = path.split("/");
@@ -30,7 +31,7 @@ export function FilesTreeNode({
   const rowClass = (on: boolean) =>
     cn(
       "flex h-[30px] w-full items-center gap-1.5 rounded-md border-0 bg-transparent px-2 text-left text-[12.5px] text-text-2",
-      on ? "bg-raised text-text" : "hover:bg-panel-2",
+      on ? selectedWithChildrenClassName : "hover:bg-panel-2",
     );
   if (node.kind === "file") {
     return (

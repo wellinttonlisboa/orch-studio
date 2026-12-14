@@ -18,7 +18,8 @@ Introduce the **approved visual source** (versioned proposal), Tailwind v4 **tok
 | `rail` | `#0b1020` | Rail |
 | `panel` / surface | `#151c36` | Surface |
 | `panel-2` | `#1a2240` | Panel 2 |
-| `raised` | `#1c2444` | Elevated / active segment |
+| `raised` | `#1c2444` | Elevated surface |
+| selected | `#8b7bff` to `#5b6cff` gradient, white text (mobile AA `#6c57ff` to `#4e61ff`) | Selected/active tabs, segments, choices and rows (`ds/selected.ts`) |
 | `line` | `#2e3860` | Border |
 | `line-2` | `#3a4570` | Line 2 |
 | `statusbar` | `#0a0e1d` | Status bar |
@@ -46,9 +47,9 @@ Implementation with **cva**, Radix (ToggleGroup in SegGroup, existing primitives
 | Proposal (catalog) | Code | Notes |
 | --- | --- | --- |
 | `Button` | `ds/button.tsx` | `primary`, `you`→`attention`, `neutral`, `ghost`, `destructive`; 36 and 32px |
-| `IconButton` | `ds/icon-button.tsx` | 36/32; open = white background, `#4338ca` icon |
+| `IconButton` | `ds/icon-button.tsx` | 36/32; open = selected violet gradient, white icon |
 | `TopActions` | `ds/top-actions.tsx` | Doctor, bell, **Settings**, account menu (dark/light/system theme) |
-| `SegGroup` | `ds/seg-group.tsx` | 36px, radius 10, gap 8, active `#1c2444` |
+| `SegGroup` | `ds/seg-group.tsx` | 36px, radius 10, gap 8, active = selected violet gradient with white text |
 | `FilterField` | `ds/filter-field.tsx` | Placeholder “Search or filter…”, Filters and tokens |
 | `PeopleCombo` | `ds/people-combo.tsx` | Multi-select, “Me” first, keyboard, summarized tokens |
 | `StatusChip` | `ds/status-chip.tsx` | 3px rail; amber for “Needs you” |

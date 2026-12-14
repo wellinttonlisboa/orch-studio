@@ -3,6 +3,7 @@ import { pendingDecision } from "../../domain/card.ts";
 import { initials } from "../../domain/profile.ts";
 import type { Project } from "../../domain/project.ts";
 import { shellContentClassName } from "../../shared/ui/ds/shell-chrome.tsx";
+import { selectedClassName } from "../../shared/ui/ds/selected.ts";
 import { StatusChip } from "../../shared/ui/ds/status-chip.tsx";
 import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
 import { useAttention, useBoard, useProfile, useProjects } from "../context.tsx";
@@ -257,7 +258,7 @@ export function TabletNavRail({ route }: { route: Route }) {
       to={to}
       className={[
         "tablet-rail-btn mobile-touch relative grid size-[52px] place-items-center rounded-xl text-muted",
-        on ? "bg-raised text-text" : "",
+        on ? selectedClassName : "",
       ].join(" ")}
       aria-label={label}
       aria-current={on ? "page" : undefined}

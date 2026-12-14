@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn.ts";
+import { selectedClassName, selectedWithChildrenClassName } from "./selected.ts";
 
 /** Chevron pointing back (wizard footer). */
 export function chevronFlipClassName(className?: string) {
@@ -49,7 +50,7 @@ export function refineWizardDotClassName(opts: { on?: boolean; done?: boolean },
     "grid size-[26px] place-items-center rounded-lg border border-line-2 bg-panel-2 text-xs text-muted",
     "hover:border-[#4d5778] hover:text-text",
     opts.done && "border-[#1d3a2b] bg-[#12261d] text-ok-ink",
-    opts.on && "border-you text-text shadow-[0_0_0_3px_rgba(245,158,11,0.15)]",
+    opts.on && cn(selectedClassName, "border-transparent shadow-[0_0_0_3px_rgba(139,123,255,0.2)]"),
     className,
   );
 }
@@ -77,7 +78,7 @@ export function refineChoiceClassName(on?: boolean, className?: string) {
   return cn(
     "flex w-full items-center gap-3 rounded-xl border border-line-2 bg-panel-2 p-3 text-left text-text-2",
     "transition-[border-color,background] duration-[120ms] hover:border-[#4d5778] hover:text-text",
-    on && "border-you bg-[#1c1810] text-text shadow-[0_0_0_3px_rgba(245,158,11,0.1)]",
+    on && cn(selectedWithChildrenClassName, "border-transparent shadow-[0_0_0_3px_rgba(139,123,255,0.15)]"),
     className,
   );
 }
@@ -87,7 +88,7 @@ export function refineChoiceTextClassName(className?: string) {
 }
 
 export function refineChoiceKbdClassName(on?: boolean, className?: string) {
-  return cn("h-[22px] min-w-[22px] opacity-100 text-muted", on && "border-you text-you-ink", className);
+  return cn("h-[22px] min-w-[22px] opacity-100 text-muted", on && "border-white/50 text-white", className);
 }
 
 export function wizardAnswerClassName(className?: string) {

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { cn } from "../../../shared/lib/cn.ts";
+import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 import type { OpenTerminal as OpenTerminalBody } from "../../../application/terminals.ts";
 import type { TerminalHub } from "../../../application/terminals.ts";
 import type { TerminalInfo } from "../../../domain/terminal.ts";
@@ -92,7 +94,7 @@ function MobileTerminalsPanel({
               aria-selected={on}
               className={[
                 "mobile-touch flex min-h-11 max-w-[200px] shrink-0 flex-col rounded-xl border px-3 py-2 text-left",
-                on ? "border-violet bg-violet/10" : "border-line-2 bg-panel",
+                on ? cn(selectedWithChildrenClassName, "border-transparent") : "border-line-2 bg-panel",
               ].join(" ")}
               onClick={() => setActive(termInfo.id)}
             >
