@@ -29,4 +29,11 @@ export const pairedDeviceSchema = z
 
 export const pairingClaimSchema = z.object({ device: pairedDeviceSchema }).passthrough();
 
-export const devicesListSchema = z.object({ devices: z.array(pairedDeviceSchema) }).passthrough();
+export const devicesListSchema = z
+  .object({
+    devices: z.array(pairedDeviceSchema),
+    currentDeviceId: z.string().nullable().optional(),
+  })
+  .passthrough();
+
+export const devicesRevokeSchema = z.object({ ok: z.literal(true) }).passthrough();

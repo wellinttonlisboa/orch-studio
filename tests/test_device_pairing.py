@@ -114,6 +114,11 @@ class DevicePairingTest(unittest.TestCase):
         listed = self.client.get("/api/devices", headers=self.local_headers)
         self.assertEqual(listed.status_code, 200)
         self.assertEqual(len(listed.json()["devices"]), 1)
+        self.assertNotIn("currentDeviceId", listed.json())
+
+        remote_list = self.client.get("/api/devices", headers=remote)
+        self.assertEqual(remote_list.status_code, 200)
+        self.assertEqual(remote_list.json()["currentDeviceId"], device["id"])
 
         revoked = self.client.post(
             "/api/devices/revoke",
@@ -122,6 +127,48 @@ class DevicePairingTest(unittest.TestCase):
         )
         self.assertEqual(revoked.status_code, 200)
 
+        blocked = self.client.get("/api/session", headers=remote)
+        self.assertEqual(blocked.status_code, 403)
+        empty = self.client.get("/api/devices", headers=self.local_headers)
+        self.assertEqual(empty.json()["devices"], [])
+
+    def _pair_device(self, label: str, remote_headers: dict | None = None):
+        started = self.client.post("/api/pairing/start", headers=self.local_headers, json={})
+        body = started.json()
+        headers = remote_headers or dict(self.remote_headers)
+        claimed = self.client.post(
+            "/api/pairing/claim",
+            headers=headers,
+            json={"pairingId": body["pairingId"], "code": body["code"], "label": label},
+        )
+        self.assertEqual(claimed.status_code, 200)
+        device = claimed.json()["device"]
+        cookie = claimed.cookies.get(COOKIE_NAME)
+        session_headers = {**headers, "Cookie": f"{COOKIE_NAME}={cookie}"}
+        return device, session_headers
+
+    def test_remote_cannot_revoke_other_device(self):
+        first, remote_a = self._pair_device("Phone A")
+        second, remote_b = self._pair_device("Phone B")
+        self.assertNotEqual(first["id"], second["id"])
+        forbidden = self.client.post(
+            "/api/devices/revoke",
+            headers=remote_a,
+            json={"deviceId": second["id"]},
+        )
+        self.assertEqual(forbidden.status_code, 400)
+        self.assertEqual(forbidden.json()["error"]["code"], "device.revoke_forbidden")
+        still_ok = self.client.get("/api/session", headers=remote_b)
+        self.assertEqual(still_ok.status_code, 200)
+
+    def test_remote_can_revoke_self(self):
+        device, remote = self._pair_device("Phone")
+        ok = self.client.post(
+            "/api/devices/revoke",
+            headers=remote,
+            json={"deviceId": device["id"]},
+        )
+        self.assertEqual(ok.status_code, 200)
         blocked = self.client.get("/api/session", headers=remote)
         self.assertEqual(blocked.status_code, 403)
 

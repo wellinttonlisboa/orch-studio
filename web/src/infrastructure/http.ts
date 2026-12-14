@@ -10,7 +10,12 @@ import {
   type StudioApi,
 } from "../application/ports.ts";
 import * as schema from "./schemas.ts";
-import { pairingClaimSchema, pairingStartSchema } from "./device-pairing-schemas.ts";
+import {
+  devicesListSchema,
+  devicesRevokeSchema,
+  pairingClaimSchema,
+  pairingStartSchema,
+} from "./device-pairing-schemas.ts";
 import type { KnowledgeAction } from "../domain/knowledge.ts";
 
 const DEVICE_PAIRED_KEY = "orch-device-paired";
@@ -43,6 +48,10 @@ export class TokenStore {
 
   static forget(): void {
     localStorage.removeItem(TOKEN_KEY);
+  }
+
+  static has(): boolean {
+    return !!localStorage.getItem(TOKEN_KEY);
   }
 }
 
@@ -121,6 +130,14 @@ export class HttpStudioApi implements StudioApi {
 
   pairingClaim(body: { pairingId: string; code: string; label?: string }) {
     return this.request("POST", "/api/pairing/claim", pairingClaimSchema, body);
+  }
+
+  devices() {
+    return this.request("GET", "/api/devices", devicesListSchema);
+  }
+
+  devicesRevoke(deviceId: string) {
+    return this.request("POST", "/api/devices/revoke", devicesRevokeSchema, { deviceId });
   }
 
   projects() {

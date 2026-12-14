@@ -7,7 +7,7 @@ import { SettingsAvatar } from "./settings-avatar.tsx";
 import { SETTINGS_SECTIONS } from "./settings-sections.ts";
 import { SettingsSectionBody } from "./SettingsSectionBody.tsx";
 
-export type SettingsSection = "profile" | "ui" | "models" | "flow";
+export type SettingsSection = "profile" | "ui" | "devices" | "models" | "flow";
 
 export function SettingsDialog({
   onClose,

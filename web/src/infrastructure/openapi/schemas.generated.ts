@@ -151,7 +151,12 @@ const DeviceOut = z
   })
   .passthrough();
 const PairingClaimOut = z.object({ device: DeviceOut }).passthrough();
-const DevicesListOut = z.object({ devices: z.array(DeviceOut) }).passthrough();
+const DevicesListOut = z
+  .object({
+    devices: z.array(DeviceOut),
+    currentDeviceId: z.union([z.string(), z.null()]).optional(),
+  })
+  .passthrough();
 const DeviceRevokeBody = z.object({ deviceId: z.string() }).passthrough();
 const OkResponse = z
   .object({ ok: z.boolean().default(true) })

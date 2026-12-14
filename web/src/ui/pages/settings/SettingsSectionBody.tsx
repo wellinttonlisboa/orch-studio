@@ -8,6 +8,7 @@ import { SettingsProfileSection } from "./SettingsProfileSection.tsx";
 import { SettingsInterfaceSection } from "./SettingsInterfaceSection.tsx";
 import { SettingsModelsSection } from "./SettingsModelsSection.tsx";
 import { SettingsFlowSection } from "./SettingsFlowSection.tsx";
+import { SettingsDevicesSection } from "./SettingsDevicesSection.tsx";
 
 export function SettingsSectionBody({
   section,
@@ -61,6 +62,7 @@ export function SettingsSectionBody({
         />
       )}
       {section === "ui" && <SettingsInterfaceSection />}
+      {section === "devices" && <SettingsDevicesSection />}
       {section === "models" && <SettingsModelsSection pid={pid} />}
       {section === "flow" && <SettingsFlowSection />}
 

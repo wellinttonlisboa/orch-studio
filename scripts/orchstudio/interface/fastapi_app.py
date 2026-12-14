@@ -44,21 +44,6 @@ def _peer(request: Request) -> str | None:
     return request.client.host if request.client else None
 
 
-def _authorized(studio: Studio, request: Request) -> bool:
-    return (
-        authorize(
-            studio,
-            method=request.method,
-            path=request.url.path,
-            host_header=request.headers.get("host", ""),
-            peer=_peer(request),
-            forwarded=request.headers.get("x-forwarded-for"),
-            token_header=request.headers.get("x-orch-token"),
-            query_token=request.query_params.get("token"),
-            cookie_header=request.headers.get("cookie"),
-        )
-        is not None
-    )
 
 
 def _json_device_cookie(data: dict, status: int, request: Request) -> JSONResponse:
@@ -118,8 +103,20 @@ def create_app(studio: Studio) -> FastAPI:
                 return await call_next(request)
             if path == "/api/push/vapid-public" and request.method == "GET":
                 return await call_next(request)
-            if not _authorized(studio, request):
+            mode = authorize(
+                studio,
+                method=request.method,
+                path=request.url.path,
+                host_header=request.headers.get("host", ""),
+                peer=_peer(request),
+                forwarded=request.headers.get("x-forwarded-for"),
+                token_header=request.headers.get("x-orch-token"),
+                query_token=request.query_params.get("token"),
+                cookie_header=request.headers.get("cookie"),
+            )
+            if mode is None:
                 return JSONResponse(forbidden_body(), status_code=HTTPStatus.FORBIDDEN)
+            studio._local.auth = mode
             return await call_next(request)
         if request.headers.get("host", "") not in _hosts(studio):
             return Response("forbidden", status_code=HTTPStatus.FORBIDDEN)

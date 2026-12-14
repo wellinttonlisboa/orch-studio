@@ -399,10 +399,17 @@ class Studio:
         if parts == ["session"]:
             return {"version": VERSION, "port": self.port, "editor": self.env.get("ORCH_EDITOR", "")}
         if parts == ["devices"]:
+            from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore, device_view
 
             store = DeviceAuthStore(self.home / "orch.db")
-            return {"devices": [device_view(d) for d in store.list_devices()]}
+            devices = [device_view(d) for d in store.list_devices() if not d.revoked]
+            cookie = cookie_value(getattr(self._local, "cookie", None))
+            current = store.verify_token(cookie) if cookie else None
+            payload: dict = {"devices": devices}
+            if getattr(self._local, "auth", None) == "device" and current:
+                payload["currentDeviceId"] = current
+            return payload
         if parts == ["attention"]:
             from .attention import attention_view
 
@@ -578,10 +585,19 @@ class Studio:
             )
             return {"device": device_view(session), "_deviceToken": token}
         if parts == ["devices", "revoke"]:
+            from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore
 
             store = DeviceAuthStore(self.home / "orch.db")
-            store.revoke_device(str(body.get("deviceId") or ""))
+            target = str(body.get("deviceId") or "").strip()
+            if not target:
+                raise CodedError("api.error.generic")
+            auth = getattr(self._local, "auth", None)
+            if auth == "device":
+                caller = store.verify_token(cookie_value(getattr(self._local, "cookie", None)))
+                if not caller or caller != target:
+                    raise CodedError("device.revoke_forbidden")
+            store.revoke_device(target)
             return {"ok": True}
         if parts == ["projects"]:
             me = self._me()
@@ -1402,20 +1418,21 @@ def make_handler(studio: Studio):
                 return True
             if path.rstrip("/") == "/api/push/vapid-public" and self.command == "GET":
                 return True
-            return (
-                authorize(
-                    studio,
-                    method=self.command,
-                    path=path,
-                    host_header=self.headers.get("Host", ""),
-                    peer=self.client_address[0],
-                    forwarded=self.headers.get("X-Forwarded-For"),
-                    token_header=self.headers.get("X-Orch-Token"),
-                    query_token=query.get("token"),
-                    cookie_header=self.headers.get("Cookie"),
-                )
-                is not None
+            mode = authorize(
+                studio,
+                method=self.command,
+                path=path,
+                host_header=self.headers.get("Host", ""),
+                peer=self.client_address[0],
+                forwarded=self.headers.get("X-Forwarded-For"),
+                token_header=self.headers.get("X-Orch-Token"),
+                query_token=query.get("token"),
+                cookie_header=self.headers.get("Cookie"),
             )
+            if mode is not None:
+                studio._local.auth = mode
+                return True
+            return False
 
         def _query(self) -> tuple[str, dict]:
             url = urlparse(self.path)
