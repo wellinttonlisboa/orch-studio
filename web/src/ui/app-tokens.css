@@ -27,7 +27,7 @@
   --adr: #c4b5fd;
   --violet: #8b7bff;
   --violet-2: #5b6cff;
-  --rail-float: #10152a;
+  --statusbar: #0a0e1d;
   --radius: 12px;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: dark;
@@ -45,5 +45,5 @@ html[data-theme="light"] {
   --text-2: #1e293b;
   --muted: #64748b;
   --faint: #94a3b8;
-  --rail-float: #ffffff;
+  --statusbar: #e8ecf5;
 }

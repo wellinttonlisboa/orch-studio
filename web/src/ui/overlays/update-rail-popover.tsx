@@ -12,7 +12,7 @@ export function UpdateRailPopover() {
     <PopoverRoot>
       <PopoverTrigger asChild>
         <button type="button" className={shellRailBtnClassName()} aria-label={t("overlay.update.railLabel")}>
-          <DsIcon name="update" size={21} />
+          <DsIcon name="update" size={20} />
           <RailTip
             label={t("overlay.update.railLabel")}
             sub={check?.available ? t("overlay.update.railSubAvailable") : t("overlay.update.railSubDefault")}
