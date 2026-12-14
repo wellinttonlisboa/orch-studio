@@ -401,7 +401,14 @@ class Studio:
     def get(self, path: str, query: dict) -> object:
         parts = [unquote(p) for p in path.strip("/").split("/")][1:]  # after "api"
         if parts == ["session"]:
-            return {"version": VERSION, "port": self.port, "editor": self.env.get("ORCH_EDITOR", "")}
+            from ..infrastructure.web_ui import web_ui_session_payload
+
+            return {
+                "version": VERSION,
+                "port": self.port,
+                "editor": self.env.get("ORCH_EDITOR", ""),
+                "webUi": web_ui_session_payload(),
+            }
         if parts == ["devices"]:
             from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore, device_view

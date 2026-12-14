@@ -7,10 +7,16 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
+class WebUiSessionOut(BaseModel):
+    ok: bool
+    fix: str = ""
+
+
 class SessionOut(BaseModel):
     version: str
     port: int
     editor: str = ""
+    webUi: WebUiSessionOut | None = None
 
 
 class AttentionItem(BaseModel):

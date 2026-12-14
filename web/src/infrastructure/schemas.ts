@@ -1010,5 +1010,11 @@ export const sessionInfo = z
     version: z.string(),
     port: z.number().int(),
     editor: z.string().optional().default(""),
+    webUi: z
+      .object({
+        ok: z.boolean(),
+        fix: z.string(),
+      })
+      .optional(),
   })
   .passthrough();

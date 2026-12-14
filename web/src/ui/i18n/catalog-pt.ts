@@ -1195,6 +1195,26 @@ export const catalogPt = {
   "ui.message.commits.on": "Mensagem (⌘↵ commita em {branch})",
   "ui.min": "{n} min",
   "ui.minimal.context": "Contexto mínimo",
+  "ui.mobile.connection.invalid_key.body":
+    "O orch serve foi reiniciado e gerou uma chave nova. No computador onde ele roda, abra o link que o orch mostrou no terminal — só essa sessão tem a chave.",
+  "ui.mobile.connection.invalid_key.title": "Chave inválida",
+  "ui.mobile.connection.no_build.body":
+    "O orch serve está no ar, mas esta instalação não inclui o app web compilado. No computador, rode o comando de correção do Doctor abaixo e abra o Orch Studio neste aparelho de novo.",
+  "ui.mobile.connection.no_build.title": "App sem build",
+  "ui.mobile.connection.offline.retry": "Tentar agora",
+  "ui.mobile.connection.offline.retry.aria": "Tentar reconectar agora",
+  "ui.mobile.connection.offline.sub":
+    "O que está na tela pode estar desatualizado. Última atualização às {time}. As ações ficam pausadas até voltar a conexão.",
+  "ui.mobile.connection.offline.title": "Sem conexão",
+  "ui.mobile.connection.open_on_computer": "Abrir no computador",
+  "ui.mobile.connection.open_on_computer.aria": "Copiar passos para abrir o link da sessão no computador",
+  "ui.mobile.connection.open_on_computer.clipboard":
+    "No computador com o orch serve: abra o terminal onde você rodou orch serve e use o link do Orch Studio que ele mostrou (com #token=…). Depois pareie este celular de novo em Configurações → Aparelhos, se precisar.",
+  "ui.mobile.connection.reconnecting.sub":
+    "Tentativa {n} de {max}. Os dados voltam a atualizar sozinhos quando o servidor responder.",
+  "ui.mobile.connection.reconnecting.title": "Reconectando ao orch serve…",
+  "ui.mobile.connection.retry.aria": "Tentar de novo",
+  "ui.doctor.checks.web-ui.name": "App web do Orch Studio",
   "ui.missing.from.agents.md": "Falta no AGENTS.md: {missing}.",
   "ui.missing.from.agents.md.2": "Falta no AGENTS.md: {missing}.",
   "ui.missing.in.agents.md.with.it":

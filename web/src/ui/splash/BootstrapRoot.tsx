@@ -11,6 +11,9 @@ import { router } from "../router/tanstack-tree.tsx";
 import { PairingMobileFlow, type PairingMobileMode } from "../pairing/PairingMobileFlow.tsx";
 import { formatBootstrapError, rememberConnectionErrorDetail, runSplashBootstrap } from "./run-bootstrap.ts";
 import { SPLASH_STEPS } from "./steps.ts";
+import { registerConnectionMonitor } from "../../infrastructure/connection/connection-monitor.ts";
+import { syncWebUiFromSession } from "../../infrastructure/connection/connection-store.ts";
+import { sessionQueryOptions } from "../../infrastructure/query/options.ts";
 
 type AuthKind = "studio" | "device";
 
@@ -90,6 +93,10 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
             setVersion(p.version);
           },
         );
+        const session =
+          queryClient.getQueryData(sessionQueryOptions(studio.api).queryKey) ??
+          (await queryClient.fetchQuery(sessionQueryOptions(studio.api)));
+        syncWebUiFromSession(session.webUi);
         setVersion(v);
         setStepIndex(SPLASH_STEPS.length);
         setStepsDone(true);
@@ -166,6 +173,7 @@ function AppShell({
   studio: Studio;
   queryClient: ReturnType<typeof createStudioQueryClient>;
 }) {
+  useEffect(() => registerConnectionMonitor(queryClient, studio.api), [queryClient, studio.api]);
   return (
     <QueryClientProvider client={queryClient}>
       <StudioProvider studio={studio}>

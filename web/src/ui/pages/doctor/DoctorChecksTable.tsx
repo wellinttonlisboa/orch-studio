@@ -10,6 +10,7 @@ import { t, type I18nKey } from "../../i18n/index.ts";
 
 const CHECK_LABEL: Partial<Record<string, I18nKey>> = {
   files: "ui.orch.studio.files",
+  "web-ui": "ui.doctor.checks.web-ui.name",
 };
 
 const GRID = "doctor-checks-grid";

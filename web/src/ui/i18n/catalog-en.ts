@@ -1186,6 +1186,26 @@ export const catalogEn = {
   "ui.message.commits.on": "Message (⌘↵ commits on {branch})",
   "ui.min": "{n} min",
   "ui.minimal.context": "Minimal context",
+  "ui.mobile.connection.invalid_key.body":
+    "orch serve was restarted and issued a new session key. On the computer where it runs, open the link orch printed in the terminal — only that session has the key.",
+  "ui.mobile.connection.invalid_key.title": "Session key is no longer valid",
+  "ui.mobile.connection.no_build.body":
+    "orch serve is running, but this install does not include the compiled web app. On the computer, run the Doctor fix command below, then reopen Orch Studio on this device.",
+  "ui.mobile.connection.no_build.title": "App not built in this install",
+  "ui.mobile.connection.offline.retry": "Try now",
+  "ui.mobile.connection.offline.retry.aria": "Try reconnecting now",
+  "ui.mobile.connection.offline.sub":
+    "What you see may be out of date. Last updated at {time}. Actions are paused until the connection returns.",
+  "ui.mobile.connection.offline.title": "No connection",
+  "ui.mobile.connection.open_on_computer": "Open on computer",
+  "ui.mobile.connection.open_on_computer.aria": "Copy steps to open the session link on your computer",
+  "ui.mobile.connection.open_on_computer.clipboard":
+    "On the computer running orch serve: open the terminal where you ran orch serve and use the Orch Studio link it printed (with #token=…). Then pair this phone again from Settings → Devices if needed.",
+  "ui.mobile.connection.reconnecting.sub":
+    "Attempt {n} of {max}. Data will refresh automatically when the server is back.",
+  "ui.mobile.connection.reconnecting.title": "Reconnecting to orch serve…",
+  "ui.mobile.connection.retry.aria": "Try again",
+  "ui.doctor.checks.web-ui.name": "Orch Studio web app",
   "ui.missing.from.agents.md": "Missing from AGENTS.md: {missing}.",
   "ui.missing.from.agents.md.2": "Missing from AGENTS.md: {missing}.",
   "ui.missing.in.agents.md.with.it":

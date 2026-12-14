@@ -23,6 +23,7 @@ export interface InitStatus {
 import type { AttentionResponse } from "../domain/attention.ts";
 import type { CommandPaletteSearchItem } from "../domain/command-palette.ts";
 import type { NotificationsResponse } from "../domain/notifications.ts";
+import type { SessionInfo } from "./session.ts";
 import type { FileContent, FileTree, FolderListing, Project, UpdateCheck, UpdateJob } from "../domain/project.ts";
 import type { SprintReport, Sprints } from "../domain/sprint.ts";
 
@@ -106,7 +107,7 @@ export interface PushPreferences {
 }
 
 export interface StudioApi {
-  session(): Promise<{ version: string; editor: string }>;
+  session(): Promise<SessionInfo>;
   pairingStart(body?: { publicHost?: string }): Promise<PairingChallenge>;
   pairingClaim(body: { pairingId: string; code: string; label?: string }): Promise<{ device: PairedDevice }>;
   devices(): Promise<DevicesListResponse>;

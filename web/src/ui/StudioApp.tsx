@@ -45,6 +45,7 @@ import {
 import { MoreMobilePage } from "./shell/MoreMobilePage.tsx";
 import { PwaChrome } from "../pwa/PwaChrome.tsx";
 import { PairingDialog } from "./pairing/PairingDialog.tsx";
+import { MobileConnectionGate } from "./connection/MobileConnectionGate.tsx";
 
 export function StudioApp() {
   const route = useRoute();
@@ -151,7 +152,14 @@ export function StudioApp() {
       </>
     );
   } else if (route.name === "projects") {
-    page = <ProjectsPage />;
+    page =
+      projectsQuery.isPending || (projectsQuery.isFetching && !projects.length) ? (
+        <div className={pageClassName()}>
+          <Empty fill icon="spinner" title={t("ui.splash.step.load.projects")} />
+        </div>
+      ) : (
+        <ProjectsPage />
+      );
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
   else if (pid && (projectsQuery.isPending || (projectsQuery.isFetching && !projects.length)))
     page = (
@@ -222,7 +230,9 @@ export function StudioApp() {
           onPalette={openPalette}
           onProfile={() => openSettings("profile")}
         />
-        <MobileContentChrome route={route}>{page}</MobileContentChrome>
+        <MobileContentChrome route={route}>
+          <MobileConnectionGate>{page}</MobileConnectionGate>
+        </MobileContentChrome>
         <div className="hidden lg:block">
           <StatusBar project={project} onAbout={openAbout} />
         </div>
