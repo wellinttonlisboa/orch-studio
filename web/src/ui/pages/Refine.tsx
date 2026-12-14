@@ -584,9 +584,7 @@ function SizeCard({ card }: { card: CardDetail }) {
           {t("ui.nobody.set.it.yet.the.model")}
         </span>
       )}
-      <span className="text-xs text-faint">
-        {t("ui.the.size.sets.how.much.documentation")}
-      </span>
+      <span className="text-xs text-faint">{t("ui.the.size.sets.how.much.documentation")}</span>
     </section>
   );
 }

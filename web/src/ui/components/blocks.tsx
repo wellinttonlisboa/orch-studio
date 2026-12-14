@@ -281,11 +281,7 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-[12.5px] text-faint">{tr("ui.your.answer")}</span>
         <Markdown text={a.text} />
-        {(a.by || a.day) && (
-          <span className="text-xs text-faint">
-            {[a.by, a.day].filter(Boolean).join(" · ")}
-          </span>
-        )}
+        {(a.by || a.day) && <span className="text-xs text-faint">{[a.by, a.day].filter(Boolean).join(" · ")}</span>}
       </div>
       {onChange && (
         <button
