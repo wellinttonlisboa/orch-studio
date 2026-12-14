@@ -9,6 +9,7 @@ import {
 import { notificationsQueryOptions } from "../../../infrastructure/query/options.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
+import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { Count } from "../../../shared/ui/ds/count.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { NotificationRow } from "../../../shared/ui/ds/notification-row.tsx";
@@ -139,7 +140,7 @@ export function NotificationsPage({
             items={[
               { k: "todas", label: t("ui.all.3"), count: all.length },
               { k: "naolidas", label: t("ui.unread"), count: unread },
-              { k: "voce", label: t("ui.needs.you"), count: voceCount, bar: "#f5a524" },
+              { k: "voce", label: t("ui.needs.you"), count: voceCount, bar: STATUS_TONE.you.dot },
             ]}
           />
           <span className="flex-1" />

@@ -52,7 +52,14 @@ export function NotificationRow({
           {item.card ? <span className="shrink-0 font-mono text-xs text-muted">{item.card}</span> : null}
           <span className="truncate">{item.title}</span>
         </span>
-        <span className="block text-[12.5px] leading-snug" style={{ color: tone.ink }}>
+        <span
+          className={cn(
+            "block text-[12.5px] leading-snug",
+            item.kind === "you" && "text-you-ink",
+            item.kind === "bad" && "text-bad-ink",
+            item.kind === "ok" && "text-ok-ink",
+          )}
+        >
           {item.text}
         </span>
         <span className="block text-xs text-faint">
@@ -62,7 +69,7 @@ export function NotificationRow({
       </span>
       <span className="flex flex-col items-end gap-1.5">
         {item.unread ? (
-          <span className="size-[7px] rounded-full bg-violet-2" aria-label="ui.notification.unread" />
+          <span className="size-[7px] rounded-full bg-agent-ink" aria-label={t("ui.notification.unread")} />
         ) : (
           <span className="size-[7px]" aria-hidden />
         )}
