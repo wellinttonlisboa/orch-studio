@@ -19,7 +19,7 @@ Introduce the **approved visual source** (versioned proposal), Tailwind v4 **tok
 | `panel` / surface | `#151c36` | Surface |
 | `panel-2` | `#1a2240` | Panel 2 |
 | `raised` | `#1c2444` | Elevated surface |
-| selected | `#8b7bff` to `#5b6cff` gradient, white text (mobile AA `#6c57ff` to `#4e61ff`) | Selected/active tabs, segments, choices and rows (`ds/selected.ts`) |
+| selected | AA-safe violet gradient `#6c57ff` to `#4e61ff`, white text (desktop and mobile) | Selected/active tabs, segments, choices and rows (`ds/selected.ts`) |
 | `line` | `#2e3860` | Border |
 | `line-2` | `#3a4570` | Line 2 |
 | `statusbar` | `#0a0e1d` | Status bar |

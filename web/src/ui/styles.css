@@ -2768,8 +2768,8 @@ html[data-theme="light"] .color-scheme-dark {
   }
 }
 
-/* Selected/active state of tabs, segments, choices and selected rows: the violet gradient of the rail's
-   active item, with white text. Below 1024px the violet tokens switch to the mobile AA pair. */
+/* Selected/active state of tabs, segments, choices and selected rows: the AA-safe violet gradient
+   #6c57ff to #4e61ff with white text (at least 4.5:1), on desktop and mobile. */
 .shell-topbar-tab.on,
 .card-mobile-file-row--on,
 .card-journey-step--on,
@@ -2779,7 +2779,7 @@ html[data-theme="light"] .color-scheme-dark {
 .new-card-tracker-row.is-selected,
 .settings-nav-btn.is-on,
 .cmd-pal-row-on {
-  background: linear-gradient(to bottom right, var(--color-violet), var(--color-violet-2));
+  background: linear-gradient(to bottom right, #6c57ff, #4e61ff);
   color: #fff;
 }
 
@@ -2792,7 +2792,7 @@ html[data-theme="light"] .color-scheme-dark {
 .new-card-tracker-row.is-selected:hover,
 .settings-nav-btn.is-on:hover,
 .cmd-pal-row-on:hover {
-  background: linear-gradient(to bottom right, var(--color-violet), var(--color-violet-2));
+  background: linear-gradient(to bottom right, #6c57ff, #4e61ff);
   color: #fff;
 }
 

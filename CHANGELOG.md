@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.1
+
+- The selected state uses the AA-safe violet gradient (#6c57ff to #4e61ff) with white text on desktop and mobile.
+
 ## 2.15.0
 
 - The selected or active tab, segment, choice and row is the violet gradient of the rail's active item, with white text, across the app.
