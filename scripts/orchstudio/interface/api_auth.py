@@ -12,7 +12,9 @@ if TYPE_CHECKING:
 
 AuthMode = Literal["studio", "device"]
 _LOCAL_CLIENTS = frozenset({"127.0.0.1", "::1", "testclient"})
-_LOCAL_ONLY_PATHS = frozenset({("/api/pairing/start", "POST"), ("/api/devices", "GET"), ("/api/devices/revoke", "POST")})
+_LOCAL_ONLY_PATHS = frozenset(
+    {("/api/pairing/start", "POST"), ("/api/devices", "GET"), ("/api/devices/revoke", "POST")}
+)
 
 
 def _hosts(studio: Studio) -> set[str]:
