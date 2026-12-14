@@ -1608,7 +1608,13 @@ export const catalogEn = {
   "ui.pairing.mac.expires_in": "Expires in {time}",
   "ui.pairing.mac.host": "Address: {host}",
   "ui.pairing.mac.regenerate": "Generate new code",
+  "ui.pairing.mac.qr_alt": "Pairing QR code",
   "ui.pairing.mac.title": "Pair a device",
+  "ui.pairing.device.android": "Android device",
+  "ui.pairing.device.fallback": "Mobile device",
+  "ui.pairing.device.ipad": "iPad device",
+  "ui.pairing.device.iphone": "iPhone device",
+  "ui.pairing.device.mobile": "Mobile device",
   "ui.pairing.phone.code_label": "Pairing code",
   "ui.pairing.phone.expired_banner.text":
     "Each code is valid for 5 minutes. On your computer, tap Generate new code and enter the new one here.",

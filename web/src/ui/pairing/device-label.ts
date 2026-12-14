@@ -1,13 +1,11 @@
-/** Default device label sent on pairing claim. */
+import { t } from "../i18n/index.ts";
+
+/** Default device label sent on pairing claim and shown after success. */
 export function defaultDeviceLabel(): string {
-  if (typeof navigator === "undefined") return "Mobile device";
+  if (typeof navigator === "undefined") return t("ui.pairing.device.fallback");
   const ua = navigator.userAgent;
-  const platform = /iPad/i.test(ua)
-    ? "iPad"
-    : /iPhone/i.test(ua)
-      ? "iPhone"
-      : /Android/i.test(ua)
-        ? "Android"
-        : "Mobile";
-  return `${platform} device`;
+  if (/iPad/i.test(ua)) return t("ui.pairing.device.ipad");
+  if (/iPhone/i.test(ua)) return t("ui.pairing.device.iphone");
+  if (/Android/i.test(ua)) return t("ui.pairing.device.android");
+  return t("ui.pairing.device.mobile");
 }

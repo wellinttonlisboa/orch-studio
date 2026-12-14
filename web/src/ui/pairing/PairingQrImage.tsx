@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { cn } from "../../shared/lib/cn.ts";
+import { t } from "../i18n/index.ts";
 
 export function PairingQrImage({ url, className }: { url: string; className?: string }) {
   const [src, setSrc] = useState<string | null>(null);
@@ -19,7 +20,7 @@ export function PairingQrImage({ url, className }: { url: string; className?: st
     <div
       className={cn("flex size-[168px] shrink-0 items-center justify-center rounded-[14px] bg-text p-3", className)}
       role="img"
-      aria-label={url ? "Pairing QR code" : undefined}
+      aria-label={url ? t("ui.pairing.mac.qr_alt") : undefined}
     >
       {src ? (
         <img src={src} alt="" className="block size-full rounded-[10px]" width={168} height={168} />

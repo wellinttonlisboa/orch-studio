@@ -1624,7 +1624,13 @@ export const catalogEs = {
   "ui.pairing.mac.expires_in": "Expira en {time}",
   "ui.pairing.mac.host": "Dirección: {host}",
   "ui.pairing.mac.regenerate": "Generar código nuevo",
+  "ui.pairing.mac.qr_alt": "Código QR de emparejamiento",
   "ui.pairing.mac.title": "Emparejar un dispositivo",
+  "ui.pairing.device.android": "Dispositivo Android",
+  "ui.pairing.device.fallback": "Dispositivo móvil",
+  "ui.pairing.device.ipad": "iPad",
+  "ui.pairing.device.iphone": "iPhone",
+  "ui.pairing.device.mobile": "Dispositivo móvil",
   "ui.pairing.phone.code_label": "Código de emparejamiento",
   "ui.pairing.phone.expired_banner.text":
     "Cada código vale 5 minutos. En la computadora, toca Generar código nuevo e introdúcelo aquí.",

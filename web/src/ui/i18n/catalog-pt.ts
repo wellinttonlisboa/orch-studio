@@ -1617,7 +1617,13 @@ export const catalogPt = {
   "ui.pairing.mac.expires_in": "Expira em {time}",
   "ui.pairing.mac.host": "Endereço: {host}",
   "ui.pairing.mac.regenerate": "Gerar novo código",
+  "ui.pairing.mac.qr_alt": "QR de pareamento",
   "ui.pairing.mac.title": "Parear um aparelho",
+  "ui.pairing.device.android": "Aparelho Android",
+  "ui.pairing.device.fallback": "Aparelho móvel",
+  "ui.pairing.device.ipad": "iPad",
+  "ui.pairing.device.iphone": "iPhone",
+  "ui.pairing.device.mobile": "Aparelho móvel",
   "ui.pairing.phone.code_label": "Código de pareamento",
   "ui.pairing.phone.expired_banner.text":
     "Cada código vale 5 minutos. No computador, toque em Gerar novo código e digite o novo aqui.",
