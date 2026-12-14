@@ -20,6 +20,25 @@ import { useStudio, useStudioState } from "../context.tsx";
 import { Icon } from "../icons.tsx";
 import { href, Link, navigate, useRoute } from "../router/index.ts";
 import {
+  criterionGistButtonClassName,
+  criterionGistChevronClassName,
+  criterionGistTextClassName,
+  scenarioStepBodyClassName,
+  scenarioStepLabelClassName,
+  scenarioStepsClassName,
+  traceRationaleClassName,
+  traceRationaleLabelClassName,
+} from "../../shared/ui/ds/criteria-scenario.tsx";
+import {
+  documentReaderClassName,
+  documentReaderCountClassName,
+  documentReaderHeadingClassName,
+  documentReaderOriginClassName,
+  documentReaderSectionClassName,
+  documentReaderTitleClassName,
+} from "../../shared/ui/ds/document-reader.tsx";
+import { proseRichClassName } from "../../shared/ui/ds/prose-document.tsx";
+import {
   chevronRotClassName,
   reviewBodyClassName,
   reviewItemClassName,
@@ -142,11 +161,7 @@ export function RichText({ text, inline, className }: { text: string; inline?: b
   };
   const Tag = inline ? "span" : "div";
   return (
-    <Tag
-      className={`${inline ? "md-inline" : "md"} rich ${className ?? ""}`}
-      onClick={go}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <Tag className={proseRichClassName(inline, className)} onClick={go} dangerouslySetInnerHTML={{ __html: html }} />
   );
 }
 
@@ -380,17 +395,17 @@ export function ScenarioLines({ text }: { text: string }) {
       </div>
     );
   return (
-    <dl className="crit-steps">
-      <dt>{tr("ui.given.2")}</dt>
-      <dd>
+    <dl className={scenarioStepsClassName()}>
+      <dt className={scenarioStepLabelClassName()}>{tr("ui.given.2")}</dt>
+      <dd className={scenarioStepBodyClassName()}>
         <RichText inline text={sc.given} />
       </dd>
-      <dt>{tr("ui.when.2")}</dt>
-      <dd>
+      <dt className={scenarioStepLabelClassName()}>{tr("ui.when.2")}</dt>
+      <dd className={scenarioStepBodyClassName()}>
         <RichText inline text={sc.when} />
       </dd>
-      <dt className="then">{tr("ui.then.2")}</dt>
-      <dd className="crit-then">
+      <dt className={scenarioStepLabelClassName(true)}>{tr("ui.then.2")}</dt>
+      <dd className={scenarioStepBodyClassName(true)}>
         <RichText inline text={sc.then} />
       </dd>
     </dl>
@@ -513,8 +528,8 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
             <RichText inline text={it.text} />
           </div>
           {it.why && (
-            <div className="trace-why">
-              <span className="trace-why-label">{tr("ui.why")}</span>
+            <div className={traceRationaleClassName()}>
+              <span className={traceRationaleLabelClassName()}>{tr("ui.why")}</span>
               <RichText inline text={it.why} />
             </div>
           )}
@@ -785,9 +800,9 @@ export function DocumentReader({ doc, card, pid }: { doc: Document; card: CardDe
   const questions = card.questions.filter((q) => q.target === doc.name);
   const title = /^#\s+(.+)$/m.exec(doc.body)?.[1];
   return (
-    <div className="reader">
+    <div className={documentReaderClassName()}>
       {title && (
-        <h2 className="reader-title">
+        <h2 className={documentReaderTitleClassName()}>
           <InlineMarkdown text={title} />
         </h2>
       )}
@@ -795,15 +810,17 @@ export function DocumentReader({ doc, card, pid }: { doc: Document; card: CardDe
         const isQuestions = /^d[úu]vidas/i.test(x.title);
         if (isQuestions && !questions.length) return null;
         return (
-          <section key={x.title} className="reader-section">
-            <h4 className="reader-heading">
+          <section key={x.title} className={documentReaderSectionClassName()}>
+            <h4 className={documentReaderHeadingClassName()}>
               {tr((isQuestions ? "ui.questions.and.answers" : x.title) as import("../i18n/index.ts").I18nKey)}
-              {countOf(x, card) != null && !isQuestions && <span className="reader-count">{countOf(x, card)}</span>}
+              {countOf(x, card) != null && !isQuestions && (
+                <span className={documentReaderCountClassName()}>{countOf(x, card)}</span>
+              )}
             </h4>
             {isQuestions ? (
               <AnswerRail pid={pid} card={card} questions={questions} locked={doc.status === "approved"} />
             ) : /^origem/i.test(x.title) ? (
-              <div className="reader-origin">
+              <div className={documentReaderOriginClassName()}>
                 <RichText text={x.text} />
               </div>
             ) : (
@@ -822,13 +839,15 @@ export function CriterionGist({ id, text, gist }: { id: string; text: string; gi
   return (
     <button
       type="button"
-      className={`gist ${open ? "open" : ""}`}
+      className={criterionGistButtonClassName()}
       title={open ? tr("ui.click.to.collapse") : text}
       onClick={() => setOpen(!open)}
       aria-expanded={open}
     >
-      <span className="gist-text">{open ? <ScenarioLines text={text} /> : <InlineMarkdown text={gist} />}</span>
-      <Icon name="chevron" size={12} className={chevronRotClassName(open)} />
+      <span className={criterionGistTextClassName(open)}>
+        {open ? <ScenarioLines text={text} /> : <InlineMarkdown text={gist} />}
+      </span>
+      <Icon name="chevron" size={12} className={criterionGistChevronClassName(open)} />
       <span className="sr-only">{id}</span>
     </button>
   );

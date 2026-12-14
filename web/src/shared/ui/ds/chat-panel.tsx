@@ -34,7 +34,7 @@ export function chatAskClassName(className?: string) {
 
 export function chatBubbleClassName(className?: string) {
   return cn(
-    "rounded-[12px_12px_3px_12px] border border-[#2c3a55] bg-[#1f2937] px-3 py-2 text-[13px] [&_.md_p:last-child]:mb-0",
+    "rounded-[12px_12px_3px_12px] border border-[#2c3a55] bg-[#1f2937] px-3 py-2 text-[13px] [&_.ds-prose_p:last-child]:mb-0",
     className,
   );
 }
