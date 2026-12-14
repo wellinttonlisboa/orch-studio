@@ -6,7 +6,7 @@ import { StatusChip } from "../../src/shared/ui/ds/status-chip.tsx";
 afterEach(() => cleanup());
 
 describe("StatusChip", () => {
-  test("tons you, bad, agent, ok e neutral", () => {
+  test("you, bad, agent, ok, and neutral tones", () => {
     const { rerender } = render(<StatusChip tone="you">Precisa de você</StatusChip>);
     expect(screen.getByText("Precisa de você")).toBeInTheDocument();
 
@@ -19,7 +19,7 @@ describe("StatusChip", () => {
     expect(screen.getByText("Neutro")).toBeInTheDocument();
   });
 
-  test("faixa lateral opcional", () => {
+  test("optional side strip", () => {
     const { container, rerender } = render(<StatusChip tone="you">Com barra</StatusChip>);
     expect(container.querySelector("[aria-hidden]")).toBeTruthy();
 

@@ -120,16 +120,16 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-describe("domínio notificações", () => {
-  it("filtra não lidas e precisa de você", () => {
+describe("notifications domain", () => {
+  it("filters unread and needs-you", () => {
     expect(filterNotifications(payload.items, "naolidas")).toHaveLength(2);
     expect(filterNotifications(payload.items, "voce")).toHaveLength(1);
   });
-  it("agrupa por data e projeto", () => {
+  it("groups by date and project", () => {
     expect(groupNotifications(payload.items, "data")[0]![0]).toBe("Hoje");
     expect(groupNotifications(payload.items, "projeto")[0]![0]).toBe("orch-demo");
   });
-  it("badge do sino prioriza ação com erro em vermelho", () => {
+  it("bell badge prioritizes error actions in red", () => {
     const b = bellBadge(payload);
     expect(b.count).toBe(2);
     expect(b.color).toBe("#f87171");
@@ -137,7 +137,7 @@ describe("domínio notificações", () => {
 });
 
 describe("NotificationsPage", () => {
-  it("lista agrupada", async () => {
+  it("shows grouped list", async () => {
     render(wrap(<NotificationsPage />));
     await waitFor(() => expect(screen.getAllByText("Pagamento por Pix").length).toBeGreaterThan(0));
     expect(screen.getAllByText("Exportar CSV").length).toBeGreaterThan(0);
@@ -149,7 +149,7 @@ describe("NotificationsPage", () => {
     expect(within(mobile).getAllByText("Pagamento por Pix").length).toBeGreaterThan(0);
   });
 
-  it("estado carregando", () => {
+  it("loading state", () => {
     server.use(
       http.get("/api/notifications", async () => {
         await new Promise((r) => setTimeout(r, 60_000));
@@ -160,7 +160,7 @@ describe("NotificationsPage", () => {
     expect(document.querySelector(".notif-page--loading")).toBeTruthy();
   });
 
-  it("estado erro", async () => {
+  it("error state", async () => {
     server.use(http.get("/api/notifications", () => HttpResponse.json({ error: "falha" }, { status: 500 })));
     render(wrap(<NotificationsPage />));
     await waitFor(() => expect(screen.getAllByText(/Não foi possível carregar/).length).toBeGreaterThan(0), {
@@ -168,7 +168,7 @@ describe("NotificationsPage", () => {
     });
   });
 
-  it("estado vazio", async () => {
+  it("empty state", async () => {
     server.use(
       http.get("/api/notifications", () =>
         HttpResponse.json({ items: [], total: 0, unread: 0, actionUnread: 0 } satisfies NotificationsResponse),
@@ -180,14 +180,14 @@ describe("NotificationsPage", () => {
 });
 
 describe("NotificationsBell", () => {
-  it("popover com itens não lidos", async () => {
+  it("popover with unread items", async () => {
     render(wrap(<NotificationsBell />));
     await waitFor(() => expect(screen.getByLabelText(/Notificações/)).toBeTruthy());
     fireEvent.click(screen.getByLabelText(/Notificações/));
     await waitFor(() => expect(screen.getByText("Pagamento por Pix")).toBeTruthy());
   });
 
-  it("popover vazio quando tudo lido", async () => {
+  it("empty popover when all read", async () => {
     server.use(
       http.get("/api/notifications", () =>
         HttpResponse.json({

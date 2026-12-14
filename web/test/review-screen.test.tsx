@@ -271,8 +271,8 @@ function wrap(ui: ReactNode) {
   );
 }
 
-describe("tela Revisão", () => {
-  it("mostra skeleton enquanto carrega", async () => {
+describe("Review screen", () => {
+  it("shows skeleton while loading", async () => {
     reviewDelay = 80;
     const { container } = render(
       wrap(<ReviewPage pid="demo" card={card} at={{ section: null, layer: null, file: null }} />),
@@ -281,14 +281,14 @@ describe("tela Revisão", () => {
     await waitFor(() => expect(screen.getByText(/Visão geral/i)).toBeTruthy());
   });
 
-  it("mostra erro quando a API falha", async () => {
+  it("shows error when API fails", async () => {
     reviewStatus = 500;
     render(wrap(<ReviewPage pid="demo" card={card} at={{ section: null, layer: null, file: null }} />));
     await waitFor(() => expect(screen.getByText(/Não deu para montar a revisão/i)).toBeTruthy());
     expect(screen.getByRole("button", { name: /Tentar de novo/i })).toBeTruthy();
   });
 
-  it("renderiza visão geral com KPIs e fila de revisão", async () => {
+  it("renders overview with KPIs and review queue", async () => {
     render(wrap(<ReviewPage pid="demo" card={card} at={{ section: null, layer: null, file: null }} />));
     await waitFor(() => expect(screen.getByText("Arquivos")).toBeTruthy());
     expect(screen.getByText(/Precisa de você/i)).toBeTruthy();
@@ -297,13 +297,13 @@ describe("tela Revisão", () => {
     expect(screen.getByText(/Achados abertos/i)).toBeTruthy();
   });
 
-  it("estado vazio quando não há arquivos na revisão guiada", async () => {
+  it("empty state when guided review has no files", async () => {
     reviewPayload = cardReview.parse({ ...reviewFull, files: [], steps: [] });
     render(wrap(<ReviewPage pid="demo" card={card} at={{ section: "guided", layer: null, file: null }} />));
     await waitFor(() => expect(screen.getByText(/Nada para revisar ainda/i)).toBeTruthy());
   });
 
-  it("mostra barra de commitar com pedir ajuste", async () => {
+  it("shows commit bar with request adjustment", async () => {
     render(wrap(<ReviewPage pid="demo" card={card} at={{ section: null, layer: null, file: null }} />));
     await waitFor(() => expect(screen.getByRole("button", { name: /Commitar/i })).toBeTruthy());
     expect(screen.getByRole("button", { name: /Pedir ajuste/i })).toBeTruthy();

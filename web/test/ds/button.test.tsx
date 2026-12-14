@@ -6,7 +6,7 @@ import { Button } from "../../src/shared/ui/ds/button.tsx";
 afterEach(() => cleanup());
 
 describe("DS Button", () => {
-  test("variantes primary, you, neutral, ghost e danger", () => {
+  test("primary, you, neutral, ghost, and danger variants", () => {
     const { rerender } = render(<Button variant="primary">Primary</Button>);
     expect(screen.getByRole("button")).toHaveClass("from-violet");
 
@@ -23,7 +23,7 @@ describe("DS Button", () => {
     expect(screen.getByRole("button")).toHaveClass("border-line-2");
   });
 
-  test("tamanhos 36 e 32 px", () => {
+  test("36 px and 32 px sizes", () => {
     const { rerender } = render(<Button size={36}>Md</Button>);
     expect(screen.getByRole("button")).toHaveClass("h-9");
 

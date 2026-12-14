@@ -23,7 +23,7 @@ function Demo() {
 }
 
 describe("SegGroup", () => {
-  test("alterna valor ao clicar", async () => {
+  test("toggles value on click", async () => {
     const user = userEvent.setup();
     render(<Demo />);
     const b = screen.getByRole("radio", { name: "B" });
@@ -31,7 +31,7 @@ describe("SegGroup", () => {
     expect(b).toHaveAttribute("data-state", "on");
   });
 
-  test("chama onChange", async () => {
+  test("calls onChange", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(

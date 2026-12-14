@@ -7,7 +7,7 @@ import { Toggle } from "../../src/shared/ui/ds/toggle.tsx";
 afterEach(() => cleanup());
 
 describe("Toggle", () => {
-  it("alterna com role switch", async () => {
+  it("toggles with switch role", async () => {
     const user = userEvent.setup();
     let on = false;
     render(<Toggle checked={on} onCheckedChange={(v) => (on = v)} label="Ligar" />);

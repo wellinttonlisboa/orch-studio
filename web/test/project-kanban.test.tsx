@@ -191,7 +191,7 @@ function wrap(ui: ReactNode) {
 }
 
 describe("kanban domain", () => {
-  it("classifica faixa e filtra por situação", () => {
+  it("classifies strip and filters by situation", () => {
     expect(kanbanKind(cardMineYou)).toBe("you");
     expect(kanbanKind(cardColAgent)).toBe("agent");
     const counts = kanbanSituationCounts([cardMineYou, cardColAgent, cardDone]);
@@ -210,7 +210,7 @@ describe("kanban domain", () => {
     expect(mine[0]!.id).toBe("11");
   });
 
-  it("valida board com zod", () => {
+  it("validates board with zod", () => {
     for (const c of boardPayload) {
       expect(cardSummary.safeParse(c).success).toBe(true);
     }
@@ -218,7 +218,7 @@ describe("kanban domain", () => {
 });
 
 describe("ProjectKanbanPage", () => {
-  it("mostra KPIs, fila de decisões e colunas", async () => {
+  it("shows KPIs, decision queue, and columns", async () => {
     localStorage.setItem("orch:kanban-owner", "all");
     render(wrap(<HomePage project={project} newCard={false} />));
     expect(await screen.findByRole("heading", { name: "orch-demo" })).toBeTruthy();
@@ -230,7 +230,7 @@ describe("ProjectKanbanPage", () => {
     expect(within(desktop).getByText("Card do colega", { hidden: true })).toBeTruthy();
   });
 
-  it("Commitar fica âmbar com mudanças no git", async () => {
+  it("Commit stays amber with git changes", async () => {
     gitPayload = gitDirty;
     render(wrap(<HomePage project={project} newCard={false} />));
     await screen.findByRole("heading", { name: "orch-demo" });
@@ -238,14 +238,14 @@ describe("ProjectKanbanPage", () => {
     expect(commit.getAttribute("data-variant") ?? commit.className).toMatch(/you|attention/i);
   });
 
-  it("estado carregando mostra esqueletos e depois cards", async () => {
+  it("loading state shows skeletons then cards", async () => {
     boardDelay = true;
     render(wrap(<HomePage project={project} newCard={false} />));
     await waitFor(() => expect(document.querySelector(".animate-shimmer")).toBeTruthy());
     await waitFor(() => expect(screen.getAllByText("Minha feature").length).toBeGreaterThan(0), { timeout: 3000 });
   });
 
-  it("sem cards meus mostra vazio ao filtrar", async () => {
+  it("shows empty when filtering with no own cards", async () => {
     boardPayload = [cardColAgent, cardDone];
     localStorage.setItem("orch:kanban-owner", "mine");
     render(wrap(<HomePage project={project} newCard={false} />));
@@ -256,7 +256,7 @@ describe("ProjectKanbanPage", () => {
     ).toBeTruthy();
   });
 
-  it("Ver todos ao aviso de colegas", async () => {
+  it("See all from teammate warning", async () => {
     boardPayload = [
       fixture({ id: "10", title: "Meu parado", situation: "ready", gate: null }),
       fixture({

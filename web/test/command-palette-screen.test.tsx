@@ -175,7 +175,7 @@ function wrap(ui: ReactNode) {
 }
 
 describe("buildPaletteItems", () => {
-  it("agrupa decisões no topo", () => {
+  it("groups decisions at top", () => {
     const items = buildPaletteItems({
       project,
       projects: [project],
@@ -192,7 +192,7 @@ describe("buildPaletteItems", () => {
 });
 
 describe("CommandPaletteDialog", () => {
-  it("aberta lista grupos e atalhos", async () => {
+  it("open lists groups and shortcuts", async () => {
     render(wrap(<CommandPaletteDialog project={project} onClose={() => {}} onSettings={() => {}} />));
     expect(await screen.findByRole("dialog", { name: /Paleta de comandos/i })).toBeTruthy();
     expect(screen.getByText("Esperam você")).toBeTruthy();
@@ -200,7 +200,7 @@ describe("CommandPaletteDialog", () => {
     expect(screen.getByText("orch 2.13.0")).toBeTruthy();
   });
 
-  it("busca mostra resultados da API", async () => {
+  it("search shows API results", async () => {
     render(wrap(<CommandPaletteDialog project={project} onClose={() => {}} onSettings={() => {}} />));
     const input = await screen.findByLabelText(/Buscar/i);
     fireEvent.change(input, { target: { value: "pix" } });
@@ -208,21 +208,21 @@ describe("CommandPaletteDialog", () => {
     expect(screen.getByText("Arquivos")).toBeTruthy();
   });
 
-  it("sem resultados ao buscar", async () => {
+  it("shows no results when searching", async () => {
     render(wrap(<CommandPaletteDialog project={project} onClose={() => {}} onSettings={() => {}} />));
     const input = await screen.findByLabelText(/Buscar/i);
     fireEvent.change(input, { target: { value: "kubernetes" } });
     await waitFor(() => expect(screen.getByText(/Nada encontrado/i)).toBeTruthy());
   });
 
-  it("erro na busca mostra alerta", async () => {
+  it("search error shows alert", async () => {
     render(wrap(<CommandPaletteDialog project={project} onClose={() => {}} onSettings={() => {}} />));
     const input = await screen.findByLabelText(/Buscar/i);
     fireEvent.change(input, { target: { value: "fail" } });
     await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
   });
 
-  it("navega com setas e Enter", async () => {
+  it("navigates with arrows and Enter", async () => {
     render(wrap(<CommandPaletteDialog project={project} onClose={vi.fn()} onSettings={() => {}} />));
     const dialog = await screen.findByRole("dialog", { name: /Paleta de comandos/i });
     await screen.findByText("Esperam você");
@@ -230,7 +230,7 @@ describe("CommandPaletteDialog", () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/p/demo/c/31"));
   });
 
-  it("fecha com Escape", async () => {
+  it("closes with Escape", async () => {
     const close = vi.fn();
     render(wrap(<CommandPaletteDialog project={project} onClose={close} onSettings={() => {}} />));
     const dialog = await screen.findByRole("dialog", { name: /Paleta de comandos/i });
@@ -238,7 +238,7 @@ describe("CommandPaletteDialog", () => {
     expect(close).toHaveBeenCalled();
   });
 
-  it("ações bloqueadas mostram motivo", async () => {
+  it("blocked actions show reason", async () => {
     workBlock.value = "bloqueado";
     render(wrap(<CommandPaletteDialog project={project} onClose={() => {}} onSettings={() => {}} />));
     expect((await screen.findAllByText("Analise o projeto antes")).length).toBeGreaterThan(0);

@@ -17,8 +17,8 @@ const sample = [
   },
 ];
 
-describe("TanStack Query — projetos", () => {
-  it("valida a resposta com Zod via fetchQuery", async () => {
+describe("TanStack Query — projects", () => {
+  it("validates response with Zod via fetchQuery", async () => {
     const parsed = schema.project.array().parse(sample);
     const api = {
       projects: vi.fn(async () => parsed),

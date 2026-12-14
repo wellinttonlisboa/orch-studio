@@ -6,7 +6,7 @@ import { TypeChip } from "../../src/shared/ui/ds/type-chip.tsx";
 afterEach(() => cleanup());
 
 describe("TypeChip", () => {
-  test("tipos feature, bug e hotfix", () => {
+  test("feature, bug, and hotfix types", () => {
     const { rerender } = render(<TypeChip type="feature" />);
     expect(screen.getByText("feature")).toBeInTheDocument();
 
@@ -17,7 +17,7 @@ describe("TypeChip", () => {
     expect(screen.getByText("hotfix")).toBeInTheDocument();
   });
 
-  test("sem rótulo", () => {
+  test("without label", () => {
     render(<TypeChip type="feature" label={false} />);
     expect(screen.queryByText("feature")).toBeNull();
   });
