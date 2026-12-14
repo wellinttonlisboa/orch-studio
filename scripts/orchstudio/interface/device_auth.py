@@ -92,10 +92,10 @@ class DeviceAuthStore:
         )
 
     def start_pairing(self, public_host: str, port: int) -> PairingChallenge:
-        from datetime import datetime, timedelta, timezone
+        from datetime import UTC, datetime, timedelta
 
         pairing_id = uuid.uuid4().hex
-        expires = datetime.now(timezone.utc) + timedelta(seconds=PAIRING_TTL_SECONDS)
+        expires = datetime.now(UTC) + timedelta(seconds=PAIRING_TTL_SECONDS)
         expires_at = expires.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
         created_at = utc_now_iso()
         with self._connect() as con:
@@ -120,13 +120,13 @@ class DeviceAuthStore:
             raise CodedError("pairing.invalid_code")
         if len(code) != 6 or not code.isdigit():
             raise CodedError("pairing.invalid_code")
-        from datetime import datetime, timedelta, timezone
+        from datetime import UTC, datetime, timedelta
 
         now = utc_now_iso()
         device_id = uuid.uuid4().hex
         secret = secrets.token_urlsafe(32)
         secret_hash = _hash_secret(secret)
-        expires = datetime.now(timezone.utc) + timedelta(seconds=SESSION_SECONDS)
+        expires = datetime.now(UTC) + timedelta(seconds=SESSION_SECONDS)
         expires_at = expires.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
         clean_label = " ".join(str(label or "").split())[:80]
         with self._connect() as con:

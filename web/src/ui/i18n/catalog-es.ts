@@ -1,6 +1,7 @@
 /** Auto-generated UI message catalog (catalogEs). */
 export const catalogEs = {
-  "api.error.auth.required": "Inicia sesión en este dispositivo o abre Orch Studio en la máquina donde corre orch serve",
+  "api.error.auth.required":
+    "Inicia sesión en este dispositivo o abre Orch Studio en la máquina donde corre orch serve",
   "api.error.generic": "Algo salió mal",
   "api.error.internal": "Error interno",
   "api.error.not_found": "No encontrado",

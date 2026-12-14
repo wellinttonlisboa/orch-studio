@@ -1,7 +1,5 @@
 """Device pairing and remote API auth (httpOnly per-device cookie)."""
 
-import json
-import os
 import socket
 import sys
 import tempfile

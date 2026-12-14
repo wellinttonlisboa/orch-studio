@@ -33,11 +33,7 @@ def host_ok(studio: Studio, host_header: str) -> bool:
 
 def is_local_peer(peer: str | None, forwarded: str | None) -> bool:
     host = client_host(peer, forwarded)
-    if host in _LOCAL_CLIENTS:
-        return True
-    if host.startswith("127."):
-        return True
-    return False
+    return host in _LOCAL_CLIENTS or host.startswith("127.")
 
 
 def studio_token_ok(studio: Studio, token_header: str | None, query_token: str | None) -> bool:
