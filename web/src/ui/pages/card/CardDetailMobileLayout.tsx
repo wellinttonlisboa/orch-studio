@@ -93,7 +93,7 @@ function CardMobileHeader({
           onClick={() => navigator.clipboard?.writeText(`card/${card.id}`)}
           title={t("ui.copy.branch")}
         >
-          <span className="font-mono text-[11px]">card/{card.id}</span>
+          <span className="font-mono text-xs">card/{card.id}</span>
         </Button>
       </div>
       <CardJourney pid={pid} card={card} step={step} />

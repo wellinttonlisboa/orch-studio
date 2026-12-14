@@ -77,7 +77,7 @@ export function PeopleCombo({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <span className="text-[11.5px] font-semibold tracking-wide text-faint uppercase" id={labelId}>
+      <span className="text-xs font-semibold tracking-wide text-faint uppercase" id={labelId}>
         {title}
       </span>
       <div className="relative">
@@ -100,7 +100,7 @@ export function PeopleCombo({
           onKeyDown={onKey}
         />
         <span
-          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md border border-line-2 bg-raised px-1.5 text-[11px] font-semibold text-text-2"
+          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md border border-line-2 bg-raised px-1.5 text-xs font-semibold text-text-2"
           aria-live="polite"
         >
           {selected.length} {selected.length === 1 ? "selecionado" : "selecionados"}
@@ -132,19 +132,15 @@ export function PeopleCombo({
                 onMouseEnter={() => setAct(i)}
                 onClick={() => toggle(p.id)}
               >
-                <span className="inline-flex size-6 items-center justify-center rounded-full border border-line-2 bg-raised text-[10px] font-bold">
+                <span className="inline-flex size-6 items-center justify-center rounded-full border border-line-2 bg-raised text-xs font-bold">
                   {initialsOf(p.name) || p.id}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{p.name}</span>
                 {p.me && (
-                  <span className="rounded-md border border-line-2 px-1 text-[10.5px] font-semibold text-faint">
-                    Eu
-                  </span>
+                  <span className="rounded-md border border-line-2 px-1 text-xs font-semibold text-faint">Eu</span>
                 )}
                 {p.ex && (
-                  <span className="rounded-md border border-line-2 px-1 text-[10.5px] font-semibold text-faint">
-                    exemplo
-                  </span>
+                  <span className="rounded-md border border-line-2 px-1 text-xs font-semibold text-faint">exemplo</span>
                 )}
                 <span
                   className={cn(

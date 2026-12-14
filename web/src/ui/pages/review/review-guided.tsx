@@ -129,15 +129,13 @@ export function Guided({
                 {seen.has(l.id) ? <DsIcon name="check" size={12} /> : isAll ? <DsIcon name="file" size={11} /> : i + 1}
               </span>
               <span className="min-w-0 flex-1 text-left">
-                {l.id !== ALL && l.id !== OUTSIDE && (
-                  <span className="block font-mono text-[11.5px] text-faint">{l.id}</span>
-                )}
+                {l.id !== ALL && l.id !== OUTSIDE && <span className="block font-mono text-xs text-faint">{l.id}</span>}
                 <span
                   className={`block truncate text-[13px] font-semibold ${isOutside ? "text-you-ink" : "text-text"}`}
                 >
                   {layerName(l)}
                 </span>
-                <span className="block font-mono text-[11px] text-faint">
+                <span className="block font-mono text-xs text-faint">
                   {t("ui.file.files", { n: l.files.length })}
                   {l.files.length > 0 && (
                     <>
@@ -330,7 +328,7 @@ export function Guided({
 function FactCard({ head, body }: { head: string; body: ReactNode }) {
   return (
     <div className="rounded-xl border border-line bg-panel px-3 py-2.5">
-      <div className="text-[11px] font-semibold tracking-wide text-faint uppercase">{head}</div>
+      <div className="text-xs font-semibold tracking-wide text-faint uppercase">{head}</div>
       <div className="mt-1 truncate text-[13px] font-semibold text-text">{body}</div>
     </div>
   );

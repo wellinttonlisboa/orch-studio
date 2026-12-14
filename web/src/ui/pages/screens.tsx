@@ -287,9 +287,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
                       </button>
                     </>
                   ) : (
-                    <span className="text-faint" style={{ fontSize: 11.5 }}>
-                      {t("ui.not.yet")}
-                    </span>
+                    <span className="text-faint text-xs">{t("ui.not.yet")}</span>
                   )}
                 </div>
               );
@@ -429,7 +427,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
                 style={{ gap: 3, flex: 1, textAlign: "left", background: "none", border: 0, padding: 0 }}
                 onClick={() => setOpen(p.name)}
               >
-                <span className="text-faint" style={{ fontSize: 11.5 }}>
+                <span className="text-faint text-xs">
                   <span className="font-mono" style={{ color: "var(--text-2)" }}>
                     {p.name}
                   </span>
@@ -437,8 +435,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
                 </span>
                 <span style={{ fontSize: 13.5, fontWeight: 500 }}>{task?.title.slice(0, 90) ?? p.file}</span>
                 <span
-                  style={{ fontSize: 11.5 }}
-                  className={p.status === "approved" ? "text-ok-ink" : canPick ? "text-you-ink" : "text-faint"}
+                  className={`text-xs ${p.status === "approved" ? "text-ok-ink" : canPick ? "text-you-ink" : "text-faint"}`}
                 >
                   {p.status === "approved"
                     ? t("ui.approved.2")
@@ -526,7 +523,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                 {task.status === "done" && <Icon name="check" size={10} stroke={3.5} />}
               </span>
               <div className="flex flex-col gap-2.5" style={{ gap: 2 }}>
-                <span className="text-faint" style={{ fontSize: 11.5 }}>
+                <span className="text-faint text-xs">
                   <span className="font-mono" style={{ color: "var(--text-2)" }}>
                     {task.id}
                   </span>
@@ -840,11 +837,7 @@ function FindingCard({
           </span>
         )}
         {finding.kind !== "code" && <span className={inlineChipClassName({ tone: "adr" })}>{finding.kind}</span>}
-        {finding.task && (
-          <span className="font-mono text-faint" style={{ fontSize: 11.5 }}>
-            {finding.task}
-          </span>
-        )}
+        {finding.task && <span className="font-mono text-faint text-xs">{finding.task}</span>}
         <span className={`ml-auto ${open ? "text-you-ink" : "text-ok-ink"}`} style={{ fontSize: 12 }}>
           {finding.status}
         </span>
@@ -907,9 +900,7 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
               <span style={{ fontWeight: 600 }}>
                 {label}
                 {key === proposed && (
-                  <span style={{ fontWeight: 400, fontSize: 11, color: "#b9a67f", marginLeft: 8 }}>
-                    {t("ui.proposed.by.the.engine")}
-                  </span>
+                  <span className="ml-2 font-normal text-xs text-you-ink">{t("ui.proposed.by.the.engine")}</span>
                 )}
               </span>
               <span className="text-muted" style={{ fontSize: 12 }}>
@@ -1075,7 +1066,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   {(on || i.state === "ok") && <Icon name="check" size={11} stroke={3.5} />}
                 </button>
                 <div className="flex flex-col gap-2.5" style={{ gap: 3, flex: 1 }}>
-                  <span className="font-mono" style={{ fontSize: 11.5, color: "#b9a67f" }}>
+                  <span className="font-mono text-xs text-you-ink">
                     {i.item === "REGRESSION" ? t("ui.regression") : i.item}
                   </span>
                   <span style={{ fontSize: 13.5 }}>{i.text}</span>
@@ -1275,9 +1266,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                 className="flex flex-wrap items-center gap-2.5"
                 style={{ fontSize: 12.5, flexWrap: "nowrap", gap: 8 }}
               >
-                <span className="text-faint font-mono" style={{ fontSize: 11.5, width: 110 }}>
-                  {e.ts?.slice(5, 16).replace("T", " ")}
-                </span>
+                <span className="text-faint font-mono text-xs w-[110px]">{e.ts?.slice(5, 16).replace("T", " ")}</span>
                 <span>
                   {t(
                     (

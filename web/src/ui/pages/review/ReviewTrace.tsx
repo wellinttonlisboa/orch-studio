@@ -20,7 +20,7 @@ function TraceNode({ id, title, tone }: { id: string; title: string; tone: Trace
       className="flex min-w-0 flex-col gap-0.5 rounded-[10px] border border-line bg-panel px-3 py-2"
       style={{ boxShadow: `inset 3px 0 0 ${t.dot}` }}
     >
-      <span className="font-mono text-[11.5px] text-faint">{id}</span>
+      <span className="font-mono text-xs text-faint">{id}</span>
       <span className="truncate text-[13px] font-semibold text-text">{title}</span>
     </div>
   );

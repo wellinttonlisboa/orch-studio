@@ -46,11 +46,7 @@ export function FilesTreeNode({
       <button className={rowClass(false)} style={pad} onClick={() => toggle(node.path)} aria-expanded={expanded}>
         <Icon name={expanded ? "down" : "chevron"} size={12} />
         {node.name}
-        {node.status && (
-          <span className="text-you-ink" style={{ marginLeft: "auto", fontSize: 11 }}>
-            {node.status}
-          </span>
-        )}
+        {node.status && <span className="ml-auto text-xs text-you-ink">{node.status}</span>}
       </button>
       {expanded &&
         node.children.map((c) => (
@@ -99,7 +95,7 @@ export function FilesMobileTreeNode({
       >
         <Icon name="files" size={13} />
         <span className="truncate font-mono text-[12px]">{node.name}</span>
-        {node.status && <span className="ml-auto font-mono text-[11px] text-you">{node.status}</span>}
+        {node.status && <span className="ml-auto font-mono text-xs text-you">{node.status}</span>}
       </button>
     );
   }
@@ -114,7 +110,7 @@ export function FilesMobileTreeNode({
       >
         <Icon name={isOpen ? "down" : "chevron"} size={12} />
         <span className="truncate text-[12.5px] font-semibold text-text-2">{node.name}</span>
-        {node.status && <span className="ml-auto text-[11px] text-you">{node.status}</span>}
+        {node.status && <span className="ml-auto text-xs text-you">{node.status}</span>}
       </button>
       {isOpen &&
         node.children.map((c) => (

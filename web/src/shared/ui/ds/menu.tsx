@@ -60,7 +60,7 @@ export function MenuItem({
 export function MenuLabel({ className, ...props }: ComponentPropsWithoutRef<typeof DropdownMenu.Label>) {
   return (
     <DropdownMenu.Label
-      className={cn("px-2.5 pb-1 pt-1 text-[10.5px] font-semibold uppercase tracking-wide text-faint", className)}
+      className={cn("px-2.5 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-faint", className)}
       {...props}
     />
   );
@@ -71,5 +71,5 @@ export function MenuSeparator({ className, ...props }: ComponentPropsWithoutRef<
 }
 
 export function MenuHint({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("px-2.5 py-1 text-[11.5px] leading-snug text-faint", className)}>{children}</p>;
+  return <p className={cn("px-2.5 py-1 text-xs leading-snug text-faint", className)}>{children}</p>;
 }

@@ -697,7 +697,7 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
       <ol className="m-0 grid w-full max-w-[640px] list-none gap-3 p-0 sm:grid-cols-2">
         {ONBOARD_STEPS.map((s, i) => (
           <li key={s.title} className="rounded-xl border border-line-2 bg-raised p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-faint">Passo {i + 1}</div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-faint">Passo {i + 1}</div>
             <div className="mt-1 font-semibold text-text">{t(s.title as I18nKey)}</div>
             <p className="mt-1 mb-0 text-[12.5px] leading-snug text-muted">{loc(s.detail)}</p>
           </li>
@@ -1017,7 +1017,7 @@ function ProjectCard({
         <>
           {s?.sprint ? (
             <div className="min-h-[44px]">
-              <div className="mb-1.5 flex justify-between text-[11.5px] font-semibold tracking-wide text-faint uppercase">
+              <div className="mb-1.5 flex justify-between text-xs font-semibold tracking-wide text-faint uppercase">
                 <span>{t("ui.sprint.3", { id: s.sprint.id })}</span>
                 <span className="tabular-nums">
                   dia {s.sprint.day} de {s.sprint.workingDays}
@@ -1030,7 +1030,7 @@ function ProjectCard({
               />
             </div>
           ) : (
-            <div className="flex min-h-[44px] items-center rounded-[10px] border border-dashed border-line-2 px-2.5 text-[11.5px] font-semibold tracking-wide text-faint uppercase">
+            <div className="flex min-h-[44px] items-center rounded-[10px] border border-dashed border-line-2 px-2.5 text-xs font-semibold tracking-wide text-faint uppercase">
               Nenhuma sprint ativa. Crie a próxima para os agentes começarem.
             </div>
           )}
@@ -1090,9 +1090,7 @@ function Metric({
 }) {
   return (
     <div className="min-w-0">
-      <div className="truncate text-[11.5px] font-semibold tracking-wide text-faint uppercase whitespace-nowrap">
-        {label}
-      </div>
+      <div className="truncate text-xs font-semibold tracking-wide text-faint uppercase whitespace-nowrap">{label}</div>
       <div className="flex h-8 items-center gap-2">
         <b className={`font-bold tabular-nums ${valueSize} ${valueClass ?? "text-text"}`}>{value}</b>
         {extra}

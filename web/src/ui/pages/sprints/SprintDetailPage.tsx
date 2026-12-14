@@ -149,7 +149,7 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
               <Panel title={t("ui.who.is.in.the.sprint")} icon="users">
                 {s.developers.map((p) => (
                   <div key={p.user || p.name} className="grid h-[34px] grid-cols-[30px_1fr_auto] items-center gap-2.5">
-                    <span className="grid size-7 place-items-center rounded-full border border-line-2 text-[11px] font-semibold text-text-2">
+                    <span className="grid size-7 place-items-center rounded-full border border-line-2 text-xs font-semibold text-text-2">
                       {p.initials}
                     </span>
                     <span className="text-[13.5px]">{p.name}</span>

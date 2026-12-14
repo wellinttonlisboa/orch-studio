@@ -128,13 +128,13 @@ export function Overview({
         <Panel title={t("ui.card.context")} icon="card">
           {review.summary.problem && (
             <div className="mb-4">
-              <div className="mb-1 text-[11px] font-semibold tracking-wide text-faint uppercase">{t("ui.before")}</div>
+              <div className="mb-1 text-xs font-semibold tracking-wide text-faint uppercase">{t("ui.before")}</div>
               <RichText text={review.summary.problem} />
             </div>
           )}
           {review.summary.delivers && (
             <div>
-              <div className="mb-1 text-[11px] font-semibold tracking-wide text-faint uppercase">
+              <div className="mb-1 text-xs font-semibold tracking-wide text-faint uppercase">
                 {t("ui.what.the.card.delivers")}
               </div>
               <RichText text={review.summary.delivers} />
@@ -170,7 +170,7 @@ export function Overview({
                         files || a.kind === "gate" ? (
                           <span
                             key={id}
-                            className="rounded-md border border-line-2 bg-raised px-2 py-0.5 font-mono text-[11px]"
+                            className="rounded-md border border-line-2 bg-raised px-2 py-0.5 font-mono text-xs"
                           >
                             {a.kind === "gate" ? artifactLabel(id) : id}
                           </span>

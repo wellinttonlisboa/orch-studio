@@ -119,9 +119,7 @@ export function LiveSidebar({
           })}
           {card.workflow.activities.length > 0 && (
             <>
-              <p className="mt-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-faint">
-                {t("ui.earlier")}
-              </p>
+              <p className="mt-2 px-1 text-xs font-semibold uppercase tracking-wide text-faint">{t("ui.earlier")}</p>
               {[...card.workflow.activities]
                 .reverse()
                 .slice(0, 6)

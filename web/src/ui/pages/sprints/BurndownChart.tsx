@@ -32,13 +32,13 @@ export function BurndownChart({
         {[0, Math.round(max / 2), max].map((v) => (
           <g key={v}>
             <line x1={30} x2={width - 10} y1={Y(v)} y2={Y(v)} stroke="var(--color-line)" />
-            <text x={22} y={Y(v) + 4} textAnchor="end" fontSize={10} fill="var(--color-faint)">
+            <text x={22} y={Y(v) + 4} textAnchor="end" fontSize={12} fill="var(--color-faint)">
               {v}
             </text>
           </g>
         ))}
         {points.map((p, i) => (
-          <text key={p.day} x={X(i)} y={height - 4} textAnchor="middle" fontSize={10} fill="var(--color-faint)">
+          <text key={p.day} x={X(i)} y={height - 4} textAnchor="middle" fontSize={12} fill="var(--color-faint)">
             {shortDay(p.day)}
           </text>
         ))}

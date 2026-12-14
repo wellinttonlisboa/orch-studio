@@ -14,7 +14,7 @@ export function Count({
   return (
     <span
       className={cn(
-        "inline-grid min-w-5 place-items-center rounded-md border px-1.5 py-0 text-[11px] font-bold tabular-nums",
+        "inline-grid min-w-5 place-items-center rounded-md border px-1.5 py-0 text-xs font-bold tabular-nums",
         className,
       )}
       style={{ color: t.ink, borderColor: tone === "neutral" ? "#3a4570" : t.bd }}

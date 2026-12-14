@@ -44,12 +44,12 @@ export function ProjectSwitcher({ project }: { project: Project | null }) {
                 <span className={`block truncate text-[13px] ${active ? "font-semibold" : "font-medium"}`}>
                   {p.name}
                 </span>
-                <span className="block truncate font-mono text-[11.5px] text-faint">
+                <span className="block truncate font-mono text-xs text-faint">
                   {!p.exists ? `${p.path} · ${t("overlay.project.folderNotFound")}` : p.path}
                 </span>
               </span>
               {p.branch ? (
-                <span className="inline-flex items-center gap-1 font-mono text-[11.5px] text-muted">
+                <span className="inline-flex items-center gap-1 font-mono text-xs text-muted">
                   <DsIcon name="branch" size={12} />
                   {p.branch}
                 </span>

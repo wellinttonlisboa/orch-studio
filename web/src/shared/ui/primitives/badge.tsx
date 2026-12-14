@@ -13,8 +13,8 @@ export const badgeVariants = cva(
         neutral: "bg-raised text-text-2 border border-line-2",
       },
       size: {
-        sm: "h-[15px] text-[9.5px]",
-        md: "h-[18px] min-w-[18px] text-[10px]",
+        sm: "h-[15px] text-xs",
+        md: "h-[18px] min-w-[18px] text-xs",
       },
     },
     defaultVariants: {

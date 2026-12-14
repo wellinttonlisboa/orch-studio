@@ -99,7 +99,7 @@ export function History({ review }: { review: CardReview }) {
         <Panel title={t("ui.timeline")} icon="history" sub={t("ui.who.did.what.from.card.creation")}>
           {days.map(({ day, rows }) => (
             <div key={day} className="mb-4 last:mb-0">
-              <div className="mb-2 text-[11px] font-semibold tracking-wide text-faint uppercase">
+              <div className="mb-2 text-xs font-semibold tracking-wide text-faint uppercase">
                 {day === "—"
                   ? day
                   : new Date(`${day}T12:00:00`).toLocaleDateString(locale(), {

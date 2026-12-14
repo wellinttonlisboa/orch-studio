@@ -119,7 +119,7 @@ export function FilterField({
         placeholder={tokens.length ? "Buscar…" : placeholder}
         aria-label={label}
       />
-      <span className="min-w-5 rounded-md border border-line-2 px-1 text-center text-[11px] text-faint" aria-hidden>
+      <span className="min-w-5 rounded-md border border-line-2 px-1 text-center text-xs text-faint" aria-hidden>
         /
       </span>
       <button
@@ -136,7 +136,7 @@ export function FilterField({
         <DsIcon name="filters" size={15} />
         <span className="max-[520px]:hidden">Filtros</span>
         {active > 0 && (
-          <span className="inline-grid min-w-[18px] place-items-center rounded-md border border-line-2 bg-panel px-1 text-[11px] font-semibold text-text">
+          <span className="inline-grid min-w-[18px] place-items-center rounded-md border border-line-2 bg-panel px-1 text-xs font-semibold text-text">
             {active}
           </span>
         )}
@@ -163,7 +163,7 @@ export function FilterField({
           </div>
           {sections.map((s) => (
             <div key={s.id} className="flex flex-col gap-1.5">
-              <span className="text-[11.5px] font-semibold tracking-wide text-faint uppercase" id={`ff-l-${s.id}`}>
+              <span className="text-xs font-semibold tracking-wide text-faint uppercase" id={`ff-l-${s.id}`}>
                 {s.title}
               </span>
               <div className="flex flex-wrap gap-1" role="radiogroup" aria-labelledby={`ff-l-${s.id}`}>

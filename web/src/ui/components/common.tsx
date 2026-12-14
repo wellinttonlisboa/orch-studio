@@ -112,7 +112,7 @@ export function QuestionCard({
   const value = typed.trim() || picked;
   return (
     <div className="flex flex-col gap-2.5" style={{ gap: 8, paddingTop: 12, borderTop: "1px solid #2a2414" }}>
-      <span className="font-mono" style={{ fontSize: 11.5, color: "#b9a67f" }}>
+      <span className="font-mono text-xs text-you-ink">
         {question.id} · {question.document}
       </span>
       <span style={{ fontSize: 14, lineHeight: 1.45 }}>{question.question}</span>
@@ -135,9 +135,7 @@ export function QuestionCard({
               >
                 <span className={radioChoiceClassName(on)} />
                 {option}
-                {i === 0 && (
-                  <span style={{ marginLeft: "auto", fontSize: 11, color: "#b9a67f" }}>{t("ui.suggested")}</span>
-                )}
+                {i === 0 && <span className="ml-auto text-xs text-you-ink">{t("ui.suggested")}</span>}
               </button>
             );
           })}
