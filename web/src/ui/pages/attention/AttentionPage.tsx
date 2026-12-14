@@ -12,8 +12,10 @@ import { AttentionDecisionSheet } from "./AttentionDecisionSheet.tsx";
 import { attentionTabItems, itemKey, type AttentionTabKey } from "./attention-filters.ts";
 import { AttentionQueueList } from "./AttentionQueueList.tsx";
 import type { AttentionItem } from "../../../domain/attention.ts";
+import { useAttentionPushPrompt } from "../../push/useAttentionPushPrompt.tsx";
 
 export function AttentionPage() {
+  const pushPrompt = useAttentionPushPrompt();
   const attentionQ = useAttentionQuery();
   const [tab, setTab] = useState<AttentionTabKey>("all");
   const [selected, setSelected] = useState<AttentionItem | null>(null);
@@ -63,6 +65,8 @@ export function AttentionPage() {
   );
 
   return (
+    <>
+      {pushPrompt.sheet}
     <div className="attention-page mx-auto flex w-full max-w-lg flex-col gap-4 p-4 text-text lg:max-w-4xl lg:gap-5 lg:p-6">
       <header className="flex flex-wrap items-center gap-2 max-md:sr-only lg:flex">
         <h1 className="text-[22px] font-semibold lg:text-[24px]">{t("ui.needs.you")}</h1>
@@ -111,5 +115,6 @@ export function AttentionPage() {
 
       <AttentionDecisionSheet item={selected} open={!!selected} onClose={() => setSelected(null)} />
     </div>
+    </>
   );
 }

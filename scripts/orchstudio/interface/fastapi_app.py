@@ -32,6 +32,8 @@ from .schemas_api import (
     PairingClaimOut,
     PairingStartBody,
     PairingStartOut,
+    PushPreferencesBody,
+    PushPreferencesOut,
     PushSubscribeBody,
     PushUnsubscribeBody,
     RelocateBody,
@@ -291,6 +293,29 @@ def create_app(studio: Studio) -> FastAPI:
         status, data = guarded(
             studio,
             lambda: dispatch_post(studio, "/api/push/unsubscribe", body.model_dump(), request_lang(studio)),
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/push/preferences",
+        response_model=PushPreferencesOut,
+        tags=["push"],
+        summary="Push notification preferences for the current device",
+    )
+    async def api_push_preferences_get(request: Request):
+        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/push/preferences", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.patch(
+        "/api/push/preferences",
+        response_model=PushPreferencesOut,
+        tags=["push"],
+        summary="Update push notification preferences for the current device",
+    )
+    async def api_push_preferences_patch(body: PushPreferencesBody, request: Request):
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, "/api/push/preferences", body.model_dump(exclude_none=True), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
 

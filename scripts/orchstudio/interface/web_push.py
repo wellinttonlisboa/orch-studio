@@ -27,6 +27,8 @@ if TYPE_CHECKING:
 VAPID_FILENAME = "vapid.json"
 DEFAULT_VAPID_SUBJECT = "mailto:orch-studio@local"
 _KIND_YOU = "you"
+_KIND_BAD = "bad"
+_KIND_OK = "ok"
 PUSH_DELIVERY_INTERVAL_SEC = 20.0
 PUSH_SEND_TIMEOUT_SEC = 10.0
 _SEND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="orch-webpush")
@@ -87,6 +89,98 @@ def load_or_create_vapid(home: Path) -> VapidMaterial:
 def vapid_public_view(home: Path) -> dict:
     material = load_or_create_vapid(home)
     return {"publicKey": material.public_key_b64url, "subject": material.subject}
+
+
+@dataclass(frozen=True)
+class PushPreferences:
+    enabled: bool
+    notify_you: bool
+    notify_bad: bool
+    notify_ok: bool
+
+
+def _prefs_view(prefs: PushPreferences, subscribed: bool) -> dict:
+    return {
+        "enabled": prefs.enabled,
+        "subscribed": subscribed,
+        "notifyYou": prefs.notify_you,
+        "notifyBad": prefs.notify_bad,
+        "notifyOk": prefs.notify_ok,
+    }
+
+
+class PushPreferencesStore:
+    def __init__(self, db_path: Path):
+        self.db_path = db_path
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def _connect(self) -> sqlite3.Connection:
+        from ..infrastructure.migrations import configure_sqlite_connection
+
+        con = sqlite3.connect(self.db_path, timeout=10)
+        con.row_factory = sqlite3.Row
+        configure_sqlite_connection(con)
+        return con
+
+    def get(self, device_id: str) -> PushPreferences:
+        device_id = str(device_id or "").strip()
+        if not device_id:
+            return PushPreferences(False, True, True, False)
+        with self._connect() as con:
+            row = con.execute(
+                "SELECT enabled, notify_you, notify_bad, notify_ok FROM push_preferences WHERE device_id=?",
+                (device_id,),
+            ).fetchone()
+        if not row:
+            return PushPreferences(False, True, True, False)
+        return PushPreferences(
+            enabled=bool(row["enabled"]),
+            notify_you=bool(row["notify_you"]),
+            notify_bad=bool(row["notify_bad"]),
+            notify_ok=bool(row["notify_ok"]),
+        )
+
+    def save(
+        self,
+        device_id: str,
+        *,
+        enabled: bool | None = None,
+        notify_you: bool | None = None,
+        notify_bad: bool | None = None,
+        notify_ok: bool | None = None,
+    ) -> PushPreferences:
+        device_id = str(device_id or "").strip()
+        if not device_id:
+            raise CodedError("api.error.auth.required")
+        current = self.get(device_id)
+        next_prefs = PushPreferences(
+            enabled=current.enabled if enabled is None else enabled,
+            notify_you=current.notify_you if notify_you is None else notify_you,
+            notify_bad=current.notify_bad if notify_bad is None else notify_bad,
+            notify_ok=current.notify_ok if notify_ok is None else notify_ok,
+        )
+        now = utc_now_iso()
+        with self._connect() as con:
+            con.execute(
+                "INSERT INTO push_preferences (device_id, enabled, notify_you, notify_bad, notify_ok, updated_at) "
+                "VALUES (?,?,?,?,?,?) "
+                "ON CONFLICT(device_id) DO UPDATE SET "
+                "enabled=excluded.enabled, notify_you=excluded.notify_you, notify_bad=excluded.notify_bad, "
+                "notify_ok=excluded.notify_ok, updated_at=excluded.updated_at",
+                (
+                    device_id,
+                    int(next_prefs.enabled),
+                    int(next_prefs.notify_you),
+                    int(next_prefs.notify_bad),
+                    int(next_prefs.notify_ok),
+                    now,
+                ),
+            )
+        return next_prefs
+
+    def remove_device(self, device_id: str) -> None:
+        with self._connect() as con:
+            con.execute("DELETE FROM push_preferences WHERE device_id=?", (device_id,))
 
 
 class PushSubscriptionStore:
@@ -190,8 +284,15 @@ class PushSubscriptionStore:
 
 
 def push_payload_for_item(item: dict) -> dict:
+    kind = str(item.get("kind") or _KIND_YOU)
+    if kind == _KIND_BAD:
+        code = "push.card_error"
+    elif kind == _KIND_OK:
+        code = "push.delivered"
+    else:
+        code = "push.needs_you"
     return {
-        "code": "push.needs_you",
+        "code": code,
         "params": {
             "projectName": str(item.get("projectName") or ""),
             "card": str(item.get("card") or ""),
@@ -201,6 +302,18 @@ def push_payload_for_item(item: dict) -> dict:
         "url": str(item.get("href") or "/"),
         "tag": str(item.get("id") or ""),
     }
+
+
+def _wants_push(prefs: PushPreferences, kind: str) -> bool:
+    if not prefs.enabled:
+        return False
+    if kind == _KIND_YOU:
+        return prefs.notify_you
+    if kind == _KIND_BAD:
+        return prefs.notify_bad
+    if kind == _KIND_OK:
+        return prefs.notify_ok
+    return False
 
 
 def _subscription_gone(exc: WebPushException) -> bool:
@@ -248,22 +361,34 @@ def send_web_push(
 
 
 def deliver_needs_you(studio: Studio) -> int:
-    """Push unread 'needs you' notifications to subscribed devices (once per device per item)."""
+    """Push unread notifications to subscribed devices (once per device per item), honoring preferences."""
     from .notifications import _collect_items, _read_store
 
     read = _read_store(studio.home)
-    store = PushSubscriptionStore(studio.home / "orch.db")
+    db = studio.home / "orch.db"
+    store = PushSubscriptionStore(db)
+    prefs_store = PushPreferencesStore(db)
     subs = store.all_subscriptions()
     if not subs:
         return 0
-    items = [row for row in _collect_items(studio) if row.get("kind") == _KIND_YOU]
+    items = [
+        row
+        for row in _collect_items(studio)
+        if row.get("kind") in (_KIND_YOU, _KIND_BAD, _KIND_OK)
+    ]
     sent = 0
+    prefs_cache: dict[str, PushPreferences] = {}
     for item in items:
         nid = str(item.get("id") or "")
         if not nid or nid in read:
             continue
+        kind = str(item.get("kind") or _KIND_YOU)
         payload = push_payload_for_item(item)
         for device_id, subscription in subs:
+            if device_id not in prefs_cache:
+                prefs_cache[device_id] = prefs_store.get(device_id)
+            if not _wants_push(prefs_cache[device_id], kind):
+                continue
             if store.was_delivered(nid, device_id):
                 continue
             endpoint = str(subscription.get("endpoint") or "")
@@ -308,3 +433,26 @@ def subscribe_view(studio: Studio, device_id: str, body: dict) -> dict:
 
 def unsubscribe_view(studio: Studio, device_id: str, body: dict) -> dict:
     return PushSubscriptionStore(studio.home / "orch.db").unsubscribe(device_id, body)
+
+
+def preferences_view(studio: Studio, device_id: str) -> dict:
+    db = studio.home / "orch.db"
+    subs = PushSubscriptionStore(db)
+    prefs = PushPreferencesStore(db).get(device_id)
+    subscribed = bool(subs.list_for_device(device_id))
+    return _prefs_view(prefs, subscribed)
+
+
+def preferences_update(studio: Studio, device_id: str, body: dict) -> dict:
+    db = studio.home / "orch.db"
+    subs = PushSubscriptionStore(db)
+    prefs_store = PushPreferencesStore(db)
+    prefs = prefs_store.save(
+        device_id,
+        enabled=body.get("enabled") if "enabled" in body else None,
+        notify_you=body.get("notifyYou") if "notifyYou" in body else None,
+        notify_bad=body.get("notifyBad") if "notifyBad" in body else None,
+        notify_ok=body.get("notifyOk") if "notifyOk" in body else None,
+    )
+    subscribed = bool(subs.list_for_device(device_id))
+    return _prefs_view(prefs, subscribed)

@@ -196,3 +196,18 @@ class PushSubscribeBody(BaseModel):
 
 class PushUnsubscribeBody(BaseModel):
     endpoint: str
+
+
+class PushPreferencesOut(BaseModel):
+    enabled: bool
+    subscribed: bool
+    notifyYou: bool
+    notifyBad: bool
+    notifyOk: bool
+
+
+class PushPreferencesBody(BaseModel):
+    enabled: bool | None = None
+    notifyYou: bool | None = None
+    notifyBad: bool | None = None
+    notifyOk: bool | None = None

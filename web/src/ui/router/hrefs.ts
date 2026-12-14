@@ -50,7 +50,7 @@ export function parseRoute(pathname: string, search: string): Route {
   if (parts[0] === "connection-error") return { name: "connection-error" };
   if (parts[0] === "settings") {
     const section = query.get("section");
-    const allowed: SettingsRouteSection[] = ["profile", "ui", "devices", "models", "flow"];
+    const allowed: SettingsRouteSection[] = ["profile", "ui", "devices", "notifications", "models", "flow"];
     return {
       name: "settings",
       section: section && allowed.includes(section as SettingsRouteSection) ? (section as SettingsRouteSection) : null,

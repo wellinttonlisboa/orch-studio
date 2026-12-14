@@ -428,6 +428,17 @@ class Studio:
             from .web_push import vapid_public_view
 
             return vapid_public_view(self.home)
+        if parts == ["push", "preferences"]:
+            from .api_auth import cookie_value
+            from .device_auth import DeviceAuthStore
+            from .request_context import get_request_ctx
+            from .web_push import preferences_view
+
+            store = DeviceAuthStore(self.home / "orch.db")
+            device_id = store.verify_token(cookie_value(get_request_ctx().cookie))
+            if not device_id:
+                raise CodedError("api.error.auth.required")
+            return preferences_view(self, device_id)
         if parts == ["command-palette"]:
             from .command_palette import command_palette_view
 
@@ -579,6 +590,17 @@ class Studio:
             if not device_id:
                 raise CodedError("api.error.auth.required")
             return unsubscribe_view(self, device_id, body)
+        if parts == ["push", "preferences"]:
+            from .api_auth import cookie_value
+            from .device_auth import DeviceAuthStore
+            from .request_context import get_request_ctx
+            from .web_push import preferences_update
+
+            store = DeviceAuthStore(self.home / "orch.db")
+            device_id = store.verify_token(cookie_value(get_request_ctx().cookie))
+            if not device_id:
+                raise CodedError("api.error.auth.required")
+            return preferences_update(self, device_id, body)
         if parts == ["pairing", "claim"]:
             from .api_auth import client_host
             from .device_auth import DeviceAuthStore, device_view

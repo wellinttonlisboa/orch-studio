@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { badgeCountLabel, bellBadge, type NotificationItem } from "../../../domain/notifications.ts";
 import { notificationsQueryOptions } from "../../../infrastructure/query/options.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
@@ -11,6 +11,7 @@ import { useStudio } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { useChromeStore } from "../../chrome-store.ts";
+import { readInAppBellEnabled, subscribeInAppBell } from "../../../pwa/in-app-bell.ts";
 
 function openHref(item: NotificationItem): string {
   if (item.href.startsWith("/")) return item.href;
@@ -19,6 +20,7 @@ function openHref(item: NotificationItem): string {
 }
 
 export function NotificationsBell({ initialOpen = false }: { initialOpen?: boolean } = {}) {
+  const inAppBell = useSyncExternalStore(subscribeInAppBell, readInAppBellEnabled, () => true);
   const studio = useStudio();
   const qc = useQueryClient();
   const routeOpen = useChromeStore((s) => s.notificationsOpen);
@@ -80,6 +82,8 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
       document.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
+
+  if (!inAppBell) return null;
 
   const badge = bellBadge(q.data);
   const items = q.data?.items ?? [];

@@ -166,6 +166,24 @@ const VapidPublicOut = z.object({ publicKey: z.string(), subject: z.string() }).
 const PushSubscriptionKeysBody = z.object({ p256dh: z.string(), auth: z.string() }).passthrough();
 const PushSubscribeBody = z.object({ endpoint: z.string(), keys: PushSubscriptionKeysBody }).passthrough();
 const PushUnsubscribeBody = z.object({ endpoint: z.string() }).passthrough();
+const PushPreferencesOut = z
+  .object({
+    enabled: z.boolean(),
+    subscribed: z.boolean(),
+    notifyYou: z.boolean(),
+    notifyBad: z.boolean(),
+    notifyOk: z.boolean(),
+  })
+  .passthrough();
+const PushPreferencesBody = z
+  .object({
+    enabled: z.union([z.boolean(), z.null()]),
+    notifyYou: z.union([z.boolean(), z.null()]),
+    notifyBad: z.union([z.boolean(), z.null()]),
+    notifyOk: z.union([z.boolean(), z.null()]),
+  })
+  .partial()
+  .passthrough();
 
 export const schemas = {
   SessionOut,
@@ -196,6 +214,8 @@ export const schemas = {
   PushSubscriptionKeysBody,
   PushSubscribeBody,
   PushUnsubscribeBody,
+  PushPreferencesOut,
+  PushPreferencesBody,
 };
 
 const endpoints = makeApi([
@@ -463,6 +483,34 @@ const endpoints = makeApi([
       },
     ],
     response: z.unknown(),
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/push/preferences",
+    alias: "api_push_preferences_get_api_push_preferences_get",
+    requestFormat: "json",
+    response: PushPreferencesOut,
+  },
+  {
+    method: "patch",
+    path: "/api/push/preferences",
+    alias: "api_push_preferences_patch_api_push_preferences_patch",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: PushPreferencesBody,
+      },
+    ],
+    response: PushPreferencesOut,
     errors: [
       {
         status: 422,
