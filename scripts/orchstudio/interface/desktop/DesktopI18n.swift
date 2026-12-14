@@ -9,11 +9,6 @@ enum DesktopLang: String {
 
 enum DesktopI18n {
   private static let table: [String: [DesktopLang: String]] = [
-    "desktop.shell.opening": [
-      .pt: "Abrindo o Orch Studio…",
-      .en: "Opening Orch Studio…",
-      .es: "Abriendo Orch Studio…",
-    ],
     "desktop.shell.try.again": [
       .pt: "Tentar de novo",
       .en: "Try again",

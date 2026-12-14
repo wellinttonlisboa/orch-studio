@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         web.uiDelegate = self
         web.allowsMagnification = true
         web.allowsBackForwardNavigationGestures = true
+        web.setValue(false, forKey: "drawsBackground")
 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -38,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window.title = "Orch Studio"
         window.titlebarAppearsTransparent = true
         window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(red: 0.035, green: 0.035, blue: 0.043, alpha: 1)
+        window.backgroundColor = NSColor(red: 7.0 / 255.0, green: 10.0 / 255.0, blue: 22.0 / 255.0, alpha: 1)
         window.minSize = NSSize(width: 1024, height: 600)
         window.contentView = web
         window.center()
@@ -99,7 +100,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         log = ""
         connectionRetryURL = nil
         connectionRetryDeadline = nil
-        web.loadHTMLString(page(title: DesktopI18n.t("desktop.shell.opening"), body: "<div class=\"spin\"></div>"), baseURL: nil)
         guard let path = Bundle.main.path(forResource: "launch", ofType: "json"),
               let data = FileManager.default.contents(atPath: path),
               let launch = try? JSONDecoder().decode(Launch.self, from: data),
@@ -191,8 +191,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         h1{font-size:15px;font-weight:600;color:#f4f4f5;margin:0;text-align:center}
         .btn{color:#09090b;background:#f4f4f5;border-radius:8px;padding:8px 14px;text-decoration:none;font-weight:600}
         pre{max-width:900px;max-height:45vh;overflow:auto;background:#111114;border:1px solid #1e1e22;border-radius:10px;padding:12px;font:12px ui-monospace,Menlo,monospace;color:#a1a1aa;white-space:pre-wrap}
-        .spin{width:22px;height:22px;border:2.5px solid #2a2a30;border-top-color:#8b7bff;border-radius:50%;animation:s .8s linear infinite}
-        @keyframes s{to{transform:rotate(360deg)}}
         </style></head><body><main><h1>\(title)</h1>\(body)</main></body></html>
         """
     }

@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyWaitingServiceWorker, registerAppServiceWorker, serviceWorkerSupported } from "../src/pwa/sw-register.ts";
+import {
+  applyWaitingServiceWorker,
+  createControllerChangeHandler,
+  registerAppServiceWorker,
+  serviceWorkerSupported,
+} from "../src/pwa/sw-register.ts";
 
 describe("service worker registration", () => {
   afterEach(() => {
@@ -21,6 +26,26 @@ describe("service worker registration", () => {
     const reg = await registerAppServiceWorker({ onWaiting: vi.fn() });
     expect(reg).toBeNull();
     expect(navigator.serviceWorker.register).not.toHaveBeenCalled();
+  });
+
+  it("does not reload on the first controller claim", () => {
+    const reload = vi.fn();
+    const onActivated = vi.fn();
+    const handler = createControllerChangeHandler({ hadController: false, reload, onActivated });
+    handler();
+    handler();
+    expect(reload).not.toHaveBeenCalled();
+    expect(onActivated).not.toHaveBeenCalled();
+  });
+
+  it("reloads once when a prior controller existed", () => {
+    const reload = vi.fn();
+    const onActivated = vi.fn();
+    const handler = createControllerChangeHandler({ hadController: true, reload, onActivated });
+    handler();
+    handler();
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(onActivated).toHaveBeenCalledTimes(1);
   });
 
   it("posts SKIP_WAITING to waiting worker", () => {
