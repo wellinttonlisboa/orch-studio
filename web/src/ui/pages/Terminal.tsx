@@ -15,6 +15,37 @@ import type { OpenTerminal as OpenTerminalBody } from "../../application/termina
 import { useProjects, useStudio } from "../context.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
+import {
+  TERM_CURSOR_ATTR,
+  jdActionsClassName,
+  jdDotClassName,
+  jdErrorClassName,
+  jdFactClassName,
+  jdFactsClassName,
+  jdHeadClassName,
+  jdKindClassName,
+  jdNoteClassName,
+  jdTitleClassName,
+  journalBackClassName,
+  journalBodyClassName,
+  journalDetailClassName,
+  journalFilterSelectClassName,
+  journalFootClassName,
+  journalResultClassName,
+  journalRootClassName,
+  journalRowClassName,
+  journalRowHeadClassName,
+  journalTableClassName,
+  journalTermChipClassName,
+  journalToolbarClassName,
+  journalWhoClassName,
+  termBtnClassName,
+  termLineClassName,
+  termPickIconClassName,
+  termProbeClassName,
+  termScreenClassName,
+  termSepClassName,
+} from "../../shared/ui/ds/terminal-ui.tsx";
 import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
 import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
@@ -179,7 +210,7 @@ export function BarButton({
   return (
     <button
       type="button"
-      className={`term-btn ${on ? "on" : ""}`}
+      className={termBtnClassName(on)}
       aria-label={label}
       data-hint={label}
       disabled={disabled}
@@ -256,8 +287,8 @@ export function TerminalView({
 
   if (!screen)
     return (
-      <div className="term-screen" ref={box}>
-        <span ref={probe} className="term-probe">
+      <div className={termScreenClassName()} ref={box}>
+        <span ref={probe} className={termProbeClassName()}>
           MMMMMMMMMM
         </span>
       </div>
@@ -267,7 +298,7 @@ export function TerminalView({
   const cursorAt = screen.offset + screen.row - first;
   return (
     <div
-      className="term-screen"
+      className={termScreenClassName()}
       ref={box}
       tabIndex={readOnly ? -1 : 0}
       role={readOnly ? "region" : "textbox"}
@@ -289,7 +320,7 @@ export function TerminalView({
         stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
       }}
     >
-      <span ref={probe} className="term-probe" aria-hidden="true">
+      <span ref={probe} className={termProbeClassName()} aria-hidden="true">
         MMMMMMMMMM
       </span>
       {lines.map((line, i) => (
@@ -331,9 +362,9 @@ function TermLine({ line, cursor }: { line: Line; cursor: number }) {
     else parts.push({ text: c.ch, style: c.style, cursor: isCursor });
   });
   return (
-    <div className="term-line">
+    <div className={termLineClassName()}>
       {parts.map((p, i) => (
-        <span key={i} className={p.cursor ? "term-cursor" : undefined} style={styleOf(p.style)}>
+        <span key={i} {...(p.cursor ? { [TERM_CURSOR_ATTR]: "" } : {})} style={styleOf(p.style)}>
           {p.text}
         </span>
       ))}
@@ -551,7 +582,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
                   onMouseEnter={() => setAt(i)}
                   onClick={item.pick}
                 >
-                  <span className="term-pick-icon">
+                  <span className={termPickIconClassName()}>
                     <Icon name={item.icon} size={14} />
                   </span>
                   <span
@@ -661,12 +692,12 @@ export function JournalView({
 
   return (
     <>
-      <div className="journal">
+      <div className={journalRootClassName()}>
         {!hideToolbar && (
-          <div className="term-bar journal-bar">
+          <div className={journalToolbarClassName()}>
             <button
               type="button"
-              className="journal-back"
+              className={journalBackClassName()}
               onClick={onClose}
               data-hint={t("ui.back.to.the.terminals")}
               data-hint-sub="Esc"
@@ -677,7 +708,7 @@ export function JournalView({
             <span className="text-faint">/</span>
             <b>{t("ui.journal")}</b>
             {term && (
-              <span className="chip journal-term">
+              <span className={journalTermChipClassName("chip")}>
                 {`term-${term}`}
                 <button
                   type="button"
@@ -690,7 +721,7 @@ export function JournalView({
               </span>
             )}
             <span className="ml-auto" />
-            <label className="pill-select sm">
+            <label className={journalFilterSelectClassName()}>
               <span className="sr-only">{t("ui.project.3")}</span>
               <select
                 value={project}
@@ -709,7 +740,7 @@ export function JournalView({
               </select>
               <Icon name="down" size={13} />
             </label>
-            <label className="pill-select sm">
+            <label className={journalFilterSelectClassName()}>
               <span className="sr-only">{t("ui.card.2")}</span>
               <select value={card} onChange={(e) => setCard(e.target.value)}>
                 <option value="">{t("ui.all.cards")}</option>
@@ -721,7 +752,7 @@ export function JournalView({
               </select>
               <Icon name="down" size={13} />
             </label>
-            <label className="pill-select sm">
+            <label className={journalFilterSelectClassName()}>
               <span className="sr-only">{t("ui.who")}</span>
               <select value={who} onChange={(e) => setWho(e.target.value)}>
                 <option value="">{t("ui.developers.and.agents")}</option>
@@ -730,16 +761,14 @@ export function JournalView({
               </select>
               <Icon name="down" size={13} />
             </label>
-            <span className="text-faint" style={{ fontSize: 12 }}>
-              {t("ui.newest.first")}
-            </span>
-            <span className="term-sep" />
+            <span className="text-xs text-faint">{t("ui.newest.first")}</span>
+            <span className={termSepClassName()} />
             <BarButton icon="close" label={t("ui.close.the.journal")} onClick={onClose} />
           </div>
         )}
-        <div className="journal-body">
-          <div className="journal-table" role="table" aria-label={t("ui.journal")}>
-            <div className="journal-row head" role="row">
+        <div className={journalBodyClassName()}>
+          <div className={journalTableClassName()} role="table" aria-label={t("ui.journal")}>
+            <div className={journalRowHeadClassName()} role="row">
               <span role="columnheader">{t("ui.when")}</span>
               <span role="columnheader">{t("ui.who")}</span>
               <span role="columnheader">{t("ui.command")}</span>
@@ -759,7 +788,7 @@ export function JournalView({
               shown.map((r, i) => (
                 <div
                   key={i}
-                  className={`journal-row jrow-pick ${picked === rowKey(r) ? "on" : ""}`}
+                  className={journalRowClassName(picked === rowKey(r))}
                   role="row"
                   tabIndex={0}
                   aria-selected={picked === rowKey(r)}
@@ -774,41 +803,35 @@ export function JournalView({
                   <span role="cell" className="font-mono">
                     {when(r.ts)}
                   </span>
-                  <span
-                    role="cell"
-                    className="flex flex-wrap items-center gap-2.5"
-                    style={{ gap: 8, flexWrap: "nowrap", minWidth: 0 }}
-                  >
-                    <span className={`journal-who ${r.who}`}>{r.who === "agent" ? "AG" : initialsOf(r.name)}</span>
-                    <span className="ellipsis">
+                  <span role="cell" className="flex min-w-0 flex-nowrap items-center gap-2">
+                    <span className={journalWhoClassName(r.who)}>{r.who === "agent" ? "AG" : initialsOf(r.name)}</span>
+                    <span className="truncate">
                       {r.who === "agent" ? t("ui.agent", { model: r.name || "—" }) : r.name || t("ui.you")}
                     </span>
                   </span>
-                  <span role="cell" className="flex flex-col gap-2.5" style={{ minWidth: 0 }}>
-                    <b className="font-mono ellipsis" style={{ fontSize: 12.5 }}>
-                      {r.command}
-                    </b>
-                    <span className="font-mono text-faint ellipsis" style={{ fontSize: 11.5 }}>
+                  <span role="cell" className="flex min-w-0 flex-col gap-2.5">
+                    <b className="truncate font-mono text-[12.5px]">{r.command}</b>
+                    <span className="truncate font-mono text-xs text-faint">
                       {[shortPath(r.where), r.terminal && `term-${r.terminal}`].filter(Boolean).join(" · ")}
                     </span>
                   </span>
-                  <span role="cell" className="flex flex-col gap-2.5" style={{ gap: 2 }}>
-                    <span className={`journal-result ${r.result}`}>{resultLabel(r)}</span>
+                  <span role="cell" className="flex flex-col gap-0.5">
+                    <span className={journalResultClassName(r.result)}>{resultLabel(r)}</span>
                     {r.seconds !== null && (
-                      <span className="font-mono text-faint" style={{ fontSize: 11.5 }}>
+                      <span className="font-mono text-xs text-faint">
                         {r.seconds} s{r.cost ? ` · ${money(r.cost)}` : ""}
                       </span>
                     )}
                   </span>
-                  <span role="cell" className="flex flex-col gap-2.5" style={{ minWidth: 0 }}>
+                  <span role="cell" className="flex min-w-0 flex-col gap-2.5">
                     {r.card && r.project ? (
-                      <Link to={href.card(r.project, r.card)} className="you-ink" onClick={(e) => e.stopPropagation()}>
+                      <Link to={href.card(r.project, r.card)} className="text-you" onClick={(e) => e.stopPropagation()}>
                         #{r.card}
                       </Link>
                     ) : (
                       <span className="text-faint">—</span>
                     )}
-                    <span className="text-faint ellipsis" style={{ fontSize: 11.5 }}>
+                    <span className="truncate text-xs text-faint">
                       {r.projectName || (r.project ? "" : t("ui.home.folder.2"))}
                     </span>
                   </span>
@@ -824,7 +847,7 @@ export function JournalView({
           ) : null}
         </div>
         {!mobileDetail && (
-          <div className="journal-foot text-faint">{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>
+          <div className={journalFootClassName("text-faint")}>{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>
         )}
       </div>
       {mobileDetail && detailRow ? (
@@ -892,7 +915,7 @@ const thousand = (n: number) =>
 
 function Fact({ label, value, mono, tone }: { label: string; value: ReactNode; mono?: boolean; tone?: string }) {
   return (
-    <div className="jd-fact">
+    <div className={jdFactClassName()}>
       <span>{label}</span>
       <b
         className={`${mono ? "font-mono" : ""} ${
@@ -956,7 +979,7 @@ function JournalDetail({
           label={t("ui.result")}
           value={
             <>
-              <i className={`jd-dot ${failed ? "text-bad-ink" : "text-ok-ink"}`} />
+              <i className={jdDotClassName(failed ? "text-bad-ink" : "text-ok-ink")} />
               {failed ? t("ui.failed.3") : t("ui.done.6")}
             </>
           }
@@ -983,7 +1006,7 @@ function JournalDetail({
         {num("repairs") > 0 && <Fact label={t("ui.fix.rounds")} value={String(num("repairs"))} mono />}
       </>
     );
-    if (failed && str("error")) note = <pre className="jd-error">{str("error")}</pre>;
+    if (failed && str("error")) note = <pre className={jdErrorClassName()}>{str("error")}</pre>;
     actions =
       row.card && row.project ? (
         <>
@@ -1007,7 +1030,7 @@ function JournalDetail({
         {str("environment") && <Fact label={t("ui.environment")} value={str("environment")} />}
       </>
     );
-    if (str("note")) note = <p className="jd-note">{str("note")}</p>;
+    if (str("note")) note = <p className={jdNoteClassName()}>{str("note")}</p>;
     actions =
       row.card && row.project ? (
         <Link to={href.card(row.project, row.card)} className="btn primary">
@@ -1032,7 +1055,7 @@ function JournalDetail({
         {row.card && <Fact label={t("ui.card.2")} value={`#${row.card}`} />}
       </>
     );
-    note = <p className="jd-note">{t("ui.the.journal.keeps.what.you.typed")}</p>;
+    note = <p className={jdNoteClassName()}>{t("ui.the.journal.keeps.what.you.typed")}</p>;
     const again: OpenTerminalBody = row.project
       ? row.card
         ? { project: row.project, where: "card", card: row.card }
@@ -1067,30 +1090,32 @@ function JournalDetail({
   const body = (
     <>
       {!embedded && (
-        <div className="jd-head">
+        <div className={jdHeadClassName()}>
           <b>{t("ui.detail")}</b>
           <span className="ml-auto" />
           <BarButton icon="close" label={t("ui.close.the.detail")} onClick={onClose} />
         </div>
       )}
-      <div className="jd-title">
+      <div className={jdTitleClassName()}>
         <span
-          className={`jd-kind ${row.who === "text-agent-ink" ? "text-agent-ink" : row.origin === "decision" ? "decision" : "developer"}`}
+          className={jdKindClassName(
+            row.who === "agent" ? "agent" : row.origin === "decision" ? "decision" : "developer",
+          )}
         >
           {kind}
         </span>
         <b className="font-mono">{title}</b>
         <span className="text-faint">{[row.card && `#${row.card}`, place].filter(Boolean).join(" · ")}</span>
       </div>
-      <div className="jd-facts">{facts}</div>
+      <div className={jdFactsClassName()}>{facts}</div>
       {note}
       <span className="ml-auto" />
-      {actions && <div className="jd-actions">{actions}</div>}
+      {actions && <div className={jdActionsClassName()}>{actions}</div>}
     </>
   );
   if (embedded) return <div className="journal-detail-embedded flex flex-col gap-3 px-1 pb-2">{body}</div>;
   return (
-    <aside className="journal-detail" aria-label={t("ui.detail")}>
+    <aside className={journalDetailClassName()} aria-label={t("ui.detail")}>
       {body}
     </aside>
   );
