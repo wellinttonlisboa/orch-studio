@@ -12,9 +12,13 @@ export function termBtnClassName(on?: boolean, className?: string) {
 }
 
 /** PTY screen container. */
+/** The horizontal and vertical padding of termScreenClassName (px-4, py-3), taken off the grid size. */
+export const TERM_PAD_X = 32;
+export const TERM_PAD_Y = 24;
+
 export function termScreenClassName(className?: string) {
   return cn(
-    "relative min-h-0 flex-1 cursor-text overflow-auto px-3.5 py-2.5 font-mono text-[12.5px] leading-normal text-[#d3d7e6] whitespace-pre outline-none",
+    "relative min-h-0 flex-1 cursor-text overflow-auto bg-[#070a16] px-4 py-3 font-mono text-[12.5px] leading-5 text-[#e3e7f3] whitespace-pre outline-none",
     "focus-visible:shadow-[inset_0_0_0_1px_#8b7bff55]",
     "[&_[data-term-cursor]]:rounded-sm",
     "[&:focus_[data-term-cursor]]:!bg-[#8b7bff] [&:focus_[data-term-cursor]]:!text-[#070a16]",
@@ -28,7 +32,7 @@ export function termProbeClassName(className?: string) {
 }
 
 export function termLineClassName(className?: string) {
-  return cn("min-h-[1.5em]", className);
+  return cn("min-h-5", className);
 }
 
 /** Marks the caret cell (styled via termScreenClassName focus selectors). */

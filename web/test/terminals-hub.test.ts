@@ -13,3 +13,65 @@ test("runningCount counts shells marked running", () => {
   vi.spyOn(hub, "running").mockImplementation((id) => id === "a");
   assert.equal(hub.runningCount(), 1);
 });
+
+function deferred<T>() {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+const fresh: TerminalInfo = {
+  id: "t1",
+  project: "",
+  cwd: "/",
+  title: "fish",
+  kind: "home",
+  card: "",
+  started: 0,
+  running: true,
+  exit: null,
+};
+
+/** An API whose first read of t1 returns the given output; the next reads wait forever, like an idle shell. */
+function fakeApi(firstRead: Promise<{ data: string; next: number; running: boolean }>) {
+  let reads = 0;
+  return {
+    terminals: vi.fn(async () => ({ available: true, terminals: [fresh] })),
+    openTerminal: vi.fn(async () => fresh),
+    readTerminal: vi.fn(() => (reads++ === 0 ? firstRead : new Promise(() => {}))),
+    terminalDo: vi.fn(async () => ({})),
+  };
+}
+
+test("the reply to a fresh shell's device attributes query goes back to its PTY", async () => {
+  const api = fakeApi(Promise.resolve({ data: btoa("\x1b[0c"), next: 4, running: true }));
+  const hub = new TerminalHub(api as never);
+  await hub.open({ where: "home" }, { cols: 80, rows: 24 });
+  await vi.waitFor(() => assert.equal(api.terminalDo.mock.calls.length, 1));
+  assert.deepEqual(api.terminalDo.mock.calls[0], ["t1", "input", { data: "\x1b[?62;22c" }]);
+});
+
+test("a load racing the open does not swallow the fresh shell's query replies", async () => {
+  const first = deferred<{ data: string; next: number; running: boolean }>();
+  const opened = deferred<TerminalInfo>();
+  const api = fakeApi(first.promise);
+  api.openTerminal.mockImplementation(() => opened.promise);
+  const hub = new TerminalHub(api as never);
+  const opening = hub.open({ where: "home" }, { cols: 80, rows: 24 });
+  await hub.load(); // the list already has the new shell: followed as a replay
+  opened.resolve(fresh);
+  await opening;
+  first.resolve({ data: btoa("\x1b[6n\x1b[0c"), next: 8, running: true });
+  await vi.waitFor(() => assert.equal(api.terminalDo.mock.calls.length, 1));
+  assert.deepEqual(api.terminalDo.mock.calls[0], ["t1", "input", { data: "\x1b[1;1R\x1b[?62;22c" }]);
+});
+
+test("the old output of a shell found on reload is not answered again", async () => {
+  const api = fakeApi(Promise.resolve({ data: btoa("\x1b[0c"), next: 4, running: true }));
+  const hub = new TerminalHub(api as never);
+  await hub.load();
+  await vi.waitFor(() => assert.equal(api.readTerminal.mock.calls.length, 2));
+  assert.equal(api.terminalDo.mock.calls.length, 0);
+});

@@ -47,6 +47,8 @@ import {
   termProbeClassName,
   termScreenClassName,
   termSepClassName,
+  TERM_PAD_X,
+  TERM_PAD_Y,
 } from "../../shared/ui/ds/terminal-ui.tsx";
 import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
 import { Icon, type IconName } from "../icons.tsx";
@@ -264,10 +266,13 @@ export function TerminalView({
       ch = probe.current;
     if (!el || !ch) return;
     const syncGrid = () => {
+      // A view that is not rendered (the layout of the other viewport, display: none) has no size: sizing the shell
+      // from it would shrink the terminal to the minimum grid and fight the visible view on every resize.
+      if (el.clientWidth === 0 || el.clientHeight === 0) return;
       const w = ch.getBoundingClientRect().width / 10 || 7.8,
-        h = ch.getBoundingClientRect().height || 18;
-      const cols = Math.max(20, Math.floor((el.clientWidth - 28) / w)),
-        rows = Math.max(5, Math.floor((el.clientHeight - 20) / h));
+        h = ch.getBoundingClientRect().height || 20;
+      const cols = Math.max(20, Math.floor((el.clientWidth - TERM_PAD_X) / w)),
+        rows = Math.max(5, Math.floor((el.clientHeight - TERM_PAD_Y) / h));
       hub.resize(id, cols, rows);
       onSize?.({ cols, rows });
     };

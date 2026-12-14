@@ -8,10 +8,15 @@ export function navigate(to: string, replace = false): void {
   void router.navigate({ to, replace });
 }
 
+/** The route of a router location. TanStack parses location.search into an object; the raw query is searchStr. */
+export function routeOf(location: { pathname: string; searchStr: string }): Route {
+  return parseRoute(location.pathname, location.searchStr);
+}
+
 export function useRoute(): Route {
-  const location = useRouterState({ select: (s) => s.location });
-  const search = typeof location.search === "string" ? location.search : "";
-  return useMemo(() => parseRoute(location.pathname, search), [location.pathname, search]);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
+  return useMemo(() => routeOf({ pathname, searchStr }), [pathname, searchStr]);
 }
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { to: string };

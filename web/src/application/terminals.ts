@@ -86,7 +86,12 @@ export class TerminalHub {
   /** `replay`: the terminal was already running (the page reloaded), so the first read is old output, whose
    * queries were answered back then and must not be answered again. */
   private follow(info: TerminalInfo, size = { cols: 120, rows: 32 }, replay = false): void {
-    if (this.live.has(info.id)) return;
+    const known = this.live.get(info.id);
+    if (known) {
+      // A load that raced the open saw the new shell first: its queries are fresh and still wait for their replies.
+      if (!replay) known.replay = false;
+      return;
+    }
     const l: Live = {
       info,
       screen: new Screen(size.cols, size.rows),

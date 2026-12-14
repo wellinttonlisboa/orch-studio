@@ -8,6 +8,7 @@ journal of the machine (local database) when they press Enter: who, what, where 
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import signal
 import threading
@@ -17,6 +18,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 BUFFER = 2_000_000
+
+# Escape sequences in the input are keys (arrows, function keys) and the terminal's replies to the shell's queries
+# (device attributes, cursor position, colours): none of them is part of the command line the journal keeps.
+_ESCAPES = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|P[^\x1b]*\x1b\\|O.|.)", re.S)
 
 
 class TerminalError(RuntimeError):
@@ -179,7 +184,7 @@ class Terminals:
 
     def _remember(self, term: Terminal, data: str, who: str) -> None:
         """The journal keeps the lines the developer sends with Enter (typed or pasted), as typed."""
-        for ch in data:
+        for ch in _ESCAPES.sub("", data):
             if ch in "\r\n":
                 command = term.line.strip()
                 term.line = ""
