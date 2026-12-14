@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import fnmatch
-from pathlib import Path
-
 import tomllib
+from pathlib import Path
 
 from orchstudio.interface.server import WEB_DIR
 
