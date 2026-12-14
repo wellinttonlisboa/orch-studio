@@ -6,6 +6,14 @@ import {
   diffHeadClassName,
   diffPanelSectionClassName,
 } from "../../shared/ui/ds/code-review-surface.tsx";
+import {
+  codeDiffGutterClassName,
+  codeDiffLineClassName,
+  codeDiffSignClassName,
+  codeDiffViewerClassName,
+  diffCollapsedGapClassName,
+  diffInlineNoteClassName,
+} from "../../shared/ui/ds/code-viewer.tsx";
 import { diffAddedClassName, diffRemovedClassName, statusLetterClassName } from "../../shared/ui/ds/diff-chrome.tsx";
 import { statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
@@ -153,11 +161,15 @@ export function FileDiff({
           )}
         </div>
       </header>
-      <div className="code diff" role="region" aria-label={t("ui.differences.in", { path: file.path })}>
+      <div className={codeDiffViewerClassName()} role="region" aria-label={t("ui.differences.in", { path: file.path })}>
         {rows.map((r) => {
           if (r.kind === "gap") {
             return (
-              <button key={r.id} className="diff-gap" onClick={() => setOpen((o) => new Set([...o, r.id]))}>
+              <button
+                key={r.id}
+                className={diffCollapsedGapClassName()}
+                onClick={() => setOpen((o) => new Set([...o, r.id]))}
+              >
                 <Icon name="down" size={12} />
                 {t("ui.unchanged.line.unchanged.lines", { n: r.count })}
               </button>
@@ -167,14 +179,18 @@ export function FileDiff({
           const here = r.kind !== "del" && r.new ? notes.get(r.new) : undefined;
           return (
             <Fragment key={`${r.kind}${r.old}:${r.new}`}>
-              <div className={`code-line diff-${r.kind}`}>
-                <span className="n">{r.old ?? ""}</span>
-                <span className="n">{r.new ?? ""}</span>
-                <span className="sign">{r.kind === "add" ? "+" : r.kind === "del" ? "−" : " "}</span>
+              <div className={codeDiffLineClassName(r.kind === "add" ? "add" : r.kind === "del" ? "del" : undefined)}>
+                <span className={codeDiffGutterClassName()}>{r.old ?? ""}</span>
+                <span className={codeDiffGutterClassName()}>{r.new ?? ""}</span>
+                <span
+                  className={codeDiffSignClassName(r.kind === "add" ? "add" : r.kind === "del" ? "del" : undefined)}
+                >
+                  {r.kind === "add" ? "+" : r.kind === "del" ? "−" : " "}
+                </span>
                 <span dangerouslySetInnerHTML={{ __html: html || " " }} />
               </div>
               {here?.map((f) => (
-                <div key={f.id + r.new} className={`diff-note ${f.status === "open" ? "open" : ""}`}>
+                <div key={f.id + r.new} className={diffInlineNoteClassName(f.status === "open")}>
                   <Icon name="alert" size={12} />
                   <b className="font-mono">{f.id}</b>
                   {f.severity && <span className={inlineChipClassName()}>{f.severity}</span>}
