@@ -108,6 +108,29 @@ export {
   gitViewerHeadClassName,
 } from "./git-panel.tsx";
 export {
+  segmentedItemClassName,
+  segmentedRootClassName,
+  sessionsAsideTabsClassName,
+  type SegmentedSize,
+} from "./segmented-control.tsx";
+export {
+  updateBannerClassName,
+  updateBannerGhostButtonClassName,
+  updateBannerMarkClassName,
+  updateNotesItemClassName,
+  updateNotesListClassName,
+  updateProjectNameClassName,
+  updateProjectRowClassName,
+  updateProjectsFieldsetClassName,
+  updateSkillsCalloutClassName,
+  updateStepBodyClassName,
+  updateStepDotClassName,
+  updateStepRowClassName,
+  updateStepsListClassName,
+  updateVersionPillClassName,
+  type UpdateStepStatus,
+} from "./update-flow.tsx";
+export {
   boardColumnClassName,
   boardColumnHeadClassName,
   stepBarClassName,

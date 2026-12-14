@@ -9,6 +9,22 @@ import { Icon } from "../icons.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { CodeLog } from "../../shared/ui/ds/code-log.tsx";
+import {
+  updateBannerClassName,
+  updateBannerGhostButtonClassName,
+  updateBannerMarkClassName,
+  updateNotesItemClassName,
+  updateNotesListClassName,
+  updateProjectNameClassName,
+  updateProjectRowClassName,
+  updateProjectsFieldsetClassName,
+  updateSkillsCalloutClassName,
+  updateStepBodyClassName,
+  updateStepDotClassName,
+  updateStepRowClassName,
+  updateStepsListClassName,
+  updateVersionPillClassName,
+} from "../../shared/ui/ds/update-flow.tsx";
 
 // One check for the whole page (banner and status bar), asked again on demand.
 let shared: UpdateCheck | null = null;
@@ -90,42 +106,45 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
           : t("ui.updates.the.cli.the.studio.and");
   return (
     <>
-      <section className="update-banner" aria-label={t("ui.orch.update")}>
-        <span className="update-mark" aria-hidden="true">
+      <section className={updateBannerClassName()} aria-label={t("ui.orch.update")}>
+        <span className={updateBannerMarkClassName()} aria-hidden="true">
           <Icon name="arrowup" size={19} />
         </span>
-        <div className="flex flex-col gap-2.5" style={{ gap: 4, flex: "1 1 300px", minWidth: 0 }}>
-          <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
-            <b style={{ fontSize: 15 }}>
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <b className="text-[15px]">
               {check.latest && check.latest !== check.current
                 ? t("ui.new.orch.version", { v: check.latest })
                 : t("ui.orch.has.new.changes")}
             </b>
-            <span className="update-pill font-mono">{t("ui.you.have", { v: check.current })}</span>
+            <span className={updateVersionPillClassName()}>{t("ui.you.have", { v: check.current })}</span>
           </div>
-          <span className="text-muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
-            {what}
-          </span>
+          <span className="text-sm leading-normal text-muted">{what}</span>
           {notes && check.notes.length > 0 && (
-            <ul className="update-notes">
+            <ul className={updateNotesListClassName()}>
               {check.notes.map((n) => (
-                <li key={n} className={check.reason === "changes" ? "font-mono" : ""}>
+                <li key={n} className={updateNotesItemClassName(check.reason === "changes")}>
                   {n}
                 </li>
               ))}
             </ul>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
+        <div className="flex flex-wrap items-center gap-2">
           {check.notes.length > 0 && (
-            <button className="btn update-ghost" onClick={() => setNotes(!notes)}>
+            <Button
+              variant="ghost"
+              size={32}
+              className={updateBannerGhostButtonClassName()}
+              onClick={() => setNotes(!notes)}
+            >
               {notes ? t("ui.hide") : t("ui.what.changed")}
-            </button>
+            </Button>
           )}
-          <button className="btn update-go" onClick={() => setOpen(true)}>
+          <Button variant="primary" size={32} onClick={() => setOpen(true)}>
             <Icon name="download" size={14} />
             {t("ui.update.now")}
-          </button>
+          </Button>
         </div>
       </section>
       {open && <UpdateDialog check={check} projects={projects} onClose={() => setOpen(false)} />}
@@ -217,9 +236,7 @@ export function UpdateDialog({
         job ? (
           job.state === "failed" ? (
             <>
-              <span className="text-bad-ink" style={{ fontSize: 12.5 }}>
-                {t("ui.the.update.stopped.the.progress.shows")}
-              </span>
+              <span className="text-[12.5px] text-bad-ink">{t("ui.the.update.stopped.the.progress.shows")}</span>
               <Button variant="ghost" className="ml-auto" onClick={onClose}>
                 {t("ui.close")}
               </Button>
@@ -245,17 +262,17 @@ export function UpdateDialog({
       }
     >
       {job && (
-        <ol className="update-steps">
+        <ol className={updateStepsListClassName()}>
           {steps.map((s) => (
-            <li key={s.id} className={`update-step ${s.status}`}>
-              <span className="update-dot" aria-hidden="true">
+            <li key={s.id} className={updateStepRowClassName(s.status)}>
+              <span className={updateStepDotClassName(s.status)} aria-hidden="true">
                 {s.status === "done" ? (
-                  <Icon name="check" size={11} stroke={3} />
+                  <Icon name="check" size={12} stroke={3} />
                 ) : s.status === "failed" ? (
-                  <Icon name="close" size={11} stroke={3} />
+                  <Icon name="close" size={12} stroke={3} />
                 ) : null}
               </span>
-              <span style={{ flex: 1 }}>
+              <span className={updateStepBodyClassName()}>
                 {t(STEP_LABEL[s.id])}
                 {s.detail && s.status !== "failed" ? (
                   <span className="text-faint">
@@ -264,21 +281,21 @@ export function UpdateDialog({
                   </span>
                 ) : null}
               </span>
-              <span className="text-faint font-mono" style={{ fontSize: 12 }}>
+              <span className="font-mono text-xs text-faint">
                 {s.status === "done" ? `${s.seconds} s` : s.status === "running" ? t("ui.now") : ""}
               </span>
             </li>
           ))}
           {restarting && (
-            <li className="update-step running">
-              <span className="update-dot" aria-hidden="true" />
+            <li className={updateStepRowClassName("running")}>
+              <span className={updateStepDotClassName("running")} aria-hidden="true" />
               <span>{t("ui.coming.back.on.the.new.version")}</span>
             </li>
           )}
         </ol>
       )}
       {!job && check.skills.length > 0 && (
-        <div className="update-skills">
+        <div className={updateSkillsCalloutClassName()}>
           <Icon name="sparkle" size={14} />
           <span>
             {t("ui.orch.studio.skill.s.changed.in.2", { n: check.skills.length, names: check.skills.join(", ") })}
@@ -286,17 +303,13 @@ export function UpdateDialog({
         </div>
       )}
       {!job && (
-        <fieldset className="update-projects">
+        <fieldset className={updateProjectsFieldsetClassName()}>
           <legend>{t("ui.orch.studio.files.in.projects.skills")}</legend>
           {prepared.map((p) => (
-            <label
-              key={p.id}
-              className="flex flex-wrap items-center gap-2.5"
-              style={{ gap: 10, fontSize: 13.5, flexWrap: "nowrap" }}
-            >
+            <label key={p.id} className={updateProjectRowClassName()}>
               <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
-              <span style={{ flex: 1 }}>{p.name}</span>
-              <span className={p.filesOutdated ? "text-you-ink" : "text-faint"} style={{ fontSize: 12 }}>
+              <span className={updateProjectNameClassName()}>{p.name}</span>
+              <span className={p.filesOutdated ? "text-xs text-you-ink" : "text-xs text-faint"}>
                 {p.filesOutdated
                   ? t("ui.files.2", { n: p.filesOutdated })
                   : t("ui.gets.whatever.the.new.version.brings")}
@@ -304,26 +317,18 @@ export function UpdateDialog({
             </label>
           ))}
           {!prepared.length && (
-            <span className="text-faint" style={{ fontSize: 12.5 }}>
-              {t("ui.no.project.prepared.for.orch.yet")}
-            </span>
+            <span className="text-[12.5px] text-faint">{t("ui.no.project.prepared.for.orch.yet")}</span>
           )}
-          <span className="text-faint" style={{ fontSize: 12, lineHeight: 1.5 }}>
-            {t("ui.only.orch.studio.files.change.each")}
-          </span>
+          <span className="text-xs leading-normal text-faint">{t("ui.only.orch.studio.files.change.each")}</span>
         </fieldset>
       )}
-      {error && (
-        <span className="text-bad-ink" style={{ fontSize: 12.5 }}>
-          {error}
-        </span>
-      )}
+      {error && <span className="text-[12.5px] text-bad-ink">{error}</span>}
       {job?.log && (
-        <div className="flex flex-col gap-2.5" style={{ gap: 8 }}>
-          <button className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setLog(!log)}>
+        <div className="flex flex-col gap-2">
+          <Button variant="ghost" size="sm" className="self-start" onClick={() => setLog(!log)}>
             <Icon name="down" size={12} />
             {log ? t("ui.hide.progress") : t("ui.see.progress")}
-          </button>
+          </Button>
           {log && <CodeLog className="setup-log rounded-b-xl">{job.log}</CodeLog>}
         </div>
       )}

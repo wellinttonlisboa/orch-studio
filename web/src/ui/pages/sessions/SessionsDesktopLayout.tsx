@@ -7,6 +7,7 @@ import type { SessionSummary } from "../../../domain/session.ts";
 import { ChatPanel, type ChatRef } from "../../components/chat.tsx";
 import { GitPanel, GitViewer } from "../../components/git.tsx";
 import { gitCountClassName } from "../../../shared/ui/ds/git-panel.tsx";
+import { sessionsAsideTabsClassName } from "../../../shared/ui/ds/segmented-control.tsx";
 import { t } from "../../i18n/index.ts";
 import type { FileTree } from "../../../domain/project.ts";
 import { CodeArea, HowItWorks, ProjectFiles, SessionMeta, SessionRail } from "./sessions-parts.tsx";
@@ -95,7 +96,7 @@ export function SessionsDesktopLayout({
           >
             <Segmented
               tabs
-              className="aside-tabs"
+              className={sessionsAsideTabsClassName()}
               label={t("ui.files.and.git")}
               value={side}
               onChange={setSide}
