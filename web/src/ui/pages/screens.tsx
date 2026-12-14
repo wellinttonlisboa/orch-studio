@@ -21,6 +21,7 @@ import { Empty, Field, QuestionCard } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { checkChoiceClassName, optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
+import { grid3ClassName, grid4ClassName } from "../../shared/ui/ds/layout.tsx";
 import { monoLogClassName, statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
 import { Icon, type IconName } from "../icons.tsx";
@@ -653,7 +654,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
     card.tests.some((t) => t.criteria.includes(c.id) && t.result === "passed"),
   ).length;
   const kpis = (
-    <div className="grid-4">
+    <div className={grid4ClassName()}>
       <Kpi
         compact
         label={t("ui.code.review")}
@@ -952,7 +953,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             </span>
           </div>
           {homolog && (
-            <div className="grid-3" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", fontSize: 12.5 }}>
+            <div className={grid3ClassName("grid-cols-2 text-[12.5px]")}>
               <Info label={t("ui.version")} value={homolog.version} mono />
               <Info label={t("ui.when")} value={homolog.at.slice(0, 16).replace("T", " ")} />
               <Info label={t("ui.by")} value={homolog.by} />
@@ -1167,7 +1168,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                   : t("ui.after.staging.is.validated")}
             </span>
           </div>
-          <div className="grid-3" style={{ fontSize: 12.5 }}>
+          <div className={grid3ClassName("text-[12.5px]")}>
             <Info
               label={t("ui.staging")}
               value={homolog ? `${homolog.version} · ${homolog.by}` : t("ui.not.deployed")}
@@ -1228,7 +1229,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
             </>
           )}
           {production && (
-            <div className="grid-3" style={{ fontSize: 12.5 }}>
+            <div className={grid3ClassName("text-[12.5px]")}>
               <Info label={t("ui.version")} value={production.version} mono />
               <Info label={t("ui.when")} value={production.at.slice(0, 16).replace("T", " ")} />
               <Info label={t("ui.release")} value={production.rollout || "100%"} />

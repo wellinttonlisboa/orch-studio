@@ -6,6 +6,7 @@ import type { CardDetail } from "../../domain/card.ts";
 import { byFolder, type ChangedFile } from "../../domain/change.ts";
 import { useStudio } from "../context.tsx";
 import { Icon } from "../icons.tsx";
+import { diffAddedClassName, diffRemovedClassName } from "../../shared/ui/ds/diff-chrome.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { usePrefs } from "../prefs.ts";
 import { ChatPanel } from "./chat.tsx";
@@ -76,7 +77,8 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
             <b>{task ? t("ui.task.ready.waiting.for.your.commit") : t("ui.fix.ready.waiting.for.your.commit")}</b>
             <span className="text-faint font-mono" style={{ fontSize: 12 }}>
               {t("ui.file.files", { n: files.length || pending.files.length })} ·{" "}
-              <span className="add-ink">+{added}</span> <span className="del-ink">−{removed}</span>
+              <span className={diffAddedClassName}>+{added}</span>{" "}
+              <span className={diffRemovedClassName}>−{removed}</span>
             </span>
           </div>
           <label className="commit-message">

@@ -18,6 +18,13 @@ export {
   selectClassName,
 } from "./choice.tsx";
 export { monoLogClassName, statusDotClassName, toolbarDividerClassName } from "./indicator.tsx";
+export { grid3ClassName, grid4ClassName, pageClassName } from "./layout.tsx";
+export {
+  diffAddedClassName,
+  diffRemovedClassName,
+  statusLetterClassName,
+  type DiffStatusTone,
+} from "./diff-chrome.tsx";
 export { Count } from "./count.tsx";
 export { ProgressBar } from "./progress-bar.tsx";
 export { KpiCard } from "./kpi-card.tsx";

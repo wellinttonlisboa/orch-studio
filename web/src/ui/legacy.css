@@ -323,12 +323,6 @@ h3 {
 }
 
 /* surfaces */
-.page {
-  padding: 24px 32px 120px;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
 .card {
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -379,35 +373,6 @@ h3 {
   }
   .split:has(> .wide > .doc:first-child) > .narrow {
     padding-top: 0;
-  }
-}
-.grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.grid-5 {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-}
-@media (max-width: 1100px) {
-  .grid-5 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-@media (max-width: 900px) {
-  .grid-4,
-  .grid-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .page {
-    padding: 18px 16px 120px;
   }
 }
 .list > * + * {
@@ -999,29 +964,6 @@ a.journey-pill:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.status-letter {
-  width: 16px;
-  flex: none;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-}
-.status-letter.ok {
-  color: var(--ok-ink);
-}
-.status-letter.you {
-  color: var(--you-ink);
-}
-.status-letter.bad {
-  color: var(--bad-ink);
-}
-.add-ink {
-  color: #4ade80;
-}
-.del-ink {
-  color: #f87171;
 }
 .btn.active {
   background: var(--raised);
