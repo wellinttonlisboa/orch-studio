@@ -499,9 +499,9 @@ const endpoints = makeApi([
     response: PushPreferencesOut,
   },
   {
-    method: "patch",
+    method: "post",
     path: "/api/push/preferences",
-    alias: "api_push_preferences_patch_api_push_preferences_patch",
+    alias: "api_push_preferences_post_api_push_preferences_post",
     requestFormat: "json",
     parameters: [
       {

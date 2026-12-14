@@ -160,7 +160,7 @@ export class HttpStudioApi implements StudioApi {
   pushPreferencesUpdate(
     body: Partial<{ enabled: boolean; notifyYou: boolean; notifyBad: boolean; notifyOk: boolean }>,
   ) {
-    return this.request("PATCH", "/api/push/preferences", pushPreferencesSchema, body);
+    return this.request("POST", "/api/push/preferences", pushPreferencesSchema, body);
   }
 
   projects() {

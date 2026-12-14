@@ -306,13 +306,13 @@ def create_app(studio: Studio) -> FastAPI:
         status, data = guarded(studio, lambda: dispatch_get(studio, "/api/push/preferences", {}))
         return JSONResponse(content=data, status_code=status)
 
-    @app.patch(
+    @app.post(
         "/api/push/preferences",
         response_model=PushPreferencesOut,
         tags=["push"],
         summary="Update push notification preferences for the current device",
     )
-    async def api_push_preferences_patch(body: PushPreferencesBody, request: Request):
+    async def api_push_preferences_post(body: PushPreferencesBody, request: Request):
         status, data = guarded(
             studio,
             lambda: dispatch_post(

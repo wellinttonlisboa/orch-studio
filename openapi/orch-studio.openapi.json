@@ -578,12 +578,12 @@
           }
         }
       },
-      "patch": {
+      "post": {
         "tags": [
           "push"
         ],
         "summary": "Update push notification preferences for the current device",
-        "operationId": "api_push_preferences_patch_api_push_preferences_patch",
+        "operationId": "api_push_preferences_post_api_push_preferences_post",
         "requestBody": {
           "content": {
             "application/json": {
