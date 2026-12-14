@@ -49,7 +49,7 @@ export function codeDiffGutterClassName(className?: string) {
 
 export function codeDiffSignClassName(kind?: "add" | "del", className?: string) {
   return cn(
-    "w-[18px] shrink-0 select-none text-center text-[var(--code-gutter)]",
+    "w-[18px] shrink-0 select-none text-center text-xs text-[var(--code-gutter)]",
     kind === "add" && "text-ok-ink",
     kind === "del" && "text-bad-ink",
     className,
@@ -59,7 +59,7 @@ export function codeDiffSignClassName(kind?: "add" | "del", className?: string) 
 export function diffCollapsedGapClassName(className?: string) {
   return cn(
     "flex h-[26px] w-full cursor-pointer items-center gap-2 border-0 border-y border-line bg-[color-mix(in_srgb,var(--code-bg)_80%,#3b82f6_8%)] py-0 pl-[66px] pr-0",
-    "font-inherit text-[11.5px] text-[var(--code-gutter)] hover:text-[var(--code-fg)]",
+    "font-inherit text-xs text-[var(--code-gutter)] hover:text-[var(--code-fg)]",
     className,
   );
 }
