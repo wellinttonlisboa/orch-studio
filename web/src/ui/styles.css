@@ -45,6 +45,12 @@
   }
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Tema claro (data-theme=light no html) — campos de texto permanecem escuros */
 html[data-theme="light"] {
   --color-bg: #f0f3fa;

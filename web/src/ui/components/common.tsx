@@ -10,6 +10,7 @@ import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { cn } from "../../shared/lib/cn.ts";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
+import { proseDocumentClassName, proseInlineClassName } from "../../shared/ui/ds/prose-document.tsx";
 
 const md = new Marked({
   async: false,
@@ -35,7 +36,7 @@ export function markdownHtml(text: string, inline: boolean): string {
 /** One line of markdown (code spans, bold, links) without a paragraph around it. */
 export function InlineMarkdown({ text, className }: { text: string; className?: string }) {
   const html = useMemo(() => DOMPurify.sanitize(md.parseInline(text) as string), [text]);
-  return <span className={`md-inline ${className ?? ""}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <span className={cn(proseInlineClassName(), className)} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 export function Markdown({ text }: { text: string }) {
@@ -44,7 +45,7 @@ export function Markdown({ text }: { text: string }) {
     () => DOMPurify.sanitize(md.parse(localizeHeadings(readableBody(text))) as string),
     [text, lang],
   );
-  return <div className="md" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className={proseDocumentClassName()} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 /** The message of a screen with nothing to show, or that cannot be used yet: what it is and the way out. */

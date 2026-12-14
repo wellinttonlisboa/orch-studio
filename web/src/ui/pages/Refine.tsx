@@ -23,6 +23,7 @@ import { cardSplitClassName, cardSplitNarrowClassName, cardSplitWideClassName } 
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
+import { criterionIndexClassName, criterionMiniClassName } from "../../shared/ui/ds/criteria-scenario.tsx";
 import {
   chevronFlipClassName,
   refineChoiceClassName,
@@ -228,8 +229,8 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
               </span>
             )}
             {card.criteria.map((c, i) => (
-              <div key={c.id} className="crit-mini">
-                <span className="crit-n sm">{/-(\d+)$/.exec(c.id)?.[1] ?? i + 1}</span>
+              <div key={c.id} className={criterionMiniClassName()}>
+                <span className={criterionIndexClassName(true)}>{/-(\d+)$/.exec(c.id)?.[1] ?? i + 1}</span>
                 <CriterionGist id={c.id} text={c.text} gist={criterionGist(c.text)} />
               </div>
             ))}

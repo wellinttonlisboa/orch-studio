@@ -67,7 +67,10 @@ export function refineWizardBodyClassName(className?: string) {
 }
 
 export function refineWizardQuestionClassName(className?: string) {
-  return cn("[&_.md]:text-[17px] [&_.md]:leading-normal [&_.md]:text-text [&_.md_p]:m-0", className);
+  return cn(
+    "[&_.ds-prose]:text-[17px] [&_.ds-prose]:leading-normal [&_.ds-prose]:text-text [&_.ds-prose_p]:m-0",
+    className,
+  );
 }
 
 export function refineChoiceClassName(on?: boolean, className?: string) {
@@ -80,7 +83,7 @@ export function refineChoiceClassName(on?: boolean, className?: string) {
 }
 
 export function refineChoiceTextClassName(className?: string) {
-  return cn("min-w-0 flex-1 [&_.md]:text-sm [&_.md]:leading-snug [&_.md_p]:m-0", className);
+  return cn("min-w-0 flex-1 [&_.ds-prose]:text-sm [&_.ds-prose]:leading-snug [&_.ds-prose_p]:m-0", className);
 }
 
 export function refineChoiceKbdClassName(on?: boolean, className?: string) {
@@ -90,7 +93,7 @@ export function refineChoiceKbdClassName(on?: boolean, className?: string) {
 export function wizardAnswerClassName(className?: string) {
   return cn(
     "flex gap-2.5 rounded-xl border border-[#173026] bg-ok-bg p-3 text-ok-ink",
-    "[&_.md]:text-sm [&_.md]:text-text [&_.md_p]:m-0",
+    "[&_.ds-prose]:text-sm [&_.ds-prose]:text-text [&_.ds-prose_p]:m-0",
     className,
   );
 }
@@ -119,5 +122,5 @@ export function reviewToggleClassName(className?: string) {
 }
 
 export function reviewBodyClassName(className?: string) {
-  return cn("flex flex-col gap-1.5 pb-3.5 pl-[41px] pr-[18px] [&_.md]:text-[13.5px]", className);
+  return cn("flex flex-col gap-1.5 pb-3.5 pl-[41px] pr-[18px] [&_.ds-prose]:text-[13.5px]", className);
 }

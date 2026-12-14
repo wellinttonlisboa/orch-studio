@@ -191,6 +191,28 @@ export {
   type DiffStatusTone,
 } from "./diff-chrome.tsx";
 export {
+  criterionGistButtonClassName,
+  criterionGistChevronClassName,
+  criterionGistTextClassName,
+  criterionIndexClassName,
+  criterionMiniClassName,
+  scenarioStepBodyClassName,
+  scenarioStepLabelClassName,
+  scenarioStepsClassName,
+  traceRationaleClassName,
+  traceRationaleLabelClassName,
+} from "./criteria-scenario.tsx";
+export {
+  documentReaderClassName,
+  documentReaderCountClassName,
+  documentReaderHeadingClassName,
+  documentReaderOriginClassName,
+  documentReaderSectionClassName,
+  documentReaderTitleClassName,
+} from "./document-reader.tsx";
+export { liveFeedRowClassName, liveFeedRowIconClassName } from "./live-feed-row.tsx";
+export { proseDocumentClassName, proseInlineClassName, proseRichClassName } from "./prose-document.tsx";
+export {
   chevronFlipClassName,
   chevronRotClassName,
   nextStepClassName,

@@ -21,6 +21,7 @@ import { Empty, Field, QuestionCard } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { checkChoiceClassName, optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
+import { liveFeedRowClassName, liveFeedRowIconClassName } from "../../shared/ui/ds/live-feed-row.tsx";
 import {
   cardSplitClassName,
   cardSplitNarrowClassName,
@@ -564,16 +565,14 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             style={{ gap: 4, padding: "10px 12px", maxHeight: 460, overflow: "auto" }}
           >
             {live.map((e, i) => (
-              <div key={i} className={`event ${i === live.length - 1 && card.running ? "now" : ""}`}>
-                <span className="ico">
+              <div key={i} className={liveFeedRowClassName(i === live.length - 1 && card.running)}>
+                <span className={liveFeedRowIconClassName()}>
                   <Icon name={EVENT_ICON[String(e.event)] ?? "dot"} size={13} />
                 </span>
-                <div className="flex flex-col gap-2.5" style={{ gap: 2, minWidth: 0 }}>
-                  <span style={{ fontSize: 13.5 }}>{describe(e)}</span>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[13.5px]">{describe(e)}</span>
                   {detail(e) && (
-                    <span className="font-mono text-faint" style={{ fontSize: 12, overflowWrap: "anywhere" }}>
-                      {detail(e)}
-                    </span>
+                    <span className="font-mono text-xs text-faint [overflow-wrap:anywhere]">{detail(e)}</span>
                   )}
                 </div>
               </div>
@@ -581,18 +580,16 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             {!live.length &&
               (activities.length ? (
                 activities.map((a, i) => (
-                  <div key={i} className="event">
+                  <div key={i} className={liveFeedRowClassName()}>
                     <span
-                      className="ico"
+                      className={liveFeedRowIconClassName()}
                       style={{ color: a.ok ? "var(--ok)" : a.ok === false ? "var(--bad)" : undefined }}
                     >
                       <Icon name={a.ok === false ? "alert" : "check"} size={13} />
                     </span>
-                    <div className="flex flex-col gap-2.5" style={{ gap: 2 }}>
-                      <span className="font-mono" style={{ fontSize: 12.5 }}>
-                        {a.key}
-                      </span>
-                      <span className="text-faint" style={{ fontSize: 12 }}>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-mono text-[12.5px]">{a.key}</span>
+                      <span className="text-xs text-faint">
                         {[
                           a.model,
                           a.cost != null ? money(a.cost) : null,
