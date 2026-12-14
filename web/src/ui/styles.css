@@ -602,19 +602,23 @@ html[data-theme="light"] .color-scheme-dark {
   min-height: 56px;
   cursor: pointer;
   transition: background 0.15s ease;
-  border-top: 1px solid #2a2415;
+  border-top: 1px solid var(--line);
+}
+
+.home-dec-top--compact {
+  grid-template-columns: 52px minmax(0, 1.5fr) minmax(0, 1.4fr) 72px 24px;
 }
 
 .home-dec-top:hover {
-  background: #ffffff0d;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
 }
 
 .home-dec--open > .home-dec-top {
-  background: #f5a52414;
+  background: color-mix(in srgb, var(--you) 8%, transparent);
 }
 
 .home-dec-detail {
-  background: #f5a5240a;
+  background: color-mix(in srgb, var(--you) 4%, transparent);
   min-height: 52px;
 }
 

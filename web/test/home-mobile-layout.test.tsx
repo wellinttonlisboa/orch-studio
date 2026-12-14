@@ -127,13 +127,19 @@ describe("ProjectsPage mobile layout", () => {
     }
   });
 
-  it("shows greeting, Needs you card, Now panel, and project grid", async () => {
+  it("shows KPIs, decision queue, and project grid in order", async () => {
     render(wrap(<ProjectsPage />));
     const mobile = await screen.findByTestId("home-mobile");
     expect(within(mobile).getByRole("heading", { level: 1, name: /Wellintton/i })).toBeInTheDocument();
-    expect(within(mobile).getByTestId("home-mobile-needs-you")).toHaveAttribute("href", "/attention");
-    expect(within(mobile).getByText("Now")).toBeInTheDocument();
-    expect(within(mobile).getByText("OD-1")).toBeInTheDocument();
+    expect(within(mobile).getByTestId("home-kpi-strip")).toBeInTheDocument();
+    const queue = within(mobile).getByTestId("home-mobile-attention-queue");
+    expect(queue).toBeInTheDocument();
+    expect(within(queue).getByText("Exportação CSV")).toBeInTheDocument();
+    const kids = [...mobile.children].map((el) => (el as HTMLElement).dataset.testid ?? el.tagName);
+    const kpiAt = kids.indexOf("home-kpi-strip");
+    const queueAt = kids.indexOf("home-mobile-attention-queue");
+    expect(kpiAt).toBeGreaterThanOrEqual(0);
+    expect(queueAt).toBeGreaterThan(kpiAt);
     expect(within(mobile).getAllByTestId("home-mobile-project-grid").length).toBeGreaterThan(0);
     expect(within(mobile).getAllByRole("heading", { name: "orch-demo" }).length).toBeGreaterThan(0);
   });

@@ -1,6 +1,6 @@
 import { initials } from "../../../domain/profile.ts";
 import type { AttentionItem } from "../../../domain/attention.ts";
-import { decisionsForHome, formatAttentionAge } from "../../../domain/attention.ts";
+import { decisionsForHome } from "../../../domain/attention.ts";
 import {
   costChange,
   homeFilterMatch,
@@ -19,7 +19,6 @@ import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
 import { inputClassName } from "../../../shared/ui/ds/input.tsx";
-import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
 import { LegendButton } from "../../../shared/ui/ds/legend-button.tsx";
 import { ControlBar } from "../../components/control-bar.tsx";
 import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
@@ -31,7 +30,6 @@ import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import { avatarClassName } from "../../../shared/ui/ds/avatar.tsx";
 import { inlineChipClassName } from "../../../shared/ui/ds/inline-chip.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
-import { TypeChip, type CardType } from "../../../shared/ui/ds/type-chip.tsx";
 import { cardListClassName } from "../../../shared/ui/ds/surface.tsx";
 import { STATUS_TONE, type StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
@@ -61,6 +59,8 @@ function loc(keyOrText: string): string {
 import { href, Link, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { HOME_LEGEND, ORDER_KEY, STRIP_COLOR, VIEW_KEY } from "./constants.ts";
+import { HomeAttentionQueue } from "./HomeAttentionQueue.tsx";
+import { HomeKpiStrip } from "./HomeKpiStrip.tsx";
 import { HomeMobileLayout } from "./HomeMobileLayout.tsx";
 
 export const OPEN_PROJECT_EVENT = "orch:open-project";
@@ -119,11 +119,6 @@ function stripTone(strip: HomeStrip): StatusTone {
   if (strip === "agent") return "agent";
   if (strip === "ok") return "ok";
   return "neutral";
-}
-
-function asCardType(type: string): CardType | null {
-  if (type === "feature" || type === "bug" || type === "hotfix") return type;
-  return null;
 }
 
 function projectTargetHref(
@@ -329,12 +324,16 @@ export function ProjectsPage() {
 
   const hasSide = !loading && projects.length > 0;
 
+  const reviewSequence = () => {
+    const first = [...decisions].sort((a, b) => (a.ageSeconds ?? 0) - (b.ageSeconds ?? 0))[0];
+    if (first?.href.startsWith("/")) navigate(first.href);
+  };
+
   const mobileLayout = (
     <HomeMobileLayout
       greeting={greetingName(profile?.name)}
       subtitle={subtitle}
       waiting={waiting}
-      attentionTotal={attention.total}
       youProjects={youProjects}
       agents={agents}
       openCards={openCards}
@@ -342,7 +341,10 @@ export function ProjectsPage() {
       costTotal={costTotal}
       costDelta={costDelta}
       costDays={costDays}
-      liveFeed={liveFeed}
+      decisions={decisions}
+      openDecisionId={openDecision}
+      onToggleDecision={(id) => setOpenDecision((cur) => (cur === id ? null : id))}
+      onReviewSequence={reviewSequence}
       projects={projects}
       summaries={summaries}
       pendingOf={pendingOf}
@@ -390,7 +392,7 @@ export function ProjectsPage() {
             <FirstUseOnboarding onOpen={() => setOpening(true)} />
           ) : (
             <>
-              <KpiRow
+              <HomeKpiStrip
                 waiting={waiting}
                 youProjects={youProjects}
                 agents={agents}
@@ -404,14 +406,11 @@ export function ProjectsPage() {
               />
 
               {decisions.length > 0 && (
-                <AttentionQueue
+                <HomeAttentionQueue
                   items={decisions}
                   openId={openDecision}
                   onToggle={(id) => setOpenDecision((cur) => (cur === id ? null : id))}
-                  onReviewSequence={() => {
-                    const first = [...decisions].sort((a, b) => (a.ageSeconds ?? 0) - (b.ageSeconds ?? 0))[0];
-                    if (first?.href.startsWith("/")) navigate(first.href);
-                  }}
+                  onReviewSequence={reviewSequence}
                 />
               )}
 
@@ -427,11 +426,11 @@ export function ProjectsPage() {
                       sections={[
                         {
                           id: "h-ord",
-                          title: "Prioridade",
+                          title: t("ui.sort.by"),
                           value: order,
                           onChange: (k) => pickOrder(k as HomeOrder),
                           options: [
-                            { k: "priority", label: "Prioridade" },
+                            { k: "priority", label: t("ui.sort.the.projects") },
                             { k: "recent", label: "ui.most.recent" },
                             { k: "name", label: "ui.name.a.z" },
                           ],
@@ -487,7 +486,7 @@ export function ProjectsPage() {
                         },
                         {
                           k: "bad",
-                          label: "Com erro",
+                          label: "ui.with.errors",
                           count: counts.bad,
                           bar: STRIP_COLOR.bad,
                           ink: STATUS_TONE.bad.ink,
@@ -508,7 +507,7 @@ export function ProjectsPage() {
                         },
                         {
                           k: "idle",
-                          label: "Parados",
+                          label: "ui.home.legend.neutral.title",
                           count: counts.idle,
                           bar: STRIP_COLOR.start,
                         },
@@ -704,178 +703,6 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
         ))}
       </ol>
     </div>
-  );
-}
-
-function KpiRow({
-  waiting,
-  youProjects,
-  agents,
-  openCards,
-  readyCount,
-  costTotal,
-  costDelta,
-  costDays,
-  onFilterYou,
-  onFilterAgent,
-}: {
-  waiting: number;
-  youProjects: number;
-  agents: number;
-  openCards: number;
-  readyCount: number;
-  costTotal: number;
-  costDelta: number | null;
-  costDays: number[];
-  onFilterYou: () => void;
-  onFilterAgent: () => void;
-}) {
-  const costSub =
-    costDelta === null
-      ? costTotal
-        ? t("ui.cost.no_comparison_baseline")
-        : t("ui.cost.no_ai_usage")
-      : t("ui.cost.change.vs_previous_week", { delta: `${costDelta > 0 ? "+" : ""}${costDelta}` });
-
-  return (
-    <div className="flex w-full flex-wrap gap-3">
-      <button
-        type="button"
-        className="min-w-0 flex-[1_1_180px] cursor-pointer border-0 bg-transparent p-0 text-left"
-        onClick={onFilterYou}
-      >
-        <KpiCard
-          label={t(WORD.you)}
-          value={String(waiting)}
-          sub={waiting ? t("ui.in.n.projects", { n: youProjects }) : t("ui.nothing.pending")}
-          tone="you"
-          icon="hand"
-        />
-      </button>
-      <button
-        type="button"
-        className="min-w-0 flex-[1_1_180px] cursor-pointer border-0 bg-transparent p-0 text-left"
-        onClick={onFilterAgent}
-      >
-        <KpiCard
-          label={t(WORD.agents)}
-          value={String(agents)}
-          sub={agents ? t("ui.agents.live_now") : t("ui.agents.none_running")}
-          tone="agent"
-          icon="bot"
-        />
-      </button>
-      <KpiCard
-        className="min-w-0 flex-[1_1_180px]"
-        label={t(WORD.inProgress)}
-        value={String(openCards)}
-        sub={t("ui.in.n.projects", { n: readyCount })}
-        tone="neutral"
-        icon="card"
-      />
-      <div className="relative min-w-0 flex-[1_1_180px]">
-        <KpiCard
-          label={t("ui.7.days", { what: t(WORD.cost) })}
-          value={money(costTotal)}
-          sub={costSub}
-          tone="neutral"
-          icon="coin"
-        />
-        <div className="pointer-events-none absolute top-11 right-4 w-[70px]">
-          <Spark values={costDays} color="var(--faint)" height={30} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AttentionQueue({
-  items,
-  openId,
-  onToggle,
-  onReviewSequence,
-}: {
-  items: AttentionItem[];
-  openId: string | null;
-  onToggle: (cardId: string) => void;
-  onReviewSequence: () => void;
-}) {
-  const sorted = [...items].sort((a, b) => (b.ageSeconds ?? 0) - (a.ageSeconds ?? 0));
-  return (
-    <section
-      aria-label={t("ui.decisions.queue")}
-      className="home-attention overflow-hidden rounded-2xl border border-[#3a2f18] bg-panel"
-      style={{ background: "linear-gradient(180deg,#f5a5240f,var(--panel))" }}
-    >
-      <div className="flex flex-wrap items-center gap-2.5 px-[18px] py-3.5">
-        <span className="size-2 animate-pulse rounded-full bg-you" aria-hidden />
-        <b className="text-[15px] font-semibold text-text">Esperando você</b>
-        <span className="text-xs font-medium text-muted">
-          {items.length} decisões · da mais antiga para a mais nova
-        </span>
-        <Button variant="you" size={36} className="ml-auto" iconRight="arrow" onClick={onReviewSequence}>
-          Revisar em sequência
-        </Button>
-      </div>
-      {sorted.map((d) => {
-        const open = openId === d.card;
-        const cardType = asCardType(d.type);
-        return (
-          <div
-            key={`${d.pid}-${d.card}`}
-            className={`home-dec ${open ? "home-dec--open" : ""}`}
-            style={{ boxShadow: `inset 3px 0 0 ${STRIP_COLOR.you}` }}
-          >
-            <div
-              role="button"
-              tabIndex={0}
-              aria-expanded={open}
-              className="home-dec-top"
-              onClick={() => onToggle(d.card)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onToggle(d.card);
-                }
-              }}
-            >
-              <span className="font-mono text-xs text-you-ink">{d.card}</span>
-              <span className="flex min-w-0 items-center gap-2 font-semibold">
-                {cardType ? <TypeChip type={cardType} /> : null}
-                <span className="truncate">{d.title}</span>
-              </span>
-              <span className="truncate rounded-md border border-line-2 bg-raised px-2 py-0.5 text-xs text-text-2">
-                {d.projectName}
-              </span>
-              <span className="truncate text-[12.5px] text-muted">
-                {d.phase} · {d.ask}
-              </span>
-              <span className="text-right text-xs text-faint tabular-nums whitespace-nowrap">
-                {formatAttentionAge(d.ageSeconds)}
-              </span>
-              <span className="grid place-items-center text-muted" aria-hidden>
-                <DsIcon
-                  name="chev"
-                  size={16}
-                  className={open ? "rotate-90 transition-transform" : "transition-transform"}
-                />
-              </span>
-            </div>
-            {open && (
-              <div className="home-dec-detail flex flex-wrap items-center gap-2 px-[18px] py-2">
-                <span className="min-w-0 flex-[1_1_260px] text-[13px] leading-5 text-text-2">{d.ask}</span>
-                <Button variant="you" size={32} onClick={() => d.href.startsWith("/") && navigate(d.href)}>
-                  Abrir revisão
-                </Button>
-                <Button variant="ghost" size={32} onClick={() => navigate(href.card(d.pid, d.card))}>
-                  Abrir card
-                </Button>
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </section>
   );
 }
 

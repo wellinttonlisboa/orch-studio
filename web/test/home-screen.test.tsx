@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import type { ReactNode } from "react";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -145,8 +146,8 @@ describe("ProjectsPage (home)", () => {
 
   it("shows greeting and KPIs with real data", async () => {
     render(wrap(<ProjectsPage />));
-    await screen.findByTestId("home-mobile");
-    expect(screen.getByText("Exportação CSV", { hidden: true })).toBeInTheDocument();
+    const mobile = await screen.findByTestId("home-mobile");
+    expect(within(mobile).getByText("Exportação CSV")).toBeInTheDocument();
     expect(screen.getAllByText("Needs you").length).toBeGreaterThan(0);
     expect(screen.getAllByText("2").length).toBeGreaterThan(0);
   });
@@ -154,8 +155,9 @@ describe("ProjectsPage (home)", () => {
   it("shows decision queue", async () => {
     render(wrap(<ProjectsPage />));
     await screen.findByTestId("home-mobile");
-    expect(screen.getByText("Exportação CSV", { hidden: true })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: /Decision queue/i, hidden: true })).toBeInTheDocument();
+    const mobile = await screen.findByTestId("home-mobile");
+    expect(within(mobile).getByText("Exportação CSV")).toBeInTheDocument();
+    expect(within(mobile).getByTestId("home-mobile-attention-queue")).toBeInTheDocument();
   });
 
   it("shows skeleton while loading projects", async () => {
@@ -182,7 +184,8 @@ describe("ProjectsPage (home)", () => {
     const mobile = await screen.findByTestId("home-mobile");
     expect(within(mobile).getAllByRole("heading", { name: "orch-demo" }).length).toBeGreaterThan(0);
     expect(screen.getByRole("radiogroup", { name: /Status/i, hidden: true })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Color strip legend/i, hidden: true })).toBeInTheDocument();
+    await userEvent.setup().click(within(mobile).getByRole("button", { name: /^Filters/i }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(within(mobile).getAllByTestId("home-mobile-project-grid").length).toBeGreaterThan(0);
   });
 });
