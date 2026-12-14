@@ -11,6 +11,8 @@ import { href, navigate } from "../../router/index.ts";
 import { t } from "../../i18n/index.ts";
 import { usePrefs } from "../../prefs.ts";
 import { RejectDialog } from "../card/RejectDialog.tsx";
+import { useViewportTier } from "../../shell/viewport.ts";
+import { reviewDecisionHere } from "./review-action-helpers.ts";
 
 function barMeta(
   decision: ReturnType<typeof pendingDecision>,
@@ -30,7 +32,7 @@ function barMeta(
     };
   }
   if (decision?.kind === "failing-tests") {
-    return { tone: "you", icon: "testtube", msg: t(decision.reason || "Confira e decida") };
+    return { tone: "you", icon: "testtube", msg: t(decision.reason || "ui.review.and.decide") };
   }
   if (decision?.kind === "verdict") {
     return {
@@ -46,19 +48,14 @@ function barMeta(
       icon: questions ? "help" : "check",
       msg: questions
         ? t("ui.answer.question.before.approving.answer.questions", { n: questions })
-        : t(decision.reason || "Confira e decida"),
+        : t(decision.reason || "ui.review.and.decide"),
     };
   }
   return { tone: "you", icon: "hand", msg: "" };
 }
 
-function reviewDecisionHere(decision: ReturnType<typeof pendingDecision>): boolean {
-  if (!decision) return false;
-  return decision.kind === "commit" || decision.kind === "verdict" || decision.kind === "failing-tests";
-}
-
-/** Barra de ação na aba Revisão: aprovar, commitar, pedir ajuste e veredito. */
 export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }) {
+  const mobile = useViewportTier() !== "desktop";
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
   const { autoContinue: andRun } = usePrefs();
@@ -197,6 +194,7 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
     return () => window.removeEventListener("keydown", key);
   });
 
+  if (mobile) return null;
   if (hide) return null;
   if (!msg && !actions) return null;
 

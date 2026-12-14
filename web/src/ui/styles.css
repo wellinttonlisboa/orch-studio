@@ -1971,6 +1971,26 @@ html[data-theme="light"] .color-scheme-dark {
   gap: 12px;
 }
 
+.review-kpi-grid--mobile {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.review-mobile {
+  min-height: 0;
+}
+
+.review-mobile-tabs {
+  flex: 1;
+  min-height: 0;
+}
+
+.review-mobile-panel {
+  max-height: min(62vh, 640px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 .review-kpi-hit {
   margin: 0;
   padding: 0;
@@ -1987,7 +2007,7 @@ html[data-theme="light"] .color-scheme-dark {
 }
 
 .review-queue {
-  background: linear-gradient(180deg, #f5a5240f, var(--panel));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--you) 6%, transparent), var(--panel));
 }
 
 .review-queue-head {

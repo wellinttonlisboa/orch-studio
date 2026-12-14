@@ -15,6 +15,7 @@ import { href, navigate } from "../../router/index.ts";
 import { usePrefs } from "../../prefs.ts";
 import { byFolder } from "../../../domain/change.ts";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ReviewMobileReadOnlyBanner } from "./ReviewMobileReadOnlyBanner.tsx";
 import { ALL, CommitList, FindingList, TestList, matchLayerFile, plainTitle, statusLabel } from "./review-shared.tsx";
 
 type Tab = "changes" | "tests" | "findings" | "commits" | "prompt";
@@ -25,12 +26,14 @@ export function Guided({
   review,
   layerId,
   file,
+  mobile,
 }: {
   pid: string;
   card: CardDetail;
   review: CardReview;
   layerId: string | null;
   file: string | null;
+  mobile?: boolean;
 }) {
   const list = useMemo(() => layers(review), [review]);
   const [seen, setSeen] = useState(() => seenLayers(card.id));
@@ -99,6 +102,7 @@ export function Guided({
 
   return (
     <div className="review-guided">
+      {mobile ? <ReviewMobileReadOnlyBanner /> : null}
       <Panel
         title={t("ui.layers")}
         icon="layers"

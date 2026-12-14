@@ -46,11 +46,13 @@ export function ReviewContent({
   card,
   review,
   at,
+  mobile,
 }: {
   pid: string;
   card: CardDetail;
   review: CardReview;
   at: At;
+  mobile?: boolean;
 }) {
   const section = sectionOf(at.section);
   const go = (s: Section, more: { layer?: string; file?: string } = {}) =>
@@ -58,8 +60,10 @@ export function ReviewContent({
 
   return (
     <>
-      {section === "overview" && <Overview review={review} go={go} />}
-      {section === "guided" && <Guided pid={pid} card={card} review={review} layerId={at.layer} file={at.file} />}
+      {section === "overview" && <Overview review={review} go={go} mobile={mobile} />}
+      {section === "guided" && (
+        <Guided pid={pid} card={card} review={review} layerId={at.layer} file={at.file} mobile={mobile} />
+      )}
       {section === "tests" && <Tests review={review} />}
       {section === "trace" && <TraceSection pid={pid} cardId={card.id} review={review} />}
       {section === "history" && <History review={review} />}

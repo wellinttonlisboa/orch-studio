@@ -1975,6 +1975,7 @@ export const catalogPt = {
   "ui.review.decisions": "Revisar decisões",
   "ui.review.findings": "Achados do review",
   "ui.review.fixes": "correções do review",
+  "ui.review.and.decide": "Revise e decida",
   "ui.review.in.sequence": "Revisar em sequência",
   "ui.review.in.sequence.2": "Revisar em sequência",
   "ui.review.layers": "Camadas da revisão",

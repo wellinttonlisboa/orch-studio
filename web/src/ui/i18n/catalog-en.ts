@@ -1964,6 +1964,7 @@ export const catalogEn = {
   "ui.review.decisions": "Review decisions",
   "ui.review.findings": "Review findings",
   "ui.review.fixes": "review fixes",
+  "ui.review.and.decide": "Review and decide",
   "ui.review.in.sequence": "Review in sequence",
   "ui.review.in.sequence.2": "Review in sequence",
   "ui.review.layers": "Review layers",

@@ -1985,6 +1985,7 @@ export const catalogEs = {
   "ui.review.decisions": "Revisar decisiones",
   "ui.review.findings": "Hallazgos del review",
   "ui.review.fixes": "correcciones del review",
+  "ui.review.and.decide": "Revisa y decide",
   "ui.review.in.sequence": "Revisar en secuencia",
   "ui.review.in.sequence.2": "Revisar en secuencia",
   "ui.review.layers": "Capas de la revisión",

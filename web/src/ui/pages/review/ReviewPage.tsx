@@ -8,8 +8,10 @@ import { href, navigate } from "../../router/index.ts";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { useStudio } from "../../context.tsx";
+import { useViewportTier } from "../../shell/viewport.ts";
 import { ReviewActionBar } from "./ReviewActionBar.tsx";
 import { ReviewContent } from "./review-sections.tsx";
+import { ReviewMobileLayout } from "./ReviewMobileLayout.tsx";
 import { ReviewNav } from "./ReviewNav.tsx";
 import { ReviewQueue } from "./ReviewQueue.tsx";
 import { t } from "../../i18n/index.ts";
@@ -18,6 +20,7 @@ type At = { section: string | null; layer: string | null; file: string | null };
 
 export function ReviewPage({ pid, card, at }: { pid: string; card: CardDetail; at: At }) {
   const studio = useStudio();
+  const mobile = useViewportTier() !== "desktop";
   const stamp = `${card.phase}:${card.timeline.length}:${card.workflow.activities.length}:${card.tasks.filter((t) => t.status === "done").length}`;
   const reviewQ = useQuery(reviewQueryOptions(studio.api, pid, card.id));
   useEffect(() => {
@@ -55,7 +58,7 @@ export function ReviewPage({ pid, card, at }: { pid: string; card: CardDetail; a
   const section = sectionOf(at.section);
   const emptyGuided = !review.files.length && section !== "overview";
 
-  if (!review.files.length && section === "guided") {
+  if (!review.files.length && section === "guided" && !mobile) {
     return (
       <div className="review-stack">
         {boardQ.data && <ReviewQueue pid={pid} cards={boardQ.data} currentCardId={card.id} />}
@@ -64,6 +67,15 @@ export function ReviewPage({ pid, card, at }: { pid: string; card: CardDetail; a
             {t("ui.view.stages")}
           </Button>
         </EmptyState>
+        <ReviewActionBar pid={pid} card={card} />
+      </div>
+    );
+  }
+
+  if (mobile) {
+    return (
+      <div className="review-stack">
+        <ReviewMobileLayout pid={pid} card={card} review={review} at={at} section={section} queueCards={boardQ.data} />
         <ReviewActionBar pid={pid} card={card} />
       </div>
     );
