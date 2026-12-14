@@ -4,6 +4,15 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.14.0
+
+- The Terminal screen answers the shell's queries again: fish no longer waits 10 seconds for the device attributes reply, and typing is no longer held back by the terminal reads.
+- Terminal input reaches the shell in the order it was typed.
+- The Terminal screen follows the approved design again, and the Journal tab opens.
+- The primary buttons use the violet gradient of the design system.
+- orch app install quits the running Orch Studio app before replacing it and opens it again afterwards.
+- The update notes list what was merged, by title, instead of file paths.
+
 ## 2.13.0
 
 O produto deixa de se chamar "kit" no código, na CLI, no doctor, no studio e na documentação ativa. O repositório e

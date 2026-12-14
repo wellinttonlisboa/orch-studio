@@ -1,5 +1,8 @@
 /** Auto-generated UI message catalog (catalogEn). */
 export const catalogEn = {
+  "ui.n.files.will.be.updated": "{n} files will be updated",
+  "ui.1.file.will.be.updated": "1 file will be updated",
+  "ui.and.n.more.changes": "and {n} more",
   "api.error.auth.required": "Sign in on this device or open Orch Studio from the machine that runs orch serve",
   "api.error.generic": "Something went wrong",
   "api.error.internal": "An internal error occurred",
@@ -882,7 +885,7 @@ export const catalogEn = {
   "ui.files.that.changed.without.being.in":
     "Files that changed without being in any task's plan: check whether they should have, or whether something slipped past the plan.",
   "ui.files.touched": "Files touched",
-  "ui.files.up.to.date": "Files up to date",
+  "ui.files.up.to.date": "Up to date",
   "ui.fills.agents.md.architecture.conventions.so":
     "Fills AGENTS.md (architecture, conventions) so agents understand the project before coding.",
   "ui.fills.agents.md.architecture.conventions.so.2":
@@ -965,7 +968,6 @@ export const catalogEn = {
   "ui.gap.found.by.converge.a.criterion": "Gap found by converge: a criterion still without code or test",
   "ui.gap.gaps": "{n} gap|{n} gaps",
   "ui.generate.with.the.agent": "Generate with the agent",
-  "ui.gets.whatever.the.new.version.brings": "gets whatever the new version brings",
   "ui.git": "Git",
   "ui.git.2": "git",
   "ui.git.3": "git",
@@ -2541,10 +2543,10 @@ export const catalogEn = {
   "ui.up.to.date": "Up to date",
   "ui.up.to.date.with.warning.s": "Up to date, with {n} warning(s)",
   "ui.update.now": "Update now",
-  "ui.update.orch": "Update orch",
+  "ui.update.orch": "Update Orch Studio",
   "ui.update.orch.studio.files.in.the": "Update Orch Studio files in the chosen projects",
   "ui.update.orch.studio.files.in.this": "Update Orch Studio files in this project",
-  "ui.update.orch.to": "Update orch to {v}",
+  "ui.update.orch.to": "Update Orch Studio to {v}",
   "ui.update.the.claude.code.mod": "Update the Claude Code mod",
   "ui.updated": "Updated",
   "ui.updated.2": "Updated",

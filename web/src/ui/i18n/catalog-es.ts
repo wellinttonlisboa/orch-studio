@@ -1,5 +1,8 @@
 /** Auto-generated UI message catalog (catalogEs). */
 export const catalogEs = {
+  "ui.n.files.will.be.updated": "{n} archivos se actualizarán",
+  "ui.1.file.will.be.updated": "1 archivo se actualizará",
+  "ui.and.n.more.changes": "y {n} más",
   "api.error.auth.required":
     "Inicia sesión en este dispositivo o abre Orch Studio en la máquina donde corre orch serve",
   "api.error.generic": "Algo salió mal",
@@ -893,7 +896,7 @@ export const catalogEs = {
   "ui.files.that.changed.without.being.in":
     "Archivos que cambiaron sin estar en el plan de ninguna task: revisa si debían cambiar o si algo escapó del plan.",
   "ui.files.touched": "Archivos tocados",
-  "ui.files.up.to.date": "Archivos al día",
+  "ui.files.up.to.date": "Al día",
   "ui.fills.agents.md.architecture.conventions.so":
     "Rellena AGENTS.md (arquitectura, convenciones) para que los agentes entiendan el proyecto antes de escribir.",
   "ui.fills.agents.md.architecture.conventions.so.2":
@@ -976,7 +979,6 @@ export const catalogEs = {
   "ui.gap.found.by.converge.a.criterion": "Brecha encontrada por converge: un criterio aún sin código o prueba",
   "ui.gap.gaps": "{n} hueco|{n} huecos",
   "ui.generate.with.the.agent": "Generar con el agente",
-  "ui.gets.whatever.the.new.version.brings": "recibe lo que traiga la versión nueva",
   "ui.git": "Git",
   "ui.git.2": "git",
   "ui.git.3": "git",
@@ -2568,10 +2570,10 @@ export const catalogEs = {
   "ui.up.to.date": "Al día",
   "ui.up.to.date.with.warning.s": "Al día, con {n} aviso(s)",
   "ui.update.now": "Actualizar ahora",
-  "ui.update.orch": "Actualizar orch",
+  "ui.update.orch": "Actualizar Orch Studio",
   "ui.update.orch.studio.files.in.the": "Actualizar los archivos de Orch Studio en los proyectos marcados",
   "ui.update.orch.studio.files.in.this": "Actualizar los archivos de Orch Studio en este proyecto",
-  "ui.update.orch.to": "Actualizar orch a {v}",
+  "ui.update.orch.to": "Actualizar Orch Studio a {v}",
   "ui.update.the.claude.code.mod": "Actualizar el mod de Claude Code",
   "ui.updated": "Actualizado",
   "ui.updated.2": "Actualizado",
