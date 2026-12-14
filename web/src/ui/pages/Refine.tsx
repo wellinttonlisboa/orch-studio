@@ -388,7 +388,10 @@ export function QuestionWizard({
           ))}
         </div>
         <div className={refineWizardBarClassName()}>
-          <span className={refineWizardBarFillClassName()} style={{ width: `${(answered / questions.length) * 100}%` }} />
+          <span
+            className={refineWizardBarFillClassName()}
+            style={{ width: `${(answered / questions.length) * 100}%` }}
+          />
         </div>
       </header>
 
