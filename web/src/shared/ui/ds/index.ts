@@ -18,7 +18,14 @@ export {
   selectClassName,
 } from "./choice.tsx";
 export { monoLogClassName, statusDotClassName, toolbarDividerClassName } from "./indicator.tsx";
-export { grid3ClassName, grid4ClassName, pageClassName } from "./layout.tsx";
+export {
+  cardSplitClassName,
+  cardSplitNarrowClassName,
+  cardSplitWideClassName,
+  grid3ClassName,
+  grid4ClassName,
+  pageClassName,
+} from "./layout.tsx";
 export {
   diffAddedClassName,
   diffRemovedClassName,
