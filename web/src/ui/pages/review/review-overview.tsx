@@ -40,9 +40,11 @@ const artifactLabel = (a: string) => {
 export function Overview({
   review,
   go,
+  mobile,
 }: {
   review: CardReview;
   go: (s: Section, more?: { layer?: string; file?: string }) => void;
+  mobile?: boolean;
 }) {
   const items = attention(review);
   const p = proven(review);
@@ -55,7 +57,7 @@ export function Overview({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="review-kpi-grid">
+      <div className={mobile ? "review-kpi-grid review-kpi-grid--mobile" : "review-kpi-grid"}>
         <button type="button" className="review-kpi-hit" onClick={() => go("guided")}>
           <KpiCard
             label={t("ui.files")}
@@ -68,7 +70,7 @@ export function Overview({
         <button type="button" className="review-kpi-hit" onClick={() => go("tests")}>
           <KpiCard
             label={t("ui.criteria.proven")}
-            value={`${p.proven} de ${p.total}`}
+            value={t("ui.of.criteria", { done: p.proven, total: p.total })}
             sub={p.total > p.proven ? t("ui.without.proof", { n: p.total - p.proven }) : t("ui.all.with.test")}
             tone={(p.proven === p.total ? "ok" : "you") as StatusTone}
             icon="target"
@@ -77,7 +79,7 @@ export function Overview({
         <button type="button" className="review-kpi-hit" onClick={() => go("tests")}>
           <KpiCard
             label={t("ui.tests")}
-            value={`${passed} de ${review.tests.length || "0"}`}
+            value={t("ui.of.done", { done: passed, total: review.tests.length })}
             sub={
               review.tests.some((t) => t.status === "failed")
                 ? t("ui.failed.5")
