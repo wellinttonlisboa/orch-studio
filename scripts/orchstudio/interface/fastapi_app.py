@@ -100,6 +100,10 @@ def create_app(studio: Studio) -> FastAPI:
     async def enforce_host(request: Request, call_next):
         path = request.url.path.rstrip("/") or "/"
         if request.url.path.startswith("/api/"):
+            studio._local.lang = str(request.headers.get("x-orch-lang") or "").lower()[:2]
+            studio._local.peer = _peer(request)
+            studio._local.forwarded = request.headers.get("x-forwarded-for")
+            studio._local.cookie = request.headers.get("cookie")
             if path == "/api/pairing/claim" and request.method == "POST":
                 return await call_next(request)
             if path == "/api/push/vapid-public" and request.method == "GET":
@@ -205,13 +209,14 @@ def create_app(studio: Studio) -> FastAPI:
             body = json.loads(raw or b"{}")
         except json.JSONDecodeError:
             return JSONResponse({"error": "invalid JSON"}, status_code=HTTPStatus.BAD_REQUEST)
-        lang = str(request.headers.get("x-orch-lang") or "").lower()[:2]
-        studio._local.peer = _peer(request)
-        studio._local.forwarded = request.headers.get("x-forwarded-for")
-        studio._local.cookie = request.headers.get("cookie")
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, f"/api/{path}", body if isinstance(body, dict) else {}, lang),
+            lambda: dispatch_post(
+                studio,
+                f"/api/{path}",
+                body if isinstance(body, dict) else {},
+                getattr(studio._local, "lang", "") or "",
+            ),
         )
         if isinstance(data, dict) and "_deviceToken" in data:
             return _json_device_cookie(data, status, request)

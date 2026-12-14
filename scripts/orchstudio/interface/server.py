@@ -1564,6 +1564,9 @@ def serve(
     use_legacy = str(base.get("ORCH_LEGACY_HTTP") or "").strip().lower() in ("1", "true", "yes")
     tries = 20 if desktop else 1
     updates.watch(studio.home, studio.env)
+    from .web_push import watch_push_delivery
+
+    watch_push_delivery(studio)
     from ..infrastructure.workspace import write_secret_file
 
     write_secret_file(studio.home / "studio-token", studio.token)

@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import sqlite3
+import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeoutError
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -23,6 +27,9 @@ if TYPE_CHECKING:
 VAPID_FILENAME = "vapid.json"
 DEFAULT_VAPID_SUBJECT = "mailto:orch-studio@local"
 _KIND_YOU = "you"
+PUSH_DELIVERY_INTERVAL_SEC = 20.0
+PUSH_SEND_TIMEOUT_SEC = 10.0
+_SEND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="orch-webpush")
 
 
 @dataclass(frozen=True)
@@ -68,9 +75,12 @@ def load_or_create_vapid(home: Path) -> VapidMaterial:
         json.dumps({"privateKeyPem": pem, "subject": material.subject}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    import os
-
     os.replace(tmp, path)
+    if os.name != "nt":
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
     return material
 
 
@@ -174,6 +184,10 @@ class PushSubscriptionStore:
             ).fetchone()
         return row is not None
 
+    def delete_by_endpoint(self, endpoint: str) -> None:
+        with self._connect() as con:
+            con.execute("DELETE FROM push_subscriptions WHERE endpoint=?", (endpoint,))
+
 
 def push_payload_for_item(item: dict) -> dict:
     return {
@@ -189,12 +203,22 @@ def push_payload_for_item(item: dict) -> dict:
     }
 
 
-def send_web_push(
+def _subscription_gone(exc: WebPushException) -> bool:
+    code = getattr(exc, "status_code", None)
+    if code in (404, 410):
+        return True
+    response = getattr(exc, "response", None)
+    if response is not None:
+        return getattr(response, "status_code", None) in (404, 410)
+    return False
+
+
+def _webpush_call(
     home: Path,
     subscription: dict,
     payload: dict,
     *,
-    ttl: int = 300,
+    ttl: int,
 ) -> None:
     material = load_or_create_vapid(home)
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -205,6 +229,22 @@ def send_web_push(
         vapid_claims={"sub": material.subject},
         ttl=ttl,
     )
+
+
+def send_web_push(
+    home: Path,
+    subscription: dict,
+    payload: dict,
+    *,
+    ttl: int = 300,
+    timeout: float = PUSH_SEND_TIMEOUT_SEC,
+) -> None:
+    future = _SEND_POOL.submit(_webpush_call, home, subscription, payload, ttl=ttl)
+    try:
+        future.result(timeout=timeout)
+    except FuturesTimeoutError as error:
+        future.cancel()
+        raise TimeoutError("web push send timed out") from error
 
 
 def deliver_needs_you(studio: Studio) -> int:
@@ -226,13 +266,40 @@ def deliver_needs_you(studio: Studio) -> int:
         for device_id, subscription in subs:
             if store.was_delivered(nid, device_id):
                 continue
+            endpoint = str(subscription.get("endpoint") or "")
             try:
                 send_web_push(studio.home, subscription, payload)
-            except WebPushException:
+            except WebPushException as exc:
+                if endpoint and _subscription_gone(exc):
+                    store.delete_by_endpoint(endpoint)
+                continue
+            except (TimeoutError, OSError):
                 continue
             store.mark_delivered(nid, device_id)
             sent += 1
     return sent
+
+
+def watch_push_delivery(
+    studio: Studio,
+    stop: threading.Event | None = None,
+    interval: float = PUSH_DELIVERY_INTERVAL_SEC,
+) -> threading.Thread:
+    """Background loop in orch serve: push unread needs-you items without blocking HTTP handlers."""
+    stop = stop or threading.Event()
+
+    def loop() -> None:
+        while True:
+            try:
+                deliver_needs_you(studio)
+            except Exception:
+                pass
+            if stop.wait(interval):
+                return
+
+    thread = threading.Thread(target=loop, name="orch-push-delivery", daemon=True)
+    thread.start()
+    return thread
 
 
 def subscribe_view(studio: Studio, device_id: str, body: dict) -> dict:

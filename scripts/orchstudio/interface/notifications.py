@@ -201,9 +201,6 @@ def notifications_view(studio: Studio) -> dict:
     items = [{**row, "unread": row["id"] not in read} for row in raw]
     unread = sum(1 for x in items if x["unread"])
     action_unread = sum(1 for x in items if x["unread"] and x.get("kind") != _KIND_OK)
-    from .web_push import deliver_needs_you
-
-    deliver_needs_you(studio)
     return {"items": items, "total": len(items), "unread": unread, "actionUnread": action_unread}
 
 
