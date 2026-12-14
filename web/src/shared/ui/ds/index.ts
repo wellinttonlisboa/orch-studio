@@ -185,6 +185,18 @@ export {
   type StatTileTone,
 } from "./kpi-stat.tsx";
 export {
+  codeDiffGutterClassName,
+  codeDiffLineClassName,
+  codeDiffSignClassName,
+  codeDiffViewerClassName,
+  codeLineClassName,
+  codeLineGutterClassName,
+  codeViewerClassName,
+  codeViewerSelectableClassName,
+  diffCollapsedGapClassName,
+  diffInlineNoteClassName,
+} from "./code-viewer.tsx";
+export {
   diffAddedClassName,
   diffRemovedClassName,
   statusLetterClassName,

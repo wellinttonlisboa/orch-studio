@@ -18,6 +18,11 @@ import { href, Link, navigate } from "../../router/index.ts";
 import { ancestors, Node } from "../files/files-tree.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
+import {
+  codeLineClassName,
+  codeLineGutterClassName,
+  codeViewerSelectableClassName,
+} from "../../../shared/ui/ds/code-viewer.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { cn } from "../../../shared/lib/cn.ts";
 
@@ -398,7 +403,7 @@ export function CodeArea({
         <Empty fill icon="files" title={file.binary ? t("ui.binary.file") : t("ui.file.too.large.to.show.here")} />
       ) : (
         <div
-          className="code relative [&_.code-line.sel]:bg-[#12203a] [&_.code-line.sel]:shadow-[inset_3px_0_0_var(--agent)] [&_.code-line_.n]:cursor-pointer [&_.code-line_.n]:border-0 [&_.code-line_.n]:bg-transparent"
+          className={codeViewerSelectableClassName()}
           role="region"
           aria-label={t("ui.contents.of", { path: file.path })}
         >
@@ -435,11 +440,15 @@ export function CodeArea({
             const n = i + 1;
             const on = !!sel && n >= sel.from && n <= sel.to;
             return (
-              <div className={`code-line ${on ? "sel" : ""}`} key={i}>
+              <div className={codeLineClassName(on ? "sel" : "")} key={i}>
                 {readOnly ? (
-                  <span className="n">{n}</span>
+                  <span className={codeLineGutterClassName()}>{n}</span>
                 ) : (
-                  <button className="n" onClick={(e) => pick(n, e.shiftKey)} aria-label={t("ui.select.line", { n })}>
+                  <button
+                    className={codeLineGutterClassName()}
+                    onClick={(e) => pick(n, e.shiftKey)}
+                    aria-label={t("ui.select.line", { n })}
+                  >
                     {n}
                   </button>
                 )}

@@ -4,6 +4,7 @@
 /* Sem preflight: `@import "tailwindcss"` injeta reset global que mudou pixels nas telas atuais. */
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+@import "./code-themes.css" layer(components);
 @import "./legacy.css" layer(legacy);
 
 @theme {

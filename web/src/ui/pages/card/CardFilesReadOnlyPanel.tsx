@@ -6,6 +6,7 @@ import { useStudio } from "../../context.tsx";
 import { highlightLines, languageFor } from "../../code.ts";
 import { Icon } from "../../icons.tsx";
 import { t } from "../../i18n/index.ts";
+import { codeLineClassName, codeLineGutterClassName, codeViewerClassName } from "../../../shared/ui/ds/code-viewer.tsx";
 
 function underCard(path: string, root: string) {
   return path === root || path.startsWith(`${root}/`);
@@ -148,13 +149,13 @@ export function CardFilesReadOnlyPanel({ pid, card }: { pid: string; card: CardD
             </div>
           ) : (
             <div
-              className="code card-mobile-files-code"
+              className={codeViewerClassName("card-mobile-files-code")}
               role="region"
               aria-label={t("ui.contents.of", { path: file.path })}
             >
               {lines.map((html, i) => (
-                <div className="code-line" key={i}>
-                  <span className="n">{i + 1}</span>
+                <div className={codeLineClassName()} key={i}>
+                  <span className={codeLineGutterClassName()}>{i + 1}</span>
                   <span dangerouslySetInnerHTML={{ __html: html || " " }} />
                 </div>
               ))}

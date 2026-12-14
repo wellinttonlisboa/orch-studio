@@ -12,6 +12,7 @@ import { Icon } from "../../icons.tsx";
 import { href, navigate } from "../../router/index.ts";
 import { highlightLines, languageFor } from "../../code.ts";
 import { t } from "../../i18n/index.ts";
+import { codeLineClassName, codeLineGutterClassName, codeViewerClassName } from "../../../shared/ui/ds/code-viewer.tsx";
 import { FilesMobileTreeNode } from "./files-tree.tsx";
 import type { FilesGitAt } from "./FilesDesktopLayout.tsx";
 
@@ -96,10 +97,14 @@ function FileViewer({ file, lines }: { file: FileContent; lines: string[] }) {
     );
   }
   return (
-    <div className="code card-mobile-files-code" role="region" aria-label={t("ui.contents.of", { path: file.path })}>
+    <div
+      className={codeViewerClassName("card-mobile-files-code")}
+      role="region"
+      aria-label={t("ui.contents.of", { path: file.path })}
+    >
       {lines.map((html, i) => (
-        <div className="code-line" key={i}>
-          <span className="n">{i + 1}</span>
+        <div className={codeLineClassName()} key={i}>
+          <span className={codeLineGutterClassName()}>{i + 1}</span>
           <span dangerouslySetInnerHTML={{ __html: html || " " }} />
         </div>
       ))}

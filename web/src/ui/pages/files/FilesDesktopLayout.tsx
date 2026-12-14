@@ -13,6 +13,7 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { selectClassName } from "../../../shared/ui/ds/choice.tsx";
+import { codeLineClassName, codeLineGutterClassName, codeViewerClassName } from "../../../shared/ui/ds/code-viewer.tsx";
 
 export type FilesGitAt = { change: string | null; commit: string | null };
 
@@ -200,10 +201,14 @@ export function FilesDesktopLayout({
                 <Markdown text={file.text} />
               </div>
             ) : (
-              <div className="code min-h-0 flex-1" role="region" aria-label={t("ui.contents.of", { path: file.path })}>
+              <div
+                className={codeViewerClassName("min-h-0")}
+                role="region"
+                aria-label={t("ui.contents.of", { path: file.path })}
+              >
                 {lines.map((html, i) => (
-                  <div className="code-line" key={i}>
-                    <span className="n">{i + 1}</span>
+                  <div className={codeLineClassName()} key={i}>
+                    <span className={codeLineGutterClassName()}>{i + 1}</span>
                     <span dangerouslySetInnerHTML={{ __html: html || " " }} />
                   </div>
                 ))}

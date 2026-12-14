@@ -1,0 +1,155 @@
+/* Syntax theme variables + highlight.js token colors (viewer chrome lives in DS). */
+:root[data-code-theme="cursor-dark"],
+:root:not([data-code-theme]) {
+  --code-bg: #181818;
+  --code-fg: #d6d6dd;
+  --code-gutter: #5a5a5a;
+  --code-gutteron: #cfcfcf;
+  --code-hl: #232323;
+  --code-sel: #2a2d36;
+  --code-keyword: #83d6c5;
+  --code-string: #e394dc;
+  --code-func: #efb080;
+  --code-number: #ebc88d;
+  --code-comment: #6d6d6d;
+  --code-type: #87c3ff;
+  --code-attr: #aa9bf5;
+  --code-tag: #87c3ff;
+  --code-variable: #d6d6dd;
+  --code-meta: #a8cc7c;
+  --code-builtin: #82d2ce;
+}
+:root[data-code-theme="github-dark"] {
+  --code-bg: #0d1117;
+  --code-fg: #e6edf3;
+  --code-gutter: #6e7681;
+  --code-gutteron: #e6edf3;
+  --code-hl: #161b22;
+  --code-sel: #1f2a3a;
+  --code-keyword: #ff7b72;
+  --code-string: #a5d6ff;
+  --code-func: #d2a8ff;
+  --code-number: #79c0ff;
+  --code-comment: #8b949e;
+  --code-type: #ffa657;
+  --code-attr: #79c0ff;
+  --code-tag: #7ee787;
+  --code-variable: #ffa657;
+  --code-meta: #79c0ff;
+  --code-builtin: #ffa657;
+}
+:root[data-code-theme="one-dark"] {
+  --code-bg: #282c34;
+  --code-fg: #abb2bf;
+  --code-gutter: #636d83;
+  --code-gutteron: #abb2bf;
+  --code-hl: #2c313c;
+  --code-sel: #323844;
+  --code-keyword: #c678dd;
+  --code-string: #98c379;
+  --code-func: #61afef;
+  --code-number: #d19a66;
+  --code-comment: #7f848e;
+  --code-type: #e5c07b;
+  --code-attr: #d19a66;
+  --code-tag: #e06c75;
+  --code-variable: #e06c75;
+  --code-meta: #61afef;
+  --code-builtin: #56b6c2;
+}
+:root[data-code-theme="monokai"] {
+  --code-bg: #272822;
+  --code-fg: #f8f8f2;
+  --code-gutter: #90908a;
+  --code-gutteron: #f8f8f2;
+  --code-hl: #3e3d32;
+  --code-sel: #49483e;
+  --code-keyword: #f92672;
+  --code-string: #e6db74;
+  --code-func: #a6e22e;
+  --code-number: #ae81ff;
+  --code-comment: #88846f;
+  --code-type: #66d9ef;
+  --code-attr: #a6e22e;
+  --code-tag: #f92672;
+  --code-variable: #fd971f;
+  --code-meta: #f92672;
+  --code-builtin: #66d9ef;
+}
+
+.ds-code-viewer ::selection,
+.ds-prose pre ::selection {
+  background: var(--code-sel);
+}
+
+.ds-prose pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag {
+  color: var(--code-keyword);
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-template-tag,
+.hljs-addition {
+  color: var(--code-string);
+}
+.hljs-title,
+.hljs-title.function_,
+.hljs-section {
+  color: var(--code-func);
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--code-number);
+}
+.hljs-comment,
+.hljs-quote {
+  color: var(--code-comment);
+  font-style: italic;
+}
+.hljs-type,
+.hljs-title.class_,
+.hljs-class .hljs-title {
+  color: var(--code-type);
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: var(--code-attr);
+}
+.hljs-name,
+.hljs-tag {
+  color: var(--code-tag);
+}
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params {
+  color: var(--code-variable);
+}
+.hljs-meta,
+.hljs-meta .hljs-keyword {
+  color: var(--code-meta);
+}
+.hljs-built_in,
+.hljs-title.class_.inherited__ {
+  color: var(--code-builtin);
+}
+.hljs-deletion {
+  color: var(--code-tag);
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 700;
+}

@@ -10,7 +10,7 @@ export function proseDocumentClassName(className?: string) {
     "[&_p]:mb-2.5 [&_p:last-child]:mb-0",
     "[&_ul]:mb-2.5 [&_ul]:pl-[22px] [&_ol]:mb-2.5 [&_ol]:pl-[22px]",
     "[&_code]:rounded-[5px] [&_code]:bg-raised [&_code]:px-[5px] [&_code]:py-px [&_code]:font-mono [&_code]:text-[12.5px]",
-    "[&_pre]:overflow-x-auto [&_pre]:rounded-[10px] [&_pre]:border [&_pre]:border-line [&_pre]:bg-rail [&_pre]:px-3.5 [&_pre]:py-3",
+    "[&_pre]:overflow-x-auto [&_pre]:rounded-[10px] [&_pre]:border [&_pre]:border-line [&_pre]:px-3.5 [&_pre]:py-3",
     "[&_pre_code]:bg-transparent [&_pre_code]:p-0",
     "[&_table]:my-2 [&_table]:mb-3.5 [&_table]:w-full [&_table]:border-collapse [&_table]:text-[13px]",
     "[&_th]:border [&_th]:border-line [&_th]:bg-panel-2 [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:align-top [&_th]:font-semibold [&_th]:text-text-2",
