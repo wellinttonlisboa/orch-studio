@@ -104,7 +104,7 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
       />
       {badge.count > 0 && !badge.dotOnly ? (
         <span
-          className="pointer-events-none absolute top-0.5 right-0 grid min-w-[15px] place-items-center rounded-lg px-1 text-[9.5px] font-bold text-bg"
+          className="pointer-events-none absolute top-0.5 right-0 grid min-w-[15px] place-items-center rounded-lg px-1 text-xs font-bold text-bg"
           style={{ background: badge.color, boxShadow: open ? "0 0 0 2px #f7f8fc" : "0 0 0 2px #0b1020" }}
         >
           {badgeCountLabel(badge.count)}

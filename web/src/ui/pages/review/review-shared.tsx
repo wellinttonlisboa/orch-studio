@@ -109,9 +109,7 @@ function TestExpandRow({ test, open, onToggle }: { test: ReviewTest; open: boole
       </DataTableRow>
       {open && test.log && <CodeLog>{test.log}</CodeLog>}
       {(test.suite || test.ranAt) && (
-        <div className="px-4 pb-2 text-[11.5px] text-faint">
-          {[test.suite, when(test.ranAt)].filter(Boolean).join(" · ")}
-        </div>
+        <div className="px-4 pb-2 text-xs text-faint">{[test.suite, when(test.ranAt)].filter(Boolean).join(" · ")}</div>
       )}
     </div>
   );
@@ -169,9 +167,9 @@ export function FindingList({
               onClick={() => onOpen(i)}
             >
               <StatusChip tone="neutral">{i.severity || i.tool}</StatusChip>
-              <span className="font-mono text-[11.5px] text-faint">{i.rule}</span>
+              <span className="font-mono text-xs text-faint">{i.rule}</span>
               <span className="truncate">{i.message}</span>
-              <span className="font-mono text-[11.5px] text-faint whitespace-nowrap">
+              <span className="font-mono text-xs text-faint whitespace-nowrap">
                 {i.file}
                 {i.line ? `:${i.line}` : ""}
               </span>
@@ -200,7 +198,7 @@ export function CommitList({ commits }: { commits: CardReview["commits"] }) {
               <RefChip key={s} id={s} />
             ))}
           </span>
-          <span className="text-[11.5px] text-faint whitespace-nowrap">
+          <span className="text-xs text-faint whitespace-nowrap">
             {[c.author, when(c.date)].filter(Boolean).join(" · ")}
           </span>
         </DataTableRow>

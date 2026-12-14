@@ -47,9 +47,6 @@ export function MenuSeparator({ className, ...props }: ComponentPropsWithoutRef<
 
 export function MenuLabel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn("px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-faint", className)}
-      {...props}
-    />
+    <div className={cn("px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-faint", className)} {...props} />
   );
 }

@@ -9,7 +9,7 @@ export function DataTableHead({ columns, className }: { columns: ReactNode[]; cl
   return (
     <div
       className={cn(
-        "grid h-10 items-center gap-3 border-b border-line px-4 text-[11.5px] font-semibold tracking-wide text-faint uppercase",
+        "grid h-10 items-center gap-3 border-b border-line px-4 text-xs font-semibold tracking-wide text-faint uppercase",
         className,
       )}
     >

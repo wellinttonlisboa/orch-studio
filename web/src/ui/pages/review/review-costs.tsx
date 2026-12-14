@@ -197,7 +197,7 @@ export function Costs({ review }: { review: CardReview }) {
                     </StatusChip>
                   )}
                 </span>
-                <span className="text-[11.5px] text-faint">
+                <span className="text-xs text-faint">
                   {[a.model, duration(a.seconds), when(a.end)].filter(Boolean).join(" · ")}
                 </span>
                 <span className="text-right font-mono text-xs">{money(a.cost)}</span>

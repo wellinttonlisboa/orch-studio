@@ -94,7 +94,7 @@ export function SettingsDialog({
             )}
             <span className="min-w-0">
               <b className="block truncate text-[13px] text-text">{profile?.name ?? "—"}</b>
-              <span className="font-mono text-[11.5px] text-faint">orch {version}</span>
+              <span className="font-mono text-xs text-faint">orch {version}</span>
             </span>
           </div>
         </nav>

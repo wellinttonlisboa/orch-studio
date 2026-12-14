@@ -72,7 +72,7 @@ function DoctorPopoverBody({
           checks.map((c) => (
             <div key={c.key} className="flex gap-2.5 rounded-[10px] border border-line/50 bg-bg/30 p-2">
               <span
-                className="mt-0.5 grid size-[18px] place-items-center rounded-full text-[10px]"
+                className="mt-0.5 grid size-[18px] place-items-center rounded-full text-xs"
                 style={{
                   background: `${c.ok ? "#4ade80" : c.required ? "#f87171" : "#f5a524"}26`,
                   color: c.ok ? "#86efac" : c.required ? "#fca5a5" : "#f5c46a",
@@ -147,7 +147,7 @@ export function TopActions({
             </PopoverTrigger>
             {doc.count > 0 ? (
               <span
-                className="pointer-events-none absolute top-0.5 right-0 grid min-w-[15px] place-items-center rounded-lg px-1 text-[9.5px] font-bold text-bg"
+                className="pointer-events-none absolute top-0.5 right-0 grid min-w-[15px] place-items-center rounded-lg px-1 text-xs font-bold text-bg"
                 style={{ background: doc.color, boxShadow: docOpen ? "0 0 0 2px #f7f8fc" : "0 0 0 2px #0b1020" }}
               >
                 {doc.count}

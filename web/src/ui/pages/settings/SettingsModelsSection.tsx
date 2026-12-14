@@ -196,7 +196,7 @@ function ModelsBody({
             <DataTableRow key={step.skill} className={TABLE_COLS}>
               <span className="min-w-0 truncate">
                 <b className="text-[13px] font-semibold">{t(stepLabel)}</b>{" "}
-                <span className="font-mono text-[11.5px] text-faint">{step.skill}</span>
+                <span className="font-mono text-xs text-faint">{step.skill}</span>
               </span>
               <select
                 className="color-scheme-dark h-8 rounded-[9px] border border-line-2 bg-panel px-2 text-[12.5px] text-text outline-none disabled:opacity-50"

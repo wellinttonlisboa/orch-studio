@@ -24,7 +24,7 @@ export function proseDocumentClassName(className?: string) {
 export function proseInlineClassName(className?: string) {
   return cn(
     "ds-prose-inline",
-    "[&_code]:rounded-[5px] [&_code]:border [&_code]:border-line-2 [&_code]:bg-line [&_code]:px-[5px] [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:text-[#d3d7e6]",
+    "[&_code]:rounded-[5px] [&_code]:border [&_code]:border-line-2 [&_code]:bg-line [&_code]:px-[5px] [&_code]:py-px [&_code]:font-mono [&_code]:text-xs [&_code]:text-[#d3d7e6]",
     className,
   );
 }

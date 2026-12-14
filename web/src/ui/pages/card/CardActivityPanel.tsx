@@ -49,7 +49,7 @@ export function CardActivityPanel({ card }: { card: CardDetail }) {
         <Panel title={t("ui.activity.2")} icon="pulse">
           {timeline.map((e, i) => (
             <div key={i} className="flex gap-2 py-1 text-[12.5px]">
-              <span className="w-[92px] shrink-0 font-mono text-[11.5px] text-faint">
+              <span className="w-[92px] shrink-0 font-mono text-xs text-faint">
                 {e.ts?.slice(5, 16).replace("T", " ")}
               </span>
               <span className="min-w-0 flex-1 text-text-2">

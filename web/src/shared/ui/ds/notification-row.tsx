@@ -55,7 +55,7 @@ export function NotificationRow({
         <span className="block text-[12.5px] leading-snug" style={{ color: tone.ink }}>
           {item.text}
         </span>
-        <span className="block text-[11.5px] text-faint">
+        <span className="block text-xs text-faint">
           {item.projectName}
           {when ? ` · ${when}` : ""}
         </span>

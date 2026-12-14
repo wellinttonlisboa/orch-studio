@@ -66,7 +66,7 @@ export function UpdateAboutPanel({ onInstall }: { onInstall?: () => void }) {
 
       {check?.available && check.notes.length > 0 && (
         <div className="rounded-xl border border-line bg-panel px-3.5 py-2">
-          <p className="mb-1 text-[10.5px] font-semibold tracking-wide text-faint uppercase">
+          <p className="mb-1 text-xs font-semibold tracking-wide text-faint uppercase">
             {t("overlay.update.whatsNew")}
           </p>
           <ul className="flex flex-col gap-1">

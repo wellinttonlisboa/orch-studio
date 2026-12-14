@@ -69,7 +69,7 @@ export function SegGroup<K extends string>({
             {o.count !== undefined && (
               <span
                 className={cn(
-                  "inline-grid min-w-5 place-items-center rounded-md border border-line-2 bg-raised px-1.5 text-[11px] font-semibold tabular-nums text-text-2",
+                  "inline-grid min-w-5 place-items-center rounded-md border border-line-2 bg-raised px-1.5 text-xs font-semibold tabular-nums text-text-2",
                   on && "bg-panel",
                 )}
                 style={o.ink ? { color: o.ink } : undefined}

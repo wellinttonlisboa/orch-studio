@@ -30,7 +30,7 @@ export function ToastStack({ className }: { className?: string }) {
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span>{t(toast.text, toast.vars)}</span>
             {toast.detail?.slice(0, 6).map((d) => (
-              <span key={d} className="font-mono text-[11.5px] text-faint">
+              <span key={d} className="font-mono text-xs text-faint">
                 {d}
               </span>
             ))}
