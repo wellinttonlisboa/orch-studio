@@ -15,17 +15,27 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .. import VERSION
 from ..infrastructure.live_feed import LiveFeed
 from .api_auth import _hosts, authorize, device_cookie_secure, forbidden_body
-from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error
+from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error, request_lang
 from .device_auth import COOKIE_NAME, SESSION_SECONDS
 from .schemas_api import (
     AttentionResponse,
     CommandPaletteResponse,
+    DeviceRevokeBody,
+    DevicesListOut,
     LiveFeedOut,
     LocateResponse,
     NotificationsReadBody,
     NotificationsResponse,
+    OkResponse,
+    PairingClaimBody,
+    PairingClaimOut,
+    PairingStartBody,
+    PairingStartOut,
+    PushSubscribeBody,
+    PushUnsubscribeBody,
     RelocateBody,
     SessionOut,
+    VapidPublicOut,
 )
 from .server import WEB_DIR, Studio
 
@@ -134,7 +144,9 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_notifications_read(body: NotificationsReadBody, request: Request):
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, "/api/notifications/read", body.model_dump(exclude_none=True), ""),
+            lambda: dispatch_post(
+                studio, "/api/notifications/read", body.model_dump(exclude_none=True), request_lang(studio)
+            ),
         )
         return JSONResponse(content=data, status_code=status)
 
@@ -153,7 +165,7 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_relocate(pid: str, body: RelocateBody, request: Request):
         status, data = guarded(
             studio,
-            lambda: dispatch_post(studio, f"/api/projects/{pid}/relocate", body.model_dump(), ""),
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/relocate", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
 
@@ -191,6 +203,99 @@ def create_app(studio: Studio) -> FastAPI:
 
         return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
 
+    @app.post(
+        "/api/pairing/start",
+        response_model=PairingStartOut,
+        tags=["devices"],
+        summary="Start device pairing (local session only)",
+    )
+    async def api_pairing_start(body: PairingStartBody, request: Request):
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(
+                studio, "/api/pairing/start", body.model_dump(exclude_none=True), request_lang(studio)
+            ),
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/pairing/claim",
+        response_model=PairingClaimOut,
+        tags=["devices"],
+        summary="Claim pairing with code (sets device session cookie)",
+        responses={
+            200: {
+                "description": "Pairing succeeded; response sets HttpOnly `orch_device` cookie for remote API access",
+            }
+        },
+    )
+    async def api_pairing_claim(body: PairingClaimBody, request: Request):
+        status, data = guarded(
+            studio, lambda: dispatch_post(studio, "/api/pairing/claim", body.model_dump(), request_lang(studio))
+        )
+        if isinstance(data, dict) and "_deviceToken" in data:
+            return _json_device_cookie(data, status, request)
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/devices",
+        response_model=DevicesListOut,
+        tags=["devices"],
+        summary="List paired devices",
+    )
+    async def api_devices_list(request: Request):
+        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/devices", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/devices/revoke",
+        response_model=OkResponse,
+        tags=["devices"],
+        summary="Revoke a paired device",
+    )
+    async def api_devices_revoke(body: DeviceRevokeBody, request: Request):
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, "/api/devices/revoke", body.model_dump(), request_lang(studio)),
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/push/vapid-public",
+        response_model=VapidPublicOut,
+        tags=["push"],
+        summary="VAPID public key (no auth)",
+    )
+    async def api_push_vapid_public(request: Request):
+        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/push/vapid-public", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/push/subscribe",
+        response_model=OkResponse,
+        tags=["push"],
+        summary="Register Web Push subscription for current device",
+    )
+    async def api_push_subscribe(body: PushSubscribeBody, request: Request):
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, "/api/push/subscribe", body.model_dump(), request_lang(studio)),
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/push/unsubscribe",
+        response_model=OkResponse,
+        tags=["push"],
+        summary="Remove Web Push subscription for current device",
+    )
+    async def api_push_unsubscribe(body: PushUnsubscribeBody, request: Request):
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, "/api/push/unsubscribe", body.model_dump(), request_lang(studio)),
+        )
+        return JSONResponse(content=data, status_code=status)
+
     @app.get("/api/{path:path}")
     async def api_get(path: str, request: Request):
         if re.fullmatch(r"projects/[^/]+/stream", path):
@@ -215,7 +320,7 @@ def create_app(studio: Studio) -> FastAPI:
                 studio,
                 f"/api/{path}",
                 body if isinstance(body, dict) else {},
-                getattr(studio._local, "lang", "") or "",
+                request_lang(studio),
             ),
         )
         if isinstance(data, dict) and "_deviceToken" in data:

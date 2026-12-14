@@ -14,6 +14,7 @@ sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
 sys.path.insert(0, str(STUDIO_ROOT / "tests"))
 
 from orchstudio.interface.api_auth import authorize, client_host
+from orchstudio.interface.api_dispatch import request_lang
 from orchstudio.interface.device_auth import COOKIE_NAME, PAIRING_MAX_FAILED_ATTEMPTS, DeviceAuthStore
 from orchstudio.interface.fastapi_app import create_app
 from orchstudio.interface.server import Studio
@@ -51,6 +52,26 @@ class DevicePairingTest(unittest.TestCase):
         res = self.client.get("/api/session", headers=self.remote_headers)
         self.assertEqual(res.status_code, 403)
         self.assertEqual(res.json()["error"]["code"], "api.error.auth.required")
+
+    def test_pairing_claim_explicit_route_honors_orch_lang(self):
+        started = self.client.post("/api/pairing/start", headers=self.local_headers, json={})
+        body = started.json()
+        seen: dict[str, str] = {}
+        real_post = self.studio.post
+
+        def post_capture(path: str, payload: dict):
+            seen["lang"] = request_lang(self.studio)
+            return real_post(path, payload)
+
+        with mock.patch.object(self.studio, "post", side_effect=post_capture):
+            res = self.client.post(
+                "/api/pairing/claim",
+                headers={**self.remote_headers, "X-Orch-Lang": "es"},
+                json={"pairingId": body["pairingId"], "code": "000000"},
+            )
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json()["error"]["code"], "pairing.invalid_code")
+        self.assertEqual("es", seen["lang"])
 
     def test_pairing_flow_and_remote_access(self):
         started = self.client.post(
