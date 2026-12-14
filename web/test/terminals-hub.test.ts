@@ -75,3 +75,20 @@ test("the old output of a shell found on reload is not answered again", async ()
   await vi.waitFor(() => assert.equal(api.readTerminal.mock.calls.length, 2));
   assert.equal(api.terminalDo.mock.calls.length, 0);
 });
+
+test("keys go to the shell in the order they were typed, one request at a time", async () => {
+  const answers: Array<() => void> = [];
+  const api = {
+    terminalDo: vi.fn(() => new Promise<object>((r) => answers.push(() => r({})))),
+  };
+  const hub = new TerminalHub(api as never);
+  for (const key of "seq 1 300") hub.send("t1", key);
+  assert.deepEqual(api.terminalDo.mock.calls, [["t1", "input", { data: "s" }]]);
+  answers[0]();
+  await vi.waitFor(() => assert.equal(api.terminalDo.mock.calls.length, 2));
+  assert.deepEqual(api.terminalDo.mock.calls[1], ["t1", "input", { data: "eq 1 300" }]);
+  answers[1]();
+  hub.send("t1", "\r");
+  await vi.waitFor(() => assert.equal(api.terminalDo.mock.calls.length, 3));
+  assert.deepEqual(api.terminalDo.mock.calls[2], ["t1", "input", { data: "\r" }]);
+});
