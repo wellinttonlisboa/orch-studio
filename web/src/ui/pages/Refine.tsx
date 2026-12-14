@@ -21,6 +21,23 @@ import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { cardSplitClassName, cardSplitNarrowClassName, cardSplitWideClassName } from "../../shared/ui/ds/layout.tsx";
 import {
+  chevronFlipClassName,
+  refineChoiceClassName,
+  refineChoiceKbdClassName,
+  refineChoiceTextClassName,
+  refineWizardBarClassName,
+  refineWizardBarFillClassName,
+  refineWizardBodyClassName,
+  refineWizardClassName,
+  refineWizardDotClassName,
+  refineWizardFootClassName,
+  refineWizardFootHintClassName,
+  refineWizardHeadClassName,
+  refineWizardQuestionClassName,
+  refineWizardStepsClassName,
+  reviewListClassName,
+} from "../../shared/ui/ds/refine-flow.tsx";
+import {
   AnswerCard,
   AnswerRail,
   CriterionGist,
@@ -80,7 +97,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
             ? t("ui.see.what.happened.live.then.try")
             : block.detail,
       action: (
-        <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
+        <div className="flex flex-wrap items-center gap-2">
           <Link className="btn" to={href.live(pid, card.id)}>
             <Icon name="play" size={13} />
             {t("ui.see.what.happened")}
@@ -161,11 +178,11 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
   }
 
   return (
-    <div className="flex flex-col gap-2.5" style={{ gap: 18 }}>
+    <div className="flex flex-col gap-[18px]">
       <NextStep pid={pid} card={card} next={next} />
 
       <div className={cardSplitClassName()}>
-        <div className={cardSplitWideClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
+        <div className={cardSplitWideClassName("flex flex-col gap-3.5")}>
           {!doc ? (
             <Empty
               icon="read"
@@ -184,10 +201,10 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
             <ReviewChecklist pid={pid} doc={doc} card={card} questions={questions} onRead={() => setReading(true)} />
           )}
         </div>
-        <aside className={cardSplitNarrowClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
+        <aside className={cardSplitNarrowClassName("flex flex-col gap-3.5")}>
           {doc && <DocumentCard pid={pid} card={card} doc={doc} onRead={() => setReading(true)} />}
-          <section className="card pad flex flex-col gap-2.5" style={{ gap: 10 }}>
-            <h3 className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
+          <section className="card pad flex flex-col gap-2.5">
+            <h3 className="flex flex-wrap items-center gap-2">
               <Icon name="check" size={14} />
               {t("ui.acceptance.criteria")}
               <span className="text-faint" style={{ fontWeight: 400, marginLeft: "auto", fontSize: 12 }}>
@@ -243,8 +260,8 @@ function DocumentCard({
 }) {
   const studio = useStudio();
   return (
-    <section className="card pad flex flex-col gap-2.5" style={{ gap: 10 }}>
-      <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
+    <section className="card pad flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Icon name="read" size={14} />
         <b style={{ fontSize: 13 }}>{card.type === "feature" ? t("ui.refined.card") : t("ui.diagnosis")}</b>
         <span
@@ -261,7 +278,7 @@ function DocumentCard({
       <span className="text-faint" style={{ fontSize: 12 }}>
         {t("ui.everything.the.agent.wrote.with.your")}
       </span>
-      <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 6 }}>
+      <div className="flex flex-wrap items-center gap-1.5">
         <button className="btn sm" onClick={onRead}>
           <Icon name="read" size={13} />
           {t("ui.read.document")}
@@ -346,9 +363,9 @@ export function QuestionWizard({
   });
 
   return (
-    <section className="card wizard" aria-label={t("ui.refinement.questions")}>
-      <header className="wizard-head">
-        <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 10 }}>
+    <section className={refineWizardClassName("card")} aria-label={t("ui.refinement.questions")}>
+      <header className={refineWizardHeadClassName()}>
+        <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-[12.5px] text-faint">
             {t("ui.question.of", { n: index + 1, total: questions.length })}
           </span>
@@ -356,49 +373,49 @@ export function QuestionWizard({
             {t("ui.of.answered", { done: answered, total: questions.length })}
           </span>
         </div>
-        <div className="wizard-steps" role="tablist">
+        <div className={refineWizardStepsClassName()} role="tablist">
           {questions.map((x, i) => (
             <button
               key={x.id}
               role="tab"
               aria-selected={i === index}
               title={x.id}
-              className={`wizard-dot ${i === index ? "on" : ""} ${x.status !== "open" ? "done" : ""}`}
+              className={refineWizardDotClassName({ on: i === index, done: x.status !== "open" })}
               onClick={() => setIndex(i)}
             >
               {x.status !== "open" ? <Icon name="check" size={10} stroke={3.5} /> : i + 1}
             </button>
           ))}
         </div>
-        <div className="wizard-bar">
-          <span style={{ width: `${(answered / questions.length) * 100}%` }} />
+        <div className={refineWizardBarClassName()}>
+          <span className={refineWizardBarFillClassName()} style={{ width: `${(answered / questions.length) * 100}%` }} />
         </div>
       </header>
 
-      <div className="wizard-body" key={q.id}>
+      <div className={refineWizardBodyClassName()} key={q.id}>
         <span className="font-mono text-faint" style={{ fontSize: 11.5 }}>
           {q.id}
           {docLabel ? ` · ${docLabel(q.target)}` : ""}
         </span>
-        <div className="wizard-question">
+        <div className={refineWizardQuestionClassName()}>
           <Markdown text={q.question} />
         </div>
 
         {isOpen ? (
-          <div className="flex flex-col gap-2.5" style={{ gap: 8 }} role="radiogroup">
+          <div className="flex flex-col gap-2" role="radiogroup">
             {q.options.map((option, i) => (
               <button
                 key={option}
                 role="radio"
                 aria-checked={!other && picked === i}
-                className={`choice ${!other && picked === i ? "on" : ""}`}
+                className={refineChoiceClassName(!other && picked === i)}
                 onClick={() => {
                   setPicked(i);
                   setOther(false);
                 }}
               >
-                <Kbd className="choice-kbd">{i + 1}</Kbd>
-                <span className="choice-text">
+                <Kbd className={refineChoiceKbdClassName(!other && picked === i)}>{i + 1}</Kbd>
+                <span className={refineChoiceTextClassName()}>
                   <Markdown text={option} />
                 </span>
                 {i === 0 && <span className="chip you">{t("ui.suggested")}</span>}
@@ -407,13 +424,13 @@ export function QuestionWizard({
             <button
               role="radio"
               aria-checked={other}
-              className={`choice ${other ? "on" : ""}`}
+              className={refineChoiceClassName(other)}
               onClick={() => setOther(true)}
             >
-              <Kbd className="choice-kbd">
+              <Kbd className={refineChoiceKbdClassName(other)}>
                 <Icon name="edit" size={12} />
               </Kbd>
-              <span className="choice-text text-muted">
+              <span className={refineChoiceTextClassName("text-muted")}>
                 {q.options.length ? t("ui.another.answer") : t("ui.your.answer")}
               </span>
             </button>
@@ -438,12 +455,12 @@ export function QuestionWizard({
         )}
       </div>
 
-      <footer className="wizard-foot">
+      <footer className={refineWizardFootClassName()}>
         <button className="btn" disabled={index === 0} onClick={() => setIndex(index - 1)}>
-          <Icon name="chevron" size={13} className="flip" />
+          <Icon name="chevron" size={13} className={chevronFlipClassName()} />
           {t("ui.back")}
         </button>
-        <span className="text-faint hint">{t("ui.1.9.picks.enter.answers.moves")}</span>
+        <span className={refineWizardFootHintClassName()}>{t("ui.1.9.picks.enter.answers.moves")}</span>
         {isOpen ? (
           <button className="btn primary" disabled={!value || busy === "answer"} onClick={() => void submit()}>
             {busy === "answer" ? <Icon name="spinner" size={13} className="animate-spin" /> : null}
@@ -492,8 +509,8 @@ function ReviewChecklist({
     }
   }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className="card flex flex-col gap-2.5 review-list">
-      <header className="flex flex-wrap items-center gap-2.5" style={{ padding: "14px 18px", gap: 8 }}>
+    <section className={reviewListClassName("card flex flex-col gap-2.5")}>
+      <header className="flex flex-wrap items-center gap-2 px-[18px] py-3.5">
         <h3>{t("ui.what.to.check")}</h3>
         <button className="btn sm ml-auto" onClick={onRead}>
           <Icon name="read" size={13} />
@@ -542,8 +559,8 @@ function ReviewChecklist({
 function SizeCard({ card }: { card: CardDetail }) {
   const d = card.facts.size;
   return (
-    <section className="card pad flex flex-col gap-2.5" style={{ gap: 8 }}>
-      <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
+    <section className="card pad flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Icon name="bars" size={14} />
         <b style={{ fontSize: 13 }}>{t("ui.size")}</b>
         <span style={{ marginLeft: "auto" }}>
