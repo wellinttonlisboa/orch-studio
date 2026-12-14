@@ -571,8 +571,8 @@ class Studio:
         if parts == ["push", "unsubscribe"]:
             from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore
-            from .web_push import unsubscribe_view
             from .request_context import get_request_ctx
+            from .web_push import unsubscribe_view
 
             store = DeviceAuthStore(self.home / "orch.db")
             device_id = store.verify_token(cookie_value(get_request_ctx().cookie))
@@ -582,7 +582,6 @@ class Studio:
         if parts == ["pairing", "claim"]:
             from .api_auth import client_host
             from .device_auth import DeviceAuthStore, device_view
-
             from .request_context import get_request_ctx
 
             store = DeviceAuthStore(self.home / "orch.db")

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
 from dataclasses import dataclass
-from typing import Callable, Iterator
 
 from .api_auth import AuthMode
 
@@ -33,10 +33,10 @@ def update_request_ctx(**kwargs: object) -> None:
     _request_ctx.set(
         RequestContext(
             lang=str(kwargs["lang"])[:2] if "lang" in kwargs else cur.lang,
-            peer=kwargs["peer"] if "peer" in kwargs else cur.peer,
-            forwarded=kwargs["forwarded"] if "forwarded" in kwargs else cur.forwarded,
-            cookie=kwargs["cookie"] if "cookie" in kwargs else cur.cookie,
-            auth=kwargs["auth"] if "auth" in kwargs else cur.auth,
+            peer=kwargs.get("peer", cur.peer),
+            forwarded=kwargs.get("forwarded", cur.forwarded),
+            cookie=kwargs.get("cookie", cur.cookie),
+            auth=kwargs.get("auth", cur.auth),
         )
     )
 

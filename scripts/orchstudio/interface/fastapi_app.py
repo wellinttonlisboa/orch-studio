@@ -15,9 +15,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .. import VERSION
 from ..infrastructure.live_feed import LiveFeed
 from .api_auth import _hosts, authorize, device_cookie_secure, forbidden_body
-from .request_context import request_scope
 from .api_dispatch import dispatch_get, dispatch_post, guarded, map_api_error, request_lang
 from .device_auth import COOKIE_NAME, SESSION_SECONDS
+from .request_context import request_scope
 from .schemas_api import (
     AttentionResponse,
     CommandPaletteResponse,
