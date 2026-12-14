@@ -21,12 +21,15 @@ export function DoctorHeadBanner({
   done,
   total,
   actions,
+  stackActions,
 }: {
   health: Health;
   checking?: boolean;
   done?: number;
   total?: number;
   actions?: ReactNode;
+  /** Full-width touch targets on phone/tablet. */
+  stackActions?: boolean;
 }) {
   const head = checking ? doctorHeadlineChecking(done ?? 0, total ?? flatCount(health)) : doctorHeadline(health);
   const toneKey: DoctorHeadTone | "checking" = checking ? "checking" : head.tone;
@@ -55,11 +58,20 @@ export function DoctorHeadBanner({
       >
         <DsIcon name={ICON[toneKey]} size={22} />
       </span>
-      <div className="min-w-0 flex-1 basis-[360px]">
-        <h1 className="text-[19px] font-semibold text-text">{tr(head.title, head.titleVars)}</h1>
-        <p className="text-[13.5px] text-muted">{tr(head.text, head.textVars)}</p>
+      <div className="min-w-0 flex-1 basis-[280px] lg:basis-[360px]">
+        <h1 className="text-[17px] font-semibold text-text lg:text-[19px]">{tr(head.title, head.titleVars)}</h1>
+        <p className="text-[13px] text-muted lg:text-[13.5px]">{tr(head.text, head.textVars)}</p>
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && (
+        <div
+          className={cn(
+            "flex flex-wrap gap-2",
+            stackActions && "w-full basis-full flex-col [&_button]:min-h-11 [&_button]:w-full",
+          )}
+        >
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

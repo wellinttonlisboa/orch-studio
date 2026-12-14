@@ -16,6 +16,10 @@ const GRID = "doctor-checks-grid";
 
 const RUN_LATE = new Set(["files", "context", "sprint"]);
 
+function touchBtn(touch?: boolean) {
+  return touch ? "mobile-touch min-h-11 w-full" : undefined;
+}
+
 function CheckIcon({ st }: { st: "ok" | "fail" | "warn" | "run" }) {
   const box =
     st === "ok"
@@ -49,14 +53,15 @@ function Situation({ check, running }: { check: HealthCheck; running: boolean })
   return <StatusChip tone="you">aviso</StatusChip>;
 }
 
-function AnalyzeButton({ pid }: { pid: string }) {
+function AnalyzeButton({ pid, touch }: { pid: string; touch?: boolean }) {
   const studio = useStudio();
   const [phase, setPhase] = useState<"idle" | "busy" | "started">("idle");
   return (
     <Button
       variant={phase === "started" ? "neutral" : "primary"}
-      size={32}
+      size={touch ? 36 : 32}
       icon="sparkle"
+      className={touchBtn(touch)}
       disabled={phase !== "idle"}
       onClick={async () => {
         setPhase("busy");
@@ -75,7 +80,7 @@ function AnalyzeButton({ pid }: { pid: string }) {
   );
 }
 
-function SprintFix({ pid, health }: { pid: string; health: Health }) {
+function SprintFix({ pid, health, touch }: { pid: string; health: Health; touch?: boolean }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
   const s = health.sprint;
@@ -83,8 +88,9 @@ function SprintFix({ pid, health }: { pid: string; health: Health }) {
   return (
     <Button
       variant="neutral"
-      size={32}
+      size={touch ? 36 : 32}
       icon="calendar"
+      className={touchBtn(touch)}
       disabled={!!busy}
       onClick={() => void studio.checkHealth(pid, true, ["sprint"], ["sprint"])}
     >
@@ -93,7 +99,17 @@ function SprintFix({ pid, health }: { pid: string; health: Health }) {
   );
 }
 
-function RowAction({ pid, check, health }: { pid: string; check: HealthCheck; health: Health }) {
+function RowAction({
+  pid,
+  check,
+  health,
+  touch,
+}: {
+  pid: string;
+  check: HealthCheck;
+  health: Health;
+  touch?: boolean;
+}) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
   if (check.ok) return null;
@@ -102,8 +118,9 @@ function RowAction({ pid, check, health }: { pid: string; check: HealthCheck; he
     return (
       <Button
         variant="primary"
-        size={32}
+        size={touch ? 36 : 32}
         icon="wrench"
+        className={touchBtn(touch)}
         disabled={!!busy}
         onClick={() => void studio.checkHealth(pid, true, [check.key])}
       >
@@ -112,17 +129,18 @@ function RowAction({ pid, check, health }: { pid: string; check: HealthCheck; he
     );
   }
   if (check.key === "context") {
-    return <AnalyzeButton pid={pid} />;
+    return <AnalyzeButton pid={pid} touch={touch} />;
   }
   if (check.how === "partial" && check.key === "sprint") {
-    return <SprintFix pid={pid} health={health} />;
+    return <SprintFix pid={pid} health={health} touch={touch} />;
   }
   if (check.how === "partial") {
     return (
       <Button
         variant="neutral"
-        size={32}
+        size={touch ? 36 : 32}
         icon="check"
+        className={touchBtn(touch)}
         disabled={!!busy}
         onClick={() => void studio.checkHealth(pid, true, [check.key], [check.key])}
       >
@@ -179,5 +197,47 @@ export function DoctorChecksTable({
         );
       })}
     </DataTable>
+  );
+}
+
+export function DoctorChecksMobileList({
+  pid,
+  health,
+  checking = false,
+  compact,
+}: {
+  pid: string;
+  health: Health;
+  checking?: boolean;
+  compact?: boolean;
+}) {
+  const rows = flatChecks(health).filter((c) => !compact || !c.ok || c.fixed);
+  if (!rows.length) return null;
+
+  return (
+    <ul className="doctor-mobile-checks m-0 flex list-none flex-col gap-2.5 p-0" data-testid="doctor-checks-mobile">
+      {rows.map((check) => {
+        const running = checking && !check.ok && RUN_LATE.has(check.key);
+        const mark = running ? "run" : checkState(check);
+        const action = !checking ? <RowAction pid={pid} check={check} health={health} touch /> : null;
+        return (
+          <li key={`${check.scope}-${check.key}`} className="rounded-2xl border border-line bg-panel p-3.5">
+            <div className="flex items-start gap-2.5">
+              <CheckIcon st={mark} />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <b className="text-[13.5px] font-semibold text-text">
+                    {CHECK_LABEL[check.key] ? t(CHECK_LABEL[check.key]!) : check.name}
+                  </b>
+                  <Situation check={check} running={running} />
+                </div>
+                <p className="mt-1 font-mono text-xs leading-snug text-muted">{check.detail}</p>
+              </div>
+            </div>
+            {action && <div className="mt-3">{action}</div>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
