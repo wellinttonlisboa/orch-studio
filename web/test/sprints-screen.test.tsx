@@ -159,8 +159,8 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-describe("domínio sprints-page", () => {
-  it("filtra abertas e encerradas", () => {
+describe("sprints-page domain", () => {
+  it("filters open and closed", () => {
     expect(filterSprints(reportFixture, "open").map((s) => s.id)).toEqual(["2", "1"]);
     const ended = sprintReportSchema.parse({
       ...reportFixture,
@@ -171,7 +171,7 @@ describe("domínio sprints-page", () => {
 });
 
 describe("SprintsListPage", () => {
-  it("mostra lista com sprint atual e tabela", async () => {
+  it("shows list with current sprint and table", async () => {
     render(wrap(<SprintsListPage project={project} />));
     const desktop = await screen.findByTestId("sprints-desktop");
     await waitFor(() => expect(within(desktop).getByText("Sprint 1", { hidden: true })).toBeTruthy());
@@ -180,7 +180,7 @@ describe("SprintsListPage", () => {
     expect(within(mobile).getByText("Sprint 1")).toBeTruthy();
   });
 
-  it("estado vazio", async () => {
+  it("empty state", async () => {
     server.use(
       http.get("/api/projects/demo/sprints", () =>
         HttpResponse.json(
@@ -192,13 +192,13 @@ describe("SprintsListPage", () => {
     await waitFor(() => expect(screen.getByText("Nenhuma sprint ainda")).toBeTruthy());
   });
 
-  it("estado carregando", () => {
+  it("loading state", () => {
     server.use(http.get("/api/projects/demo/sprints", () => new Promise(() => {})));
     render(wrap(<SprintsListPage project={project} />));
     expect(document.querySelector(".sprints-stack--loading")).toBeTruthy();
   });
 
-  it("estado erro", async () => {
+  it("error state", async () => {
     server.use(
       http.get("/api/projects/demo/sprints", ({ request }) => {
         const url = new URL(request.url);
@@ -212,7 +212,7 @@ describe("SprintsListPage", () => {
 });
 
 describe("SprintDetailPage", () => {
-  it("renderiza detalhe e cards", async () => {
+  it("renders detail and cards", async () => {
     render(wrap(<SprintDetailPage project={project} id="1" />));
     const desktop = await screen.findByTestId("sprints-detail-desktop");
     await waitFor(() => expect(within(desktop).getByText("Pagamento por Pix")).toBeTruthy());
@@ -232,7 +232,7 @@ describe("Sprints mobile layout", () => {
 });
 
 describe("RemoveSprintDialog", () => {
-  it("mostra copy de remoção", () => {
+  it("shows removal copy", () => {
     const sprint = reportFixture.sprints[0]!;
     render(wrap(<RemoveSprintDialog pid="demo" sprint={sprint} onClose={() => {}} onDone={() => {}} />));
     expect(screen.getByText(/Remover a Sprint 2/)).toBeTruthy();

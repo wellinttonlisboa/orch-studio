@@ -210,7 +210,7 @@ function wrap(ui: ReactNode) {
 }
 
 describe("card journey page", () => {
-  it("mostra skeleton enquanto carrega", async () => {
+  it("shows skeleton while loading", async () => {
     setLang("pt");
     server.use(
       http.get("/api/projects/demo/cards/31", async () => {
@@ -222,13 +222,13 @@ describe("card journey page", () => {
     await waitFor(() => expect(document.querySelector(".card-page--loading")).toBeTruthy());
   });
 
-  it("mostra estado de erro", async () => {
+  it("shows error state", async () => {
     cardStatus = 500;
     render(wrap(<CardPage project={project} cardId="31" screen={null} step={null} />));
     await waitFor(() => expect(screen.getByText(/Não deu para abrir o card 31/i)).toBeTruthy());
   });
 
-  it("renderiza cabeçalho com tipo, dono e sprint", async () => {
+  it("renders header with type, owner, and sprint", async () => {
     render(wrap(<CardPage project={project} cardId="31" screen="specify" step="specify" />));
     const mobile = await screen.findByTestId("card-detail-mobile");
     await waitFor(() => expect(within(mobile).getByRole("button", { name: "Somar dois números" })).toBeTruthy());
@@ -236,7 +236,7 @@ describe("card journey page", () => {
     expect(within(mobile).getByText("feature")).toBeTruthy();
   });
 
-  it("KPI de achados abertos fica vermelho mesmo com zero", async () => {
+  it("open findings KPI stays red even at zero", async () => {
     cardPayload = qualityCard;
     render(wrap(<CardPage project={project} cardId="31" screen="quality" step="review" />));
     const mobile = await screen.findByTestId("card-detail-mobile");
@@ -245,7 +245,7 @@ describe("card journey page", () => {
     expect(within(mobile).getByText("0", { selector: ".text-2xl" })).toBeTruthy();
   });
 
-  it("mobile layout expõe SwipeTabs de visão geral e atividade", async () => {
+  it("mobile layout exposes overview and activity SwipeTabs", async () => {
     render(wrap(<CardPage project={project} cardId="31" screen="specify" step="specify" />));
     const mobile = await screen.findByTestId("card-detail-mobile");
     await waitFor(() => expect(within(mobile).getByRole("tab", { name: /Overview|Visão geral/i })).toBeTruthy());
@@ -253,7 +253,7 @@ describe("card journey page", () => {
     expect(within(mobile).getByRole("tab", { name: /Decisions|Decisões/i })).toBeTruthy();
   });
 
-  it("abre diálogo de devolver e envia motivo", async () => {
+  it("opens return dialog and submits reason", async () => {
     const user = userEvent.setup();
     const act = vi.fn().mockResolvedValue(true);
     const api = new HttpStudioApi("test");
@@ -286,7 +286,7 @@ describe("card journey page", () => {
     await waitFor(() => expect(act).toHaveBeenCalled());
   });
 
-  it("chama reassign-owner pela API", async () => {
+  it("calls reassign-owner via API", async () => {
     const user = userEvent.setup();
     render(wrap(<CardPage project={project} cardId="31" screen="specify" step="specify" />));
     const mobile = await screen.findByTestId("card-detail-mobile");

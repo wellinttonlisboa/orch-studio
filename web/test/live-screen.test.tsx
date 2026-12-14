@@ -161,14 +161,14 @@ afterEach(() => {
 afterAll(() => server.close());
 
 describe("LivePage", () => {
-  it("mostra vazio sem execução", async () => {
+  it("shows empty with no run", async () => {
     const studio = makeStudio();
     render(wrap(<LivePage project={project} card={cardBase} />, studio));
     await waitFor(() => expect(screen.getByText("Nenhuma execução ainda")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: /Continuar com os agentes/i })).toBeInTheDocument();
   });
 
-  it("mostra agente rodando com transcrição", async () => {
+  it("shows running agent with transcript", async () => {
     const studio = makeStudio();
     server.use(
       http.get("/api/projects/demo/cards/33/live", () => HttpResponse.json({ running: true, items: liveRunning })),
@@ -180,21 +180,21 @@ describe("LivePage", () => {
     expect(screen.getByText("Parar")).toBeInTheDocument();
   });
 
-  it("mostra skeleton ao carregar", async () => {
+  it("shows skeleton while loading", async () => {
     const studio = makeStudio();
     server.use(http.get("/api/projects/demo/cards/33/live", () => new Promise(() => {})));
     render(wrap(<LivePage project={project} card={cardBase} />, studio));
     expect(document.querySelector(".live-stack--loading")).toBeTruthy();
   });
 
-  it("mostra erro quando o GET falha", async () => {
+  it("shows error when GET fails", async () => {
     const studio = makeStudio();
     server.use(http.get("/api/projects/demo/cards/33/live", () => HttpResponse.json({ detail: "x" }, { status: 500 })));
     render(wrap(<LivePage project={project} card={cardBase} />, studio));
     await waitFor(() => expect(screen.getByText("Não deu para carregar a execução")).toBeInTheDocument());
   });
 
-  it("avisa quando a conexão SSE cai", async () => {
+  it("warns when SSE connection drops", async () => {
     const studio = makeStudio(false);
     server.use(
       http.get("/api/projects/demo/cards/33/live", () => HttpResponse.json({ running: true, items: liveRunning })),
@@ -204,7 +204,7 @@ describe("LivePage", () => {
     await waitFor(() => expect(screen.getByText(/Sem conexão ao vivo/i)).toBeInTheDocument());
   });
 
-  it("mostra tentar de novo após erro de limite", async () => {
+  it("shows try again after limit error", async () => {
     const studio = makeStudio();
     const items = [...liveRunning, { event: "result", ok: false, text: "usage limit", cost: 0.03, turns: 4 }];
     server.use(http.get("/api/projects/demo/cards/33/live", () => HttpResponse.json({ running: false, items })));

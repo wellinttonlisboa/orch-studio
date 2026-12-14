@@ -54,13 +54,13 @@ describe("SplashScreen", () => {
     }
   });
 
-  it("mostra o estado Sem a chave", () => {
+  it("shows missing session key state", () => {
     render(<SplashScreen mode="token" stepIndex={0} stepsDone={false} version="" reducedMotion replayKey={1} />);
     expect(screen.getByText(/link.*orch serve/i)).toBeInTheDocument();
     expect(screen.getByText(/#token=/i)).toBeInTheDocument();
   });
 
-  it("mostra erro de servidor com retry e detalhes", async () => {
+  it("shows server error with retry and details", async () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();
     render(
@@ -82,7 +82,7 @@ describe("SplashScreen", () => {
     expect(screen.getByText(/GET \/api\/session → falhou/i)).toBeInTheDocument();
   });
 
-  it("mostra progresso ao iniciar", () => {
+  it("shows boot progress", () => {
     render(
       <SplashScreen mode="booting" stepIndex={2} stepsDone={false} version="2.13.0" reducedMotion replayKey={3} />,
     );
@@ -91,7 +91,7 @@ describe("SplashScreen", () => {
     expect(screen.getByText(/orch 2\.13\.0/i)).toBeInTheDocument();
   });
 
-  it("honra movimento reduzido via classe estática", () => {
+  it("honors reduced motion via static class", () => {
     const { container } = render(
       <SplashScreen mode="booting" stepIndex={0} stepsDone={false} version="" reducedMotion replayKey={4} />,
     );
@@ -100,7 +100,7 @@ describe("SplashScreen", () => {
 });
 
 describe("runSplashBootstrap", () => {
-  it("carrega sessão, projetos e perfil com Zod", async () => {
+  it("loads session, projects, and profile with Zod", async () => {
     const parsedProjects = schema.project.array().parse([project]);
     const api = {
       session: vi.fn(async () => ({ version: "2.13.0", port: 4317, editor: "" })),
@@ -124,7 +124,7 @@ describe("runSplashBootstrap", () => {
     expect(steps.length).toBeGreaterThan(0);
   });
 
-  it("falha quando a sessão não responde", async () => {
+  it("fails when session does not respond", async () => {
     server.use(http.get("/api/session", () => HttpResponse.error()));
     const api = {
       session: async () => {
@@ -143,7 +143,7 @@ describe("runSplashBootstrap", () => {
     expect(formatBootstrapError(new Error("Network"))).toMatch(/orch serve/i);
   });
 
-  it("usa MSW na rota /api/session", async () => {
+  it("uses MSW on /api/session route", async () => {
     const res = await fetch("http://localhost/api/session");
     const data = (await res.json()) as { version: string };
     expect(data.version).toBe("2.13.0");

@@ -221,14 +221,14 @@ test("durations and sections read well", () => {
   assert.equal(sectionOf("nope"), "overview");
 });
 
-test("criterion trace rows ligam critério, task e teste", async () => {
+test("criterion trace rows link criterion, task, and test", async () => {
   const { criterionTraceRows } = await import("../src/domain/review.ts");
   const rows = criterionTraceRows(review());
   assert.ok(rows.length >= 2);
   assert.ok(rows.some((r) => r.criterionId === "CRITERION-1" && r.taskId === "TASK-1"));
 });
 
-test("review queue filtra decisões de commit, veredito e testes falhando", async () => {
+test("review queue filters commit, verdict, and failing test decisions", async () => {
   const { reviewQueueCards } = await import("../src/domain/review.ts");
   const { pendingDecision } = await import("../src/domain/card.ts");
   const base = review().steps;

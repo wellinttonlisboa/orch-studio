@@ -114,21 +114,21 @@ describe("NewCardDialog", () => {
   });
   afterAll(() => server.close());
 
-  it("valida título vazio", async () => {
+  it("validates empty title", async () => {
     const studio = makeStudio();
     render(wrap(<NewCardDialog pid="demo" onClose={() => {}} />, studio));
     fireEvent.click(screen.getByRole("button", { name: /Criar e começar/i }));
     expect(await screen.findByText("Informe um título")).toBeTruthy();
   });
 
-  it("mostra bloqueio com ação Analisar", () => {
+  it("shows block with Analyze action", () => {
     const studio = makeStudio();
     render(wrap(<NewCardDialog pid="demo" blocked="Analise o projeto antes" onClose={() => {}} />, studio));
     expect(screen.getByText(/Analise o projeto antes/)).toBeTruthy();
     expect(screen.getByRole("button", { name: /Criar e começar/i })).toBeDisabled();
   });
 
-  it("lista resultados do tracker", async () => {
+  it("lists tracker results", async () => {
     const studio = makeStudio();
     render(wrap(<NewCardDialog pid="demo" onClose={() => {}} />, studio));
     fireEvent.click(screen.getByRole("radio", { name: /Do tracker/i }));
@@ -137,7 +137,7 @@ describe("NewCardDialog", () => {
     expect(await screen.findByText("Pix dinâmico", {}, { timeout: 3000 })).toBeTruthy();
   });
 
-  it("exibe erro ao criar", async () => {
+  it("shows error on create", async () => {
     createFails = true;
     const studio = makeStudio();
     render(wrap(<NewCardDialog pid="demo" onClose={() => {}} />, studio));
@@ -147,7 +147,7 @@ describe("NewCardDialog", () => {
     expect(await screen.findByRole("alert", {}, { timeout: 3000 })).toHaveTextContent(/falha|Não deu para criar/i);
   });
 
-  it("mostra sucesso ao criar", async () => {
+  it("shows success on create", async () => {
     const studio = makeStudio();
     render(wrap(<NewCardDialog pid="demo" onClose={() => {}} />, studio));
     await waitFor(() => expect(screen.getByRole("combobox")).toBeTruthy());
@@ -156,7 +156,7 @@ describe("NewCardDialog", () => {
     expect(await screen.findByText(/Card criado/i, {}, { timeout: 3000 })).toBeTruthy();
   });
 
-  it("mostra severidade em bug", () => {
+  it("shows severity on bug", () => {
     const studio = makeStudio();
     render(wrap(<NewCardDialog pid="demo" onClose={() => {}} />, studio));
     fireEvent.click(screen.getByRole("radio", { name: /^bug$/i }));

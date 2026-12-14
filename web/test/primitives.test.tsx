@@ -26,7 +26,7 @@ import {
 afterEach(() => cleanup());
 
 describe("Button", () => {
-  test("expõe variantes de ação (sem azul em ação primária)", () => {
+  test("exposes action variants (no blue on primary action)", () => {
     const { rerender } = render(<Button variant="attention">Revisar</Button>);
     expect(screen.getByRole("button", { name: "Revisar" })).toHaveClass("bg-you");
 
@@ -37,7 +37,7 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Apagar" })).toHaveClass("border-line-2");
   });
 
-  test("tamanhos sm e md", () => {
+  test("sm and md sizes", () => {
     const { rerender } = render(<Button size="sm">Pequeno</Button>);
     expect(screen.getByRole("button")).toHaveClass("h-8");
 
@@ -47,7 +47,7 @@ describe("Button", () => {
 });
 
 describe("IconButton", () => {
-  test("usa aria-label obrigatório", () => {
+  test("requires aria-label", () => {
     render(
       <IconButton label="Configurações">
         <span aria-hidden>⚙</span>
@@ -56,7 +56,7 @@ describe("IconButton", () => {
     expect(screen.getByRole("button", { name: "Configurações" })).toBeInTheDocument();
   });
 
-  test("tom aberto usa fundo claro", () => {
+  test("open tone uses light background", () => {
     render(
       <IconButton tone="open" label="Aberto">
         <span aria-hidden>⚙</span>
@@ -67,21 +67,21 @@ describe("IconButton", () => {
 });
 
 describe("Input", () => {
-  test("força color-scheme escuro", () => {
+  test("forces dark color-scheme", () => {
     render(<Input aria-label="Busca" />);
     expect(screen.getByRole("textbox", { name: "Busca" })).toHaveClass("color-scheme-dark");
   });
 });
 
 describe("Chip", () => {
-  test("variante you mantém âmbar", () => {
+  test("you variant keeps amber", () => {
     render(<Chip variant="you">Espera você</Chip>);
     expect(screen.getByText("Espera você")).toHaveClass("text-you-ink");
   });
 });
 
 describe("Tabs", () => {
-  test("navegação por teclado entre abas", async () => {
+  test("keyboard navigation between tabs", async () => {
     const user = userEvent.setup();
     render(
       <Tabs defaultValue="a">
@@ -103,7 +103,7 @@ describe("Tabs", () => {
 });
 
 describe("Menu", () => {
-  test("abre com Enter e foca o primeiro item", async () => {
+  test("opens with Enter and focuses first item", async () => {
     const user = userEvent.setup();
     render(
       <Menu>
@@ -125,7 +125,7 @@ describe("Menu", () => {
 });
 
 describe("Dialog", () => {
-  test("abre com clique e expõe título acessível", async () => {
+  test("opens on click and exposes accessible title", async () => {
     const user = userEvent.setup();
     render(
       <Dialog>
@@ -145,7 +145,7 @@ describe("Dialog", () => {
 });
 
 describe("Segmented", () => {
-  test("alterna seleção com clique", async () => {
+  test("toggles selection on click", async () => {
     const user = userEvent.setup();
     render(
       <Segmented type="single" defaultValue="list">

@@ -307,7 +307,15 @@ html[data-theme="light"] .color-scheme-dark {
   }
 
   .splash-cmd {
-    @apply flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap rounded-[10px] border border-line bg-rail px-3 py-2.5 text-[12.5px] text-text-2;
+    @apply flex items-center gap-2 overflow-hidden rounded-[10px] border border-line bg-rail px-3 py-2.5 text-[12.5px] text-text-2;
+  }
+
+  .splash-cmd-line {
+    @apply whitespace-nowrap;
+  }
+
+  .splash-cmd-url {
+    @apply ml-auto truncate;
   }
 
   .splash-foot {
@@ -2637,6 +2645,50 @@ html[data-theme="light"] .color-scheme-dark {
 }
 
 @media (max-width: 1023px) {
+  .splash-screen-touch {
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  }
+
+  .splash-screen-touch .splash-center {
+    width: min(420px, 100%);
+    gap: 22px;
+  }
+
+  .splash-screen-touch .splash-brand {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .splash-screen-touch .splash-word {
+    width: min(268px, 78vw);
+    height: auto;
+    aspect-ratio: 268 / 59;
+  }
+
+  .splash-screen-touch .splash-foot {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    padding-inline: 16px;
+  }
+
+  .splash-cmd-touch {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    white-space: normal;
+  }
+
+  .splash-cmd-touch .splash-cmd-url {
+    margin-left: 0;
+    width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .splash-actions-touch .mobile-touch {
+    width: 100%;
+    flex: none;
+  }
+
   .cmd-pal-sheet-shell {
     inset: 0 !important;
     width: 100% !important;

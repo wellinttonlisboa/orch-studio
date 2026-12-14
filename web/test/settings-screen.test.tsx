@@ -102,15 +102,15 @@ function wrap(ui: ReactNode) {
   );
 }
 
-describe("Configurações", () => {
-  it("mostra Perfil com dados do git", async () => {
+describe("Settings", () => {
+  it("shows Profile with git data", async () => {
     render(wrap(<SettingsDialog section="profile" onClose={() => undefined} />));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Perfil" })).toBeInTheDocument());
     expect(screen.getByDisplayValue("Wellintton Lisboa")).toBeInTheDocument();
     expect(screen.getByText(/MacBook de Wellintton/)).toBeInTheDocument();
   });
 
-  it("navega para Interface, Modelos e Fluxo", async () => {
+  it("navigates to Interface, Models, and Flow", async () => {
     const user = userEvent.setup();
     render(wrap(<SettingsDialog section="profile" onClose={() => undefined} />));
     const nav = screen.getByRole("navigation");
@@ -123,13 +123,13 @@ describe("Configurações", () => {
     expect(screen.getByRole("switch", { name: /Começar o refinamento/ })).toBeInTheDocument();
   });
 
-  it("estado carregando no perfil", () => {
+  it("loading state on profile", () => {
     render(wrap(<SettingsDialog section="profile" onClose={() => undefined} loadingPreview />));
     expect(screen.getByRole("dialog", { name: "Configurações" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Perfil" })).not.toBeInTheDocument();
   });
 
-  it("erro ao salvar no git", async () => {
+  it("error saving to git", async () => {
     render(
       wrap(
         <SettingsDialog
@@ -142,18 +142,18 @@ describe("Configurações", () => {
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/merge em andamento/));
   });
 
-  it("validação de e-mail", async () => {
+  it("email validation", async () => {
     render(wrap(<SettingsDialog section="profile" onClose={() => undefined} validationPreview />));
     await waitFor(() => expect(screen.getByText(/e-mail válido/)).toBeInTheDocument());
     expect(screen.getByRole("button", { name: /Salvar/ })).toBeDisabled();
   });
 
-  it("indicador de salvo", async () => {
+  it("saved indicator", async () => {
     render(wrap(<SettingsDialog section="profile" onClose={() => undefined} savedPreview />));
     await waitFor(() => expect(screen.getByText("Perfil salvo")).toBeInTheDocument());
   });
 
-  it("erro ao carregar modelos", async () => {
+  it("error loading models", async () => {
     modelsFail = true;
     render(wrap(<SettingsDialog section="models" onClose={() => undefined} />));
     expect(await screen.findByText(/Não deu para carregar os modelos/i)).toBeInTheDocument();

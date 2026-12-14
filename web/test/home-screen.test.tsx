@@ -116,16 +116,16 @@ function wrap(ui: ReactNode) {
   );
 }
 
-describe("homeStrip e filtros", () => {
-  it("prioriza espera você sobre agente", () => {
+describe("homeStrip and filters", () => {
+  it("prioritizes waiting-for-you over agent", () => {
     expect(homeStrip(projectReady, { ...summaryReady, waiting: 1, agents: 2 }, 0)).toBe("you");
   });
 
-  it("conta erro antes de agente", () => {
+  it("counts error before agent", () => {
     expect(homeStrip(projectReady, { ...summaryReady, waiting: 0, blocked: 1, agents: 1 }, 0)).toBe("bad");
   });
 
-  it("filtra situação Precisa de você", () => {
+  it("filters needs-you situation", () => {
     expect(homeFilterMatch(projectReady, summaryReady, 0, "you")).toBe(true);
     expect(homeFilterMatch(projectReady, { ...summaryReady, waiting: 0 }, 0, "you")).toBe(false);
   });
@@ -143,7 +143,7 @@ describe("ProjectsPage (home)", () => {
     }
   });
 
-  it("mostra saudação e KPIs com dados reais", async () => {
+  it("shows greeting and KPIs with real data", async () => {
     render(wrap(<ProjectsPage />));
     await screen.findByTestId("home-mobile");
     expect(screen.getByText("Exportação CSV", { hidden: true })).toBeInTheDocument();
@@ -151,14 +151,14 @@ describe("ProjectsPage (home)", () => {
     expect(screen.getAllByText("2").length).toBeGreaterThan(0);
   });
 
-  it("mostra fila de decisões", async () => {
+  it("shows decision queue", async () => {
     render(wrap(<ProjectsPage />));
     await screen.findByTestId("home-mobile");
     expect(screen.getByText("Exportação CSV", { hidden: true })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: /Decision queue/i, hidden: true })).toBeInTheDocument();
   });
 
-  it("mostra skeleton ao carregar projetos", async () => {
+  it("shows skeleton while loading projects", async () => {
     server.use(
       http.get("/api/projects", async () => {
         await new Promise((r) => setTimeout(r, 200));
@@ -169,7 +169,7 @@ describe("ProjectsPage (home)", () => {
     expect(document.querySelector(".animate-shimmer")).toBeTruthy();
   });
 
-  it("mostra onboarding sem projetos", async () => {
+  it("shows onboarding with no projects", async () => {
     server.use(http.get("/api/projects", () => HttpResponse.json([])));
     render(wrap(<ProjectsPage />));
     await waitFor(() => {
@@ -177,7 +177,7 @@ describe("ProjectsPage (home)", () => {
     });
   });
 
-  it("renderiza cartão do projeto na grade", async () => {
+  it("renders project card in grid", async () => {
     render(wrap(<ProjectsPage />));
     const mobile = await screen.findByTestId("home-mobile");
     expect(within(mobile).getAllByRole("heading", { name: "orch-demo" }).length).toBeGreaterThan(0);
@@ -188,7 +188,7 @@ describe("ProjectsPage (home)", () => {
 });
 
 describe("attention Zod", () => {
-  it("valida resposta da API", () => {
+  it("validates API response", () => {
     const parsed = schema.attentionResponse.parse(attentionPayload);
     expect(parsed.items[0]?.kind).toBe("decision");
   });

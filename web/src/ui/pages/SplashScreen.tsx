@@ -5,6 +5,7 @@ import { SplashMark } from "../../shared/ui/icons/splash-mark.tsx";
 import { cn } from "../../shared/lib/cn.ts";
 import { t, type I18nKey } from "../i18n/index.ts";
 import { SPLASH_STEPS } from "../splash/steps.ts";
+import { useViewportTier } from "../shell/viewport.ts";
 
 function loc(keyOrText: string): string {
   return keyOrText.startsWith("ui.") || keyOrText.startsWith("overlay.") ? t(keyOrText as I18nKey) : keyOrText;
@@ -37,6 +38,9 @@ export function SplashScreen({
   errorDetail,
   onRetry,
 }: SplashScreenProps) {
+  const tier = useViewportTier();
+  const touch = tier !== "desktop";
+  const actionClass = touch ? "mobile-touch min-h-11 w-full sm:w-auto flex-1 sm:flex-initial" : undefined;
   const sysReduced = usePrefersReducedMotion();
   const reduced = reducedMotion || sysReduced;
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -67,7 +71,8 @@ export function SplashScreen({
   return (
     <div
       key={`${replayKey}-${mode}-${String(reduced)}`}
-      className={cn("splash-screen color-scheme-dark", reduced && "splash-static")}
+      className={cn("splash-screen color-scheme-dark", touch && "splash-screen-touch", reduced && "splash-static")}
+      data-testid={touch ? "splash-mobile" : undefined}
       role="status"
       aria-live="polite"
       aria-busy={showProgress && !stepsDone}
@@ -111,8 +116,16 @@ export function SplashScreen({
               title={t("ui.could.not.talk.to.orch.serve")}
               text={t("ui.orch.serve.no.response.on.port")}
             />
-            <div className="mt-3.5 flex flex-wrap gap-2">
-              <Button id="splash-retry" variant="primary" size={36} icon="refresh" type="button" onClick={onRetry}>
+            <div className={cn("splash-actions mt-3.5 flex flex-wrap gap-2", touch && "splash-actions-touch flex-col")}>
+              <Button
+                id="splash-retry"
+                variant="primary"
+                size={36}
+                icon="refresh"
+                type="button"
+                onClick={onRetry}
+                className={actionClass}
+              >
                 {t("ui.try.again")}
               </Button>
               <Button
@@ -123,7 +136,7 @@ export function SplashScreen({
                 aria-controls="splash-det"
                 iconRight="chevdown"
                 onClick={() => setDetailsOpen((o) => !o)}
-                className={cn(detailsOpen && "[&_svg]:rotate-180")}
+                className={cn(detailsOpen && "[&_svg]:rotate-180", actionClass)}
               >
                 {t("ui.show.details")}
               </Button>
@@ -146,9 +159,11 @@ export function SplashScreen({
               title={t("ui.open.the.link.orch.serve.printed")}
               text={t("ui.splash.tab.has.no.session.key")}
             />
-            <div className="splash-cmd mt-3.5 font-mono">
-              <span className="text-faint">$</span> orch serve
-              <span className="ml-auto truncate text-faint">http://127.0.0.1:4317/#token=…</span>
+            <div className={cn("splash-cmd mt-3.5 font-mono", touch && "splash-cmd-touch")}>
+              <span className="splash-cmd-line shrink-0">
+                <span className="text-faint">$</span> orch serve
+              </span>
+              <span className="splash-cmd-url min-w-0 text-faint">http://127.0.0.1:4317/#token=…</span>
             </div>
           </div>
         )}

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { href, parseRoute, routePid } from "../src/ui/router/hrefs.ts";
 
 describe("parseRoute", () => {
-  it("mapeia rotas atuais do studio", () => {
+  it("maps current studio routes", () => {
     expect(parseRoute("/", "")).toEqual({ name: "projects" });
     expect(parseRoute("/p/wallet-a1", "")).toEqual({
       name: "home",
@@ -38,7 +38,7 @@ describe("parseRoute", () => {
     });
   });
 
-  it("reserva rotas das telas novas", () => {
+  it("reserves routes for new screens", () => {
     expect(parseRoute("/splash", "")).toEqual({ name: "splash" });
     expect(parseRoute("/connection-error", "")).toEqual({ name: "connection-error" });
     expect(parseRoute("/settings", "?section=profile")).toEqual({ name: "settings", section: "profile" });
