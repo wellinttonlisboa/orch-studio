@@ -39,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window.titlebarAppearsTransparent = true
         window.appearance = NSAppearance(named: .darkAqua)
         window.backgroundColor = NSColor(red: 0.035, green: 0.035, blue: 0.043, alpha: 1)
-        window.minSize = NSSize(width: 960, height: 600)
+        window.minSize = NSSize(width: 1024, height: 600)
         window.contentView = web
         window.center()
         window.setFrameAutosaveName("OrchStudioMainWindow")

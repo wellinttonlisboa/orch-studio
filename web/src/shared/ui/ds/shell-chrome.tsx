@@ -1,33 +1,25 @@
 import { cn } from "../../lib/cn.ts";
 
-/** Desktop column: logo, project sections, terminal, update control. */
+/** Desktop column: project sections, terminal, update control (logo lives in the top bar). */
 export function shellRailNavClassName(className?: string) {
   return cn(
-    "flex h-auto w-[76px] shrink-0 flex-col items-center gap-2",
-    "my-3.5 ml-3.5 rounded-[22px] border border-line bg-[var(--rail-float)] py-4",
-    "shadow-[0_20px_50px_-20px_#000]",
-    className,
-  );
-}
-
-export function shellRailLogoClassName(className?: string) {
-  return cn(
-    "shell-rail-mark relative -mt-1 mb-0.5 grid size-[46px] place-items-center overflow-visible rounded-xl",
+    "rail flex h-full w-[52px] shrink-0 flex-col items-center gap-2",
+    "border-r border-line bg-rail py-3.5",
     className,
   );
 }
 
 export function shellRailBtnClassName(on?: boolean, className?: string) {
   return cn(
-    "shell-rail-mark group relative grid size-[46px] place-items-center rounded-[14px] border-0 bg-transparent text-[#7d87a8] no-underline",
+    "shell-rail-mark group relative grid size-9 place-items-center rounded-[11px] border-0 bg-transparent text-faint no-underline",
     "transition-[background,color,transform] duration-150",
-    "hover:bg-[#ffffff0d] hover:text-[#e6e9f5]",
+    "hover:bg-[#ffffff0d] hover:text-text-2",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b7bff88]",
     "[&_svg]:transition-transform [&_svg]:duration-150 hover:[&_svg]:scale-[1.06] active:[&_svg]:scale-[0.96]",
     on && [
-      "bg-[#8b7bff1f] text-[#d9d3ff] shadow-[inset_0_0_0_1px_#8b7bff2e]",
-      "hover:bg-[#8b7bff29]",
-      "before:absolute before:-left-4 before:top-1/2 before:h-[22px] before:w-1 before:-translate-y-1/2",
+      "bg-gradient-to-br from-violet to-violet-2 text-white shadow-none",
+      "hover:from-violet hover:to-violet-2",
+      "before:absolute before:-left-[9px] before:top-1/2 before:h-[22px] before:w-1 before:-translate-y-1/2",
       "before:rounded-r before:bg-gradient-to-b before:from-violet before:to-violet-2",
       "before:shadow-[0_0_12px_#8b7bffaa] before:content-['']",
     ],
@@ -45,8 +37,8 @@ export function shellRailSpacerClassName(className?: string) {
 
 export function shellRailBadgeClassName(termCount?: boolean, className?: string) {
   return cn(
-    "absolute right-[3px] top-1 grid min-w-[15px] place-items-center rounded-lg px-1 py-0",
-    "text-xs font-bold text-bg shadow-[0_0_0_2px_var(--rail-float)]",
+    "absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-lg px-1",
+    "text-[10px] font-bold leading-none text-bg shadow-[0_0_0_2px_var(--color-rail)]",
     termCount ? "bg-agent" : "bg-you",
     className,
   );
@@ -54,8 +46,8 @@ export function shellRailBadgeClassName(termCount?: boolean, className?: string)
 
 export function shellRailDotClassName(className?: string) {
   return cn(
-    "absolute right-2 top-2 size-[7px] rounded-full bg-agent",
-    "shadow-[0_0_0_2px_var(--rail-float)]",
+    "absolute right-1.5 top-1.5 size-2 rounded-full bg-agent",
+    "shadow-[0_0_0_2px_var(--color-rail)]",
     className,
   );
 }
@@ -86,7 +78,7 @@ export function shellRailTipSubClassName(className?: string) {
 
 /** Project header row (tabs, switcher, search, profile actions). */
 export function shellTopbarClassName(className?: string) {
-  return cn("shell-topbar topbar min-h-16 gap-1.5 border-b-0 bg-transparent px-[30px] py-2.5 pl-[26px]", className);
+  return cn("shell-topbar topbar gap-2.5 border-b border-line bg-bg px-5 py-3", className);
 }
 
 export function shellTopbarTabCloseClassName(className?: string) {
@@ -99,8 +91,8 @@ export function shellTopbarTabCloseClassName(className?: string) {
 /** Bottom connection / agents / branch strip on large screens. */
 export function shellStatusBarClassName(className?: string) {
   return cn(
-    "statusbar mx-[26px] mb-3.5 ml-[30px] flex h-11 shrink-0 items-center gap-1.5",
-    "rounded-[14px] border border-line bg-panel px-3.5 text-xs text-faint",
+    "statusbar flex w-full shrink-0 flex-wrap items-center gap-y-1 border-t border-line bg-statusbar px-5 py-2",
+    "text-[12.5px] text-muted",
     className,
   );
 }
@@ -128,16 +120,11 @@ export function shellStatusBarBtnClassName(className?: string) {
 }
 
 export function shellStatusBarSepClassName(className?: string) {
-  return cn("sb-sep mx-1 h-[18px] w-px shrink-0 bg-line-2", className);
+  return cn("sb-sep mx-3 h-3 w-px shrink-0 bg-line-2", className);
 }
 
 export function shellStatusBarUpdateClassName(className?: string) {
-  return cn(
-    shellStatusBarBtnClassName(),
-    "sb-update inline-flex items-center gap-1.5 text-[#93c5fd]",
-    "before:size-1.5 before:rounded-full before:bg-agent before:content-['']",
-    className,
-  );
+  return cn(shellStatusBarBtnClassName(), "sb-update text-[12.5px] font-semibold text-[#c4b5fd]", className);
 }
 
 export function shellStatusBarTermClassName(className?: string) {

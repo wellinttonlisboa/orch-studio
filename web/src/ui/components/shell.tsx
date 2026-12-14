@@ -22,7 +22,6 @@ import { statusDotClassName, toolbarDividerClassName } from "../../shared/ui/ds/
 import {
   shellRailBadgeClassName,
   shellRailBtnClassName,
-  shellRailLogoClassName,
   shellRailNavClassName,
   shellRailSepClassName,
   shellRailSpacerClassName,
@@ -94,17 +93,13 @@ export function Rail({ route }: { route: Route }) {
   const waiting = board.filter((c) => pendingDecision(c)).length; // the same count as "ui.needs.you" on Home
   const item = (to: string, label: string, icon: DsIconName, on: boolean, sub: string, badge?: number) => (
     <Link to={to} className={shellRailBtnClassName(on)} aria-label={label} aria-current={on ? "page" : undefined}>
-      <DsIcon name={icon} size={21} />
+      <DsIcon name={icon} size={18} />
       <RailTip label={label} sub={badge ? t("ui.decision.waiting.for.you.decisions.waiting", { n: badge }) : sub} />
       {!!badge && <span className={shellRailBadgeClassName()}>{badge}</span>}
     </Link>
   );
   return (
-    <nav className={shellRailNavClassName()} aria-label={t("ui.main.navigation")}>
-      <Link to={pid ? href.home(pid) : "/"} className={shellRailLogoClassName()} aria-label={t("ui.orch.studio")}>
-        <OrchMark size={36} />
-      </Link>
-      <span className={shellRailSepClassName()} aria-hidden="true" />
+    <nav className={shellRailNavClassName()} aria-label={t("ui.main.navigation")} data-testid="desktop-shell-rail">
       {item("/", t("ui.projects"), "folder", route.name === "projects", t("ui.all.projects.on.this.machine"))}
       {pid &&
         item(
@@ -171,7 +166,7 @@ function TerminalRailButton({ on }: { on: boolean }) {
       aria-label={t("ui.terminal")}
       aria-current={on ? "page" : undefined}
     >
-      <DsIcon name="term" size={21} />
+      <DsIcon name="term" size={18} />
       <RailTip
         label={t("ui.terminal")}
         sub={open ? t("ui.open.shells.and.claude.code", { n: open }) : t("ui.shells.and.claude.code.in.tabs")}
@@ -220,15 +215,15 @@ export function TopBar({
               ? "var(--bad)"
               : "#71717a";
   return (
-    <header className={shellTopbarClassName()}>
+    <header className={shellTopbarClassName()} data-testid="desktop-shell-topbar">
       <div className="shell-topbar-left">
-        <Link to="/" className="inline-flex items-center gap-2.5" aria-label={t("ui.orch.studio.projects")}>
+        <Link to="/" className="-ml-3.5 inline-flex items-center gap-2.5" aria-label={t("ui.orch.studio.projects")}>
           <OrchMark size={36} />
           <img
             src="/orch-logo.png"
             alt=""
-            className="shell-topbar-logo hidden h-5 w-auto min-[860px]:inline-block"
-            height={20}
+            className="shell-topbar-logo hidden h-7 w-auto min-[860px]:inline-block"
+            height={28}
           />
         </Link>
         {project && <span className={toolbarDividerClassName()} />}
@@ -337,13 +332,18 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
   const health = useProjectHealth(pid);
   const stopped = pid ? health?.ok === false : false;
   const projects = useProjects();
+  const version = useSessionVersion();
   const summaries = Object.values(useSummariesMap(projects.filter((p) => p.initialized && p.exists).map((p) => p.id)));
   if (!pid) {
     // Projects: every project at once
     const agents = summaries.reduce((n, x) => n + x.agents, 0);
     const you = summaries.reduce((n, x) => n + x.waiting, 0);
     return (
-      <footer className={shellStatusBarClassName()} aria-label={t("ui.status.bar")}>
+      <footer
+        className={shellStatusBarClassName()}
+        aria-label={t("ui.status.bar")}
+        data-testid="desktop-shell-statusbar"
+      >
         <Separated>
           <span className={shellStatusBarItemClassName()}>
             <b className="font-semibold text-text">
@@ -360,23 +360,19 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
             {agents ? t("ui.agent.working.agents.working", { n: agents }) : t("ui.no.agent.running")}
           </span>
           {you > 0 && (
-            <span className={shellStatusBarItemClassName("you")}>
+            <span className={shellStatusBarItemClassName("you", "text-you-ink")}>
               <span className={statusDotClassName("bg-you")} />
               {t("ui.decision.waiting.for.you.decisions.waiting", { n: you })}
             </span>
           )}
         </Separated>
         <span className="ml-auto" />
-        {update?.available && (
-          <button type="button" className={shellStatusBarUpdateClassName()} onClick={onAbout}>
-            {t("ui.new.orch.version.2")}
-          </button>
-        )}
+        <StatusBarTrailing update={update} version={version} onAbout={onAbout} />
       </footer>
     );
   }
   return (
-    <footer className={shellStatusBarClassName()} aria-label={t("ui.status.bar")}>
+    <footer className={shellStatusBarClassName()} aria-label={t("ui.status.bar")} data-testid="desktop-shell-statusbar">
       <Separated>
         {pid && ( // the live connection is per project: on Projects there is none to show
           <span
@@ -417,8 +413,8 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
             <span className={shellStatusBarItemClassName()}>{t("ui.no.agent.running")}</span>
           ))}
         {pid && waiting.length > 0 && (
-          <Link className={shellStatusBarItemClassName("you")} to={href.home(pid)}>
-            <Icon name="question" size={12} />
+          <Link className={shellStatusBarItemClassName("you", "text-you-ink")} to={href.home(pid)}>
+            <span className={statusDotClassName("bg-you")} />
             {t("ui.card.waits.for.you.cards.wait", { n: waiting.length })}
           </Link>
         )}
@@ -431,12 +427,34 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
       </Separated>
       <span className="ml-auto" />
       <TerminalsItem />
-      {update?.available && (
-        <button type="button" className={shellStatusBarUpdateClassName()} onClick={onAbout}>
-          {t("ui.new.orch.version.2")}
-        </button>
-      )}
+      <StatusBarTrailing update={update} version={version} onAbout={onAbout} />
     </footer>
+  );
+}
+
+function StatusBarTrailing({
+  update,
+  version,
+  onAbout,
+}: {
+  update: { available?: boolean } | null | undefined;
+  version: string;
+  onAbout: () => void;
+}) {
+  return (
+    <>
+      {update?.available && (
+        <>
+          <button type="button" className={shellStatusBarUpdateClassName()} onClick={onAbout}>
+            {t("ui.new.orch.version.2")}
+          </button>
+          <span className={shellStatusBarSepClassName()} aria-hidden="true" />
+        </>
+      )}
+      <span className="font-mono text-faint" data-testid="desktop-shell-orch-version">
+        orch {version}
+      </span>
+    </>
   );
 }
 

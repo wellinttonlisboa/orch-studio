@@ -208,36 +208,49 @@ export function StudioApp() {
 
   return (
     <div className="app orch-app-shell flex h-dvh max-lg:min-h-dvh max-lg:flex-col" key={lang}>
-      <div className="hidden lg:contents">
-        <Rail route={route} />
-      </div>
-      <TabletNavRail route={route} />
-      <div className="main flex min-h-0 min-w-0 flex-1 flex-col bg-transparent max-lg:max-h-dvh">
-        <div className="max-md:hidden">
-          <TopBar
-            route={route}
-            project={project}
-            tabs={tabs}
-            closeTab={closeTab}
-            onPalette={openPalette}
-            onProfile={() => openSettings("profile")}
-            onSettings={(section) => openSettings(section)}
-          />
-        </div>
-        <MobileTopBar
+      <div className="hidden shrink-0 lg:block" data-testid="desktop-shell-topbar-slot">
+        <TopBar
           route={route}
           project={project}
+          tabs={tabs}
+          closeTab={closeTab}
           onPalette={openPalette}
           onProfile={() => openSettings("profile")}
+          onSettings={(section) => openSettings(section)}
         />
-        <MobileContentChrome route={route}>
-          <MobileConnectionGate>{page}</MobileConnectionGate>
-        </MobileContentChrome>
-        <div className="hidden lg:block">
-          <StatusBar project={project} onAbout={openAbout} />
+      </div>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
+        <div className="hidden lg:contents">
+          <Rail route={route} />
         </div>
-        <MobileBottomTabBar route={route} />
-        <MobileNewCardFab route={route} pid={shellPid} />
+        <TabletNavRail route={route} />
+        <div className="main flex min-h-0 min-w-0 flex-1 flex-col bg-transparent max-lg:max-h-dvh">
+          <div className="max-md:hidden lg:hidden">
+            <TopBar
+              route={route}
+              project={project}
+              tabs={tabs}
+              closeTab={closeTab}
+              onPalette={openPalette}
+              onProfile={() => openSettings("profile")}
+              onSettings={(section) => openSettings(section)}
+            />
+          </div>
+          <MobileTopBar
+            route={route}
+            project={project}
+            onPalette={openPalette}
+            onProfile={() => openSettings("profile")}
+          />
+          <MobileContentChrome route={route}>
+            <MobileConnectionGate>{page}</MobileConnectionGate>
+          </MobileContentChrome>
+          <MobileBottomTabBar route={route} />
+          <MobileNewCardFab route={route} pid={shellPid} />
+        </div>
+      </div>
+      <div className="hidden shrink-0 lg:block" data-testid="desktop-shell-statusbar-slot">
+        <StatusBar project={project} onAbout={openAbout} />
       </div>
       {palette && (
         <CommandPaletteDialog

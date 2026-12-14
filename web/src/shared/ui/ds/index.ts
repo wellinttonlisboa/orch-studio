@@ -49,7 +49,6 @@ export {
   shellRailBadgeClassName,
   shellRailBtnClassName,
   shellRailDotClassName,
-  shellRailLogoClassName,
   shellRailNavClassName,
   shellRailSepClassName,
   shellRailSpacerClassName,
