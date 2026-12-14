@@ -14,7 +14,7 @@ export function statRingClassName(complete?: boolean, className?: string) {
 }
 
 export function statLabelClassName(className?: string) {
-  return cn("text-[10.5px] uppercase tracking-[0.06em] text-[#7c84a3]", className);
+  return cn("text-xs uppercase tracking-[0.06em] text-muted", className);
 }
 
 export function statValueClassName(complete?: boolean, tone?: StatTileTone, className?: string) {
@@ -30,7 +30,7 @@ export function statValueClassName(complete?: boolean, tone?: StatTileTone, clas
 }
 
 export function statSubClassName(className?: string) {
-  return cn("truncate text-xs text-[#7c84a3]", className);
+  return cn("truncate text-xs text-faint", className);
 }
 
 export function statLinkClassName(className?: string) {

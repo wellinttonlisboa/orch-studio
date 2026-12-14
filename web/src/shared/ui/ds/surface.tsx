@@ -2,7 +2,7 @@ import { cn } from "../../lib/cn.ts";
 
 export type CardSurfaceOpts = { pad?: boolean; you?: boolean; list?: boolean };
 
-/** Default bordered panel surface (replaces legacy `.card`). */
+/** Default bordered panel surface for screens, gates, and side panels. */
 export function cardClassName(opts?: CardSurfaceOpts, className?: string) {
   return cn(
     "rounded-[14px] border border-line bg-panel",
@@ -13,7 +13,7 @@ export function cardClassName(opts?: CardSurfaceOpts, className?: string) {
   );
 }
 
-/** Scrollable stack with dividers (legacy `.card.list`). */
+/** Bordered panel whose direct children are separated by horizontal rules. */
 export function cardListClassName(className?: string) {
   return cardClassName({ list: true }, className);
 }

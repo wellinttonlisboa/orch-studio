@@ -284,13 +284,11 @@ export function ChatPanel({
           />
           <div className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
             {blocked ? (
-              <span className="text-you-ink" style={{ fontSize: 11.5 }}>
+              <span className="text-xs text-you-ink">
                 <Icon name="lock" size={11} /> {blocked}
               </span>
             ) : (
-              <span className="text-faint" style={{ fontSize: 11.5 }}>
-                {t("ui.the.agent.never.commits")}
-              </span>
+              <span className="text-xs text-faint">{t("ui.the.agent.never.commits")}</span>
             )}
             {view?.running ? (
               <button type="button" className="btn danger sm ml-auto" onClick={() => void stop()}>

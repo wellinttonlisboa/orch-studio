@@ -62,7 +62,7 @@ export function FileList({
                     title={t("ui.uncommitted.2")}
                   />
                 )}
-                <span className="font-mono" style={{ marginLeft: "auto", fontSize: 11 }}>
+                <span className="ml-auto font-mono text-xs">
                   {f.added > 0 && <span className={diffAddedClassName}>+{f.added}</span>}{" "}
                   {f.removed > 0 && <span className={diffRemovedClassName}>−{f.removed}</span>}
                 </span>

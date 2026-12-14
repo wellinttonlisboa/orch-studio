@@ -52,7 +52,7 @@ export function chatInputClassName(className?: string) {
 }
 
 export function chatClosedClassName(className?: string) {
-  return cn("border-t border-line px-3.5 py-3 text-[12px]", className);
+  return cn("border-t border-line px-3.5 py-3 text-xs", className);
 }
 
 export function chatRefsClassName(className?: string) {
