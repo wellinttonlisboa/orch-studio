@@ -335,45 +335,9 @@ h3 {
   border-color: var(--you-line);
   background: var(--you-bg);
 }
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-  gap: 24px;
-  align-items: stretch;
-}
-/* the side column ends where the main one ends: its last card grows, so both columns line up at the top and the bottom */
-.split > .narrow {
-  display: flex;
-  flex-direction: column;
-}
-.split > .narrow > :last-child {
-  flex: 1 0 auto;
-}
-/* nothing on the side (no questions, no decision): the main column takes the whole width */
-.split:has(> .narrow:empty) {
-  grid-template-columns: minmax(0, 1fr);
-}
-.split > .narrow:empty {
-  display: none;
-}
-.split > .wide,
-.split > .narrow {
-  min-width: 0;
-}
 /* the document's meta line sits above its box: the side column starts at the box, not at the line */
 .doc-meta {
   min-height: 24px;
-}
-.split:has(> .wide > .doc:first-child) > .narrow {
-  padding-top: 38px;
-}
-@media (max-width: 1100px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .split:has(> .wide > .doc:first-child) > .narrow {
-    padding-top: 0;
-  }
 }
 .list > * + * {
   border-top: 1px solid #151c36;

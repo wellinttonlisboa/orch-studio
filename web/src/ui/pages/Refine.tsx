@@ -19,6 +19,7 @@ import { Empty, Markdown } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { cardSplitClassName, cardSplitNarrowClassName, cardSplitWideClassName } from "../../shared/ui/ds/layout.tsx";
 import {
   AnswerCard,
   AnswerRail,
@@ -163,8 +164,8 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
     <div className="flex flex-col gap-2.5" style={{ gap: 18 }}>
       <NextStep pid={pid} card={card} next={next} />
 
-      <div className="split">
-        <div className="wide flex flex-col gap-2.5" style={{ gap: 14 }}>
+      <div className={cardSplitClassName()}>
+        <div className={cardSplitWideClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
           {!doc ? (
             <Empty
               icon="read"
@@ -183,7 +184,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
             <ReviewChecklist pid={pid} doc={doc} card={card} questions={questions} onRead={() => setReading(true)} />
           )}
         </div>
-        <aside className="narrow flex flex-col gap-2.5" style={{ gap: 14 }}>
+        <aside className={cardSplitNarrowClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
           {doc && <DocumentCard pid={pid} card={card} doc={doc} onRead={() => setReading(true)} />}
           <section className="card pad flex flex-col gap-2.5" style={{ gap: 10 }}>
             <h3 className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
