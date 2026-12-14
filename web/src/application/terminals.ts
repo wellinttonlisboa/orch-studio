@@ -27,6 +27,7 @@ export class TerminalHub {
   private live = new Map<string, Live>();
   private listeners = new Set<Listener>();
   private items: TerminalInfo[] = [];
+  private outbox = new Map<string, { pending: string; busy: boolean }>();
   available = true;
 
   constructor(private readonly api: StudioApi) {}
@@ -130,8 +131,23 @@ export class TerminalHub {
     }
   }
 
+  /** Input goes out one request at a time per terminal, in order: the server handles requests in parallel, so keys
+   * sent as separate requests could reach the shell out of order. What is typed meanwhile goes in the next request. */
   send(id: string, data: string): void {
-    void this.api.terminalDo(id, "input", { data }).catch(() => undefined);
+    const out = this.outbox.get(id) ?? { pending: "", busy: false };
+    out.pending += data;
+    this.outbox.set(id, out);
+    if (!out.busy) void this.flush(id, out);
+  }
+  private async flush(id: string, out: { pending: string; busy: boolean }): Promise<void> {
+    out.busy = true;
+    while (out.pending) {
+      const data = out.pending;
+      out.pending = "";
+      await this.api.terminalDo(id, "input", { data }).catch(() => undefined);
+    }
+    out.busy = false;
+    this.outbox.delete(id);
   }
   interrupt(id: string): void {
     void this.api.terminalDo(id, "interrupt").catch(() => undefined);
