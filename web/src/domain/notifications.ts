@@ -1,4 +1,5 @@
 /** Aggregated notifications (GET /api/notifications). */
+import { STATUS_TONE } from "../shared/ui/ds/tones.ts";
 import { t } from "../ui/i18n/index.ts";
 
 export type NotificationKind = "you" | "bad" | "ok";
@@ -77,7 +78,7 @@ export function bellBadge(data: NotificationsResponse | undefined): {
   dotOnly: boolean;
   tip: string;
 } {
-  if (!data) return { count: 0, color: "#f5a524", dotOnly: false, tip: t("ui.notifications") };
+  if (!data) return { count: 0, color: STATUS_TONE.you.dot, dotOnly: false, tip: t("ui.notifications") };
   const act = data.items.filter((n) => n.unread && n.kind !== "ok");
   const unread = data.unread;
   if (act.length) {
@@ -85,7 +86,7 @@ export function bellBadge(data: NotificationsResponse | undefined): {
     const n = act.length;
     return {
       count: n,
-      color: bad ? "#f87171" : "#f5a524",
+      color: bad ? STATUS_TONE.bad.dot : STATUS_TONE.you.dot,
       dotOnly: false,
       tip:
         n === 1
@@ -96,7 +97,7 @@ export function bellBadge(data: NotificationsResponse | undefined): {
   if (unread > 0) {
     return {
       count: 0,
-      color: "#c5cbe0",
+      color: STATUS_TONE.agent.dot,
       dotOnly: true,
       tip: t("ui.domain.notifications.bell.unreadCount", { unread }),
     };

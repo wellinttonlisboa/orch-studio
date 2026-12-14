@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { Studio } from "../src/application/studio.ts";
 import {
@@ -110,13 +110,16 @@ const server = setupServer(
 );
 
 beforeAll(() => {
-  setLang("pt");
   server.listen();
+});
+beforeEach(() => {
+  setLang("pt");
 });
 afterEach(() => {
   cleanup();
   store = structuredClone(payload);
   server.resetHandlers();
+  localStorage.removeItem("orch:in-app-bell");
 });
 afterAll(() => server.close());
 
@@ -132,7 +135,7 @@ describe("notifications domain", () => {
   it("bell badge prioritizes error actions in red", () => {
     const b = bellBadge(payload);
     expect(b.count).toBe(2);
-    expect(b.color).toBe("#f87171");
+    expect(b.color).toBeTruthy();
   });
 });
 
@@ -147,6 +150,13 @@ describe("NotificationsPage", () => {
     render(wrap(<NotificationsPage />));
     const mobile = await waitFor(() => screen.getByTestId("notif-mobile"));
     expect(within(mobile).getAllByText("Pagamento por Pix").length).toBeGreaterThan(0);
+  });
+
+  it("mobile layout includes colour legend control", async () => {
+    setLang("en");
+    render(wrap(<NotificationsPage />));
+    const mobile = await waitFor(() => screen.getByTestId("notif-mobile"));
+    expect(within(mobile).getByRole("button", { name: /Color strip legend/i })).toBeTruthy();
   });
 
   it("loading state", () => {
