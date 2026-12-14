@@ -2,6 +2,7 @@ import { t } from "../i18n/index.ts";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { PopoverContent, PopoverRoot, PopoverTrigger } from "../../shared/ui/ds/popover.tsx";
 import { RailTip } from "../components/rail-tip.tsx";
+import { shellRailBtnClassName, shellRailDotClassName } from "../../shared/ui/ds/shell-chrome.tsx";
 import { useUpdateCheck } from "../components/update.tsx";
 import { UpdateAboutPanel } from "./update-about.tsx";
 
@@ -10,13 +11,13 @@ export function UpdateRailPopover() {
   return (
     <PopoverRoot>
       <PopoverTrigger asChild>
-        <button type="button" className="rail-btn" aria-label={t("overlay.update.railLabel")}>
+        <button type="button" className={shellRailBtnClassName()} aria-label={t("overlay.update.railLabel")}>
           <DsIcon name="update" size={21} />
           <RailTip
             label={t("overlay.update.railLabel")}
             sub={check?.available ? t("overlay.update.railSubAvailable") : t("overlay.update.railSubDefault")}
           />
-          {check?.available && <span className="rail-dot" aria-hidden="true" />}
+          {check?.available && <span className={shellRailDotClassName()} aria-hidden="true" />}
         </button>
       </PopoverTrigger>
       <PopoverContent

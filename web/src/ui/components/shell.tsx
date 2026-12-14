@@ -19,6 +19,21 @@ import { TopActions } from "../../shared/ui/ds/top-actions.tsx";
 import { Button as DsButton } from "../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import { statusDotClassName, toolbarDividerClassName } from "../../shared/ui/ds/indicator.tsx";
+import {
+  shellRailBadgeClassName,
+  shellRailBtnClassName,
+  shellRailLogoClassName,
+  shellRailNavClassName,
+  shellRailSepClassName,
+  shellRailSpacerClassName,
+  shellStatusBarClassName,
+  shellStatusBarItemClassName,
+  shellStatusBarSepClassName,
+  shellStatusBarTermClassName,
+  shellStatusBarUpdateClassName,
+  shellTopbarClassName,
+  shellTopbarTabCloseClassName,
+} from "../../shared/ui/ds/shell-chrome.tsx";
 import { RailTip } from "./rail-tip.tsx";
 import { href, Link, navigate, routePid, type Route } from "../router/index.ts";
 import { OPEN_PROJECT_EVENT } from "../pages/Projects.tsx";
@@ -78,23 +93,18 @@ export function Rail({ route }: { route: Route }) {
   const { board } = useBoard(pid ?? undefined);
   const waiting = board.filter((c) => pendingDecision(c)).length; // the same count as "ui.needs.you" on Home
   const item = (to: string, label: string, icon: DsIconName, on: boolean, sub: string, badge?: number) => (
-    <Link
-      to={to}
-      className={`rail-btn shell-rail-mark ${on ? "on" : ""}`}
-      aria-label={label}
-      aria-current={on ? "page" : undefined}
-    >
+    <Link to={to} className={shellRailBtnClassName(on)} aria-label={label} aria-current={on ? "page" : undefined}>
       <DsIcon name={icon} size={21} />
       <RailTip label={label} sub={badge ? t("ui.decision.waiting.for.you.decisions.waiting", { n: badge }) : sub} />
-      {!!badge && <span className="rail-badge">{badge}</span>}
+      {!!badge && <span className={shellRailBadgeClassName()}>{badge}</span>}
     </Link>
   );
   return (
-    <nav className="rail" aria-label={t("ui.main.navigation")}>
-      <Link to={pid ? href.home(pid) : "/"} className={`rail-logo shell-rail-mark`} aria-label={t("ui.orch.studio")}>
+    <nav className={shellRailNavClassName()} aria-label={t("ui.main.navigation")}>
+      <Link to={pid ? href.home(pid) : "/"} className={shellRailLogoClassName()} aria-label={t("ui.orch.studio")}>
         <OrchMark size={36} />
       </Link>
-      <span className="rail-sep" aria-hidden="true" />
+      <span className={shellRailSepClassName()} aria-hidden="true" />
       {item("/", t("ui.projects"), "folder", route.name === "projects", t("ui.all.projects.on.this.machine"))}
       {pid &&
         item(
@@ -138,9 +148,9 @@ export function Rail({ route }: { route: Route }) {
           t("ui.adrs.rules.and.memories"),
         )}
       {pid && <NewRailButton pid={pid} on={route.name === "home" && route.newCard} />}
-      <span className="rail-sep" aria-hidden="true" />
+      <span className={shellRailSepClassName()} aria-hidden="true" />
       <TerminalRailButton on={route.name === "terminal"} />
-      <div className="rail-spacer" />
+      <div className={shellRailSpacerClassName()} />
       <UpdateRailPopover />
     </nav>
   );
@@ -157,7 +167,7 @@ function TerminalRailButton({ on }: { on: boolean }) {
   return (
     <Link
       to={href.terminal()}
-      className={`rail-btn ${on ? "on" : ""}`}
+      className={shellRailBtnClassName(on)}
       aria-label={t("ui.terminal")}
       aria-current={on ? "page" : undefined}
     >
@@ -166,7 +176,7 @@ function TerminalRailButton({ on }: { on: boolean }) {
         label={t("ui.terminal")}
         sub={open ? t("ui.open.shells.and.claude.code", { n: open }) : t("ui.shells.and.claude.code.in.tabs")}
       />
-      {running > 0 && <span className="rail-badge term-count">{running}</span>}
+      {running > 0 && <span className={shellRailBadgeClassName(true)}>{running}</span>}
     </Link>
   );
 }
@@ -210,7 +220,7 @@ export function TopBar({
               ? "var(--bad)"
               : "#71717a";
   return (
-    <header className="topbar shell-topbar">
+    <header className={shellTopbarClassName()}>
       <div className="shell-topbar-left">
         <Link to="/" className="inline-flex items-center gap-2.5" aria-label={t("ui.orch.studio.projects")}>
           <OrchMark size={36} />
@@ -221,32 +231,26 @@ export function TopBar({
             height={20}
           />
         </Link>
-        {project && <span className={toolbarDividerClassName("tb-div")} />}
+        {project && <span className={toolbarDividerClassName()} />}
         {project && <ProjectSwitcher project={project} />}
         {pid && (
           <>
-            <span className={toolbarDividerClassName("tb-div")} />
+            <span className={toolbarDividerClassName()} />
             <div className="tb-tabs flex min-w-0 items-center gap-1 overflow-hidden">
-              <Link
-                to={href.home(pid)}
-                className={`shell-topbar-tab tb-tab ${route.name === "home" ? "on tb-tab-on" : ""}`}
-              >
+              <Link to={href.home(pid)} className={`shell-topbar-tab ${route.name === "home" ? "on" : ""}`}>
                 <DsIcon name="home" size={14} />
-                <span className="tb-tab-t">{t("ui.home")}</span>
+                <span>{t("ui.home")}</span>
               </Link>
               {route.name === "sprints" && (
-                <Link
-                  to={href.sprints(pid)}
-                  className={`shell-topbar-tab tb-tab ${route.sprint ? "" : "on tb-tab-on"}`}
-                >
+                <Link to={href.sprints(pid)} className={`shell-topbar-tab ${route.sprint ? "" : "on"}`}>
                   <DsIcon name="flag" size={14} />
-                  <span className="tb-tab-t">{t("ui.sprints")}</span>
+                  <span>{t("ui.sprints")}</span>
                 </Link>
               )}
               {route.name === "sprints" && route.sprint && (
-                <span className="shell-topbar-tab tb-tab on tb-tab-on">
+                <span className="shell-topbar-tab on">
                   <DsIcon name="flag" size={14} />
-                  <span className="tb-tab-t">{t("ui.sprint.3", { id: route.sprint })}</span>
+                  <span>{t("ui.sprint.3", { id: route.sprint })}</span>
                 </span>
               )}
               {tabs.map((id) => {
@@ -254,22 +258,14 @@ export function TopBar({
                 const on =
                   (route.name === "card" || route.name === "review" || route.name === "live") && route.card === id;
                 return (
-                  <span
-                    key={id}
-                    className={`shell-topbar-tab tb-tab flex flex-wrap items-center gap-2.5 ${on ? "on tb-tab-on" : ""}`}
-                  >
-                    <Link to={href.card(pid, id)} className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
+                  <span key={id} className={`shell-topbar-tab flex flex-wrap items-center gap-2 ${on ? "on" : ""}`}>
+                    <Link to={href.card(pid, id)} className="flex flex-wrap items-center gap-2">
                       <span className={statusDotClassName()} style={{ background: color(card) }} />
-                      <span className="font-mono" style={{ fontSize: 12 }}>
-                        {id}
-                      </span>
-                      {card && (
-                        <span className="tb-tab-t max-w-[130px] overflow-hidden text-ellipsis">{card.title}</span>
-                      )}
+                      <span className="font-mono text-xs">{id}</span>
+                      {card && <span className="max-w-[130px] overflow-hidden text-ellipsis">{card.title}</span>}
                     </Link>
                     <button
-                      className="tab-x btn ghost"
-                      style={{ height: 16, padding: 0, border: 0 }}
+                      className={shellTopbarTabCloseClassName()}
                       aria-label={t("ui.close.2", { id })}
                       onClick={() => {
                         closeTab(id);
@@ -285,21 +281,16 @@ export function TopBar({
           </>
         )}
       </div>
-      <div className="shell-topbar-center tb-c">
-        <button
-          type="button"
-          className="shell-topbar-search tb-search"
-          onClick={onPalette}
-          aria-label={t("ui.search.k")}
-        >
+      <div className="shell-topbar-center">
+        <button type="button" className="shell-topbar-search" onClick={onPalette} aria-label={t("ui.search.k")}>
           <DsIcon name="search" size={16} />
-          <span className="shell-topbar-search-text tb-search-t">
+          <span className="shell-topbar-search-text">
             {project ? t("ui.search.card.file.or.action") : t("ui.search.project.card.or.action")}
           </span>
-          <Kbd className="shell-topbar-kbd tb-kbd ml-auto">{t("ui.k.2")}</Kbd>
+          <Kbd className="shell-topbar-kbd ml-auto">{t("ui.k.2")}</Kbd>
         </button>
       </div>
-      <div className="shell-topbar-right tb-r">
+      <div className="shell-topbar-right">
         {route.name === "projects" && (
           <DsButton
             variant="primary"
@@ -352,12 +343,14 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
     const agents = summaries.reduce((n, x) => n + x.agents, 0);
     const you = summaries.reduce((n, x) => n + x.waiting, 0);
     return (
-      <footer className="statusbar" aria-label={t("ui.status.bar")}>
+      <footer className={shellStatusBarClassName()} aria-label={t("ui.status.bar")}>
         <Separated>
-          <span className="sb-item">
-            <b>{t(projects.length === 1 ? "ui.project.2" : "ui.projects.2", { n: projects.length })}</b>
+          <span className={shellStatusBarItemClassName()}>
+            <b className="font-semibold text-text">
+              {t(projects.length === 1 ? "ui.project.2" : "ui.projects.2", { n: projects.length })}
+            </b>
           </span>
-          <span className={`sb-item ${agents ? "text-agent-ink" : ""}`}>
+          <span className={shellStatusBarItemClassName(agents ? "agent" : undefined)}>
             <span
               className={statusDotClassName(
                 agents ? "bg-agent shadow-[0_0_8px_var(--color-agent)]" : "bg-[#4d5778]",
@@ -367,7 +360,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
             {agents ? t("ui.agent.working.agents.working", { n: agents }) : t("ui.no.agent.running")}
           </span>
           {you > 0 && (
-            <span className="sb-item you">
+            <span className={shellStatusBarItemClassName("you")}>
               <span className={statusDotClassName("bg-you")} />
               {t("ui.decision.waiting.for.you.decisions.waiting", { n: you })}
             </span>
@@ -375,7 +368,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
         </Separated>
         <span className="ml-auto" />
         {update?.available && (
-          <button type="button" className="sb-item sb-btn sb-update" onClick={onAbout}>
+          <button type="button" className={shellStatusBarUpdateClassName()} onClick={onAbout}>
             {t("ui.new.orch.version.2")}
           </button>
         )}
@@ -383,11 +376,14 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
     );
   }
   return (
-    <footer className="statusbar" aria-label={t("ui.status.bar")}>
+    <footer className={shellStatusBarClassName()} aria-label={t("ui.status.bar")}>
       <Separated>
         {pid && ( // the live connection is per project: on Projects there is none to show
           <span
-            className={`sb-item ${connected ? "text-ok-ink" : "off"}`}
+            className={shellStatusBarItemClassName(
+              connected ? undefined : "off",
+              connected ? "text-ok-ink" : undefined,
+            )}
             title={connected ? t("ui.receiving.live.updates") : t("ui.no.live.connection")}
           >
             <span className={statusDotClassName(connected ? "bg-ok" : "bg-[#4d5778]", Boolean(connected))} />
@@ -395,13 +391,13 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
           </span>
         )}
         {project?.branch && (
-          <span className="sb-item" title={project.path}>
+          <span className={shellStatusBarItemClassName()} title={project.path}>
             <Icon name="branch" size={12} />
             {project.branch}
           </span>
         )}
         {pid && stopped && (
-          <span className="sb-item bad">
+          <span className={shellStatusBarItemClassName("bad")}>
             <Icon name="lock" size={12} />
             {t("ui.orch.stopped")}
           </span>
@@ -410,7 +406,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
           !stopped &&
           (working.length ? (
             <Link
-              className="sb-item agent"
+              className={shellStatusBarItemClassName("agent")}
               to={href.live(pid, working[0]!.id)}
               title={working.map((c) => c.id).join(", ")}
             >
@@ -418,16 +414,16 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
               {t("ui.agent.working.agents.working", { n: working.length })}
             </Link>
           ) : (
-            <span className="sb-item">{t("ui.no.agent.running")}</span>
+            <span className={shellStatusBarItemClassName()}>{t("ui.no.agent.running")}</span>
           ))}
         {pid && waiting.length > 0 && (
-          <Link className="sb-item you" to={href.home(pid)}>
+          <Link className={shellStatusBarItemClassName("you")} to={href.home(pid)}>
             <Icon name="question" size={12} />
             {t("ui.card.waits.for.you.cards.wait", { n: waiting.length })}
           </Link>
         )}
         {pid && blocked.length > 0 && (
-          <Link className="sb-item bad" to={href.card(pid, blocked[0]!.id)}>
+          <Link className={shellStatusBarItemClassName("bad")} to={href.card(pid, blocked[0]!.id)}>
             <Icon name="alert" size={12} />
             {t("ui.blocked.blocked", { n: blocked.length })}
           </Link>
@@ -436,7 +432,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
       <span className="ml-auto" />
       <TerminalsItem />
       {update?.available && (
-        <button type="button" className="sb-item sb-btn sb-update" onClick={onAbout}>
+        <button type="button" className={shellStatusBarUpdateClassName()} onClick={onAbout}>
           {t("ui.new.orch.version.2")}
         </button>
       )}
@@ -451,7 +447,7 @@ function Separated({ children }: { children: ReactNode }) {
     <>
       {items.map((item, i) => (
         <Fragment key={i}>
-          {i > 0 && <span className="sb-sep" aria-hidden="true" />}
+          {i > 0 && <span className={shellStatusBarSepClassName()} aria-hidden="true" />}
           {item}
         </Fragment>
       ))}
@@ -463,7 +459,7 @@ function TerminalsItem() {
   const n = useTerminals().count();
   if (!n) return null;
   return (
-    <Link className="sb-item sb-term" to={href.terminal()}>
+    <Link className={shellStatusBarTermClassName()} to={href.terminal()}>
       <Icon name="terminal" size={13} />
       {t(n === 1 ? "ui.1.terminal" : "ui.terminals", { n })}
     </Link>

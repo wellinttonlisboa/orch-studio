@@ -1,9 +1,15 @@
-// The hint beside a button of the side bar: what the shortcut opens, in a word and a line.
+import {
+  shellRailTipClassName,
+  shellRailTipSubClassName,
+  shellRailTipTitleClassName,
+} from "../../shared/ui/ds/shell-chrome.tsx";
+
+/** Tooltip shown beside a rail icon on hover or keyboard focus. */
 export function RailTip({ label, sub }: { label: string; sub?: string }) {
   return (
-    <span className="rail-tip" role="tooltip">
-      <b>{label}</b>
-      {sub && <span>{sub}</span>}
+    <span className={shellRailTipClassName()} role="tooltip">
+      <b className={shellRailTipTitleClassName()}>{label}</b>
+      {sub && <span className={shellRailTipSubClassName()}>{sub}</span>}
     </span>
   );
 }

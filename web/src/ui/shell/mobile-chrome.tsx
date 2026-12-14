@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { pendingDecision } from "../../domain/card.ts";
 import { initials } from "../../domain/profile.ts";
 import type { Project } from "../../domain/project.ts";
+import { shellContentClassName } from "../../shared/ui/ds/shell-chrome.tsx";
 import { StatusChip } from "../../shared/ui/ds/status-chip.tsx";
 import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
 import { useAttention, useBoard, useProfile, useProjects } from "../context.tsx";
@@ -296,10 +297,7 @@ export function MobileContentChrome({ children, route }: { children: ReactNode; 
   const showTabs = !isMobileDetailRoute(route);
   return (
     <main
-      className={[
-        "content min-h-0 flex-1 overflow-auto",
-        showTabs ? "max-md:pb-[calc(72px+env(safe-area-inset-bottom))]" : "",
-      ].join(" ")}
+      className={shellContentClassName(showTabs ? "max-md:pb-[calc(72px+env(safe-area-inset-bottom))]" : undefined)}
     >
       {children}
     </main>
