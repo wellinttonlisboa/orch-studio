@@ -3,6 +3,7 @@ import { CODE_THEMES, prefs, usePrefs, type CodeTheme } from "../../prefs.ts";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { SettingsRow } from "../../../shared/ui/ds/settings-row.tsx";
 import { CodeThemePreview } from "./code-theme-preview.tsx";
+import { SettingsPairingRow } from "../../pairing/SettingsPairingRow.tsx";
 
 export function SettingsInterfaceSection() {
   const { lang, codeTheme } = usePrefs();
@@ -39,6 +40,8 @@ export function SettingsInterfaceSection() {
       </SettingsRow>
 
       <CodeThemePreview theme={codeTheme} />
+
+      <SettingsPairingRow />
     </>
   );
 }

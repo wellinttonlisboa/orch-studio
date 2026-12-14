@@ -44,6 +44,7 @@ import {
 } from "./shell/mobile-chrome.tsx";
 import { MoreMobilePage } from "./shell/MoreMobilePage.tsx";
 import { PwaChrome } from "../pwa/PwaChrome.tsx";
+import { PairingDialog } from "./pairing/PairingDialog.tsx";
 
 export function StudioApp() {
   const route = useRoute();
@@ -72,6 +73,8 @@ export function StudioApp() {
   const closePalette = useChromeStore((s) => s.closePalette);
   const togglePalette = useChromeStore((s) => s.togglePalette);
   const setNotificationsOpen = useChromeStore((s) => s.setNotificationsOpen);
+  const pairingOpen = useChromeStore((s) => s.pairingOpen);
+  const closePairing = useChromeStore((s) => s.closePairing);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -238,6 +241,7 @@ export function StudioApp() {
       )}
       {settings && <SettingsDialog pid={project?.id ?? null} section={settings} onClose={closeSettings} />}
       {about && <AboutDialog onClose={closeAbout} />}
+      {pairingOpen && <PairingDialog onClose={closePairing} />}
       <ToastStack />
       <HintLayer />
       <PwaChrome />

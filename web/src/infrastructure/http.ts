@@ -10,7 +10,22 @@ import {
   type StudioApi,
 } from "../application/ports.ts";
 import * as schema from "./schemas.ts";
+import { pairingClaimSchema, pairingStartSchema } from "./device-pairing-schemas.ts";
 import type { KnowledgeAction } from "../domain/knowledge.ts";
+
+const DEVICE_PAIRED_KEY = "orch-device-paired";
+
+export function markDevicePaired(): void {
+  localStorage.setItem(DEVICE_PAIRED_KEY, "1");
+}
+
+export function clearDevicePaired(): void {
+  localStorage.removeItem(DEVICE_PAIRED_KEY);
+}
+
+export function hadDeviceSession(): boolean {
+  return localStorage.getItem(DEVICE_PAIRED_KEY) === "1";
+}
 
 const TOKEN_KEY = "orch-studio-token";
 
@@ -31,13 +46,30 @@ export class TokenStore {
   }
 }
 
+export type HttpAuthMode = "studio" | "device";
+
 export class HttpStudioApi implements StudioApi {
   /** `language` tells the server which language the developer reads, so a run started from here narrates in it. */
   constructor(
-    private readonly token: string,
+    private readonly token: string | null,
     private readonly base = "",
     private readonly language: () => string = () => "",
+    private readonly auth: HttpAuthMode = token ? "studio" : "device",
   ) {}
+
+  /** Remote phones: cookie session without a studio token. */
+  static async probeSession(language: () => string, token?: string | null): Promise<"ok" | "forbidden" | "error"> {
+    const headers: Record<string, string> = { "X-Orch-Lang": language() };
+    if (token) headers["X-Orch-Token"] = token;
+    try {
+      const response = await fetch("/api/session", { headers, credentials: "include" });
+      if (response.ok) return "ok";
+      if (response.status === 403) return "forbidden";
+      return "error";
+    } catch {
+      return "error";
+    }
+  }
 
   private async request<T extends z.ZodTypeAny>(
     method: string,
@@ -45,13 +77,15 @@ export class HttpStudioApi implements StudioApi {
     parse: T | null,
     body?: unknown,
   ): Promise<z.output<T>> {
+    const headers: Record<string, string> = {
+      "X-Orch-Lang": this.language(),
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+    };
+    if (this.auth === "studio" && this.token) headers["X-Orch-Token"] = this.token;
     const response = await fetch(this.base + path, {
       method,
-      headers: {
-        "X-Orch-Token": this.token,
-        "X-Orch-Lang": this.language(),
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
+      headers,
+      credentials: "include",
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data: unknown = await response.json().catch(() => null);
@@ -60,7 +94,7 @@ export class HttpStudioApi implements StudioApi {
         error?: string | { code: string; params?: Record<string, string | number> };
         detail?: string[];
       };
-      if (response.status === 403) TokenStore.forget();
+      if (response.status === 403 && this.token) TokenStore.forget();
       let code: string | undefined;
       let params: Record<string, string | number> = {};
       let message = `HTTP ${response.status}`;
@@ -79,6 +113,14 @@ export class HttpStudioApi implements StudioApi {
 
   private p(pid: string) {
     return `/api/projects/${encodeURIComponent(pid)}`;
+  }
+
+  pairingStart(body: { publicHost?: string } = {}) {
+    return this.request("POST", "/api/pairing/start", pairingStartSchema, body);
+  }
+
+  pairingClaim(body: { pairingId: string; code: string; label?: string }) {
+    return this.request("POST", "/api/pairing/claim", pairingClaimSchema, body);
   }
 
   projects() {
