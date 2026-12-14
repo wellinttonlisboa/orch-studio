@@ -233,7 +233,9 @@ class StudioSourceTest(unittest.TestCase):
 
 class NotesTest(unittest.TestCase):
     def test_a_commit_subject_reads_as_its_title(self):
-        self.assertEqual("Fix double splash on desktop app launch", updates.summary("Fix double splash on desktop app launch (#89)"))
+        self.assertEqual(
+            "Fix double splash on desktop app launch", updates.summary("Fix double splash on desktop app launch (#89)")
+        )
         self.assertEqual("I18n, push prefs", updates.summary("fix(home): i18n, push prefs (#86)"))
         self.assertEqual("Mobile projects page", updates.summary("feat(home)!: mobile projects page"))
         self.assertEqual(
