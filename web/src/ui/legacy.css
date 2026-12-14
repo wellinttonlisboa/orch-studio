@@ -853,21 +853,6 @@ a.journey-pill:hover {
   gap: 8px;
   min-height: 32px;
 }
-.cov-row {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-}
-.cov-text {
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-  flex: 1;
-}
 .chip.cov {
   height: 20px;
   font-size: 10.5px;
@@ -1078,209 +1063,6 @@ a.journey-pill:hover {
   color: var(--faint);
 }
 
-/* ---------------------------------------------------------------- rail: one look for every document block */
-.tl {
-  display: flex;
-  flex-direction: column;
-  padding-top: 4px;
-}
-.tl-item {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  column-gap: 14px;
-}
-.tl-mark-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.tl-item:not(:last-child) .tl-mark-col::after {
-  content: "";
-  flex: 1;
-  width: 1.5px;
-  margin: 4px 0;
-  background: var(--line-2);
-}
-.tl-mark {
-  width: 22px;
-  height: 22px;
-  border-radius: 11px;
-  border: 1.5px solid #3a4468;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--bg);
-  flex: none;
-}
-.tl-mark.done {
-  background: var(--text-2);
-  border-color: var(--text-2);
-  color: var(--bg);
-}
-.tl-mark.you {
-  border-color: var(--you);
-  color: var(--you-ink);
-}
-.tl-mark.unchecked {
-  border-style: dashed;
-  border-color: #4d5778;
-  background: transparent;
-}
-.tl-mark.bad {
-  border-color: var(--bad);
-  color: var(--bad-ink);
-}
-.tl-mark.k-criterion {
-  border-color: #2f6b49;
-  color: var(--ok-ink);
-}
-.tl-mark.k-task {
-  border-color: #2c4a7a;
-  color: #93c5fd;
-}
-.tl-mark.k-test {
-  border-color: #1f5f68;
-  color: #67e8f9;
-}
-.tl-mark.k-decision {
-  border-color: #3d3f86;
-  color: #a5b4fc;
-}
-.tl-mark.k-rule {
-  border-color: #6b4a22;
-  color: #fdba74;
-}
-.tl-mark.k-deviation {
-  border-color: #6b4a22;
-  color: #fdba74;
-}
-.tl-mark.k-finding {
-  border-color: var(--bad-line);
-  color: var(--bad-ink);
-}
-.tl-card {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-  padding: 12px 14px;
-  margin-bottom: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.3s;
-}
-.tl-card:hover {
-  border-color: var(--line-2);
-}
-.tl-card.flash {
-  box-shadow: 0 0 0 2px #60a5fa66;
-  border-color: #60a5fa;
-}
-.tl-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 11.5px;
-  color: var(--faint);
-}
-.tl-id {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-2);
-  letter-spacing: 0.02em;
-}
-.tl-title {
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--text);
-}
-.tl-title p {
-  margin: 0;
-}
-.tl-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  align-items: center;
-  padding-top: 2px;
-}
-/* trace id chips: a color per kind, the id itself always written */
-.ref-group,
-.cov-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-.ref-label {
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--faint);
-  margin-right: 2px;
-}
-.ref-chip {
-  font-size: 10.5px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  border: 1px solid #262f52;
-  background: #131a33;
-  color: var(--muted);
-  text-decoration: none;
-  white-space: nowrap;
-  line-height: 1.4;
-}
-.ref-chip.link {
-  cursor: pointer;
-}
-.ref-chip.link:hover {
-  filter: brightness(1.25);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.ref-chip.k-criterion {
-  background: #0f1f17;
-  border-color: #1d3a2b;
-  color: var(--ok-ink);
-}
-.ref-chip.k-task {
-  background: #0f1726;
-  border-color: #1e3354;
-  color: #93c5fd;
-}
-.ref-chip.k-test {
-  background: #0b1d21;
-  border-color: #164049;
-  color: #67e8f9;
-}
-.ref-chip.k-decision {
-  background: #14152b;
-  border-color: #2c2e63;
-  color: #a5b4fc;
-}
-.ref-chip.k-rule,
-.ref-chip.k-deviation {
-  background: #1c140b;
-  border-color: #4a3418;
-  color: #fdba74;
-}
-.ref-chip.k-prompt {
-  background: var(--raised);
-  border-color: #34343b;
-  color: var(--text-2);
-}
-.ref-chip.k-finding {
-  background: var(--bad-bg);
-  border-color: var(--bad-line);
-  color: var(--bad-ink);
-}
 .chip.level-unit {
   background: #0f1726;
   border-color: #1e3354;
@@ -1295,24 +1077,6 @@ a.journey-pill:hover {
   background: #0b1d21;
   border-color: #164049;
   color: #67e8f9;
-}
-
-/* coverage */
-.cov-row {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.cov-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-left: 2px;
-}
-.cov-group .ref-label {
-  width: 44px;
 }
 
 /* a criterion's gist that opens into the whole scenario */
@@ -1442,34 +1206,6 @@ a.metric.link:hover {
   background: var(--line-2);
   color: var(--text);
 }
-.tl-mark.k-note {
-  border-color: #3a4468;
-  color: var(--faint);
-}
-.tl-prose {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--text);
-}
-.tl-prose p {
-  margin: 0 0 8px;
-}
-.tl-prose p:last-child {
-  margin-bottom: 0;
-}
-.rich .ref-chip {
-  display: inline-block;
-  margin: 0 1px;
-  vertical-align: 1px;
-}
-.rich .ref-chip.link {
-  cursor: pointer;
-}
-.rich .ref-chip.link:hover {
-  filter: brightness(1.25);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
 .rich .file-link {
   cursor: pointer;
 }
@@ -1529,18 +1265,6 @@ a.metric.link:hover {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 70%, transparent);
   mask-image: linear-gradient(#000 70%, transparent);
-}
-.kb-body .tl-prose h1,
-.kb-body .tl-prose h2 {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--faint);
-  margin: 12px 0 4px;
-}
-.kb-body .tl-prose h1:first-child,
-.kb-body .tl-prose h2:first-child {
-  margin-top: 0;
 }
 a.chip.adr.link {
   display: inline-flex;

@@ -29,6 +29,12 @@ import {
   grid4ClassName,
 } from "../../shared/ui/ds/layout.tsx";
 import {
+  coverageGroupClassName,
+  coverageGroupsClassName,
+  coverageRowClassName,
+  refLabelClassName,
+} from "../../shared/ui/ds/block-rail.tsx";
+import {
   cardClassName,
   verdictCtaLinkClassName,
   verdictHeroClassName,
@@ -321,25 +327,22 @@ function Coverage({ card }: { card: CardDetail }) {
         {t("ui.each.acceptance.criterion.needs.a.task")}
       </span>
       {rows.map(({ c, tasks, tests }) => (
-        <div key={c.id} className="cov-row">
-          <div
-            className="flex flex-wrap items-center gap-2.5"
-            style={{ gap: 8, alignItems: "flex-start", flexWrap: "nowrap" }}
-          >
+        <div key={c.id} className={coverageRowClassName()}>
+          <div className="flex min-w-0 flex-nowrap items-start gap-2">
             <RefChip id={c.id} />
             <CriterionGist id={c.id} text={c.text} gist={criterionGist(c.text)} />
           </div>
-          <div className="cov-groups">
-            <span className="cov-group">
-              <span className="ref-label">{t("ui.tasks.2")}</span>
+          <div className={coverageGroupsClassName()}>
+            <span className={coverageGroupClassName()}>
+              <span className={refLabelClassName()}>{t("ui.tasks.2")}</span>
               {tasks.length ? (
                 tasks.map((t) => <RefChip key={t} id={t} />)
               ) : (
                 <span className="chip cov you">{t("ui.no.task.2")}</span>
               )}
             </span>
-            <span className="cov-group">
-              <span className="ref-label">{t("ui.tests.2")}</span>
+            <span className={coverageGroupClassName()}>
+              <span className={refLabelClassName()}>{t("ui.tests.2")}</span>
               {tests.length ? (
                 tests.map((t) => <RefChip key={t} id={t} />)
               ) : (

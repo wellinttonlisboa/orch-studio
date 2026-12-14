@@ -59,6 +59,27 @@ export {
   type StatusBarItemTone,
 } from "./shell-chrome.tsx";
 export {
+  BLOCK_RAIL_CARD_FLASH,
+  blockRailCardClassName,
+  blockRailClassName,
+  blockRailFootClassName,
+  blockRailHeadClassName,
+  blockRailIdClassName,
+  blockRailItemClassName,
+  blockRailMarkClassName,
+  blockRailMarkColClassName,
+  blockRailProseClassName,
+  blockRailTitleClassName,
+  coverageGroupClassName,
+  coverageGroupsClassName,
+  coverageRowClassName,
+  refChipClassName,
+  refGroupClassName,
+  refLabelClassName,
+  type RefChipKind,
+  type TlMarkTone,
+} from "./block-rail.tsx";
+export {
   boardColumnClassName,
   boardColumnHeadClassName,
   stepBarClassName,
