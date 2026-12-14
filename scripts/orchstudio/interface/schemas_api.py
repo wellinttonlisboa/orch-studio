@@ -123,3 +123,72 @@ class ProjectSummaryExtra(BaseModel):
     lastActivityAt: str = ""
     live: LiveActivity | None = None
     doctorPending: int = 0
+
+
+class OkResponse(BaseModel):
+    ok: bool = True
+
+
+class PairingQrOut(BaseModel):
+    v: int = Field(description="QR payload format version")
+    pairingId: str
+    host: str = Field(description="Host the phone should use to reach this orch serve instance")
+    port: int
+
+
+class PairingStartBody(BaseModel):
+    publicHost: str | None = Field(default=None, description="LAN hostname or IP advertised to the phone")
+    host: str | None = Field(default=None, description="Alias for publicHost")
+
+
+class PairingStartOut(BaseModel):
+    pairingId: str
+    code: str = Field(description="Six-digit pairing code shown on the Mac")
+    expiresAt: str
+    qr: PairingQrOut
+
+
+class PairingClaimBody(BaseModel):
+    pairingId: str
+    code: str = Field(description="Six-digit code from the Mac pairing screen")
+    label: str = Field(default="", description="Optional device name (e.g. phone model)")
+
+
+class DeviceOut(BaseModel):
+    id: str
+    label: str
+    createdAt: str
+    expiresAt: str
+    lastSeenAt: str
+    revoked: bool
+
+
+class PairingClaimOut(BaseModel):
+    device: DeviceOut
+
+
+class DevicesListOut(BaseModel):
+    devices: list[DeviceOut]
+
+
+class DeviceRevokeBody(BaseModel):
+    deviceId: str
+
+
+class VapidPublicOut(BaseModel):
+    publicKey: str = Field(description="URL-safe base64 VAPID public key for PushManager.subscribe")
+    subject: str = Field(description="VAPID subject (mailto: or https:) stored with the key")
+
+
+class PushSubscriptionKeysBody(BaseModel):
+    p256dh: str
+    auth: str
+
+
+class PushSubscribeBody(BaseModel):
+    endpoint: str
+    keys: PushSubscriptionKeysBody
+
+
+class PushUnsubscribeBody(BaseModel):
+    endpoint: str

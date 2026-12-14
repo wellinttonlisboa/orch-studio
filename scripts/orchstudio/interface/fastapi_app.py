@@ -20,12 +20,22 @@ from .device_auth import COOKIE_NAME, SESSION_SECONDS
 from .schemas_api import (
     AttentionResponse,
     CommandPaletteResponse,
+    DeviceRevokeBody,
+    DevicesListOut,
     LiveFeedOut,
     LocateResponse,
     NotificationsReadBody,
     NotificationsResponse,
+    OkResponse,
+    PairingClaimBody,
+    PairingClaimOut,
+    PairingStartBody,
+    PairingStartOut,
+    PushSubscribeBody,
+    PushUnsubscribeBody,
     RelocateBody,
     SessionOut,
+    VapidPublicOut,
 )
 from .server import WEB_DIR, Studio
 
@@ -190,6 +200,95 @@ def create_app(studio: Studio) -> FastAPI:
                 await asyncio.sleep(0.5)
 
         return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
+
+    @app.post(
+        "/api/pairing/start",
+        response_model=PairingStartOut,
+        tags=["devices"],
+        summary="Start device pairing (local session only)",
+    )
+    async def api_pairing_start(body: PairingStartBody, request: Request):
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, "/api/pairing/start", body.model_dump(exclude_none=True), ""),
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/pairing/claim",
+        response_model=PairingClaimOut,
+        tags=["devices"],
+        summary="Claim pairing with code (sets device session cookie)",
+        responses={
+            200: {
+                "description": "Pairing succeeded; response sets HttpOnly `orch_device` cookie for remote API access",
+            }
+        },
+    )
+    async def api_pairing_claim(body: PairingClaimBody, request: Request):
+        status, data = guarded(studio, lambda: dispatch_post(studio, "/api/pairing/claim", body.model_dump(), ""))
+        if isinstance(data, dict) and "_deviceToken" in data:
+            return _json_device_cookie(data, status, request)
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/devices",
+        response_model=DevicesListOut,
+        tags=["devices"],
+        summary="List paired devices",
+    )
+    async def api_devices_list(request: Request):
+        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/devices", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/devices/revoke",
+        response_model=OkResponse,
+        tags=["devices"],
+        summary="Revoke a paired device",
+    )
+    async def api_devices_revoke(body: DeviceRevokeBody, request: Request):
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, "/api/devices/revoke", body.model_dump(), ""),
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/push/vapid-public",
+        response_model=VapidPublicOut,
+        tags=["push"],
+        summary="VAPID public key (no auth)",
+    )
+    async def api_push_vapid_public(request: Request):
+        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/push/vapid-public", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/push/subscribe",
+        response_model=OkResponse,
+        tags=["push"],
+        summary="Register Web Push subscription for current device",
+    )
+    async def api_push_subscribe(body: PushSubscribeBody, request: Request):
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, "/api/push/subscribe", body.model_dump(), ""),
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/push/unsubscribe",
+        response_model=OkResponse,
+        tags=["push"],
+        summary="Remove Web Push subscription for current device",
+    )
+    async def api_push_unsubscribe(body: PushUnsubscribeBody, request: Request):
+        status, data = guarded(
+            studio,
+            lambda: dispatch_post(studio, "/api/push/unsubscribe", body.model_dump(), ""),
+        )
+        return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/{path:path}")
     async def api_get(path: str, request: Request):

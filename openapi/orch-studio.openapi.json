@@ -311,6 +311,253 @@
         }
       }
     },
+    "/api/pairing/start": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Start device pairing (local session only)",
+        "operationId": "api_pairing_start_api_pairing_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairingStartBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingStartOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pairing/claim": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Claim pairing with code (sets device session cookie)",
+        "operationId": "api_pairing_claim_api_pairing_claim_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairingClaimBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Pairing succeeded; response sets HttpOnly `orch_device` cookie for remote API access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingClaimOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/devices": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "List paired devices",
+        "operationId": "api_devices_list_api_devices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicesListOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/devices/revoke": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Revoke a paired device",
+        "operationId": "api_devices_revoke_api_devices_revoke_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRevokeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push/vapid-public": {
+      "get": {
+        "tags": [
+          "push"
+        ],
+        "summary": "VAPID public key (no auth)",
+        "operationId": "api_push_vapid_public_api_push_vapid_public_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VapidPublicOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push/subscribe": {
+      "post": {
+        "tags": [
+          "push"
+        ],
+        "summary": "Register Web Push subscription for current device",
+        "operationId": "api_push_subscribe_api_push_subscribe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscribeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push/unsubscribe": {
+      "post": {
+        "tags": [
+          "push"
+        ],
+        "summary": "Remove Web Push subscription for current device",
+        "operationId": "api_push_unsubscribe_api_push_unsubscribe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushUnsubscribeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/{path}": {
       "get": {
         "summary": "Api Get",
@@ -627,6 +874,73 @@
         ],
         "title": "CommandPaletteResponse"
       },
+      "DeviceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "createdAt": {
+            "type": "string",
+            "title": "Createdat"
+          },
+          "expiresAt": {
+            "type": "string",
+            "title": "Expiresat"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "title": "Lastseenat"
+          },
+          "revoked": {
+            "type": "boolean",
+            "title": "Revoked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "createdAt",
+          "expiresAt",
+          "lastSeenAt",
+          "revoked"
+        ],
+        "title": "DeviceOut"
+      },
+      "DeviceRevokeBody": {
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "title": "Deviceid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deviceId"
+        ],
+        "title": "DeviceRevokeBody"
+      },
+      "DevicesListOut": {
+        "properties": {
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceOut"
+            },
+            "type": "array",
+            "title": "Devices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "devices"
+        ],
+        "title": "DevicesListOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -847,6 +1161,190 @@
         ],
         "title": "NotificationsResponse"
       },
+      "OkResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "OkResponse"
+      },
+      "PairingClaimBody": {
+        "properties": {
+          "pairingId": {
+            "type": "string",
+            "title": "Pairingid"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Six-digit code from the Mac pairing screen"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Optional device name (e.g. phone model)",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "pairingId",
+          "code"
+        ],
+        "title": "PairingClaimBody"
+      },
+      "PairingClaimOut": {
+        "properties": {
+          "device": {
+            "$ref": "#/components/schemas/DeviceOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device"
+        ],
+        "title": "PairingClaimOut"
+      },
+      "PairingQrOut": {
+        "properties": {
+          "v": {
+            "type": "integer",
+            "title": "V",
+            "description": "QR payload format version"
+          },
+          "pairingId": {
+            "type": "string",
+            "title": "Pairingid"
+          },
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "Host the phone should use to reach this orch serve instance"
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port"
+          }
+        },
+        "type": "object",
+        "required": [
+          "v",
+          "pairingId",
+          "host",
+          "port"
+        ],
+        "title": "PairingQrOut"
+      },
+      "PairingStartBody": {
+        "properties": {
+          "publicHost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publichost",
+            "description": "LAN hostname or IP advertised to the phone"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host",
+            "description": "Alias for publicHost"
+          }
+        },
+        "type": "object",
+        "title": "PairingStartBody"
+      },
+      "PairingStartOut": {
+        "properties": {
+          "pairingId": {
+            "type": "string",
+            "title": "Pairingid"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Six-digit pairing code shown on the Mac"
+          },
+          "expiresAt": {
+            "type": "string",
+            "title": "Expiresat"
+          },
+          "qr": {
+            "$ref": "#/components/schemas/PairingQrOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pairingId",
+          "code",
+          "expiresAt",
+          "qr"
+        ],
+        "title": "PairingStartOut"
+      },
+      "PushSubscribeBody": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "title": "Endpoint"
+          },
+          "keys": {
+            "$ref": "#/components/schemas/PushSubscriptionKeysBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint",
+          "keys"
+        ],
+        "title": "PushSubscribeBody"
+      },
+      "PushSubscriptionKeysBody": {
+        "properties": {
+          "p256dh": {
+            "type": "string",
+            "title": "P256Dh"
+          },
+          "auth": {
+            "type": "string",
+            "title": "Auth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "p256dh",
+          "auth"
+        ],
+        "title": "PushSubscriptionKeysBody"
+      },
+      "PushUnsubscribeBody": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "title": "Endpoint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint"
+        ],
+        "title": "PushUnsubscribeBody"
+      },
       "RelocateBody": {
         "properties": {
           "path": {
@@ -923,6 +1421,26 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VapidPublicOut": {
+        "properties": {
+          "publicKey": {
+            "type": "string",
+            "title": "Publickey",
+            "description": "URL-safe base64 VAPID public key for PushManager.subscribe"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject",
+            "description": "VAPID subject (mailto: or https:) stored with the key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "publicKey",
+          "subject"
+        ],
+        "title": "VapidPublicOut"
       }
     }
   }

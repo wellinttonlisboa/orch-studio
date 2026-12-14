@@ -110,6 +110,57 @@ const LiveFeedOut = z
   })
   .partial()
   .passthrough();
+const PairingStartBody = z
+  .object({
+    publicHost: z.union([z.string(), z.null()]),
+    host: z.union([z.string(), z.null()]),
+  })
+  .partial()
+  .passthrough();
+const PairingQrOut = z
+  .object({
+    v: z.number().int(),
+    pairingId: z.string(),
+    host: z.string(),
+    port: z.number().int(),
+  })
+  .passthrough();
+const PairingStartOut = z
+  .object({
+    pairingId: z.string(),
+    code: z.string(),
+    expiresAt: z.string(),
+    qr: PairingQrOut,
+  })
+  .passthrough();
+const PairingClaimBody = z
+  .object({
+    pairingId: z.string(),
+    code: z.string(),
+    label: z.string().optional().default(""),
+  })
+  .passthrough();
+const DeviceOut = z
+  .object({
+    id: z.string(),
+    label: z.string(),
+    createdAt: z.string(),
+    expiresAt: z.string(),
+    lastSeenAt: z.string(),
+    revoked: z.boolean(),
+  })
+  .passthrough();
+const PairingClaimOut = z.object({ device: DeviceOut }).passthrough();
+const DevicesListOut = z.object({ devices: z.array(DeviceOut) }).passthrough();
+const DeviceRevokeBody = z.object({ deviceId: z.string() }).passthrough();
+const OkResponse = z
+  .object({ ok: z.boolean().default(true) })
+  .partial()
+  .passthrough();
+const VapidPublicOut = z.object({ publicKey: z.string(), subject: z.string() }).passthrough();
+const PushSubscriptionKeysBody = z.object({ p256dh: z.string(), auth: z.string() }).passthrough();
+const PushSubscribeBody = z.object({ endpoint: z.string(), keys: PushSubscriptionKeysBody }).passthrough();
+const PushUnsubscribeBody = z.object({ endpoint: z.string() }).passthrough();
 
 export const schemas = {
   SessionOut,
@@ -127,6 +178,19 @@ export const schemas = {
   LocateResponse,
   RelocateBody,
   LiveFeedOut,
+  PairingStartBody,
+  PairingQrOut,
+  PairingStartOut,
+  PairingClaimBody,
+  DeviceOut,
+  PairingClaimOut,
+  DevicesListOut,
+  DeviceRevokeBody,
+  OkResponse,
+  VapidPublicOut,
+  PushSubscriptionKeysBody,
+  PushSubscribeBody,
+  PushUnsubscribeBody,
 };
 
 const endpoints = makeApi([
@@ -209,6 +273,37 @@ const endpoints = makeApi([
   },
   {
     method: "get",
+    path: "/api/devices",
+    alias: "api_devices_list_api_devices_get",
+    requestFormat: "json",
+    response: DevicesListOut,
+  },
+  {
+    method: "post",
+    path: "/api/devices/revoke",
+    alias: "api_devices_revoke_api_devices_revoke_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: z.object({ deviceId: z.string() }).passthrough(),
+      },
+    ],
+    response: z
+      .object({ ok: z.boolean().default(true) })
+      .partial()
+      .passthrough(),
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
     path: "/api/notifications",
     alias: "api_notifications_api_notifications_get",
     requestFormat: "json",
@@ -227,6 +322,48 @@ const endpoints = makeApi([
       },
     ],
     response: NotificationsResponse,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/pairing/claim",
+    alias: "api_pairing_claim_api_pairing_claim_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: PairingClaimBody,
+      },
+    ],
+    response: PairingClaimOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/pairing/start",
+    alias: "api_pairing_start_api_pairing_start_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: PairingStartBody,
+      },
+    ],
+    response: PairingStartOut,
     errors: [
       {
         status: 422,
@@ -328,6 +465,61 @@ const endpoints = makeApi([
         schema: HTTPValidationError,
       },
     ],
+  },
+  {
+    method: "post",
+    path: "/api/push/subscribe",
+    alias: "api_push_subscribe_api_push_subscribe_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: PushSubscribeBody,
+      },
+    ],
+    response: z
+      .object({ ok: z.boolean().default(true) })
+      .partial()
+      .passthrough(),
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/push/unsubscribe",
+    alias: "api_push_unsubscribe_api_push_unsubscribe_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: z.object({ endpoint: z.string() }).passthrough(),
+      },
+    ],
+    response: z
+      .object({ ok: z.boolean().default(true) })
+      .partial()
+      .passthrough(),
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/push/vapid-public",
+    alias: "api_push_vapid_public_api_push_vapid_public_get",
+    requestFormat: "json",
+    response: VapidPublicOut,
   },
   {
     method: "get",
