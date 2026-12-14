@@ -7,7 +7,6 @@ export type ActionButtonOpts = {
   variant?: ActionButtonVariant;
   size?: ActionButtonSize;
   selected?: boolean;
-  glow?: boolean;
 };
 
 export function actionButtonClassName(opts?: ActionButtonOpts, className?: string) {
@@ -19,13 +18,13 @@ export function actionButtonClassName(opts?: ActionButtonOpts, className?: strin
     size === "sm" && "h-7 rounded-[7px] px-2.5 text-xs",
     size === "md" && "h-[34px]",
     size === "lg" && "h-10 rounded-[10px] px-4",
+    // The one primary of the design system: the violet gradient of the Button primitive.
     variant === "primary" &&
-      "border-text bg-text font-semibold text-bg hover:enabled:border-text hover:enabled:bg-white",
+      "border-transparent bg-gradient-to-br from-violet to-violet-2 font-semibold text-white shadow-[0_6px_20px_-6px_#7c6cffb3] hover:enabled:border-transparent hover:brightness-110 focus-visible:outline-violet",
     variant === "danger" && "border-bad-line bg-bad-bg text-bad-ink",
     variant === "ghost" &&
       "border-transparent bg-transparent text-muted hover:enabled:border-transparent hover:enabled:bg-transparent hover:enabled:text-text",
     opts?.selected && "border-[#4c3f8f] bg-[#8b7bff1f] text-[#d9d3ff]",
-    opts?.glow && "shadow-[0_0_0_3px_#60a5fa33]",
     className,
   );
 }

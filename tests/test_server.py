@@ -349,6 +349,16 @@ class ServerTest(unittest.TestCase):
         )
         self.call("POST", f"/api/terminals/{term['id']}/close", {})
 
+    def test_the_journal_keeps_the_command_without_the_terminal_replies_or_keys(self):
+        pid = self.call("POST", "/api/projects", {"path": str(self.repo.path)})[1]["id"]
+        term = self.call("POST", "/api/terminals", {"project": pid, "where": "project", "cols": 80, "rows": 20})[1]
+        replies = "\x1b]11;rgb:0b0b/1010/2222\x1b\\\x1b[35;1R\x1b[?62;22c\x1bP>|Orch Studio\x1b\\"
+        self.call("POST", f"/api/terminals/{term['id']}/input", {"data": replies})
+        self.call("POST", f"/api/terminals/{term['id']}/input", {"data": "echo journal-ok\x1b[D\x1b[C\r"})
+        journal = self.call("GET", f"/api/terminals/journal?project={pid}")[1]["rows"]
+        self.call("POST", f"/api/terminals/{term['id']}/close", {})
+        self.assertEqual("echo journal-ok", journal[0]["command"])
+
     def test_a_terminal_opens_in_the_home_folder_with_no_project(self):
         status, term = self.call("POST", "/api/terminals", {"where": "home", "cols": 80, "rows": 20})
         self.assertEqual(200, status, term)

@@ -207,6 +207,75 @@ class FastApiTest(unittest.TestCase):
         for path in created:
             path.unlink(missing_ok=True)
 
+    def test_input_reaches_the_pty_while_a_terminal_read_waits_for_output(self):
+        """The shell's query replies (DA1, cursor position) are input posted while the read of the same terminal waits
+        for output: they must reach the PTY at once, or fish gives up on them after 10 seconds."""
+        import asyncio
+        import time
+
+        import httpx
+
+        tid = self._open_terminal()
+        try:
+            offset, _ = self._read_until(tid, 0, b"")
+
+            async def scenario():
+                transport = httpx.ASGITransport(app=self.client.app)
+                base = f"http://127.0.0.1:{self.port}"
+                async with httpx.AsyncClient(transport=transport, base_url=base, headers=self.headers) as http:
+                    poll = asyncio.create_task(
+                        http.get(f"/api/terminals/{tid}/read", params={"from": offset, "wait": 6})
+                    )
+                    started = time.monotonic()  # the read blocks its task from here
+                    await asyncio.sleep(0.3)
+                    sent = await http.post(f"/api/terminals/{tid}/input", json={"data": "printf 'r%sy\\n' epl\r"})
+                    elapsed = time.monotonic() - started
+                    await poll
+                    return sent.status_code, elapsed
+
+            status, elapsed = asyncio.run(scenario())
+            _, out = self._read_until(tid, offset, b"reply")
+        finally:
+            self.client.post(f"/api/terminals/{tid}/close", headers=self.headers, json={})
+        self.assertEqual(200, status)
+        self.assertLess(elapsed, 3, "the input waited for the pending read")
+        self.assertIn(b"reply", out)
+
+    def test_a_query_reply_reaches_the_program_byte_for_byte(self):
+        tid = self._open_terminal()
+        try:
+            offset, _ = self._read_until(tid, 0, b"")
+            self.client.post(f"/api/terminals/{tid}/input", headers=self.headers, json={"data": "cat -v\r"})
+            offset, _ = self._read_until(tid, offset, b"cat -v")
+            reply = "\x1b[?62;22c"
+            self.client.post(f"/api/terminals/{tid}/input", headers=self.headers, json={"data": reply + "\r"})
+            _, out = self._read_until(tid, offset, b"^[[?62;22c")
+        finally:
+            self.client.post(f"/api/terminals/{tid}/close", headers=self.headers, json={})
+        self.assertIn(b"^[[?62;22c", out)
+
+    def _open_terminal(self) -> str:
+        self.studio.terminals.env["SHELL"] = "/bin/sh"  # the same plain shell on every machine
+        resp = self.client.post("/api/terminals", headers=self.headers, json={"where": "home", "cols": 80, "rows": 20})
+        self.assertEqual(200, resp.status_code, resp.text)
+        return resp.json()["id"]
+
+    def _read_until(self, tid: str, offset: int, needle: bytes) -> tuple[int, bytes]:
+        """Reads the terminal until needle shows up, or until its output settles when needle is empty."""
+        import base64
+
+        out = b""
+        for _ in range(40):
+            read = self.client.get(
+                f"/api/terminals/{tid}/read", headers=self.headers, params={"from": offset, "wait": 0.5}
+            ).json()
+            chunk = base64.b64decode(read["data"])
+            out += chunk
+            offset = read["next"]
+            if (needle and needle in out) or (not needle and not chunk and out):
+                break
+        return offset, out
+
     def _open_project(self):
         resp = self.client.post("/api/projects", headers=self.headers, json={"path": str(self.repo.path)})
         return resp.status_code, resp.json()

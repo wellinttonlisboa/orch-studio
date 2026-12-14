@@ -92,6 +92,11 @@ def create_app(studio: Studio) -> FastAPI:
         openapi_url="/api/openapi.json",
     )
 
+    async def off_loop(call):
+        """Runs a Studio call in a worker thread: Studio work is blocking (a terminal read waits for output up to its
+        wait seconds), and on the event loop one long poll would stall every other request, terminal input included."""
+        return await asyncio.to_thread(guarded, studio, call)
+
     @app.middleware("http")
     async def enforce_host(request: Request, call_next):
         path = request.url.path.rstrip("/") or "/"
@@ -127,23 +132,22 @@ def create_app(studio: Studio) -> FastAPI:
 
     @app.get("/api/session", response_model=SessionOut, tags=["studio"])
     async def api_session(request: Request):
-        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/session", {}))
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/session", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/attention", response_model=AttentionResponse, tags=["studio"])
     async def api_attention(request: Request):
-        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/attention", {}))
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/attention", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/notifications", response_model=NotificationsResponse, tags=["studio"])
     async def api_notifications(request: Request):
-        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/notifications", {}))
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/notifications", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.post("/api/notifications/read", response_model=NotificationsResponse, tags=["studio"])
     async def api_notifications_read(body: NotificationsReadBody, request: Request):
-        status, data = guarded(
-            studio,
+        status, data = await off_loop(
             lambda: dispatch_post(
                 studio, "/api/notifications/read", body.model_dump(exclude_none=True), request_lang(studio)
             ),
@@ -153,25 +157,24 @@ def create_app(studio: Studio) -> FastAPI:
     @app.get("/api/command-palette", response_model=CommandPaletteResponse, tags=["studio"])
     async def api_command_palette(request: Request):
         q = {k: request.query_params.get(k, "") for k in ("q", "pid")}
-        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/command-palette", q))
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/command-palette", q))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/locate", response_model=LocateResponse, tags=["projects"])
     async def api_locate(pid: str, request: Request):
-        status, data = guarded(studio, lambda: dispatch_get(studio, f"/api/projects/{pid}/locate", {}))
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/locate", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.post("/api/projects/{pid}/relocate", tags=["projects"])
     async def api_relocate(pid: str, body: RelocateBody, request: Request):
-        status, data = guarded(
-            studio,
+        status, data = await off_loop(
             lambda: dispatch_post(studio, f"/api/projects/{pid}/relocate", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/cards/{card}/live", response_model=LiveFeedOut, tags=["cards"])
     async def api_card_live(pid: str, card: str, request: Request):
-        status, data = guarded(studio, lambda: dispatch_get(studio, f"/api/projects/{pid}/cards/{card}/live", {}))
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/cards/{card}/live", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/stream")
@@ -210,8 +213,7 @@ def create_app(studio: Studio) -> FastAPI:
         summary="Start device pairing (local session only)",
     )
     async def api_pairing_start(body: PairingStartBody, request: Request):
-        status, data = guarded(
-            studio,
+        status, data = await off_loop(
             lambda: dispatch_post(
                 studio, "/api/pairing/start", body.model_dump(exclude_none=True), request_lang(studio)
             ),
@@ -230,8 +232,8 @@ def create_app(studio: Studio) -> FastAPI:
         },
     )
     async def api_pairing_claim(body: PairingClaimBody, request: Request):
-        status, data = guarded(
-            studio, lambda: dispatch_post(studio, "/api/pairing/claim", body.model_dump(), request_lang(studio))
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, "/api/pairing/claim", body.model_dump(), request_lang(studio))
         )
         if isinstance(data, dict) and "_deviceToken" in data:
             return _json_device_cookie(data, status, request)
@@ -244,7 +246,7 @@ def create_app(studio: Studio) -> FastAPI:
         summary="List paired devices",
     )
     async def api_devices_list(request: Request):
-        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/devices", {}))
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/devices", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.post(
@@ -254,8 +256,7 @@ def create_app(studio: Studio) -> FastAPI:
         summary="Revoke a paired device",
     )
     async def api_devices_revoke(body: DeviceRevokeBody, request: Request):
-        status, data = guarded(
-            studio,
+        status, data = await off_loop(
             lambda: dispatch_post(studio, "/api/devices/revoke", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
@@ -267,7 +268,7 @@ def create_app(studio: Studio) -> FastAPI:
         summary="VAPID public key (no auth)",
     )
     async def api_push_vapid_public(request: Request):
-        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/push/vapid-public", {}))
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/push/vapid-public", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.post(
@@ -277,8 +278,7 @@ def create_app(studio: Studio) -> FastAPI:
         summary="Register Web Push subscription for current device",
     )
     async def api_push_subscribe(body: PushSubscribeBody, request: Request):
-        status, data = guarded(
-            studio,
+        status, data = await off_loop(
             lambda: dispatch_post(studio, "/api/push/subscribe", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
@@ -290,8 +290,7 @@ def create_app(studio: Studio) -> FastAPI:
         summary="Remove Web Push subscription for current device",
     )
     async def api_push_unsubscribe(body: PushUnsubscribeBody, request: Request):
-        status, data = guarded(
-            studio,
+        status, data = await off_loop(
             lambda: dispatch_post(studio, "/api/push/unsubscribe", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
@@ -303,7 +302,7 @@ def create_app(studio: Studio) -> FastAPI:
         summary="Push notification preferences for the current device",
     )
     async def api_push_preferences_get(request: Request):
-        status, data = guarded(studio, lambda: dispatch_get(studio, "/api/push/preferences", {}))
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/push/preferences", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.post(
@@ -313,8 +312,7 @@ def create_app(studio: Studio) -> FastAPI:
         summary="Update push notification preferences for the current device",
     )
     async def api_push_preferences_post(body: PushPreferencesBody, request: Request):
-        status, data = guarded(
-            studio,
+        status, data = await off_loop(
             lambda: dispatch_post(
                 studio, "/api/push/preferences", body.model_dump(exclude_none=True), request_lang(studio)
             ),
@@ -326,7 +324,7 @@ def create_app(studio: Studio) -> FastAPI:
         if re.fullmatch(r"projects/[^/]+/stream", path):
             raise StarletteHTTPException(HTTPStatus.NOT_FOUND)
         query = {k: request.query_params[k] for k in request.query_params}
-        status, data = guarded(studio, lambda: dispatch_get(studio, f"/api/{path}", query))
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/{path}", query))
         return JSONResponse(content=data, status_code=status, media_type="application/json")
 
     @app.post("/api/{path:path}")
@@ -339,8 +337,7 @@ def create_app(studio: Studio) -> FastAPI:
             body = json.loads(raw or b"{}")
         except json.JSONDecodeError:
             return JSONResponse({"error": "invalid JSON"}, status_code=HTTPStatus.BAD_REQUEST)
-        status, data = guarded(
-            studio,
+        status, data = await off_loop(
             lambda: dispatch_post(
                 studio,
                 f"/api/{path}",
