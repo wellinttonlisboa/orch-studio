@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.12
+
+- Full-pane empty states sit in the middle of their pane, horizontally and vertically: the Terminal page with no terminal open (desktop, tablet and phone), the Terminal page when the terminal is not available, the Live view with no runs yet or when the run cannot load, and the card error state. The shared empty states gained a `fill` layout option; list-page empty states are unchanged.
+
 ## 2.15.11
 
 - The user avatar has no white ring anymore, everywhere it renders: top bar, account menu, project Owner column, Settings, mobile header and kanban card owners. The initials fallback keeps its transparent background and #c4b5fd initials.
