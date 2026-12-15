@@ -195,13 +195,57 @@ def _collect_items(studio: Studio) -> list[dict]:
     return items
 
 
-def notifications_view(studio: Studio) -> dict:
+FILTERS = ("all", "unread", "needsYou")
+DEFAULT_LIMIT = 30
+MAX_LIMIT = 100
+
+
+def _page_args(query: dict) -> tuple[str, int, int]:
+    flt = str(query.get("filter") or "all")
+    if flt not in FILTERS:
+        raise FlowError(f"unknown notifications filter: {flt}")
+    try:
+        offset = int(str(query.get("cursor") or "0"))
+        limit = int(str(query.get("limit") or DEFAULT_LIMIT))
+    except ValueError as error:
+        raise FlowError("cursor and limit must be integers") from error
+    if offset < 0 or limit < 1:
+        raise FlowError("cursor must be >= 0 and limit >= 1")
+    return flt, offset, min(limit, MAX_LIMIT)
+
+
+def _apply_filter(items: list[dict], flt: str) -> list[dict]:
+    if flt == "unread":
+        return [x for x in items if x["unread"]]
+    if flt == "needsYou":
+        return [x for x in items if x.get("kind") == _KIND_YOU]
+    return items
+
+
+def notifications_view(studio: Studio, query: dict | None = None) -> dict:
+    """One page of notifications for a filter, with the counts of every filter and the next cursor."""
+    flt, offset, limit = _page_args(query or {})
     read = _read_store(studio.home)
-    raw = _collect_items(studio)
-    items = [{**row, "unread": row["id"] not in read} for row in raw]
+    items = [{**row, "unread": row["id"] not in read} for row in _collect_items(studio)]
+    matching = _apply_filter(items, flt)
+    page = matching[offset : offset + limit]
+    end = offset + limit
+    unread_actions = [x for x in items if x["unread"] and x.get("kind") != _KIND_OK]
     unread = sum(1 for x in items if x["unread"])
-    action_unread = sum(1 for x in items if x["unread"] and x.get("kind") != _KIND_OK)
-    return {"items": items, "total": len(items), "unread": unread, "actionUnread": action_unread}
+    return {
+        "items": page,
+        "filter": flt,
+        "total": len(matching),
+        "counts": {
+            "all": len(items),
+            "unread": unread,
+            "needsYou": sum(1 for x in items if x.get("kind") == _KIND_YOU),
+        },
+        "unread": unread,
+        "actionUnread": len(unread_actions),
+        "actionError": any(x.get("kind") == _KIND_BAD for x in unread_actions),
+        "nextCursor": str(end) if end < len(matching) else None,
+    }
 
 
 def notifications_mark_read(studio: Studio, body: dict) -> dict:

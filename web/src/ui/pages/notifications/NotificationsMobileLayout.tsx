@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import {
-  filterNotifications,
   groupNotifications,
   type NotificationFilter,
   type NotificationGroup,
@@ -20,10 +19,12 @@ import { LegendButton } from "../../../shared/ui/ds/legend-button.tsx";
 import { useViewportTier } from "../../shell/viewport.ts";
 import { t } from "../../i18n/index.ts";
 import { NOTIFICATION_LEGEND } from "./constants.ts";
+import { LoadMoreButton } from "./NotificationsPage.tsx";
+import { useNotificationsList } from "./useNotificationsList.ts";
 
 export type NotificationsMobileLayoutProps = {
-  items: NotificationItem[];
   unread: number;
+  counts: { all: number; unread: number; needsYou: number };
   filter: NotificationFilter;
   setFilter: (f: NotificationFilter) => void;
   group: NotificationGroup;
@@ -130,20 +131,74 @@ function NotificationDetailPane({
   );
 }
 
+function MobileFilterPanel({
+  filter,
+  totalAll,
+  group,
+  summaryRow,
+  selectedId,
+  onRowPress,
+  onShowAll,
+}: {
+  filter: NotificationFilter;
+  totalAll: number;
+  group: NotificationGroup;
+  summaryRow: ReactNode;
+  selectedId: string | null;
+  onRowPress: (item: NotificationItem) => void;
+  onShowAll: () => void;
+}) {
+  const list = useNotificationsList(filter);
+  const wrap = (content: ReactNode) => <div className="notif-mobile-panel flex flex-col gap-3">{content}</div>;
+  if (!list.summary) {
+    if (list.query.isError) {
+      const msg = list.query.error instanceof Error ? list.query.error.message : String(list.query.error);
+      return wrap(<EmptyState icon="alert" title={t("ui.could.not.load.notifications")} text={msg} />);
+    }
+    return wrap(<div className="h-[220px] rounded-[10px] border border-line bg-panel" aria-busy="true" />);
+  }
+  if (list.items.length === 0) {
+    return wrap(
+      <>
+        {summaryRow}
+        <EmptyState
+          icon="inbox"
+          title={totalAll === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
+          text={totalAll === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
+        >
+          {totalAll > 0 && filter !== "all" ? (
+            <Button variant="primary" size={36} onClick={onShowAll}>
+              {t("ui.view.all")}
+            </Button>
+          ) : null}
+        </EmptyState>
+      </>,
+    );
+  }
+  return wrap(
+    <>
+      {summaryRow}
+      <NotificationGroups
+        groups={groupNotifications(list.items, group)}
+        groupBy={group}
+        selectedId={selectedId}
+        onRowPress={onRowPress}
+      />
+      <LoadMoreButton hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+    </>,
+  );
+}
+
 export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps) {
   const tier = useViewportTier();
   const [selected, setSelected] = useState<NotificationItem | null>(null);
 
-  const all = props.items;
-  const voceCount = all.filter((n) => n.kind === "you").length;
   const groupLabel = props.group === "projeto" ? t("ui.project.3") : t("ui.date");
 
   const onRowPress = (item: NotificationItem) => {
     if (tier === "tablet") setSelected(item);
     else props.onOpenItem(item);
   };
-
-  const panelScroll = (content: ReactNode) => <div className="notif-mobile-panel flex flex-col gap-3">{content}</div>;
 
   const summaryRow =
     props.unread > 0 ? (
@@ -156,39 +211,17 @@ export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps)
       />
     ) : null;
 
-  const panel = (f: NotificationFilter) => {
-    const shown = filterNotifications(all, f);
-    if (shown.length === 0) {
-      return panelScroll(
-        <>
-          {summaryRow}
-          <EmptyState
-            icon="inbox"
-            title={all.length === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
-            text={all.length === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
-          >
-            {all.length > 0 && f !== "todas" ? (
-              <Button variant="primary" size={36} onClick={() => props.setFilter("todas")}>
-                {t("ui.view.all")}
-              </Button>
-            ) : null}
-          </EmptyState>
-        </>,
-      );
-    }
-    const groups = groupNotifications(shown, props.group);
-    return panelScroll(
-      <>
-        {summaryRow}
-        <NotificationGroups
-          groups={groups}
-          groupBy={props.group}
-          selectedId={selected?.id ?? null}
-          onRowPress={onRowPress}
-        />
-      </>,
-    );
-  };
+  const panel = (f: NotificationFilter) => (
+    <MobileFilterPanel
+      filter={f}
+      totalAll={props.counts.all}
+      group={props.group}
+      summaryRow={summaryRow}
+      selectedId={selected?.id ?? null}
+      onRowPress={onRowPress}
+      onShowAll={() => props.setFilter("all")}
+    />
+  );
 
   const filterTabs = (
     <SwipeTabs
@@ -198,9 +231,15 @@ export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps)
       stretch
       mobileShell
       items={[
-        { key: "todas", label: t("ui.all.3"), count: all.length, tone: "agent", panel: panel("todas") },
-        { key: "naolidas", label: t("ui.unread"), count: props.unread, tone: "agent", panel: panel("naolidas") },
-        { key: "voce", label: t("ui.needs.you"), count: voceCount, tone: "you", panel: panel("voce") },
+        { key: "all", label: t("ui.all.3"), count: props.counts.all, tone: "agent", panel: panel("all") },
+        { key: "unread", label: t("ui.unread"), count: props.counts.unread, tone: "agent", panel: panel("unread") },
+        {
+          key: "needsYou",
+          label: t("ui.needs.you"),
+          count: props.counts.needsYou,
+          tone: "you",
+          panel: panel("needsYou"),
+        },
       ]}
     />
   );

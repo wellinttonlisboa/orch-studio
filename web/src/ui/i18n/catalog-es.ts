@@ -2588,6 +2588,7 @@ export const catalogEs = {
   "ui.view.2": "Vista",
   "ui.view.3": "Vista",
   "ui.view.all": "Ver todas",
+  "ui.load.more": "Cargar más",
   "ui.view.all.2": "Ver todos",
   "ui.view.all.cards": "Ver todos los cards",
   "ui.view.as": "Ver como",

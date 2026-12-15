@@ -2,6 +2,8 @@ export const queryKeys = {
   session: ["orch", "session"] as const,
   attention: ["orch", "attention"] as const,
   notifications: ["orch", "notifications"] as const,
+  notificationsList: (filter: string) => ["orch", "notifications", "list", filter] as const,
+  notificationsBell: ["orch", "notifications", "bell"] as const,
   projects: ["orch", "projects"] as const,
   profile: (pid: string | null) => ["orch", "profile", pid] as const,
   models: (pid: string | null) => ["orch", "models", pid] as const,

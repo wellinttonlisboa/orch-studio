@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.16.2"
+    "version": "2.16.3"
   },
   "paths": {
     "/api/session": {
@@ -55,6 +55,57 @@
         ],
         "summary": "Api Notifications",
         "operationId": "api_notifications_api_notifications_get",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "unread",
+                "needsYou"
+              ],
+              "type": "string",
+              "description": "Which notifications to list",
+              "default": "all",
+              "title": "Filter"
+            },
+            "description": "Which notifications to list"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "nextCursor of the previous page",
+              "title": "Cursor"
+            },
+            "description": "nextCursor of the previous page"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Page size",
+              "default": 30,
+              "title": "Limit"
+            },
+            "description": "Page size"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -62,6 +113,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotificationsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1584,6 +1645,29 @@
         ],
         "title": "LocateResponse"
       },
+      "NotificationCounts": {
+        "properties": {
+          "all": {
+            "type": "integer",
+            "title": "All"
+          },
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          },
+          "needsYou": {
+            "type": "integer",
+            "title": "Needsyou"
+          }
+        },
+        "type": "object",
+        "required": [
+          "all",
+          "unread",
+          "needsYou"
+        ],
+        "title": "NotificationCounts"
+      },
       "NotificationItem": {
         "properties": {
           "id": {
@@ -1700,9 +1784,22 @@
             "type": "array",
             "title": "Items"
           },
+          "filter": {
+            "type": "string",
+            "enum": [
+              "all",
+              "unread",
+              "needsYou"
+            ],
+            "title": "Filter"
+          },
           "total": {
             "type": "integer",
-            "title": "Total"
+            "title": "Total",
+            "description": "Notifications matching the filter, across all pages"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/NotificationCounts"
           },
           "unread": {
             "type": "integer",
@@ -1711,14 +1808,33 @@
           "actionUnread": {
             "type": "integer",
             "title": "Actionunread"
+          },
+          "actionError": {
+            "type": "boolean",
+            "title": "Actionerror",
+            "description": "True when an unread notification is an error"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
           }
         },
         "type": "object",
         "required": [
           "items",
+          "filter",
           "total",
+          "counts",
           "unread",
-          "actionUnread"
+          "actionUnread",
+          "actionError"
         ],
         "title": "NotificationsResponse"
       },

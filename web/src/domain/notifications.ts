@@ -19,14 +19,22 @@ export interface NotificationItem {
   href: string;
 }
 
+/** The filter of GET /api/notifications, applied by the API. */
+export type NotificationFilter = "all" | "unread" | "needsYou";
+
 export interface NotificationsResponse {
   items: NotificationItem[];
+  filter: NotificationFilter;
+  /** Notifications matching the filter, across all pages. */
   total: number;
+  /** Counts per filter, for the filter badges. */
+  counts: { all: number; unread: number; needsYou: number };
   unread: number;
   actionUnread: number;
+  actionError: boolean;
+  nextCursor: string | null;
 }
 
-export type NotificationFilter = "todas" | "naolidas" | "voce";
 export type NotificationGroup = "data" | "projeto";
 
 const KIND_ICON: Record<NotificationKind, "hand" | "alert" | "check"> = {
@@ -37,12 +45,6 @@ const KIND_ICON: Record<NotificationKind, "hand" | "alert" | "check"> = {
 
 export function notificationIcon(kind: NotificationKind) {
   return KIND_ICON[kind];
-}
-
-export function filterNotifications(items: NotificationItem[], filter: NotificationFilter): NotificationItem[] {
-  if (filter === "naolidas") return items.filter((n) => n.unread);
-  if (filter === "voce") return items.filter((n) => n.kind === "you");
-  return items;
 }
 
 export function groupNotifications(items: NotificationItem[], by: NotificationGroup): [string, NotificationItem[]][] {
@@ -79,13 +81,11 @@ export function bellBadge(data: NotificationsResponse | undefined): {
   tip: string;
 } {
   if (!data) return { count: 0, tone: "needs", dotOnly: false, tip: t("ui.notifications") };
-  const act = data.items.filter((n) => n.unread && n.kind !== "ok");
-  const unread = data.unread;
-  if (act.length) {
-    const n = act.length;
+  const n = data.actionUnread;
+  if (n > 0) {
     return {
       count: n,
-      tone: act.some((x) => x.kind === "bad") ? "error" : "needs",
+      tone: data.actionError ? "error" : "needs",
       dotOnly: false,
       tip:
         n === 1
@@ -93,6 +93,7 @@ export function bellBadge(data: NotificationsResponse | undefined): {
           : t("ui.domain.notifications.bell.manyNeedYou", { n: n > 9 ? "9+" : n }),
     };
   }
+  const unread = data.unread;
   if (unread > 0) {
     return {
       count: 0,

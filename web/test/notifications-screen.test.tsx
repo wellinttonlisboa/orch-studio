@@ -6,12 +6,7 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { Studio } from "../src/application/studio.ts";
-import {
-  bellBadge,
-  filterNotifications,
-  groupNotifications,
-  type NotificationsResponse,
-} from "../src/domain/notifications.ts";
+import { bellBadge, groupNotifications, type NotificationsResponse } from "../src/domain/notifications.ts";
 import { QueryClient } from "@tanstack/react-query";
 import { HttpStudioApi } from "../src/infrastructure/http.ts";
 import { notificationsResponse as notificationsSchema } from "../src/infrastructure/schemas.ts";
@@ -72,9 +67,46 @@ const payload = notificationsSchema.parse({
   total: 3,
   unread: 2,
   actionUnread: 2,
+  filter: "all",
+  counts: { all: 3, unread: 2, needsYou: 1 },
+  actionError: true,
+  nextCursor: null,
 });
 
-let store = structuredClone(payload);
+type Row = (typeof payload.items)[number];
+let pageSize = 30;
+let requested: string[] = [];
+
+/** Mimics GET /api/notifications: filters, counts and cursor paging are done by the API. */
+function page(items: Row[], url: URL) {
+  const filter = (url.searchParams.get("filter") ?? "all") as "all" | "unread" | "needsYou";
+  const limit = Number(url.searchParams.get("limit") ?? pageSize);
+  const offset = Number(url.searchParams.get("cursor") ?? 0);
+  const matching =
+    filter === "unread"
+      ? items.filter((n) => n.unread)
+      : filter === "needsYou"
+        ? items.filter((n) => n.kind === "you")
+        : items;
+  const unreadActions = items.filter((n) => n.unread && n.kind !== "ok");
+  const end = offset + Math.min(limit, pageSize);
+  return {
+    items: matching.slice(offset, end),
+    filter,
+    total: matching.length,
+    counts: {
+      all: items.length,
+      unread: items.filter((n) => n.unread).length,
+      needsYou: items.filter((n) => n.kind === "you").length,
+    },
+    unread: items.filter((n) => n.unread).length,
+    actionUnread: unreadActions.length,
+    actionError: unreadActions.some((n) => n.kind === "bad"),
+    nextCursor: end < matching.length ? String(end) : null,
+  };
+}
+
+let store: Row[] = structuredClone(payload.items);
 
 function wrap(ui: ReactNode) {
   const api = new HttpStudioApi("test-token");
@@ -88,25 +120,18 @@ function wrap(ui: ReactNode) {
 }
 
 const server = setupServer(
-  http.get("/api/notifications", () => HttpResponse.json(store)),
+  http.get("/api/notifications", ({ request }) => {
+    requested.push(request.url);
+    return HttpResponse.json(page(store, new URL(request.url)));
+  }),
   http.post("/api/notifications/read", async ({ request }) => {
     const body = (await request.json()) as { id?: string; all?: boolean };
     if (body.all) {
-      store = {
-        ...store,
-        items: store.items.map((n) => ({ ...n, unread: false })),
-        unread: 0,
-        actionUnread: 0,
-      };
+      store = store.map((n) => ({ ...n, unread: false }));
     } else if (body.id) {
-      store = {
-        ...store,
-        items: store.items.map((n) => (n.id === body.id ? { ...n, unread: false } : n)),
-        unread: store.items.filter((n) => n.id !== body.id && n.unread).length,
-        actionUnread: store.items.filter((n) => n.id !== body.id && n.unread && n.kind !== "ok").length,
-      };
+      store = store.map((n) => (n.id === body.id ? { ...n, unread: false } : n));
     }
-    return HttpResponse.json(store);
+    return HttpResponse.json(page(store, new URL("http://x/api/notifications")));
   }),
 );
 
@@ -118,17 +143,15 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  store = structuredClone(payload);
+  store = structuredClone(payload.items);
+  pageSize = 30;
+  requested = [];
   server.resetHandlers();
   localStorage.removeItem("orch:in-app-bell");
 });
 afterAll(() => server.close());
 
 describe("notifications domain", () => {
-  it("filters unread and needs-you", () => {
-    expect(filterNotifications(payload.items, "naolidas")).toHaveLength(2);
-    expect(filterNotifications(payload.items, "voce")).toHaveLength(1);
-  });
   it("groups by date and project", () => {
     expect(groupNotifications(payload.items, "data")[0]![0]).toBe("Hoje");
     expect(groupNotifications(payload.items, "projeto")[0]![0]).toBe("orch-demo");
@@ -214,7 +237,7 @@ describe("NotificationsPage", () => {
   it("empty state is a compact strip and shows no summary row", async () => {
     server.use(
       http.get("/api/notifications", () =>
-        HttpResponse.json({ items: [], total: 0, unread: 0, actionUnread: 0 } satisfies NotificationsResponse),
+        HttpResponse.json(page([], new URL("http://x/api/notifications")) satisfies NotificationsResponse),
       ),
     );
     render(wrap(<NotificationsPage />));
@@ -240,11 +263,39 @@ describe("NotificationsPage", () => {
   it("empty state", async () => {
     server.use(
       http.get("/api/notifications", () =>
-        HttpResponse.json({ items: [], total: 0, unread: 0, actionUnread: 0 } satisfies NotificationsResponse),
+        HttpResponse.json(page([], new URL("http://x/api/notifications")) satisfies NotificationsResponse),
       ),
     );
     render(wrap(<NotificationsPage />));
     await waitFor(() => expect(screen.getAllByText("Tudo em dia").length).toBeGreaterThan(0));
+  });
+});
+
+describe("Notifications API filtering and paging", () => {
+  it("asks the API for the chosen filter and shows only what the API returns", async () => {
+    render(wrap(<NotificationsPage />));
+    const desktop = await waitFor(() => screen.getByTestId("notif-desktop"));
+    await waitFor(() => expect(within(desktop).getByText("Somar dois números")).toBeTruthy());
+    expect(requested.some((u) => u.includes("filter=all"))).toBe(true);
+    fireEvent.click(within(desktop).getByRole("radio", { name: "Não lidas" }));
+    await waitFor(() => expect(requested.some((u) => u.includes("filter=unread"))).toBe(true));
+    await waitFor(() => expect(within(desktop).queryByText("Somar dois números")).toBeNull());
+    fireEvent.click(within(desktop).getByRole("radio", { name: "Precisa de você" }));
+    await waitFor(() => expect(requested.some((u) => u.includes("filter=needsYou"))).toBe(true));
+    await waitFor(() => expect(within(desktop).queryByText("Exportar CSV")).toBeNull());
+    expect(within(desktop).getByText("Pagamento por Pix")).toBeTruthy();
+  });
+
+  it("loads the next page from the API with Load more", async () => {
+    pageSize = 2;
+    render(wrap(<NotificationsPage />));
+    const desktop = await waitFor(() => screen.getByTestId("notif-desktop"));
+    await waitFor(() => expect(within(desktop).getByText("Exportar CSV")).toBeTruthy());
+    expect(within(desktop).queryByText("Somar dois números")).toBeNull();
+    fireEvent.click(within(desktop).getByRole("button", { name: "Carregar mais" }));
+    await waitFor(() => expect(within(desktop).getByText("Somar dois números")).toBeTruthy());
+    expect(requested.some((u) => u.includes("cursor=2"))).toBe(true);
+    expect(within(desktop).queryByRole("button", { name: "Carregar mais" })).toBeNull();
   });
 });
 
@@ -274,15 +325,25 @@ describe("NotificationsBell", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Notificações" })).toBeNull());
   });
 
+  it("asks the API for unread notifications and its Mark all as read is never disabled", async () => {
+    render(wrap(<NotificationsBell />));
+    await waitFor(() => expect(screen.getByLabelText(/Notificações/)).toBeTruthy());
+    fireEvent.click(screen.getByLabelText(/Notificações/));
+    const pop = await screen.findByRole("dialog", { name: "Notificações" });
+    expect(requested.some((u) => u.includes("filter=unread"))).toBe(true);
+    expect(within(pop).queryByText("Somar dois números")).toBeNull();
+    expect(within(pop).getByRole("button", { name: "Marcar todas como lidas" })).not.toBeDisabled();
+  });
+
   it("empty popover when all read", async () => {
     server.use(
       http.get("/api/notifications", () =>
-        HttpResponse.json({
-          ...payload,
-          items: payload.items.map((n) => ({ ...n, unread: false })),
-          unread: 0,
-          actionUnread: 0,
-        }),
+        HttpResponse.json(
+          page(
+            payload.items.map((n) => ({ ...n, unread: false })),
+            new URL("http://x/api/notifications?filter=unread"),
+          ),
+        ),
       ),
     );
     render(wrap(<NotificationsBell />));
