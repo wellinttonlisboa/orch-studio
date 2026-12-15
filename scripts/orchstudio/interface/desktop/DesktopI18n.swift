@@ -14,6 +14,11 @@ enum DesktopI18n {
       .en: "Try again",
       .es: "Intentar de nuevo",
     ],
+    "ui.splash.step.connect.orch.serve": [
+      .pt: "Conectando ao orch serve",
+      .en: "Connecting to orch serve",
+      .es: "Conectando a orch serve",
+    ],
     "desktop.error.missing.launch": [
       .pt: "O app não achou o comando do orch. Reinstale com: orch app install",
       .en: "The app could not find the orch command. Reinstall with: orch app install",

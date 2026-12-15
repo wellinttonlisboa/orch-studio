@@ -225,6 +225,9 @@ def build(target: Path, login_shell: bool = True, swiftc: str | None = None) -> 
     (contents / "Info.plist").write_bytes(plistlib.dumps(info_plist()))
     (contents / "PkgInfo").write_text("APPL????")
     shutil.copy(HERE / "AppIcon.icns", contents / "Resources" / "AppIcon.icns")
+    logo = HERE.parent / "web" / "orch-logo.png"
+    if logo.is_file():
+        shutil.copy(logo, contents / "Resources" / "orch-logo.png")
     (contents / "Resources" / "launch.json").write_text(json.dumps(launch_json(login_shell), indent=2) + "\n")
     binary = contents / "MacOS" / EXECUTABLE
     if not swiftc:

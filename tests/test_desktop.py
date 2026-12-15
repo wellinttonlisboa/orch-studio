@@ -36,6 +36,7 @@ class BundleTest(unittest.TestCase):
 
             self.assertTrue(_launcher_only(app))  # without swiftc the pane opens the browser on the view
             self.assertTrue((app / "Contents" / "Resources" / "AppIcon.icns").read_bytes().startswith(b"icns"))
+            self.assertTrue((app / "Contents" / "Resources" / "orch-logo.png").is_file())
             launcher = app / "Contents" / "MacOS" / "OrchStudio"
             self.assertTrue(launcher.stat().st_mode & 0o111)
             script = launcher.read_text()
@@ -62,6 +63,7 @@ class BundleTest(unittest.TestCase):
         self.assertEqual(names, sorted(names))
         self.assertIn("main.swift", names)
         self.assertIn("DesktopI18n.swift", names)
+        self.assertIn("StartupSplashView.swift", names)
 
     def test_swift_compile_command_includes_every_swift_source(self):
         binary = Path("/tmp/OrchStudio-test")

@@ -6,6 +6,7 @@ import { SplashRing } from "../../shared/ui/icons/splash-ring.tsx";
 import { cn } from "../../shared/lib/cn.ts";
 import { t, type I18nKey } from "../i18n/index.ts";
 import { RING_DESKTOP, RING_TOUCH, ringPercent } from "../splash/ring.ts";
+import { notifyDesktopHandoff } from "../splash/desktop-handoff.ts";
 import { SPLASH_REVEAL_DELAY_MS, SPLASH_SLOW_AFTER_MS, SPLASH_STEPS } from "../splash/steps.ts";
 import { useViewportTier } from "../shell/viewport.ts";
 
@@ -75,6 +76,10 @@ export function SplashScreen({
     const id = setTimeout(() => setRevealed(true), revealDelayMs);
     return () => clearTimeout(id);
   }, [booting, revealDelayMs, replayKey]);
+
+  useEffect(() => {
+    if (booting && revealed) notifyDesktopHandoff("splash-visible");
+  }, [booting, revealed]);
 
   const [slow, setSlow] = useState(false);
   useEffect(() => {
