@@ -20,6 +20,8 @@ import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Dialog, DialogField, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
+import { flexColumnBodyClass } from "../../../shared/ui/ds/scroll-fade-column.tsx";
+import { FieldSelect, FieldTextarea } from "../../../shared/ui/ds/form-controls.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { useViewportTier } from "../../shell/viewport.ts";
 import { FilterField, type FilterSection } from "../../../shared/ui/ds/filter-field.tsx";
@@ -192,35 +194,35 @@ export function NewCardDialog({
 
   const footerHint = start ? t("ui.the.agents.start.the.refinement.as") : t("ui.the.card.is.created.and.waits");
   const tier = useViewportTier();
-  const mobileShell = tier !== "desktop";
+  const phoneShell = tier === "phone";
+  const tabletShell = tier === "tablet";
 
   const shellTitle = t("ui.new.card");
   const shellSubtitle = t("ui.a.card.goes.from.refinement.to");
   const shellIcon = <DsIcon name="plus" size={20} />;
+
+  const submitLabel = createMutation.isPending
+    ? t("ui.creating")
+    : start
+      ? t("ui.create.and.start")
+      : t("ui.create.card");
 
   const submitButton = (
     <Button
       type="button"
       variant="primary"
       size={36}
-      icon="sparkle"
+      icon={start ? "play" : "plus"}
       data-testid="new-card-submit"
       disabled={frozen || tooBig}
       onClick={() => createMutation.mutate()}
     >
-      {createMutation.isPending ? t("ui.creating") : start ? t("ui.create.and.start") : t("ui.create.card")}
+      {submitLabel}
     </Button>
   );
 
   const footer = (
-    <DialogFooter
-      hint={
-        <span className="inline-flex items-center justify-center gap-1.5 md:justify-start">
-          <DsIcon name="play" size={16} />
-          {footerHint}
-        </span>
-      }
-    >
+    <DialogFooter hint={<span className="line-clamp-2">{footerHint}</span>}>
       <Button type="button" variant="neutral" size={36} onClick={onClose} disabled={createMutation.isPending}>
         {t("ui.cancel")}
       </Button>
@@ -234,6 +236,7 @@ export function NewCardDialog({
         <Banner
           tone="you"
           icon="lock"
+          title={t("ui.needs.you")}
           actions={
             <Button
               type="button"
@@ -263,10 +266,12 @@ export function NewCardDialog({
         </Banner>
       )}
 
-      <div className={`new-card-grid-2 ${frozen ? "opacity-50" : ""}`}>
+      <div className="new-card-origin-type">
         <DialogField label={t("ui.where.the.card.comes.from")}>
           <SegGroup
             label={t("ui.origin")}
+            fill
+            disabled={frozen}
             value={source}
             onChange={(v) => {
               setSource(v);
@@ -282,6 +287,8 @@ export function NewCardDialog({
         <DialogField label={t("ui.type")}>
           <SegGroup
             label={t("ui.type")}
+            fill
+            disabled={frozen}
             value={type}
             onChange={setType}
             items={[
@@ -365,20 +372,15 @@ export function NewCardDialog({
             {fieldErrors.title && <p className="text-xs text-bad-ink">{fieldErrors.title}</p>}
           </DialogField>
 
-          <div className={type === "bug" || type === "hotfix" ? "new-card-grid-3" : "new-card-grid-2"}>
+          <div className="new-card-meta-row">
             {type === "feature" && (
               <DialogField label={t("ui.size")} hint={t("ui.agent.suggests.during.refinement")}>
-                <select
-                  className="new-card-select"
-                  value={size}
-                  disabled={frozen}
-                  onChange={(e) => setSize(e.target.value as typeof size)}
-                >
+                <FieldSelect value={size} disabled={frozen} onChange={(e) => setSize(e.target.value as typeof size)}>
                   <option value="auto">{t("ui.let.the.model.choose")}</option>
                   <option value="small">small</option>
                   <option value="medium">medium</option>
                   <option value="large">large</option>
-                </select>
+                </FieldSelect>
               </DialogField>
             )}
             <SprintField
@@ -390,8 +392,7 @@ export function NewCardDialog({
             />
             {(type === "bug" || type === "hotfix") && (
               <DialogField label={t("ui.severity")} hint={t("ui.changes.triage.order")}>
-                <select
-                  className="new-card-select"
+                <FieldSelect
                   value={severity}
                   disabled={frozen}
                   onChange={(e) => setSeverity(e.target.value as NewCardSeverity)}
@@ -401,14 +402,13 @@ export function NewCardDialog({
                       {t(SEVERITY_LABELS[k])}
                     </option>
                   ))}
-                </select>
+                </FieldSelect>
               </DialogField>
             )}
           </div>
 
           <DialogField label={t("ui.context.for.refinement")} hint={t("ui.the.more.the.agent.knows.the")}>
-            <textarea
-              className="new-card-textarea"
+            <FieldTextarea
               rows={5}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -461,7 +461,7 @@ export function NewCardDialog({
     </>
   );
 
-  if (mobileShell) {
+  if (phoneShell || tabletShell) {
     return (
       <Sheet
         open
@@ -470,7 +470,11 @@ export function NewCardDialog({
         subtitle={shellSubtitle}
         icon={shellIcon}
         footer={footer}
-        fullScreen
+        fullScreen={phoneShell}
+        className="new-card-dialog-shell"
+        scrollFade
+        bodyClassName={flexColumnBodyClass}
+        footerClassName={tabletShell ? "justify-end" : undefined}
       >
         {body}
       </Sheet>
@@ -479,12 +483,15 @@ export function NewCardDialog({
 
   return (
     <Dialog
+      size={640}
+      scrollFade
+      shellClassName="new-card-dialog-shell"
       title={shellTitle}
       subtitle={shellSubtitle}
       icon={shellIcon}
       onClose={onClose}
-      className="max-w-[640px]"
       footer={footer}
+      footerClassName="flex-nowrap"
     >
       {body}
     </Dialog>
@@ -516,18 +523,13 @@ function SprintField({
   }
   return (
     <DialogField label={t("ui.sprint")} hint={hint || undefined}>
-      <select
-        className="new-card-select"
-        value={value}
-        disabled={disabled || !open.length}
-        onChange={(e) => onChange(e.target.value)}
-      >
+      <FieldSelect value={value} disabled={disabled || !open.length} onChange={(e) => onChange(e.target.value)}>
         {open.map((s) => (
           <option key={s.id} value={s.id}>
             {s.state === "current" ? t("ui.from.today", { name: s.name }) : sprintLabel(s)}
           </option>
         ))}
-      </select>
+      </FieldSelect>
       {error && <p className="text-xs text-bad-ink">{error}</p>}
     </DialogField>
   );

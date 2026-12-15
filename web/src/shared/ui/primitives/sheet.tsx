@@ -4,6 +4,7 @@ import { cn } from "../../lib/cn.ts";
 import { t } from "../../../ui/i18n/index.ts";
 import { CloseButton } from "../ds/close-button.tsx";
 import { dialogFooterShellClassName } from "../ds/dialog.tsx";
+import { ScrollFadeColumn } from "../ds/scroll-fade-column.tsx";
 
 export function Sheet({
   open,
@@ -14,6 +15,9 @@ export function Sheet({
   footer,
   children,
   className,
+  bodyClassName,
+  footerClassName,
+  scrollFade,
   fullScreen,
 }: {
   open: boolean;
@@ -24,9 +28,19 @@ export function Sheet({
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
+  bodyClassName?: string;
+  footerClassName?: string;
+  /** Bottom fade when the body can scroll further. */
+  scrollFade?: boolean;
   /** Bottom drawer on phone: full viewport height. */
   fullScreen?: boolean;
 }) {
+  const bodyPad = cn(
+    "min-h-0 flex-1 px-4 pb-4",
+    !footer && "pb-[max(1rem,env(safe-area-inset-bottom))]",
+    bodyClassName,
+  );
+
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -58,7 +72,7 @@ export function Sheet({
                 {title}
               </DialogPrimitive.Title>
               {subtitle && (
-                <DialogPrimitive.Description className="truncate text-[12.5px] leading-[18px] text-muted">
+                <DialogPrimitive.Description className="line-clamp-2 text-[12.5px] leading-[18px] text-muted">
                   {subtitle}
                 </DialogPrimitive.Description>
               )}
@@ -67,15 +81,10 @@ export function Sheet({
               <CloseButton label={t("ui.close")} size={44} className="shrink-0" />
             </DialogPrimitive.Close>
           </div>
-          <div
-            className={cn(
-              "min-h-0 flex-1 overflow-y-auto px-4 pb-4",
-              !footer && "pb-[max(1rem,env(safe-area-inset-bottom))]",
-            )}
-          >
+          <ScrollFadeColumn scrollFade={scrollFade} className={bodyPad}>
             {children}
-          </div>
-          {footer && <div className={dialogFooterShellClassName()}>{footer}</div>}
+          </ScrollFadeColumn>
+          {footer && <div className={cn(dialogFooterShellClassName(), footerClassName)}>{footer}</div>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

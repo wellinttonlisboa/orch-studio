@@ -1,10 +1,21 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import type { FormEvent, ReactNode } from "react";
+import { isValidElement, type FormEvent, type ReactNode, useId } from "react";
 import { cn } from "../../lib/cn.ts";
 import { t } from "../../../ui/i18n/index.ts";
 import { DsIcon } from "../icons/index.ts";
 import { CloseButton } from "./close-button.tsx";
+import { FieldSelect } from "./form-controls.tsx";
 import { inputClassName } from "./input.tsx";
+import { SegGroup } from "./seg-group.tsx";
+import { flexColumnBodyClass, ScrollFadeColumn } from "./scroll-fade-column.tsx";
+
+export type DialogSize = 480 | 640 | 920;
+
+const SIZE_CLASS: Record<DialogSize, string> = {
+  480: "w-[min(480px,calc(100vw-2rem))]",
+  640: "w-[min(640px,calc(100vw-2rem))]",
+  920: "w-[min(920px,calc(100vw-2rem))]",
+};
 
 /** Outer padding for dialog and sheet footers (shared anatomy). */
 export function dialogFooterShellClassName(className?: string) {
@@ -120,6 +131,31 @@ export function DialogAttachedField({
   );
 }
 
+function dialogChildIsSelector(children: ReactNode): boolean {
+  if (!isValidElement(children)) return false;
+  return children.type === SegGroup || children.type === FieldSelect;
+}
+
+function DialogScrollBody({
+  scrollFade,
+  className,
+  children,
+}: {
+  scrollFade?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  if (!scrollFade) {
+    return <div className={cn("flex flex-1 flex-col gap-3 overflow-auto p-4", className)}>{children}</div>;
+  }
+
+  return (
+    <ScrollFadeColumn scrollFade className={cn("flex min-h-0 flex-1 p-4", flexColumnBodyClass, className)}>
+      {children}
+    </ScrollFadeColumn>
+  );
+}
+
 export function Dialog({
   title,
   subtitle,
@@ -127,11 +163,14 @@ export function Dialog({
   onClose,
   footer,
   children,
+  size = 480,
   wide,
   drawer,
   className,
   footerClassName,
   contentClassName,
+  scrollFade,
+  shellClassName,
 }: {
   title: string;
   subtitle?: string;
@@ -139,13 +178,21 @@ export function Dialog({
   onClose: () => void;
   footer?: ReactNode;
   children: ReactNode;
+  size?: DialogSize;
+  /** @deprecated use size={920} */
   wide?: boolean;
   /** Below md, the dialog becomes a bottom sheet with a drag handle. */
   drawer?: boolean;
   className?: string;
   footerClassName?: string;
   contentClassName?: string;
+  /** Bottom fade when the body can scroll further. */
+  scrollFade?: boolean;
+  /** Sets container-type for nested layout (e.g. new-card). */
+  shellClassName?: string;
 }) {
+  const resolvedSize: DialogSize = wide ? 920 : size;
+
   return (
     <DialogPrimitive.Root
       open
@@ -158,10 +205,11 @@ export function Dialog({
         <DialogPrimitive.Content
           aria-label={title}
           className={cn(
-            "fixed top-1/2 left-1/2 z-[61] flex max-h-[min(90vh,720px)] w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[10px] border border-line-2 bg-panel shadow-[0_18px_48px_-16px_#000000b3] outline-none",
-            wide && "w-[min(920px,calc(100vw-2rem))]",
+            "fixed top-1/2 left-1/2 z-[61] flex max-h-[min(90vh,720px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[10px] border border-line-2 bg-panel shadow-[0_18px_48px_-16px_#000000b3] outline-none",
+            SIZE_CLASS[resolvedSize],
             drawer &&
               "max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-12px))] max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-b-none max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] max-md:shadow-[0_-18px_48px_-16px_#000000b3]",
+            shellClassName,
             className,
           )}
           onEscapeKeyDown={onClose}
@@ -186,7 +234,9 @@ export function Dialog({
             </div>
             <CloseButton label={t("ui.close")} className="shrink-0 max-md:size-11" onClick={onClose} />
           </div>
-          <div className={cn("flex flex-1 flex-col gap-3 overflow-auto p-4", contentClassName)}>{children}</div>
+          <DialogScrollBody scrollFade={scrollFade} className={contentClassName}>
+            {children}
+          </DialogScrollBody>
           {footer && <div className={cn(dialogFooterShellClassName(), footerClassName)}>{footer}</div>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
@@ -195,9 +245,27 @@ export function Dialog({
 }
 
 export function DialogField({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  const labelId = useId();
+  const asGroup = dialogChildIsSelector(children);
+  const labelEl = (
+    <span id={asGroup ? labelId : undefined} className="text-xs font-semibold tracking-wide text-faint uppercase">
+      {label}
+    </span>
+  );
+
+  if (asGroup) {
+    return (
+      <div role="group" aria-labelledby={labelId} className="flex min-w-0 flex-col gap-1.5">
+        {labelEl}
+        {children}
+        {hint && <span className="text-xs text-faint">{hint}</span>}
+      </div>
+    );
+  }
+
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-xs font-semibold tracking-wide text-faint uppercase">{label}</span>
+      {labelEl}
       {children}
       {hint && <span className="text-xs text-faint">{hint}</span>}
     </label>
