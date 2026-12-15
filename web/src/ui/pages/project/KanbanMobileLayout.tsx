@@ -131,11 +131,8 @@ function FiltersSheet({
               ? [{ id: "dono", label: props.peopleToken, onRemove: () => props.setOwners([]) }]
               : []),
           ]}
-          onClear={() => {
-            props.setTypeFilter("all");
-            props.setOwners([]);
-            props.setQuery("");
-          }}
+          onClear={props.clearFilters}
+          clearEnabled={props.filterCount > 0}
           people={{
             id: "kb-dono",
             title: t("ui.owner"),

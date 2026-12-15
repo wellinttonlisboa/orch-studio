@@ -329,17 +329,21 @@ describe("Cards toolbar", () => {
     expect(within(bar).getByRole("button", { name: "Agrupar: Por tipo", hidden: true })).toBeTruthy();
   });
 
-  it("shows Clear filters only while a filter is active and clears all of them", async () => {
+  it("clears every filter from the Filters popover", async () => {
     localStorage.setItem("orch:kanban-owner", "all");
     const user = userEvent.setup();
     const { bar } = await renderDesktop();
-    expect(within(bar).queryByRole("button", { name: /Limpar filtros/, hidden: true })).toBeNull();
     await user.click(within(bar).getByRole("radio", { name: /Precisa de você/, hidden: true }));
-    const clear = await within(bar).findByRole("button", { name: /Limpar filtros/, hidden: true });
-    expect(clear.className).toContain("border-line-2");
-    expect(clear.querySelector("svg")).toBeTruthy();
+    await user.click(within(bar).getByRole("button", { name: /Filtros/, hidden: true }));
+    const dialog = await screen.findByRole("dialog", { name: "Filtros", hidden: true });
+    const clear = within(dialog).getByRole("button", { name: "Limpar" });
+    expect(clear.className).toContain("bg-transparent");
     await user.click(clear);
-    await waitFor(() => expect(within(bar).queryByRole("button", { name: /Limpar filtros/, hidden: true })).toBeNull());
+    await waitFor(() =>
+      expect(within(bar).getByRole("button", { name: "Filtros", hidden: true }).className).not.toContain(
+        "from-[#6c57ff]",
+      ),
+    );
     const chips = within(bar).getByRole("radiogroup", { name: "Filtrar por situação", hidden: true });
     expect(within(chips).getByRole("radio", { name: /Todos/, checked: true, hidden: true })).toBeTruthy();
   });

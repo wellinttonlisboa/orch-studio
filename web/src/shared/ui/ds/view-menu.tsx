@@ -31,7 +31,7 @@ export function ViewMenu<K extends string>({
   return (
     <MenuRoot>
       <MenuTrigger asChild>
-        <Button variant="neutral" size={36} icon={icon} iconRight="chevdown" className={cn("mobile-touch", className)}>
+        <Button variant="neutral" size={36} icon={icon} iconRight="chevdown" className={className}>
           {triggerLabel}
         </Button>
       </MenuTrigger>

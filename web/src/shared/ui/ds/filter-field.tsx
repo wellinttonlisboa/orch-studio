@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DsIcon } from "../icons/index.ts";
 import { PeopleCombo, type Person } from "./people-combo.tsx";
 import { cn } from "../../lib/cn.ts";
+import { filterFieldClearClassName, filterFieldPlainButtonClassName } from "./filter-field-box.tsx";
 import { selectedWithChildrenClassName } from "./selected.ts";
 import { t, type I18nKey } from "../../../ui/i18n/index.ts";
 
@@ -27,6 +28,7 @@ export function FilterField({
   sections,
   tokens,
   onClear,
+  clearEnabled,
   inputRef,
   people,
   className,
@@ -38,6 +40,8 @@ export function FilterField({
   sections: FilterSection[];
   tokens: FilterToken[];
   onClear: () => void;
+  /** When set, enables the popover Clear control; defaults to having filter tokens. */
+  clearEnabled?: boolean;
   inputRef?: { current: HTMLInputElement | null };
   people?: { id: string; title: string; people: Person[]; selected: string[]; onChange: (ids: string[]) => void };
   className?: string;
@@ -47,6 +51,7 @@ export function FilterField({
   const wrap = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLInputElement | null>(null);
   const active = tokens.length;
+  const canClear = clearEnabled ?? active > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -95,10 +100,10 @@ export function FilterField({
           className="inline-flex h-6 max-w-[180px] items-center gap-1 rounded-[7px] border border-line-2 bg-raised px-2 text-xs font-medium text-text-2"
           title={token.label}
         >
-          <span className="truncate">{token.label}</span>
+          <span className="min-w-0 flex-1 truncate">{token.label}</span>
           <button
             type="button"
-            className="grid size-[18px] place-items-center rounded-[5px] text-muted hover:bg-white/[0.08] hover:text-text"
+            className={filterFieldClearClassName("size-[18px] rounded-[5px] hover:bg-white/[0.08]")}
             aria-label={t("ui.filter.remove", { label: token.label })}
             onClick={(e) => {
               e.stopPropagation();
@@ -125,9 +130,11 @@ export function FilterField({
       </span>
       <button
         type="button"
-        className={cn(
-          "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] px-2 text-[12.5px] font-semibold text-muted hover:bg-white/[0.05] hover:text-text",
-          (open || active > 0) && selectedWithChildrenClassName,
+        className={filterFieldPlainButtonClassName(
+          cn(
+            "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] px-2 text-[12.5px] font-semibold text-muted hover:bg-white/[0.05] hover:text-text",
+            open && "bg-white/[0.05] text-text",
+          ),
         )}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -155,9 +162,11 @@ export function FilterField({
             <span className="text-sm font-semibold text-text">{t("ui.filters")}</span>
             <button
               type="button"
-              className="rounded-md px-1 text-[12.5px] font-semibold text-muted hover:text-text disabled:opacity-45"
-              disabled={!active}
-              onClick={() => active && onClear()}
+              className={filterFieldPlainButtonClassName(
+                "rounded-md px-1 text-[12.5px] font-semibold text-muted hover:text-text disabled:opacity-45",
+              )}
+              disabled={!canClear}
+              onClick={() => canClear && onClear()}
             >
               {t("ui.clear")}
             </button>
@@ -176,9 +185,11 @@ export function FilterField({
                       type="button"
                       role="radio"
                       aria-checked={on}
-                      className={cn(
-                        "inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium text-muted hover:bg-white/[0.04] hover:text-text",
-                        on && selectedWithChildrenClassName,
+                      className={filterFieldPlainButtonClassName(
+                        cn(
+                          "inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium text-muted hover:bg-white/[0.04] hover:text-text",
+                          on && selectedWithChildrenClassName,
+                        ),
                       )}
                       onClick={() => s.onChange(o.k)}
                     >

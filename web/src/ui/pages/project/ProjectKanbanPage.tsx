@@ -18,9 +18,9 @@ import { pendingCount } from "../../../domain/git.ts";
 import type { Project } from "../../../domain/project.ts";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { ClearFiltersButton } from "../../../shared/ui/ds/clear-filters-button.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
+import { ClearFiltersButton } from "../../../shared/ui/ds/clear-filters-button.tsx";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
 import type { Person } from "../../../shared/ui/ds/people-combo.tsx";
 import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
@@ -472,10 +472,8 @@ export function ProjectKanbanPage({
                         : []),
                       ...(owners.length ? [{ id: "dono", label: peopleToken, onRemove: () => setOwners([]) }] : []),
                     ]}
-                    onClear={() => {
-                      setTypeFilter("all");
-                      setOwners([]);
-                    }}
+                    onClear={clearFilters}
+                    clearEnabled={filtersActive}
                     people={{
                       id: "kb-dono",
                       title: t("ui.owner"),
@@ -499,7 +497,6 @@ export function ProjectKanbanPage({
                       ...STATUS_ORDER.map((k) => ({ k, label: t(SITUATION_LABELS[k]), count: statusCounts[k] })),
                     ]}
                   />
-                  <ClearFiltersButton count={filterCount} onClear={clearFilters} />
                   <LegendButton
                     items={KANBAN_LEGEND}
                     title={t("ui.color.legend")}

@@ -397,11 +397,6 @@ html[data-theme="light"] .color-scheme-dark {
     transition: none !important;
   }
 
-  .mobile-touch {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
   .mobile-tabbar-cols {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.36fr) minmax(0, 0.88fr) minmax(0, 0.96fr) minmax(0, 0.88fr);
   }
@@ -409,6 +404,13 @@ html[data-theme="light"] .color-scheme-dark {
   .orch-card-container {
     container-type: inline-size;
     container-name: orch-card;
+  }
+}
+
+@media (max-width: 767px) {
+  .mobile-touch {
+    min-height: 44px;
+    min-width: 44px;
   }
 }
 
