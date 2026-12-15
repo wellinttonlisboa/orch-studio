@@ -9,9 +9,31 @@ struct Launch: Decodable {
     let env: [String: String]?
 }
 
+final class DesktopHandoffHandler: NSObject, WKScriptMessageHandler {
+    weak var delegate: AppDelegate?
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "orchDesktop",
+              let body = message.body as? [String: Any],
+              let type = body["type"] as? String else { return }
+        DispatchQueue.main.async { [weak self] in
+            switch type {
+            case "splash-visible":
+                self?.delegate?.hideStartupSplash(animated: true)
+            case "app-ready":
+                self?.delegate?.hideStartupSplash(animated: false)
+            default:
+                break
+            }
+        }
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
     private var window: NSWindow!
     private var web: WKWebView!
+    private var startupSplash: StartupSplashView!
+    private let handoffHandler = DesktopHandoffHandler()
     private var server: Process?
     private var studio: URL?
     private var wanted: String?   // a view asked by orchstudio://open?path=... before the server answered
@@ -24,8 +46,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
+        handoffHandler.delegate = self
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
+        let content = config.userContentController
+        content.addUserScript(WKUserScript(
+            source: "window.__ORCH_DESKTOP__=true;",
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true))
+        content.add(handoffHandler, name: "orchDesktop")
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -41,14 +70,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window.appearance = NSAppearance(named: .darkAqua)
         window.backgroundColor = NSColor(red: 7.0 / 255.0, green: 10.0 / 255.0, blue: 22.0 / 255.0, alpha: 1)
         window.minSize = NSSize(width: 1024, height: 600)
-        window.contentView = web
+        startupSplash = StartupSplashView(frame: .zero)
+        let container = NSView(frame: window.contentLayoutRect)
+        web.frame = container.bounds
+        web.autoresizingMask = [.width, .height]
+        startupSplash.frame = container.bounds
+        startupSplash.autoresizingMask = [.width, .height]
+        container.addSubview(web)
+        container.addSubview(startupSplash)
+        window.contentView = container
         window.center()
         window.setFrameAutosaveName("OrchStudioMainWindow")
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep],
                                                          reason: "Orch Studio runs agents in the background")
+        showStartupSplash()
         start()
+    }
+
+    func showStartupSplash() {
+        startupSplash.alphaValue = 1
+        startupSplash.isHidden = false
+    }
+
+    func hideStartupSplash(animated: Bool) {
+        guard !startupSplash.isHidden else { return }
+        let finish = { [weak self] in
+            self?.startupSplash.isHidden = true
+            self?.startupSplash.alphaValue = 1
+        }
+        guard animated else {
+            finish()
+            return
+        }
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.15
+            startupSplash.animator().alphaValue = 0
+        }, completionHandler: finish)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -100,6 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         log = ""
         connectionRetryURL = nil
         connectionRetryDeadline = nil
+        showStartupSplash()
         guard let path = Bundle.main.path(forResource: "launch", ofType: "json"),
               let data = FileManager.default.contents(atPath: path),
               let launch = try? JSONDecoder().decode(Launch.self, from: data),
@@ -172,6 +232,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     private func fail(_ message: String, detail: String = "") {
+        hideStartupSplash(animated: false)
         let pre = detail.isEmpty ? "" : "<pre>\(escape(detail))</pre>"
         let tryAgain = escape(DesktopI18n.t("desktop.shell.try.again"))
         web.loadHTMLString(page(title: escape(message),

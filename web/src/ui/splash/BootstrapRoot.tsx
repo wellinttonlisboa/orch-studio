@@ -9,6 +9,7 @@ import { SplashScreen } from "../pages/SplashScreen.tsx";
 import { lang } from "../i18n/index.ts";
 import { router } from "../router/tanstack-tree.tsx";
 import { PairingMobileFlow, type PairingMobileMode } from "../pairing/PairingMobileFlow.tsx";
+import { notifyDesktopHandoff } from "./desktop-handoff.ts";
 import { formatBootstrapError, rememberConnectionErrorDetail, runSplashBootstrap } from "./run-bootstrap.ts";
 import { registerConnectionMonitor } from "../../infrastructure/connection/connection-monitor.ts";
 import { syncWebUiFromSession } from "../../infrastructure/connection/connection-store.ts";
@@ -43,6 +44,10 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
 
   const reducedMotion =
     typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+
+  useEffect(() => {
+    if (phase === "error" || phase === "token") notifyDesktopHandoff("splash-visible");
+  }, [phase]);
 
   useEffect(() => {
     if (initialToken) return;
@@ -94,6 +99,7 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
       syncWebUiFromSession(session.webUi);
       setVersion(v);
       setPhase("ready");
+      notifyDesktopHandoff("app-ready");
     } catch (e) {
       const detail = formatBootstrapError(e);
       setErrorDetail(detail);

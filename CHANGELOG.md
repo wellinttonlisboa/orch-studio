@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.8
+
+- The macOS app shows the approved startup splash (icon in a progress ring, status line and five dots on #070a16) while `orch serve` is starting, then hands off to the WKWebView when the web splash appears or the studio is ready, without an empty window or a double splash.
+
 ## 2.16.7
 
 - The project's Cards list follows the list-page standard: one toolbar row with the owner switch (My cards / All), search and Filters, the status chips and the color legend on the left, and a "Group: By status" menu plus the board/list toggle on the right. The legend button now uses the info icon.
