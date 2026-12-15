@@ -47,9 +47,9 @@ export function sprintStatusChip(
   today: string,
 ): { tone: SprintTone; label: string; pulse?: boolean } {
   if (s.state === "current") {
-    if (s.agents) return { tone: "agent", label: t("ui.in.progress"), pulse: true };
+    if (s.agents) return { tone: "agent", label: t("ui.in.progress.2"), pulse: true };
     if (s.waiting) return { tone: "you", label: t("ui.in.progress.2") };
-    return { tone: "neutral", label: t("ui.in.progress.2") };
+    return { tone: "agent", label: t("ui.in.progress.2") };
   }
   if (s.state === "planned") {
     const d = daysFromToday(s.start, today);
@@ -57,8 +57,8 @@ export function sprintStatusChip(
     if (d === 1) return { tone: "neutral", label: t("ui.domain.sprint.startsTomorrow") };
     return { tone: "neutral", label: t("ui.domain.sprint.startsInDays", { d }) };
   }
-  if (s.state === "closed") return { tone: "neutral", label: t("ui.ended") };
-  return { tone: "neutral", label: t("ui.ended") };
+  if (s.state === "closed" || s.state === "ended") return { tone: "ok", label: t("ui.ended.2") };
+  return { tone: "ok", label: t("ui.ended.2") };
 }
 
 function gateLine(gate: string): string {

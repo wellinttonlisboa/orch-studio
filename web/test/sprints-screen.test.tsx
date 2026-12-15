@@ -173,8 +173,10 @@ describe("sprints-page domain", () => {
 describe("SprintsListPage", () => {
   it("shows list with current sprint and table", async () => {
     render(wrap(<SprintsListPage project={project} />));
+    expect(document.querySelector(".sprints-stack")?.className).toMatch(/px-8|px-4/);
     const desktop = await screen.findByTestId("sprints-desktop");
     await waitFor(() => expect(within(desktop).getByText("Sprint 1", { hidden: true })).toBeTruthy());
+    expect(within(desktop).getByTestId("sprints-current-hero")).toBeTruthy();
     expect(within(desktop).getByText("Sprint 2", { hidden: true })).toBeTruthy();
     const mobile = screen.getByTestId("sprints-mobile");
     expect(within(mobile).getByText("Sprint 1")).toBeTruthy();
@@ -223,10 +225,13 @@ describe("SprintDetailPage", () => {
 });
 
 describe("Sprints mobile layout", () => {
-  it("shows active sprint summary and filter sheet on list", async () => {
+  it("shows KPI hero and sprint history cards on mobile", async () => {
     render(wrap(<SprintsListPage project={project} />));
     const mobile = await screen.findByTestId("sprints-mobile");
-    await waitFor(() => expect(within(mobile).getByText(/Progresso da sprint/i)).toBeTruthy());
+    await waitFor(() => expect(within(mobile).getByTestId("sprints-mobile-current-hero")).toBeTruthy());
+    expect(within(mobile).getByText("Cards na sprint")).toBeTruthy();
+    expect(within(mobile).getByText("Precisa de você")).toBeTruthy();
+    expect(within(mobile).queryByText(/Progresso da sprint/i)).toBeFalsy();
     expect(within(mobile).getAllByTestId("sprints-mobile-card").length).toBeGreaterThan(0);
   });
 });
