@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.12
+
+- New card dialog: 640px desktop width via Dialog `size`, Origin and Type segmented rows with container-query stacking, two-column Sprint/Severity for bugs, unified disabled field styling, footer hint and button layout, sheet spacing and blocked-banner "Needs you" label, and bottom scroll fade.
+
 ## 2.16.11
 
 - Sprints list: standard page margins; desktop shows four KPI cards in one row above a full-width burndown chart; phone and tablet (below 1024px) use the same four KPIs in a 2×2 grid, then the sprint chart panel (170px burndown), then history cards with compact status tags. Burndown legend shows actual vs ideal markers; axis labels stay at 12px and no longer scale with chart width. The current-sprint chart panel has a blue status stripe; ended sprints show a green "Ended" tag. On desktop, the history table status column is content-sized so chips match the compact tags on mobile.
