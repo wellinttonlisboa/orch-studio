@@ -4,7 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-## 2.15.2
+## 2.15.3
+
+- The account menu shows only the email under the name and no longer shows shortcut hints on Profile and Settings.
+- Unselected segments and tabs are transparent with a neutral icon instead of the native grey button fill.
 
 - Destructive buttons are neutral outline buttons with a red icon and normal-coloured text, and every destructive confirmation shows its icon.
 

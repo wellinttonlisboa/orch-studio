@@ -48,4 +48,23 @@ describe("SegGroup", () => {
     await user.click(screen.getByRole("radio", { name: "B" }));
     expect(onChange).toHaveBeenCalledWith("b");
   });
+
+  test("icon-only items keep unselected segments transparent, so no native grey button fill shows", () => {
+    render(
+      <SegGroup<"dark" | "light" | "system">
+        label="Theme"
+        value="dark"
+        onChange={() => undefined}
+        items={[
+          { k: "dark", icon: <span>D</span>, aria: "Dark" },
+          { k: "light", icon: <span>L</span>, aria: "Light" },
+          { k: "system", icon: <span>S</span>, aria: "System" },
+        ]}
+      />,
+    );
+    for (const name of ["Dark", "Light", "System"]) {
+      expect(screen.getByRole("radio", { name })).toHaveClass("bg-transparent");
+    }
+    expect(screen.getByRole("radio", { name: "Dark" })).toHaveAttribute("data-state", "on");
+  });
 });

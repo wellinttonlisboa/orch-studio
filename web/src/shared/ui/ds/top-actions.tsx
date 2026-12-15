@@ -8,7 +8,6 @@ import { DsIcon } from "../icons/index.ts";
 import { Button } from "./button.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { SegGroup } from "./seg-group.tsx";
-import { Kbd } from "./kbd.tsx";
 import { MenuContent, MenuItem, MenuLabel, MenuRoot, MenuSeparator, MenuTrigger } from "./menu.tsx";
 import { PopoverContent, PopoverRoot, PopoverTrigger } from "./popover.tsx";
 import { cn } from "../../lib/cn.ts";
@@ -17,7 +16,6 @@ export type AppThemeMode = "dark" | "light" | "system";
 
 export type TopActionsProps = {
   profile: Profile | null;
-  version: string;
   health?: Health | null;
   busyHealth?: boolean;
   notifications: ReactNode;
@@ -114,7 +112,6 @@ function DoctorPopoverBody({
 
 export function TopActions({
   profile,
-  version,
   health,
   busyHealth,
   notifications,
@@ -211,9 +208,7 @@ export function TopActions({
                 <b className="block truncate text-[13.5px] font-semibold text-text normal-case">
                   {profile?.name ?? "—"}
                 </b>
-                <span className="block truncate text-xs font-normal text-faint">
-                  {profile?.email ?? ""} · orch {version}
-                </span>
+                <span className="block truncate text-xs font-normal text-faint">{profile?.email ?? ""}</span>
               </span>
             </div>
           </MenuLabel>
@@ -226,7 +221,6 @@ export function TopActions({
           >
             <DsIcon name="user" size={16} />
             {t("overlay.account.profile")}
-            <Kbd className="ml-auto">G P</Kbd>
           </MenuItem>
           <MenuItem
             onSelect={() => {
@@ -236,7 +230,6 @@ export function TopActions({
           >
             <DsIcon name="gear" size={16} />
             {t("overlay.account.settings")}
-            <Kbd className="ml-auto">⌘ ,</Kbd>
           </MenuItem>
           <div className="flex h-11 items-center gap-2.5 px-2.5">
             <DsIcon

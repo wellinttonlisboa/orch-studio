@@ -18,7 +18,7 @@ export function TabsTrigger({ className, ...props }: ComponentPropsWithoutRef<ty
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex h-8 items-center justify-center whitespace-nowrap rounded-[8px] px-3 text-[13px] font-medium text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex h-8 items-center justify-center whitespace-nowrap rounded-[8px] bg-transparent px-3 text-[13px] font-medium text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-50",
         selectedStateActiveClassName,
         className,
       )}
