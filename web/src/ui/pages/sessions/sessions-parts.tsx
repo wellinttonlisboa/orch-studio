@@ -15,7 +15,7 @@ import { usePrefs } from "../../prefs.ts";
 import { highlightLines, languageFor } from "../../code.ts";
 import { href, Link, navigate } from "../../router/index.ts";
 import { ancestors, Node } from "../files/files-tree.tsx";
-import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import {
   codeLineClassName,
@@ -46,19 +46,14 @@ export function SessionStatusDot({ state }: { state: string }) {
 
 export function ReadOnlyCommitBanner() {
   return (
-    <div
-      className="flex gap-3 rounded-xl border border-line border-l-[3px] border-l-faint bg-panel px-3.5 py-3"
+    <Banner
+      icon="monitor"
+      title={t("ui.files.mobile.commit_on_desktop.title")}
       role="status"
       data-testid="sessions-mobile-readonly-banner"
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
-        <DsIcon name="monitor" size={20} />
-      </span>
-      <div className="min-w-0">
-        <div className="text-sm font-semibold text-text">{t("ui.files.mobile.commit_on_desktop.title")}</div>
-        <div className="mt-0.5 text-xs leading-snug text-muted">{t("ui.files.mobile.commit_on_desktop.text")}</div>
-      </div>
-    </div>
+      {t("ui.files.mobile.commit_on_desktop.text")}
+    </Banner>
   );
 }
 

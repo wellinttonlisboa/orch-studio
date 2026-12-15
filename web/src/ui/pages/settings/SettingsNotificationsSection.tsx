@@ -7,6 +7,7 @@ import { TokenStore } from "../../../infrastructure/http.ts";
 import { subscribeDevicePush, unsubscribeDevicePush } from "../../../pwa/push-client.ts";
 import { readInAppBellEnabled, setInAppBellEnabled, subscribeInAppBell } from "../../../pwa/in-app-bell.ts";
 import { currentPushPermission, pushEnvironmentUsable } from "../../../pwa/push-support.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { SettingsRow } from "../../../shared/ui/ds/settings-row.tsx";
 import { Toggle } from "../../../shared/ui/ds/toggle.tsx";
@@ -99,28 +100,22 @@ export function SettingsNotificationsSection() {
       </div>
 
       {blocked ? (
-        <div
-          className="rounded-[14px] border border-bad-ink/30 bg-bad-ink/10 px-3 py-2.5 text-[13px] text-text"
-          role="alert"
-        >
-          <p className="m-0 font-semibold">{t("ui.push.settings.blocked.title")}</p>
-          <p className="mt-1 mb-0 text-text-2">{t("ui.push.settings.blocked.body")}</p>
-          <Button
-            type="button"
-            variant="neutral"
-            size={36}
-            className="mt-2"
-            icon="refresh"
-            onClick={() => setSheet("denied")}
-          >
-            {t("ui.push.sheet.recheck")}
-          </Button>
-        </div>
+        <Banner
+          tone="bad"
+          icon="alert"
+          title={t("ui.push.settings.blocked.title")}
+          sub={t("ui.push.settings.blocked.body")}
+          actions={
+            <Button type="button" variant="neutral" size={36} icon="refresh" onClick={() => setSheet("denied")}>
+              {t("ui.push.sheet.recheck")}
+            </Button>
+          }
+        />
       ) : null}
 
-      <div className="rounded-[14px] border border-line bg-panel px-3 py-2.5 text-[12.5px] text-muted" role="note">
+      <Banner icon="info" role="note">
         {t("ui.push.settings.device_note")}
-      </div>
+      </Banner>
 
       <SettingsRow
         icon="bell"

@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { buildPaletteItems, type PaletteAction, type PaletteItem } from "../../../domain/command-palette.ts";
 import type { Project } from "../../../domain/project.ts";
 import { commandPaletteSearchQueryOptions } from "../../../infrastructure/query/options.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
+import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
@@ -194,17 +196,24 @@ function CommandPaletteBody({
       </div>
 
       {showError && (
-        <div className="cmd-pal-error" role="alert">
-          <DsIcon name="alert" size={16} className="text-bad-ink shrink-0" />
-          <span className="min-w-0 flex-1 text-[13px]">{t("ui.could.not.search.right.now.try")}</span>
-          <button
-            type="button"
-            className={cn("cmd-pal-retry", mobile && "mobile-touch min-h-11")}
-            onClick={() => void searchQ.refetch()}
-          >
-            {t("ui.try.again")}
-          </button>
-        </div>
+        <Banner
+          tone="bad"
+          icon="alert"
+          className="mx-3 my-2"
+          actions={
+            <Button
+              type="button"
+              variant="neutral"
+              size={36}
+              className={mobile ? "mobile-touch min-h-11" : undefined}
+              onClick={() => void searchQ.refetch()}
+            >
+              {t("ui.try.again")}
+            </Button>
+          }
+        >
+          {t("ui.could.not.search.right.now.try")}
+        </Banner>
       )}
 
       {list}

@@ -17,6 +17,7 @@ import {
   trackerSearchQueryOptions,
 } from "../../../infrastructure/query/options.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
@@ -248,34 +249,36 @@ export function NewCardDialog({
   const body = (
     <>
       {blocked && (
-        <div className="new-card-banner new-card-banner-you" role="status">
-          <DsIcon name="lock" size={16} className="text-you-ink shrink-0" />
-          <span className="flex-1 text-[13px]">{blocked}</span>
-          <Button
-            type="button"
-            variant="you"
-            icon="sparkle"
-            onClick={() =>
-              void studio.api.analyzeProject(pid).then(() => studio.toast("ok", t("ui.project.analysis.started")))
-            }
-          >
-            {t("ui.analyze")}
-          </Button>
-        </div>
+        <Banner
+          tone="you"
+          icon="lock"
+          actions={
+            <Button
+              type="button"
+              variant="you"
+              icon="sparkle"
+              onClick={() =>
+                void studio.api.analyzeProject(pid).then(() => studio.toast("ok", t("ui.project.analysis.started")))
+              }
+            >
+              {t("ui.analyze")}
+            </Button>
+          }
+        >
+          {blocked}
+        </Banner>
       )}
 
       {(submitError || phase === "error") && submitError && (
-        <div className="new-card-banner new-card-banner-bad" role="alert">
-          <DsIcon name="alert" size={16} className="shrink-0 text-bad-ink" />
-          <span className="flex-1 text-[13px]">{submitError}</span>
-        </div>
+        <Banner tone="bad" icon="alert">
+          {submitError}
+        </Banner>
       )}
 
       {phase === "success" && (
-        <div className="new-card-banner new-card-banner-ok" role="status">
-          <DsIcon name="check" size={16} className="shrink-0 text-ok-ink" />
-          <span className="flex-1 text-[13px]">{t("ui.card.created.opening")}</span>
-        </div>
+        <Banner tone="ok" icon="check">
+          {t("ui.card.created.opening")}
+        </Banner>
       )}
 
       <div className={`new-card-grid-2 ${frozen ? "opacity-50" : ""}`}>

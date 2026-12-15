@@ -9,7 +9,7 @@ import {
   waitingCardHint,
   type SprintFilter,
 } from "../../../domain/sprints-page.ts";
-import { ActionBar } from "../../../shared/ui/ds/action-bar.tsx";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { ProgressBar } from "../../../shared/ui/ds/progress-bar.tsx";
@@ -233,16 +233,21 @@ export function SprintsListMobileLayout(props: SprintsListMobileLayoutProps) {
       </div>
 
       {!props.cur && (
-        <ActionBar
+        <Banner
           tone="you"
           icon="calendar"
-          message={t("ui.no.sprint.covers.today")}
           sub={t("ui.new.cards.need.one.create.the")}
+          actions={
+            <>
+              {" "}
+              <Button variant="you" size={36} className="mobile-touch" icon="plus" onClick={props.onNewSprint}>
+                {t("ui.create.next")}
+              </Button>
+            </>
+          }
         >
-          <Button variant="you" size={36} className="mobile-touch" icon="plus" onClick={props.onNewSprint}>
-            {t("ui.create.next")}
-          </Button>
-        </ActionBar>
+          {t("ui.no.sprint.covers.today")}
+        </Banner>
       )}
 
       {props.cur && <ActiveSprintSummary pid={props.pid} sprint={props.cur} />}

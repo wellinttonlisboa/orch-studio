@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { readPairingSearchParams } from "../../domain/device-pairing.ts";
 import { ApiError } from "../../application/ports.ts";
 import { clearDevicePaired, HttpStudioApi, markDevicePaired } from "../../infrastructure/http.ts";
+import { Banner } from "../../shared/ui/ds/banner.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { SplashMark } from "../../shared/ui/icons/splash-mark.tsx";
@@ -98,16 +99,12 @@ export function PairingMobileFlow({
           sub={gateExpired ? t("ui.pairing.gate.expired.sub") : t("ui.pairing.gate.sub")}
         />
         {gateExpired ? (
-          <div
-            className="flex gap-2.5 rounded-xl border border-line bg-panel p-3 text-[13.5px] leading-snug"
-            style={{ boxShadow: "inset 3px 0 0 var(--color-you)" }}
-          >
-            <DsIcon name="alert" size={20} className="mt-0.5 text-you-ink" />
-            <div className="flex min-w-0 flex-col gap-1">
-              <b className="font-semibold text-text">{t("ui.pairing.gate.expired.banner.title")}</b>
-              <span className="text-[13px] text-muted">{t("ui.pairing.gate.expired.banner.text")}</span>
-            </div>
-          </div>
+          <Banner
+            tone="you"
+            icon="alert"
+            title={t("ui.pairing.gate.expired.banner.title")}
+            sub={t("ui.pairing.gate.expired.banner.text")}
+          />
         ) : (
           <ol className="m-0 flex list-none flex-col gap-0 rounded-[14px] border border-line bg-panel px-3">
             <StepRow n="1" title={t("ui.pairing.gate.step_monitor")} meta={t("ui.pairing.gate.step_monitor.meta")} />
@@ -175,16 +172,12 @@ export function PairingMobileFlow({
       )}
       {!invalid && !expired && <p className="text-[12px] text-faint">{t("ui.pairing.phone.qr_hint")}</p>}
       {expired && (
-        <div
-          className="flex gap-2.5 rounded-xl border border-line bg-panel p-3 text-[13.5px]"
-          style={{ boxShadow: "inset 3px 0 0 var(--color-bad)" }}
-        >
-          <DsIcon name="clock" size={20} className="mt-0.5 text-bad-ink" />
-          <div className="flex min-w-0 flex-col gap-1">
-            <b className="font-semibold">{t("ui.pairing.phone.expired_banner.title")}</b>
-            <span className="text-[13px] text-muted">{t("ui.pairing.phone.expired_banner.text")}</span>
-          </div>
-        </div>
+        <Banner
+          tone="bad"
+          icon="clock"
+          title={t("ui.pairing.phone.expired_banner.title")}
+          sub={t("ui.pairing.phone.expired_banner.text")}
+        />
       )}
       {errorText && !invalid && !expired && <p className="text-[13px] text-bad-ink">{errorText}</p>}
       <Button

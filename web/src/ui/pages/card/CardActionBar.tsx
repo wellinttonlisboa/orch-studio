@@ -1,4 +1,4 @@
-import { ActionBar } from "../../../shared/ui/ds/action-bar.tsx";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { RejectDialog } from "./RejectDialog.tsx";
 import { useCardDecisionBar } from "./card-decision-bar.tsx";
 import type { ScreenProps } from "./screen-props.ts";
@@ -11,9 +11,9 @@ export function CardActionBar(props: ScreenProps & { screen: Screen }) {
 
   return (
     <div className="hidden lg:block">
-      <ActionBar tone={bar.tone} icon={bar.icon} message={bar.msg} sub={bar.sub}>
-        {bar.actions}
-      </ActionBar>
+      <Banner sticky tone={bar.tone} icon={bar.icon} sub={bar.sub} actions={bar.actions}>
+        {bar.msg}
+      </Banner>
       {bar.rejecting && (
         <RejectDialog
           pid={props.pid}

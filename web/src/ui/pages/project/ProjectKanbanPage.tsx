@@ -19,6 +19,7 @@ import {
 } from "../../../domain/kanban.ts";
 import { pendingCount } from "../../../domain/git.ts";
 import type { Project } from "../../../domain/project.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
@@ -546,29 +547,38 @@ export function ProjectKanbanPage({
             />
 
             {ownerScope === "mine" && !loading && !noMine && (colleagueBad.length > 0 || colleagueYou.length > 0) && (
-              <div className="kanban-note" role="status">
-                <DsIcon name="users" size={16} className="text-muted" />
-                {colleagueBad.length > 0 && (
-                  <span className="text-bad-ink">
-                    <span className="kanban-note-dot kanban-note-dot--bad" aria-hidden />
-                    {t(colleagueBad.length === 1 ? "ui.peer.card.error.in.sprint" : "ui.peer.cards.error.in.sprint", {
-                      n: colleagueBad.length,
-                    })}
-                  </span>
-                )}
-                {colleagueBad.length > 0 && colleagueYou.length > 0 && <span className="text-faint">·</span>}
-                {colleagueYou.length > 0 && (
-                  <span className="text-you-ink">
-                    <span className="kanban-note-dot kanban-note-dot--you" aria-hidden />
-                    {t(colleagueYou.length === 1 ? "ui.peer.card.needs.you" : "ui.peer.cards.need.you", {
-                      n: colleagueYou.length,
-                    })}
-                  </span>
-                )}
-                <button type="button" className="kanban-note-link" onClick={() => pickOwner("all")}>
-                  {t("ui.view.all.2")}
-                </button>
-              </div>
+              <Banner
+                icon="users"
+                actions={
+                  <button
+                    type="button"
+                    className="border-0 bg-transparent p-0 text-[12.5px] font-semibold text-text-2 underline underline-offset-[3px]"
+                    onClick={() => pickOwner("all")}
+                  >
+                    {t("ui.view.all.2")}
+                  </button>
+                }
+              >
+                <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-normal">
+                  {colleagueBad.length > 0 && (
+                    <span className="text-bad-ink">
+                      <span className="mr-1.5 inline-block size-[7px] rounded-full bg-bad" aria-hidden />
+                      {t(colleagueBad.length === 1 ? "ui.peer.card.error.in.sprint" : "ui.peer.cards.error.in.sprint", {
+                        n: colleagueBad.length,
+                      })}
+                    </span>
+                  )}
+                  {colleagueBad.length > 0 && colleagueYou.length > 0 && <span className="text-faint">·</span>}
+                  {colleagueYou.length > 0 && (
+                    <span className="text-you-ink">
+                      <span className="mr-1.5 inline-block size-[7px] rounded-full bg-you" aria-hidden />
+                      {t(colleagueYou.length === 1 ? "ui.peer.card.needs.you" : "ui.peer.cards.need.you", {
+                        n: colleagueYou.length,
+                      })}
+                    </span>
+                  )}
+                </span>
+              </Banner>
             )}
 
             {loading ? (

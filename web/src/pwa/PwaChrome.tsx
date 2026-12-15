@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Banner } from "../shared/ui/ds/banner.tsx";
 import { Button } from "../shared/ui/ds/button.tsx";
 import { IconButton } from "../shared/ui/ds/icon-button.tsx";
 import { DsIcon } from "../shared/ui/icons/index.ts";
@@ -54,25 +55,27 @@ export function PwaChrome() {
   return (
     <div className="pwa-chrome pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[55] flex flex-col gap-2 px-3 lg:bottom-4">
       {updateReady ? (
-        <div
-          className="pwa-update pointer-events-auto flex items-center gap-2 rounded-2xl border border-line bg-panel-2 px-3 py-2.5 shadow-[0_12px_40px_-12px_#000]"
-          role="status"
+        <Banner
+          tone="agent"
+          icon="refresh"
+          className="pointer-events-auto shadow-[0_12px_40px_-12px_#000]"
           data-testid="pwa-update"
+          actions={
+            <Button
+              variant="primary"
+              size={36}
+              className="mobile-touch shrink-0"
+              onClick={() => {
+                applyWaitingServiceWorker(registration);
+                setUpdateReady(false);
+              }}
+            >
+              {t("ui.pwa.update.reload")}
+            </Button>
+          }
         >
-          <DsIcon name="refresh" size={20} aria-hidden />
-          <p className="m-0 min-w-0 flex-1 text-[13px] text-text-2">{t("ui.pwa.update.available")}</p>
-          <Button
-            variant="primary"
-            size={36}
-            className="mobile-touch shrink-0"
-            onClick={() => {
-              applyWaitingServiceWorker(registration);
-              setUpdateReady(false);
-            }}
-          >
-            {t("ui.pwa.update.reload")}
-          </Button>
-        </div>
+          {t("ui.pwa.update.available")}
+        </Banner>
       ) : null}
 
       {installMode ? (

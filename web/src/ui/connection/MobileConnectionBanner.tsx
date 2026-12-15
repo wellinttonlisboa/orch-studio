@@ -1,5 +1,5 @@
+import { Banner } from "../../shared/ui/ds/banner.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
-import { DsIcon } from "../../shared/ui/icons/index.ts";
 import {
   reconnectMaxAttempts,
   subscribeConnectionState,
@@ -39,46 +39,40 @@ export function MobileConnectionBanner() {
   const isOffline = mode === "offline";
 
   return (
-    <div
-      className={[
-        "mx-2 mb-2 flex flex-col gap-2 rounded-[14px] border px-3 py-2.5 text-[13px] leading-snug md:hidden",
-        isOffline ? "border-bad-bd bg-bad-bg text-bad-ink" : "border-agent-bd bg-agent-bg text-agent-ink",
-      ].join(" ")}
-      role="alert"
-      aria-live="polite"
-    >
-      <div className="flex items-start gap-2">
-        <DsIcon name={isOffline ? "wifioff" : "refresh"} size={20} className="mt-0.5 shrink-0" aria-hidden />
-        <div className="min-w-0 flex-1">
-          <p className="m-0 font-semibold">
-            {isOffline ? t("ui.mobile.connection.offline.title") : t("ui.mobile.connection.reconnecting.title")}
-          </p>
-          <p className="m-0 mt-0.5 text-[12.5px] opacity-90">
-            {isOffline
-              ? t("ui.mobile.connection.offline.sub", { time: last || "—" })
-              : t("ui.mobile.connection.reconnecting.sub", {
-                  n: snap.reconnectAttempt,
-                  max: reconnectMaxAttempts(),
-                })}
-          </p>
-        </div>
-      </div>
-      {isOffline ? (
-        <Button
-          type="button"
-          variant="primary"
-          size={32}
-          className="mobile-touch w-full"
-          icon="refresh"
-          aria-label={t("ui.mobile.connection.offline.retry.aria")}
-          onClick={() => {
-            void qc.invalidateQueries();
-            void studio.api.session().catch(() => undefined);
-          }}
-        >
-          {t("ui.mobile.connection.offline.retry")}
-        </Button>
-      ) : null}
+    <div className="mx-2 mb-2 md:hidden">
+      <Banner
+        tone={isOffline ? "bad" : "agent"}
+        icon={isOffline ? "wifioff" : "refresh"}
+        title={isOffline ? t("ui.mobile.connection.offline.title") : t("ui.mobile.connection.reconnecting.title")}
+        role="alert"
+        aria-live="polite"
+        sub={
+          isOffline
+            ? t("ui.mobile.connection.offline.sub", { time: last || "—" })
+            : t("ui.mobile.connection.reconnecting.sub", {
+                n: snap.reconnectAttempt,
+                max: reconnectMaxAttempts(),
+              })
+        }
+        actions={
+          isOffline ? (
+            <Button
+              type="button"
+              variant="primary"
+              size={36}
+              className="mobile-touch w-full"
+              icon="refresh"
+              aria-label={t("ui.mobile.connection.offline.retry.aria")}
+              onClick={() => {
+                void qc.invalidateQueries();
+                void studio.api.session().catch(() => undefined);
+              }}
+            >
+              {t("ui.mobile.connection.offline.retry")}
+            </Button>
+          ) : null
+        }
+      />
     </div>
   );
 }
