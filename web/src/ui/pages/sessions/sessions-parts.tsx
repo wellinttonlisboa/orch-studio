@@ -94,17 +94,17 @@ export function SessionSwitcher({
         <button
           type="button"
           className={cn(
-            "inline-flex h-9 max-w-full items-center gap-2 rounded-[10px] border border-line-2 bg-panel-2 px-3 text-sm text-text",
+            "inline-flex h-9 max-w-full min-h-9 items-center gap-2 rounded-[10px] border border-line-2 bg-panel-2 px-3 text-sm text-text max-lg:h-11 max-lg:min-h-11",
             fullWidth && "w-full",
             className,
           )}
         >
           <SessionStatusDot state={current ? sessionState(current) : "new"} />
-          {current && <span className="font-mono text-xs text-sky-300">{current.id}</span>}
-          <b className="min-w-0 truncate font-semibold">
+          {current && <span className="shrink-0 whitespace-nowrap font-mono text-xs text-sky-300">{current.id}</span>}
+          <b className="min-w-0 flex-1 truncate font-semibold">
             {current ? current.title || current.id : t("ui.new.session")}
           </b>
-          <DsIcon name="chevdown" size={16} />
+          <DsIcon name="chevdown" size={16} className="shrink-0" />
         </button>
       </MenuTrigger>
       <MenuContent align="start" className="min-w-[320px]">
@@ -140,7 +140,7 @@ export function SessionMetaLine({
   forCard: boolean;
 }) {
   return (
-    <span className="hidden min-w-0 truncate text-xs text-muted md:inline">
+    <span className="hidden min-w-0 truncate text-xs text-muted lg:inline">
       {summary
         ? [
             summary.createdBy && t("ui.opened.by", { who: summary.createdBy }),
@@ -190,15 +190,16 @@ export function SessionsHeader({
       {session && summary?.status === "open" && (
         <button
           type="button"
-          className={actionButtonClassName({ variant: "ghost", size: "sm" })}
+          className={cn(actionButtonClassName({ variant: "danger", size: "md" }), "h-9 min-h-9")}
           onClick={onClose}
           title={t("ui.the.conversation.is.kept.you.can")}
         >
+          <DsIcon name="stop" size={16} />
           {t("ui.end.session")}
         </button>
       )}
       <Button
-        variant="primary"
+        variant="neutral"
         size={36}
         icon={blocked ? "lock" : "plus"}
         disabled={!!blocked}
@@ -221,9 +222,7 @@ export function SessionChatPaneHead() {
 }
 
 export function SessionMeta({
-  pid,
   summary,
-  forCard,
   session,
   onClose,
 }: {
@@ -235,15 +234,18 @@ export function SessionMeta({
 }) {
   return (
     <>
-      <SessionMetaLine pid={pid} summary={summary} forCard={forCard} />
       <span className="ml-auto" />
       {session && summary?.status === "open" && (
         <button
           type="button"
-          className={cn(actionButtonClassName({ size: "sm" }), "mobile-touch min-h-11 lg:min-h-0")}
+          className={cn(
+            actionButtonClassName({ variant: "danger", size: "md" }),
+            "h-9 min-h-9 max-lg:mobile-touch max-lg:min-h-11",
+          )}
           onClick={onClose}
           title={t("ui.the.conversation.is.kept.you.can")}
         >
+          <DsIcon name="stop" size={16} />
           {t("ui.end.session")}
         </button>
       )}
@@ -298,7 +300,12 @@ export function ProjectFiles({
     });
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <SearchInput className="shrink-0" value={filter} onChange={setFilter} placeholder={t("ui.filter.files.2")} />
+      <SearchInput
+        className="h-9 shrink-0 max-md:h-11"
+        value={filter}
+        onChange={setFilter}
+        placeholder={t("ui.filter.files.2")}
+      />
       <div className="min-h-0 flex-1 overflow-auto">
         {!tree && <span className="p-1.5 text-xs text-muted">{t("ui.loading")}</span>}
         <div className="flex flex-col gap-0.5">
@@ -378,14 +385,14 @@ export function CodeArea({
           <div
             key={tabPath}
             className={cn(
-              "flex h-[30px] shrink-0 items-center rounded-md text-faint",
+              "flex h-9 shrink-0 items-center rounded-md text-faint",
               tabPath === active && "bg-[#131a33] text-text",
             )}
             title={tabPath}
           >
             <button
               type="button"
-              className="flex h-[30px] items-center gap-1.5 border-0 bg-transparent px-3 text-xs text-inherit"
+              className="flex h-9 items-center gap-1.5 border-0 bg-transparent px-3 text-xs text-inherit"
               onClick={() => setActive(tabPath)}
             >
               {tabPath.split("/").pop()}
@@ -396,7 +403,7 @@ export function CodeArea({
             {!readOnly && (
               <button
                 type="button"
-                className="mr-1 grid size-[22px] place-items-center rounded text-faint hover:bg-line-2 hover:text-text"
+                className="mr-1 grid size-9 place-items-center rounded text-faint hover:bg-line-2 hover:text-text"
                 aria-label={t("ui.close.4", { name: tabPath })}
                 onClick={() => closeTab(tabPath)}
               >

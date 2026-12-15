@@ -31,6 +31,8 @@ export type SessionsDesktopLayoutProps = {
   setRefs: (r: ChatRef[]) => void;
   draft: { text: string; n: number } | undefined;
   setDraft: Dispatch<SetStateAction<{ text: string; n: number } | undefined>>;
+  composerText: string;
+  setComposerText: (value: string) => void;
   reload: () => void;
   setStatus: (s: GitStatus | null) => void;
   open: (path: string) => void;
@@ -40,60 +42,6 @@ export type SessionsDesktopLayoutProps = {
   onOpened: (id: string) => void;
   onChanged: () => void;
 };
-
-const chatDockClass =
-  "[&_.chat]:static [&_.chat]:flex [&_.chat]:min-h-0 [&_.chat]:flex-1 [&_.chat]:max-h-none [&_.chat]:rounded-none [&_.chat]:border-0 [&_.chat]:bg-transparent";
-
-function SessionsChatPanel({
-  pid,
-  project,
-  session,
-  refs,
-  setRefs,
-  draft,
-  setDraft,
-  onOpened,
-  onChanged,
-  reload,
-  paneHead,
-  centerEmpty,
-}: {
-  pid: string;
-  project: Project;
-  session: string | null;
-  refs: ChatRef[];
-  setRefs: (r: ChatRef[]) => void;
-  draft: { text: string; n: number } | undefined;
-  setDraft: Dispatch<SetStateAction<{ text: string; n: number } | undefined>>;
-  onOpened: (id: string) => void;
-  onChanged: () => void;
-  reload: () => void;
-  paneHead?: boolean;
-  centerEmpty?: boolean;
-}) {
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {paneHead && <SessionChatPaneHead />}
-      <ChatPanel
-        pid={pid}
-        root={project.path}
-        session={session}
-        hideHead
-        centerEmpty={centerEmpty}
-        refs={refs}
-        onRefsChange={setRefs}
-        draft={draft}
-        placeholder={session ? t("ui.ask.for.a.change.cite.files") : t("ui.what.should.change.sends")}
-        empty={<HowItWorks onPick={(text) => setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }))} />}
-        onOpened={onOpened}
-        onTurn={() => {
-          reload();
-          onChanged();
-        }}
-      />
-    </div>
-  );
-}
 
 export function SessionsDesktopLayout({
   project,
@@ -114,6 +62,8 @@ export function SessionsDesktopLayout({
   setRefs,
   draft,
   setDraft,
+  composerText,
+  setComposerText,
   reload,
   setStatus,
   open,
@@ -135,7 +85,7 @@ export function SessionsDesktopLayout({
     >
       <SegGroup
         tabRole
-        className="flex w-full shrink-0 [&_button]:flex-1"
+        className="flex w-full shrink-0 [&_button]:h-9 [&_button]:flex-1 max-md:[&_button]:min-h-11"
         label={t("ui.files.and.git")}
         value={side}
         onChange={setSide}
@@ -179,66 +129,56 @@ export function SessionsDesktopLayout({
       <div className="flex min-h-0 flex-1">
         {explorer}
 
-        {codeOpen ? (
-          <>
-            <section className="flex min-w-0 flex-1 flex-col min-h-0" aria-label={t("ui.code")}>
-              {commit ? (
-                <div className="h-full overflow-auto p-4">
-                  <GitViewer pid={pid} at={{ change: null, commit }} status={status} />
-                </div>
-              ) : (
-                <CodeArea
-                  pid={pid}
-                  tabs={tabs}
-                  active={active}
-                  setActive={setActive}
-                  closeTab={closeTab}
-                  changes={changes}
-                  status={tree?.status ?? {}}
-                  cite={cite}
-                />
-              )}
-            </section>
-
-            <section
-              className={cn("flex w-[380px] shrink-0 flex-col border-l border-line min-h-0", chatDockClass)}
-              aria-label={t("ui.chat.with.the.agent.2")}
-            >
-              <SessionsChatPanel
+        {codeOpen && (
+          <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={t("ui.code")}>
+            {commit ? (
+              <div className="h-full overflow-auto p-4">
+                <GitViewer pid={pid} at={{ change: null, commit }} status={status} />
+              </div>
+            ) : (
+              <CodeArea
                 pid={pid}
-                project={project}
-                session={session}
-                refs={refs}
-                setRefs={setRefs}
-                draft={draft}
-                setDraft={setDraft}
-                onOpened={onOpened}
-                onChanged={onChanged}
-                reload={reload}
-                paneHead
+                tabs={tabs}
+                active={active}
+                setActive={setActive}
+                closeTab={closeTab}
+                changes={changes}
+                status={tree?.status ?? {}}
+                cite={cite}
               />
-            </section>
-          </>
-        ) : (
-          <section
-            className={cn("flex min-w-0 flex-1 flex-col min-h-0 @container", chatDockClass)}
-            aria-label={t("ui.chat.with.the.agent.2")}
-          >
-            <SessionsChatPanel
-              pid={pid}
-              project={project}
-              session={session}
-              refs={refs}
-              setRefs={setRefs}
-              draft={draft}
-              setDraft={setDraft}
-              onOpened={onOpened}
-              onChanged={onChanged}
-              reload={reload}
-              centerEmpty
-            />
+            )}
           </section>
         )}
+
+        <section
+          className={cn(
+            "flex min-h-0 shrink-0 flex-col border-line",
+            codeOpen ? "w-[380px] border-l" : "min-w-0 flex-1 border-l",
+          )}
+          aria-label={t("ui.chat.with.the.agent.2")}
+        >
+          <SessionChatPaneHead />
+          <ChatPanel
+            pid={pid}
+            root={project.path}
+            session={session}
+            hideHead
+            sessionsDock={codeOpen ? true : "center"}
+            centerEmpty={!codeOpen}
+            composerText={composerText}
+            onComposerTextChange={setComposerText}
+            refs={refs}
+            onRefsChange={setRefs}
+            draft={draft}
+            placeholder={session ? t("ui.ask.for.a.change.cite.files") : t("ui.what.should.change.sends")}
+            empty={<HowItWorks onPick={(text) => setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }))} />}
+            onOpened={onOpened}
+            onTurn={() => {
+              reload();
+              onChanged();
+            }}
+          />
+        </section>
       </div>
     </div>
   );

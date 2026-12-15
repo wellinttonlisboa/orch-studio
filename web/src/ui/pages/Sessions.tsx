@@ -105,6 +105,7 @@ function SessionsWorkspace({
   const [commit, setCommit] = useState<string | null>(null);
   const [refs, setRefs] = useState<ChatRef[]>([]);
   const [draft, setDraft] = useState<{ text: string; n: number } | undefined>();
+  const [composerText, setComposerText] = useState("");
 
   const reload = () => {
     studio.api
@@ -171,6 +172,8 @@ function SessionsWorkspace({
     setRefs,
     draft,
     setDraft,
+    composerText,
+    setComposerText,
     reload,
     onCloseSession: () => void closeSession(),
     onOpened,

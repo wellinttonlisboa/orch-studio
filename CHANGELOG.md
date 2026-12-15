@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.15
+
+- Sessions (Files): dock the chat panel flush in its column (no floating card), keep a 720px reading column for the welcome state, messages and composer, and preserve composer text when opening files. Tablet Code stays two columns with a file open; header actions use outline styling and 36/44px control heights.
+
 ## 2.16.14
 
 - Sessions (Files): Option A layout — conversation centered at ~720px when no file is open; code and diff move to the center with chat on the right at 380px when a file opens; the desktop sessions column is gone in favor of the header session switcher, metadata, End session and New session.

@@ -22,6 +22,8 @@ import {
   chatMarkClassName,
   chatMetaClassName,
   chatPanelClassName,
+  sessionsChatColumnClassName,
+  sessionsChatPanelClassName,
   chatRefClassName,
   chatRefsClassName,
   chatScrollClassName,
@@ -48,6 +50,10 @@ interface Props {
   empty?: ReactNode; // what an empty chat shows
   /** Centers the welcome empty state (sessions desktop, no file open). */
   centerEmpty?: boolean;
+  /** Docked sessions layout: no floating card, optional 720px reading column. */
+  sessionsDock?: boolean | "center";
+  composerText?: string;
+  onComposerTextChange?: (value: string) => void;
 }
 
 /** A file, or a range of its lines, cited in the chat. */
@@ -92,10 +98,16 @@ export function ChatPanel({
   hideHead,
   empty,
   centerEmpty,
+  sessionsDock,
+  composerText,
+  onComposerTextChange,
 }: Props) {
   const studio = useStudio();
   const [view, setView] = useState<SessionView | null>(null);
-  const [text, setText] = useState("");
+  const [localText, setLocalText] = useState("");
+  const controlled = onComposerTextChange !== undefined;
+  const text = controlled ? (composerText ?? "") : localText;
+  const setText = controlled ? onComposerTextChange : setLocalText;
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -171,9 +183,15 @@ export function ChatPanel({
     if (session) setView(await studio.api.sessionAction(pid, session, "stop"));
   };
 
+  const docked = !!sessionsDock;
+  const centerColumn = sessionsDock === "center" || (sessionsDock === true && centerEmpty);
+
   return (
-    <section className={chatPanelClassName({ compact, headless: hideHead })}>
-      {!hideHead && (
+    <section
+      className={docked ? sessionsChatPanelClassName() : chatPanelClassName({ compact, headless: hideHead })}
+      data-sessions-chat-dock={docked || undefined}
+    >
+      {!hideHead && !docked && (
         <header className={chatHeadClassName()}>
           <span className={chatMarkClassName()}>
             <DsIcon name="sparkle" size={16} />
@@ -207,143 +225,153 @@ export function ChatPanel({
         </header>
       )}
 
-      <div className={chatScrollClassName(cn(centerEmpty && "flex flex-col items-center"))} ref={box}>
-        {!items.length && empty && (
-          <div className={centerEmpty ? "flex w-full max-w-[720px] flex-1 flex-col px-6 py-2" : undefined}>{empty}</div>
-        )}
-        {!items.length && !empty && (
-          <div className={chatEmptyClassName("text-faint")}>
-            <DsIcon name="sparkle" size={16} />
-            <span>{placeholder ?? t("ui.say.what.you.want.to.change")}</span>
-          </div>
-        )}
-        {turns(items).map((turn, i, all) => (
-          <Fragment key={i}>
-            {turn.ask && (
-              <div className={chatAskClassName()}>
-                <div className={chatBubbleClassName()}>
-                  <RichText text={String(turn.ask.text ?? "")} />
-                </div>
-                <span className={chatMetaClassName("text-faint")}>
-                  {[turn.ask.by, when(String(turn.ask.ts ?? ""))].filter(Boolean).join(" · ")}
-                </span>
-              </div>
-            )}
-            <AgentTurn items={turn.agent} pid={pid} root={root} live={!!view?.running && i === all.length - 1} />
-            {turn.end && (
-              <div className={chatEndClassName(turn.end.ok === false)}>
-                <DsIcon name={turn.end.ok === false ? "alert" : "check"} size={16} />
-                {turn.end.ok === false ? t("ui.the.agent.stopped.with.an.error") : t("ui.done.5")}
-                {typeof turn.end.cost === "number" && turn.end.cost > 0 && <span>· {money(turn.end.cost)}</span>}
-              </div>
-            )}
-          </Fragment>
-        ))}
-        {view?.running && (
-          <div className="chat-agent-typing" aria-label={t("ui.the.agent.is.working")}>
-            <span />
-            <span />
-            <span />
-          </div>
-        )}
-      </div>
-
-      {view?.status === "closed" ? (
-        <div className={chatClosedClassName("text-faint")}>{t("ui.session.closed")}</div>
-      ) : (
-        <form
-          className={chatInputClassName()}
-          onSubmit={(e) => {
-            e.preventDefault();
-            void send();
-          }}
+      <div className={sessionsChatColumnClassName(!!centerColumn)}>
+        <div
+          className={chatScrollClassName(cn(centerEmpty && centerColumn && "flex flex-col items-stretch"))}
+          ref={box}
         >
-          {blocked && (
-            <Banner
-              tone="you"
-              icon="lock"
-              actions={
-                <Button
-                  type="button"
-                  variant="you"
-                  icon="sparkle"
-                  className="mobile-touch min-h-11 lg:min-h-9"
-                  onClick={() =>
-                    void studio.api.analyzeProject(pid).then(() => studio.toast("ok", t("ui.project.analysis.started")))
-                  }
-                >
-                  {t("ui.analyze")}
-                </Button>
-              }
-            >
-              {blocked}
-            </Banner>
+          {!items.length && empty && (
+            <div className={centerEmpty ? "flex w-full flex-1 flex-col px-2 py-2 md:px-0" : undefined}>{empty}</div>
           )}
-          {refs.length > 0 && (
-            <div className={chatRefsClassName()}>
-              {refs.map((r, i) => (
-                <span key={`${r.path}-${r.from ?? 0}-${i}`} className={chatRefClassName("font-mono")} title={r.path}>
-                  @ {refLabel(r)}
-                  <button
-                    type="button"
-                    aria-label={t("ui.remove.from.the.message", { name: refLabel(r) })}
-                    onClick={() => onRefsChange?.(refs.filter((_, j) => j !== i))}
-                  >
-                    <DsIcon name="x" size={16} />
-                  </button>
-                </span>
-              ))}
+          {!items.length && !empty && (
+            <div className={chatEmptyClassName("text-faint")}>
+              <DsIcon name="sparkle" size={16} />
+              <span>{placeholder ?? t("ui.say.what.you.want.to.change")}</span>
             </div>
           )}
-          <textarea
-            ref={input}
-            className={inputClassName("min-h-[54px] resize-y text-[13px]")}
-            rows={compact ? 2 : 3}
-            value={text}
-            disabled={view?.running || !!blocked}
-            placeholder={
-              view?.running
-                ? t("ui.the.agent.is.working.2")
-                : placeholder && hideHead
-                  ? placeholder
-                  : t("ui.write.your.request.sends")
-            }
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                e.preventDefault();
-                void send();
-              }
+          {turns(items).map((turn, i, all) => (
+            <Fragment key={i}>
+              {turn.ask && (
+                <div className={chatAskClassName()}>
+                  <div className={chatBubbleClassName()}>
+                    <RichText text={String(turn.ask.text ?? "")} />
+                  </div>
+                  <span className={chatMetaClassName("text-faint")}>
+                    {[turn.ask.by, when(String(turn.ask.ts ?? ""))].filter(Boolean).join(" · ")}
+                  </span>
+                </div>
+              )}
+              <AgentTurn items={turn.agent} pid={pid} root={root} live={!!view?.running && i === all.length - 1} />
+              {turn.end && (
+                <div className={chatEndClassName(turn.end.ok === false)}>
+                  <DsIcon name={turn.end.ok === false ? "alert" : "check"} size={16} />
+                  {turn.end.ok === false ? t("ui.the.agent.stopped.with.an.error") : t("ui.done.5")}
+                  {typeof turn.end.cost === "number" && turn.end.cost > 0 && <span>· {money(turn.end.cost)}</span>}
+                </div>
+              )}
+            </Fragment>
+          ))}
+          {view?.running && (
+            <div className="chat-agent-typing" aria-label={t("ui.the.agent.is.working")}>
+              <span />
+              <span />
+              <span />
+            </div>
+          )}
+        </div>
+
+        {view?.status === "closed" ? (
+          <div className={chatClosedClassName("text-faint")}>{t("ui.session.closed")}</div>
+        ) : (
+          <form
+            className={chatInputClassName(docked ? "mt-auto shrink-0" : undefined)}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send();
             }}
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            {blocked ? (
-              <span className="text-xs text-muted">{t("ui.sessions.compose.hint")}</span>
-            ) : (
-              <span className="text-xs text-faint">{t("ui.the.agent.never.commits")}</span>
-            )}
-            {view?.running ? (
-              <button
-                type="button"
-                className={actionButtonClassName({ variant: "danger", size: "sm" }, "ml-auto")}
-                onClick={() => void stop()}
+          >
+            {blocked && (
+              <Banner
+                tone="you"
+                icon="lock"
+                actions={
+                  <Button
+                    type="button"
+                    variant="you"
+                    icon="sparkle"
+                    className="mobile-touch min-h-11 lg:min-h-9"
+                    onClick={() =>
+                      void studio.api
+                        .analyzeProject(pid)
+                        .then(() => studio.toast("ok", t("ui.project.analysis.started")))
+                    }
+                  >
+                    {t("ui.analyze")}
+                  </Button>
+                }
               >
-                <DsIcon name="stop" size={16} />
-                {t("ui.stop")}
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className={actionButtonClassName({ variant: "primary", size: "sm" }, "ml-auto")}
-                disabled={!text.trim() || busy || !!blocked}
-              >
-                <DsIcon name="send" size={16} />
-                {t("ui.send")}
-              </button>
+                {blocked}
+              </Banner>
             )}
-          </div>
-        </form>
-      )}
+            {refs.length > 0 && (
+              <div className={chatRefsClassName()}>
+                {refs.map((r, i) => (
+                  <span key={`${r.path}-${r.from ?? 0}-${i}`} className={chatRefClassName("font-mono")} title={r.path}>
+                    @ {refLabel(r)}
+                    <button
+                      type="button"
+                      aria-label={t("ui.remove.from.the.message", { name: refLabel(r) })}
+                      onClick={() => onRefsChange?.(refs.filter((_, j) => j !== i))}
+                    >
+                      <DsIcon name="x" size={16} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            <textarea
+              ref={input}
+              className={inputClassName("min-h-[54px] resize-y text-[13px]")}
+              rows={compact ? 2 : 3}
+              value={text}
+              disabled={view?.running || !!blocked}
+              placeholder={
+                view?.running
+                  ? t("ui.the.agent.is.working.2")
+                  : placeholder && hideHead
+                    ? placeholder
+                    : t("ui.write.your.request.sends")
+              }
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              {blocked ? (
+                <span className="text-xs text-muted">{t("ui.sessions.compose.hint")}</span>
+              ) : (
+                <span className="text-xs text-faint">{t("ui.the.agent.never.commits")}</span>
+              )}
+              {view?.running ? (
+                <button
+                  type="button"
+                  className={actionButtonClassName({ variant: "danger", size: "sm" }, "ml-auto")}
+                  onClick={() => void stop()}
+                >
+                  <DsIcon name="stop" size={16} />
+                  {t("ui.stop")}
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className={actionButtonClassName(
+                    { variant: "primary", size: docked ? "md" : "sm" },
+                    cn("ml-auto", docked && "h-9 min-h-9 max-md:mobile-touch max-md:min-h-11"),
+                  )}
+                  disabled={!text.trim() || busy || !!blocked}
+                >
+                  <DsIcon name="send" size={16} />
+                  {t("ui.send")}
+                </button>
+              )}
+            </div>
+          </form>
+        )}
+      </div>
     </section>
   );
 }
