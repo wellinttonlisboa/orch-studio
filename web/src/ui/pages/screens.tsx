@@ -1206,7 +1206,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             <dl
               className={cn(
                 "m-0 grid grid-cols-2 gap-x-4 gap-y-3",
-                "md:max-[1100px]:grid-cols-4 md:max-[1100px]:gap-y-2",
+                "min-[1024px]:max-[1100px]:grid-cols-4 min-[1024px]:max-[1100px]:gap-y-2",
                 "min-[1101px]:grid-cols-2",
               )}
             >
@@ -1221,11 +1221,11 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
               <div
                 className={cn(
                   "flex flex-col gap-2",
-                  "min-[1101px]:flex-col max-md:flex-col",
-                  "md:max-[1100px]:flex-row md:max-[1100px]:flex-wrap md:max-[1100px]:items-end",
+                  "min-[1024px]:max-[1100px]:flex-row min-[1024px]:max-[1100px]:flex-wrap min-[1024px]:max-[1100px]:items-end",
+                  "min-[1101px]:flex-col",
                 )}
               >
-                <div className={cn("w-full shrink-0", "md:max-[1100px]:w-[280px]")}>
+                <div className={cn("w-full shrink-0", "min-[1024px]:max-[1100px]:w-[280px]")}>
                   <Field
                     label={homolog ? t("ui.deployed.again.new.version") : t("ui.deployed.version.tag.build.or.commit")}
                   >
@@ -1237,14 +1237,13 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                     />
                   </Field>
                 </div>
-                <div
-                  className={cn(
-                    "flex w-full gap-2",
-                    "min-[1101px]:flex-row max-md:flex-row",
-                    "md:max-[1100px]:contents",
-                  )}
-                >
-                  <div className={cn("min-w-0 flex-1", "md:max-[1100px]:w-[160px] md:max-[1100px]:flex-none")}>
+                <div className={cn("flex w-full gap-2", "min-[1101px]:flex-row", "min-[1024px]:max-[1100px]:contents")}>
+                  <div
+                    className={cn(
+                      "min-w-0 flex-1",
+                      "min-[1024px]:max-[1100px]:w-[160px] min-[1024px]:max-[1100px]:flex-none",
+                    )}
+                  >
                     <Field label={t("ui.flag.on")}>
                       <input
                         className={inputClassName("font-mono")}
@@ -1254,7 +1253,12 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                       />
                     </Field>
                   </div>
-                  <div className={cn("min-w-0 flex-1", "md:max-[1100px]:w-[280px] md:max-[1100px]:flex-none")}>
+                  <div
+                    className={cn(
+                      "min-w-0 flex-1",
+                      "min-[1024px]:max-[1100px]:w-[280px] min-[1024px]:max-[1100px]:flex-none",
+                    )}
+                  >
                     <Field label={t("ui.pipeline")}>
                       <input
                         className={inputClassName()}
