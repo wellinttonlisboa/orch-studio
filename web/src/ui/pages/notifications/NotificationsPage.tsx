@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { groupNotifications, type NotificationFilter, type NotificationGroup } from "../../../domain/notifications.ts";
+import {
+  notificationSections,
+  type NotificationFilter,
+  type NotificationGroup,
+} from "../../../domain/notifications.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
@@ -43,14 +47,14 @@ export function LoadMoreButton({
 
 export function NotificationsPage({
   initialFilter = "all",
-  initialGroup = "data",
+  initialGroup = "date",
 }: {
   initialFilter?: NotificationFilter;
   initialGroup?: NotificationGroup;
 } = {}) {
   const [filter, setFilter] = useState<NotificationFilter>(initialFilter);
   const [group, setGroup] = useState<NotificationGroup>(initialGroup);
-  const list = useNotificationsList(filter);
+  const list = useNotificationsList(filter, group);
   const mark = useMarkNotificationsRead();
   const q = list.query;
 
@@ -107,8 +111,8 @@ export function NotificationsPage({
   const counts = list.summary.counts;
   const unread = list.summary.unread;
   const shown = list.items;
-  const groups = groupNotifications(shown, group);
-  const groupLabel = group === "projeto" ? t("ui.project.3") : t("ui.date");
+  const groups = notificationSections(shown, list.summary.groups, group);
+  const groupLabel = group === "project" ? t("ui.project.3") : t("ui.date");
 
   const openItem = (item: (typeof shown)[number]) => {
     void mark.mutateAsync({ id: item.id }).then(() => {
@@ -153,8 +157,8 @@ export function NotificationsPage({
               value={group}
               onChange={setGroup}
               items={[
-                { k: "data", label: t("ui.date"), icon: "calendar" },
-                { k: "projeto", label: t("ui.project.3"), icon: "folder" },
+                { k: "date", label: t("ui.date"), icon: "calendar" },
+                { k: "project", label: t("ui.project.3"), icon: "folder" },
               ]}
             />
           }
@@ -184,15 +188,15 @@ export function NotificationsPage({
           </EmptyState>
         ) : (
           <>
-            {groups.map(([label, rows]) => (
-              <section key={label} className="notif-group">
+            {groups.map((section) => (
+              <section key={section.key} className="notif-group">
                 <div className="notif-group-head">
-                  {group === "projeto" ? <DsIcon name="folder" size={16} className="text-muted" /> : null}
-                  <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
-                  <Count n={rows.length} />
+                  {group === "project" ? <DsIcon name="folder" size={16} className="text-muted" /> : null}
+                  <b className="text-[12.5px] font-semibold text-text-2">{section.label}</b>
+                  <Count n={section.total} />
                 </div>
                 <div className="flex flex-col gap-0.5 overflow-hidden rounded-[10px] border border-line bg-panel p-1.5">
-                  {rows.map((n) => (
+                  {section.items.map((n) => (
                     <NotificationRow
                       key={n.id}
                       item={n}

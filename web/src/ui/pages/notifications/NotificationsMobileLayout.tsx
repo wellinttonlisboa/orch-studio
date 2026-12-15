@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import {
-  groupNotifications,
+  notificationSections,
+  type NotificationSection,
   type NotificationFilter,
   type NotificationGroup,
   type NotificationItem,
@@ -44,22 +45,22 @@ function NotificationGroups({
   selectedId,
   onRowPress,
 }: {
-  groups: [string, NotificationItem[]][];
+  groups: NotificationSection[];
   groupBy: NotificationGroup;
   selectedId: string | null;
   onRowPress: (item: NotificationItem) => void;
 }) {
   return (
     <>
-      {groups.map(([label, rows]) => (
-        <section key={label} className="notif-group">
+      {groups.map((section) => (
+        <section key={section.key} className="notif-group">
           <div className="notif-group-head">
-            {groupBy === "projeto" ? <DsIcon name="folder" size={16} className="text-muted" /> : null}
-            <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
-            <Count n={rows.length} />
+            {groupBy === "project" ? <DsIcon name="folder" size={16} className="text-muted" /> : null}
+            <b className="text-[12.5px] font-semibold text-text-2">{section.label}</b>
+            <Count n={section.total} />
           </div>
           <div className="flex flex-col gap-0.5 overflow-hidden rounded-[10px] border border-line bg-panel p-1.5">
-            {rows.map((n) => (
+            {section.items.map((n) => (
               <NotificationRow
                 key={n.id}
                 item={n}
@@ -148,7 +149,7 @@ function MobileFilterPanel({
   onRowPress: (item: NotificationItem) => void;
   onShowAll: () => void;
 }) {
-  const list = useNotificationsList(filter);
+  const list = useNotificationsList(filter, group);
   const wrap = (content: ReactNode) => <div className="notif-mobile-panel flex flex-col gap-3">{content}</div>;
   if (!list.summary) {
     if (list.query.isError) {
@@ -179,7 +180,7 @@ function MobileFilterPanel({
     <>
       {summaryRow}
       <NotificationGroups
-        groups={groupNotifications(list.items, group)}
+        groups={notificationSections(list.items, list.summary.groups, group)}
         groupBy={group}
         selectedId={selectedId}
         onRowPress={onRowPress}
@@ -193,7 +194,7 @@ export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps)
   const tier = useViewportTier();
   const [selected, setSelected] = useState<NotificationItem | null>(null);
 
-  const groupLabel = props.group === "projeto" ? t("ui.project.3") : t("ui.date");
+  const groupLabel = props.group === "project" ? t("ui.project.3") : t("ui.date");
 
   const onRowPress = (item: NotificationItem) => {
     if (tier === "tablet") setSelected(item);
@@ -271,8 +272,8 @@ export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps)
             value={props.group}
             onChange={props.setGroup}
             items={[
-              { k: "data", label: t("ui.date"), icon: "calendar" },
-              { k: "projeto", label: t("ui.project.3"), icon: "folder" },
+              { k: "date", label: t("ui.date"), icon: "calendar" },
+              { k: "project", label: t("ui.project.3"), icon: "folder" },
             ]}
           />
         }

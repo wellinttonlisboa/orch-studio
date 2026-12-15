@@ -50,8 +50,16 @@ const NotificationItem = z
     since: z.string().optional().default(""),
     ageSeconds: z.union([z.number(), z.null()]).optional(),
     day: z.string().optional().default(""),
+    groupKey: z.union([z.string(), z.null()]).optional(),
     unread: z.boolean().optional().default(true),
     href: z.string(),
+  })
+  .passthrough();
+const NotificationGroupTotal = z
+  .object({
+    key: z.string(),
+    label: z.union([z.string(), z.null()]).optional(),
+    total: z.number().int(),
   })
   .passthrough();
 const NotificationCounts = z
@@ -65,6 +73,8 @@ const NotificationsResponse = z
   .object({
     items: z.array(NotificationItem),
     filter: z.enum(["all", "unread", "needsYou"]),
+    group: z.enum(["none", "date", "project"]),
+    groups: z.array(NotificationGroupTotal),
     total: z.number().int(),
     counts: NotificationCounts,
     unread: z.number().int(),
@@ -254,6 +264,7 @@ export const schemas = {
   AttentionResponse,
   cursor,
   NotificationItem,
+  NotificationGroupTotal,
   NotificationCounts,
   NotificationsResponse,
   ValidationError,
@@ -416,6 +427,11 @@ const endpoints = makeApi([
         name: "filter",
         type: "Query",
         schema: z.enum(["all", "unread", "needsYou"]).optional().default("all"),
+      },
+      {
+        name: "group",
+        type: "Query",
+        schema: z.enum(["none", "date", "project"]).optional().default("none"),
       },
       {
         name: "cursor",

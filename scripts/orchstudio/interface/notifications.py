@@ -200,7 +200,39 @@ DEFAULT_LIMIT = 30
 MAX_LIMIT = 100
 
 
-def _page_args(query: dict) -> tuple[str, int, int]:
+GROUPS = ("none", "date", "project")
+_DATE_KEYS = {"Hoje": "today", "Ontem": "yesterday"}
+
+
+def _group_of(row: dict, group: str) -> tuple[str, str | None]:
+    """The group key of a notification and, for projects, the project name as its label."""
+    if group == "date":
+        return _DATE_KEYS.get(str(row.get("day") or ""), "before"), None
+    if group == "project":
+        return str(row.get("pid") or ""), str(row.get("projectName") or "")
+    return "", None
+
+
+def _order_by_group(items: list[dict], group: str) -> tuple[list[dict], list[dict]]:
+    """Items ordered so each group is contiguous (groups in order of first appearance), plus the group totals."""
+    if group == "none":
+        return [{**x, "groupKey": None} for x in items], []
+    order: list[str] = []
+    buckets: dict[str, list[dict]] = {}
+    labels: dict[str, str | None] = {}
+    for row in items:
+        key, label = _group_of(row, group)
+        if key not in buckets:
+            order.append(key)
+            buckets[key] = []
+            labels[key] = label
+        buckets[key].append({**row, "groupKey": key})
+    ordered = [row for key in order for row in buckets[key]]
+    groups = [{"key": key, "label": labels[key], "total": len(buckets[key])} for key in order]
+    return ordered, groups
+
+
+def _page_args(query: dict) -> tuple[str, int, int, str]:
     flt = str(query.get("filter") or "all")
     if flt not in FILTERS:
         raise FlowError(f"unknown notifications filter: {flt}")
@@ -211,7 +243,10 @@ def _page_args(query: dict) -> tuple[str, int, int]:
         raise FlowError("cursor and limit must be integers") from error
     if offset < 0 or limit < 1:
         raise FlowError("cursor must be >= 0 and limit >= 1")
-    return flt, offset, min(limit, MAX_LIMIT)
+    grp = str(query.get("group") or "none")
+    if grp not in GROUPS:
+        raise FlowError(f"unknown notifications group: {grp}")
+    return flt, offset, min(limit, MAX_LIMIT), grp
 
 
 def _apply_filter(items: list[dict], flt: str) -> list[dict]:
@@ -224,10 +259,10 @@ def _apply_filter(items: list[dict], flt: str) -> list[dict]:
 
 def notifications_view(studio: Studio, query: dict | None = None) -> dict:
     """One page of notifications for a filter, with the counts of every filter and the next cursor."""
-    flt, offset, limit = _page_args(query or {})
+    flt, offset, limit, grp = _page_args(query or {})
     read = _read_store(studio.home)
     items = [{**row, "unread": row["id"] not in read} for row in _collect_items(studio)]
-    matching = _apply_filter(items, flt)
+    matching, groups = _order_by_group(_apply_filter(items, flt), grp)
     page = matching[offset : offset + limit]
     end = offset + limit
     unread_actions = [x for x in items if x["unread"] and x.get("kind") != _KIND_OK]
@@ -235,6 +270,8 @@ def notifications_view(studio: Studio, query: dict | None = None) -> dict:
     return {
         "items": page,
         "filter": flt,
+        "group": grp,
+        "groups": groups,
         "total": len(matching),
         "counts": {
             "all": len(items),

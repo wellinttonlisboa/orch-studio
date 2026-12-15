@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.16.4"
+    "version": "2.16.5"
   },
   "paths": {
     "/api/session": {
@@ -72,6 +72,23 @@
               "title": "Filter"
             },
             "description": "Which notifications to list"
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "none",
+                "date",
+                "project"
+              ],
+              "type": "string",
+              "description": "Order by group and return the group totals",
+              "default": "none",
+              "title": "Group"
+            },
+            "description": "Order by group and return the group totals"
           },
           {
             "name": "cursor",
@@ -1668,6 +1685,37 @@
         ],
         "title": "NotificationCounts"
       },
+      "NotificationGroupTotal": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "Project name for project groups; date groups are translated by key"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Notifications of this group across all pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "total"
+        ],
+        "title": "NotificationGroupTotal"
+      },
       "NotificationItem": {
         "properties": {
           "id": {
@@ -1728,6 +1776,18 @@
             "type": "string",
             "title": "Day",
             "default": ""
+          },
+          "groupKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groupkey",
+            "description": "Key of the group this notification belongs to"
           },
           "unread": {
             "type": "boolean",
@@ -1793,6 +1853,22 @@
             ],
             "title": "Filter"
           },
+          "group": {
+            "type": "string",
+            "enum": [
+              "none",
+              "date",
+              "project"
+            ],
+            "title": "Group"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationGroupTotal"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
           "total": {
             "type": "integer",
             "title": "Total",
@@ -1830,6 +1906,8 @@
         "required": [
           "items",
           "filter",
+          "group",
+          "groups",
           "total",
           "counts",
           "unread",

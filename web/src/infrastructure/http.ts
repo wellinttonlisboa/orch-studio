@@ -19,7 +19,7 @@ import {
 import { okPushSchema, pushPreferencesSchema, vapidPublicSchema } from "./push-schemas.ts";
 import type { KnowledgeAction } from "../domain/knowledge.ts";
 import { journalOptionsSearch, journalSearch, type JournalQuery } from "../domain/terminal.ts";
-import type { NotificationFilter } from "../domain/notifications.ts";
+import type { NotificationFilter, NotificationGroup } from "../domain/notifications.ts";
 
 const DEVICE_PAIRED_KEY = "orch-device-paired";
 
@@ -180,8 +180,13 @@ export class HttpStudioApi implements StudioApi {
     if (pid) params.set("pid", pid);
     return this.request("GET", `/api/command-palette?${params}`, schema.commandPaletteResponse);
   }
-  notifications(params: { filter: NotificationFilter; cursor?: string | null; limit?: number }) {
-    const query = new URLSearchParams({ filter: params.filter });
+  notifications(params: {
+    filter: NotificationFilter;
+    group: NotificationGroup;
+    cursor?: string | null;
+    limit?: number;
+  }) {
+    const query = new URLSearchParams({ filter: params.filter, group: params.group });
     if (params.cursor) query.set("cursor", params.cursor);
     if (params.limit) query.set("limit", String(params.limit));
     return this.request("GET", "/api/notifications?" + query, schema.notificationsResponse);

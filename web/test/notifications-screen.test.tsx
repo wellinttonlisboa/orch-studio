@@ -6,7 +6,7 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { Studio } from "../src/application/studio.ts";
-import { bellBadge, groupNotifications, type NotificationsResponse } from "../src/domain/notifications.ts";
+import { bellBadge, type NotificationsResponse } from "../src/domain/notifications.ts";
 import { QueryClient } from "@tanstack/react-query";
 import { HttpStudioApi } from "../src/infrastructure/http.ts";
 import { notificationsResponse as notificationsSchema } from "../src/infrastructure/schemas.ts";
@@ -30,6 +30,7 @@ const payload = notificationsSchema.parse({
       since: "2026-12-13T10:00:00",
       ageSeconds: 720,
       day: "Hoje",
+      groupKey: null,
       unread: true,
       href: "/p/demo/c/33",
     },
@@ -45,6 +46,7 @@ const payload = notificationsSchema.parse({
       since: "2026-12-13T09:00:00",
       ageSeconds: 1500,
       day: "Hoje",
+      groupKey: null,
       unread: true,
       href: "/p/demo/c/32",
     },
@@ -60,6 +62,7 @@ const payload = notificationsSchema.parse({
       since: "2026-12-13T08:00:00",
       ageSeconds: 5000,
       day: "Hoje",
+      groupKey: null,
       unread: false,
       href: "/p/demo/c/31",
     },
@@ -71,6 +74,8 @@ const payload = notificationsSchema.parse({
   counts: { all: 3, unread: 2, needsYou: 1 },
   actionError: true,
   nextCursor: null,
+  group: "none",
+  groups: [],
 });
 
 type Row = (typeof payload.items)[number];
@@ -78,21 +83,51 @@ let pageSize = 30;
 let requested: string[] = [];
 
 /** Mimics GET /api/notifications: filters, counts and cursor paging are done by the API. */
+/** Mimics the API grouping: orders items so each group is contiguous and returns full group totals. */
+function grouped(items: Row[], group: string) {
+  if (group !== "date" && group !== "project")
+    return { items: items.map((n) => ({ ...n, groupKey: null })), groups: [] };
+  const keyOf = (n: Row) =>
+    group === "project" ? n.pid : n.day === "Hoje" ? "today" : n.day === "Ontem" ? "yesterday" : "before";
+  const order: string[] = [];
+  const buckets = new Map<string, Row[]>();
+  for (const n of items) {
+    const k = keyOf(n);
+    if (!buckets.has(k)) {
+      order.push(k);
+      buckets.set(k, []);
+    }
+    buckets.get(k)!.push({ ...n, groupKey: k });
+  }
+  return {
+    items: order.flatMap((k) => buckets.get(k)!),
+    groups: order.map((k) => ({
+      key: k,
+      label: group === "project" ? (buckets.get(k)![0]!.projectName ?? k) : null,
+      total: buckets.get(k)!.length,
+    })),
+  };
+}
+
 function page(items: Row[], url: URL) {
   const filter = (url.searchParams.get("filter") ?? "all") as "all" | "unread" | "needsYou";
   const limit = Number(url.searchParams.get("limit") ?? pageSize);
   const offset = Number(url.searchParams.get("cursor") ?? 0);
-  const matching =
+  const filtered =
     filter === "unread"
       ? items.filter((n) => n.unread)
       : filter === "needsYou"
         ? items.filter((n) => n.kind === "you")
         : items;
+  const group = url.searchParams.get("group") ?? "none";
+  const { items: matching, groups } = grouped(filtered, group);
   const unreadActions = items.filter((n) => n.unread && n.kind !== "ok");
   const end = offset + Math.min(limit, pageSize);
   return {
     items: matching.slice(offset, end),
     filter,
+    group,
+    groups,
     total: matching.length,
     counts: {
       all: items.length,
@@ -152,10 +187,6 @@ afterEach(() => {
 afterAll(() => server.close());
 
 describe("notifications domain", () => {
-  it("groups by date and project", () => {
-    expect(groupNotifications(payload.items, "data")[0]![0]).toBe("Hoje");
-    expect(groupNotifications(payload.items, "projeto")[0]![0]).toBe("orch-demo");
-  });
   it("bell badge marks error actions in red", () => {
     const b = bellBadge(payload);
     expect(b.count).toBe(2);
@@ -296,6 +327,20 @@ describe("Notifications API filtering and paging", () => {
     await waitFor(() => expect(within(desktop).getByText("Somar dois números")).toBeTruthy());
     expect(requested.some((u) => u.includes("cursor=2"))).toBe(true);
     expect(within(desktop).queryByRole("button", { name: "Carregar mais" })).toBeNull();
+  });
+});
+
+describe("Notifications API grouping", () => {
+  it("asks the API for the group and shows the full group total from the API while paging", async () => {
+    pageSize = 1;
+    render(wrap(<NotificationsPage />));
+    const desktop = await waitFor(() => screen.getByTestId("notif-desktop"));
+    await waitFor(() => expect(within(desktop).getByText("Pagamento por Pix")).toBeTruthy());
+    expect(requested.some((u) => u.includes("group=date"))).toBe(true);
+    // Only one item of "Hoje" is loaded, but the header shows the API total for the whole group.
+    const head = within(desktop).getByText("Hoje").parentElement!;
+    expect(head.textContent).toContain("3");
+    expect(within(desktop).getByRole("button", { name: "Agrupar: Data" })).toBeTruthy();
   });
 });
 

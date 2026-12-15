@@ -348,6 +348,8 @@ export const catalogEn = {
   "ui.becomes.a.project.adr.with.this":
     "Becomes a project ADR with this card as origin; Claude follows it in every card",
   "ui.before": "Before",
+  "ui.notifications.group.today": "Today",
+  "ui.notifications.group.yesterday": "Yesterday",
   "ui.binary.file": "Binary file",
   "ui.blocked": "Blocked: {reason}",
   "ui.blocked.2": "blocked",
