@@ -2157,8 +2157,9 @@ export const catalogPt = {
   "ui.specify.orchestrate.review.ship": "Especifique. Orquestre. Revise. Entregue.",
   "ui.splash.connection.refused.detail":
     "GET /api/session → net::ERR_CONNECTION_REFUSED\ntentativas: 3 · última às 15:36 (UTC-3)\n\nNo terminal do projeto, rode:\n  orch serve\ne abra o link que ele mostrar.",
-  "ui.splash.no.orch.serve.response": "Sem resposta do orch serve",
-  "ui.splash.ready.opening.projects": "Pronto · abrindo seus projetos",
+  "ui.splash.failed.at.step": "Parou em “{step}”.",
+  "ui.splash.progress.aria": "Etapa {done} de {total}",
+  "ui.splash.slow": "Está demorando mais que o normal…",
   "ui.splash.starting.orch.studio": "Iniciando o Orch Studio",
   "ui.splash.step.check.doctor": "Verificando o doctor",
   "ui.splash.step.check.doctor.detail": "GET /api/projects/:pid/health, quando a rota é de um projeto",

@@ -2166,8 +2166,9 @@ export const catalogEs = {
   "ui.specify.orchestrate.review.ship": "Especifica. Orquesta. Revisa. Entrega.",
   "ui.splash.connection.refused.detail":
     "GET /api/session → net::ERR_CONNECTION_REFUSED\nintentos: 3 · última a las 15:36 (UTC-3)\n\nEn la terminal del proyecto, ejecuta:\n  orch serve\ny abre el enlace que muestra.",
-  "ui.splash.no.orch.serve.response": "Sin respuesta de orch serve",
-  "ui.splash.ready.opening.projects": "Listo · abriendo tus proyectos",
+  "ui.splash.failed.at.step": "Se detuvo en “{step}”.",
+  "ui.splash.progress.aria": "Paso {done} de {total}",
+  "ui.splash.slow": "Está tardando más de lo normal…",
   "ui.splash.starting.orch.studio": "Iniciando Orch Studio",
   "ui.splash.step.check.doctor": "Verificando el doctor",
   "ui.splash.step.check.doctor.detail": "GET /api/projects/:pid/health, cuando la ruta es de un proyecto",

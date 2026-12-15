@@ -4,6 +4,15 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.4
+
+- The splash shows the app icon inside a progress ring that fills 20% per boot step, with the logo below, one status line and five dots, one per step. The ring never touches the icon: there is a clear gap of about 14px on the desktop and on the phone, on whole pixels.
+- The splash no longer waits on purpose: the fixed 1,150 ms pause on the first step and the 450 ms hold at the end are gone. It stays invisible for the first 300 ms, so a fast start goes straight to the app without a flash.
+- A step that takes more than 8 seconds changes the status line to "Taking longer than usual…".
+- When the start fails, the ring turns red and the error card says which step it stopped at, with "Try again" (primary) and "Show details" (neutral outline). The missing-session-key card uses the same card style.
+- With reduced motion the splash has no animation: only the state changes.
+- The macOS app's error page uses the app palette (background #070a16, 10px radius) instead of the grey one.
+
 ## 2.16.3
 
 - Notifications are filtered and paged by the API: GET /api/notifications takes a filter (all, unread, needsYou), a cursor and a limit, and returns the counts of every filter, the next cursor and whether an unread notification is an error. The page and the phone tabs ask the API for the chosen filter, show a "Load more" button for the next page, and no longer filter in the browser.

@@ -13,7 +13,6 @@ describe("SplashScreen mobile layout", () => {
       <SplashScreen
         mode="error"
         stepIndex={1}
-        stepsDone={false}
         version="2.13.0"
         reducedMotion
         replayKey={1}
@@ -28,10 +27,13 @@ describe("SplashScreen mobile layout", () => {
     expect(retry.className).toMatch(/min-h-11/);
   });
 
+  it("uses the smaller ring on a phone", () => {
+    render(<SplashScreen mode="booting" stepIndex={1} version="" reducedMotion replayKey={3} revealDelayMs={0} />);
+    expect(document.querySelector(".splash-ring")).toHaveStyle({ width: "132px", height: "132px" });
+  });
+
   it("stacks token URL on narrow viewports", () => {
-    const { container } = render(
-      <SplashScreen mode="token" stepIndex={0} stepsDone={false} version="" reducedMotion replayKey={2} />,
-    );
+    const { container } = render(<SplashScreen mode="token" stepIndex={0} version="" reducedMotion replayKey={2} />);
     expect(container.querySelector(".splash-cmd-touch")).toBeTruthy();
     expect(screen.getByText(/#token=/i)).toHaveClass("splash-cmd-url");
   });

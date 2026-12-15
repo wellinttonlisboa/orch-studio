@@ -7,7 +7,7 @@ import { t } from "../src/ui/i18n/index.ts";
 
 export const SplashIniciando: Story = () => (
   <div className="color-scheme-dark bg-bg">
-    <SplashScreen mode="booting" stepIndex={2} stepsDone={false} version="2.13.0" reducedMotion replayKey={1} />
+    <SplashScreen mode="booting" stepIndex={2} version="2.13.0" reducedMotion replayKey={1} revealDelayMs={0} />
   </div>
 );
 
@@ -16,7 +16,6 @@ export const SplashErro: Story = () => (
     <SplashScreen
       mode="error"
       stepIndex={1}
-      stepsDone={false}
       version=""
       reducedMotion
       replayKey={2}
@@ -26,15 +25,29 @@ export const SplashErro: Story = () => (
   </div>
 );
 
+export const SplashDemorando: Story = () => (
+  <div className="color-scheme-dark bg-bg">
+    <SplashScreen
+      mode="booting"
+      stepIndex={2}
+      version="2.13.0"
+      reducedMotion
+      replayKey={5}
+      revealDelayMs={0}
+      slowAfterMs={0}
+    />
+  </div>
+);
+
 export const SplashSemChave: Story = () => (
   <div className="color-scheme-dark bg-bg">
-    <SplashScreen mode="token" stepIndex={0} stepsDone={false} version="" reducedMotion replayKey={3} />
+    <SplashScreen mode="token" stepIndex={0} version="" reducedMotion replayKey={3} />
   </div>
 );
 
 export const SplashMovimentoReduzido: Story = () => (
   <div className="color-scheme-dark bg-bg">
-    <SplashScreen mode="booting" stepIndex={1} stepsDone={false} version="2.13.0" reducedMotion replayKey={4} />
+    <SplashScreen mode="booting" stepIndex={1} version="2.13.0" reducedMotion replayKey={4} revealDelayMs={0} />
   </div>
 );
 
@@ -78,7 +91,6 @@ export const SplashStates: Story = () => {
       <SplashScreen
         mode={mode}
         stepIndex={mode === "booting" ? 1 : 0}
-        stepsDone={false}
         version="2.13.0"
         reducedMotion={reduced}
         replayKey={run}

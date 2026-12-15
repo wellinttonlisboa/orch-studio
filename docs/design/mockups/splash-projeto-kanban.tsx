@@ -286,66 +286,82 @@ const STEPS: { k: string; t: string; d: string }[] = [
   { k: "profile", t: "Reading your profile", d: "GET /api/profile" },
   { k: "doctor", t: "Checking Doctor", d: "GET /api/projects/:pid/health when the route is a project" },
 ];
-type SplashMode = "ok" | "error" | "token";
+type SplashMode = "ok" | "error" | "slow" | "token";
+
+const RING = 152;
+const MARK = 96;
+const RING_STROKE = 3;
+const RING_R = RING / 2 - RING_STROKE / 2;
+const RING_LEN = 2 * Math.PI * RING_R;
 
 function Splash({ mode, reduced, run, onRetry, mono }: { mode: SplashMode; reduced: boolean; run: number; onRetry: () => void; mono: string }) {
   const [step, setStep] = useState(0);
   const [failed, setFailed] = useState(false);
   const [details, setDetails] = useState(false);
   const retryRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { setStep(0); setFailed(false); setDetails(false); }, [run, mode]);
+  const booting = (mode === "ok" || mode === "slow") && !failed;
+  useEffect(() => { setStep(mode === "slow" ? 2 : 0); setFailed(false); setDetails(false); }, [run, mode]);
   useEffect(() => {
-    if (mode === "token" || failed || step >= STEPS.length) return undefined;
-    const wait = reduced ? 220 : step === 0 ? 1150 : 95;
-    const t = setTimeout(() => { if (mode === "error" && step === 1) setFailed(true); else setStep(step + 1); }, mode === "error" && step === 1 ? (reduced ? 400 : 700) : wait);
+    if (mode === "token" || mode === "slow" || failed) return undefined;
+    // The demo paces the steps like a slow connection. The app shows each step as soon as its request starts.
+    const t = setTimeout(() => { if (mode === "error" && step === 1) setFailed(true); else setStep((n) => Math.min(n + 1, STEPS.length - 1)); }, 900);
     return () => clearTimeout(t);
-  }, [step, failed, mode, run, reduced]);
+  }, [step, failed, mode, run]);
   useEffect(() => { if (failed) { const opt: FocusOptions & { focusVisible?: boolean } = { focusVisible: false }; retryRef.current?.focus(opt); } }, [failed]);
-  const done = step >= STEPS.length;
-  const pct = Math.round((Math.min(step, STEPS.length) / STEPS.length) * 100);
-  const label = failed ? "No response from orch serve" : done ? "Ready · opening your projects" : STEPS[step].t + "…";
+  // While booting the running step counts as reached. After a failure only the finished steps count.
+  const pct = mode === "token" ? 0 : ((failed ? step : step + 1) * 100) / STEPS.length;
+  const label = mode === "slow" ? "Taking longer than usual…" : STEPS[step].t + "…";
+  const ringAria = booting ? { role: "progressbar", "aria-label": "Starting Orch Studio", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuetext": "Step " + (step + 1) + " of " + STEPS.length } : {};
   return (
-    <div key={run + mode + String(reduced)} className={"sp" + (reduced ? " sp-static" : "")} role="status" aria-live="polite" aria-busy={!done && !failed && mode !== "token"}>
+    <div key={run + mode + String(reduced)} className={"sp" + (reduced ? " sp-static" : "")} role="status" aria-live="polite" aria-busy={booting}>
       <div className="sp-center">
         <div className="sp-brand" aria-label="Orch Studio">
-          <SplashMark size={84} />
+          <div className="sp-ring" style={{ width: RING, height: RING }} {...ringAria}>
+            {booting && <span className="sp-glow" aria-hidden="true" />}
+            <svg className="sp-ring-svg" width={RING} height={RING} viewBox={"0 0 " + RING + " " + RING} aria-hidden="true">
+              <defs><linearGradient id="sp-ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8b7bff" /><stop offset="1" stopColor="#5b6cff" /></linearGradient></defs>
+              <circle cx={RING / 2} cy={RING / 2} r={RING_R} fill="none" stroke="#2e3860" strokeWidth={RING_STROKE} />
+              <circle className="sp-ring-fill" cx={RING / 2} cy={RING / 2} r={RING_R} fill="none" stroke={failed ? "#fca5a5" : "url(#sp-ring-g)"} strokeWidth={RING_STROKE} strokeLinecap="round" strokeDasharray={RING_LEN} strokeDashoffset={RING_LEN * (1 - pct / 100)} transform={"rotate(-90 " + RING / 2 + " " + RING / 2 + ")"} style={{ opacity: pct > 0 ? 1 : 0 }} />
+            </svg>
+            <SplashMark size={MARK} />
+          </div>
           <div className="sp-word"><img className="sp-orch" src={LOGO} alt="" /><img className="sp-studio" src={LOGO} alt="" /></div>
         </div>
-        {mode !== "token" && !failed && <div className="sp-prog">
-          <div className="sp-track" role="progressbar" aria-label="Starting Orch Studio" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className="sp-fill" style={{ width: pct + "%" }} /></div>
-          <div className="sp-line"><span>{label}</span><span className="om-n" style={{ fontFamily: mono }}>{Math.min(step + (done ? 0 : 1), STEPS.length)}/{STEPS.length}</span></div>
+        {booting && <div className="sp-prog">
+          <p className="sp-status">{label}</p>
+          <div className="sp-dotrow" aria-hidden="true">{STEPS.map((x, i) => <span key={x.k} className="sp-dot" data-state={i < step ? "done" : i === step ? "active" : "todo"} />)}</div>
         </div>}
-        {failed && <div className="sp-card" role="alert">
+        {failed && <div className="sp-card sp-card-bad" role="alert">
           <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-            <span className="sp-ic sp-ic-bad"><Ico n="wifioff" s={18} /></span>
+            <span className="sp-ic sp-ic-bad"><Ico n="wifioff" s={20} /></span>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 650, color: C.text }}>I couldn't get through to the orchid.</div>
-              <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>O servidor did not respond em 127.0.0.1:4317. Ele pode ter sido fechado no terminal.</div>
+              <div style={{ fontWeight: 650, color: C.text }}>Could not reach orch serve</div>
+              <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>Stopped at “{STEPS[step].t}”. The server did not respond on 127.0.0.1:4317. It may have been closed in the terminal.</div>
             </div>
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-            <button ref={retryRef} type="button" className="sp-btn sp-primary" onClick={onRetry}><Ico n="refresh" s={15} />Try again</button>
-            <button type="button" className="sp-btn sp-ghost" aria-expanded={details} aria-controls="sp-det" onClick={() => setDetails(!details)}>Ver detalhes<span className="sp-chev" data-open={details ? "1" : "0"}><Ico n="chevdown" s={15} /></span></button>
+            <button ref={retryRef} type="button" className="sp-btn sp-primary" onClick={onRetry}><Ico n="refresh" s={16} />Try again</button>
+            <button type="button" className="sp-btn sp-neutral" aria-expanded={details} aria-controls="sp-det" onClick={() => setDetails(!details)}>Show details<span className="sp-chev" data-open={details ? "1" : "0"}><Ico n="chevdown" s={16} /></span></button>
           </div>
-          {details && <pre id="sp-det" className="sp-pre" style={{ fontFamily: mono }}>{"GET /api/session → net::ERR_CONNECTION_REFUSED\\nattempts: 3 · last at 3:36 PM (UTC-3)\\n\\nIn the project terminal, run:\\n  orch serve\\nand open the link it prints."}</pre>}
+          {details && <pre id="sp-det" className="sp-pre" style={{ fontFamily: mono }}>{"GET /api/session → net::ERR_CONNECTION_REFUSED\nattempts: 3 · last at 3:36 PM (UTC-3)\n\nIn the project terminal, run:\n  orch serve\nand open the link it prints."}</pre>}
         </div>}
         {mode === "token" && <div className="sp-card">
           <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-            <span className="sp-ic"><Ico n="key" s={18} /></span>
+            <span className="sp-ic"><Ico n="key" s={20} /></span>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 650, color: C.text }}>Abra o link que o orch serve mostrou no terminal</div>
-              <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>He brings the key to this session, and only whoever opened the server has that link. This tab does not have the session key.</div>
+              <div style={{ fontWeight: 650, color: C.text }}>Open the link orch serve printed in the terminal</div>
+              <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>It carries this session's key, and only whoever started the server has that link. This tab does not have the key.</div>
             </div>
           </div>
           <div className="sp-cmd" style={{ fontFamily: mono }}><span style={{ color: C.faint }}>$</span> orch serve<span style={{ marginLeft: "auto", color: C.faint }}>http://127.0.0.1:4317/#token=…</span></div>
         </div>}
       </div>
-      <div className="sp-foot" style={{ fontFamily: mono }}>orch 2.12.0</div>
+      <div className="sp-foot" style={{ fontFamily: mono }}>orch 2.16.4</div>
     </div>
   );
 }
 
-const SPLASH_CSS = ".sp{position:relative;height:440px;border-radius:18px;overflow:hidden;border:1px solid #2e3860;background:radial-gradient(42% 38% at 50% 44%,#8b7bff2e,transparent 70%),radial-gradient(70% 60% at 50% 120%,#5b6cff1a,transparent),#070a16;color:#f7f8fc;display:flex;align-items:center;justify-content:center;color-scheme:dark}.sp-center{display:flex;flex-direction:column;align-items:center;gap:26px;width:min(420px,88%)}.sp-brand{display:flex;align-items:center;gap:16px}.sp-word{position:relative;width:268px;height:59px}.sp-word img{position:absolute;inset:0;width:100%;height:100%;display:block}.sp-orch{clip-path:inset(0 58.7% 0 0);animation:sp-up .3s .46s ease-out both}.sp-studio{clip-path:inset(0 0 0 41.2%);-webkit-mask-image:linear-gradient(100deg,#000 0 40%,transparent 60%);mask-image:linear-gradient(100deg,#000 0 40%,transparent 60%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0;mask-position:0 0;animation:sp-brush .5s .72s cubic-bezier(.55,.1,.3,1) both}@keyframes sp-brush{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}@keyframes sp-up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}@keyframes sp-in{from{opacity:0}to{opacity:1}}.sp .sp-mark{animation:sp-tile .42s ease-out both;filter:drop-shadow(0 10px 30px #8b7bff40)}@keyframes sp-tile{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}.sp .sp-tr path{stroke-dasharray:1;animation:sp-draw .55s .1s ease-out both}@keyframes sp-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.sp .sp-halo{animation:sp-h .3s .34s ease-out both}@keyframes sp-h{from{opacity:0}to{opacity:.45}}.sp .sp-dots,.sp .sp-link{animation:sp-in .3s .3s ease-out both}.sp .sp-a,.sp .sp-b,.sp .sp-g{transform-box:fill-box;transform-origin:20% 50%;animation:sp-light .26s ease-out both}.sp .sp-a{animation-delay:.16s}.sp .sp-b{animation-delay:.27s}.sp .sp-g{animation-delay:.38s}@keyframes sp-light{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}.sp-prog{width:100%;display:flex;flex-direction:column;gap:10px;animation:sp-in .25s 1.1s ease-out both}.sp-track{height:3px;border-radius:2px;background:#ffffff14;overflow:hidden}.sp-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#8b7bff,#5b6cff);transition:width .12s linear}.sp-line{display:flex;justify-content:space-between;font-size:12.5px;color:#c5cbe0}.sp-card{width:100%;padding:16px;border-radius:14px;border:1px solid #2e3860;background:rgba(24,31,60,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:sp-up .2s ease-out both;text-align:left}.sp-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:#1c2444;color:#e3e7f3;border:1px solid #3a4570}.sp-ic-bad{background:#f8717118;color:#fca5a5;border-color:#f8717140}.sp .sp-btn{height:36px;padding:0 14px;border-radius:10px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-family:inherit}.sp .sp-primary{border:0;background:linear-gradient(135deg,#8b7bff,#5b6cff)!important;color:#fff!important;box-shadow:0 6px 20px -6px #7c6cffb3}.sp .sp-ghost{border:1px solid #2e3860!important;background:transparent!important;color:#f7f8fc!important}.sp .sp-ghost:hover{background:#ffffff0d!important}.sp .sp-btn:focus-visible{outline:2px solid #c5cbe0;outline-offset:2px}.sp-chev{display:inline-grid;transition:transform .15s}.sp-chev[data-open='1']{transform:rotate(180deg)}.sp-pre{margin:12px 0 0;padding:12px;border-radius:10px;background:#0b1020;border:1px solid #2e3860;font-size:12px;line-height:1.55;color:#e3e7f3;white-space:pre-wrap}.sp-cmd{margin-top:14px;display:flex;gap:8px;align-items:center;padding:9px 12px;border-radius:10px;background:#0b1020;border:1px solid #2e3860;font-size:12.5px;color:#e3e7f3;overflow:hidden;white-space:nowrap}.sp-foot{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11.5px;color:#b4bcd6;animation:sp-in .3s 1.1s both}.sp-static *,.sp-static{animation:none!important;transition:none!important}@media (prefers-reduced-motion:reduce){.sp *,.sp{animation:none!important;transition:none!important}}";
+const SPLASH_CSS = ".sp{position:relative;height:520px;border-radius:18px;overflow:hidden;border:1px solid #2e3860;background:radial-gradient(42% 38% at 50% 44%,#8b7bff2e,transparent 70%),radial-gradient(70% 60% at 50% 120%,#5b6cff1a,transparent),#070a16;color:#f7f8fc;display:flex;align-items:center;justify-content:center;color-scheme:dark}.sp-center{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(420px,88%)}.sp-brand{display:flex;flex-direction:column;align-items:center;gap:18px}.sp-ring{position:relative;display:grid;place-items:center;flex:none}.sp-ring-svg{position:absolute;inset:0;overflow:visible}.sp-ring-fill{transition:stroke-dashoffset .3s ease-out}.sp-glow{position:absolute;inset:-48px;border-radius:9999px;pointer-events:none;background:radial-gradient(closest-side,#8b7bff38,transparent);animation:sp-pulse 2.4s ease-in-out infinite alternate}@keyframes sp-pulse{from{opacity:.55}to{opacity:1}}.sp-word{position:relative;width:248px;height:55px}.sp-word img{position:absolute;inset:0;width:100%;height:100%;display:block}.sp-orch{clip-path:inset(0 58.7% 0 0);animation:sp-up .2s .1s ease-out both}.sp-studio{clip-path:inset(0 0 0 41.2%);-webkit-mask-image:linear-gradient(100deg,#000 0 40%,transparent 60%);mask-image:linear-gradient(100deg,#000 0 40%,transparent 60%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0;mask-position:0 0;animation:sp-brush .4s .25s cubic-bezier(.55,.1,.3,1) both}@keyframes sp-brush{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}@keyframes sp-up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}@keyframes sp-in{from{opacity:0}to{opacity:1}}.sp .sp-mark{animation:sp-tile .3s ease-out both}@keyframes sp-tile{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}.sp .sp-tr path{stroke-dasharray:1;animation:sp-draw .4s .05s ease-out both}@keyframes sp-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.sp .sp-halo{animation:sp-h .2s .2s ease-out both}@keyframes sp-h{from{opacity:0}to{opacity:.45}}.sp .sp-dots,.sp .sp-link{animation:sp-in .2s .15s ease-out both}.sp .sp-a,.sp .sp-b,.sp .sp-g{transform-box:fill-box;transform-origin:20% 50%;animation:sp-light .2s ease-out both}.sp .sp-a{animation-delay:.1s}.sp .sp-b{animation-delay:.18s}.sp .sp-g{animation-delay:.26s}@keyframes sp-light{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}.sp-prog{display:flex;flex-direction:column;align-items:center;gap:10px}.sp-status{margin:0;font-size:14px;color:#e3e7f3;text-align:center}.sp-dotrow{display:flex;align-items:center;gap:6px}.sp-dot{width:6px;height:6px;border-radius:9999px;background:#1c2444;transition:width .2s ease-out,background-color .2s ease-out}.sp-dot[data-state='done']{background:#8b7bff}.sp-dot[data-state='active']{width:18px;background:linear-gradient(90deg,#8b7bff,#5b6cff)}.sp-card{width:100%;padding:16px;border-radius:10px;border:1px solid #2e3860;background:#151c36;animation:sp-up .2s ease-out both;text-align:left}.sp-card-bad{border-color:#fca5a547}.sp-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:#1c2444;color:#e3e7f3;border:1px solid #3a4570}.sp-ic-bad{background:#f8717118;color:#fca5a5;border-color:#f8717140}.sp .sp-btn{height:36px;padding:0 14px;border-radius:10px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-family:inherit}.sp .sp-primary{border:0;background:linear-gradient(135deg,#8b7bff,#5b6cff)!important;color:#fff!important;box-shadow:0 6px 20px -6px #7c6cffb3}.sp .sp-neutral{border:1px solid #3a4570!important;background:#1a2240!important;color:#e3e7f3!important}.sp .sp-neutral:hover{border-color:#3a4468!important}.sp .sp-btn:focus-visible{outline:2px solid #c5cbe0;outline-offset:2px}.sp-chev{display:inline-grid;transition:transform .15s}.sp-chev[data-open='1']{transform:rotate(180deg)}.sp-pre{margin:12px 0 0;padding:12px;border-radius:10px;background:#0b1020;border:1px solid #2e3860;font-size:12px;line-height:1.55;color:#e3e7f3;white-space:pre-wrap}.sp-cmd{margin-top:14px;display:flex;gap:8px;align-items:center;padding:9px 12px;border-radius:10px;background:#0b1020;border:1px solid #2e3860;font-size:12.5px;color:#e3e7f3;overflow:hidden;white-space:nowrap}.sp-foot{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:#b4bcd6;animation:sp-in .2s ease-out both}.sp-static *,.sp-static{animation:none!important;transition:none!important}@media (prefers-reduced-motion:reduce){.sp *,.sp{animation:none!important;transition:none!important}}";
 
 function SplashDemo() {
   const theme = useGrokTheme();
@@ -358,7 +374,7 @@ function SplashDemo() {
     <div>
       <style>{SPLASH_CSS}</style>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginBottom: 12 }}>
-        <Segmented<SplashMode> options={[{ value: "ok", label: "Starting" }, { value: "error", label: "Server not responding" }, { value: "token", label: "Missing session key" }]} value={mode} onChange={(v: SplashMode) => { setMode(v); setRun(run + 1); }} />
+        <Segmented<SplashMode> options={[{ value: "ok", label: "Starting" }, { value: "error", label: "Server not responding" }, { value: "slow", label: "Slow step" }, { value: "token", label: "Missing session key" }]} value={mode} onChange={(v: SplashMode) => { setMode(v); setRun(run + 1); }} />
         <Segmented<"normal" | "reduzido"> options={[{ value: "normal", label: "Normal motion" }, { value: "reduzido", label: "Reduced motion" }]} value={motion} onChange={(v: "normal" | "reduzido") => { setMotion(v); setRun(run + 1); }} />
         <Button label="Reproduzir" icon="play" onClick={() => setRun(run + 1)} />
       </div>
@@ -826,10 +842,10 @@ export default function App() {
         ]} />
       </Section>
       <Section heading="Splash" id="splash">
-        <Text>First screen of the stream. The icon lights up (trails drawn, then amber, blue and green), ORCH enters firmly, the studio appears as brushstroke on the original lettering (mask with gradient sweeping from left to right) and only then appears the bar with the actual steps. The mark ends at about 1.2 s and the bar at about 1.6 s. With reduced movement, everything appears ready and only the text of the steps changes.</Text>
+        <Text>First screen of the flow. The app icon sits inside a progress ring that fills 20% per boot step, with the logo below, one status line and five dots, one per step. The ring never touches the icon: the closest point, the corner of the icon, is about 14px from the ring's inner edge, on desktop (152px ring, 96px icon) and on the phone (132px ring, 80px icon), on whole pixels. The splash stays invisible for the first 300 ms, so a fast boot goes straight to the app. The demo paces the steps slowly so the states can be seen.</Text>
         <SplashDemo />
-        <Table columns={["Step", "What runs in the code", "Se falhar"]} rows={STEPS.map((s) => [s.t, s.d, s.k === "token" ? "Tela Missing session key: pede para abrir o link do terminal" : s.k === "server" ? "Error card with Try again and View details" : s.k === "doctor" ? "Segue para o app; a screen do project mostra o doctor parado" : "Segue para o app e mostra o erro no toast, como hoje"])} />
-        <Table columns={["Tempo", "O que acontece"]} rows={[["0 a 0,45 s", "Icon enters (scale 0.88 \u2192 1) and the trails are drawn"], ["0,16 a 0,64 s", "Âmbar, azul e verde acendem em sequência"], ["0,46 a 0,76 s", "ORCH entra firme (fade e 5 px)"], ["0,72 a 1,22 s", "studio pintado como pincelada"], ["1,1 a 1,6 s", "Thin bar and status line with steps; visualiza\u00e7\u00f5es footer version"]]} />
+        <Table columns={["Step", "What runs in the code", "If it fails"]} rows={STEPS.map((s) => [s.t, s.d, s.k === "token" ? "Missing session key card: asks to open the link from the terminal" : s.k === "server" ? "The ring turns red and the error card says which step it stopped at, with Try again and Show details" : s.k === "doctor" ? "Goes on to the app; the project screen shows the stopped doctor" : "The ring turns red and the error card names the step"])} />
+        <Table columns={["When", "What happens"]} rows={[["0 to 0.3 s", "Nothing is drawn. If the boot finishes here, the app opens without a flash"], ["After 0.3 s", "The splash appears: icon, then ORCH, then the brush-painted studio, in about 0.5 s"], ["Each step", "The ring grows to the next 20% in 300 ms and the active dot moves on"], ["After 8 s on one step", "The status line says: Taking longer than usual…"], ["Reduced motion", "No animation and no glow: only the state changes"]]} />
       </Section>
       <Section heading="Tela do project" id="project">
         <Text>Even home shell, with the top bar shared by all screen com panes ( raciocin64 px, a single line, unbreakable; in narrow width the search text, the doctor and the tabs are missing, and the icon is left): the mark, the project selector, tabs, search, doctor chip, bell, settings and avatar. The rail shows the project sections, with the violet bar in the active item. Bell, open settings and update are white background and dark violet icon. The avatar has no edge, a transparent background and initials in lilac.</Text>

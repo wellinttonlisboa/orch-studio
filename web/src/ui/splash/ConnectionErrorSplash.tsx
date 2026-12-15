@@ -17,7 +17,6 @@ export function ConnectionErrorSplash({ initialDetail }: { initialDetail?: strin
     <SplashScreen
       mode="error"
       stepIndex={1}
-      stepsDone={false}
       version=""
       reducedMotion={reducedMotion}
       replayKey={replayKey}
