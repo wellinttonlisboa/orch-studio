@@ -5,7 +5,7 @@ import { cn } from "../../../shared/lib/cn.ts";
 import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 import { IconButton } from "../../../shared/ui/primitives/icon-button.tsx";
 import { Empty } from "../../components/common.tsx";
-import { Segmented } from "../../components/segmented.tsx";
+import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { t } from "../../i18n/index.ts";
 import { Icon } from "../../icons.tsx";
 import { JournalView, TerminalView } from "../Terminal.tsx";
@@ -112,20 +112,19 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
   return (
     <section className={pageShell} aria-label={journal ? t("ui.journal") : t("ui.terminals.2")}>
       <div className="flex min-h-[52px] shrink-0 items-center gap-1.5 border-b border-line px-3">
-        <Segmented
+        <SegGroup<"terminals" | "journal">
           label={t("ui.view")}
-          tabs
-          size="sm"
+          tabRole
           value={journal ? "journal" : "terminals"}
           onChange={(v) => (v === "journal" ? toJournal() : toTerminals())}
-          options={[
+          items={[
             {
-              value: "terminals",
+              k: "terminals",
               label: t("ui.terminals.2"),
-              icon: "terminal",
-              after: list.length ? <span className="ml-1 text-xs font-semibold text-faint">{list.length}</span> : null,
+              icon: <Icon name="terminal" size={13} />,
+              count: list.length || undefined,
             },
-            { value: "journal", label: t("ui.journal"), icon: "journal" },
+            { k: "journal", label: t("ui.journal"), icon: <Icon name="journal" size={13} /> },
           ]}
         />
         {!journal && (

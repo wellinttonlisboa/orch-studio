@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { money, t, when } from "../../i18n/index.ts";
 import { SearchInput } from "../../components/search-input.tsx";
-import { Segmented } from "../../components/segmented.tsx";
+import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { MenuContent, MenuItem, MenuLabel, MenuRoot, MenuTrigger } from "../../../shared/ui/ds/menu.tsx";
 import { buildTree, type FileContent, type FileTree } from "../../../domain/project.ts";
 import type { ChangedFile } from "../../../domain/change.ts";
@@ -368,14 +368,14 @@ export function CodeArea({
         ))}
         <span className="min-w-2 flex-1" />
         {change ? (
-          <Segmented
-            tabs
+          <SegGroup
+            tabRole
             label={t("ui.how.to.show")}
             value={mode}
             onChange={setMode}
-            options={[
-              { value: "diff", icon: "code", label: t("ui.diff") },
-              { value: "file", icon: "files", label: t("ui.file") },
+            items={[
+              { k: "diff", icon: <Icon name="code" size={13} />, label: t("ui.diff") },
+              { k: "file", icon: <Icon name="files" size={13} />, label: t("ui.file") },
             ]}
           />
         ) : (

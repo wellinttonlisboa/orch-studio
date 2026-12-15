@@ -4,6 +4,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.4
+
+- One segmented control for the whole studio: Terminals/Journal, Files/Git, Diff/File, Reading/Code, Documents, Type and Rollout now share the same 36 px control (44 px on touch) as the filter and view toggles.
+- Unselected segments are transparent with a neutral label and icon and get a raised background on hover; the selected one stays violet.
+
 ## 2.15.3
 
 - The account menu shows only the email under the name and no longer shows shortcut hints on Profile and Settings.

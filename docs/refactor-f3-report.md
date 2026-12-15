@@ -69,7 +69,7 @@ Full `@import "tailwindcss"` includes **Preflight** (global reset). In tests thi
 | **Dialog** | Radix Dialog. |
 | **Menu** | Radix Dropdown Menu. |
 | **Tabs** | Radix Tabs. |
-| **Segmented** | Radix Toggle Group. |
+| **Segmented** | Replaced by SegGroup (Radix Toggle Group), the one segmented/toggle control. |
 
 Utility: `web/src/shared/lib/cn.ts` (`clsx` + `tailwind-merge`).
 

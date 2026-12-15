@@ -88,7 +88,10 @@ export const ComponentCatalog = () => {
           notifications={<IconButton icon="bell" label="ui.notifications" />}
         />
       </CatRow>
-      <CatRow name="SegGroup" desc="36 px, radius 10, active = selected violet gradient, white text">
+      <CatRow
+        name="SegGroup"
+        desc="the one segmented/toggle: 36 px (44 px touch), radius 10, 8 px gap, transparent neutral items with raised hover, selected = violet gradient, white text"
+      >
         <SegGroup<"a" | "b" | "c">
           label="Exemplo"
           value={seg}

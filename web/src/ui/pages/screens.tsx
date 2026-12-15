@@ -2,7 +2,7 @@
 import { money, t } from "../i18n/index.ts";
 import { NextStep } from "../components/next-step.tsx";
 import { Kpi } from "../components/kpi.tsx";
-import { Segmented } from "../components/segmented.tsx";
+import { SegGroup } from "../../shared/ui/ds/seg-group.tsx";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   documentsOf,
@@ -773,14 +773,14 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
           )}
           {docs.length > 0 && (
             <>
-              <Segmented
-                tabs
+              <SegGroup
+                tabRole
                 label={t("ui.documents")}
                 value={doc}
                 onChange={setDoc}
-                options={docs.map((d) => ({
-                  value: d.name,
-                  icon: d.name === "review" ? ("code" as const) : ("flask" as const),
+                items={docs.map((d) => ({
+                  k: d.name,
+                  icon: <Icon name={d.name === "review" ? "code" : "flask"} size={13} />,
                   label: d.name === "review" ? t("ui.code.review") : t("ui.test.report"),
                 }))}
               />
@@ -1221,11 +1221,11 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                 <span className="text-faint" style={{ fontSize: 12.5 }}>
                   {t("ui.released.to")}
                 </span>
-                <Segmented
+                <SegGroup
                   label={t("ui.rollout")}
                   value={rollout}
                   onChange={setRollout}
-                  options={["10%", "50%", "100%"].map((r) => ({ value: r, label: r }))}
+                  items={["10%", "50%", "100%"].map((r) => ({ k: r, label: r }))}
                 />
               </div>
               <button
