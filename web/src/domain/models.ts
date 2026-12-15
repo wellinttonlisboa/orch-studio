@@ -90,6 +90,22 @@ export function own(step: StepModel, scope: Scope): string {
   return scope === "mine" ? step.mine : step.team;
 }
 
+/** Model name shown for cost and first-time stats on the Models step row for the layer being edited. */
+export function stepRowModel(settings: ModelSettings, scope: Scope, step: StepModel): string {
+  const { mode, fixed } = layer(settings, scope);
+  if (mode === "fixed" && fixed) return fixed;
+  if (mode === "custom") return own(step, scope) || step.auto;
+  return step.auto;
+}
+
+/** Value bound to the step model <select> in Settings for the layer being edited. */
+export function stepSelectValue(settings: ModelSettings, scope: Scope, step: StepModel): string {
+  const { mode, fixed } = layer(settings, scope);
+  if (mode === "fixed" && fixed) return fixed;
+  if (mode === "custom") return own(step, scope) || "auto";
+  return "auto";
+}
+
 export function isAvailable(settings: ModelSettings, name: string): boolean | null {
   const found = settings.available.models?.[name];
   return found ? found.ok : null;

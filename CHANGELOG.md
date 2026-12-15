@@ -4,6 +4,12 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.9
+
+- Settings, Models: the dialog body scrolls again on desktop because section blocks no longer shrink inside the flex column (the step table was squeezed instead of scrolling); the shipped web bundle is rebuilt with this fix.
+- Settings, Models: on phone, the step table uses wider cost and first-time columns plus header padding so localized labels (for example Custo and De primeira) do not touch.
+- Settings, Models: in Fixed mode, every step row shows the model chosen in "Model for everything" (the backend already applied it at run time; the table was still showing the suggested model).
+
 ## 2.16.8
 
 - The macOS app shows the approved startup splash (icon in a progress ring, status line and five dots on #070a16) while `orch serve` is starting, then hands off to the WKWebView when the web splash appears or the studio is ready, without an empty window or a double splash.

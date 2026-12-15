@@ -101,11 +101,11 @@ export function SettingsDialog({
           </div>
         </nav>
 
-        <div className="flex min-w-0 flex-col">
-          <div className="flex justify-end px-3 pt-2.5">
+        <div className="flex min-h-0 min-w-0 flex-col overflow-hidden">
+          <div className="flex shrink-0 justify-end px-3 pt-2.5">
             <IconButton icon="x" label={t("ui.close")} onClick={onClose} />
           </div>
-          <div className="settings-body flex flex-1 flex-col gap-3.5 overflow-auto px-6">
+          <div className="settings-body settings-body--stack flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto px-6">
             <SettingsSectionBody
               section={open}
               pid={pid}

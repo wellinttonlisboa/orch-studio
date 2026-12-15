@@ -7,7 +7,8 @@ import {
   isAvailable,
   label,
   layer,
-  own,
+  stepRowModel,
+  stepSelectValue,
   type Mode,
   type ModelSettings,
   type Scope,
@@ -24,8 +25,11 @@ import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import type { Studio } from "../../../application/studio.ts";
 
-/** Shared by the header and every row so the four columns line up. */
-const TABLE_COLS = "settings-models-grid grid-cols-[minmax(0,1.4fr)_150px_90px_120px]";
+/** Shared by the header and every row so the four columns line up (desktop); narrower tracks on phone. */
+const TABLE_COLS =
+  "settings-models-grid grid-cols-[minmax(0,1.4fr)_150px_90px_120px] max-md:grid-cols-[minmax(0,1fr)_minmax(4.5rem,5.25rem)_minmax(3rem,3.25rem)_minmax(3.5rem,4rem)] max-md:gap-x-2.5 max-md:gap-y-2";
+const TABLE_HEAD =
+  "settings-models-head max-md:h-auto max-md:min-h-10 max-md:items-end max-md:py-2 max-md:leading-snug";
 
 export function SettingsModelsSection({ pid = null }: { pid?: string | null }) {
   const studio = useStudio();
@@ -119,7 +123,7 @@ function ModelsBody({
   const segMode: "auto" | "ui.fixed.4" | "etapa" = mode === "fixed" ? "ui.fixed.4" : mode === "auto" ? "auto" : "etapa";
 
   return (
-    <>
+    <div className="settings-models-section flex shrink-0 flex-col gap-3.5">
       <div>
         <h3 className="m-0 text-xl font-semibold text-text">{t("ui.models")}</h3>
         <p className="mt-1 text-[13px] text-muted">{t("ui.which.llm.runs.each.card.step")}</p>
@@ -176,32 +180,44 @@ function ModelsBody({
         </SettingsField>
       )}
 
-      <DataTable className="rounded-[10px]">
+      <DataTable className="shrink-0 overflow-visible rounded-[10px]">
         <DataTableHead
-          className={TABLE_COLS}
+          className={`${TABLE_COLS} ${TABLE_HEAD} max-md:px-3 max-md:text-[12px]`}
           columns={[
-            t("ui.step"),
-            t("ui.model"),
-            t("ui.cost.2"),
-            <span key="r" className="text-right">
-              {t("ui.first.time.30.d")}
+            <span key="step" className="min-w-0 truncate max-md:pe-1">
+              {t("ui.step")}
+            </span>,
+            <span key="model" className="min-w-0 truncate max-md:px-0.5">
+              {t("ui.model")}
+            </span>,
+            <span key="cost" className="settings-models-head-cell--cost min-w-0 max-md:pe-2 max-md:whitespace-normal">
+              {t("ui.cost.2")}
+            </span>,
+            <span
+              key="r"
+              className="settings-models-head-cell--first min-w-0 text-right max-md:ps-2 max-md:whitespace-normal"
+            >
+              <span className="max-md:hidden">{t("ui.first.time.30.d")}</span>
+              <span className="md:hidden">{t("ui.first.time")}</span>
             </span>,
           ]}
         />
         {local.steps.map((step) => {
           const stepLabel = STEP_LABEL[step.skill as StepKey] ?? step.skill;
-          const chosen = own(step, scope) || step.auto;
-          const cost = models.find((m) => m.name === (chosen === "auto" ? step.auto : chosen))?.cost ?? 2;
-          const pct = firstTime(step.stats[chosen === "auto" ? step.auto : chosen]) || "—";
+          const rowModel = stepRowModel(local, scope, step);
+          const cost = models.find((m) => m.name === rowModel)?.cost ?? 2;
+          const pct = firstTime(step.stats[rowModel]) || "—";
           return (
-            <DataTableRow key={step.skill} className={TABLE_COLS}>
-              <span className="min-w-0 truncate">
-                <b className="text-[13px] font-semibold">{t(stepLabel)}</b>{" "}
-                <span className="font-mono text-xs text-faint">{step.skill}</span>
+            <DataTableRow key={step.skill} className={`${TABLE_COLS} max-md:min-h-[52px] max-md:px-3`}>
+              <span className="min-w-0">
+                <b className="block truncate text-[13px] font-semibold leading-snug max-md:text-[12.5px]">
+                  {t(stepLabel)}
+                </b>
+                <span className="font-mono text-xs text-faint max-md:hidden">{step.skill}</span>
               </span>
               <select
-                className="ds-field-dark h-9 rounded-[10px] border px-2 text-[12.5px] outline-none max-md:h-11"
-                value={own(step, scope) || "auto"}
+                className="ds-field-dark min-w-0 h-9 w-full max-w-[150px] rounded-[10px] border px-2 text-[12.5px] outline-none max-md:h-11 max-md:max-w-none max-md:text-[12px]"
+                value={stepSelectValue(local, scope, step)}
                 disabled={mode !== "custom"}
                 aria-label={t("ui.model.for", { skill: step.skill })}
                 onChange={(e) => void change({ skill: step.skill, model: e.target.value })}
@@ -213,8 +229,10 @@ function ModelsBody({
                   </option>
                 ))}
               </select>
-              <CostDots cost={cost} />
-              <span className="text-right font-mono text-[13px] text-muted">{pct}</span>
+              <CostDots cost={cost} className="max-md:justify-self-start" />
+              <span className="text-right font-mono text-[13px] text-muted max-md:justify-self-end max-md:text-[12px]">
+                {pct}
+              </span>
             </DataTableRow>
           );
         })}
@@ -228,13 +246,13 @@ function ModelsBody({
         pid={pid}
         onReload={onReload}
       />
-    </>
+    </div>
   );
 }
 
-function CostDots({ cost }: { cost: number }) {
+function CostDots({ cost, className }: { cost: number; className?: string }) {
   return (
-    <span className="inline-flex gap-0.5" title={t("ui.cost.of.4", { n: cost })}>
+    <span className={`inline-flex gap-0.5 ${className ?? ""}`} title={t("ui.cost.of.4", { n: cost })}>
       {[1, 2, 3, 4].map((i) => (
         <span key={i} className={`size-2 rounded-[2px] ${i <= cost ? "bg-muted" : "bg-line-2"}`} aria-hidden />
       ))}
