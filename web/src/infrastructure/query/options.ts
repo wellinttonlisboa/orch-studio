@@ -1,5 +1,6 @@
-import { queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query";
 import type { StudioApi } from "../../application/ports.ts";
+import type { CardListParams } from "../../domain/kanban.ts";
 import { NO_KNOWLEDGE } from "../../domain/knowledge.ts";
 import { queryKeys } from "./keys.ts";
 
@@ -64,6 +65,20 @@ export function boardQueryOptions(api: StudioApi, pid: string) {
     queryKey: queryKeys.board(pid),
     queryFn: () => api.board(pid),
     staleTime: 2_000,
+  });
+}
+
+export const CARD_LIST_PAGE_SIZE = 24;
+
+/** One infinite list of cards: the API filters and counts, each page is the next slice of the same filters. */
+export function cardListQueryOptions(api: StudioApi, pid: string, params: Omit<CardListParams, "page">) {
+  return infiniteQueryOptions({
+    queryKey: queryKeys.cardList(pid, params),
+    queryFn: ({ pageParam }) => api.cardList(pid, { ...params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
+    staleTime: 2_000,
+    placeholderData: keepPreviousData,
   });
 }
 

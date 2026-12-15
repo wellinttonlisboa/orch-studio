@@ -142,6 +142,44 @@ class LiveFeedOut(BaseModel):
     items: list[dict[str, Any]] = Field(default_factory=list)
 
 
+class CardListStatusCounts(BaseModel):
+    all: int
+    you: int
+    bad: int
+    agent: int
+    ok: int
+    idle: int
+
+
+class CardListScopeCounts(BaseModel):
+    mine: int
+    all: int
+
+
+class CardListPeerCounts(BaseModel):
+    you: int
+    bad: int
+
+
+class CardListCounts(BaseModel):
+    """What each filter would show: status and scope ignore their own filter, columns ignore the column."""
+
+    status: CardListStatusCounts
+    scope: CardListScopeCounts
+    columns: dict[str, int] = Field(description="Cards per column of the chosen grouping (state or type)")
+    peers: CardListPeerCounts = Field(description="Cards of other developers that need a decision or have an error")
+
+
+class CardListOut(BaseModel):
+    """One page of the cards of a project (GET /api/projects/{pid}/cards)."""
+
+    items: list[dict[str, Any]]
+    total: int = Field(description="Cards that pass every filter, across all pages")
+    page: int
+    pageSize: int
+    counts: CardListCounts
+
+
 class ProjectSummaryExtra(BaseModel):
     """Campos novos em GET /api/projects/{pid}/summary (além dos já existentes)."""
 

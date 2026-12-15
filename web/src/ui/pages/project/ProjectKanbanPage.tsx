@@ -7,13 +7,10 @@ import {
   type CardType,
 } from "../../../domain/card.ts";
 import {
-  columnForCard,
-  filterKanbanCards,
-  kanbanIsMine,
   kanbanKind,
-  kanbanSituationCounts,
   KANBAN_STATE_COLUMNS,
   KANBAN_TYPE_COLUMNS,
+  type KanbanKind,
   type KanbanOwnerFilter,
   type KanbanSituationFilter,
 } from "../../../domain/kanban.ts";
@@ -21,12 +18,14 @@ import { pendingCount } from "../../../domain/git.ts";
 import type { Project } from "../../../domain/project.ts";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
+import { ClearFiltersButton } from "../../../shared/ui/ds/clear-filters-button.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
 import type { Person } from "../../../shared/ui/ds/people-combo.tsx";
 import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
 import { LegendButton } from "../../../shared/ui/ds/legend-button.tsx";
+import { ListToolbar } from "../../../shared/ui/ds/list-toolbar.tsx";
 import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
 import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { ProgressBar } from "../../../shared/ui/ds/progress-bar.tsx";
@@ -34,21 +33,23 @@ import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
+import { StatusFilter, type StatusFilterKind } from "../../../shared/ui/ds/status-filter.tsx";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
-import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
+import { ViewMenu } from "../../../shared/ui/ds/view-menu.tsx";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { summaryQueryOptions } from "../../../infrastructure/query/options.ts";
 import { useBoard, useProfile, useStudio } from "../../context.tsx";
-import { ControlBar } from "../../components/control-bar.tsx";
 import { NewButton, useWorkBlock } from "../../components/new-menu.tsx";
 import { relative } from "../../components/board.tsx";
 import { locale, money, t, type I18nKey } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { GROUP_KEY, KANBAN_LEGEND, OWNER_KEY, VIEW_KEY } from "./constants.ts";
-import { KanbanCard } from "./KanbanCard.tsx";
-import { KanbanMobileLayout, kanbanColumnLabel } from "./KanbanMobileLayout.tsx";
+import { KanbanMobileLayout } from "./KanbanMobileLayout.tsx";
+import { KanbanColumnCards, kanbanColumnLabel, KANBAN_COLUMN_ICON, ShowMore } from "./KanbanColumnCards.tsx";
+import { useCardList, type CardListState } from "./use-card-list.ts";
 import { NewCardDialog } from "../new-card/index.ts";
 import { ProjectSetupPanel } from "./ProjectSetupPanel.tsx";
 
@@ -63,31 +64,20 @@ const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, I18nKey> =
   idle: "ui.idle",
 };
 
-const SITUATION_BAR: Record<Exclude<KanbanSituationFilter, "all">, string> = {
-  you: STATUS_TONE.you.dot,
-  bad: STATUS_TONE.bad.dot,
-  agent: STATUS_TONE.agent.dot,
-  ok: STATUS_TONE.ok.dot,
-  idle: STATUS_TONE.neutral.dot,
-};
+const STATUS_ORDER = ["you", "bad", "agent", "ok", "idle"] as const satisfies readonly KanbanKind[];
 
-const SITUATION_INK: Partial<Record<Exclude<KanbanSituationFilter, "all">, string>> = {
-  you: STATUS_TONE.you.ink,
-  bad: STATUS_TONE.bad.ink,
-  agent: STATUS_TONE.agent.ink,
-  ok: STATUS_TONE.ok.ink,
-};
+const LIST_PAGE_SIZE = 50;
+const SEARCH_DEBOUNCE_MS = 250;
 
-const COL_ICON: Record<string, DsIconName> = {
-  bot: "bot",
-  hand: "hand",
-  play: "play",
-  target: "target",
-  check: "check",
-  sparkle: "sparkle",
-  bug: "bug",
-  zap: "bolt",
-};
+/** The value of something typed, once it has been still for a moment, so the API is asked once per pause. */
+function useSettled<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return settled;
+}
 
 function developerName(email: string, developers: { user: string; name: string }[] | undefined): string {
   const hit = developers?.find((d) => d.user.toLowerCase() === email.toLowerCase());
@@ -196,43 +186,33 @@ export function ProjectKanbanPage({
     return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, locale()));
   }, [board, profile?.name, profileEmail, summary?.developers]);
 
-  const ownerCounts = useMemo(() => {
-    const base = board.filter(
-      (c) =>
-        (typeFilter === "all" || c.type === typeFilter) &&
-        (owners.length === 0 || owners.some((o) => o.toLowerCase() === c.facts.createdBy.toLowerCase())) &&
-        (query.trim() === "" || `${c.id} ${c.title}`.toLowerCase().includes(query.trim().toLowerCase())),
-    );
-    return {
-      mine: base.filter((c) => kanbanIsMine(c, profileEmail)).length,
-      all: base.length,
-    };
-  }, [board, owners, profileEmail, query, typeFilter]);
-
-  const filtered = useMemo(
-    () =>
-      filterKanbanCards(board, {
-        query,
-        type: typeFilter,
-        owners,
-        ownerScope,
-        profileEmail,
-        situation,
-      }),
-    [board, owners, ownerScope, profileEmail, query, situation, typeFilter],
-  );
-
-  const counts = useMemo(() => {
-    const scopeCards = filterKanbanCards(board, {
-      query,
-      type: typeFilter,
+  const typedQuery = query.trim();
+  const settledQuery = useSettled(typedQuery, SEARCH_DEBOUNCE_MS);
+  const filters = useMemo(
+    () => ({
+      q: settledQuery,
+      status: situation === "all" ? [] : [situation],
+      types: typeFilter === "all" ? [] : [typeFilter],
       owners,
-      ownerScope,
-      profileEmail,
-      situation: "all",
-    });
-    return kanbanSituationCounts(scopeCards);
-  }, [board, owners, ownerScope, profileEmail, query, typeFilter]);
+      scope: ownerScope,
+      group: group === "estado" ? ("state" as const) : ("type" as const),
+    }),
+    [group, owners, ownerScope, settledQuery, situation, typeFilter],
+  );
+  // One list answers the toolbar (totals, counts of every filter) and, in the list view, the rows; the board view
+  // asks for its columns one by one, so each column pages on its own.
+  const head = useCardList(pid, { ...filters, pageSize: view === "lista" ? LIST_PAGE_SIZE : 1 });
+  const counts = head.counts;
+  const statusCounts = counts?.status ?? { all: 0, you: 0, bad: 0, agent: 0, ok: 0, idle: 0 };
+  const filterCount =
+    (typedQuery !== "" ? 1 : 0) + (typeFilter !== "all" ? 1 : 0) + owners.length + (situation !== "all" ? 1 : 0);
+  const filtersActive = filterCount > 0;
+  const clearFilters = () => {
+    setQuery("");
+    setTypeFilter("all");
+    setOwners([]);
+    setSituation("all");
+  };
 
   const decisions = useMemo(() => board.filter((c) => pendingDecision(c)), [board]);
   const running = board.filter((c) => c.situation === "agent");
@@ -240,13 +220,16 @@ export function ProjectKanbanPage({
   const done = board.filter((c) => c.situation === "done");
 
   const columns = group === "estado" ? KANBAN_STATE_COLUMNS : KANBAN_TYPE_COLUMNS;
-  const columnCards = (key: string) =>
-    filtered.filter((c) => columnForCard(c, group === "estado" ? "state" : "type") === key);
 
   const noMine =
-    ownerScope === "mine" && !loading && board.length > 0 && !board.some((c) => kanbanIsMine(c, profileEmail));
-  const colleagueBad = board.filter((c) => !kanbanIsMine(c, profileEmail) && kanbanKind(c) === "bad");
-  const colleagueYou = board.filter((c) => !kanbanIsMine(c, profileEmail) && kanbanKind(c) === "you");
+    ownerScope === "mine" &&
+    !loading &&
+    !head.loading &&
+    !filtersActive &&
+    head.total === 0 &&
+    (counts?.scope.all ?? 0) > 0;
+  const peers = counts?.peers ?? { you: 0, bad: 0 };
+  const groupLabel = group === "estado" ? t("ui.by.status") : t("ui.by.type");
 
   const liveAgents = running.slice(0, 8);
   const recent = useMemo(
@@ -291,11 +274,11 @@ export function ProjectKanbanPage({
     >
       <div className="hidden lg:block">
         <PageHead title={project.name} sub={sub || project.path} eyebrow={eyebrow}>
-          <Button variant="ghost" size={36} icon="code" onClick={() => studio.openInEditor(pid)}>
+          <Button variant="neutral" size={36} icon="code" onClick={() => studio.openInEditor(pid)}>
             {t("ui.open.in.editor")}
           </Button>
           <Button
-            variant={gitPending ? "you" : "ghost"}
+            variant={gitPending ? "you" : "neutral"}
             size={36}
             icon="branch"
             onClick={() => navigate(href.git(pid))}
@@ -368,15 +351,14 @@ export function ProjectKanbanPage({
           columns={columns}
           group={group}
           pickGroup={pickGroup}
-          columnCards={(key) => columnCards(key)}
+          filters={filters}
+          list={head}
           created={created}
           developerName={(email) => developerName(email, summary?.developers)}
           ownerScope={ownerScope}
           pickOwner={pickOwner}
-          ownerCounts={ownerCounts}
           situation={situation}
           setSituation={setSituation}
-          counts={counts}
           query={query}
           setQuery={setQuery}
           typeFilter={typeFilter}
@@ -392,9 +374,18 @@ export function ProjectKanbanPage({
           pickView={pickView}
           noMine={noMine}
           pickOwnerAll={() => pickOwner("all")}
-          filteredCount={filtered.length}
+          filterCount={filterCount}
+          clearFilters={clearFilters}
           boardCount={board.length}
-          listPanel={<KanbanList pid={pid} cards={filtered} developers={summary?.developers} />}
+          listPanel={
+            <KanbanList
+              pid={pid}
+              list={head}
+              developers={summary?.developers}
+              filterCount={filterCount}
+              onClear={clearFilters}
+            />
+          }
         />
       </div>
 
@@ -418,42 +409,21 @@ export function ProjectKanbanPage({
             />
           )}
 
-          <section aria-label={t("ui.cards")} className="flex min-w-0 flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <b className="text-[15px] font-semibold text-text">{t("ui.cards")}</b>
+          <section aria-label={t("ui.cards")} className="flex min-w-0 flex-col gap-3">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <h3 className="m-0 text-[15px] font-semibold text-text">{t("ui.cards")}</h3>
               <span className="text-[13px] text-faint tabular-nums">
                 {loading
                   ? ""
-                  : filtered.length === board.length
-                    ? board.length
-                    : `${filtered.length} de ${board.length}`}
+                  : filtersActive || ownerScope === "mine"
+                    ? t("ui.of", { done: head.total, total: board.length })
+                    : board.length}
               </span>
-              <span className="ml-auto" />
-              {view === "quadro" && (
-                <SegGroup
-                  label={t("ui.group.by")}
-                  value={group}
-                  onChange={pickGroup}
-                  items={[
-                    { k: "estado", label: t("ui.by.status") },
-                    { k: "tipo", label: t("ui.by.type") },
-                  ]}
-                />
-              )}
-              <SegGroup
-                tabs
-                label={t("ui.view.2")}
-                value={view}
-                onChange={pickView}
-                items={[
-                  { k: "quadro", icon: <DsIcon name="grid" size={16} />, aria: t("ui.board") },
-                  { k: "lista", icon: <DsIcon name="list" size={16} />, aria: t("ui.list") },
-                ]}
-              />
             </div>
 
-            <ControlBar
-              filterRow={
+            <ListToolbar
+              label={t("ui.cards")}
+              filters={
                 <>
                   <SegGroup
                     label={t("ui.card.owner")}
@@ -464,9 +434,10 @@ export function ProjectKanbanPage({
                         k: "mine",
                         label: t("ui.my.cards"),
                         icon: <DsIcon name="user" size={16} />,
-                        count: ownerCounts.mine,
+                        count: counts?.scope.mine ?? 0,
+                        tone: "status",
                       },
-                      { k: "all", label: t("ui.all"), count: ownerCounts.all },
+                      { k: "all", label: t("ui.all"), count: counts?.scope.all ?? 0, tone: "status" },
                     ]}
                   />
                   <FilterField
@@ -519,6 +490,16 @@ export function ProjectKanbanPage({
                       },
                     }}
                   />
+                  <StatusFilter
+                    label={t("ui.filter.by.status")}
+                    value={situation}
+                    onChange={(k: StatusFilterKind) => setSituation(k)}
+                    items={[
+                      { k: "all", label: t("ui.all"), count: statusCounts.all },
+                      ...STATUS_ORDER.map((k) => ({ k, label: t(SITUATION_LABELS[k]), count: statusCounts[k] })),
+                    ]}
+                  />
+                  <ClearFiltersButton count={filterCount} onClear={clearFilters} />
                   <LegendButton
                     items={KANBAN_LEGEND}
                     title={t("ui.color.legend")}
@@ -526,27 +507,34 @@ export function ProjectKanbanPage({
                   />
                 </>
               }
-              situationRow={
-                <SegGroup
-                  scroll
-                  label={t("ui.filter.by.status")}
-                  value={situation}
-                  onChange={setSituation}
-                  items={[
-                    { k: "all", label: t("ui.all"), count: counts.all },
-                    ...(["you", "bad", "agent", "ok", "idle"] as const).map((k) => ({
-                      k,
-                      label: t(SITUATION_LABELS[k]),
-                      count: counts[k],
-                      bar: SITUATION_BAR[k],
-                      ink: SITUATION_INK[k],
-                    })),
-                  ]}
-                />
+              view={
+                <>
+                  {view === "quadro" && (
+                    <ViewMenu<KanbanGroup>
+                      label={t("ui.group.by")}
+                      triggerLabel={t("ui.group.value", { value: groupLabel })}
+                      value={group}
+                      onChange={pickGroup}
+                      items={[
+                        { k: "estado", label: t("ui.by.status") },
+                        { k: "tipo", label: t("ui.by.type") },
+                      ]}
+                    />
+                  )}
+                  <SegGroup
+                    label={t("ui.view.2")}
+                    value={view}
+                    onChange={pickView}
+                    items={[
+                      { k: "quadro", icon: <DsIcon name="grid" size={16} />, aria: t("ui.board") },
+                      { k: "lista", icon: <DsIcon name="list" size={16} />, aria: t("ui.list") },
+                    ]}
+                  />
+                </>
               }
             />
 
-            {ownerScope === "mine" && !loading && !noMine && (colleagueBad.length > 0 || colleagueYou.length > 0) && (
+            {ownerScope === "mine" && !loading && !noMine && (peers.bad > 0 || peers.you > 0) && (
               <Banner
                 icon="users"
                 actions={
@@ -560,21 +548,19 @@ export function ProjectKanbanPage({
                 }
               >
                 <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-normal">
-                  {colleagueBad.length > 0 && (
+                  {peers.bad > 0 && (
                     <span className="text-bad-ink">
                       <span className="mr-1.5 inline-block size-[7px] rounded-full bg-bad" aria-hidden />
-                      {t(colleagueBad.length === 1 ? "ui.peer.card.error.in.sprint" : "ui.peer.cards.error.in.sprint", {
-                        n: colleagueBad.length,
+                      {t(peers.bad === 1 ? "ui.peer.card.error.in.sprint" : "ui.peer.cards.error.in.sprint", {
+                        n: peers.bad,
                       })}
                     </span>
                   )}
-                  {colleagueBad.length > 0 && colleagueYou.length > 0 && <span className="text-faint">·</span>}
-                  {colleagueYou.length > 0 && (
+                  {peers.bad > 0 && peers.you > 0 && <span className="text-faint">·</span>}
+                  {peers.you > 0 && (
                     <span className="text-you-ink">
                       <span className="mr-1.5 inline-block size-[7px] rounded-full bg-you" aria-hidden />
-                      {t(colleagueYou.length === 1 ? "ui.peer.card.needs.you" : "ui.peer.cards.need.you", {
-                        n: colleagueYou.length,
-                      })}
+                      {t(peers.you === 1 ? "ui.peer.card.needs.you" : "ui.peer.cards.need.you", { n: peers.you })}
                     </span>
                   )}
                 </span>
@@ -593,53 +579,46 @@ export function ProjectKanbanPage({
                 title={t("ui.no.cards.assigned.to.you")}
                 text={t("ui.you.have.not.created.any.cards")}
               >
-                <Button variant="ghost" size={36} onClick={() => pickOwner("all")}>
+                <Button variant="neutral" size={36} onClick={() => pickOwner("all")}>
                   {t("ui.view.all.cards")}
                 </Button>
               </EmptyState>
             ) : view === "quadro" ? (
               <div className="kanban-scroll">
-                {columns.map((col) => {
-                  const cs = columnCards(col.key);
-                  return (
-                    <section key={String(col.key)} className="kanban-col" aria-label={kanbanColumnLabel(col.title)}>
-                      <header className="kanban-col-head">
-                        <span style={{ color: col.color, display: "grid" }}>
-                          <DsIcon name={COL_ICON[col.icon] ?? "card"} size={16} />
+                {columns.map((col) => (
+                  <section key={String(col.key)} className="kanban-col" aria-label={kanbanColumnLabel(col.title)}>
+                    <header className="kanban-col-head">
+                      <span style={{ color: col.color, display: "grid" }}>
+                        <DsIcon name={KANBAN_COLUMN_ICON[col.icon] ?? "card"} size={16} />
+                      </span>
+                      <span className="font-semibold">{kanbanColumnLabel(col.title)}</span>
+                      <span className="kanban-col-count">{counts?.columns[String(col.key)] ?? 0}</span>
+                      {col.wip !== undefined && (counts?.columns[String(col.key)] ?? 0) > col.wip && (
+                        <span className="kanban-col-wip" title={t("ui.wip.limit")}>
+                          WIP {col.wip}
                         </span>
-                        <span className="font-semibold">{kanbanColumnLabel(col.title)}</span>
-                        <span className="kanban-col-count">{cs.length}</span>
-                        {col.wip !== undefined && cs.length > col.wip && (
-                          <span className="kanban-col-wip" title={t("ui.wip.limit")}>
-                            WIP {col.wip}
-                          </span>
-                        )}
-                      </header>
-                      <div className="kanban-col-body">
-                        {cs.map((c) => (
-                          <KanbanCard
-                            key={c.id}
-                            pid={pid}
-                            card={c}
-                            fresh={c.id === created}
-                            ownerLabel={developerName(c.facts.createdBy, summary?.developers)}
-                          />
-                        ))}
-                        {!cs.length && (
-                          <div className="kanban-col-empty">
-                            <span className="kanban-col-empty-icon">
-                              <DsIcon name={COL_ICON[col.icon] ?? "card"} size={16} />
-                            </span>
-                            <span>{kanbanColumnLabel(col.empty)}</span>
-                          </div>
-                        )}
-                      </div>
-                    </section>
-                  );
-                })}
+                      )}
+                    </header>
+                    <div className="kanban-col-body">
+                      <KanbanColumnCards
+                        pid={pid}
+                        col={col}
+                        filters={filters}
+                        created={created}
+                        developerName={(email) => developerName(email, summary?.developers)}
+                      />
+                    </div>
+                  </section>
+                ))}
               </div>
             ) : (
-              <KanbanList pid={pid} cards={filtered} developers={summary?.developers} />
+              <KanbanList
+                pid={pid}
+                list={head}
+                developers={summary?.developers}
+                filterCount={filterCount}
+                onClear={clearFilters}
+              />
             )}
           </section>
         </div>
@@ -809,13 +788,18 @@ function KanbanAttentionQueue({
 
 function KanbanList({
   pid,
-  cards,
+  list,
   developers,
+  onClear,
+  filterCount,
 }: {
   pid: string;
-  cards: CardSummary[];
+  list: CardListState;
   developers: { user: string; name: string }[] | undefined;
+  onClear: () => void;
+  filterCount: number;
 }) {
+  const cards = list.items;
   return (
     <DataTable>
       <DataTableHead
@@ -863,8 +847,16 @@ function KanbanList({
           </DataTableRow>
         );
       })}
-      {!cards.length && (
-        <div className="px-4 py-8 text-center text-sm text-muted">{t("ui.no.cards.match.these.filters")}</div>
+      {!list.loading && !cards.length && (
+        <div className="flex flex-col items-center gap-3 px-4 py-8 text-center text-sm text-muted">
+          {t("ui.no.cards.match.these.filters")}
+          <ClearFiltersButton count={filterCount} onClear={onClear} />
+        </div>
+      )}
+      {list.hasMore && (
+        <div className="p-2">
+          <ShowMore onClick={list.loadMore} busy={list.loadingMore} />
+        </div>
       )}
     </DataTable>
   );

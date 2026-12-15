@@ -2124,6 +2124,7 @@ export const catalogEn = {
   "ui.show.details": "Show details",
   "ui.show.every.terminal": "Show every terminal",
   "ui.show.less": "Show less",
+  "ui.show.more": "Show more",
   "ui.shows.every.project.again": "Shows every project again",
   "ui.sign.off.traceability.matrix.coverage.and": "Sign-off: traceability matrix, coverage and verdict.",
   "ui.signoff": "Signoff",

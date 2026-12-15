@@ -59,7 +59,7 @@ export function LegendButton({
   return (
     <div ref={wrap} className={cn("relative inline-flex shrink-0", className)} onClick={(e) => e.stopPropagation()}>
       <IconButton
-        icon="layers"
+        icon="info"
         label={t("ui.strip.legend.aria")}
         size={36}
         open={open}

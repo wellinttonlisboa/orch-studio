@@ -10,6 +10,8 @@ export const queryKeys = {
   health: (pid: string) => ["orch", "health", pid] as const,
   summary: (pid: string) => ["orch", "summary", pid] as const,
   board: (pid: string) => ["orch", "board", pid] as const,
+  /** Under the board key, so whatever refreshes the board refreshes every list of cards too. */
+  cardList: (pid: string, params: object) => ["orch", "board", pid, "cards", params] as const,
   card: (pid: string, card: string) => ["orch", "card", pid, card] as const,
   review: (pid: string, card: string) => ["orch", "review", pid, card] as const,
   live: (pid: string, card: string) => ["orch", "live", pid, card] as const,

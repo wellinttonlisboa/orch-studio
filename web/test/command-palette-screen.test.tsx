@@ -91,7 +91,7 @@ const server = setupServer(
   http.get("/api/session", () => HttpResponse.json({ version: "2.13.0", port: 4317, editor: "" })),
   http.get("/api/projects", () => HttpResponse.json([project])),
   http.get("/api/attention", () => HttpResponse.json(attention)),
-  http.get("/api/projects/demo/cards", () => HttpResponse.json(board)),
+  http.get("/api/projects/demo/board", () => HttpResponse.json(board)),
   http.get("/api/projects/demo/health", () => HttpResponse.json({ ok: true, checks: [], pending: [] })),
   http.get("/api/projects/demo/summary", () =>
     HttpResponse.json({

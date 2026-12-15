@@ -11,7 +11,8 @@ import { StudioProvider } from "../src/ui/context.tsx";
 import type { Studio } from "../src/application/studio.ts";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import { HttpStudioApi } from "../src/infrastructure/http.ts";
-import { filterKanbanCards, kanbanKind, kanbanSituationCounts } from "../src/domain/kanban.ts";
+import { kanbanKind } from "../src/domain/kanban.ts";
+import { fakeCardList } from "./fake-cards-api.ts";
 import { NO_FACTS, type CardSummary } from "../src/domain/card.ts";
 import { cardSummary } from "../src/infrastructure/schemas.ts";
 import { setLang } from "../src/ui/i18n/index.ts";
@@ -133,6 +134,7 @@ const initPrepared = {
 let boardPayload = [cardMineYou, cardColAgent, cardDone];
 let gitPayload = gitClean;
 let boardDelay = false;
+let cardListRequests: URLSearchParams[] = [];
 
 const server = setupServer(
   http.get("/api/session", () => HttpResponse.json({ version: "2.13.0", port: 4317, editor: "" })),
@@ -142,9 +144,14 @@ const server = setupServer(
   http.get("/api/projects/demo/health", () => HttpResponse.json({ ok: true, checks: [], pending: [] })),
   http.get("/api/projects/demo/init", () => HttpResponse.json(initPrepared)),
   http.get("/api/projects/demo/git", () => HttpResponse.json(gitPayload)),
-  http.get("/api/projects/demo/cards", async () => {
+  http.get("/api/projects/demo/board", async () => {
     if (boardDelay) await new Promise((r) => setTimeout(r, 120));
     return HttpResponse.json(boardPayload);
+  }),
+  http.get("/api/projects/demo/cards", async ({ request }) => {
+    cardListRequests.push(new URL(request.url).searchParams);
+    if (boardDelay) await new Promise((r) => setTimeout(r, 120));
+    return fakeCardList(boardPayload, request);
   }),
 );
 
@@ -159,6 +166,7 @@ afterEach(() => {
   boardPayload = [cardMineYou, cardColAgent, cardDone];
   gitPayload = gitClean;
   boardDelay = false;
+  cardListRequests = [];
   localStorage.clear();
   localStorage.setItem("orch-studio-lang", "pt");
   setLang("pt");
@@ -192,23 +200,10 @@ function wrap(ui: ReactNode) {
 }
 
 describe("kanban domain", () => {
-  it("classifies strip and filters by situation", () => {
+  it("classifies the strip of a card", () => {
     expect(kanbanKind(cardMineYou)).toBe("you");
     expect(kanbanKind(cardColAgent)).toBe("agent");
-    const counts = kanbanSituationCounts([cardMineYou, cardColAgent, cardDone]);
-    expect(counts.you).toBe(1);
-    expect(counts.agent).toBe(1);
-    expect(counts.ok).toBe(1);
-    const mine = filterKanbanCards([cardMineYou, cardColAgent], {
-      query: "",
-      type: "all",
-      owners: [],
-      ownerScope: "mine",
-      profileEmail: "dev@test",
-      situation: "all",
-    });
-    expect(mine).toHaveLength(1);
-    expect(mine[0]!.id).toBe("11");
+    expect(kanbanKind(cardDone)).toBe("ok");
   });
 
   it("validates board with zod", () => {
@@ -279,6 +274,108 @@ describe("ProjectKanbanPage", () => {
   });
 });
 
+async function renderDesktop() {
+  render(wrap(<HomePage project={project} newCard={false} />));
+  const desktop = await screen.findByTestId("kanban-desktop");
+  const bar = await within(desktop).findByRole("group", { name: "Cards", hidden: true });
+  return { desktop, bar };
+}
+
+describe("Cards toolbar", () => {
+  it("keeps the filters on the left and the group menu and the view toggle on the right of one row", async () => {
+    localStorage.setItem("orch:kanban-owner", "all");
+    const { desktop, bar } = await renderDesktop();
+    expect(desktop.querySelectorAll("[data-list-toolbar]")).toHaveLength(1);
+    const filters = bar.firstElementChild as HTMLElement;
+    const view = bar.lastElementChild as HTMLElement;
+    expect(within(filters).getByRole("radiogroup", { name: "Filtrar por situação", hidden: true })).toBeTruthy();
+    expect(within(filters).getByRole("radiogroup", { name: "Dono dos cards", hidden: true })).toBeTruthy();
+    expect(within(view).getByRole("button", { name: "Agrupar: Por estado", hidden: true })).toBeTruthy();
+    expect(within(view).getByRole("radiogroup", { name: "Visualização", hidden: true })).toBeTruthy();
+    expect(view.className).toContain("ml-auto");
+  });
+
+  it("fills the status badges by meaning and leaves an empty one as an outline", async () => {
+    localStorage.setItem("orch:kanban-owner", "all");
+    const { bar } = await renderDesktop();
+    const chips = within(bar).getByRole("radiogroup", { name: "Filtrar por situação", hidden: true });
+    const badge = (name: RegExp) =>
+      within(within(chips).getByRole("radio", { name, hidden: true })).getByText(/^\d+$/, { ignore: "" });
+    await waitFor(() => expect(badge(/Precisa de você/).textContent).toBe("1"));
+    expect(badge(/Precisa de você/).className).toContain("bg-[#f5c46a]");
+    expect(badge(/Entregue/).className).toContain("bg-[#86efac]");
+    expect(badge(/Com erro/).textContent).toBe("0");
+    expect(badge(/Com erro/).className).toContain("bg-transparent");
+    expect(badge(/Com erro/).className).not.toContain("bg-[#fca5a5]");
+  });
+
+  it("asks the API for the status, the search and the group, and shows its counts", async () => {
+    localStorage.setItem("orch:kanban-owner", "all");
+    const user = userEvent.setup();
+    const { desktop, bar } = await renderDesktop();
+    await waitFor(() => expect(cardListRequests.length).toBeGreaterThan(0));
+    expect(cardListRequests.every((p) => p.get("scope") === "all" && p.get("status") === "")).toBe(true);
+    await user.click(within(bar).getByRole("radio", { name: /Precisa de você/, hidden: true }));
+    await waitFor(() => expect(cardListRequests.some((p) => p.get("status") === "you")).toBe(true));
+    await waitFor(() => {
+      expect(within(desktop).queryByText("Card do colega", { hidden: true })).toBeNull();
+      expect(within(desktop).getAllByText("Minha feature", { hidden: true }).length).toBeGreaterThan(0);
+    });
+    await user.type(within(bar).getByRole("textbox", { name: "Buscar ou filtrar cards", hidden: true }), "feat");
+    await waitFor(() => expect(cardListRequests.some((p) => p.get("q") === "feat")).toBe(true));
+    await user.click(within(bar).getByRole("button", { name: "Agrupar: Por estado", hidden: true }));
+    await user.click(await screen.findByRole("menuitemradio", { name: "Por tipo" }));
+    await waitFor(() => expect(cardListRequests.some((p) => p.get("group") === "type")).toBe(true));
+    expect(within(bar).getByRole("button", { name: "Agrupar: Por tipo", hidden: true })).toBeTruthy();
+  });
+
+  it("shows Clear filters only while a filter is active and clears all of them", async () => {
+    localStorage.setItem("orch:kanban-owner", "all");
+    const user = userEvent.setup();
+    const { bar } = await renderDesktop();
+    expect(within(bar).queryByRole("button", { name: /Limpar filtros/, hidden: true })).toBeNull();
+    await user.click(within(bar).getByRole("radio", { name: /Precisa de você/, hidden: true }));
+    const clear = await within(bar).findByRole("button", { name: /Limpar filtros/, hidden: true });
+    expect(clear.className).toContain("border-line-2");
+    expect(clear.querySelector("svg")).toBeTruthy();
+    await user.click(clear);
+    await waitFor(() => expect(within(bar).queryByRole("button", { name: /Limpar filtros/, hidden: true })).toBeNull());
+    const chips = within(bar).getByRole("radiogroup", { name: "Filtrar por situação", hidden: true });
+    expect(within(chips).getByRole("radio", { name: /Todos/, checked: true, hidden: true })).toBeTruthy();
+  });
+
+  it("pages a column from the API instead of showing every card", async () => {
+    localStorage.setItem("orch:kanban-owner", "all");
+    boardPayload = Array.from({ length: 30 }, (_, i) =>
+      fixture({ id: String(100 + i), title: `Card ${100 + i}`, situation: "ready", gate: null }),
+    );
+    const user = userEvent.setup();
+    const { desktop } = await renderDesktop();
+    const waiting = within(desktop).getByRole("region", { name: "Prontos para continuar", hidden: true });
+    await waitFor(() => expect(within(waiting).getAllByRole("article", { hidden: true })).toHaveLength(24));
+    expect(within(waiting).getByText("30", { selector: ".kanban-col-count" })).toBeTruthy();
+    await user.click(within(waiting).getByRole("button", { name: "Mostrar mais", hidden: true }));
+    await waitFor(() => expect(within(waiting).getAllByRole("article", { hidden: true })).toHaveLength(30));
+    expect(cardListRequests.some((p) => p.get("page") === "2" && p.get("column") === "waiting")).toBe(true);
+    expect(within(waiting).queryByRole("button", { name: "Mostrar mais", hidden: true })).toBeNull();
+  });
+
+  it("styles the header buttons: neutral Open in editor and a joined primary New", async () => {
+    const { desktop } = await renderDesktop();
+    const page = desktop.parentElement as HTMLElement;
+    const editor = await within(page).findByRole("button", { name: "Abrir no editor", hidden: true });
+    expect(editor.className).toContain("border-line-2");
+    expect(editor.className).not.toContain("bg-transparent");
+    const chevron = within(page).getByRole("button", { name: "Escolher o que criar", hidden: true });
+    const main = within(page).getByRole("button", { name: "Novo", hidden: true });
+    expect(main.className).toContain("from-violet");
+    expect(chevron.className).toContain("from-violet");
+    expect(chevron.parentElement).toBe(main.parentElement);
+    expect(main.className).toContain("!rounded-r-none");
+    expect(chevron.className).toContain("!rounded-l-none");
+  });
+});
+
 function mockViewportWidth(width: number) {
   const listeners = new Set<() => void>();
   Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: width });
@@ -318,7 +415,7 @@ describe("Kanban mobile layout", () => {
     render(wrap(<HomePage project={project} newCard={false} />));
     const mobile = await screen.findByTestId("kanban-mobile");
     await waitFor(() => expect(within(mobile).getByRole("radio", { name: /Meus cards/i })).toBeTruthy());
-    expect(within(mobile).getByRole("radio", { name: /Todos/i })).toBeTruthy();
+    expect(within(mobile).getAllByRole("radio", { name: /Todos/i }).length).toBe(2);
     await user.click(within(mobile).getByRole("button", { name: /^Filtros/i }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     await waitFor(() => expect(within(mobile).getByText(/Agentes trabalhando/i)).toBeTruthy());

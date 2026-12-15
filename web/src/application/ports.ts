@@ -5,6 +5,7 @@ import type { Profile } from "../domain/profile.ts";
 // What the application needs from the outside world. The infrastructure implements these.
 import type { Knowledge, KnowledgeAction } from "../domain/knowledge.ts";
 import type { CardDetail, CardSummary, CardType } from "../domain/card.ts";
+import type { CardListPage, CardListParams } from "../domain/kanban.ts";
 import type { CardReview } from "../domain/review.ts";
 import type { SessionSummary, SessionView } from "../domain/session.ts";
 import type { ChangedFile } from "../domain/change.ts";
@@ -152,7 +153,10 @@ export interface StudioApi {
   file(pid: string, path: string): Promise<FileContent>;
   openInEditor(pid: string, path?: string, line?: number): Promise<string>;
 
+  /** Every card of the project, for totals and lookups; lists of cards use cardList. */
   board(pid: string): Promise<CardSummary[]>;
+  /** One page of the cards that pass the filters, with the total and the count of each filter. */
+  cardList(pid: string, params: CardListParams): Promise<CardListPage>;
   card(pid: string, card: string): Promise<CardDetail>;
   runLog(pid: string, card: string): Promise<string>;
   createCard(pid: string, card: NewCard): Promise<CardSummary>;

@@ -17,6 +17,7 @@ import {
   type ProjectSummary,
 } from "../../../domain/project.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
+import { ClearFiltersButton } from "../../../shared/ui/ds/clear-filters-button.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
@@ -28,6 +29,7 @@ import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
 import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { ProgressBar } from "../../../shared/ui/ds/progress-bar.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
+import { StatusFilter } from "../../../shared/ui/ds/status-filter.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import { avatarClassName } from "../../../shared/ui/ds/avatar.tsx";
@@ -36,7 +38,7 @@ import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { cardListClassName } from "../../../shared/ui/ds/surface.tsx";
 import { selectedClassName } from "../../../shared/ui/ds/selected.ts";
 import { cn } from "../../../shared/lib/cn.ts";
-import { STATUS_TONE, type StatusTone } from "../../../shared/ui/ds/tones.ts";
+import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
 import { OrchMark } from "../../../shared/ui/icons/index.ts";
 import { useQueries } from "@tanstack/react-query";
@@ -192,6 +194,12 @@ export function ProjectsPage() {
   const [situation, setSituation] = useState<HomeSituationFilter>("all");
   const [query, setQuery] = useState("");
   const [team, setTeam] = useState<string[]>([]);
+  const filterCount = (situation !== "all" ? 1 : 0) + (query.trim() !== "" ? 1 : 0) + team.length;
+  const clearFilters = () => {
+    setSituation("all");
+    setQuery("");
+    setTeam([]);
+  };
   const [order, setOrder] = useState<HomeOrder>(() => {
     const saved = typeof localStorage !== "undefined" ? localStorage.getItem(ORDER_KEY) : null;
     return saved === "recent" || saved === "name" ? saved : "priority";
@@ -459,50 +467,20 @@ export function ProjectsPage() {
                 }
                 situationRow={
                   <>
-                    <SegGroup
-                      scroll
-                      tabs
+                    <StatusFilter
                       label={t("ui.status")}
                       value={situation}
                       onChange={setSituation}
                       items={[
                         { k: "all", label: t("ui.all"), count: counts.all },
-                        {
-                          k: "you",
-                          label: t("ui.needs.you"),
-                          count: counts.you,
-                          bar: STRIP_COLOR.you,
-                          ink: STATUS_TONE.you.ink,
-                        },
-                        {
-                          k: "bad",
-                          label: t("ui.with.errors"),
-                          count: counts.bad,
-                          bar: STRIP_COLOR.bad,
-                          ink: STATUS_TONE.bad.ink,
-                        },
-                        {
-                          k: "agent",
-                          label: t("ui.agents.2"),
-                          count: counts.agent,
-                          bar: STRIP_COLOR.agent,
-                          ink: STATUS_TONE.agent.ink,
-                        },
-                        {
-                          k: "ok",
-                          label: t("ui.up.to.date"),
-                          count: counts.ok,
-                          bar: STRIP_COLOR.ok,
-                          ink: STATUS_TONE.ok.ink,
-                        },
-                        {
-                          k: "idle",
-                          label: t("ui.home.legend.neutral.title"),
-                          count: counts.idle,
-                          bar: STRIP_COLOR.start,
-                        },
+                        { k: "you", label: t("ui.needs.you"), count: counts.you },
+                        { k: "bad", label: t("ui.with.errors"), count: counts.bad },
+                        { k: "agent", label: t("ui.agents.2"), count: counts.agent },
+                        { k: "ok", label: t("ui.up.to.date"), count: counts.ok },
+                        { k: "idle", label: t("ui.home.legend.neutral.title"), count: counts.idle },
                       ]}
                     />
+                    <ClearFiltersButton count={filterCount} onClear={clearFilters} />
                     <div className="ml-auto flex">
                       <SegGroup
                         label={t("ui.view.2")}
@@ -532,16 +510,7 @@ export function ProjectsPage() {
                   title={t("ui.no.project.in.this.state")}
                   text={t("ui.adjust.filters.or.clear.the.search")}
                 >
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setSituation("all");
-                      setQuery("");
-                      setTeam([]);
-                    }}
-                  >
-                    Limpar filtros
-                  </Button>
+                  <ClearFiltersButton count={filterCount} onClear={clearFilters} />
                 </EmptyState>
               ) : view === "grid" ? (
                 <div className="home-card-grid">

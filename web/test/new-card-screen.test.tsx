@@ -53,7 +53,7 @@ let createFails = false;
 
 const server = setupServer(
   http.get("http://test/api/projects/demo/sprints", () => HttpResponse.json(sprints)),
-  http.get("http://test/api/projects/demo/cards", () => HttpResponse.json(board)),
+  http.get("http://test/api/projects/demo/board", () => HttpResponse.json(board)),
   http.get("http://test/api/projects/demo/tracker", ({ request }) => {
     const url = new URL(request.url);
     const q = url.searchParams.get("q") ?? "";

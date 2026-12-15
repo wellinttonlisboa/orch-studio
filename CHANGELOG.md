@@ -4,6 +4,14 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.7
+
+- The project's Cards list follows the list-page standard: one toolbar row with the owner switch (My cards / All), search and Filters, the status chips and the color legend on the left, and a "Group: By status" menu plus the board/list toggle on the right. The legend button now uses the info icon.
+- Filtering, search, grouping counts and paging of the cards now happen in the API. `GET /api/projects/{pid}/cards` takes `q`, `status`, `type`, `owner` (several values separated by commas), `scope`, `group`, `column`, `sort`, `order`, `page` and `pageSize`, and answers with the page, the total and the count of every filter. Each board column and the list load their own pages with "Show more". The previous unfiltered list moved to `GET /api/projects/{pid}/board`.
+- One status filter on every list: the same frame, 3px marker and filled count badge for projects and cards (amber needs you, red error, blue status, green done; outline at zero). Projects say "Up to date", cards say "Shipped".
+- "Clear filters" (neutral outline button with an X and the number of filters on) shows only while a filter is active, on the projects home, the cards list and the phone filter sheet.
+- Project header: "Open in editor" is a neutral outline button. "New" and the Git panel commit button are one split button in the primary gradient with the chevron joined to it.
+
 ## 2.16.6
 
 - Settings: form fields show the label, then the control, then the helper text below it, in a two-column grid with 8 px gaps, so side-by-side controls line up even when a helper wraps.

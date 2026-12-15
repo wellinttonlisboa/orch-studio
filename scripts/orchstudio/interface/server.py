@@ -28,6 +28,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .. import VERSION
+from ..application.card_list import list_cards, parse_card_list_query
 from ..application.errors import Blocked, CodedError, FlowError, NotFound
 from ..domain.enums import ArtifactKind
 from ..infrastructure import project_files, updates, workspace
@@ -551,12 +552,19 @@ class Studio:
                 return workspace.file_tree(root)
             if rest == ["file"]:
                 return workspace.read_file(root, query.get("path", ""))
-            if rest == ["cards"]:
+            if rest == ["board"]:  # every card of the project: the rail, the palette and the home totals read it
                 board = self.container(pid).studio().board()
                 for card in board:
                     if card.get("situation") == "agent":
                         card["live"] = last_action(live_history(root, card["id"], 60))
                 return board
+            if rest == ["cards"]:  # one page of the cards that pass the filters, with the counts of each filter
+                me = self.profile_container(pid).profile().view().get("email") or ""
+                page = list_cards(self.container(pid).studio().board(), parse_card_list_query(query, me))
+                for card in page["items"]:
+                    if card.get("situation") == "agent":
+                        card["live"] = last_action(live_history(root, card["id"], 60))
+                return page
             if len(rest) == 2 and rest[0] == "cards":
                 card = self.card_id(rest[1])
                 view = self.container(pid).studio().card(card)

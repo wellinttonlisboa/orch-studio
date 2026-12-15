@@ -86,8 +86,14 @@ class ServerTest(unittest.TestCase):
         )
         self.assertEqual(status, 200, card)
         self.assertEqual(card["phase"], "specify")
-        board = self.call("GET", f"/api/projects/{pid}/cards")[1]
+        board = self.call("GET", f"/api/projects/{pid}/board")[1]
         self.assertEqual([c["id"] for c in board], ["77"])
+        page = self.call("GET", f"/api/projects/{pid}/cards?status=idle&scope=all&pageSize=1")[1]
+        self.assertEqual([c["id"] for c in page["items"]], ["77"])
+        self.assertEqual((page["total"], page["counts"]["status"]["all"]), (1, 1))
+        self.assertEqual(self.call("GET", f"/api/projects/{pid}/cards?status=you")[1]["items"], [])
+        refused = self.call("GET", f"/api/projects/{pid}/cards?status=nope")
+        self.assertEqual((refused[0], refused[1]["error"]["code"]), (400, "api.error.invalid_param"))
         detail = self.call("GET", f"/api/projects/{pid}/cards/77")[1]
         self.assertEqual(len(detail["phases"]), 10)
         self.assertEqual(detail["phases"][1]["label"], "Análise técnica")
@@ -196,11 +202,11 @@ class ServerTest(unittest.TestCase):
             200,
         )
         self.assertRegex((self.repo.path / "specs/80/spec.md").read_text(encoding="utf-8"), r"(?m)^severity:\s*$")
-        facts = {c["id"]: c["facts"] for c in self.call("GET", f"/api/projects/{pid}/cards")[1]}
+        facts = {c["id"]: c["facts"] for c in self.call("GET", f"/api/projects/{pid}/board")[1]}
         self.assertEqual((facts["79"]["size"]["set"], facts["79"]["size"]["by"]), (True, "developer"))
         self.assertEqual((facts["78"]["size"]["set"], facts["78"]["refined"]), (False, False))
         self.assertEqual(facts["78"]["tests"]["levels"], {})
-        tokens = {c["id"]: c["tokens"] for c in self.call("GET", f"/api/projects/{pid}/cards")[1]}
+        tokens = {c["id"]: c["tokens"] for c in self.call("GET", f"/api/projects/{pid}/board")[1]}
         self.assertEqual(tokens["78"], {"in": 0, "out": 0, "cacheRead": 0, "cacheWrite": 0})
 
         # Sprints: the form lists them and can add the next one; a card goes to the one chosen (moving one is the CLI's).
