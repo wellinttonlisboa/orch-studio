@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.2
+
+- The update dialog runs its steps in the order it lists them: on macOS the Orch Studio app is rebuilt last, right before the restart, because rebuilding it quits and reopens the app and its server. Before, the app was rebuilt in the middle (inside install.sh for a checkout, or before the mod and the project files for a package install), so the app reopened while later steps were still pending or never ran.
+
 ## 2.16.1
 
 - The shared Banner tone no longer accepts "violet": its tones are only the notice meanings (needs you, error, status, done, neutral), and the card and review action bars type their tone the same way.
