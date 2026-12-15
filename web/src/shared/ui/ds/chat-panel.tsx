@@ -5,6 +5,16 @@ export function chatPanelClassName(_opts?: { compact?: boolean; headless?: boole
   return cardClassName(undefined, cn("sticky top-3 flex max-h-[calc(100vh-230px)] min-h-[420px] flex-col", className));
 }
 
+/** Sessions workspace: fills the column, no card chrome, composer pinned to the bottom. */
+export function sessionsChatPanelClassName(className?: string) {
+  return cn("static flex h-full min-h-0 max-h-none flex-1 flex-col border-0 bg-transparent", className);
+}
+
+/** Reading column for the center chat (720px); full width in the 380px rail. */
+export function sessionsChatColumnClassName(centered?: boolean, className?: string) {
+  return cn("flex min-h-0 w-full flex-1 flex-col", centered && "mx-auto max-w-[720px]", className);
+}
+
 export function chatHeadClassName(className?: string) {
   return cn("flex items-center gap-2.5 border-b border-line px-3.5 py-3", className);
 }

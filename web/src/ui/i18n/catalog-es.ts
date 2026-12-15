@@ -2121,6 +2121,19 @@ export const catalogEs = {
   "ui.session.2": "sesión",
   "ui.session.closed": "Sesión cerrada.",
   "ui.sessions": "Sesiones",
+  "ui.sessions.compose.hint": "⌘↵ envía",
+  "ui.sessions.empty.subtitle": "El agente edita los archivos; revisas el diff y haces el commit.",
+  "ui.sessions.empty.title": "¿Qué debe cambiar?",
+  "ui.sessions.legend.changed.folder": "carpeta cambiada",
+  "ui.sessions.show.files": "Archivos",
+  "ui.sessions.step.ask.body": "El agente edita los archivos. Lo que cambió aparece en Git, con el diff.",
+  "ui.sessions.step.ask.title": "Pide",
+  "ui.sessions.step.browse.body":
+    "Abre cualquier archivo, cambiado o no. Haz clic en los números de línea para citar solo una parte.",
+  "ui.sessions.step.browse.title": "Explora",
+  "ui.sessions.step.commit.body":
+    "Sigue conversando hasta que esté bien y haz el commit desde Git. El mensaje empieza con #SESSION-n.",
+  "ui.sessions.step.commit.title": "Ajusta y haz el commit",
   "ui.sessions.with.the.agent": "Sesiones con el agente",
   "ui.set.up.for.orch": "Preparar para orch",
   "ui.sets.how.much.documentation.the.card":

@@ -14,7 +14,7 @@ import { useWorkBlock } from "../../components/new-menu.tsx";
 import { usePrefs } from "../../prefs.ts";
 import { highlightLines, languageFor } from "../../code.ts";
 import { href, Link, navigate } from "../../router/index.ts";
-import { ancestors, Node } from "../files/files-tree.tsx";
+import { ancestors, FileStatusChip, Node } from "../files/files-tree.tsx";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
@@ -26,6 +26,13 @@ import {
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { cn } from "../../../shared/lib/cn.ts";
 import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
+
+/** Sessions-only: 36px from 1024px up; 44px touch targets from 768–1023 (and phone). */
+export const sessionsFilterBoxClass = "!h-9 min-h-9 max-lg:!h-11 max-lg:min-h-11 [&_input]:!h-full [&_input]:!min-h-0";
+export const sessionsSegGroupClass = "[&_button]:!h-8 max-lg:!h-11 max-lg:min-h-11 max-lg:[&_button]:!min-h-[38px]";
+export function sessionsToolbarAction(variant: "default" | "ghost" = "default") {
+  return cn(actionButtonClassName({ variant, size: "md" }), "h-9 min-h-9 shrink-0 max-lg:mobile-touch max-lg:min-h-11");
+}
 
 export const NEW = "new";
 
@@ -73,10 +80,14 @@ export function SessionSwitcher({
   pid,
   current,
   list,
+  className,
+  fullWidth,
 }: {
   pid: string;
   current: SessionSummary | null;
   list: SessionSummary[];
+  className?: string;
+  fullWidth?: boolean;
 }) {
   const blocked = useWorkBlock(pid);
   const [open, setOpen] = useState(false);
@@ -89,14 +100,18 @@ export function SessionSwitcher({
       <MenuTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-9 max-w-full items-center gap-2 rounded-lg border border-line-2 bg-panel-2 px-3 text-sm text-text"
+          className={cn(
+            "inline-flex h-9 max-w-full min-h-9 items-center gap-2 rounded-[10px] border border-line-2 bg-panel-2 px-3 text-sm text-text max-lg:h-11 max-lg:min-h-11",
+            fullWidth && "w-full",
+            className,
+          )}
         >
           <SessionStatusDot state={current ? sessionState(current) : "new"} />
-          {current && <span className="font-mono text-xs text-sky-300">{current.id}</span>}
-          <b className="min-w-0 truncate font-semibold">
+          {current && <span className="shrink-0 whitespace-nowrap font-mono text-xs text-sky-300">{current.id}</span>}
+          <b className="min-w-0 flex-1 truncate font-semibold">
             {current ? current.title || current.id : t("ui.new.session")}
           </b>
-          <DsIcon name="chevdown" size={16} />
+          <DsIcon name="chevdown" size={16} className="shrink-0" />
         </button>
       </MenuTrigger>
       <MenuContent align="start" className="min-w-[320px]">
@@ -122,70 +137,99 @@ export function SessionSwitcher({
   );
 }
 
-export function SessionRail({
+export function SessionMetaLine({
   pid,
-  current,
-  list,
+  summary,
+  forCard,
 }: {
   pid: string;
-  current: SessionSummary | null;
+  summary: SessionSummary | null;
+  forCard: boolean;
+}) {
+  return (
+    <span className="hidden min-w-0 truncate text-xs text-muted lg:inline">
+      {summary
+        ? [
+            summary.createdBy && t("ui.opened.by", { who: summary.createdBy }),
+            when(summary.createdAt),
+            summary.cost > 0 ? money(summary.cost) : "",
+            summary.commits.length
+              ? t(summary.commits.length === 1 ? "ui.1.commit" : "ui.commits.2", { n: summary.commits.length })
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : t("ui.starts.with.the.first.message")}
+      {forCard && summary && (
+        <>
+          {" "}
+          · {t("ui.adjusts.card.the.commit.happens.at", { card: summary.card })}{" "}
+          <Link to={href.card(pid, summary.card, "implement")}>{t("ui.go.to.the.commit")}</Link>
+        </>
+      )}
+    </span>
+  );
+}
+
+export function SessionsHeader({
+  pid,
+  summary,
+  list,
+  session,
+  onClose,
+}: {
+  pid: string;
+  summary: SessionSummary | null;
   list: SessionSummary[];
+  session: string | null;
+  onClose: () => void;
 }) {
   const blocked = useWorkBlock(pid);
+  const forCard = !!summary?.card;
   return (
-    <aside
-      className="flex w-[260px] shrink-0 flex-col overflow-auto border-r border-line bg-rail/50 min-h-0"
-      aria-label={t("ui.session")}
+    <header
+      className="flex h-[54px] shrink-0 items-center gap-3 border-b border-line px-4"
+      data-testid="sessions-header"
     >
-      <div className="flex items-center gap-2 border-b border-line px-3 py-2.5">
-        <b className="flex-1 text-sm">{t("ui.session")}</b>
-        <Button
-          variant="primary"
-          size={32}
-          icon={blocked ? "lock" : "plus"}
-          disabled={!!blocked}
-          title={blocked ?? undefined}
-          onClick={() => navigate(href.sessions(pid, NEW))}
+      <SessionSwitcher pid={pid} current={summary} list={list} className="min-w-0 shrink" />
+      <SessionMetaLine pid={pid} summary={summary} forCard={forCard} />
+      <span className="min-w-0 flex-1" />
+      {session && summary?.status === "open" && (
+        <button
+          type="button"
+          className={cn(actionButtonClassName({ variant: "danger", size: "md" }), "h-9 min-h-9")}
+          onClick={onClose}
+          title={t("ui.the.conversation.is.kept.you.can")}
         >
-          {t("ui.new.session")}
-        </Button>
-      </div>
-      {list.length > 0 && <div className="px-2.5 pb-1 pt-2 text-xs font-semibold text-faint">{t("ui.recent")}</div>}
-      <div className="flex flex-col gap-0.5 p-1.5 pb-6">
-        {list.map((s) => {
-          const on = s.id === current?.id;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              className={cn(
-                "flex min-h-[60px] items-center gap-2 rounded-[10px] px-2.5 text-left",
-                on && selectedWithChildrenClassName,
-              )}
-              onClick={() => navigate(href.sessions(pid, s.id))}
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block font-mono text-xs text-faint">{s.id}</span>
-                <span className="block truncate text-sm font-semibold">{s.title || s.id}</span>
-                <span className="block text-xs text-faint">
-                  {[s.createdBy && t("ui.opened.by", { who: s.createdBy }), when(s.createdAt)]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </span>
-              <SessionStatusDot state={sessionState(s)} />
-            </button>
-          );
-        })}
-      </div>
-    </aside>
+          <DsIcon name="stop" size={16} />
+          {t("ui.end.session")}
+        </button>
+      )}
+      <Button
+        variant="neutral"
+        size={36}
+        icon={blocked ? "lock" : "plus"}
+        disabled={!!blocked}
+        title={blocked ?? undefined}
+        onClick={() => navigate(href.sessions(pid, NEW))}
+      >
+        {t("ui.new.session")}
+      </Button>
+    </header>
+  );
+}
+
+export function SessionChatPaneHead() {
+  return (
+    <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-4 text-[13px] font-semibold text-text">
+      <DsIcon name="chat" size={16} className="text-muted" />
+      {t("ui.chat.with.the.agent")}
+    </div>
   );
 }
 
 export function SessionMeta({
-  pid,
   summary,
-  forCard,
   session,
   onClose,
 }: {
@@ -197,37 +241,41 @@ export function SessionMeta({
 }) {
   return (
     <>
-      <span className="hidden text-xs text-muted sm:inline">
-        {summary
-          ? [
-              summary.createdBy && t("ui.opened.by", { who: summary.createdBy }),
-              when(summary.createdAt),
-              summary.cost > 0 ? money(summary.cost) : "",
-              summary.commits.length
-                ? t(summary.commits.length === 1 ? "ui.1.commit" : "ui.commits.2", { n: summary.commits.length })
-                : "",
-            ]
-              .filter(Boolean)
-              .join(" · ")
-          : t("ui.starts.with.the.first.message")}
-      </span>
-      {forCard && summary && (
-        <span className="hidden text-xs text-muted lg:inline">
-          · {t("ui.adjusts.card.the.commit.happens.at", { card: summary.card })}{" "}
-          <Link to={href.card(pid, summary.card, "implement")}>{t("ui.go.to.the.commit")}</Link>
-        </span>
-      )}
       <span className="ml-auto" />
       {session && summary?.status === "open" && (
         <button
-          className={actionButtonClassName({ size: "sm" })}
+          type="button"
+          className={cn(
+            actionButtonClassName({ variant: "danger", size: "md" }),
+            "h-9 min-h-9 max-lg:mobile-touch max-lg:min-h-11",
+          )}
           onClick={onClose}
           title={t("ui.the.conversation.is.kept.you.can")}
         >
+          <DsIcon name="stop" size={16} />
           {t("ui.end.session")}
         </button>
       )}
     </>
+  );
+}
+
+export function ExplorerStatusLegend() {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line pt-2.5 text-xs text-muted">
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <FileStatusChip code="M" />
+        {t("ui.modified")}
+      </span>
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <FileStatusChip code="A" />
+        {t("ui.added")}
+      </span>
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <span className="size-2 rounded-full bg-you" aria-hidden />
+        {t("ui.sessions.legend.changed.folder")}
+      </span>
+    </div>
   );
 }
 
@@ -258,21 +306,31 @@ export function ProjectFiles({
       return n;
     });
   return (
-    <div className="flex flex-col">
-      <SearchInput className="mb-2" value={filter} onChange={setFilter} placeholder={t("ui.filter.files.2")} />
-      {!tree && <span className="p-1.5 text-xs text-muted">{t("ui.loading")}</span>}
-      {root.children.map((n) => (
-        <Node
-          key={n.path}
-          node={n}
-          depth={0}
-          open={open}
-          filter={!!filter}
-          toggle={toggle}
-          selected={selected}
-          onPick={onPick}
-        />
-      ))}
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <SearchInput
+        className={cn(sessionsFilterBoxClass, "shrink-0")}
+        value={filter}
+        onChange={setFilter}
+        placeholder={t("ui.filter.files.2")}
+      />
+      <div className="min-h-0 flex-1 overflow-auto">
+        {!tree && <span className="p-1.5 text-xs text-muted">{t("ui.loading")}</span>}
+        <div className="flex flex-col gap-0.5">
+          {root.children.map((n) => (
+            <Node
+              key={n.path}
+              node={n}
+              depth={0}
+              open={open}
+              filter={!!filter}
+              toggle={toggle}
+              selected={selected}
+              onPick={onPick}
+            />
+          ))}
+        </div>
+      </div>
+      <ExplorerStatusLegend />
     </div>
   );
 }
@@ -329,19 +387,19 @@ export function CodeArea({
   }
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-[42px] shrink-0 items-center gap-1 overflow-x-auto border-b border-line px-2">
+      <div className="flex min-h-[42px] shrink-0 flex-wrap items-center gap-1 border-b border-line px-2 py-1">
         {tabs.map((tabPath) => (
           <div
             key={tabPath}
             className={cn(
-              "flex h-[30px] shrink-0 items-center rounded-md text-faint",
+              "flex h-9 shrink-0 items-center rounded-md text-faint",
               tabPath === active && "bg-[#131a33] text-text",
             )}
             title={tabPath}
           >
             <button
               type="button"
-              className="flex h-[30px] items-center gap-1.5 border-0 bg-transparent px-3 text-xs text-inherit"
+              className="flex h-9 items-center gap-1.5 border-0 bg-transparent px-3 text-xs text-inherit"
               onClick={() => setActive(tabPath)}
             >
               {tabPath.split("/").pop()}
@@ -352,7 +410,7 @@ export function CodeArea({
             {!readOnly && (
               <button
                 type="button"
-                className="mr-1 grid size-[22px] place-items-center rounded text-faint hover:bg-line-2 hover:text-text"
+                className="mr-1 grid size-9 place-items-center rounded text-faint hover:bg-line-2 hover:text-text"
                 aria-label={t("ui.close.4", { name: tabPath })}
                 onClick={() => closeTab(tabPath)}
               >
@@ -365,6 +423,7 @@ export function CodeArea({
         {change ? (
           <SegGroup
             tabRole
+            className={sessionsSegGroupClass}
             label={t("ui.how.to.show")}
             value={mode}
             onChange={setMode}
@@ -376,12 +435,13 @@ export function CodeArea({
         ) : (
           <span className="text-xs text-muted">{t("ui.no.changes")}</span>
         )}
-        <button className={actionButtonClassName({ size: "sm" })} onClick={() => cite({ path: active })}>
+        <button type="button" className={sessionsToolbarAction()} onClick={() => cite({ path: active })}>
           @ {t("ui.cite.in.chat")}
         </button>
         {!readOnly && (
           <button
-            className={actionButtonClassName({ variant: "ghost", size: "sm" })}
+            type="button"
+            className={sessionsToolbarAction("ghost")}
             onClick={() => studio.openInEditor(pid, active)}
           >
             <DsIcon name="code" size={16} />
@@ -391,7 +451,15 @@ export function CodeArea({
       </div>
       {showDiff ? (
         <div className="min-h-0 flex-1 overflow-auto p-3">
-          <FileDiff key={change!.path} pid={pid} file={change!} theme={codeTheme} findings={[]} plan={false} />
+          <FileDiff
+            key={change!.path}
+            pid={pid}
+            file={change!}
+            theme={codeTheme}
+            findings={[]}
+            plan={false}
+            showOpenInEditor={false}
+          />
         </div>
       ) : !file ? (
         <div className="p-4 text-[13px] text-muted">{t("ui.loading")}</div>
@@ -459,41 +527,88 @@ export function CodeArea({
 }
 
 const HOW_STEPS = [
-  "ui.browse.the.files.on.the.left",
-  "ui.ask.for.the.change.here.the",
-  "ui.adjust.by.talking.until.it.s",
+  {
+    n: 1,
+    icon: "search" as const,
+    titleKey: "ui.sessions.step.browse.title",
+    bodyKey: "ui.sessions.step.browse.body",
+  },
+  { n: 2, icon: "chat" as const, titleKey: "ui.sessions.step.ask.title", bodyKey: "ui.sessions.step.ask.body" },
+  {
+    n: 3,
+    icon: "commit" as const,
+    titleKey: "ui.sessions.step.commit.title",
+    bodyKey: "ui.sessions.step.commit.body",
+  },
 ] as const;
 
-export function HowItWorks({ onPick }: { onPick: (text: string) => void }) {
+export function HowItWorks({
+  onPick,
+  compact,
+}: {
+  onPick: (text: string) => void;
+  /** Phone: stacked rows with icons instead of side-by-side cards. */
+  compact?: boolean;
+}) {
   const examples = [t("ui.rename.the.saldo.class.to.balance"), t("ui.extract.the.statement.validation.into.its")];
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-4 py-2">
-      <b className="text-[15px] font-semibold">{t("ui.how.a.session.works")}</b>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {HOW_STEPS.map((key, i) => (
-          <div
-            key={key}
-            className="flex min-h-[120px] flex-col gap-2 rounded-2xl border border-line bg-panel p-3 text-left"
-          >
-            <span className="grid size-7 place-items-center rounded-lg border border-line-2 bg-raised text-xs font-semibold text-faint">
-              {i + 1}
-            </span>
-            <span className="text-xs leading-snug text-text-2">{t(key)}</span>
-          </div>
-        ))}
+    <div className="@container flex w-full flex-col gap-5" data-testid="sessions-how-it-works">
+      {!compact && (
+        <div className="flex flex-col items-center gap-1 text-center">
+          <DsIcon name="chat" size={24} className="mb-1 text-muted" />
+          <h2 className="text-xl font-semibold text-text">{t("ui.sessions.empty.title")}</h2>
+          <p className="text-[13px] text-muted">{t("ui.sessions.empty.subtitle")}</p>
+        </div>
+      )}
+      <div>
+        <b className="mb-2 block text-sm font-semibold text-text">{t("ui.how.a.session.works")}</b>
+        <div className={cn("grid gap-2", compact ? "grid-cols-1" : "grid-cols-1 @[480px]:grid-cols-3")}>
+          {HOW_STEPS.map((step) =>
+            compact ? (
+              <div key={step.n} className="flex gap-3">
+                <span className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-text-2">
+                  <DsIcon name={step.icon} size={20} />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-text">
+                    {step.n}. {t(step.titleKey)}
+                  </div>
+                  <p className="text-[13px] leading-5 text-muted">{t(step.bodyKey)}</p>
+                </div>
+              </div>
+            ) : (
+              <div
+                key={step.n}
+                className="flex flex-col gap-1.5 rounded-[10px] border border-line bg-panel p-3 text-left"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-text-2">
+                    <DsIcon name={step.icon} size={20} />
+                  </span>
+                  <span className="text-sm font-semibold text-text">
+                    {step.n}. {t(step.titleKey)}
+                  </span>
+                </div>
+                <p className="text-[13px] leading-5 text-muted">{t(step.bodyKey)}</p>
+              </div>
+            ),
+          )}
+        </div>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs text-muted">{t("ui.examples")}</span>
-        {examples.map((e) => (
-          <button
-            key={e}
-            type="button"
-            className="rounded-xl border border-line-2 bg-panel-2 px-3 py-2.5 text-left text-xs text-text-2 hover:border-[#3a4468] hover:text-text"
-            onClick={() => onPick(e)}
-          >
-            {e}
-          </button>
-        ))}
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-semibold text-muted">{t("ui.examples")}</span>
+        <div className={cn("grid gap-2", compact ? "grid-cols-1" : "grid-cols-1 @[520px]:grid-cols-2")}>
+          {examples.map((e) => (
+            <button
+              key={e}
+              type="button"
+              className="min-h-9 rounded-[10px] border border-line-2 bg-panel-2 px-3 py-2 text-left text-[13px] leading-5 text-text-2 hover:border-line hover:text-text"
+              onClick={() => onPick(e)}
+            >
+              {e}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

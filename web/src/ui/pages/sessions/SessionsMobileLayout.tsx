@@ -7,10 +7,22 @@ import type { FileTree } from "../../../domain/project.ts";
 import type { SessionSummary } from "../../../domain/session.ts";
 import { pendingCount, type GitStatus } from "../../../domain/git.ts";
 import { ChatPanel, type ChatRef } from "../../components/chat.tsx";
-import { t } from "../../i18n/index.ts";
+import { t, when } from "../../i18n/index.ts";
 import { FilesMobileTreeNode } from "../files/files-tree.tsx";
 import { buildTree } from "../../../domain/project.ts";
-import { CodeArea, HowItWorks, ReadOnlyCommitBanner, SessionMeta, SessionSwitcher } from "./sessions-parts.tsx";
+import {
+  CodeArea,
+  ExplorerStatusLegend,
+  HowItWorks,
+  ReadOnlyCommitBanner,
+  SessionChatPaneHead,
+  SessionMeta,
+  SessionSwitcher,
+  sessionsFilterBoxClass,
+} from "./sessions-parts.tsx";
+import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { cn } from "../../../shared/lib/cn.ts";
 
 export type SessionsMobileLayoutProps = {
   project: Project;
@@ -30,6 +42,8 @@ export type SessionsMobileLayoutProps = {
   setRefs: (r: ChatRef[]) => void;
   draft: { text: string; n: number } | undefined;
   setDraft: Dispatch<SetStateAction<{ text: string; n: number } | undefined>>;
+  composerText: string;
+  setComposerText: (value: string) => void;
   reload: () => void;
   onCloseSession: () => void;
   onOpened: (id: string) => void;
@@ -74,9 +88,22 @@ function MobileCodePanel({
     });
 
   return (
-    <div className="flex flex-col gap-3" data-testid="sessions-mobile-code">
+    <div className="flex min-h-0 flex-1 flex-col gap-3" data-testid="sessions-mobile-code">
       <ReadOnlyCommitBanner />
+      {active && (
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            className={cn(actionButtonClassName({ size: "md" }), "mobile-touch min-h-11")}
+            onClick={() => setActive(null)}
+          >
+            <DsIcon name="chev" size={16} />
+            {t("ui.sessions.show.files")}
+          </button>
+        </div>
+      )}
       <FilterField
+        className={cn("sessions-filter-field !flex-none w-full max-w-none", sessionsFilterBoxClass)}
         value={filter}
         onValue={setFilter}
         placeholder={t("ui.search.or.filter")}
@@ -85,34 +112,49 @@ function MobileCodePanel({
         tokens={[]}
         onClear={() => setFilter("")}
       />
-      <div className="card-mobile-files-layout">
-        <div className="card-mobile-files-tree" aria-label={t("ui.files")}>
-          {!tree ? (
-            <p className="py-8 text-center text-[13px] text-faint">{t("ui.loading")}</p>
-          ) : (
-            root.children.map((n) => (
-              <FilesMobileTreeNode
-                key={n.path}
-                node={n}
-                depth={0}
-                open={openDirs}
-                toggle={toggle}
-                selected={active}
-                onPick={open}
-              />
-            ))
+      <div className="sessions-mobile-code-layout card-mobile-files-layout min-h-[280px]">
+        <div
+          className={cn(
+            "sessions-mobile-code-tree card-mobile-files-tree flex min-h-0 flex-col",
+            active && "max-md:hidden",
           )}
+          aria-label={t("ui.files")}
+        >
+          <div className="min-h-0 flex-1 overflow-auto">
+            {!tree ? (
+              <p className="py-8 text-center text-[13px] text-faint">{t("ui.loading")}</p>
+            ) : (
+              root.children.map((n) => (
+                <FilesMobileTreeNode
+                  key={n.path}
+                  node={n}
+                  depth={0}
+                  open={openDirs}
+                  toggle={toggle}
+                  selected={active}
+                  onPick={open}
+                />
+              ))
+            )}
+          </div>
+          <div className="shrink-0 border-t border-line px-2 pb-2 pt-2">
+            <ExplorerStatusLegend />
+          </div>
         </div>
-        <div className="card-mobile-files-viewer">
-          {!active ? (
-            <p className="p-4 text-center text-[13px] text-faint">{t("ui.pick.a.file")}</p>
-          ) : (
-            <div className="overflow-hidden">
+        <div
+          className={cn(
+            "sessions-mobile-code-viewer card-mobile-files-viewer flex min-h-0 flex-col",
+            !active && "max-md:hidden",
+          )}
+          data-testid={active ? "sessions-mobile-code-view" : undefined}
+        >
+          {active ? (
+            <div className="min-h-0 flex-1 overflow-hidden">
               <CodeArea
                 pid={pid}
                 tabs={tabs}
                 active={active}
-                setActive={setActive}
+                setActive={(p) => setActive(p)}
                 closeTab={closeTab}
                 changes={changes}
                 status={tree?.status ?? {}}
@@ -120,6 +162,8 @@ function MobileCodePanel({
                 readOnly
               />
             </div>
+          ) : (
+            <p className="hidden p-4 text-center text-[13px] text-faint md:block">{t("ui.pick.a.file")}</p>
           )}
         </div>
       </div>
@@ -145,6 +189,8 @@ export function SessionsMobileLayout({
   setRefs,
   draft,
   setDraft,
+  composerText,
+  setComposerText,
   reload,
   onCloseSession,
   onOpened,
@@ -156,30 +202,44 @@ export function SessionsMobileLayout({
   const [tab, setTab] = useState<"chat" | "code">("chat");
 
   const chatPanel = (
-    <ChatPanel
-      pid={pid}
-      root={project.path}
-      session={session}
-      hideHead
-      refs={refs}
-      onRefsChange={setRefs}
-      draft={draft}
-      placeholder={session ? t("ui.ask.for.a.change.cite.files") : t("ui.what.should.change.sends")}
-      empty={<HowItWorks onPick={(text) => setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }))} />}
-      onOpened={onOpened}
-      onTurn={() => {
-        reload();
-        onChanged();
-      }}
-    />
+    <div className="flex min-h-[50vh] flex-col">
+      <SessionChatPaneHead />
+      <ChatPanel
+        pid={pid}
+        root={project.path}
+        session={session}
+        hideHead
+        sessionsDock="center"
+        centerEmpty
+        composerText={composerText}
+        onComposerTextChange={setComposerText}
+        refs={refs}
+        onRefsChange={setRefs}
+        draft={draft}
+        placeholder={session ? t("ui.ask.for.a.change.cite.files") : t("ui.what.should.change.sends")}
+        empty={<HowItWorks compact onPick={(text) => setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }))} />}
+        onOpened={onOpened}
+        onTurn={() => {
+          reload();
+          onChanged();
+        }}
+      />
+    </div>
   );
 
   return (
     <div className="flex flex-col px-4 pb-24 pt-3 lg:hidden" data-testid="sessions-mobile">
       <header className="mb-3 flex flex-col gap-2 border-b border-line pb-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <SessionSwitcher pid={pid} current={summary} list={list} />
-        </div>
+        <SessionSwitcher pid={pid} current={summary} list={list} fullWidth />
+        {summary ? (
+          <p className="text-xs text-muted lg:hidden">
+            {[summary.createdBy && t("ui.opened.by", { who: summary.createdBy }), when(summary.createdAt)]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        ) : (
+          <p className="text-xs text-muted lg:hidden">{t("ui.starts.with.the.first.message")}</p>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <SessionMeta pid={pid} summary={summary} forCard={forCard} session={session} onClose={onCloseSession} />
         </div>
@@ -191,11 +251,12 @@ export function SessionsMobileLayout({
         onChange={(key) => setTab(key as "chat" | "code")}
         stretch
         mobileShell
+        className="sessions-swipe-tabs max-lg:[&_[role=tablist]]:!h-11 max-lg:[&_[role=tab]]:!min-h-11 max-lg:[&_[role=tab]]:!h-11"
         items={[
           {
             key: "chat",
             label: t("ui.chat.with.the.agent"),
-            panel: <div className="min-h-[50vh]">{chatPanel}</div>,
+            panel: <div className="@container">{chatPanel}</div>,
           },
           {
             key: "code",
