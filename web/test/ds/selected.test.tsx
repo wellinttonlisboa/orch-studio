@@ -17,6 +17,15 @@ import { Tabs, TabsList, TabsTrigger } from "../../src/shared/ui/primitives/tabs
 afterEach(() => cleanup());
 
 const OLD_ACTIVE = /bg-raised|bg-\[#1c2444\]|bg-\[#1b2342\]|\bbg-text\b/;
+const SELECTED_FROM = "from-selected-from";
+const SELECTED_TO = "to-selected-to";
+
+function themeHex(name: string): string {
+  const css = readFileSync("src/ui/styles.css", "utf8");
+  const m = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]+)`));
+  if (!m) throw new Error(`missing --color-${name} in @theme`);
+  return m[1]!;
+}
 
 describe("the shared selected state", () => {
   it("is the AA-safe violet gradient with white text", () => {
@@ -27,9 +36,8 @@ describe("the shared selected state", () => {
       selectedStateActiveClassName,
     ]) {
       expect(cls).toContain("bg-gradient-to-br");
-      expect(cls).toContain("from-[#6c57ff]");
-      expect(cls).toContain("to-[#4e61ff]");
-      expect(cls).not.toMatch(/from-[#6c57ff]|to-[#4e61ff]/);
+      expect(cls).toContain(SELECTED_FROM);
+      expect(cls).toContain(SELECTED_TO);
       expect(cls).toContain("text-white");
       expect(cls).not.toMatch(OLD_ACTIVE);
     }
@@ -43,11 +51,9 @@ describe("the shared selected state", () => {
       });
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    for (const hex of ["#6c57ff", "#4e61ff"]) expect(1.05 / (lum(hex) + 0.05)).toBeGreaterThanOrEqual(4.5);
-    const css = readFileSync("src/ui/styles.css", "utf8");
-    const grouped = css.slice(css.indexOf("/* Selected/active state"));
-    expect(grouped).toContain("linear-gradient(to bottom right, #6c57ff, #4e61ff)");
-    expect(grouped).not.toContain("var(--color-violet)");
+    for (const hex of [themeHex("selected-from"), themeHex("selected-to")]) {
+      expect(1.05 / (lum(hex) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 
@@ -68,7 +74,7 @@ describe("shared components use the selected state", () => {
     const [a, b] = screen.getAllByRole("tab");
     expect(a).toHaveAttribute("aria-selected", "true");
     expect(b).toHaveAttribute("aria-selected", "false");
-    expect(a.className).toContain("data-[state=on]:from-[#6c57ff]");
+    expect(a.className).toContain("data-[state=on]:from-selected-from");
     expect(a.className).toContain("data-[state=on]:text-white");
     expect(a.className).not.toContain("data-[state=on]:bg-raised");
   });
@@ -86,7 +92,7 @@ describe("shared components use the selected state", () => {
       />,
     );
     const [a, b] = screen.getAllByRole("radio");
-    expect(a.className).toContain("data-[state=on]:from-[#6c57ff]");
+    expect(a.className).toContain("data-[state=on]:from-selected-from");
     expect(a.className).toContain("data-[state=on]:text-white");
     expect(a.className).not.toContain("data-[state=on]:bg-raised");
     expect(b).toHaveAttribute("data-state", "off");
@@ -103,7 +109,7 @@ describe("shared components use the selected state", () => {
     );
     const active = screen.getByRole("tab", { name: "A" });
     expect(active).toHaveAttribute("data-state", "active");
-    expect(active.className).toContain("data-[state=active]:from-[#6c57ff]");
+    expect(active.className).toContain("data-[state=active]:from-selected-from");
     expect(active.className).not.toContain("data-[state=active]:bg-raised");
 
     const { container } = render(
@@ -118,9 +124,9 @@ describe("shared components use the selected state", () => {
       />,
     );
     const tabs = container.querySelectorAll('[role="tab"]');
-    expect(tabs[0].className).toContain("from-[#6c57ff]");
+    expect(tabs[0].className).toContain(SELECTED_FROM);
     expect(tabs[0].className).not.toMatch(/1c2444|bg-raised/);
-    expect(tabs[1].className).not.toContain("from-[#6c57ff]");
+    expect(tabs[1].className).not.toContain(SELECTED_FROM);
   });
 
   it("choices and the selected action button are violet, never white or amber", () => {
@@ -129,10 +135,10 @@ describe("shared components use the selected state", () => {
       checkChoiceClassName(true),
       actionButtonClassName({ selected: true }),
     ]) {
-      expect(cls).toContain("from-[#6c57ff]");
+      expect(cls).toContain(SELECTED_FROM);
       expect(cls).toContain("text-white");
       expect(cls).not.toMatch(/bg-text|border-you|bg-you/);
     }
-    expect(checkChoiceClassName(false)).not.toContain("from-[#6c57ff]");
+    expect(checkChoiceClassName(false)).not.toContain(SELECTED_FROM);
   });
 });

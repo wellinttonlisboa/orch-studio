@@ -110,16 +110,16 @@ describe("Terminal desktop layout (approved mockup)", () => {
     layout(newHub());
     const tabs = within(screen.getByRole("tablist", { name: "Open terminals" })).getAllByRole("tab");
     expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(["true", "false"]);
-    expect(tabs[0].className).toContain("from-[#6c57ff]");
+    expect(tabs[0].className).toContain("from-selected-from");
     expect(tabs[0].className).toContain("text-white");
-    expect(tabs[1].className).not.toContain("from-[#6c57ff]");
+    expect(tabs[1].className).not.toContain("from-selected-from");
   });
 
   it("marks the split toggle as on while split", () => {
     layout(newHub(), { split: "b" });
     const toggle = screen.getByRole("button", { name: "Unsplit" });
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
-    expect(toggle.className).toContain("from-[#6c57ff]");
+    expect(toggle.className).toContain("from-selected-from");
     expect(toggle.className).not.toContain("bg-text");
   });
 
