@@ -35,7 +35,7 @@ function DeviceListRow({
   return (
     <div className="flex items-center gap-3 border-b border-line px-3 py-3 last:border-b-0">
       <span
-        className="grid size-10 shrink-0 place-items-center rounded-[12px] border border-line-2 bg-raised text-muted"
+        className="grid size-10 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted"
         aria-hidden
       >
         <DsIcon name="monitor" size={20} />
@@ -189,7 +189,7 @@ export function SettingsDevicesSection() {
       )}
 
       {q.isLoading && (
-        <div className="overflow-hidden rounded-[14px] border border-line bg-panel">
+        <div className="overflow-hidden rounded-[10px] border border-line bg-panel">
           <div className="h-16 animate-pulse border-b border-line bg-white/[0.03] last:border-b-0" />
           <div className="h-16 animate-pulse bg-white/[0.03]" />
         </div>
@@ -203,7 +203,7 @@ export function SettingsDevicesSection() {
 
       {!q.isLoading && !q.isError && devices.length > 0 && (
         <section aria-label={t("ui.devices.list.aria")}>
-          <div className="overflow-hidden rounded-[14px] border border-line bg-panel">
+          <div className="overflow-hidden rounded-[10px] border border-line bg-panel">
             {devices.map((device) => (
               <DeviceListRow
                 key={device.id}
@@ -218,7 +218,7 @@ export function SettingsDevicesSection() {
       )}
 
       {showEmpty && (
-        <div className="rounded-[14px] border border-dashed border-line-2 bg-panel px-4 py-8 text-center" role="status">
+        <div className="rounded-[10px] border border-dashed border-line-2 bg-panel px-4 py-8 text-center" role="status">
           <DsIcon name="monitor" size={24} className="mx-auto text-muted" aria-hidden />
           <p className="mt-3 text-[15px] font-semibold text-text">{t("ui.devices.empty.title")}</p>
           <p className="mx-auto mt-1 max-w-sm text-[13px] text-muted">{t("ui.devices.empty.body")}</p>

@@ -16,7 +16,7 @@ import { useStudio, useStudioState } from "../../context.tsx";
 import { modelsQueryOptions } from "../../../infrastructure/query/options.ts";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
-import { SettingsField } from "../../../shared/ui/ds/settings-field.tsx";
+import { SettingsField, SettingsFieldGrid } from "../../../shared/ui/ds/settings-field.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
@@ -24,7 +24,8 @@ import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import type { Studio } from "../../../application/studio.ts";
 
-const TABLE_COLS = "minmax(0,1.4fr) 150px 90px 120px";
+/** Shared by the header and every row so the four columns line up. */
+const TABLE_COLS = "settings-models-grid grid-cols-[minmax(0,1.4fr)_150px_90px_120px]";
 
 export function SettingsModelsSection({ pid = null }: { pid?: string | null }) {
   const studio = useStudio();
@@ -36,8 +37,8 @@ export function SettingsModelsSection({ pid = null }: { pid?: string | null }) {
     return (
       <div className="flex flex-col gap-3">
         <Skeleton className="h-7 w-44" />
-        <Skeleton className="h-20 w-full rounded-[14px]" />
-        <Skeleton className="h-48 w-full rounded-[14px]" />
+        <Skeleton className="h-20 w-full rounded-[10px]" />
+        <Skeleton className="h-48 w-full rounded-[10px]" />
       </div>
     );
 
@@ -124,7 +125,7 @@ function ModelsBody({
         <p className="mt-1 text-[13px] text-muted">{t("ui.which.llm.runs.each.card.step")}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+      <SettingsFieldGrid>
         <SettingsField label={t("ui.where.to.save")} hint={scopeHint}>
           <SegGroup<Scope>
             label={t("ui.where.to.save")}
@@ -156,12 +157,12 @@ function ModelsBody({
             ]}
           />
         </SettingsField>
-      </div>
+      </SettingsFieldGrid>
 
       {mode === "fixed" && (
         <SettingsField label={t("ui.model.for.everything")}>
           <select
-            className="color-scheme-dark h-9 max-w-xs rounded-[10px] border border-line-2 bg-panel px-3 text-[13px] text-text outline-none"
+            className="ds-field-dark h-9 max-w-xs rounded-[10px] border px-3 text-[13px] outline-none max-md:h-11"
             value={fixed}
             aria-label={t("ui.model.for.everything")}
             onChange={(e) => void change({ fixed: e.target.value })}
@@ -175,7 +176,7 @@ function ModelsBody({
         </SettingsField>
       )}
 
-      <DataTable className={mode !== "custom" ? "opacity-50" : undefined}>
+      <DataTable className="rounded-[10px]">
         <DataTableHead
           className={TABLE_COLS}
           columns={[
@@ -199,7 +200,7 @@ function ModelsBody({
                 <span className="font-mono text-xs text-faint">{step.skill}</span>
               </span>
               <select
-                className="color-scheme-dark h-8 rounded-[9px] border border-line-2 bg-panel px-2 text-[12.5px] text-text outline-none disabled:opacity-50"
+                className="ds-field-dark h-9 rounded-[10px] border px-2 text-[12.5px] outline-none max-md:h-11"
                 value={own(step, scope) || "auto"}
                 disabled={mode !== "custom"}
                 aria-label={t("ui.model.for", { skill: step.skill })}

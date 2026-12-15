@@ -6,7 +6,7 @@ import { useProfile, useStudio } from "../../context.tsx";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { ApiError } from "../../../application/ports.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { SettingsField } from "../../../shared/ui/ds/settings-field.tsx";
+import { SettingsField, SettingsFieldGrid } from "../../../shared/ui/ds/settings-field.tsx";
 import { Input } from "../../../shared/ui/primitives/input.tsx";
 import { SettingsAvatar } from "./settings-avatar.tsx";
 import { shrinkProfileAvatar } from "./profile-media.ts";
@@ -96,7 +96,7 @@ export function SettingsProfileSection({
         <p className="mt-1 text-[13px] text-muted">{t("ui.who.signs.every.card.decision.and.2")}</p>
       </div>
 
-      <div className="flex items-center gap-4 rounded-[14px] border border-line bg-panel p-4">
+      <div className="flex items-center gap-4 rounded-[10px] border border-line bg-panel p-4">
         <SettingsAvatar profile={{ name, email: emailValue, avatar: shown }} size={64} />
         <div className="min-w-0 flex-1">
           <b className="text-[15px] text-text">{name || t("ui.no.name.in.git")}</b>
@@ -124,7 +124,7 @@ export function SettingsProfileSection({
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      <SettingsFieldGrid>
         <SettingsField label={t("ui.name")} hint={t("ui.from.git.applies.to.every.repository")}>
           <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-label={t("ui.name")} />
         </SettingsField>
@@ -139,7 +139,7 @@ export function SettingsProfileSection({
             className={emailValue && !emailOk ? "border-bad-ink/60" : undefined}
           />
         </SettingsField>
-      </div>
+      </SettingsFieldGrid>
       {emailValue.trim() && !emailOk && (
         <p className="text-xs text-bad-ink" role="alert">
           {t("ui.use.a.valid.email")}
@@ -148,7 +148,7 @@ export function SettingsProfileSection({
 
       <FactsTable profile={profile} formatSince={formatSince} />
 
-      <footer className="settings-footer mt-auto flex justify-end gap-2 border-t border-line pt-3">
+      <footer className="settings-footer sticky bottom-0 mt-auto flex h-[60px] shrink-0 items-center justify-end gap-2 border-t border-line bg-panel">
         <Button
           type="button"
           variant="neutral"
@@ -186,14 +186,14 @@ function FactsTable({ profile, formatSince }: { profile: Profile; formatSince: (
     [t("ui.since"), formatSince(profile.since)],
   ];
   return (
-    <div className="overflow-hidden rounded-[14px] border border-line bg-panel px-4 py-1">
+    <div className="overflow-hidden rounded-[10px] border border-line bg-panel px-4 py-1">
       {rows.map(([k, v], i) => (
         <div
           key={k}
           className="grid h-9 grid-cols-[140px_1fr] items-center text-[13px]"
           style={{ borderTop: i ? "1px solid var(--color-line)" : undefined }}
         >
-          <span className="text-faint">{k}</span>
+          <span className="text-muted">{k}</span>
           <span className="truncate font-mono text-text">{v}</span>
         </div>
       ))}

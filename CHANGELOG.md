@@ -4,6 +4,15 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.6
+
+- Settings: form fields show the label, then the control, then the helper text below it, in a two-column grid with 8 px gaps, so side-by-side controls line up even when a helper wraps.
+- Settings: the modal uses radius 10, the surface, border and label tokens, and dark text fields in both themes; raw colours are gone.
+- Settings: the divider above the sidebar user block and the divider above the Profile footer now line up, both full width on a 60 px footer.
+- Settings, Models: the per-step table header and rows share the same four grid columns again.
+- Switches: the thumb is vertically centred with a 3 px inset in both states; on uses the shared selected violet gradient and off uses the raised track with the neutral border.
+- Disabled buttons use a defined style (raised background, neutral border, faint text) instead of an opacity fade, across the app.
+
 ## 2.16.5
 
 - Notifications are grouped by the API: GET /api/notifications takes a group (none, date or project), orders the list so each group is together, and returns the groups with their totals across all pages. Each notification carries its group key. The page and the phone tabs show the group headers with those full totals while paging, and the date labels are translated. The grouping in the browser is gone.

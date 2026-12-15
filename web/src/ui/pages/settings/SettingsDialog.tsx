@@ -51,7 +51,7 @@ export function SettingsDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-[#04060c]/80 px-4 pt-10 pb-6"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-bg/80 px-4 pt-10 pb-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -60,33 +60,35 @@ export function SettingsDialog({
         role="dialog"
         aria-modal="true"
         aria-label={t("ui.settings")}
-        className="settings-shell grid h-[min(600px,90vh)] w-full max-w-[900px] grid-cols-1 overflow-hidden rounded-[18px] border border-line-2 bg-panel-2 shadow-[0_30px_80px_-10px_#000] md:grid-cols-[230px_minmax(0,1fr)]"
+        className="settings-shell grid h-[min(600px,90vh)] w-full max-w-[900px] grid-cols-1 overflow-hidden rounded-[10px] border border-line bg-panel shadow-[0_30px_80px_-10px_rgb(0_0_0/0.6)] md:grid-cols-[230px_minmax(0,1fr)]"
       >
         <nav
           aria-label={t("ui.sections")}
-          className="settings-nav flex flex-col gap-0.5 border-b border-line bg-rail p-3 md:border-r md:border-b-0"
+          className="settings-nav flex flex-col border-b border-line bg-rail md:border-r md:border-b-0"
         >
-          <div className="flex items-center gap-2 px-2 pb-3 text-[13px] font-semibold tracking-wide text-faint uppercase">
-            <DsIcon name="gear" size={20} />
-            {t("ui.settings")}
+          <div className="flex flex-col gap-0.5 p-3">
+            <div className="flex items-center gap-2 px-2 pb-3 text-[13px] font-semibold tracking-wide text-muted uppercase">
+              <DsIcon name="gear" size={20} />
+              {t("ui.settings")}
+            </div>
+            {nav.map((n) => (
+              <button
+                key={n.key}
+                type="button"
+                className={`settings-nav-btn ${open === n.key ? "is-on" : ""}`}
+                aria-current={open === n.key ? "page" : undefined}
+                onClick={() => {
+                  setOpen(n.key);
+                  setSaveError("");
+                  setSaved(false);
+                }}
+              >
+                <DsIcon name={n.icon} size={16} />
+                {n.label}
+              </button>
+            ))}
           </div>
-          {nav.map((n) => (
-            <button
-              key={n.key}
-              type="button"
-              className={`settings-nav-btn ${open === n.key ? "is-on" : ""}`}
-              aria-current={open === n.key ? "page" : undefined}
-              onClick={() => {
-                setOpen(n.key);
-                setSaveError("");
-                setSaved(false);
-              }}
-            >
-              <DsIcon name={n.icon} size={16} />
-              {n.label}
-            </button>
-          ))}
-          <div className="settings-nav-me mt-auto flex items-center gap-2.5 border-t border-line px-2 pt-2.5">
+          <div className="settings-nav-me mt-auto flex h-[60px] shrink-0 items-center gap-2.5 border-t border-line px-5">
             {profile ? (
               <SettingsAvatar profile={profile} size={32} />
             ) : (
@@ -103,7 +105,7 @@ export function SettingsDialog({
           <div className="flex justify-end px-3 pt-2.5">
             <IconButton icon="x" label={t("ui.close")} onClick={onClose} />
           </div>
-          <div className="flex flex-1 flex-col gap-3.5 overflow-auto px-6 pb-5">
+          <div className="settings-body flex flex-1 flex-col gap-3.5 overflow-auto px-6">
             <SettingsSectionBody
               section={open}
               pid={pid}

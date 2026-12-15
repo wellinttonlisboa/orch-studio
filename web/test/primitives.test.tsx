@@ -68,7 +68,7 @@ describe("IconButton", () => {
 describe("Input", () => {
   test("forces dark color-scheme", () => {
     render(<Input aria-label="Busca" />);
-    expect(screen.getByRole("textbox", { name: "Busca" })).toHaveClass("color-scheme-dark");
+    expect(screen.getByRole("textbox", { name: "Busca" })).toHaveClass("ds-field-dark");
   });
 });
 

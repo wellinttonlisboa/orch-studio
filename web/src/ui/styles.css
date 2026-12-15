@@ -2735,3 +2735,49 @@ main.content:has([data-empty-pane])
   display: flex;
   flex-direction: column;
 }
+
+/* Text fields stay dark in both themes: fixed dark tokens that the light theme does not override. */
+:root {
+  --field-bg: #0b1020;
+  --field-border: #3a4570;
+  --field-border-focus: #56628f;
+  --field-text: #f7f8fc;
+  --field-disabled-bg: #1c2444;
+  --field-disabled-border: #2e3860;
+  --field-disabled-text: #b4bcd6;
+}
+
+.ds-field-dark,
+input.ds-field-dark {
+  border-color: var(--field-border);
+  background-color: var(--field-bg);
+  color: var(--field-text);
+  color-scheme: dark;
+}
+
+.ds-field-dark:focus,
+.ds-field-dark:focus-visible {
+  border-color: var(--field-border-focus);
+}
+
+.ds-field-dark:disabled {
+  border-color: var(--field-disabled-border);
+  background-color: var(--field-disabled-bg);
+  color: var(--field-disabled-text);
+  opacity: 1;
+}
+
+/* Settings content: keep a bottom inset unless the section has a footer.
+   The profile footer and the sidebar user block are both 60 px with a full-width top border, so the dividers line up. */
+.settings-body {
+  padding-bottom: 20px;
+}
+
+.settings-body:has(.settings-footer) {
+  padding-bottom: 0;
+}
+
+.settings-mobile .settings-body,
+.settings-mobile {
+  padding-bottom: 32px;
+}

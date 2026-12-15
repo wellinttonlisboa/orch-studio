@@ -34,7 +34,7 @@ function SettingsNavList({
 
       <section>
         <h2 className="mb-2 text-[12.5px] font-medium text-muted">{t("ui.sections")}</h2>
-        <div className="overflow-hidden rounded-[14px] border border-line bg-panel">
+        <div className="overflow-hidden rounded-[10px] border border-line bg-panel">
           {SETTINGS_SECTIONS.map((n) => {
             const label = t(n.labelKey);
             const className = [
@@ -69,7 +69,7 @@ function SettingsNavList({
         </div>
       </section>
 
-      <div className="settings-mobile-me flex items-center gap-2.5 rounded-[14px] border border-line bg-panel px-3 py-3">
+      <div className="settings-mobile-me flex items-center gap-2.5 rounded-[10px] border border-line bg-panel px-3 py-3">
         {profile ? (
           <SettingsAvatar profile={profile} size={36} />
         ) : (

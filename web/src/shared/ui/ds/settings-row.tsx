@@ -13,8 +13,8 @@ export function SettingsRow({
   children: ReactNode;
 }) {
   return (
-    <section className="settings-row flex items-center gap-3 rounded-[14px] border border-line bg-panel px-4 py-3.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-[11px] border border-line-2 bg-raised text-muted">
+    <section className="settings-row flex items-center gap-3 rounded-[10px] border border-line bg-panel px-4 py-3.5">
+      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
         <DsIcon name={icon} size={16} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
