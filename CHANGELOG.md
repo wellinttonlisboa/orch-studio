@@ -4,14 +4,19 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.7
+
+- The desktop and tablet rail icons are crisper: 20px at whole-pixel positions, in the higher-contrast neutral colour, and no hover scale.
+- The active rail item uses the shared selected gradient with a 10px radius, and the detached left indicator bar is gone.
+- The rail and top bar count badges share one filled pill: blue for status counts, amber for decisions waiting for you.
+- Sprints is a global rail item, always visible, and opens at /sprints with no project selected.
+
 ## 2.15.6
 
 - The AI cost sparkline on the global home stays inside its KPI card at every width.
 - The "Now" and "Shortcuts" side cards, the projects table headers and the Doctor table headers use the UI language instead of hardcoded Portuguese.
 - The projects table column is "Owner" and shows only the project owner's avatar, on the table and on the cards.
 - The no-Portuguese-literals check also catches Portuguese text written directly in JSX and in title, label and placeholder attributes.
-- The desktop and tablet rail icons are crisper: 20px at whole-pixel positions, in the higher-contrast neutral colour, and no hover scale.
-- The active rail item uses the shared selected gradient with a 10px radius, and the detached left indicator bar is gone.
 
 ## 2.15.5
 
