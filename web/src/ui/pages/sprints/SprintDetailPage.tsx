@@ -23,6 +23,8 @@ import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
+import { cn } from "../../../shared/lib/cn.ts";
+import { pageClassName } from "../../../shared/ui/ds/layout.tsx";
 import { useWorkBlock } from "../../components/new-menu.tsx";
 import { useStudio } from "../../context.tsx";
 import { money, t } from "../../i18n/index.ts";
@@ -53,7 +55,7 @@ export function SprintDetailPage({ project, id }: { project: Project | null; id:
   if (q.isError) {
     const msg = q.error instanceof Error ? q.error.message : String(q.error);
     return (
-      <div className="sprints-stack">
+      <div className={cn(pageClassName("gap-4"), "sprints-stack")}>
         <EmptyState icon="alert" title={t("ui.could.not.load.sprint")} text={msg}>
           <Button variant="primary" size={36} onClick={() => void q.refetch()}>
             {t("ui.try.again")}
@@ -68,7 +70,7 @@ export function SprintDetailPage({ project, id }: { project: Project | null; id:
 
   if (q.isLoading && !q.data) {
     return (
-      <div className="sprints-stack sprints-stack--loading">
+      <div className={cn(pageClassName("gap-4"), "sprints-stack", "sprints-stack--loading")}>
         <Skeleton className="h-10 w-[280px] rounded-lg" />
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <Skeleton className="h-[240px] rounded-2xl" />
@@ -92,7 +94,7 @@ export function SprintDetailPage({ project, id }: { project: Project | null; id:
     .join(" · ");
 
   return (
-    <div className="sprints-stack">
+    <div className={cn(pageClassName("gap-4"), "sprints-stack")}>
       <div className="lg:hidden">
         <SprintDetailMobileLayout
           pid={pid}

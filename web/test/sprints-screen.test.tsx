@@ -173,8 +173,10 @@ describe("sprints-page domain", () => {
 describe("SprintsListPage", () => {
   it("shows list with current sprint and table", async () => {
     render(wrap(<SprintsListPage project={project} />));
+    expect(document.querySelector(".sprints-stack")?.className).toMatch(/px-8|px-4/);
     const desktop = await screen.findByTestId("sprints-desktop");
     await waitFor(() => expect(within(desktop).getByText("Sprint 1", { hidden: true })).toBeTruthy());
+    expect(within(desktop).getByTestId("sprints-current-hero")).toBeTruthy();
     expect(within(desktop).getByText("Sprint 2", { hidden: true })).toBeTruthy();
     const mobile = screen.getByTestId("sprints-mobile");
     expect(within(mobile).getByText("Sprint 1")).toBeTruthy();

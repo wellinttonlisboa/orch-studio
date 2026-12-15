@@ -1718,20 +1718,14 @@ html[data-theme="light"] .color-scheme-dark {
 }
 
 /* —— Sprints —— */
-.sprints-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .sprints-stack--loading {
   min-height: 360px;
 }
 
-.sprints-hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 16px;
+.sprints-current-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .sprints-kpi-grid {
@@ -1754,29 +1748,44 @@ html[data-theme="light"] .color-scheme-dark {
   grid-template-columns: 48px minmax(0, 1.5fr) 110px 84px 120px minmax(0, 1.2fr) 76px;
 }
 
+.sprints-burndown {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sprints-burndown-canvas {
+  width: 100%;
+  min-width: 0;
+}
+
 .sprints-burndown-legend {
   display: flex;
-  gap: 14px;
-  margin-top: 8px;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-right: 4px;
   font-size: 12px;
   color: var(--color-faint);
 }
 
 .sprints-burndown-legend i {
   display: inline-block;
-  width: 14px;
+  width: 8px;
+  height: 8px;
   margin-right: 6px;
   vertical-align: middle;
+  border-radius: 4px;
 }
 
 .sprints-burndown-legend i.real {
-  height: 3px;
   background: var(--color-violet);
 }
 
 .sprints-burndown-legend i.ideal {
-  border-top: 2px dashed var(--color-faint);
-  height: 0;
+  box-sizing: border-box;
+  height: 8px;
+  border: 1.5px dashed var(--color-faint);
+  background: transparent;
 }
 
 .sprints-offday {
@@ -1846,7 +1855,6 @@ html[data-theme="light"] .color-scheme-dark {
 }
 
 @media (max-width: 900px) {
-  .sprints-hero-grid,
   .sprints-kpi-grid--detail {
     grid-template-columns: 1fr;
   }

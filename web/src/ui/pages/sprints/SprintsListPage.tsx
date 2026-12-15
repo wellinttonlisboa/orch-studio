@@ -25,6 +25,8 @@ import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { cn } from "../../../shared/lib/cn.ts";
+import { grid4ClassName, pageClassName } from "../../../shared/ui/ds/layout.tsx";
 import { useStudio } from "../../context.tsx";
 import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
@@ -34,6 +36,10 @@ import { SprintsListMobileLayout } from "./SprintsListMobileLayout.tsx";
 
 type Open =
   { kind: "new" } | { kind: "edit"; sprint: SprintNumbers } | { kind: "remove"; sprint: SprintNumbers } | null;
+
+function sprintsPageClass(extra?: string) {
+  return cn(pageClassName("gap-4"), "sprints-stack", extra);
+}
 
 export function SprintsListPage({ project }: { project: Project | null }) {
   const pid = project?.id ?? null;
@@ -53,7 +59,7 @@ export function SprintsListPage({ project }: { project: Project | null }) {
   if (q.isError) {
     const msg = q.error instanceof Error ? q.error.message : String(q.error);
     return (
-      <div className="sprints-stack">
+      <div className={sprintsPageClass()}>
         <EmptyState icon="alert" title={t("ui.could.not.load.sprints")} text={msg}>
           <Button variant="primary" size={36} onClick={() => void q.refetch()}>
             {t("ui.try.again")}
@@ -65,7 +71,7 @@ export function SprintsListPage({ project }: { project: Project | null }) {
 
   if (q.isLoading && !q.data) {
     return (
-      <div className="sprints-stack sprints-stack--loading">
+      <div className={sprintsPageClass("sprints-stack--loading")}>
         <Skeleton className="h-10 w-[320px] rounded-lg" />
         <MotionHeroSkeleton />
         <Skeleton className="h-[220px] rounded-2xl" />
@@ -78,7 +84,7 @@ export function SprintsListPage({ project }: { project: Project | null }) {
 
   if (!report.sprints.length) {
     return (
-      <div className="sprints-stack">
+      <div className={sprintsPageClass()}>
         <PageHead title={t("ui.sprints")} sub={t("ui.team.cycles.every.card.starts.in")} />
         <EmptyState icon="flag" title={t("ui.no.sprints.yet")} text={t("ui.create.the.first.sprint.to.start")}>
           <Button variant="primary" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
@@ -97,7 +103,7 @@ export function SprintsListPage({ project }: { project: Project | null }) {
   const cur = currentSprint(report);
 
   return (
-    <div className="sprints-stack">
+    <div className={sprintsPageClass()}>
       <div className="hidden lg:block">
         <PageHead title={t("ui.sprints")} sub={t("ui.global.settings.apply.to.every.project")}>
           <SegGroup
@@ -204,7 +210,41 @@ function CurrentHero({ pid, sprint }: { pid: string | null; sprint: SprintNumber
   const waitHint = waitingCardHint(sprint);
   const title = sprint.state === "current" ? t("ui.from.today", { name: sprint.name }) : sprint.name;
   return (
-    <div className="sprints-hero-grid">
+    <div className="sprints-current-hero" data-testid="sprints-current-hero">
+      <div className={grid4ClassName("gap-2")}>
+        <KpiCard
+          className="h-auto min-h-0 py-3"
+          label={t("ui.cards.in.sprint")}
+          value={String(sprint.cards)}
+          sub={t("ui.shipped.count", { n: sprint.shipped })}
+          tone="neutral"
+          icon="card"
+        />
+        <KpiCard
+          className="h-auto min-h-0 py-3"
+          label={t("ui.needs.you")}
+          value={String(sprint.waiting)}
+          sub={waitHint ?? t("ui.nothing.pending")}
+          tone={sprint.waiting ? "you" : "neutral"}
+          icon="hand"
+        />
+        <KpiCard
+          className="h-auto min-h-0 py-3"
+          label={t("ui.agents.working")}
+          value={String(sprint.agents)}
+          sub={sprint.agents ? t("ui.cards.in.progress") : t("ui.none")}
+          tone={sprint.agents ? "agent" : "neutral"}
+          icon="bot"
+        />
+        <KpiCard
+          className="h-auto min-h-0 py-3"
+          label={t("ui.ai.cost")}
+          value={money(sprint.cost)}
+          sub={t("ui.in.sprint")}
+          tone="neutral"
+          icon="coin"
+        />
+      </div>
       <section className="overflow-hidden rounded-2xl border border-line bg-panel">
         <header className="flex min-h-[52px] items-center gap-2.5 border-b border-line px-4 py-3">
           <span className="grid size-9 place-items-center rounded-[11px] border border-line-2 bg-raised text-muted">
@@ -221,40 +261,10 @@ function CurrentHero({ pid, sprint }: { pid: string | null; sprint: SprintNumber
             {t("ui.open")}
           </Button>
         </header>
-        <div className="p-4">
-          <BurndownChart sprint={sprint} height={150} />
+        <div className="px-4 pb-4 pt-2">
+          <BurndownChart sprint={sprint} height={220} />
         </div>
       </section>
-      <div className="sprints-kpi-grid">
-        <KpiCard
-          label={t("ui.cards.in.sprint")}
-          value={String(sprint.cards)}
-          sub={t("ui.shipped.count", { n: sprint.shipped })}
-          tone="neutral"
-          icon="card"
-        />
-        <KpiCard
-          label={t("ui.needs.you")}
-          value={String(sprint.waiting)}
-          sub={waitHint ?? t("ui.nothing.pending")}
-          tone={sprint.waiting ? "you" : "neutral"}
-          icon="hand"
-        />
-        <KpiCard
-          label={t("ui.agents.working")}
-          value={String(sprint.agents)}
-          sub={sprint.agents ? t("ui.cards.in.progress") : t("ui.none")}
-          tone={sprint.agents ? "agent" : "neutral"}
-          icon="bot"
-        />
-        <KpiCard
-          label={t("ui.ai.cost")}
-          value={money(sprint.cost)}
-          sub={t("ui.in.sprint")}
-          tone="neutral"
-          icon="coin"
-        />
-      </div>
     </div>
   );
 }
@@ -322,9 +332,14 @@ function SprintRow({
 
 function MotionHeroSkeleton() {
   return (
-    <div className="sprints-hero-grid">
-      <Skeleton className="h-[220px] rounded-2xl" />
-      <Skeleton className="h-[220px] rounded-2xl" />
+    <div className="sprints-current-hero">
+      <div className={grid4ClassName("gap-2")}>
+        <Skeleton className="h-[92px] rounded-2xl" />
+        <Skeleton className="h-[92px] rounded-2xl" />
+        <Skeleton className="h-[92px] rounded-2xl" />
+        <Skeleton className="h-[92px] rounded-2xl" />
+      </div>
+      <Skeleton className="h-[300px] rounded-2xl" />
     </div>
   );
 }
