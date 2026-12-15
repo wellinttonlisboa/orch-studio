@@ -150,14 +150,13 @@ export function StudioApp() {
       </>
     );
   } else if (route.name === "projects") {
-    page =
-      projectsQuery.isPending ? (
-        <div className={pageClassName()}>
-          <Empty fill icon="spinner" title={t("ui.splash.step.load.projects")} />
-        </div>
-      ) : (
-        <ProjectsPage />
-      );
+    page = projectsQuery.isPending ? (
+      <div className={pageClassName()}>
+        <Empty fill icon="spinner" title={t("ui.splash.step.load.projects")} />
+      </div>
+    ) : (
+      <ProjectsPage />
+    );
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
   else if (route.name === "sprints" && !route.pid)
     // Sprints are global: the page opens with no project selected.
