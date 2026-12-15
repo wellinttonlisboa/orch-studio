@@ -2773,6 +2773,11 @@ input.ds-field-dark {
   padding-bottom: 20px;
 }
 
+/* Flex column + overflow-auto: without shrink:0, the models table compresses instead of scrolling. */
+.settings-body--stack > * {
+  flex-shrink: 0;
+}
+
 .settings-body:has(.settings-footer) {
   padding-bottom: 0;
 }

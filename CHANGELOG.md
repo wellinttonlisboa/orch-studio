@@ -6,7 +6,8 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 
 ## 2.16.9
 
-- Settings, Models: the section scrolls inside the dialog again so every step and the availability footer can be reached on desktop, tablet and phone.
+- Settings, Models: the dialog body scrolls again on desktop because section blocks no longer shrink inside the flex column (the step table was squeezed instead of scrolling); the shipped web bundle is rebuilt with this fix.
+- Settings, Models: on phone, the step table uses narrower columns and shorter headers so step names and labels stay readable.
 - Settings, Models: in Fixed mode, every step row shows the model chosen in "Model for everything" (the backend already applied it at run time; the table was still showing the suggested model).
 
 ## 2.16.8

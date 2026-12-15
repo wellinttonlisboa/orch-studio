@@ -25,8 +25,9 @@ import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import type { Studio } from "../../../application/studio.ts";
 
-/** Shared by the header and every row so the four columns line up. */
-const TABLE_COLS = "settings-models-grid grid-cols-[minmax(0,1.4fr)_150px_90px_120px]";
+/** Shared by the header and every row so the four columns line up (desktop); narrower tracks on phone. */
+const TABLE_COLS =
+  "settings-models-grid grid-cols-[minmax(0,1.4fr)_150px_90px_120px] max-md:grid-cols-[minmax(0,1fr)_minmax(5.5rem,6.5rem)_2.25rem_2.75rem] max-md:gap-2";
 
 export function SettingsModelsSection({ pid = null }: { pid?: string | null }) {
   const studio = useStudio();
@@ -120,7 +121,7 @@ function ModelsBody({
   const segMode: "auto" | "ui.fixed.4" | "etapa" = mode === "fixed" ? "ui.fixed.4" : mode === "auto" ? "auto" : "etapa";
 
   return (
-    <>
+    <div className="settings-models-section flex shrink-0 flex-col gap-3.5">
       <div>
         <h3 className="m-0 text-xl font-semibold text-text">{t("ui.models")}</h3>
         <p className="mt-1 text-[13px] text-muted">{t("ui.which.llm.runs.each.card.step")}</p>
@@ -177,15 +178,22 @@ function ModelsBody({
         </SettingsField>
       )}
 
-      <DataTable className="rounded-[10px]">
+      <DataTable className="shrink-0 overflow-visible rounded-[10px]">
         <DataTableHead
-          className={TABLE_COLS}
+          className={`${TABLE_COLS} max-md:px-3 max-md:text-[12px]`}
           columns={[
-            t("ui.step"),
-            t("ui.model"),
-            t("ui.cost.2"),
-            <span key="r" className="text-right">
-              {t("ui.first.time.30.d")}
+            <span key="step" className="min-w-0 truncate">
+              {t("ui.step")}
+            </span>,
+            <span key="model" className="min-w-0 truncate">
+              {t("ui.model")}
+            </span>,
+            <span key="cost" className="min-w-0">
+              {t("ui.cost.2")}
+            </span>,
+            <span key="r" className="min-w-0 text-right">
+              <span className="max-md:hidden">{t("ui.first.time.30.d")}</span>
+              <span className="md:hidden">{t("ui.first.time")}</span>
             </span>,
           ]}
         />
@@ -195,13 +203,15 @@ function ModelsBody({
           const cost = models.find((m) => m.name === rowModel)?.cost ?? 2;
           const pct = firstTime(step.stats[rowModel]) || "—";
           return (
-            <DataTableRow key={step.skill} className={TABLE_COLS}>
-              <span className="min-w-0 truncate">
-                <b className="text-[13px] font-semibold">{t(stepLabel)}</b>{" "}
-                <span className="font-mono text-xs text-faint">{step.skill}</span>
+            <DataTableRow key={step.skill} className={`${TABLE_COLS} max-md:min-h-[52px] max-md:px-3`}>
+              <span className="min-w-0">
+                <b className="block truncate text-[13px] font-semibold leading-snug max-md:text-[12.5px]">
+                  {t(stepLabel)}
+                </b>
+                <span className="font-mono text-xs text-faint max-md:hidden">{step.skill}</span>
               </span>
               <select
-                className="ds-field-dark h-9 rounded-[10px] border px-2 text-[12.5px] outline-none max-md:h-11"
+                className="ds-field-dark min-w-0 h-9 w-full max-w-[150px] rounded-[10px] border px-2 text-[12.5px] outline-none max-md:h-11 max-md:max-w-none max-md:text-[12px]"
                 value={stepSelectValue(local, scope, step)}
                 disabled={mode !== "custom"}
                 aria-label={t("ui.model.for", { skill: step.skill })}
@@ -215,7 +225,7 @@ function ModelsBody({
                 ))}
               </select>
               <CostDots cost={cost} />
-              <span className="text-right font-mono text-[13px] text-muted">{pct}</span>
+              <span className="text-right font-mono text-[13px] text-muted max-md:text-[12px]">{pct}</span>
             </DataTableRow>
           );
         })}
@@ -229,7 +239,7 @@ function ModelsBody({
         pid={pid}
         onReload={onReload}
       />
-    </>
+    </div>
   );
 }
 

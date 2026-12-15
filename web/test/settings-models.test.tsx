@@ -3,9 +3,14 @@ import type { ReactNode } from "react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("../src/ui/shell/viewport.ts", () => ({
+  useViewportTier: () => "phone" as const,
+}));
 import { QueryClientProvider } from "@tanstack/react-query";
 import { SettingsDialog } from "../src/ui/pages/settings/index.ts";
+import { SettingsMobilePage } from "../src/ui/pages/settings/SettingsMobilePage.tsx";
 import { StudioProvider } from "../src/ui/context.tsx";
 import type { Studio } from "../src/application/studio.ts";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
@@ -117,10 +122,17 @@ describe("Settings Models", () => {
     const pane = shell.querySelector(".flex.min-h-0.min-w-0.flex-col") as HTMLElement;
     const body = document.querySelector(".settings-body") as HTMLElement;
     expect(pane).not.toBeNull();
-    expect(body).toHaveClass("min-h-0", "overflow-auto");
+    expect(body).toHaveClass("min-h-0", "overflow-auto", "settings-body--stack");
     Object.defineProperty(body, "clientHeight", { configurable: true, value: 200 });
     Object.defineProperty(body, "scrollHeight", { configurable: true, value: 800 });
     expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+  });
+
+  it("keeps model section children from shrinking so the body can scroll", async () => {
+    render(wrap(<SettingsDialog section="models" onClose={() => undefined} />));
+    await waitFor(() => expect(document.querySelector(".settings-models-section")).not.toBeNull());
+    expect(document.querySelector(".settings-models-section")).toHaveClass("shrink-0");
+    expect(document.querySelector(".settings-body--stack")).not.toBeNull();
   });
 
   it("shows the fixed model on every step row instead of the suggested model", async () => {
@@ -131,6 +143,18 @@ describe("Settings Models", () => {
       expect(el).toHaveValue("sonnet");
       expect(el).toBeDisabled();
     }
+  });
+});
+
+describe("Settings Models on phone", () => {
+  it("shows step names and compact table columns without overlapping headers", async () => {
+    render(wrap(<SettingsMobilePage section="models" pid={null} />));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Models" })).toBeInTheDocument());
+    expect(screen.getByText("Refinement")).toBeInTheDocument();
+    expect(screen.getAllByLabelText(/^Model for (?!everything)[a-z][a-z0-9-]*$/)).toHaveLength(allSteps.length);
+    const grid = document.querySelector(".settings-models-grid") as HTMLElement;
+    expect(grid.className).toMatch(/max-md:grid-cols/);
+    expect(grid.className).toContain("minmax(0,1fr)");
   });
 });
 
