@@ -973,9 +973,9 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
   const [note, setNote] = useState("");
   const pending = card.rollout.items.filter((i) => i.state !== "ok");
   const canDeploy = decision?.kind === "deploy-homolog" || (!!homolog && decision?.kind === "validate");
-  const validationStripe: StatusTone | undefined =
-    decision?.kind === "validate" || (homolog && pending.length > 0) ? "you" : undefined;
-  const deployStripe: StatusTone | undefined = homolog ? "ok" : decision?.kind === "deploy-homolog" ? "you" : undefined;
+  const validationNeedsYou = decision?.kind === "validate" && !!homolog;
+  const validationStripe: StatusTone | undefined = validationNeedsYou ? "you" : undefined;
+  const deployStripe: StatusTone | undefined = decision?.kind === "deploy-homolog" ? "you" : homolog ? "ok" : undefined;
   const showGuidance = !!homolog && pending.length > 0;
 
   return (
@@ -989,7 +989,8 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             step="2"
             title={t("ui.your.validation.in.staging")}
             status={{
-              tone: progress.done === progress.total && progress.total > 0 ? "ok" : "you",
+              tone:
+                progress.done === progress.total && progress.total > 0 ? "ok" : validationNeedsYou ? "you" : "neutral",
               label: `${t("ui.of.validated", { done: progress.done, total: progress.total })}${
                 progress.failed ? ` · ${t("ui.failed.2", { n: progress.failed })}` : ""
               }`,
@@ -1017,7 +1018,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                     !editable && "cursor-default opacity-60",
                     checked && editable && "border-violet bg-raised",
                     !checked && editable && "border-line bg-transparent hover:border-line-2 hover:bg-raised",
-                    i.state === "failed" && "border-bad-line bg-transparent",
+                    i.state === "failed" && "border-[var(--bad-line)] bg-transparent",
                   )}
                   onClick={() => setPicked(on ? picked.filter((p) => p !== i.item) : [...picked, i.item])}
                 >
@@ -1049,7 +1050,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
           {!homolog && <p className="m-0 text-xs text-faint">{t("ui.deploy.to.staging.to.validate")}</p>}
           {homolog && pending.length > 0 && (
             <>
-              <div className="flex flex-col gap-2 md:flex-row">
+              <div className="grid grid-cols-1 gap-2 min-[1101px]:grid-cols-2 [&_label]:min-w-0">
                 <Field label={t("ui.evidence.project.file.or.link")}>
                   <input
                     className={inputClassName()}
@@ -1067,18 +1068,12 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   />
                 </Field>
               </div>
-              <div className="flex flex-wrap items-center gap-2 max-md:flex-col max-md:items-stretch">
-                <Button
-                  className="max-md:order-2 max-md:w-full"
-                  variant="neutral"
-                  size={36}
-                  onClick={() => setPicked(pending.map((p) => p.item))}
-                >
+              <div className="hidden flex-wrap items-center gap-2 md:flex">
+                <Button variant="neutral" size={36} onClick={() => setPicked(pending.map((p) => p.item))}>
                   {t("ui.mark.all")}
                 </Button>
-                <span className="flex-1 max-md:hidden" />
+                <span className="flex-1" />
                 <Button
-                  className="max-md:order-3 max-md:w-full"
                   variant="destructive"
                   size={36}
                   icon="x"
@@ -1090,7 +1085,6 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   {t("ui.record.failure")}
                 </Button>
                 <Button
-                  className="max-md:order-1 max-md:w-full"
                   variant="primary"
                   size={36}
                   icon="check"
@@ -1105,6 +1099,46 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 >
                   {picked.length ? t("ui.validate.selected", { n: picked.length }) : t("ui.validate.selected.2")}
                 </Button>
+              </div>
+              <div className="flex flex-col gap-2 md:hidden">
+                <Button
+                  className="h-11 min-h-11 w-full"
+                  variant="primary"
+                  size={36}
+                  icon="check"
+                  disabled={!picked.length || busy === "validate"}
+                  onClick={async () => {
+                    if (await studio.validate(pid, card.id, picked, true, evidence, note)) {
+                      setPicked([]);
+                      setNote("");
+                      setEvidence("");
+                    }
+                  }}
+                >
+                  {picked.length ? t("ui.validate.selected", { n: picked.length }) : t("ui.validate.selected.2")}
+                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    className="h-11 min-h-11 min-w-0 flex-1"
+                    variant="neutral"
+                    size={36}
+                    onClick={() => setPicked(pending.map((p) => p.item))}
+                  >
+                    {t("ui.mark.all")}
+                  </Button>
+                  <Button
+                    className="h-11 min-h-11 min-w-0 flex-1"
+                    variant="destructive"
+                    size={36}
+                    icon="x"
+                    disabled={picked.length !== 1 || !note.trim() || busy === "validate"}
+                    onClick={async () => {
+                      if (await studio.validate(pid, card.id, picked, false, evidence, note)) setPicked([]);
+                    }}
+                  >
+                    {t("ui.record.failure")}
+                  </Button>
+                </div>
               </div>
               {!picked.length && (
                 <p className="m-0 flex items-center gap-2 text-xs text-faint">
@@ -1133,7 +1167,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             }}
           />
           {homolog && (
-            <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 max-[1100px]:grid-cols-4">
+            <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
               <Info label={t("ui.version")} value={homolog.version} mono />
               <Info label={t("ui.when")} value={homolog.at.slice(0, 16).replace("T", " ")} />
               <Info label={t("ui.by")} value={homolog.by} />
@@ -1142,8 +1176,8 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
           )}
           {canDeploy && (
             <div className="flex flex-col gap-3 border-t border-line pt-3">
-              <div className="flex flex-col gap-2 min-[1101px]:flex-col max-[1100px]:flex-row max-[1100px]:flex-wrap max-[1100px]:items-end">
-                <div className="min-w-0 min-[1101px]:w-full max-[1100px]:w-[280px]">
+              <div className="flex flex-col gap-2 max-[1100px]:max-md:flex-row max-[1100px]:max-md:flex-wrap max-[1100px]:max-md:items-end">
+                <div className="w-full max-[1100px]:max-md:w-[280px] max-[1100px]:max-md:shrink-0">
                   <Field
                     label={homolog ? t("ui.deployed.again.new.version") : t("ui.deployed.version.tag.build.or.commit")}
                   >
@@ -1155,8 +1189,8 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                     />
                   </Field>
                 </div>
-                <div className="flex min-w-0 flex-1 gap-2 max-[1100px]:contents">
-                  <div className="min-w-0 flex-1 min-[1101px]:flex-1 max-[1100px]:w-[160px] max-[1100px]:flex-none">
+                <div className="flex w-full gap-2 max-[1100px]:max-md:contents">
+                  <div className="min-w-0 flex-1 max-[1100px]:max-md:w-[160px] max-[1100px]:max-md:flex-none">
                     <Field label={t("ui.flag.on")}>
                       <input
                         className={inputClassName("font-mono")}
@@ -1166,7 +1200,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                       />
                     </Field>
                   </div>
-                  <div className="min-w-0 flex-1 min-[1101px]:flex-1 max-[1100px]:w-[280px] max-[1100px]:flex-none">
+                  <div className="min-w-0 flex-1 max-[1100px]:max-md:w-[280px] max-[1100px]:max-md:flex-none">
                     <Field label={t("ui.pipeline")}>
                       <input
                         className={inputClassName()}
@@ -1183,7 +1217,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   variant="primary"
                   size={36}
                   icon="rocket"
-                  className="shrink-0 max-md:w-full"
+                  className="max-md:h-11 max-md:min-h-11 shrink-0 max-md:w-full"
                   disabled={!version.trim() || busy === "deploy"}
                   onClick={async () => {
                     if (await studio.deploy(pid, card.id, { env: "homolog", version: version.trim(), flag, pipeline }))
