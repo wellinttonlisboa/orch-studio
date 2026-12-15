@@ -643,6 +643,19 @@ class Studio:
                     raise CodedError("device.revoke_forbidden")
             store.revoke_device(target)
             return {"ok": True}
+        if parts == ["devices", "sign-out"]:
+            # Signs this paired device out: revokes its own server-side session. The response clears the cookie.
+            from .api_auth import cookie_value
+            from .device_auth import DeviceAuthStore
+            from .request_context import get_request_ctx
+
+            ctx = get_request_ctx()
+            if ctx.auth == "device":
+                store = DeviceAuthStore(self.home / "orch.db")
+                current = store.verify_token(cookie_value(ctx.cookie))
+                if current:
+                    store.revoke_device(current)
+            return {"ok": True}
         if parts == ["projects"]:
             me = self._me()
             return self.project_view(

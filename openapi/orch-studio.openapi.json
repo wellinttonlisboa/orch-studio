@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.15.4"
+    "version": "2.15.5"
   },
   "paths": {
     "/api/session": {
@@ -448,6 +448,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/devices/sign-out": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Sign out this paired device (revokes its session and clears the device cookie)",
+        "operationId": "api_devices_sign_out_api_devices_sign_out_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
                 }
               }
             }

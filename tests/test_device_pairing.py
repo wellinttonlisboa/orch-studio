@@ -177,6 +177,37 @@ class DevicePairingTest(unittest.TestCase):
         blocked = self.client.get("/api/session", headers=remote)
         self.assertEqual(blocked.status_code, 403)
 
+    def test_device_sign_out_revokes_its_session_and_clears_the_cookie(self):
+        device, remote = self._pair_device("Phone")
+        other, remote_other = self._pair_device("Tablet")
+        out = self.client.post("/api/devices/sign-out", headers=remote)
+        self.assertEqual(out.status_code, 200)
+        self.assertEqual(out.json(), {"ok": True})
+        set_cookie = out.headers.get("set-cookie", "")
+        self.assertIn(f"{COOKIE_NAME}=", set_cookie)
+        self.assertIn("Max-Age=0", set_cookie)
+        self.assertIn("HttpOnly", set_cookie)
+        blocked = self.client.get("/api/session", headers=remote)
+        self.assertEqual(blocked.status_code, 403)
+        listed = self.client.get("/api/devices", headers=self.local_headers).json()["devices"]
+        ids = {d["id"] for d in listed}
+        self.assertNotIn(device["id"], ids)
+        self.assertIn(other["id"], ids)
+        still_ok = self.client.get("/api/session", headers=remote_other)
+        self.assertEqual(still_ok.status_code, 200)
+
+    def test_local_studio_sign_out_revokes_no_device(self):
+        device, remote = self._pair_device("Phone")
+        out = self.client.post("/api/devices/sign-out", headers=self.local_headers)
+        self.assertEqual(out.status_code, 200)
+        self.assertEqual(self.client.get("/api/session", headers=remote).status_code, 200)
+        listed = self.client.get("/api/devices", headers=self.local_headers).json()["devices"]
+        self.assertIn(device["id"], {d["id"] for d in listed})
+
+    def test_sign_out_without_a_session_is_forbidden(self):
+        out = self.client.post("/api/devices/sign-out", headers=self.remote_headers)
+        self.assertEqual(out.status_code, 403)
+
     def test_concurrent_studio_request_does_not_widen_device_revoke(self):
         """Concurrent asyncio tasks must not share per-request auth on one event-loop thread."""
         _device_a, remote_a = self._pair_device("Phone A")
