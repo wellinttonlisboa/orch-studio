@@ -19,8 +19,19 @@ export function radioChoiceClassName(on: boolean, className?: string) {
 /** Square toggle for multi-select checklists on card screens. */
 export function checkChoiceClassName(on: boolean, className?: string) {
   return cn(
-    "grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-[#4d5778] bg-transparent p-0",
+    "grid size-5 shrink-0 place-items-center rounded-md border border-[#4d5778] bg-rail p-0",
     on && cn(selectedClassName, "border-transparent"),
+    className,
+  );
+}
+
+/** Selectable row in a card step list (prompts, tasks). */
+export function stepListRowClassName(selected: boolean, className?: string) {
+  return cn(
+    "flex min-h-14 w-full items-start gap-3 rounded-[10px] border border-transparent p-3 text-left",
+    selected
+      ? selectedWithChildrenClassName
+      : "hover:border-line-2 hover:bg-raised/60",
     className,
   );
 }

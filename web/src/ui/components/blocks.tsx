@@ -37,7 +37,7 @@ import {
   documentReaderSectionClassName,
   documentReaderTitleClassName,
 } from "../../shared/ui/ds/document-reader.tsx";
-import { proseRichClassName } from "../../shared/ui/ds/prose-document.tsx";
+import { proseDocumentClassName, proseRichClassName } from "../../shared/ui/ds/prose-document.tsx";
 import {
   chevronRotClassName,
   reviewBodyClassName,
@@ -653,11 +653,14 @@ export function SectionBody({
   text,
   card,
   doc,
+  continuous,
 }: {
   title?: string;
   text: string;
   card?: CardDetail;
   doc?: Document;
+  /** Plain prose as continuous text (no rail card per section). */
+  continuous?: boolean;
 }) {
   const items = useMemo(() => traceItems(text), [text]);
   const name = (title ?? "").toLowerCase();
@@ -668,6 +671,7 @@ export function SectionBody({
   if (items) return <TraceRail items={items} />;
   const bullets = bulletItems(text);
   if (bullets) return <BulletRail items={bullets} />;
+  if (continuous) return <RichText text={text} className={proseDocumentClassName()} />;
   return <ProseCard text={text} />;
 }
 
@@ -796,7 +800,17 @@ function countOf(section: { title: string; text: string }, card: CardDetail): nu
 }
 
 /** The whole document, section by section, in the same blocks as the screen. */
-export function DocumentReader({ doc, card, pid }: { doc: Document; card: CardDetail; pid: string }) {
+export function DocumentReader({
+  doc,
+  card,
+  pid,
+  continuous,
+}: {
+  doc: Document;
+  card: CardDetail;
+  pid: string;
+  continuous?: boolean;
+}) {
   const sections = useMemo(() => documentSections(doc.body).filter((x) => x.text), [doc.body]);
   const questions = card.questions.filter((q) => q.target === doc.name);
   const title = /^#\s+(.+)$/m.exec(doc.body)?.[1];
@@ -825,7 +839,7 @@ export function DocumentReader({ doc, card, pid }: { doc: Document; card: CardDe
                 <RichText text={x.text} />
               </div>
             ) : (
-              <SectionBody title={x.title} text={x.text} card={card} doc={doc} />
+              <SectionBody title={x.title} text={x.text} card={card} doc={doc} continuous={continuous} />
             )}
           </section>
         );
