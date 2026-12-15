@@ -108,18 +108,6 @@ export function StudioApp() {
   }, [route.name]);
 
   useEffect(() => {
-    if (
-      route.name === "projects" &&
-      projects.length === 1 &&
-      projects[0]?.initialized &&
-      !sessionStorage.getItem("orch-studio-seen")
-    ) {
-      sessionStorage.setItem("orch-studio-seen", "1");
-      navigate(href.home(projects[0].id), true);
-    }
-  }, [route.name, projects]);
-
-  useEffect(() => {
     if (locked) {
       /* recarrega health via query quando o servidor devolve 423 */
     }

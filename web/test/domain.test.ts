@@ -320,7 +320,7 @@ const frSummary = (over: Partial<ProjectSummary>) => ({ cards: 0, sprint: null, 
 test("project setup: the steps follow what each project already has", () => {
   const sprint = { id: "S1", day: 1, workingDays: 10 };
   const p = frProject("a");
-  assert.equal(projectSetupDone({ ...p, exists: false }, null), 0);
+  assert.equal(projectSetupDone({ ...p, exists: false }, null), null);
   assert.equal(projectSetupDone({ ...p, initialized: false }, null), 1);
   assert.equal(projectSetupDone({ ...p, git: false }, null), 1);
   assert.equal(projectSetupDone(p, frSummary({})), 2);

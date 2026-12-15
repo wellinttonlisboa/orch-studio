@@ -334,9 +334,17 @@ export function ProjectsPage() {
 
   const hasSide = !loading && projects.length > 0;
 
-  const onProjectAdded = (project: Project) => {
+  const onProjectAdded = async (project: Project) => {
     setHighlightId(project.id);
-    const done = projectSetupDone(project, summaries[project.id]) ?? 1;
+    let summary = summaries[project.id];
+    if (project.initialized && project.exists && summary === undefined) {
+      summary = (await studio.loadSummary(project.id)) ?? undefined;
+    }
+    const done = projectSetupDone(project, summary);
+    if (done === null) {
+      studio.toast("ok", "ui.home.project.added.only", undefined, { name: project.name });
+      return;
+    }
     const stepKey = ONBOARD_STEPS[done]?.titleKey ?? "ui.onboard.start.project.title";
     studio.toast("ok", "ui.home.project.added", undefined, {
       name: project.name,
@@ -728,15 +736,15 @@ function ProjectSetupActions({
   done: ProjectSetupDone;
   className?: string;
 }) {
-  const touch = cn("mobile-touch", className);
+  const touch = cn("max-lg:mobile-touch", className);
   const pid = project.id;
-  if (done === 1) return <StartButton project={project} className={cn(touch, "w-full md:w-auto")} />;
+  if (done === 1) return <StartButton project={project} className={cn(touch, "w-full lg:w-auto")} />;
   if (done === 2)
     return (
       <Button
         variant="primary"
         icon="flag"
-        className={cn(touch, "w-full md:w-auto")}
+        className={cn(touch, "w-full lg:w-auto")}
         onClick={() => navigate(href.sprints(pid))}
       >
         {t("ui.new.sprint")}
@@ -744,11 +752,17 @@ function ProjectSetupActions({
     );
   return (
     <div className="flex flex-wrap gap-2">
-      <Button variant="primary" icon="card" className={touch} onClick={() => navigate(href.newCard(pid))}>
+      <Button variant="primary" size={36} icon="card" className={touch} onClick={() => navigate(href.newCard(pid))}>
         {t("ui.new.card")}
       </Button>
       {project.initialized && (
-        <Button variant="neutral" iconRight="arrow" className={touch} onClick={() => navigate(href.home(pid))}>
+        <Button
+          variant="neutral"
+          size={36}
+          iconRight="arrow"
+          className={touch}
+          onClick={() => navigate(href.home(pid))}
+        >
           {t("ui.open.project")}
         </Button>
       )}
@@ -898,6 +912,7 @@ function ProjectCard({
   return (
     <article
       data-project-card={p.id}
+      data-setup={inSetup ? "1" : undefined}
       className={`home-card flex flex-col gap-3.5 overflow-hidden rounded-2xl border bg-panel px-5 py-[18px] pl-[22px] transition-[border-color,transform] ${
         target ? "cursor-pointer hover:-translate-y-px hover:border-[#4a5688]" : ""
       } ${borderClass}`}
@@ -992,9 +1007,7 @@ function ProjectCard({
             <div className="min-h-[44px]">
               <div className="mb-1.5 flex justify-between text-xs font-semibold tracking-wide text-faint uppercase">
                 <span>{t("ui.sprint.3", { id: s.sprint.id })}</span>
-                <span className="tabular-nums">
-                  dia {s.sprint.day} de {s.sprint.workingDays}
-                </span>
+                <span className="tabular-nums">{t("ui.day.of", { d: s.sprint.day, n: s.sprint.workingDays })}</span>
               </div>
               <ProgressBar
                 pct={(s.sprint.day / s.sprint.workingDays) * 100}
@@ -1174,12 +1187,11 @@ function ProjectListRow({
       </span>
       <span className="truncate text-[13px] text-text-2 tabular-nums">
         {ready && s?.sprint ? (
-          <>
-            {t("ui.sprint.3", { id: s.sprint.id })}{" "}
-            <span className="text-muted">
-              · dia {s.sprint.day}/{s.sprint.workingDays}
-            </span>
-          </>
+          t("ui.sprint.day.of.2", {
+            id: s.sprint.id,
+            d: s.sprint.day,
+            n: s.sprint.workingDays,
+          })
         ) : ready ? (
           <span className="text-muted">{t("ui.no.sprint.today")}</span>
         ) : (

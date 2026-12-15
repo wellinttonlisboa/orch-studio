@@ -93,8 +93,8 @@ export function projectSetupDone(
   p: { exists: boolean; git: boolean; initialized: boolean },
   s: ProjectSummary | undefined | null,
 ): ProjectSetupDone | null {
+  if (!p.exists) return null;
   if ((s?.cards ?? 0) > 0) return null;
-  if (!p.exists) return 0;
   if (!p.git || !p.initialized) return 1;
   return s?.sprint ? 3 : 2;
 }

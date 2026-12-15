@@ -4,9 +4,17 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-## 2.16.15
+## 2.16.23
 
-- Home: with at least one project, the main projects screen (KPIs, filters, list, side panel) always shows. First-run steps live inside each project card until that project has a card, instead of replacing the whole home. Adding a project stays on the list, scrolls to and highlights the new card, and shows a confirmation toast with the next step (the project board no longer opens automatically).
+- Home: with at least one project, the main projects screen (KPIs, filters, list, side panel) always shows. First-run steps live inside each project card until that project has a card, instead of replacing the whole home. Adding a project stays on the list, scrolls to and highlights the new card, and shows a confirmation toast with the correct next step (the project board no longer opens automatically, including the former single-project shortcut).
+
+## 2.16.17
+
+- Card steps (Prompts, Implementation): list + detail layout with a fixed list column (320px from 1440px, 280px from 1024px) and full-width detail; phone stacks list above detail. Prompt documents use a single panel with in-header metadata and continuous prose (up to 760px). Implementation run history uses a columnar activity table. CardJourney (Nova 2 strip) unchanged.
+
+## 2.16.12
+
+- New card dialog: 640px desktop width via Dialog `size`, Origin and Type segmented rows with container-query stacking, two-column Sprint/Severity for bugs, unified disabled field styling, footer hint and button layout, sheet spacing and blocked-banner "Needs you" label, and bottom scroll fade.
 
 ## 2.16.11
 
