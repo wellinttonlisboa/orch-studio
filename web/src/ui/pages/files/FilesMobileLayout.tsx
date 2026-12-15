@@ -3,6 +3,7 @@ import { cn } from "../../../shared/lib/cn.ts";
 import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { SwipeTabs } from "../../../shared/ui/primitives/swipe-tabs.tsx";
 import { languageOf, type FileContent, type FileTree, type Project, type TreeNode } from "../../../domain/project.ts";

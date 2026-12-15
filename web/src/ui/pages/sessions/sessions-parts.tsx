@@ -16,6 +16,7 @@ import { highlightLines, languageFor } from "../../code.ts";
 import { href, Link, navigate } from "../../router/index.ts";
 import { ancestors, Node } from "../files/files-tree.tsx";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import {
   codeLineClassName,
