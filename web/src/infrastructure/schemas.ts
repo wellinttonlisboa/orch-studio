@@ -980,6 +980,7 @@ export const terminal = z.object({
 export const terminals = z.object({ available: z.boolean().catch(true), terminals: list(terminal) });
 export const terminalRead = z.object({ data: text, next: count, running: z.boolean().catch(true) });
 export const journalRow = z.object({
+  id: text,
   ts: text,
   who: text,
   name: text,
@@ -987,6 +988,7 @@ export const journalRow = z.object({
   where: text,
   terminal: text,
   card: text,
+  cardTitle: text,
   result: text,
   seconds: z.number().nullable().catch(null),
   origin: text,
@@ -995,7 +997,17 @@ export const journalRow = z.object({
   projectName: text,
   detail: z.record(z.string(), z.unknown()).catch({}),
 });
-export const journal = z.object({ rows: list(journalRow) });
+export const journal = z.object({
+  rows: list(journalRow),
+  total: count,
+  offset: count,
+  limit: count,
+  nextOffset: z.number().nullable().catch(null),
+});
+export const journalOptions = z.object({
+  projects: list(z.object({ id: text, name: text, count })),
+  cards: list(z.object({ key: text, project: text, projectName: text, card: text, title: text, count })),
+});
 
 const liveItem = z.record(z.string(), z.unknown()).transform((v) => v as Record<string, unknown>);
 

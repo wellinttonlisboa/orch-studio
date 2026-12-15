@@ -62,17 +62,6 @@ export function journalBackClassName(className?: string) {
   );
 }
 
-/** Filter `<select>` in the journal toolbar. */
-export function journalFilterSelectClassName(className?: string) {
-  return cn(
-    "relative inline-flex h-8 items-center rounded-[10px] border border-line-2 bg-panel-2 transition-[border-color,background] duration-150",
-    "hover:border-[#3a4468] hover:bg-[#121a33]",
-    "[&_select]:h-full [&_select]:appearance-none [&_select]:border-0 [&_select]:bg-transparent [&_select]:py-0 [&_select]:pl-3 [&_select]:pr-8 [&_select]:text-[12.5px]",
-    "[&_svg]:pointer-events-none [&_svg]:absolute [&_svg]:right-2",
-    className,
-  );
-}
-
 export function journalTermChipClassName(className?: string) {
   return cn(
     "inline-flex items-center gap-1.5 font-mono text-xs",
@@ -85,12 +74,42 @@ export function journalBodyClassName(className?: string) {
   return cn("flex min-h-0 flex-1", className);
 }
 
+/** The filter panel at the left of the journal: search, projects, cards and who, then "Clear filters". */
+export function journalPanelClassName(className?: string) {
+  return cn("flex w-[280px] shrink-0 flex-col gap-4 overflow-y-auto border-r border-line p-4", className);
+}
+
+export function journalPanelFieldClassName(className?: string) {
+  return cn(
+    "flex flex-col gap-2 [&>span:first-child]:text-xs [&>span:first-child]:font-semibold [&>span:first-child]:text-muted",
+    className,
+  );
+}
+
+export function journalSearchClassName(className?: string) {
+  return cn(
+    "flex h-9 items-center gap-2 rounded-[10px] border border-line-2 bg-bg px-3 text-muted focus-within:border-[#6c57ff]",
+    "[&_input]:h-full [&_input]:min-w-0 [&_input]:flex-1 [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-[13px] [&_input]:text-text [&_input]:outline-none placeholder:[&_input]:text-faint",
+    className,
+  );
+}
+
+export function journalMainClassName(className?: string) {
+  return cn("flex min-h-0 min-w-0 flex-1 flex-col", className);
+}
+
+/** The active filters, removable, and "Clear filters" at the end. */
+export function journalChipsClassName(className?: string) {
+  return cn("flex flex-wrap items-center gap-2 border-b border-line px-4 py-2", className);
+}
+
+/** The rows scroll under a sticky header; the bottom padding keeps the last row clear of the footer. */
 export function journalTableClassName(className?: string) {
-  return cn("min-h-0 min-w-0 flex-1 overflow-auto", className);
+  return cn("min-h-0 min-w-0 flex-1 overflow-auto pb-4 [scroll-padding-bottom:16px]", className);
 }
 
 const JOURNAL_ROW_GRID =
-  "grid grid-cols-[90px_190px_minmax(0,1fr)_140px_90px_160px] items-center gap-3 border-b border-line px-4 py-2.5 text-[12.5px]";
+  "grid grid-cols-[84px_180px_minmax(0,1fr)_120px_180px_150px] items-center gap-3 border-b border-line px-4 py-2.5 text-[12.5px]";
 
 export function journalRowHeadClassName(className?: string) {
   return cn(JOURNAL_ROW_GRID, "sticky top-0 z-[1] bg-[#0a0e1e] py-2.5 text-xs text-faint", className);
@@ -113,17 +132,21 @@ export function journalWhoClassName(who: string, className?: string) {
   );
 }
 
+/** The result as a filled badge by meaning: green done, red failed, neutral sent; dark text. */
 export function journalResultClassName(result: string, className?: string) {
   return cn(
-    "self-start rounded-full border border-line-2 px-2 py-px text-xs text-muted",
-    result === "ok" && "border-[#4ade8066] text-ok",
-    result === "failed" && "border-[#f8717166] text-[#f87171]",
+    "inline-flex h-[22px] items-center self-start rounded-md px-2 text-xs font-bold text-bg",
+    result === "ok" ? "bg-ok" : result === "failed" ? "bg-bad" : "bg-[#c5cbe0]",
     className,
   );
 }
 
+/** The footer under the rows, outside the scroll: "Showing 1–100 of 1284 rows" and "Load more". */
 export function journalFootClassName(className?: string) {
-  return cn("border-t border-line px-4 py-2 text-xs", className);
+  return cn(
+    "flex min-h-11 shrink-0 items-center gap-3 border-t border-line bg-bg px-4 py-1 text-xs text-faint",
+    className,
+  );
 }
 
 export function journalDetailClassName(className?: string) {

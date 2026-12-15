@@ -94,6 +94,52 @@ const CommandPaletteItem = z
   })
   .passthrough();
 const CommandPaletteResponse = z.object({ items: z.array(CommandPaletteItem) }).passthrough();
+const JournalRowOut = z
+  .object({
+    id: z.string(),
+    ts: z.string(),
+    who: z.enum(["developer", "agent"]),
+    name: z.string(),
+    command: z.string(),
+    where: z.string(),
+    terminal: z.string(),
+    card: z.string(),
+    cardTitle: z.string().optional().default(""),
+    result: z.string(),
+    seconds: z.union([z.number(), z.null()]).optional(),
+    cost: z.union([z.number(), z.null()]).optional(),
+    origin: z.string(),
+    project: z.string(),
+    projectName: z.string(),
+    detail: z.object({}).partial().passthrough().optional(),
+  })
+  .passthrough();
+const JournalPageOut = z
+  .object({
+    rows: z.array(JournalRowOut),
+    total: z.number().int(),
+    offset: z.number().int(),
+    limit: z.number().int(),
+    nextOffset: z.union([z.number(), z.null()]).optional(),
+  })
+  .passthrough();
+const JournalProjectOption = z.object({ id: z.string(), name: z.string(), count: z.number().int() }).passthrough();
+const JournalCardOption = z
+  .object({
+    key: z.string(),
+    project: z.string(),
+    projectName: z.string(),
+    card: z.string(),
+    title: z.string(),
+    count: z.number().int(),
+  })
+  .passthrough();
+const JournalOptionsOut = z
+  .object({
+    projects: z.array(JournalProjectOption),
+    cards: z.array(JournalCardOption),
+  })
+  .passthrough();
 const LocateCandidate = z
   .object({
     path: z.string(),
@@ -201,6 +247,11 @@ export const schemas = {
   HTTPValidationError,
   CommandPaletteItem,
   CommandPaletteResponse,
+  JournalRowOut,
+  JournalPageOut,
+  JournalProjectOption,
+  JournalCardOption,
+  JournalOptionsOut,
   LocateCandidate,
   LocateResponse,
   RelocateBody,
@@ -594,6 +645,99 @@ const endpoints = makeApi([
     alias: "api_session_api_session_get",
     requestFormat: "json",
     response: SessionOut,
+  },
+  {
+    method: "get",
+    path: "/api/terminals/journal",
+    alias: "api_terminal_journal_api_terminals_journal_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "project",
+        type: "Query",
+        schema: z.array(z.string()).optional().default([]),
+      },
+      {
+        name: "card",
+        type: "Query",
+        schema: z.array(z.string()).optional().default([]),
+      },
+      {
+        name: "actor",
+        type: "Query",
+        schema: z
+          .array(z.enum(["developer", "agent"]))
+          .optional()
+          .default([]),
+      },
+      {
+        name: "terminal",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "q",
+        type: "Query",
+        schema: z.string().max(200).optional().default(""),
+      },
+      {
+        name: "sort",
+        type: "Query",
+        schema: z.enum(["recent", "oldest", "duration", "cost"]).optional().default("recent"),
+      },
+      {
+        name: "limit",
+        type: "Query",
+        schema: z.number().int().gte(1).lte(200).optional().default(100),
+      },
+      {
+        name: "offset",
+        type: "Query",
+        schema: z.number().int().gte(0).optional().default(0),
+      },
+    ],
+    response: JournalPageOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/terminals/journal/options",
+    alias: "api_terminal_journal_options_api_terminals_journal_options_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "project",
+        type: "Query",
+        schema: z.array(z.string()).optional().default([]),
+      },
+      {
+        name: "actor",
+        type: "Query",
+        schema: z
+          .array(z.enum(["developer", "agent"]))
+          .optional()
+          .default([]),
+      },
+      {
+        name: "q",
+        type: "Query",
+        schema: z.string().max(200).optional().default(""),
+      },
+    ],
+    response: JournalOptionsOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
   },
 ]);
 

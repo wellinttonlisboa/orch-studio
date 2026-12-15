@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from .server import Studio
 
 
-def dispatch_get(studio: Studio, path: str, query: dict[str, str]) -> Any:
+def dispatch_get(studio: Studio, path: str, query: dict[str, str | list[str]]) -> Any:
     return studio.get(path, query)
 
 

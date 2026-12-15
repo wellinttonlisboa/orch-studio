@@ -18,6 +18,7 @@ import {
 } from "./device-pairing-schemas.ts";
 import { okPushSchema, pushPreferencesSchema, vapidPublicSchema } from "./push-schemas.ts";
 import type { KnowledgeAction } from "../domain/knowledge.ts";
+import { journalOptionsSearch, journalSearch, type JournalQuery } from "../domain/terminal.ts";
 
 const DEVICE_PAIRED_KEY = "orch-device-paired";
 
@@ -289,12 +290,12 @@ export class HttpStudioApi implements StudioApi {
   async terminalDo(id: string, action: "input" | "resize" | "interrupt" | "close", body: Record<string, unknown> = {}) {
     await this.request("POST", `/api/terminals/${id}/${action}`, null, body);
   }
-  journal(project?: string | null) {
-    return this.request(
-      "GET",
-      `/api/terminals/journal${project ? `?project=${encodeURIComponent(project)}` : ""}`,
-      schema.journal,
-    );
+  journal(query: JournalQuery) {
+    return this.request("GET", `/api/terminals/journal?${journalSearch(query)}`, schema.journal);
+  }
+  journalOptions(projects: string[]) {
+    const search = journalOptionsSearch(projects);
+    return this.request("GET", `/api/terminals/journal/options${search ? `?${search}` : ""}`, schema.journalOptions);
   }
   summary(pid: string) {
     return this.request("GET", `${this.p(pid)}/summary`, schema.projectSummary);

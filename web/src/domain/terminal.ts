@@ -14,7 +14,13 @@ export interface TerminalInfo {
   running: boolean;
   exit: number | null;
 }
+export type JournalActor = "developer" | "agent";
+export type JournalSort = "recent" | "oldest" | "duration" | "cost";
+export const JOURNAL_SORTS: JournalSort[] = ["recent", "oldest", "duration", "cost"];
+export const JOURNAL_PAGE_SIZE = 100;
+
 export interface JournalRow {
+  id: string;
   ts: string;
   who: string;
   name: string;
@@ -22,13 +28,88 @@ export interface JournalRow {
   where: string;
   terminal: string;
   card: string;
+  cardTitle: string;
   result: string;
   seconds: number | null;
   origin: string;
   cost?: number | null;
+  /** Project id; empty for the home folder. */
   project: string;
   projectName: string;
   detail?: Record<string, unknown>;
+}
+
+/** One page of the journal: the server filters, searches, sorts and counts. */
+export interface JournalPage {
+  rows: JournalRow[];
+  total: number;
+  offset: number;
+  limit: number;
+  nextOffset: number | null;
+}
+
+/** What the journal asks the server for. Projects hold ids ("" = the home folder); cards hold "<project>/<card>". */
+export interface JournalQuery {
+  projects: string[];
+  cards: string[];
+  actor: JournalActor | null;
+  terminal: string | null;
+  q: string;
+  sort: JournalSort;
+  offset: number;
+  limit: number;
+}
+
+export interface JournalProjectOption {
+  id: string;
+  name: string;
+  count: number;
+}
+
+export interface JournalCardOption {
+  key: string;
+  project: string;
+  projectName: string;
+  card: string;
+  title: string;
+  count: number;
+}
+
+export interface JournalOptions {
+  projects: JournalProjectOption[];
+  cards: JournalCardOption[];
+}
+
+/** The query string of a journal page: repeated keys for the filters that take several values. */
+export function journalSearch(q: JournalQuery): string {
+  const params = new URLSearchParams();
+  for (const p of q.projects) params.append("project", p);
+  for (const c of q.cards) params.append("card", c);
+  if (q.actor) params.append("actor", q.actor);
+  if (q.terminal) params.append("terminal", q.terminal);
+  if (q.q.trim()) params.append("q", q.q.trim());
+  params.append("sort", q.sort);
+  params.append("limit", String(q.limit));
+  params.append("offset", String(q.offset));
+  return params.toString();
+}
+
+/** The query string of the filter options: the cards of the chosen projects. */
+export function journalOptionsSearch(projects: string[]): string {
+  const params = new URLSearchParams();
+  for (const p of projects) params.append("project", p);
+  return params.toString();
+}
+
+/** How many filters are on (the terminal chip and the sort are not filters). */
+export function activeJournalFilters(q: Pick<JournalQuery, "projects" | "cards" | "actor" | "q">): number {
+  return q.projects.length + q.cards.length + (q.actor ? 1 : 0) + (q.q.trim() ? 1 : 0);
+}
+
+/** The selected cards that still belong to the chosen projects (all of them with no project chosen). */
+export function cardsInProjects(cards: string[], projects: string[]): string[] {
+  if (!projects.length) return cards;
+  return cards.filter((key) => projects.includes(key.slice(0, key.lastIndexOf("/"))));
 }
 
 export interface Style {

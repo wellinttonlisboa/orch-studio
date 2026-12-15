@@ -4,6 +4,14 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.0
+
+- Terminals > Journal has a filter panel at the left: search by command, Projects and Cards as searchable multi-select lists with the recent picks first (the cards grouped by project and limited to the chosen projects), and Who (All, Developers, Agents). Each active filter shows as a removable chip, and a "Clear filters" button with the number of filters on shows at the end of the chips and at the bottom of the panel.
+- The sort is a menu at the right of the toolbar: newest, oldest, longest or highest cost.
+- The server filters, searches, sorts, counts and pages the journal in SQL (new journal_entries table, migration 012): GET /api/terminals/journal takes repeated project, card and actor filters, terminal, q, sort, limit and offset and returns the rows with the total; GET /api/terminals/journal/options lists the projects and cards that have rows, with card titles and counts. The 500-row cap and the filtering in the browser are gone; the terminal commands moved from terminal_commands to journal_entries.
+- The table keeps its header in view, the last row is no longer cut by the footer, the footer shows "Showing 1–100 of N rows" with "Load more", and the result is a filled badge (green done, red failed, neutral sent). The first page refreshes every 5 s; after "Load more" the refresh pauses until a filter or the sort changes.
+- New shared components: MultiCombobox (searchable multi-select with a virtualized list and keyboard navigation), ClearFiltersButton, FilterChip and SortMenu; Count can be filled.
+
 ## 2.15.18
 
 - The update screens follow the approved design. The rail popover and the About dialog show the same panel: a title with a close button, a filled state badge (new, changes, up to date, checking, error), the version in normal text, the last check, the automatic check twice a day, and the origin with a shortened path and a copy button. "Check now" is a neutral outline button and "Update" is the primary one when something new is there.
@@ -12,11 +20,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 - Clicking Update in the About dialog no longer loses the update dialog: it opens from one place for every entry point.
 - The old update banner and its unused texts and styles were removed, and the status bar update button uses the status blue.
 
+
 ## 2.15.17
 
 - One shared Banner for every inline notice: neutral panel surface and border, radius 10, a 3px left stripe coloured by meaning (amber needs you, red error, blue status, green done, neutral otherwise), a DsIcon and actions on the right. The card and review action bar, the Sprints, Live, New card, Settings, command palette, kanban, pairing, mobile connection, PWA update and mobile read-only notices now use it, and the old ActionBar and per-screen notice styles are gone.
 - The card and review action bar sits on the panel surface as a rounded banner instead of a near-black strip, and its icon is 20px.
 - When a card needs you at another step, the button that opens that step is amber, like every needs-you action.
+
 
 ## 2.15.16
 
@@ -26,10 +36,12 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 - The shared empty state is a compact strip with a solid border and a 10px radius instead of a large dashed box (the full-pane centered option is kept).
 - New shared list-page parts: page actions right-aligned in the page head, the list toolbar, the list summary row, the view menu, and count badges that fill by meaning (blue, amber, red, green; outline only at zero).
 
+
 ## 2.15.15
 
 - Settings > Notifications on the computer lists the paired devices with their push status ("Push on" or "Push off"), a summary of how many receive alerts, and an "Open Devices" button that goes to Settings > Devices. With no paired device it shows a compact empty state with a way to pair.
 - GET /api/devices returns pushEnabled for each device: push alerts are on and the device has a push subscription.
+
 
 ## 2.15.14
 

@@ -7,8 +7,9 @@ import json
 import re
 import time
 from http import HTTPStatus
+from typing import Annotated, Literal
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -23,6 +24,8 @@ from .schemas_api import (
     CommandPaletteResponse,
     DeviceRevokeBody,
     DevicesListOut,
+    JournalOptionsOut,
+    JournalPageOut,
     LiveFeedOut,
     LocateResponse,
     NotificationsReadBody,
@@ -158,6 +161,32 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_command_palette(request: Request):
         q = {k: request.query_params.get(k, "") for k in ("q", "pid")}
         status, data = await off_loop(lambda: dispatch_get(studio, "/api/command-palette", q))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/terminals/journal", response_model=JournalPageOut, tags=["terminals"])
+    async def api_terminal_journal(
+        project: Annotated[list[str], Query(description="Project ids (repeat); empty value = the home folder")] = [],  # noqa: B006
+        card: Annotated[list[str], Query(description="Cards as <project>/<card> (repeat)")] = [],  # noqa: B006
+        actor: Annotated[list[Literal["developer", "agent"]], Query(description="Who ran it (repeat)")] = [],  # noqa: B006
+        terminal: Annotated[str, Query(description="Only the commands of this terminal")] = "",
+        q: Annotated[str, Query(max_length=200, description="Text in the command")] = "",
+        sort: Literal["recent", "oldest", "duration", "cost"] = "recent",
+        limit: Annotated[int, Query(ge=1, le=200)] = 100,
+        offset: Annotated[int, Query(ge=0)] = 0,
+    ):
+        query = {"project": project, "card": card, "actor": list(actor), "terminal": terminal, "q": q, "sort": sort}
+        query |= {"limit": str(limit), "offset": str(offset)}
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/terminals/journal", query))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/terminals/journal/options", response_model=JournalOptionsOut, tags=["terminals"])
+    async def api_terminal_journal_options(
+        project: Annotated[list[str], Query(description="Projects whose cards to list (repeat); none = all")] = [],  # noqa: B006
+        actor: Annotated[list[Literal["developer", "agent"]], Query(description="Who ran it (repeat)")] = [],  # noqa: B006
+        q: Annotated[str, Query(max_length=200, description="Text in the command")] = "",
+    ):
+        query = {"project": project, "actor": list(actor), "q": q}
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/terminals/journal/options", query))
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/locate", response_model=LocateResponse, tags=["projects"])

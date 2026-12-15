@@ -4,7 +4,7 @@ rebuilt with the index (.orch/orch.db) and is kept as written, ready to be synch
 - health_runs / health_checks: every orch doctor run, for this machine and for each repository, what failed and what
   was fixed, how and by whom. The latest run of each scope decides whether orch runs (application/use_cases/health.py).
 - profiles: the developer's avatar (name and e-mail come from git and are only copied here, with the date).
-- terminal_commands: what the developer sent with Enter in a terminal of Orch Studio (the journal of the terminals).
+- journal_entries / journal_cards / journal_sync: the journal of the terminals (infrastructure/terminal_journal.py).
 - open_projects: folders opened in Orch Studio (during F2 also mirrored in projects.json when sync is on).
 """
 
@@ -121,35 +121,6 @@ class LocalDatabase:
                 "INSERT OR REPLACE INTO profiles VALUES (?,?,?,?,?,?)",
                 (user, name, email, avatar, avatar_type, updated),
             )
-
-    # ------------------------------------------------------------ terminals
-    def save_command(self, row: dict) -> None:
-        with self._connect() as con:
-            con.execute(
-                "INSERT INTO terminal_commands (ts, root, terminal, cwd, card, user_id, name, command) "
-                "VALUES (?,?,?,?,?,?,?,?)",
-                (
-                    row["ts"],
-                    row["root"],
-                    row["terminal"],
-                    row["cwd"],
-                    row.get("card", ""),
-                    row.get("user", ""),
-                    row.get("name", ""),
-                    row["command"][:2000],
-                ),
-            )
-
-    def commands(self, root: str, limit: int = 300) -> list[dict]:
-        if not self.path.exists():
-            return []
-        with self._connect() as con:
-            return [
-                dict(r)
-                for r in con.execute(
-                    "SELECT * FROM terminal_commands WHERE root=? ORDER BY ts DESC, id DESC LIMIT ?", (root, limit)
-                )
-            ]
 
     # ------------------------------------------------------------ open projects
     def open_project_count(self) -> int:

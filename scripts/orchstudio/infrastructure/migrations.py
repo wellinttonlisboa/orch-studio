@@ -235,6 +235,48 @@ def _migrate_utc_local_db(con: sqlite3.Connection) -> None:
             continue
 
 
+def _move_terminal_commands(con: sqlite3.Connection) -> None:
+    """Version 12: the terminal commands move to journal_entries, with the project id instead of the folder path."""
+    tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if "terminal_commands" not in tables:
+        return
+    by_path: dict[str, str] = {}
+    if "open_projects" in tables:
+        for row in con.execute("SELECT id, path FROM open_projects ORDER BY removed_at IS NULL, opened_at"):
+            for path in {str(row[1]), _resolved(str(row[1]))}:
+                by_path[path] = str(row[0])
+    for row in con.execute(
+        "SELECT id, ts, root, terminal, cwd, card, user_id, name, command FROM terminal_commands"
+    ).fetchall():
+        root = str(row[2] or "")
+        project = "" if not root else by_path.get(root) or by_path.get(_resolved(root))
+        if project is None:  # a folder no longer opened in the studio: its rows never showed
+            continue
+        con.execute(
+            "INSERT INTO journal_entries (source, source_key, ts, project, card, actor, name, user_id, command, cwd, "
+            "terminal, result, origin) VALUES ('terminal', ?, ?, ?, ?, 'developer', ?, ?, ?, ?, ?, 'sent', 'terminal')",
+            (
+                f"terminal:v12-{row[0]}",
+                str(row[1] or ""),
+                project,
+                str(row[5] or ""),
+                str(row[7] or ""),
+                str(row[6] or ""),
+                str(row[8] or ""),
+                str(row[4] or ""),
+                str(row[3] or ""),
+            ),
+        )
+    con.execute("DROP TABLE terminal_commands")
+
+
+def _resolved(path: str) -> str:
+    try:
+        return str(Path(path).resolve())
+    except (OSError, RuntimeError):
+        return path
+
+
 def _profile_fallback(con: sqlite3.Connection) -> tuple[str, str]:
     row = con.execute(
         "SELECT email, name FROM profiles WHERE trim(coalesce(email, '')) <> '' ORDER BY updated DESC LIMIT 1"
@@ -307,6 +349,8 @@ def run_migrations(db_path: Path) -> list[int]:
                     _import_machine_settings(con, home)
                 if version == 7:
                     _migrate_utc_local_db(con)
+                if version == 12:
+                    _move_terminal_commands(con)
                 con.execute(
                     "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
                     (version, now),

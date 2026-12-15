@@ -35,7 +35,10 @@ const termB = term("b", "npm test");
 
 const server = setupServer(
   http.get("/api/projects", () => HttpResponse.json([])),
-  http.get("/api/terminals/journal", () => HttpResponse.json({ rows: [] })),
+  http.get("/api/terminals/journal/options", () => HttpResponse.json({ projects: [], cards: [] })),
+  http.get("/api/terminals/journal", () =>
+    HttpResponse.json({ rows: [], total: 0, offset: 0, limit: 100, nextOffset: null }),
+  ),
 );
 
 beforeAll(() => {

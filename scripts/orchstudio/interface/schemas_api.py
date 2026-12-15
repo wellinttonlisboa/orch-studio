@@ -221,3 +221,50 @@ class PushPreferencesBody(BaseModel):
     notifyYou: bool | None = None
     notifyBad: bool | None = None
     notifyOk: bool | None = None
+
+
+class JournalRowOut(BaseModel):
+    id: str
+    ts: str
+    who: Literal["developer", "agent"]
+    name: str
+    command: str
+    where: str
+    terminal: str
+    card: str
+    cardTitle: str = ""
+    result: str
+    seconds: float | None = None
+    cost: float | None = None
+    origin: str
+    project: str = Field(description="Project id; empty for the home folder")
+    projectName: str
+    detail: dict[str, Any] = Field(default_factory=dict)
+
+
+class JournalPageOut(BaseModel):
+    rows: list[JournalRowOut]
+    total: int = Field(description="Rows the filters keep, over every page")
+    offset: int
+    limit: int
+    nextOffset: int | None = Field(default=None, description="Offset of the next page; null on the last page")
+
+
+class JournalProjectOption(BaseModel):
+    id: str = Field(description="Project id; empty for the home folder")
+    name: str
+    count: int
+
+
+class JournalCardOption(BaseModel):
+    key: str = Field(description="Value of the card filter: <project>/<card>")
+    project: str
+    projectName: str
+    card: str
+    title: str
+    count: int
+
+
+class JournalOptionsOut(BaseModel):
+    projects: list[JournalProjectOption]
+    cards: list[JournalCardOption]
