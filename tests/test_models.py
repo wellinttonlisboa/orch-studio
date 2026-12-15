@@ -73,6 +73,17 @@ class ModelsCommandTest(FakeAgentCase):
     def step(self, view, skill):
         return next(s for s in view["steps"] if s["skill"] == skill)
 
+    def test_mine_fixed_applies_to_every_step_even_after_custom_per_step_choices(self):
+        r = self.repo
+        r.orch("models", "set", "--skill", "review", "--model", "fable")
+        self.assertEqual(self.view()["mine"]["mode"], "custom")
+        r.orch("models", "set", "--fixed", "sonnet")
+        view = self.view()
+        self.assertEqual((view["mine"]["mode"], view["mine"]["fixed"]), ("fixed", "sonnet"))
+        for skill in ("review", "plan", "specify"):
+            row = self.step(view, skill)
+            self.assertEqual((row["effective"], row["rule"]), ("sonnet", "mine:fixed"), skill)
+
     def test_mine_stays_on_this_machine_and_the_team_goes_to_git(self):
         r = self.repo
         r.orch("models", "set", "--skill", "review", "--model", "fable")  # choosing a step is choosing step by step

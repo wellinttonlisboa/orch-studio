@@ -4,6 +4,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.9
+
+- Settings, Models: the section scrolls inside the dialog again so every step and the availability footer can be reached on desktop, tablet and phone.
+- Settings, Models: in Fixed mode, every step row shows the model chosen in "Model for everything" (the backend already applied it at run time; the table was still showing the suggested model).
+
 ## 2.16.8
 
 - The macOS app shows the approved startup splash (icon in a progress ring, status line and five dots on #070a16) while `orch serve` is starting, then hands off to the WKWebView when the web splash appears or the studio is ready, without an empty window or a double splash.

@@ -8,6 +8,8 @@ import {
   label,
   layer,
   own,
+  stepRowModel,
+  stepSelectValue,
   type Mode,
   type ModelSettings,
   type Scope,
@@ -190,9 +192,9 @@ function ModelsBody({
         />
         {local.steps.map((step) => {
           const stepLabel = STEP_LABEL[step.skill as StepKey] ?? step.skill;
-          const chosen = own(step, scope) || step.auto;
-          const cost = models.find((m) => m.name === (chosen === "auto" ? step.auto : chosen))?.cost ?? 2;
-          const pct = firstTime(step.stats[chosen === "auto" ? step.auto : chosen]) || "—";
+          const rowModel = stepRowModel(local, scope, step);
+          const cost = models.find((m) => m.name === rowModel)?.cost ?? 2;
+          const pct = firstTime(step.stats[rowModel]) || "—";
           return (
             <DataTableRow key={step.skill} className={TABLE_COLS}>
               <span className="min-w-0 truncate">
@@ -201,7 +203,7 @@ function ModelsBody({
               </span>
               <select
                 className="ds-field-dark h-9 rounded-[10px] border px-2 text-[12.5px] outline-none max-md:h-11"
-                value={own(step, scope) || "auto"}
+                value={stepSelectValue(local, scope, step)}
                 disabled={mode !== "custom"}
                 aria-label={t("ui.model.for", { skill: step.skill })}
                 onChange={(e) => void change({ skill: step.skill, model: e.target.value })}
