@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { PairedDevice } from "../../../application/ports.ts";
 import { devicesQueryOptions } from "../../../infrastructure/query/devices.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Badge } from "../../../shared/ui/ds/badge.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
@@ -79,12 +80,9 @@ export function SettingsDesktopPush() {
       )}
 
       {q.isError && (
-        <div
-          role="alert"
-          className="rounded-[10px] border border-bad-ink/30 bg-bad-ink/10 px-3 py-2.5 text-[13px] text-text"
-        >
+        <Banner tone="bad" icon="alert">
           {t("ui.devices.load_error")}
-        </div>
+        </Banner>
       )}
 
       {!q.isLoading && !q.isError && devices.length > 0 && (

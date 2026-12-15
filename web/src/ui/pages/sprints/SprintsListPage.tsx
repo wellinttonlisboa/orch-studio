@@ -136,12 +136,9 @@ export function SprintsListPage({ project }: { project: Project | null }) {
             icon="calendar"
             sub={t("ui.new.cards.need.one.create.the")}
             actions={
-              <>
-                {" "}
-                <Button variant="you" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
-                  {t("ui.create.next")}
-                </Button>
-              </>
+              <Button variant="you" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
+                {t("ui.create.next")}
+              </Button>
             }
           >
             {t("ui.no.sprint.covers.today")}

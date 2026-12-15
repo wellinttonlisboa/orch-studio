@@ -238,12 +238,9 @@ export function SprintsListMobileLayout(props: SprintsListMobileLayoutProps) {
           icon="calendar"
           sub={t("ui.new.cards.need.one.create.the")}
           actions={
-            <>
-              {" "}
-              <Button variant="you" size={36} className="mobile-touch" icon="plus" onClick={props.onNewSprint}>
-                {t("ui.create.next")}
-              </Button>
-            </>
+            <Button variant="you" size={36} className="mobile-touch" icon="plus" onClick={props.onNewSprint}>
+              {t("ui.create.next")}
+            </Button>
           }
         >
           {t("ui.no.sprint.covers.today")}
