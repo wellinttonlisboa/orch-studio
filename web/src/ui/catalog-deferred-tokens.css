@@ -1,0 +1,11 @@
+/* Approved catalog tone-surface values for later migration. Not registered as @theme --color-* so Tailwind
+   does not emit bg-you-bg, border-you-line, text-error, etc. on screens that still rely on pre-migration fallbacks. */
+:root {
+  --catalog-you-bg: #13110c;
+  --catalog-you-line: #3a2f18;
+  --catalog-agent-bg: #0f1522;
+  --catalog-ok-bg: #0f1f17;
+  --catalog-bad-bg: #160d0e;
+  --catalog-bad-line: #3b1d1d;
+  --catalog-error-ink: #fca5a5;
+}

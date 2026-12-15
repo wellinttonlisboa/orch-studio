@@ -1,4 +1,4 @@
-/* Semantic CSS variables for var(--*) call sites. Hex lives only in styles.css @theme. */
+/* Semantic CSS variables for var(--*) call sites. Palette hex lives in styles.css @theme; tone surfaces stay here until migration. */
 :root {
   --bg: var(--color-bg);
   --rail: var(--color-rail);
@@ -13,17 +13,17 @@
   --faint: var(--color-meta);
   --you: var(--color-needs-you-strong);
   --you-ink: var(--color-needs-you);
-  --you-bg: var(--color-you-bg);
-  --you-line: var(--color-you-line);
+  --you-bg: #13110c;
+  --you-line: #3a2f18;
   --agent: var(--color-agent);
-  --agent-bg: var(--color-agent-bg);
+  --agent-bg: #0f1522;
   --ok: var(--color-ok);
   --ok-ink: var(--color-done);
-  --ok-bg: var(--color-ok-bg);
+  --ok-bg: #0f1f17;
   --bad: var(--color-bad);
-  --bad-ink: var(--color-error);
-  --bad-bg: var(--color-bad-bg);
-  --bad-line: var(--color-bad-line);
+  --bad-ink: var(--color-bad-ink);
+  --bad-bg: #160d0e;
+  --bad-line: #3b1d1d;
   --adr: var(--color-avatar-ink);
   --violet: var(--color-primary-from);
   --violet-2: var(--color-primary-to);

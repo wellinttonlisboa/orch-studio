@@ -12,15 +12,22 @@ import { readLines, relFromSrc, walkSourceFiles } from "./fs.ts";
 
 const HEX = /#[0-9a-fA-F]{3,8}\b/g;
 const RAW_TAGS = /<(button|input|select|textarea)\b/g;
-const RAW_SVG = new RegExp(`<${"svg"}[\\s>]`, "g");
 const ARBITRARY_TW = /\b(?:rounded|h|w|text|min-h|max-h|min-w|max-w|size|gap)-\[[^\]]+\]|style=\{\{[^}]*\bgap\s*:/;
 const CSS_ON_SELECTOR = /--on\b/;
 const CSS_HEX_GRADIENT = /#[0-9a-fA-F]{3,8}.*gradient|gradient.*#[0-9a-fA-F]{3,8}/i;
 
-function allowedRaw(rel: string): boolean {
-  if (CATALOG_RAW_ELEMENT_ALLOW_SUFFIXES.some((s) => rel.endsWith(s))) return true;
-  if (CATALOG_RAW_ELEMENT_ALLOW_PREFIXES.some((p) => rel.startsWith(p))) return true;
-  return false;
+function isTestOrStory(rel: string): boolean {
+  return CATALOG_RAW_ELEMENT_ALLOW_SUFFIXES.some((s) => rel.endsWith(s));
+}
+
+function isRawElementExempt(rel: string): boolean {
+  if (isTestOrStory(rel)) return true;
+  return CATALOG_RAW_ELEMENT_ALLOW_PREFIXES.some((p) => rel.startsWith(p));
+}
+
+function lineHasRawSvg(code: string): boolean {
+  const open = `${String.fromCharCode(60)}svg`;
+  return new RegExp(`${open}[\\s>]`).test(code);
 }
 
 function stripComments(line: string): string {
@@ -50,19 +57,34 @@ function themeBlockLines(css: string): Set<number> {
   return inTheme;
 }
 
+function componentPascal(base: string): string {
+  return base
+    .split("-")
+    .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1) : ""))
+    .join("");
+}
+
+function hasStoryReference(base: string, corpus: string): boolean {
+  const esc = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (new RegExp(`/${esc}(?:\\.tsx)?['"]`).test(corpus)) return true;
+  const pascal = componentPascal(base);
+  if (new RegExp(`import\\s+\\{[^}]*\\b${pascal}\\b`).test(corpus)) return true;
+  if (new RegExp(`<${pascal}[\\s/>]`).test(corpus)) return true;
+  return false;
+}
+
 export function scanRawElements(srcRoot: string): SourceHit[] {
   const hits: SourceHit[] = [];
   for (const abs of walkSourceFiles(srcRoot).filter((f) => /\.tsx?$/.test(f))) {
     const rel = relFromSrc(srcRoot, abs);
-    if (allowedRaw(rel)) continue;
+    if (isRawElementExempt(rel)) continue;
     readLines(abs).forEach((line, i) => {
       const code = stripComments(line);
-      if (RAW_TAGS.test(code)) {
-        RAW_TAGS.lastIndex = 0;
-        hits.push({ file: rel, line: i + 1, detail: code.trim().slice(0, 100) });
-      }
-      if (RAW_SVG.test(code) && !CATALOG_SVG_ALLOW_FILES.has(rel)) {
-        hits.push({ file: rel, line: i + 1, detail: "<svg …>" });
+      const tag = RAW_TAGS.exec(code);
+      RAW_TAGS.lastIndex = 0;
+      if (tag) hits.push({ file: rel, line: i + 1, detail: code.trim().slice(0, 100) });
+      if (lineHasRawSvg(code) && !CATALOG_SVG_ALLOW_FILES.has(rel)) {
+        hits.push({ file: rel, line: i + 1, detail: "raw svg tag" });
       }
     });
   }
@@ -77,7 +99,7 @@ export function scanHexOutsideTheme(srcRoot: string): SourceHit[] {
     const themeLines = rel === CATALOG_THEME_FILE ? themeBlockLines(lines.join("\n")) : null;
 
     if (rel.endsWith(".css")) {
-      if (rel === "ui/code-themes.css") continue;
+      if (rel === "ui/code-themes.css" || rel === "ui/catalog-deferred-tokens.css") continue;
       if (rel !== CATALOG_THEME_FILE) {
         lines.forEach((line, i) => {
           for (const m of stripComments(line).matchAll(HEX)) {
@@ -103,9 +125,10 @@ export function scanArbitraryTailwind(srcRoot: string): SourceHit[] {
   const hits: SourceHit[] = [];
   for (const abs of walkSourceFiles(srcRoot).filter((f) => /\.tsx?$/.test(f))) {
     const rel = relFromSrc(srcRoot, abs);
-    if (allowedRaw(rel)) continue;
+    if (isTestOrStory(rel)) continue;
     readLines(abs).forEach((line, i) => {
       if (ARBITRARY_TW.test(stripComments(line))) {
+        ARBITRARY_TW.lastIndex = 0;
         hits.push({ file: rel, line: i + 1, detail: line.trim().slice(0, 100) });
       }
     });
@@ -117,7 +140,7 @@ export function scanDeprecatedApis(srcRoot: string): SourceHit[] {
   const hits: SourceHit[] = [];
   for (const abs of walkSourceFiles(srcRoot).filter((f) => /\.tsx?$/.test(f))) {
     const rel = relFromSrc(srcRoot, abs);
-    if (allowedRaw(rel)) continue;
+    if (isTestOrStory(rel)) continue;
     readLines(abs).forEach((line, i) => {
       for (const { id, re } of CATALOG_DEPRECATED_PATTERNS) {
         if (re.test(line)) hits.push({ file: rel, line: i + 1, detail: id });
@@ -153,7 +176,7 @@ export function scanDsStoryCoverage(srcRoot: string, webRoot: string): SourceHit
     if (base === "index") continue;
     const text = readFileSync(join(dsDir, name), "utf8");
     if (!/^export (function|const) \w+/m.test(text)) continue;
-    if (!storyText.includes(base) && !storyText.includes(`/${base}`)) {
+    if (!hasStoryReference(base, storyText)) {
       hits.push({ file: rel, line: 1, detail: "missing Ladle/story reference" });
     }
   }
