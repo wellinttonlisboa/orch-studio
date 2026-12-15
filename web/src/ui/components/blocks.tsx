@@ -668,10 +668,10 @@ export function SectionBody({
     return <CriteriaRail card={card} />;
   if (card && name === "tasks" && card.tasks.length) return <TaskRail card={card} />;
   if (card && /^casos de teste/.test(name) && card.tests.length) return <TestRail card={card} />;
+  if (continuous) return <RichText text={text} className={proseDocumentClassName()} />;
   if (items) return <TraceRail items={items} />;
   const bullets = bulletItems(text);
   if (bullets) return <BulletRail items={bullets} />;
-  if (continuous) return <RichText text={text} className={proseDocumentClassName()} />;
   return <ProseCard text={text} />;
 }
 

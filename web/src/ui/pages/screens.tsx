@@ -93,7 +93,7 @@ function DocumentView({
   if (panel) {
     return (
       <article className={cardClassName(undefined, "doc flex min-w-0 flex-col overflow-hidden")}>
-        <header className="flex flex-wrap items-center gap-2 border-b border-line bg-panel-2 px-4 py-3 min-[1101px]:px-6">
+        <header className="flex flex-wrap items-center gap-2 border-b border-line bg-panel-2 px-4 py-3 min-[1024px]:px-6">
           <DsIcon name="filetext" size={16} className="text-faint" />
           <span className="font-mono text-[12.5px] text-text-2">{doc.file}</span>
           {doc.skill && (
@@ -116,7 +116,7 @@ function DocumentView({
             {t("ui.open.in.editor")}
           </button>
         </header>
-        <div className="px-4 py-5 min-[1101px]:px-8 min-[1101px]:py-6">
+        <div className="px-4 py-5 min-[1024px]:px-8 min-[1024px]:py-6">
           <div className="max-w-[760px]">
             <DocumentReader doc={doc} card={card} pid={pid} continuous />
           </div>
@@ -465,7 +465,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
               </button>
               <button
                 type="button"
-                className="flex min-w-0 flex-1 flex-col gap-0.5 bg-transparent p-0 text-left"
+                className="flex min-w-0 flex-1 flex-col gap-0.5 border-0 bg-transparent p-0 text-left"
                 onClick={() => setOpen(p.name)}
               >
                 <span className="font-mono text-xs leading-4">
@@ -577,7 +577,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
         <section
           className={cardClassName(undefined, "flex flex-col overflow-hidden shadow-[inset_3px_0_0_0_var(--ok)]")}
         >
-          <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 min-[1101px]:px-5">
+          <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 min-[1024px]:px-5">
             <DsIcon name="history" size={16} className="text-faint" />
             <h3 className="text-[15px] font-semibold">{card.running ? t("ui.agent.working.now") : t("ui.last.run")}</h3>
             <span className="ml-auto text-xs text-faint">
@@ -590,7 +590,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                 {live.map((e, i) => (
                   <div
                     key={i}
-                    className={liveFeedRowClassName(i === live.length - 1 && card.running, "px-4 min-[1101px]:px-5")}
+                    className={liveFeedRowClassName(i === live.length - 1 && card.running, "px-4 min-[1024px]:px-5")}
                   >
                     <span className={liveFeedRowIconClassName()}>
                       <DsIcon name={EVENT_ICON[String(e.event)] ?? "dot"} size={16} />
@@ -622,16 +622,16 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                     />
                     <div className="contents min-w-0">
                       <span className="truncate font-mono text-[12.5px] text-text-2">{a.key}</span>
-                      <span className="hidden truncate text-[12.5px] text-label min-[1101px]:block">
+                      <span className="hidden truncate text-[12.5px] text-label min-[1024px]:block">
                         {a.model ?? "—"}
                       </span>
-                      <span className="hidden text-right text-[12.5px] tabular-nums text-label min-[1101px]:block">
+                      <span className="hidden text-right text-[12.5px] tabular-nums text-label min-[1024px]:block">
                         {a.cost != null ? money(a.cost) : "—"}
                       </span>
-                      <span className="hidden text-right text-xs tabular-nums text-faint min-[1101px]:block">
+                      <span className="hidden whitespace-nowrap text-right text-xs tabular-nums text-faint min-[1024px]:block">
                         {a.ts ? when(a.ts) : "—"}
                       </span>
-                      <span className="text-xs text-faint min-[1101px]:hidden">
+                      <span className="text-xs text-faint min-[1024px]:hidden">
                         {[
                           a.model,
                           a.cost != null ? money(a.cost) : null,
@@ -652,7 +652,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             )}
           </div>
           {log && (
-            <div className="border-t border-line p-3 min-[1101px]:px-4">
+            <div className="border-t border-line p-3 min-[1024px]:px-4">
               <details>
                 <summary className="cursor-pointer text-[12.5px] text-faint">{t("ui.orch.run.output")}</summary>
                 <pre className={monoLogClassName()}>{log}</pre>

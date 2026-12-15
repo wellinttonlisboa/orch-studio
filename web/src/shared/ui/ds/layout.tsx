@@ -51,7 +51,7 @@ const CARD_LIST_DETAIL_PANEL = "card-list-detail-panel";
 export function cardListDetailClassName(className?: string) {
   return cn(
     "grid grid-cols-1 items-start gap-4",
-    "min-[1101px]:grid-cols-[280px_minmax(0,1fr)] min-[1440px]:grid-cols-[320px_minmax(0,1fr)]",
+    "min-[1024px]:grid-cols-[280px_minmax(0,1fr)] min-[1440px]:grid-cols-[320px_minmax(0,1fr)]",
     `[&>.${CARD_LIST_DETAIL_LIST}]:flex [&>.${CARD_LIST_DETAIL_LIST}]:min-w-0 [&>.${CARD_LIST_DETAIL_LIST}]:flex-col`,
     `[&>.${CARD_LIST_DETAIL_PANEL}]:min-w-0`,
     className,

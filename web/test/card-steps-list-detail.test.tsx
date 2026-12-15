@@ -77,7 +77,7 @@ function baseCard(current: PhaseKey) {
         approvedAt: "",
         skill: "prompts",
         words: 38,
-        body: "# PROMPT-1: TASK-1\n\n## Objetivo\n\nok\n",
+        body: "# PROMPT-1: TASK-1\n\n## Objetivo\n\nok\n\n## Tarefa\n\n- first\n- second\n",
       },
     ],
     criteria: [],
@@ -130,10 +130,14 @@ describe("card steps list + detail layout", () => {
   it("Prompts uses list-detail grid with panel document and open-in-editor in the header", () => {
     const { container } = render(<PromptsScreen {...screenProps} />);
     const grid = container.querySelector(".card-list-detail-list")?.parentElement;
-    expect(grid?.className).toMatch(/card-list-detail-list/);
+    expect(grid?.className).toMatch(/min-\[1024px\]:grid-cols-\[280px/);
     expect(container.querySelector(".card-list-detail-panel")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Open in editor" })).toBeTruthy();
     expect(container.querySelector(".max-w-\\[760px\\]")).toBeTruthy();
+    const labelBtn = container.querySelector(".card-list-detail-list button.border-0");
+    expect(labelBtn).toBeTruthy();
+    expect(container.querySelector(".card-list-detail-panel ul")).toBeTruthy();
+    expect(container.querySelector(".card-list-detail-panel .ds-prose")).toBeTruthy();
   });
 
   it("Implementation uses list-detail grid and run history column headers", () => {
