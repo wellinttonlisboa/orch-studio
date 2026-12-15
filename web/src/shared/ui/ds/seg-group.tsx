@@ -27,6 +27,9 @@ export type SegGroupProps<K extends string> = {
   /** Announce the group as a tablist and the items as tabs, for a control that switches a view. */
   tabRole?: boolean;
   scroll?: boolean;
+  /** Segments share the row width evenly (flex-1 min-w-0 on each item). */
+  fill?: boolean;
+  disabled?: boolean;
   className?: string;
 };
 
@@ -43,18 +46,24 @@ export function SegGroup<K extends string>({
   tabs,
   tabRole,
   scroll,
+  fill,
+  disabled,
   className,
 }: SegGroupProps<K>) {
   return (
     <ToggleGroup.Root
       type="single"
       value={value}
-      onValueChange={(v) => v && onChange(v as K)}
+      disabled={disabled}
+      onValueChange={(v) => v && !disabled && onChange(v as K)}
       aria-label={label}
       {...(tabRole ? { role: "tablist" } : {})}
       data-seg-group=""
       className={cn(
         "inline-flex h-9 max-w-full shrink-0 items-center gap-2 rounded-[10px] border border-line bg-panel p-0.5 color-scheme-dark max-md:h-11",
+        fill && "flex w-full",
+        disabled &&
+          "seg-group-disabled pointer-events-none border-[var(--field-disabled-border)] bg-[var(--field-disabled-bg)]",
         tabs && "rounded-none border-0 border-b border-line bg-transparent p-0",
         scroll && "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
@@ -66,14 +75,22 @@ export function SegGroup<K extends string>({
           <ToggleGroup.Item
             key={o.k}
             value={o.k}
+            disabled={disabled}
             aria-label={o.aria ?? o.label}
             title={o.title}
             {...(tabRole ? { role: "tab", "aria-selected": on, "aria-checked": undefined } : {})}
             className={cn(
               "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[7px] border-0 bg-transparent px-2.5 text-[13px] font-medium text-muted transition-colors max-md:h-[38px]",
+              fill && "min-w-0 flex-1",
+              disabled &&
+                "text-[var(--field-disabled-text)] data-[state=off]:hover:bg-transparent data-[state=off]:hover:text-[var(--field-disabled-text)]",
+              disabled &&
+                on &&
+                "opacity-75 data-[state=on]:from-[#6c57ff] data-[state=on]:to-[#4e61ff] data-[state=on]:text-white",
               "data-[state=off]:hover:bg-raised data-[state=off]:hover:text-text",
               "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-muted",
               selectedStateOnClassName,
+              disabled && on && "opacity-75",
               !o.label && "w-8 px-0 max-md:w-10",
             )}
           >
