@@ -21,7 +21,12 @@ import type { LiveItem } from "../../application/ports.ts";
 import { Empty, Field, QuestionCard } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
-import { checkChoiceClassName, optionChoiceClassName, radioChoiceClassName, stepListRowClassName } from "../../shared/ui/ds/choice.tsx";
+import {
+  checkChoiceClassName,
+  optionChoiceClassName,
+  radioChoiceClassName,
+  stepListRowClassName,
+} from "../../shared/ui/ds/choice.tsx";
 import {
   liveFeedRowClassName,
   liveFeedRowIconClassName,
@@ -531,10 +536,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
               key={task.id}
               className={cardClassName(
                 undefined,
-                cn(
-                  "flex items-start gap-3 p-3",
-                  now ? "border-agent/40 bg-agent-bg" : "border-line bg-panel",
-                ),
+                cn("flex items-start gap-3 p-3", now ? "border-agent/40 bg-agent-bg" : "border-line bg-panel"),
               )}
             >
               <span className="mt-0.5 shrink-0 text-ok-ink">
@@ -569,9 +571,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             </div>
           );
         })}
-        {!card.tasks.length && (
-          <span className="px-1 text-[13px] text-faint">{t("ui.the.plan.has.no.tasks.yet")}</span>
-        )}
+        {!card.tasks.length && <span className="px-1 text-[13px] text-faint">{t("ui.the.plan.has.no.tasks.yet")}</span>}
       </aside>
       <div className={cardListDetailPanelClassName("flex flex-col gap-3.5")}>
         <section
@@ -588,7 +588,10 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             {live.length > 0 ? (
               <div className="flex flex-col">
                 {live.map((e, i) => (
-                  <div key={i} className={liveFeedRowClassName(i === live.length - 1 && card.running, "px-4 min-[1101px]:px-5")}>
+                  <div
+                    key={i}
+                    className={liveFeedRowClassName(i === live.length - 1 && card.running, "px-4 min-[1101px]:px-5")}
+                  >
                     <span className={liveFeedRowIconClassName()}>
                       <DsIcon name={EVENT_ICON[String(e.event)] ?? "dot"} size={16} />
                     </span>

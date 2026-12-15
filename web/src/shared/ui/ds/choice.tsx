@@ -29,9 +29,7 @@ export function checkChoiceClassName(on: boolean, className?: string) {
 export function stepListRowClassName(selected: boolean, className?: string) {
   return cn(
     "flex min-h-14 w-full items-start gap-3 rounded-[10px] border border-transparent p-3 text-left",
-    selected
-      ? selectedWithChildrenClassName
-      : "hover:border-line-2 hover:bg-raised/60",
+    selected ? selectedWithChildrenClassName : "hover:border-line-2 hover:bg-raised/60",
     className,
   );
 }
