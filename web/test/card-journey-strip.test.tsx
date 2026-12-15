@@ -167,9 +167,9 @@ describe("CardJourney Nova 2 strip", () => {
     });
     const { container } = render(<CardJourney pid="demo" card={card} step="specify" />);
     const nav = container.querySelector(".card-journey")!;
-    expect(nav.querySelector(".card-journey-panel")?.nextElementSibling?.classList.contains("card-journey-skipped")).toBe(
-      true,
-    );
+    expect(
+      nav.querySelector(".card-journey-panel")?.nextElementSibling?.classList.contains("card-journey-skipped"),
+    ).toBe(true);
     expect(screen.getByText(/etapas não se aplicam a bug/i)).toBeTruthy();
   });
 });

@@ -78,7 +78,7 @@ const modelsFixed = modelSettings.parse({
 });
 
 const server = setupServer(
-  http.get("/api/session", () => HttpResponse.json({ version: "2.16.9", port: 4317, editor: "" })),
+  http.get("/api/session", () => HttpResponse.json({ version: "2.16.10", port: 4317, editor: "" })),
   http.get("/api/profile", () => HttpResponse.json(profile)),
   http.get("/api/models", () => HttpResponse.json(modelsFixed)),
 );
