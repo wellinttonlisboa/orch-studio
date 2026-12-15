@@ -4,9 +4,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-## 2.16.13
+## 2.16.21
 
 - Projects home and project Cards toolbar: fix native button chrome on filter controls (Filters, token remove, popover Clear and type options), keep Filters muted with a count badge instead of painting the whole control violet, make the group menu 36px on desktop (44px touch targets stay on phone), keep one toolbar row on desktop with horizontal scroll when chips overflow, and remove the separate Clear filters button — the Filters popover Clear now resets search, type, owners and status like before. The Filters popover portals to the document so toolbar scrolling cannot clip it (anchored below the control using measured height); inside sheets it stays in the overlay so Type and Clear work; toolbar items keep their size and scroll instead of shrinking.
+
+## 2.16.17
+
+- Card steps (Prompts, Implementation): list + detail layout with a fixed list column (320px from 1440px, 280px from 1024px) and full-width detail; phone stacks list above detail. Prompt documents use a single panel with in-header metadata and continuous prose (up to 760px). Implementation run history uses a columnar activity table. CardJourney (Nova 2 strip) unchanged.
 
 ## 2.16.12
 
