@@ -175,7 +175,13 @@ function SimpleEntryDialog({
           <Button type="button" variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
           </Button>
-          <Button type="button" variant="primary" size={36} disabled={!ready || busy === "knowledge:add"} onClick={save}>
+          <Button
+            type="button"
+            variant="primary"
+            size={36}
+            disabled={!ready || busy === "knowledge:add"}
+            onClick={save}
+          >
             {t("ui.create")}
           </Button>
         </DialogFooter>
@@ -404,7 +410,14 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
           <Button type="button" variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
           </Button>
-          <Button type="button" variant="primary" size={36} icon="play" disabled={busy === "knowledge:generate"} onClick={start}>
+          <Button
+            type="button"
+            variant="primary"
+            size={36}
+            icon="play"
+            disabled={busy === "knowledge:generate"}
+            onClick={start}
+          >
             {t("ui.start")}
           </Button>
         </DialogFooter>

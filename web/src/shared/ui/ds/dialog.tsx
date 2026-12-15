@@ -216,7 +216,10 @@ export function Dialog({
           onPointerDownOutside={onClose}
         >
           {drawer && (
-            <span aria-hidden="true" className="mx-auto mt-2 hidden h-1 w-9 shrink-0 rounded-full bg-line-2 max-md:block" />
+            <span
+              aria-hidden="true"
+              className="mx-auto mt-2 hidden h-1 w-9 shrink-0 rounded-full bg-line-2 max-md:block"
+            />
           )}
           <div className="flex items-start gap-3 border-b border-line py-3.5 pr-2 pl-4">
             {icon && (
@@ -225,7 +228,9 @@ export function Dialog({
               </span>
             )}
             <div className="flex min-h-9 min-w-0 flex-1 flex-col justify-center gap-0.5">
-              <DialogPrimitive.Title className="text-[17px] font-semibold leading-6 text-text">{title}</DialogPrimitive.Title>
+              <DialogPrimitive.Title className="text-[17px] font-semibold leading-6 text-text">
+                {title}
+              </DialogPrimitive.Title>
               {subtitle && (
                 <DialogPrimitive.Description className="text-[12.5px] leading-[18px] text-muted">
                   {subtitle}

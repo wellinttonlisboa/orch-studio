@@ -30,7 +30,6 @@ import { ProgressBar } from "../../../shared/ui/ds/progress-bar.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { StatusFilter } from "../../../shared/ui/ds/status-filter.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
-import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import { avatarClassName } from "../../../shared/ui/ds/avatar.tsx";
 import { inlineChipClassName } from "../../../shared/ui/ds/inline-chip.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
@@ -53,11 +52,7 @@ import {
   useStudioState,
   useSummariesMap,
 } from "../../context.tsx";
-import {
-  Dialog,
-  DialogAttachedField,
-  DialogFooter,
-} from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogAttachedField, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { ProjectCardMenu } from "../../overlays/project-card-menu.tsx";
 import { HealthDialog } from "../doctor/index.ts";
 import { Spark } from "../../components/spark.tsx";
@@ -1108,11 +1103,7 @@ function OpenProjectFolderRow({
         up && "text-muted",
       )}
     >
-      <DsIcon
-        name={up ? "chevdown" : "folder"}
-        size={16}
-        className={cn("shrink-0 text-muted", up && "rotate-180")}
-      />
+      <DsIcon name={up ? "chevdown" : "folder"} size={16} className={cn("shrink-0 text-muted", up && "rotate-180")} />
       <span className="min-w-0 flex-1 truncate">{name}</span>
       {chip === "orch" && <span className={inlineChipClassName({ tone: "ok" })}>{t("ui.orch.2")}</span>}
       {chip === "git" && <span className={inlineChipClassName()}>{t("ui.git.2")}</span>}
@@ -1172,7 +1163,13 @@ function OpenProject({ onClose }: { onClose: () => void }) {
           <Button type="button" variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
           </Button>
-          <Button type="button" variant="primary" size={36} disabled={!path || busy === "open"} onClick={() => open(path)}>
+          <Button
+            type="button"
+            variant="primary"
+            size={36}
+            disabled={!path || busy === "open"}
+            onClick={() => open(path)}
+          >
             {t("ui.open.this.folder")}
           </Button>
         </DialogFooter>
@@ -1211,10 +1208,18 @@ function OpenProject({ onClose }: { onClose: () => void }) {
         <div
           role="list"
           aria-label={t("ui.folder.2")}
-          className={cn(cardListClassName("flex max-h-[min(360px,50dvh)] flex-col gap-0.5 overflow-auto p-1 max-md:max-h-[min(396px,42dvh)]"))}
+          className={cn(
+            cardListClassName(
+              "flex max-h-[min(360px,50dvh)] flex-col gap-0.5 overflow-auto p-1 max-md:max-h-[min(396px,42dvh)]",
+            ),
+          )}
         >
           {listing?.parent && (
-            <OpenProjectFolderRow name={t("ui.folder.above")} up onClick={() => void browse(listing.parent ?? undefined)} />
+            <OpenProjectFolderRow
+              name={t("ui.folder.above")}
+              up
+              onClick={() => void browse(listing.parent ?? undefined)}
+            />
           )}
           {listing?.folders.map((f) => (
             <OpenProjectFolderRow
