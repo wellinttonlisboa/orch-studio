@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.11
+
+- The user avatar has no white ring anymore, everywhere it renders: top bar, account menu, project Owner column, Settings, mobile header and kanban card owners. The initials fallback keeps its transparent background and #c4b5fd initials.
+
 ## 2.15.10
 
 - One vocabulary across the studio in English, Portuguese and Spanish: "Needs you" ("Precisa de você", "Te necesita") everywhere a card or decision waits for the person, "Idle", "Shipped" for cards and "Up to date" for projects, one empty-state phrasing and one verb for each button action. The terms are written down in docs/design/glossary.md and a test fails when a banned synonym comes back.

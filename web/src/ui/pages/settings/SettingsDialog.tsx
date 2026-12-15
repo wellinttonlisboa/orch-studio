@@ -88,7 +88,7 @@ export function SettingsDialog({
           ))}
           <div className="settings-nav-me mt-auto flex items-center gap-2.5 border-t border-line px-2 pt-2.5">
             {profile ? (
-              <SettingsAvatar profile={profile} size={32} className="border-[1.5px]" />
+              <SettingsAvatar profile={profile} size={32} />
             ) : (
               <span className="size-8 rounded-full border border-line-2 bg-raised" />
             )}

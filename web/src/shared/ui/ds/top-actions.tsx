@@ -191,11 +191,11 @@ export function TopActions({
         <MenuTrigger asChild>
           <button
             type="button"
-            className="inline-flex size-9 items-center justify-center rounded-full border-[1.5px] border-text bg-transparent text-[12.5px] font-semibold text-[#c4b5fd] hover:bg-white/[0.08]"
+            className="inline-flex size-9 items-center justify-center overflow-hidden rounded-full bg-transparent text-[12.5px] font-semibold text-[#c4b5fd] hover:bg-white/[0.08]"
             aria-label={t("overlay.account.aria")}
           >
             {profile?.avatar ? (
-              <img src={profile.avatar} alt="" className="size-8 rounded-full object-cover" width={32} height={32} />
+              <img src={profile.avatar} alt="" className="size-full rounded-full object-cover" width={36} height={36} />
             ) : (
               initials
             )}
@@ -204,7 +204,7 @@ export function TopActions({
         <MenuContent align="end" className="w-[272px]">
           <MenuLabel className="normal-case tracking-normal">
             <div className="flex items-center gap-2.5 py-0.5">
-              <span className="inline-flex size-9 items-center justify-center rounded-full border-[1.5px] border-text bg-transparent text-[12px] font-semibold text-[#c4b5fd]">
+              <span className="inline-flex size-9 items-center justify-center rounded-full bg-transparent text-[12px] font-semibold text-[#c4b5fd]">
                 {initials}
               </span>
               <span className="min-w-0">

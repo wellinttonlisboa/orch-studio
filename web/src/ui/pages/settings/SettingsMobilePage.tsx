@@ -71,7 +71,7 @@ function SettingsNavList({
 
       <div className="settings-mobile-me flex items-center gap-2.5 rounded-[14px] border border-line bg-panel px-3 py-3">
         {profile ? (
-          <SettingsAvatar profile={profile} size={36} className="border-[1.5px]" />
+          <SettingsAvatar profile={profile} size={36} />
         ) : (
           <span className="size-9 rounded-full border border-line-2 bg-raised" />
         )}
