@@ -46,8 +46,9 @@ export function Sheet({
         <DialogPrimitive.Overlay className="fixed inset-0 z-[70] bg-[#02040bcc] data-[state=open]:animate-in data-[state=closed]:animate-out md:bg-black/60" />
         <DialogPrimitive.Content
           aria-label={title}
+          data-orch-sheet-content=""
           className={cn(
-            "fixed z-[71] flex flex-col overflow-hidden border border-line-2 bg-panel text-text outline-none",
+            "relative fixed z-[71] flex flex-col overflow-hidden border border-line-2 bg-panel text-text outline-none",
             "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-12px))] max-md:rounded-t-[22px] max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] max-md:shadow-[0_-20px_50px_-20px_#000]",
             fullScreen && "max-md:top-0 max-md:max-h-none max-md:rounded-none max-md:border-t-0",
             "md:top-1/2 md:left-1/2 md:max-h-[min(85vh,720px)] md:w-[min(560px,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[14px] md:shadow-[0_24px_60px_-12px_#000c]",
