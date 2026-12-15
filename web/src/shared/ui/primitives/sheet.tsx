@@ -13,6 +13,8 @@ export function Sheet({
   footer,
   children,
   className,
+  bodyClassName,
+  footerClassName,
   fullScreen,
 }: {
   open: boolean;
@@ -23,6 +25,8 @@ export function Sheet({
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
+  bodyClassName?: string;
+  footerClassName?: string;
   /** Bottom drawer on phone: full viewport height. */
   fullScreen?: boolean;
 }) {
@@ -57,7 +61,7 @@ export function Sheet({
                 {title}
               </DialogPrimitive.Title>
               {subtitle && (
-                <DialogPrimitive.Description className="truncate text-[12.5px] text-faint">
+                <DialogPrimitive.Description className="line-clamp-2 text-[12.5px] text-faint">
                   {subtitle}
                 </DialogPrimitive.Description>
               )}
@@ -70,12 +74,18 @@ export function Sheet({
             className={cn(
               "min-h-0 flex-1 overflow-y-auto px-4 pb-4",
               !footer && "pb-[max(1rem,env(safe-area-inset-bottom))]",
+              bodyClassName,
             )}
           >
             {children}
           </div>
           {footer && (
-            <div className="flex shrink-0 gap-2 border-t border-line px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div
+              className={cn(
+                "flex shrink-0 gap-2 border-t border-line px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+                footerClassName,
+              )}
+            >
               {footer}
             </div>
           )}
