@@ -243,7 +243,9 @@ function SprintRow({
       </span>
       <span className="sprints-col-hide-narrow text-right text-[13px]">{firstTimeRate(s)}</span>
       <span className="sprints-col-hide-narrow text-right text-[13px]">{s.cost ? money(s.cost) : "—"}</span>
-      <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
+      <StatusChip tone={chip.tone} className={cn("w-fit justify-self-start", chip.pulse && "animate-pulse")}>
+        {chip.label}
+      </StatusChip>
       <span
         className="flex justify-end gap-0.5"
         onClick={(e) => e.stopPropagation()}

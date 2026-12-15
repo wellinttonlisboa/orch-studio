@@ -1740,7 +1740,7 @@ html[data-theme="light"] .color-scheme-dark {
 
 .sprints-table-head,
 .sprints-table-row {
-  grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1.3fr) 56px 80px 88px 70px 136px 72px;
+  grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1.3fr) 56px 80px 88px 70px max-content 72px;
 }
 
 .sprints-cards-head,
@@ -1845,7 +1845,7 @@ html[data-theme="light"] .color-scheme-dark {
 
   .sprints-table-head,
   .sprints-table-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 56px 136px 72px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 56px max-content 72px;
   }
 }
 
