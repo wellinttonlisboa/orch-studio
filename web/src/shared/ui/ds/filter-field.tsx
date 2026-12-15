@@ -23,6 +23,11 @@ export type FilterToken = { id: string; label: string; onRemove: () => void };
 
 const POPOVER_W = 340;
 
+function getOverlayHost(el: HTMLElement | null) {
+  if (!el) return null;
+  return el.closest("[data-orch-sheet-content], [data-orch-dialog-host]") as HTMLElement | null;
+}
+
 export function FilterField({
   value,
   onValue,
@@ -50,6 +55,7 @@ export function FilterField({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [overlayHost, setOverlayHost] = useState<HTMLElement | null>(null);
   const [popoverBox, setPopoverBox] = useState<{ top: number; left: number } | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const popover = useRef<HTMLDivElement>(null);
@@ -57,20 +63,83 @@ export function FilterField({
   const active = tokens.length;
   const canClear = clearEnabled ?? active > 0;
 
+  const setBox = (top: number, left: number) => {
+    setPopoverBox((prev) => (prev?.top === top && prev?.left === left ? prev : { top, left }));
+  };
+
   const syncPopoverPosition = () => {
     const el = wrap.current;
     if (!el) return;
+    const host = overlayHost;
+    const margin = 8;
+    const gap = 8;
     const r = el.getBoundingClientRect();
-    const leftAligned = r.right - POPOVER_W < 8;
-    const left = leftAligned ? Math.max(8, r.left) : Math.max(8, r.right - POPOVER_W);
+    const popH = popover.current?.offsetHeight ?? 0;
+
+    if (host) {
+      const h = host.getBoundingClientRect();
+      const laidOut = r.width > 0 && r.height > 0;
+      if (laidOut && (r.bottom < h.top || r.top > h.bottom || r.right < h.left || r.left > h.right)) {
+        setOpen(false);
+        return;
+      }
+      let left = Math.max(margin, r.right - h.left - POPOVER_W + host.scrollLeft);
+      if (r.right - h.left + host.scrollLeft < POPOVER_W + margin) left = margin + host.scrollLeft;
+      let top = r.bottom - h.top + host.scrollTop + gap;
+      if (popH > 0) {
+        const viewBottom = host.scrollTop + host.clientHeight - margin;
+        if (top + popH > viewBottom) {
+          const above = r.top - h.top + host.scrollTop - gap - popH;
+          if (above >= host.scrollTop + margin) top = above;
+          else top = Math.max(host.scrollTop + margin, viewBottom - popH);
+        }
+      }
+      setBox(top, left);
+      return;
+    }
+
+    const laidOut = r.width > 0 && r.height > 0;
+    if (
+      laidOut &&
+      (r.bottom < margin ||
+        r.top > window.innerHeight - margin ||
+        r.right < margin ||
+        r.left > window.innerWidth - margin)
+    ) {
+      setOpen(false);
+      return;
+    }
+
+    const leftAligned = r.right - POPOVER_W < margin;
+    let left = leftAligned ? Math.max(margin, r.left) : Math.max(margin, r.right - POPOVER_W);
+    left = Math.min(left, window.innerWidth - POPOVER_W - margin);
+
+    let top = r.bottom + gap;
+    if (popH > 0 && top + popH > window.innerHeight - margin) {
+      const above = r.top - gap - popH;
+      if (above >= margin) top = above;
+      else top = Math.max(margin, window.innerHeight - popH - margin);
+    }
+
+    setBox(top, left);
+  };
+
+  const primePopoverPosition = () => {
+    const el = wrap.current;
+    if (!el) return;
     const gap = 8;
     const margin = 8;
-    const estHeight = Math.min(480, window.innerHeight - 2 * margin);
-    let top = r.bottom + gap;
-    if (top + estHeight > window.innerHeight - margin) {
-      top = Math.max(margin, r.top - gap - estHeight);
+    const r = el.getBoundingClientRect();
+    const host = getOverlayHost(el);
+    setOverlayHost(host);
+    if (host) {
+      const h = host.getBoundingClientRect();
+      const left = Math.max(margin, r.right - h.left - POPOVER_W + host.scrollLeft);
+      setBox(r.bottom - h.top + host.scrollTop + gap, left);
+    } else {
+      const left = Math.min(Math.max(margin, r.right - POPOVER_W), window.innerWidth - POPOVER_W - margin);
+      setBox(r.bottom + gap, left);
     }
-    setPopoverBox({ top, left });
   };
 
   useLayoutEffect(() => {
@@ -82,10 +151,22 @@ export function FilterField({
     const onScroll = () => syncPopoverPosition();
     window.addEventListener("resize", onScroll);
     window.addEventListener("scroll", onScroll, true);
+    const host = overlayHost;
+    host?.addEventListener("scroll", onScroll);
     return () => {
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("scroll", onScroll, true);
+      host?.removeEventListener("scroll", onScroll);
     };
+  }, [open, overlayHost]);
+
+  useLayoutEffect(() => {
+    if (!open || !popover.current) return;
+    syncPopoverPosition();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => syncPopoverPosition());
+    ro.observe(popover.current);
+    return () => ro.disconnect();
   }, [open]);
 
   useEffect(() => {
@@ -113,73 +194,89 @@ export function FilterField({
   }, [open]);
 
   const toggle = () => {
-    if (!open) syncPopoverPosition();
+    if (!open) primePopoverPosition();
     setOpen(!open);
   };
 
-  const popoverPanel = open && popoverBox && (
-    <div
-      ref={popover}
-      className="fixed z-[200] flex max-h-[min(480px,calc(100vh-1rem))] w-[340px] max-w-[calc(100vw-3rem)] flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-[#161c36] p-3 text-left shadow-[0_18px_48px_-16px_#000000b3]"
-      style={{ top: popoverBox.top, left: popoverBox.left }}
-      role="dialog"
-      aria-label={t("ui.filters")}
-      data-filter-field-popover=""
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-text">{t("ui.filters")}</span>
-        <button
-          type="button"
-          className={filterFieldPlainButtonClassName(
-            "rounded-md px-1 text-[12.5px] font-semibold text-muted hover:text-text disabled:opacity-45",
-          )}
-          disabled={!canClear}
-          onClick={() => canClear && onClear()}
-        >
-          {t("ui.clear")}
-        </button>
-      </div>
-      {sections.map((s) => (
-        <div key={s.id} className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold tracking-wide text-faint uppercase" id={`ff-l-${s.id}`}>
-            {loc(s.title)}
-          </span>
-          <div className="flex flex-wrap gap-1" role="radiogroup" aria-labelledby={`ff-l-${s.id}`}>
-            {s.options.map((o) => {
-              const on = o.k === s.value;
-              return (
-                <button
-                  key={o.k}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  className={filterFieldPlainButtonClassName(
-                    cn(
-                      "inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium text-muted hover:bg-white/[0.04] hover:text-text",
-                      on && selectedWithChildrenClassName,
-                    ),
-                  )}
-                  onClick={() => s.onChange(o.k)}
-                >
-                  {o.icon}
-                  {loc(o.label)}
-                </button>
-              );
-            })}
-          </div>
+  const popoverClass =
+    "z-[200] flex max-h-[min(480px,calc(100vh-1rem))] w-[340px] max-w-[calc(100vw-3rem)] flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-[#161c36] p-3 text-left shadow-[0_18px_48px_-16px_#000000b3]";
+
+  const popoverTarget = overlayHost ?? (typeof document !== "undefined" ? document.body : null);
+
+  const popoverPanel =
+    open &&
+    popoverBox &&
+    popoverTarget && (
+      <div
+        ref={popover}
+        className={cn(overlayHost ? "absolute" : "fixed", popoverClass)}
+        style={{ top: popoverBox.top, left: popoverBox.left }}
+        role="dialog"
+        aria-label={t("ui.filters")}
+        data-filter-field-popover=""
+        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-semibold text-text">{t("ui.filters")}</span>
+          <button
+            type="button"
+            className={filterFieldPlainButtonClassName(
+              "rounded-md px-1 text-[12.5px] font-semibold text-muted hover:text-text disabled:opacity-45",
+            )}
+            disabled={!canClear}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (canClear) onClear();
+            }}
+          >
+            {t("ui.clear")}
+          </button>
         </div>
-      ))}
-      {people && (
-        <PeopleCombo
-          id={people.id}
-          title={loc(people.title)}
-          people={people.people}
-          selected={people.selected}
-          onChange={people.onChange}
-        />
-      )}
-    </div>
-  );
+        {sections.map((s) => (
+          <div key={s.id} className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold tracking-wide text-faint uppercase" id={`ff-l-${s.id}`}>
+              {loc(s.title)}
+            </span>
+            <div className="flex flex-wrap gap-1" role="radiogroup" aria-labelledby={`ff-l-${s.id}`}>
+              {s.options.map((o) => {
+                const on = o.k === s.value;
+                return (
+                  <button
+                    key={o.k}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    className={filterFieldPlainButtonClassName(
+                      cn(
+                        "inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium text-muted hover:bg-white/[0.04] hover:text-text",
+                        on && selectedWithChildrenClassName,
+                      ),
+                    )}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      s.onChange(o.k);
+                    }}
+                  >
+                    {o.icon}
+                    {loc(o.label)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        {people && (
+          <PeopleCombo
+            id={people.id}
+            title={loc(people.title)}
+            people={people.people}
+            selected={people.selected}
+            onChange={people.onChange}
+          />
+        )}
+      </div>
+    );
 
   return (
     <div
@@ -251,7 +348,7 @@ export function FilterField({
           </span>
         )}
       </button>
-      {typeof document !== "undefined" && popoverPanel ? createPortal(popoverPanel, document.body) : null}
+      {popoverPanel && popoverTarget ? createPortal(popoverPanel, popoverTarget) : null}
     </div>
   );
 }

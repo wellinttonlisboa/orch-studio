@@ -348,7 +348,7 @@ describe("Cards toolbar", () => {
     const { bar } = await renderDesktop();
     const view = bar.lastElementChild as HTMLElement;
     const group = within(view).getByRole("button", { name: "Agrupar: Por estado", hidden: true });
-    expect(group.className).toContain("max-md:mobile-touch");
+    expect(group.className).toContain("max-md:min-h-11");
     expect(group.className).toContain("h-9");
   });
 
@@ -457,6 +457,10 @@ describe("Kanban mobile layout", () => {
     const sheet = await screen.findByRole("dialog");
     expect(sheet).toBeInTheDocument();
     expect(within(sheet).queryByRole("button", { name: /Limpar filtros/i })).toBeNull();
+    await user.click(within(sheet).getByRole("button", { name: /Filtros/i }));
+    const pop = document.querySelector("[data-filter-field-popover]");
+    expect(pop).toBeTruthy();
+    expect(pop?.parentElement).toHaveAttribute("data-orch-sheet-content");
     await waitFor(() => expect(within(mobile).getByText(/Agentes trabalhando/i)).toBeTruthy());
     expect(within(mobile).getByText("Card do colega")).toBeTruthy();
   });

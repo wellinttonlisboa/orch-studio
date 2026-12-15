@@ -36,7 +36,7 @@ export function ViewMenu<K extends string>({
           size={36}
           icon={icon}
           iconRight="chevdown"
-          className={cn("max-md:mobile-touch", className)}
+          className={cn("max-md:min-h-11 max-md:min-w-11", className)}
         >
           {triggerLabel}
         </Button>
