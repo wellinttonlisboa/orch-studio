@@ -94,7 +94,7 @@ export const PopoverAtualizacao: Story = () => (
           </span>
           <h4 className="text-sm font-semibold">{t("overlay.update.newVersion", { v: "2.13.0" })}</h4>
         </div>
-        <p className="font-mono text-xs text-faint">{t("overlay.update.youAreOn", { v: "2.12.0" })}</p>
+        <p className="text-xs text-faint">{t("overlay.update.versionTo", { from: "2.12.0", to: "2.13.0" })}</p>
         <div className="flex gap-2">
           <Button variant="neutral" size={36} icon="refresh">
             {t("overlay.update.checkNow")}

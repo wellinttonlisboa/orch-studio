@@ -9,6 +9,7 @@ import { Rail, StatusBar, TopBar, useOpenTabs } from "./components/shell.tsx";
 import { SettingsDialog } from "./pages/settings/index.ts";
 import { SettingsMobilePage } from "./pages/settings/SettingsMobilePage.tsx";
 import { CommandPaletteDialog } from "./components/command-palette/index.ts";
+import { UpdateHost } from "./components/update.tsx";
 import { AboutDialog } from "./overlays/about-dialog.tsx";
 import { useNewShortcuts } from "./components/new-menu.tsx";
 import {
@@ -264,6 +265,7 @@ export function StudioApp() {
       )}
       {settings && <SettingsDialog pid={project?.id ?? null} section={settings} onClose={closeSettings} />}
       {about && <AboutDialog onClose={closeAbout} />}
+      <UpdateHost />
       {pairingOpen && <PairingDialog onClose={closePairing} />}
       <ToastStack />
       <HintLayer />

@@ -4,6 +4,14 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.18
+
+- The update screens follow the approved design. The rail popover and the About dialog show the same panel: a title with a close button, a filled state badge (new, changes, up to date, checking, error), the version in normal text, the last check, the automatic check twice a day, and the origin with a shortened path and a copy button. "Check now" is a neutral outline button and "Update" is the primary one when something new is there.
+- The update dialog shows each state as drawn: confirm with the notes and the projects to refresh (new checkboxes), progress with the steps in the order they run (blue running, green done, red failed), a log that opens by itself when the update fails, restarting, and a short confirmation once the studio is back on the new version. On a phone it opens as a bottom drawer. Its notices use the shared Banner.
+- Every dialog, sheet and the rail popover closes with the same 36 px X button (44 px where touched).
+- Clicking Update in the About dialog no longer loses the update dialog: it opens from one place for every entry point.
+- The old update banner and its unused texts and styles were removed, and the status bar update button uses the status blue.
+
 ## 2.15.17
 
 - One shared Banner for every inline notice: neutral panel surface and border, radius 10, a 3px left stripe coloured by meaning (amber needs you, red error, blue status, green done, neutral otherwise), a DsIcon and actions on the right. The card and review action bar, the Sprints, Live, New card, Settings, command palette, kanban, pairing, mobile connection, PWA update and mobile read-only notices now use it, and the old ActionBar and per-screen notice styles are gone.

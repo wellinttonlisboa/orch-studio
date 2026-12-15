@@ -119,23 +119,29 @@ export {
   gitViewerHeadClassName,
 } from "./git-panel.tsx";
 export {
-  updateBannerClassName,
-  updateBannerGhostButtonClassName,
-  updateBannerMarkClassName,
+  updateCardClassName,
+  updateFooterActionsClassName,
+  updateFooterHelperClassName,
+  updateMetaLabelClassName,
+  updateMetaListClassName,
+  updateMetaRowClassName,
+  updateMetaValueClassName,
   updateNotesItemClassName,
   updateNotesListClassName,
   updateProjectNameClassName,
   updateProjectRowClassName,
-  updateProjectsCardClassName,
   updateSectionLabelClassName,
-  updateSkillsCalloutClassName,
+  updateStateMarkClassName,
   updateStepBodyClassName,
   updateStepDotClassName,
   updateStepRowClassName,
+  updateStepTimeClassName,
   updateStepsListClassName,
-  updateVersionPillClassName,
   type UpdateStepStatus,
 } from "./update-flow.tsx";
+export { Checkbox } from "./checkbox.tsx";
+export { CloseButton, type CloseButtonProps } from "./close-button.tsx";
+export { StatusBadge, type StatusBadgeProps } from "./status-badge.tsx";
 export {
   boardColumnClassName,
   boardColumnHeadClassName,
@@ -319,7 +325,7 @@ export {
   MenuHint,
   menuItemVariants,
 } from "./menu.tsx";
-export { PopoverRoot, PopoverTrigger, PopoverAnchor, PopoverContent } from "./popover.tsx";
+export { PopoverRoot, PopoverTrigger, PopoverAnchor, PopoverClose, PopoverContent } from "./popover.tsx";
 export { SplitButton, SplitMenuFooter } from "./split-button.tsx";
 export { Toggle } from "./toggle.tsx";
 export { SettingsField } from "./settings-field.tsx";

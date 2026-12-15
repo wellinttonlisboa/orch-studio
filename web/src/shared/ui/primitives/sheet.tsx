@@ -2,7 +2,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
 import { t } from "../../../ui/i18n/index.ts";
-import { DsIcon } from "../icons/index.ts";
+import { CloseButton } from "../ds/close-button.tsx";
 
 export function Sheet({
   open,
@@ -62,12 +62,8 @@ export function Sheet({
                 </DialogPrimitive.Description>
               )}
             </div>
-            <DialogPrimitive.Close
-              type="button"
-              className="grid size-11 shrink-0 place-items-center rounded-xl text-text-2 hover:bg-raised/80"
-              aria-label={t("ui.close")}
-            >
-              <DsIcon name="x" size={16} />
+            <DialogPrimitive.Close asChild>
+              <CloseButton label={t("ui.close")} size={44} className="shrink-0" />
             </DialogPrimitive.Close>
           </div>
           <div

@@ -7,7 +7,7 @@
       "name": "orch-studio",
       "source": "./orch-studio",
       "description": "O fluxo orch dentro do Claude Code no terminal: faixa do card, comandos sem tokens e aprovação pelo desenvolvedor",
-      "version": "2.15.17"
+      "version": "2.15.18"
     }
   ]
 }
