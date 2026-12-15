@@ -33,16 +33,18 @@ import { SprintDetailMobileLayout } from "./SprintDetailMobileLayout.tsx";
 
 type Open = { kind: "edit" } | { kind: "remove" } | { kind: "close" } | null;
 
-export function SprintDetailPage({ project, id }: { project: Project; id: string }) {
-  const pid = project.id;
+export function SprintDetailPage({ project, id }: { project: Project | null; id: string }) {
+  const pid = project?.id ?? null;
+  // Sprints are machine-wide: with no project the API is read from the global endpoints.
+  const apiPid = pid;
   const blocked = useWorkBlock(pid);
   const studio = useStudio();
   const qc = useQueryClient();
   const [open, setOpen] = useState<Open>(null);
-  const q = useQuery({ ...sprintDetailQueryOptions(studio.api, pid, id) });
+  const q = useQuery({ ...sprintDetailQueryOptions(studio.api, apiPid, id) });
 
   const done = (r: SprintReport) => {
-    void qc.invalidateQueries({ queryKey: queryKeys.sprintReport(pid) });
+    void qc.invalidateQueries({ queryKey: queryKeys.sprintReport(apiPid) });
     setOpen(null);
     if (!r.sprints.some((x) => x.id === id)) navigate(href.sprints(pid));
     else void q.refetch();
@@ -111,12 +113,13 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
             </Button>
           )}
           {editable(s) &&
+            pid &&
             (blocked ? (
               <Button variant="primary" size={36} icon="lock" disabled title={blocked}>
                 {t("ui.new.card.in.this.sprint")}
               </Button>
             ) : (
-              <Button variant="primary" size={36} icon="plus" onClick={() => navigate(href.newCard(pid, s.id))}>
+              <Button variant="primary" size={36} icon="plus" onClick={() => pid && navigate(href.newCard(pid, s.id))}>
                 {t("ui.new.card.in.this.sprint")}
               </Button>
             ))}
@@ -214,16 +217,16 @@ export function SprintDetailPage({ project, id }: { project: Project; id: string
               c.situation === "blocked" && c.blocked
                 ? t(blockTitle(c.blocked, c.blockedDetail).reason, blockTitle(c.blocked, c.blockedDetail).vars)
                 : sit.label;
-            const cardPid = c.projectId || pid;
+            const cardPid = c.projectId || pid || "";
             return (
               <DataTableRow
                 key={`${c.projectId}-${c.id}`}
                 className="sprints-cards-row"
-                onClick={() => navigate(href.card(cardPid, c.id))}
+                onClick={() => cardPid && navigate(href.card(cardPid, c.id))}
               >
                 <span className="font-mono text-xs text-faint">{c.id}</span>
                 <b className="truncate font-semibold">{c.title}</b>
-                <span className="truncate text-[13px] text-muted">{c.projectName || project.name}</span>
+                <span className="truncate text-[13px] text-muted">{c.projectName || project?.name || ""}</span>
                 <TypeChip type={c.type} />
                 <span className="text-[13px] text-muted">{phaseLabel(c.phase)}</span>
                 <StatusChip tone={sit.tone} className={sit.pulse ? "animate-pulse" : undefined}>

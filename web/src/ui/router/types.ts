@@ -12,7 +12,7 @@ export type Route =
   | { name: "attention" }
   | { name: "home"; pid: string; newCard: boolean; sprint: string | null }
   | { name: "doctor"; pid: string }
-  | { name: "sprints"; pid: string; sprint: string | null }
+  | { name: "sprints"; pid: string | null; sprint: string | null }
   | { name: "files"; pid: string; path: string | null; git: { change: string | null; commit: string | null } | null }
   | { name: "card"; pid: string; card: string; screen: Screen | null; step: PhaseKey | null }
   | { name: "review"; pid: string; card: string; section: string | null; layer: string | null; file: string | null }

@@ -24,8 +24,8 @@ import { href, navigate } from "../../router/index.ts";
 import { BurndownChart } from "./BurndownChart.tsx";
 
 export type SprintDetailMobileLayoutProps = {
-  pid: string;
-  project: Project;
+  pid: string | null;
+  project: Project | null;
   sprint: SprintNumbers;
   blocked: string | null;
   onCloseSprint: () => void;
@@ -95,7 +95,7 @@ function OverviewPanel({ sprint }: { sprint: SprintNumbers }) {
   );
 }
 
-function CardsPanel({ pid, project, sprint }: { pid: string; project: Project; sprint: SprintNumbers }) {
+function CardsPanel({ pid, project, sprint }: { pid: string | null; project: Project | null; sprint: SprintNumbers }) {
   const items = sprint.items ?? [];
   if (!items.length) {
     return <p className="py-10 text-center text-[13px] text-faint">{t("ui.no.card.in.this.sprint.yet")}</p>;
@@ -108,7 +108,7 @@ function CardsPanel({ pid, project, sprint }: { pid: string; project: Project; s
           c.situation === "blocked" && c.blocked
             ? t(blockTitle(c.blocked, c.blockedDetail).reason, blockTitle(c.blocked, c.blockedDetail).vars)
             : sit.label;
-        const cardPid = c.projectId || pid;
+        const cardPid = c.projectId || pid || "";
         const strip = STATUS_TONE[sit.tone].dot;
         return (
           <article
@@ -117,7 +117,7 @@ function CardsPanel({ pid, project, sprint }: { pid: string; project: Project; s
             style={{ boxShadow: `inset 3px 0 0 ${strip}` }}
             tabIndex={0}
             role="button"
-            onClick={() => navigate(href.card(cardPid, c.id))}
+            onClick={() => cardPid && navigate(href.card(cardPid, c.id))}
             onKeyDown={(e) => e.key === "Enter" && navigate(href.card(cardPid, c.id))}
           >
             <div className="flex flex-wrap items-center gap-1.5">
@@ -126,7 +126,7 @@ function CardsPanel({ pid, project, sprint }: { pid: string; project: Project; s
             </div>
             <b className="mt-1 block text-[15px] font-semibold text-text">{c.title}</b>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-muted">
-              <span>{c.projectName || project.name}</span>
+              <span>{c.projectName || project?.name || ""}</span>
               <span>·</span>
               <span>{phaseLabel(c.phase)}</span>
             </div>
@@ -175,7 +175,7 @@ export function SprintDetailMobileLayout(props: SprintDetailMobileLayoutProps) {
     .filter(Boolean)
     .join(" · ");
   const hasTeam = !!s.developers?.length;
-  const canNewCard = editable(s) && !props.blocked;
+  const canNewCard = editable(s) && !props.blocked && !!props.pid;
 
   const tabs = [
     {
@@ -225,7 +225,7 @@ export function SprintDetailMobileLayout(props: SprintDetailMobileLayoutProps) {
         <button
           type="button"
           className="mobile-fab fixed right-4 z-30 inline-flex h-[52px] items-center gap-2 rounded-[14px] bg-gradient-to-br from-violet to-violet-2 px-4 text-[15px] font-semibold text-white shadow-[0_10px_26px_-8px_#6d5cffcc] max-lg:bottom-[calc(110px+env(safe-area-inset-bottom))] lg:hidden"
-          onClick={() => navigate(href.newCard(props.pid, s.id))}
+          onClick={() => props.pid && navigate(href.newCard(props.pid, s.id))}
         >
           <DsIcon name="plus" size={20} className="text-white" />
           {t("ui.new.card.in.this.sprint")}

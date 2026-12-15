@@ -192,6 +192,12 @@ class Studio:
             )
         return out
 
+    def machine_container(self) -> Container:
+        """A container with no project: the machine-wide data (sprints live in this terminal's database)."""
+        base = self.home / "defaults"
+        base.mkdir(parents=True, exist_ok=True)
+        return Container(base, dict(self.env))
+
     def profile_container(self, pid: str | None) -> Container:
         """The developer is read from git where the project is (its own git config wins), or from the global one."""
         if pid:
@@ -451,6 +457,16 @@ class Studio:
             from .command_palette import command_palette_view
 
             return command_palette_view(self, query)
+        if parts == ["sprints"] or (len(parts) == 2 and parts[0] == "sprints"):
+            # Sprints belong to the machine, not to a project: they are read with no project open.
+            from .sprint_report import report
+
+            c = self.machine_container()
+            if len(parts) == 2:
+                return report(c, parts[1], studio=self)
+            if query.get("report"):
+                return report(c, studio=self)
+            return self.sprints_view(c)
         if parts == ["projects"]:
             me = self._me()
             self.projects.claim(me.get("email", ""), me.get("name", ""))
@@ -705,6 +721,20 @@ class Studio:
                 avatar=body.get("avatar") or None,
                 remove_avatar=bool(body.get("removeAvatar")),
             )
+        if parts == ["sprints"]:
+            c = self.machine_container()
+            sprint = c.sprints().add(
+                str(body.get("id") or "") or None,
+                body.get("start") or None,
+                body.get("end") or None,
+                int(body["days"]) if body.get("days") else None,
+                str(body.get("name") or "") or None,
+                str(body.get("goal") or ""),
+                [str(d) for d in body.get("off") or []],
+            )
+            return {**self.sprints_view(c), "created": sprint.id}
+        if len(parts) >= 2 and parts[0] == "sprints":
+            return self.sprint_action(None, parts[1], parts[2:], body)
         if len(parts) < 2 or parts[0] != "projects":
             raise NotFound(f"no route POST {path}")
         pid, rest = parts[1], parts[2:]
@@ -1023,12 +1053,12 @@ class Studio:
         sys.stderr.flush()
         os.execve(sys.executable, args, env)
 
-    def sprint_action(self, pid: str, sprint_id: str, action: list[str], body: dict) -> dict:
+    def sprint_action(self, pid: str | None, sprint_id: str, action: list[str], body: dict) -> dict:
         """Edit (no action), remove or close a sprint. Close moves the open cards chosen to another sprint first."""
         from ..domain.sprints import card_sprint
         from .sprint_report import report
 
-        c = self.container(pid)
+        c = self.container(pid) if pid else self.machine_container()
         cards: dict[str, list[str]] = {}
         card_home: dict[str, Container] = {}
         for project in self.projects.all():

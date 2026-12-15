@@ -314,29 +314,44 @@ export class HttpStudioApi implements StudioApi {
   checkModels(pid: string | null) {
     return this.request("POST", `${pid ? this.p(pid) : "/api"}/models/check`, schema.modelSettings, {});
   }
-  sprints(pid: string) {
-    return this.request("GET", `${this.p(pid)}/sprints`, schema.sprints);
+  sprints(pid: string | null) {
+    return this.request("GET", `${pid ? this.p(pid) : "/api"}/sprints`, schema.sprints);
   }
-  sprintReport(pid: string) {
-    return this.request("GET", `${this.p(pid)}/sprints?report=1`, schema.sprintReport);
+  sprintReport(pid: string | null) {
+    return this.request("GET", `${pid ? this.p(pid) : "/api"}/sprints?report=1`, schema.sprintReport);
   }
-  sprint(pid: string, id: string) {
-    return this.request("GET", `${this.p(pid)}/sprints/${encodeURIComponent(id)}`, schema.sprintReport);
+  sprint(pid: string | null, id: string) {
+    return this.request("GET", `${pid ? this.p(pid) : "/api"}/sprints/${encodeURIComponent(id)}`, schema.sprintReport);
   }
-  editSprint(pid: string, id: string, body: SprintForm) {
-    return this.request("POST", `${this.p(pid)}/sprints/${encodeURIComponent(id)}`, schema.sprintReport, body);
+  editSprint(pid: string | null, id: string, body: SprintForm) {
+    return this.request(
+      "POST",
+      `${pid ? this.p(pid) : "/api"}/sprints/${encodeURIComponent(id)}`,
+      schema.sprintReport,
+      body,
+    );
   }
-  removeSprint(pid: string, id: string) {
-    return this.request("POST", `${this.p(pid)}/sprints/${encodeURIComponent(id)}/remove`, schema.sprintReport, {});
+  removeSprint(pid: string | null, id: string) {
+    return this.request(
+      "POST",
+      `${pid ? this.p(pid) : "/api"}/sprints/${encodeURIComponent(id)}/remove`,
+      schema.sprintReport,
+      {},
+    );
   }
-  closeSprint(pid: string, id: string, to: string, cards: string[]) {
-    return this.request("POST", `${this.p(pid)}/sprints/${encodeURIComponent(id)}/close`, schema.sprintReport, {
-      to,
-      cards,
-    });
+  closeSprint(pid: string | null, id: string, to: string, cards: string[]) {
+    return this.request(
+      "POST",
+      `${pid ? this.p(pid) : "/api"}/sprints/${encodeURIComponent(id)}/close`,
+      schema.sprintReport,
+      {
+        to,
+        cards,
+      },
+    );
   }
-  addSprint(pid: string, sprint: SprintForm & { id?: string }) {
-    return this.request("POST", `${this.p(pid)}/sprints`, schema.sprints, sprint);
+  addSprint(pid: string | null, sprint: SprintForm & { id?: string }) {
+    return this.request("POST", `${pid ? this.p(pid) : "/api"}/sprints`, schema.sprints, sprint);
   }
   moveToSprint(pid: string, card: string, to: string, reason?: string) {
     return this.request("POST", `${this.p(pid)}/cards/${encodeURIComponent(card)}/sprint`, null, {

@@ -27,8 +27,8 @@ export const href = {
   },
   newCard: (pid: string, sprint?: string) =>
     `/p/${encodeURIComponent(pid)}/new${sprint ? `?sprint=${encodeURIComponent(sprint)}` : ""}`,
-  sprints: (pid: string, sprint?: string) =>
-    `/p/${encodeURIComponent(pid)}/sprints${sprint ? `/${encodeURIComponent(sprint)}` : ""}`,
+  /** Sprints are global (machine-wide): one address with or without a project. The old project addresses still open. */
+  sprints: (_pid?: string | null, sprint?: string) => `/sprints${sprint ? `/${encodeURIComponent(sprint)}` : ""}`,
   git: (pid: string, at: { change?: string; commit?: string } = {}) => {
     const q = new URLSearchParams({ panel: "git", ...Object.fromEntries(Object.entries(at).filter(([, v]) => v)) });
     return `/p/${encodeURIComponent(pid)}/files?${q.toString()}`;
@@ -59,6 +59,7 @@ export function parseRoute(pathname: string, search: string): Route {
   if (parts[0] === "notifications") return { name: "notifications" };
   if (parts[0] === "attention") return { name: "attention" };
   if (parts[0] === "more") return { name: "more", pid: null };
+  if (parts[0] === "sprints" && parts.length <= 2) return { name: "sprints", pid: null, sprint: parts[1] ?? null };
 
   if (parts[0] === "p" && parts[1]) {
     const pid = parts[1];

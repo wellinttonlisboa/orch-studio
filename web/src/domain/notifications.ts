@@ -1,5 +1,4 @@
 /** Aggregated notifications (GET /api/notifications). */
-import { STATUS_TONE } from "../shared/ui/ds/tones.ts";
 import { t } from "../ui/i18n/index.ts";
 
 export type NotificationKind = "you" | "bad" | "ok";
@@ -74,19 +73,19 @@ export function formatNotificationAge(seconds: number | null): string {
 
 export function bellBadge(data: NotificationsResponse | undefined): {
   count: number;
-  color: string;
+  /** Amber for decisions waiting for you (or failures), blue for plain status. */
+  tone: "status" | "needs";
   dotOnly: boolean;
   tip: string;
 } {
-  if (!data) return { count: 0, color: STATUS_TONE.you.dot, dotOnly: false, tip: t("ui.notifications") };
+  if (!data) return { count: 0, tone: "needs", dotOnly: false, tip: t("ui.notifications") };
   const act = data.items.filter((n) => n.unread && n.kind !== "ok");
   const unread = data.unread;
   if (act.length) {
-    const bad = act.some((n) => n.kind === "bad");
     const n = act.length;
     return {
       count: n,
-      color: bad ? STATUS_TONE.bad.dot : STATUS_TONE.you.dot,
+      tone: "needs",
       dotOnly: false,
       tip:
         n === 1
@@ -97,12 +96,12 @@ export function bellBadge(data: NotificationsResponse | undefined): {
   if (unread > 0) {
     return {
       count: 0,
-      color: STATUS_TONE.agent.dot,
+      tone: "status",
       dotOnly: true,
       tip: t("ui.domain.notifications.bell.unreadCount", { unread }),
     };
   }
-  return { count: 0, color: "#c5cbe0", dotOnly: false, tip: t("ui.notifications") };
+  return { count: 0, tone: "status", dotOnly: false, tip: t("ui.notifications") };
 }
 
 export function badgeCountLabel(n: number): string {
