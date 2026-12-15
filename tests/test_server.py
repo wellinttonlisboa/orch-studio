@@ -412,6 +412,7 @@ class ServerTest(unittest.TestCase):
         summary = self.call("GET", f"/api/projects/{pid}/summary")[1]
         self.assertEqual((1, 7, 7), (summary["open"], len(summary["openByDay"]), len(summary["costByDay"])))
         self.assertEqual(1, summary["openByDay"][-1])
+        self.assertEqual(1, summary["cards"])
         self.assertEqual("1", summary["sprint"]["id"])
         self.assertEqual(["Ana Dev"], [p["name"] for p in summary["developers"]])
 

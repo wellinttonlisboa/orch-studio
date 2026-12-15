@@ -3,6 +3,9 @@ import type { AttentionItem } from "../../../domain/attention.ts";
 import { decisionsForHome } from "../../../domain/attention.ts";
 import {
   costChange,
+  FIRST_RUN_STEPS,
+  firstRun,
+  type FirstRun,
   homeFilterMatch,
   homeStrip,
   homeStripRank,
@@ -31,8 +34,10 @@ import { avatarClassName } from "../../../shared/ui/ds/avatar.tsx";
 import { inlineChipClassName } from "../../../shared/ui/ds/inline-chip.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { cardListClassName } from "../../../shared/ui/ds/surface.tsx";
+import { selectedClassName } from "../../../shared/ui/ds/selected.ts";
+import { cn } from "../../../shared/lib/cn.ts";
 import { STATUS_TONE, type StatusTone } from "../../../shared/ui/ds/tones.ts";
-import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
 import { OrchMark } from "../../../shared/ui/icons/index.ts";
 import { useQueries } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -74,12 +79,13 @@ const HUES = [
   ["#fbbf24", "#d97706"],
 ] as const;
 
-const ONBOARD_STEPS = [
-  { titleKey: "ui.onboard.open.repo.title", detailKey: "ui.onboard.open.repo.detail" },
-  { titleKey: "ui.onboard.start.project.title", detailKey: "ui.onboard.start.project.detail" },
-  { titleKey: "ui.onboard.first.sprint.title", detailKey: "ui.onboard.first.sprint.detail" },
-  { titleKey: "ui.onboard.first.card.title", detailKey: "ui.onboard.first.card.detail" },
-] as const;
+/** The four first-run steps, in order: open the repository folder, start the project, first sprint, first card. */
+const ONBOARD_STEPS: readonly { icon: DsIconName; titleKey: I18nKey; detailKey: I18nKey }[] = [
+  { icon: "folder", titleKey: "ui.onboard.open.repo.title", detailKey: "ui.onboard.open.repo.detail" },
+  { icon: "sparkle", titleKey: "ui.onboard.start.project.title", detailKey: "ui.onboard.start.project.detail" },
+  { icon: "flag", titleKey: "ui.onboard.first.sprint.title", detailKey: "ui.onboard.first.sprint.detail" },
+  { icon: "card", titleKey: "ui.onboard.first.card.title", detailKey: "ui.onboard.first.card.detail" },
+];
 
 function hue(name: string) {
   let h = 0;
@@ -179,6 +185,7 @@ export function ProjectsPage() {
   const summaries = useSummariesMap(initIds);
 
   const [opening, setOpening] = useState(false);
+  const firstRunState = loading ? null : firstRun(projects, summaries);
   const [view, setView] = useState<HomeView>(() =>
     typeof localStorage !== "undefined" && localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid",
   );
@@ -276,7 +283,7 @@ export function ProjectsPage() {
   const youProjects = counts.you;
   const subtitle = loading
     ? t("ui.loading.your.projects")
-    : projects.length === 0
+    : firstRunState
       ? t("ui.specify.orchestrate.review.ship")
       : homeSubtitle(badCount, waiting, youProjects, agents);
 
@@ -305,7 +312,7 @@ export function ProjectsPage() {
       ? `${t("ui.team")}: ${team.map((id) => peopleMap.find((x) => x.id === id)?.name ?? id).join(", ")}`
       : "";
 
-  const hasSide = !loading && projects.length > 0;
+  const hasSide = !loading && !firstRunState;
 
   const reviewSequence = () => {
     const first = [...decisions].sort((a, b) => (a.ageSeconds ?? 0) - (b.ageSeconds ?? 0))[0];
@@ -371,8 +378,8 @@ export function ProjectsPage() {
         <div className="flex w-full min-w-0 flex-col gap-[18px]">
           {loading ? (
             <HomeLoadingSkeleton />
-          ) : projects.length === 0 ? (
-            <FirstUseOnboarding onOpen={() => setOpening(true)} />
+          ) : firstRunState ? (
+            <FirstUseOnboarding run={firstRunState} onOpen={() => setOpening(true)} />
           ) : (
             <>
               <HomeKpiStrip
@@ -631,12 +638,12 @@ export function ProjectsPage() {
           <HomeLoadingSkeleton />
         </div>
       )}
-      {!loading && projects.length === 0 && (
+      {!loading && firstRunState && (
         <div className="lg:hidden">
-          <FirstUseOnboarding onOpen={() => setOpening(true)} />
+          <FirstUseOnboarding run={firstRunState} onOpen={() => setOpening(true)} />
         </div>
       )}
-      {!loading && projects.length > 0 && <div className="lg:hidden">{mobileLayout}</div>}
+      {!loading && !firstRunState && <div className="lg:hidden">{mobileLayout}</div>}
 
       {opening && <OpenProject onClose={() => setOpening(false)} />}
     </div>
@@ -662,29 +669,121 @@ function HomeLoadingSkeleton() {
   );
 }
 
-function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
-  return (
-    <div className="flex flex-col items-center gap-6 rounded-2xl border border-line bg-panel px-6 py-8">
-      <OrchMark size={56} />
-      <div className="text-center">
-        <h3 className="m-0 text-[22px] font-bold tracking-tight">{t("ui.start.with.your.first.project")}</h3>
-        <p className="mt-2 max-w-[480px] text-muted">{t("ui.four.steps.from.repo.to.first.delivery")}</p>
-      </div>
-      <Button variant="primary" icon="folder" onClick={onOpen}>
-        {t("ui.new.project")}
+type StepState = "done" | "next" | "later";
+
+const STEP_STATE_LABEL: Record<StepState, I18nKey> = {
+  done: "ui.onboard.state.done",
+  next: "ui.onboard.state.next",
+  later: "ui.onboard.state.later",
+};
+
+function stepNodeClassName(state: StepState): string {
+  const base = "grid size-7 flex-none place-items-center rounded-full border text-xs font-bold";
+  if (state === "done") return cn(base, "border-ok/35 bg-ok/10 text-ok-ink");
+  if (state === "next") return cn(base, "border-transparent", selectedClassName);
+  return cn(base, "border-line-2 bg-raised text-muted");
+}
+
+function stepTagClassName(state: StepState): string {
+  if (state === "done") return "text-ok-ink";
+  if (state === "next") return "text-[#c4b5fd] [html[data-theme=light]_&]:text-icon-ink";
+  return "text-faint";
+}
+
+/** The next action of the first run: it follows the first step that is not done yet. */
+function FirstRunAction({ run, onOpen }: { run: FirstRun<Project>; onOpen: () => void }) {
+  const touch = "mobile-touch w-full md:w-auto";
+  const pid = run.project?.id;
+  if (run.done === 0 || !pid)
+    return (
+      <Button variant="primary" icon="folder" className={touch} onClick={onOpen}>
+        {t("ui.onboard.open.repo.cta")}
       </Button>
-      <ol className="m-0 grid w-full max-w-[640px] list-none gap-3 p-0 sm:grid-cols-2">
-        {ONBOARD_STEPS.map((s, i) => (
-          <li key={s.titleKey} className="rounded-xl border border-line-2 bg-raised p-4">
-            <div className="text-xs font-semibold uppercase tracking-wide text-faint">
-              {t("ui.onboard.step", { n: i + 1 })}
-            </div>
-            <div className="mt-1 font-semibold text-text">{t(s.titleKey)}</div>
-            <p className="mt-1 mb-0 text-[12.5px] leading-snug text-muted">{t(s.detailKey)}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
+    );
+  if (run.done === 1 && run.project) return <StartButton project={run.project} className={touch} />;
+  if (run.done === 2)
+    return (
+      <Button variant="primary" icon="flag" className={touch} onClick={() => navigate(href.sprints(pid))}>
+        {t("ui.new.sprint")}
+      </Button>
+    );
+  return (
+    <Button variant="primary" icon="card" className={touch} onClick={() => navigate(href.newCard(pid))}>
+      {t("ui.new.card")}
+    </Button>
+  );
+}
+
+/**
+ * The welcome strip of the first run: the mark, what to do now and its one action, then the four steps side by side
+ * (one per row below 1100px of width) with their real state. It lasts until the first card exists.
+ */
+function FirstUseOnboarding({ run, onOpen }: { run: FirstRun<Project>; onOpen: () => void }) {
+  const stateOf = (i: number): StepState => (i < run.done ? "done" : i === run.done ? "next" : "later");
+  const progress = t("ui.onboard.progress", { done: run.done, total: FIRST_RUN_STEPS });
+  const sub =
+    run.done === 0 ? t("ui.onboard.subtitle.start") : [run.project?.name, progress].filter(Boolean).join(" · ");
+  return (
+    <section className="flex flex-col gap-5" data-testid="home-first-run">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center">
+        <span className="grid size-11 flex-none place-items-center rounded-[10px] border border-violet/35 bg-violet/10">
+          <OrchMark size={28} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="m-0 text-lg font-bold tracking-tight text-text md:text-[22px]">
+            {run.done === 0 ? t("ui.start.with.your.first.project") : t("ui.onboard.title.continue")}
+          </h3>
+          <p className="mt-1 mb-0 text-sm leading-[21px] text-muted">{sub}</p>
+        </div>
+        <div className="flex flex-none flex-col gap-2 md:flex-row">
+          <FirstRunAction run={run} onOpen={onOpen} />
+        </div>
+      </div>
+      <div className="@container">
+        <ol
+          aria-label={t("ui.onboard.steps.label")}
+          className="m-0 grid list-none grid-cols-1 gap-2 p-0 @[1100px]:grid-cols-4"
+        >
+          {ONBOARD_STEPS.map((s, i) => {
+            const state = stateOf(i);
+            return (
+              <li
+                key={s.titleKey}
+                aria-current={state === "next" ? "step" : undefined}
+                className={cn(
+                  "flex gap-3 rounded-[10px] border p-3.5 @[1100px]:flex-col @[1100px]:gap-2.5",
+                  state === "next" ? "border-violet/40 bg-violet/[0.07]" : "border-line bg-panel",
+                )}
+              >
+                <div className="flex items-center gap-2">
+                  <span className={stepNodeClassName(state)} aria-hidden="true">
+                    {state === "done" ? <DsIcon name="check" size={16} /> : i + 1}
+                  </span>
+                  <span className="ml-1 hidden h-0.5 flex-1 rounded-sm bg-line-2 @[1100px]:block" aria-hidden="true" />
+                  <DsIcon name={s.icon} size={16} className="hidden text-muted @[1100px]:block" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-text">{t(s.titleKey)}</span>
+                    <span className={cn("text-xs font-semibold", stepTagClassName(state))}>
+                      {t(STEP_STATE_LABEL[state])}
+                    </span>
+                  </div>
+                  <p
+                    className={cn(
+                      "mt-0.5 mb-0 text-[13px] leading-[19px] text-muted",
+                      state !== "next" && "max-md:hidden",
+                    )}
+                  >
+                    {t(s.detailKey)}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
   );
 }
 

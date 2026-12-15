@@ -24,6 +24,7 @@ const profile = {
 const summaryReady = {
   today: "2026-12-13",
   days: [],
+  cards: 3,
   open: 3,
   waiting: 2,
   agents: 1,
