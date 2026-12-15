@@ -4,6 +4,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.6
+
+- The AI cost sparkline on the global home stays inside its KPI card at every width.
+- The "Now" and "Shortcuts" side cards, the projects table headers and the Doctor table headers use the UI language instead of hardcoded Portuguese.
+- The projects table column is "Owner" and shows only the project owner's avatar, on the table and on the cards.
+- The no-Portuguese-literals check also catches Portuguese text written directly in JSX and in title, label and placeholder attributes.
+
 ## 2.15.5
 
 - Sign out in the account menu now works on a paired remote device: it revokes that device's session, clears its cookie and returns to the pairing or key screen. The local studio session has no sign-in to leave, so the item is not shown there.

@@ -172,11 +172,11 @@ export function DoctorChecksTable({
         className={GRID}
         columns={[
           <span key="m" />,
-          <span key="n">Verificação</span>,
-          <span key="d">Detalhe</span>,
-          <span key="s">Situação</span>,
+          <span key="n">{t("ui.check")}</span>,
+          <span key="d">{t("ui.detail")}</span>,
+          <span key="s">{t("ui.status")}</span>,
           <span key="a" className="text-right">
-            Ação
+            {t("ui.action")}
           </span>,
         ]}
       />

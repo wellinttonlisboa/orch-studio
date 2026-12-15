@@ -144,7 +144,7 @@ function Shell({ mode, label }: { mode: Mode; label: string }) {
 export const Escrever: Story = () => <Shell mode="escrever" label="Escrever o card" />;
 export const Bug: Story = () => <Shell mode="bug" label="Bug com severidade" />;
 export const Tracker: Story = () => <Shell mode="tracker" label="ui.fetch.from.tracker" />;
-export const Bloqueado: Story = () => <Shell mode="bloqueado" label="Projeto sem contexto" />;
+export const Bloqueado: Story = () => <Shell mode="bloqueado" label="Project without context" />;
 export const Erro: Story = () => <Shell mode="erro" label="ui.demo.create.error" />;
 export const Enviando: Story = () => <AutoSubmitShell mode="enviando" label="Enviando" title="Pagamento por Pix" />;
 export const Sucesso: Story = () => <AutoSubmitShell mode="sucesso" label="Sucesso" title="Pagamento por Pix" />;
