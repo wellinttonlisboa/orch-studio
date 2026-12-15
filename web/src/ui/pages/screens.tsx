@@ -975,11 +975,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
   const canDeploy = decision?.kind === "deploy-homolog" || (!!homolog && decision?.kind === "validate");
   const validationStripe: StatusTone | undefined =
     decision?.kind === "validate" || (homolog && pending.length > 0) ? "you" : undefined;
-  const deployStripe: StatusTone | undefined = homolog
-    ? "ok"
-    : decision?.kind === "deploy-homolog"
-      ? "you"
-      : undefined;
+  const deployStripe: StatusTone | undefined = homolog ? "ok" : decision?.kind === "deploy-homolog" ? "you" : undefined;
   const showGuidance = !!homolog && pending.length > 0;
 
   return (
@@ -1005,8 +1001,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
               const on = picked.includes(i.item);
               const checked = on || i.state === "ok";
               const editable = !!homolog && i.state !== "ok";
-              const stateTone: StatusTone =
-                i.state === "ok" ? "ok" : i.state === "failed" ? "bad" : "neutral";
+              const stateTone: StatusTone = i.state === "ok" ? "ok" : i.state === "failed" ? "bad" : "neutral";
               const stateLabel =
                 i.state === "ok" ? t("ui.validated") : i.state === "failed" ? t("ui.failed") : t("ui.pending");
               return (
