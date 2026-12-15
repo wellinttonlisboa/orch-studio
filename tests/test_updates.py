@@ -168,6 +168,84 @@ class JobTest(unittest.TestCase):
         self.assertNotIn(TOKEN_VAR, studio.env)  # never handed to agents
 
 
+class StepOrderTest(unittest.TestCase):
+    """The step that rebuilds the Orch Studio app quits and reopens the app (and its server), so it runs last, right
+    before the restart; the dialog lists the steps in the order the job runs them."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.home = self.tmp / "home"
+        self.checkout = self.tmp / "studio-copy"
+        self.checkout.mkdir()
+        (self.checkout / "install.sh").write_text("#!/bin/sh\necho reinstalled\n")
+        self.project = {"id": "shop", "name": "shop", "path": str(self.tmp / "shop")}
+
+    def planned(self, kind: str, platform: str, projects: list[dict], env: dict | None = None) -> list[str]:
+        if kind == "checkout":
+            updates.record_install(self.home, "checkout", path=str(self.checkout))
+        else:
+            updates.record_install(self.home, "index", index="https://example.invalid/simple")
+        updater = updates.Updater(self.home, env or {}, lambda: None, lambda: False)
+        with (
+            mock.patch.object(updates.sys, "platform", platform),
+            mock.patch.object(updates.shutil, "which", return_value="/usr/bin/claude"),
+            mock.patch.object(updates.threading, "Thread"),
+        ):
+            return [s.id for s in updater.start(projects).steps]
+
+    def test_macos_index_install_rebuilds_the_app_after_the_mod_and_the_project_files(self):
+        self.assertEqual(
+            self.planned("index", "darwin", [self.project]),
+            ["install", "mod", "files", "app", "restart"],
+        )
+
+    def test_macos_checkout_install_rebuilds_the_app_as_its_own_last_step(self):
+        self.assertEqual(
+            self.planned("checkout", "darwin", [self.project]),
+            ["skills", "install", "files", "app", "restart"],
+        )
+
+    def test_macos_without_projects_still_rebuilds_the_app_before_the_restart(self):
+        self.assertEqual(self.planned("index", "darwin", []), ["install", "mod", "app", "restart"])
+
+    def test_other_systems_have_no_app_step(self):
+        self.assertEqual(self.planned("index", "linux", [self.project]), ["install", "mod", "files", "restart"])
+
+    def test_orch_no_app_leaves_the_app_alone(self):
+        self.assertEqual(
+            self.planned("index", "darwin", [self.project], {"ORCH_NO_APP": "1"}),
+            ["install", "mod", "files", "restart"],
+        )
+
+    def test_the_checkout_install_does_not_rebuild_the_app_in_the_middle(self):
+        updates.record_install(self.home, "checkout", path=str(self.checkout))
+        updater = updates.Updater(self.home, {}, lambda: None, lambda: False)
+        seen = []
+
+        def fake_sh(job, command, cwd=None, env=None, timeout=900):
+            seen.append((command, dict(env or {})))
+
+        with mock.patch.object(updater, "_sh", side_effect=fake_sh):
+            updater._step_install(None, None, updates.Source("checkout", path=str(self.checkout)), {})
+        self.assertEqual(seen[0][1].get("ORCH_NO_APP"), "1")
+
+    def test_the_job_runs_the_steps_in_the_listed_order(self):
+        updates.record_install(self.home, "index", index="https://example.invalid/simple")
+        ran = []
+        updater = updates.Updater(self.home, {}, lambda: ran.append("restart"), lambda: False)
+        with (
+            mock.patch.object(updates.sys, "platform", "darwin"),
+            mock.patch.object(updates.shutil, "which", return_value="/usr/bin/claude"),
+            mock.patch.object(updates.threading, "Thread"),
+        ):
+            job = updater.start([self.project])
+        for step_id in ("install", "mod", "files", "app"):
+            setattr(updater, f"_step_{step_id}", lambda job, step, src, env, s=step_id: ran.append(s))
+        updater._run(job, updates.source(self.home))
+        self.assertEqual(ran, ["install", "mod", "files", "app", "restart"])
+        self.assertEqual([s.status for s in job.steps[:-1]], ["done"] * 4)
+
+
 if __name__ == "__main__":
     unittest.main()
 

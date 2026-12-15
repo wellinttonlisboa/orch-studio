@@ -380,12 +380,13 @@ class Updater:
                     ids.append("pull")
                 ids += ["skills", "install"]
             else:
-                ids += (
-                    ["install"]
-                    + (["app"] if sys.platform == "darwin" else [])
-                    + (["mod"] if shutil.which("claude") else [])
-                )
-            ids += (["files"] if projects else []) + ["restart"]
+                ids += ["install"] + (["mod"] if shutil.which("claude") else [])
+            ids += ["files"] if projects else []
+            # Rebuilding the app quits and reopens the Orch Studio app, and with it the server that runs this job:
+            # it goes last, right before the restart, so no later step is cut off or runs after the reopen.
+            if sys.platform == "darwin" and not self._env.get("ORCH_NO_APP"):
+                ids.append("app")
+            ids.append("restart")
             checked = check(self._home, self._env)
             self.job = UpdateJob([Step(i) for i in ids], projects, target=checked.get("latest"))
             threading.Thread(target=self._run, args=(self.job, src), daemon=True).start()
@@ -454,7 +455,13 @@ class Updater:
 
     def _step_install(self, job, step, src: Source, env) -> None:
         if src.kind == "checkout":
-            self._sh(job, ["sh", str(Path(src.path) / "install.sh")], cwd=Path(src.path), env=env)
+            # install.sh rebuilds the app on macOS; the app step does it at the end instead.
+            self._sh(
+                job,
+                ["sh", str(Path(src.path) / "install.sh")],
+                cwd=Path(src.path),
+                env={**env, "ORCH_NO_APP": "1"},
+            )
             return
         if shutil.which("pipx", path=env.get("PATH")):
             self._sh(
