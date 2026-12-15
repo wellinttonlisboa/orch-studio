@@ -1,6 +1,13 @@
+import type { CSSProperties } from "react";
 import { cn } from "../../lib/cn.ts";
+import { STATUS_TONE, type StatusTone } from "./tones.ts";
 
-export type CardSurfaceOpts = { pad?: boolean; you?: boolean; list?: boolean };
+export type CardSurfaceOpts = { pad?: boolean; you?: boolean; list?: boolean; stripe?: StatusTone };
+
+export function cardSurfaceStripeStyle(stripe?: StatusTone): CSSProperties | undefined {
+  if (!stripe) return undefined;
+  return { boxShadow: `inset 3px 0 0 ${STATUS_TONE[stripe].dot}` };
+}
 
 /** Default bordered panel surface for screens, gates, and side panels. */
 export function cardClassName(opts?: CardSurfaceOpts, className?: string) {

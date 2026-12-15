@@ -4,10 +4,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-
 ## 2.16.30
 
-- Sessions (Files): merge toolbar (#127) with Option A; keep passed control heights and single Open in editor in the file toolbar. Shipped web bundle rebuilt.
+- Sessions (Files): merge toolbar (#127) with Option A; restore 44px Filters control below 1024px on tablet and phone while keeping 36px desktop file-toolbar controls. Shipped web bundle rebuilt.
+
+## 2.16.28
+
+- Card staging: two-column layout at desktop (validation left, 400px deploy sidebar); steps stack below 1101px. Deploy panel uses four-column metadata and one input row only from 1024px–1100px; below 1024, narrow layout (two-column metadata, full-width version, flag and pipeline paired). KPI pair row, status stripes, checklist criteria, inline guidance callout.
 
 ## 2.16.26
 
