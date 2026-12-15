@@ -23,10 +23,16 @@ export type BootstrapProgress = {
   version: string;
 };
 
-/** Lets the splash paint step 0 before step 1 when bootstrap reports both synchronously. */
+/** Yields through the next display frame so step 0 can paint before step 1 runs. */
 export function yieldForSplashStep(): Promise<void> {
   return new Promise((resolve) => {
-    queueMicrotask(resolve);
+    if (typeof requestAnimationFrame !== "function") {
+      queueMicrotask(resolve);
+      return;
+    }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    });
   });
 }
 

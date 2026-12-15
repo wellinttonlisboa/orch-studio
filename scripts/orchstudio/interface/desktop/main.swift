@@ -140,21 +140,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if let base = studio { show(path, on: base) }
     }
 
-    private func show(_ path: String, on base: URL) {
+    private func show(_ path: String, on base: URL, desktopBoot: Bool = false) {
         guard var parts = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return }
         let split = path.split(separator: "?", maxSplits: 1).map(String.init)
         parts.path = split[0]
         parts.percentEncodedQuery = split.count > 1 ? split[1] : nil
         if let target = parts.url {
             wanted = nil
-            loadStudioPage(target)
+            loadStudioPage(target, desktopBoot: desktopBoot)
         }
     }
 
-    private func loadStudioPage(_ url: URL) {
+    private func loadStudioPage(_ url: URL, desktopBoot: Bool = false) {
         connectionRetryURL = url
         connectionRetryDeadline = Date().addingTimeInterval(20)
-        web.load(URLRequest(url: url))
+        guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            web.load(URLRequest(url: url))
+            return
+        }
+        if desktopBoot {
+            var items = parts.queryItems ?? []
+            items.removeAll { $0.name == "orch_desktop_boot" }
+            items.append(URLQueryItem(name: "orch_desktop_boot", value: "1"))
+            parts.queryItems = items
+        }
+        web.load(URLRequest(url: parts.url ?? url))
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -224,8 +234,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             }
             if studio == nil, line.hasPrefix("open: "), let url = URL(string: String(line.dropFirst(6))) {
                 studio = url
-                setDesktopBootFlag(true)
-                if let path = wanted { show(path, on: url) } else { loadStudioPage(url) }
+                let boot = !startupSplash.isHidden
+                if let path = wanted { show(path, on: url, desktopBoot: boot) } else { loadStudioPage(url, desktopBoot: boot) }
             }
         }
     }

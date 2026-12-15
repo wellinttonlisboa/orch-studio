@@ -12,12 +12,26 @@ declare global {
   }
 }
 
+const DESKTOP_BOOT_QUERY = "orch_desktop_boot";
+
 export function isOrchDesktopShell(): boolean {
   return typeof window !== "undefined" && window.__ORCH_DESKTOP__ === true;
 }
 
 function isDesktopBootSplash(): boolean {
   return isOrchDesktopShell() && window.__ORCH_DESKTOP_BOOT__ === true;
+}
+
+/** Read `orch_desktop_boot=1` on the studio URL (set by the macOS shell) before React boots. */
+export function installDesktopBootFromUrl(): void {
+  if (!isOrchDesktopShell() || typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get(DESKTOP_BOOT_QUERY) !== "1") return;
+  window.__ORCH_DESKTOP_BOOT__ = true;
+  params.delete(DESKTOP_BOOT_QUERY);
+  const query = params.toString();
+  const next = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+  window.history.replaceState(window.history.state, "", next);
 }
 
 /** `web-ui-shown`: any non–boot-splash screen (pairing, shell, etc.) — hide the native overlay immediately. */

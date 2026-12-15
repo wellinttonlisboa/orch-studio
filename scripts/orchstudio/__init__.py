@@ -7,4 +7,4 @@ Layers (dependencies point inward):
     domain         -> pure model: tasks, flows, trace ids, lint rules, policies
 """
 
-VERSION = "2.16.16"
+VERSION = "2.16.22"

@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SplashScreen } from "../src/ui/pages/SplashScreen.tsx";
 import {
+  installDesktopBootFromUrl,
   isOrchDesktopShell,
   notifyDesktopHandoff,
   notifyDesktopSplashStep,
@@ -13,6 +14,15 @@ describe("desktop handoff", () => {
     delete window.__ORCH_DESKTOP__;
     delete window.__ORCH_DESKTOP_BOOT__;
     delete window.webkit;
+  });
+
+  it("enables boot handoff from orch_desktop_boot on the studio URL", () => {
+    window.__ORCH_DESKTOP__ = true;
+    window.history.replaceState({}, "", "/?orch_desktop_boot=1#token=abc");
+    installDesktopBootFromUrl();
+    expect(window.__ORCH_DESKTOP_BOOT__).toBe(true);
+    expect(window.location.search).toBe("");
+    expect(window.location.hash).toBe("#token=abc");
   });
 
   it("detects the macOS shell flag", () => {

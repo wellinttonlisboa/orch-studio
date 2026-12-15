@@ -1,3 +1,5 @@
+import { isOrchDesktopShell } from "./desktop-handoff.ts";
+
 export type SplashStepKey = "token" | "server" | "projects" | "profile" | "doctor";
 
 export type SplashStep = {
@@ -36,8 +38,6 @@ export const SPLASH_STEPS: SplashStep[] = [
 
 /** The splash stays invisible this long while booting, so a fast boot goes straight to the app without a flash. */
 export const SPLASH_REVEAL_DELAY_MS = 300;
-
-import { isOrchDesktopShell } from "./desktop-handoff.ts";
 
 /** In the macOS shell the native overlay covers boot until the web splash paints; skip the reveal delay there. */
 export const SPLASH_REVEAL_DELAY_DESKTOP_MS = 0;

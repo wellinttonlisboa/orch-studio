@@ -240,7 +240,11 @@ describe("SplashScreen timing", () => {
 });
 
 describe("runSplashBootstrap", () => {
-  it("reports step 0 before step 1 across a microtask", async () => {
+  it("reports step 0 before step 1 across a display frame", async () => {
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      queueMicrotask(() => cb(0));
+      return 1;
+    });
     const parsedProjects = schema.project.array().parse([project]);
     const api = {
       session: vi.fn(async () => ({ version: "2.13.0", port: 4317, editor: "" })),
@@ -252,10 +256,10 @@ describe("runSplashBootstrap", () => {
     const steps: number[] = [];
     const boot = runSplashBootstrap(api, queryClient, { pathname: "/", search: "" }, (p) => steps.push(p.stepIndex));
     expect(steps).toEqual([0]);
-    await Promise.resolve();
-    expect(steps[0]).toBe(0);
-    expect(steps[1]).toBe(1);
+    await yieldForSplashStep();
+    expect(steps.slice(0, 2)).toEqual([0, 1]);
     await boot;
+    vi.unstubAllGlobals();
   });
 
   it("loads session, projects, and profile with Zod", async () => {

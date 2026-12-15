@@ -109,7 +109,11 @@ raise SystemExit(serve(port={port}, open_browser=False, desktop=True, env=os.env
             proc.wait(timeout=5)
             self.fail("timed out waiting for desktop serve to print open:")
         self.assertIsNotNone(open_url)
-        self.assertEqual(steps, [0, 1])
+        self.assertEqual(steps, [1])
+        main_src = (Path(__file__).resolve().parents[1] / "scripts/orchstudio/interface/desktop/main.swift").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("orch_desktop_boot", main_src)
 
     def test_swift_compile_command_includes_every_swift_source(self):
         binary = Path("/tmp/OrchStudio-test")
