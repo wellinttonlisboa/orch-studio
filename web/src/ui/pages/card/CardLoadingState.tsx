@@ -9,11 +9,7 @@ export function CardLoadingState({ cardId }: { cardId: string }) {
           <Skeleton h={30} w={340} />
         </div>
         <Skeleton h={36} w={420} className="mt-2" />
-        <div className="card-journey-grid mt-3" style={{ gridTemplateColumns: "repeat(7, minmax(0, 1fr))" }}>
-          {Array.from({ length: 7 }).map((_, i) => (
-            <Skeleton key={i} h={60} r={12} />
-          ))}
-        </div>
+        <Skeleton h={110} r={10} className="mt-3" />
       </div>
       <div className="card-page-body">
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_320px]">

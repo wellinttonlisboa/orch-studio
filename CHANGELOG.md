@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.10
+
+- Card detail: the step strip is Nova 2 — the viewed step in large type with step count, state, next-step hint and prev/next arrows, plus a segmented progress bar with labels (green done, violet glow on the current step, gray ahead). On tablet and phone, a label-free bar with an expandable step list; skipped-step notes stack below the panel at full width.
+
 ## 2.16.9
 
 - Settings, Models: the dialog body scrolls again on desktop because section blocks no longer shrink inside the flex column (the step table was squeezed instead of scrolling); the shipped web bundle is rebuilt with this fix.
