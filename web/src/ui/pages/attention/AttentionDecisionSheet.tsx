@@ -258,7 +258,7 @@ function buildFooter(opts: {
   if (decision.kind === "approve" || decision.kind === "failing-tests") {
     return row(
       <>
-        <Button variant="danger" className="min-h-11" onClick={onReject}>
+        <Button variant="danger" icon="undo" className="min-h-11" onClick={onReject}>
           {t("ui.send.back")}
         </Button>
         <Button

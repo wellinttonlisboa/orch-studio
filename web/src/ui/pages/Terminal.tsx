@@ -184,6 +184,7 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
                 {t("ui.cancel")}
               </button>
               <button className={actionButtonClassName({ variant: "danger" })} onClick={() => void close(closing)}>
+                <Icon name="close" size={14} />
                 {t("ui.terminate.and.close")}
               </button>
             </>

@@ -1121,6 +1121,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                     if (await studio.validate(pid, card.id, picked, false, evidence, note)) setPicked([]);
                   }}
                 >
+                  <Icon name="close" size={14} />
                   {t("ui.record.failure")}
                 </button>
                 <button

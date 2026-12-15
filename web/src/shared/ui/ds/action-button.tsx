@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn.ts";
+import { destructiveButtonClassName } from "../primitives/button.tsx";
 import { selectedClassName } from "./selected.ts";
 
 export type ActionButtonVariant = "default" | "primary" | "danger" | "ghost";
@@ -22,7 +23,8 @@ export function actionButtonClassName(opts?: ActionButtonOpts, className?: strin
     // The one primary of the design system: the violet gradient of the Button primitive.
     variant === "primary" &&
       "border-transparent bg-gradient-to-br from-violet to-violet-2 font-semibold text-white shadow-[0_6px_20px_-6px_#7c6cffb3] hover:enabled:border-transparent hover:brightness-110 focus-visible:outline-violet",
-    variant === "danger" && "border-bad-line bg-bad-bg text-bad-ink",
+    // Destructive: the same neutral outline with a red icon as the Button primitive.
+    variant === "danger" && cn(destructiveButtonClassName, "hover:enabled:border-[#3a4468]"),
     variant === "ghost" &&
       "border-transparent bg-transparent text-muted hover:enabled:border-transparent hover:enabled:bg-transparent hover:enabled:text-text",
     opts?.selected && cn(selectedClassName, "border-transparent"),

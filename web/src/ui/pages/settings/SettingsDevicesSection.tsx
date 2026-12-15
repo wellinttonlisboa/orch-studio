@@ -98,6 +98,7 @@ function DevicesConfirm({
         type="button"
         variant="destructive"
         size={36}
+        icon={kind.kind === "sign_out" ? "logout" : "trash"}
         className="flex-1 md:flex-none"
         disabled={pending}
         onClick={onConfirm}
