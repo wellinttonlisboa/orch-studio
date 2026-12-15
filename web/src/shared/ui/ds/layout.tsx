@@ -43,3 +43,27 @@ export function cardSplitWideClassName(className?: string) {
 export function cardSplitNarrowClassName(className?: string) {
   return cn(CARD_SPLIT_NARROW, className);
 }
+
+const CARD_LIST_DETAIL_LIST = "card-list-detail-list";
+const CARD_LIST_DETAIL_PANEL = "card-list-detail-panel";
+
+/** List + detail below the journey strip (Prompts, Implementation): fixed list column, detail fills the rest. */
+export function cardListDetailClassName(className?: string) {
+  return cn(
+    "grid grid-cols-1 items-start gap-4",
+    "min-[1024px]:grid-cols-[280px_minmax(0,1fr)] min-[1440px]:grid-cols-[320px_minmax(0,1fr)]",
+    `[&>.${CARD_LIST_DETAIL_LIST}]:flex [&>.${CARD_LIST_DETAIL_LIST}]:min-w-0 [&>.${CARD_LIST_DETAIL_LIST}]:flex-col`,
+    `[&>.${CARD_LIST_DETAIL_PANEL}]:min-w-0`,
+    className,
+  );
+}
+
+/** List column inside {@link cardListDetailClassName}. */
+export function cardListDetailListClassName(className?: string) {
+  return cn(CARD_LIST_DETAIL_LIST, "flex min-w-0 flex-col gap-2", className);
+}
+
+/** Detail column inside {@link cardListDetailClassName}. */
+export function cardListDetailPanelClassName(className?: string) {
+  return cn(CARD_LIST_DETAIL_PANEL, "min-w-0", className);
+}
