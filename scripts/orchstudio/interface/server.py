@@ -37,6 +37,8 @@ from ..infrastructure.live_feed import history as live_history
 from ..infrastructure.sessions import FileSessionStore
 from .container import Container
 
+JOURNAL_LIST_PARAMS = ("project", "card", "actor")  # filters of the journal that take several values
+
 WEB_DIR = Path(__file__).parent / "web"
 AGENT_VARS = ("ORCH_AGENT", "CLAUDECODE")
 VIA = "Orch Studio"
@@ -262,12 +264,11 @@ class Studio:
 
     def _journal_command(self, term, command: str, who: str) -> None:
         try:
-            root = str(Path(self.project(term.project).path).resolve()) if term.project else ""
             me = self.profile_container(term.project or None).profile().view()
-            self.local_db().save_command(
+            self.terminal_journal().record_command(
                 {
                     "ts": dt_now(),
-                    "root": root,
+                    "project": term.project or "",
                     "terminal": term.id,
                     "cwd": term.cwd,
                     "card": term.card,
@@ -284,67 +285,108 @@ class Studio:
 
         return LocalDatabase(self.home / "orch.db")
 
-    def journal_view(self, only: str | None = None) -> dict:
-        """What developers ran in the terminals and what the agents ran for the cards, newest first: of one project, or
-        of every project of the studio (and the terminals in the home folder) when `only` is None."""
-        projects = [p for p in self.projects.all() if not only or p.id == only]
-        rows = []
-        roots = [("", "")] if not only else []
-        roots += [(p.id, str(Path(p.path).resolve())) for p in projects]
-        names = {p.id: p.name for p in projects}
-        for pid, root in roots:
-            rows += [
-                {
-                    "ts": r["ts"],
-                    "who": "developer",
-                    "name": r["name"] or r["user_id"],
-                    "command": r["command"],
-                    "where": r["cwd"],
-                    "terminal": r["terminal"],
-                    "card": r["card"],
-                    "result": "sent",
-                    "seconds": None,
-                    "origin": "terminal",
-                    "project": pid,
-                    "projectName": names.get(pid, ""),
-                }
-                for r in self.local_db().commands(root)
-            ]
-        for p in projects:
-            if not (Path(p.path) / ".orch").is_dir():
+    def terminal_journal(self):
+        from ..infrastructure.terminal_journal import TerminalJournal
+
+        return TerminalJournal(self.local_db())
+
+    def journal_query(self, query: dict):
+        """The filters, search, sort and page of the journal from the query string (repeated keys are lists)."""
+        from ..infrastructure.terminal_journal import DEFAULT_LIMIT, JournalQuery, parse_card_key
+
+        def many(key: str) -> tuple[str, ...]:
+            value = query.get(key)
+            values = value if isinstance(value, list) else [value] if value is not None else []
+            return tuple(dict.fromkeys(str(v) for v in values))
+
+        def number(key: str, default: int) -> int:
+            raw = query.get(key)
+            try:
+                return int(raw) if raw not in (None, "") else default
+            except (TypeError, ValueError) as error:
+                raise ValueError(f"{key} must be a number") from error
+
+        return JournalQuery(
+            visible=tuple(p.id for p in self.projects.all()),
+            projects=many("project"),
+            cards=tuple(parse_card_key(v) for v in many("card")),
+            actors=many("actor"),
+            terminal=str(query.get("terminal") or ""),
+            q=str(query.get("q") or "")[:200],
+            sort=str(query.get("sort") or "recent"),
+            limit=number("limit", DEFAULT_LIMIT),
+            offset=number("offset", 0),
+        )
+
+    def journal_view(self, query: dict) -> dict:
+        """One page of what developers ran in the terminals and what the agents ran for the cards, filtered, searched
+        and sorted in SQL, with the total of rows the filters keep."""
+        q = self.journal_query(query)
+        self.sync_journal(q.projects or q.visible)
+        return self.terminal_journal().page(q)
+
+    def journal_options(self, query: dict) -> dict:
+        """The projects and cards that have rows in the journal, with their counts (cards of the chosen projects)."""
+        q = self.journal_query(query)
+        self.sync_journal(q.visible)
+        return self.terminal_journal().options(q)
+
+    def sync_journal(self, pids) -> None:
+        """Copies into the journal the agent activities and decisions of the card files that changed since last time."""
+        from ..domain import card_layout as layout
+        from ..infrastructure.terminal_journal import fingerprint
+
+        journal = self.terminal_journal()
+        for p in self.projects.all():
+            if p.id not in pids or not (Path(p.path) / ".orch").is_dir():
                 continue
             try:
-                rows += self._agent_rows(p)
+                c = self.container(p.id)
+                cards = c.repo.cards()
+                files = [("cards", len(cards), 0), *((f"card:{card}", 0, 0) for card in cards)]
+                for card in cards:
+                    for name in (layout.JOURNAL, layout.EVENTS):
+                        try:
+                            st = c.repo.file_path(card, name).stat()
+                        except OSError:
+                            continue
+                        files.append((f"{card}/{name}", st.st_size, st.st_mtime_ns))
+                mark = fingerprint(files)
+                if journal.is_current(p.id, mark):
+                    continue
+                try:
+                    titles = {str(b["id"]): str(b.get("title") or "") for b in c.studio().board()}
+                except Exception:
+                    titles = {}
+                journal.replace_project(p.id, mark, self._agent_rows(p, c), titles)
             except Exception:
                 continue
-        rows.sort(key=lambda r: r["ts"], reverse=True)
-        return {"rows": rows[:500]}
 
-    def _agent_rows(self, p) -> list[dict]:
+    def _agent_rows(self, p, c) -> list[dict]:
+        """The agent activities and the decisions of every card of the project, as journal rows."""
         from .claude_mod.pane import parse_ts
 
-        c, out = self.container(p.id), []
+        out = []
         for card in c.repo.cards():
-            for a in c.journal.read(card):
+            for i, a in enumerate(c.journal.read(card)):
                 if a.get("type") != "activity_completed":
                     continue
                 what = a.get("skill") or a.get("suite") or a.get("kind") or "activity"
                 start, end = parse_ts(str(a.get("started_at") or "")), parse_ts(str(a.get("ts") or ""))
                 out.append(
                     {
+                        "source": "activity",
+                        "key": f"activity:{p.id}:{card}:{i}",
                         "ts": str(a.get("ts") or ""),
-                        "who": "agent",
+                        "actor": "agent",
                         "name": a.get("model") or "",
                         "command": f"{what}{' · ' + a['step'] if a.get('step') else ''}",
-                        "where": f"{c.config.cards_dir}/{card}",
-                        "terminal": "",
+                        "cwd": f"{c.config.cards_dir}/{card}",
                         "card": card,
                         "result": "ok" if a.get("ok") else "failed",
                         "seconds": round((end - start).total_seconds(), 1) if start and end else None,
                         "origin": str(a.get("kind") or "skill"),
                         "cost": a.get("cost"),
-                        "project": p.id,
-                        "projectName": p.name,
                         "detail": {
                             "started": str(a.get("started_at") or ""),
                             "step": str(a.get("step") or ""),
@@ -361,22 +403,20 @@ class Studio:
                         },
                     }
                 )
-            for e in c.events.read(card):
+            for i, e in enumerate(c.events.read(card)):
                 if e.get("type") in ("approve", "reject", "decision", "commit", "deploy", "validate", "verdict"):
                     out.append(
                         {
+                            "source": "decision",
+                            "key": f"decision:{p.id}:{card}:{i}",
                             "ts": str(e.get("ts") or ""),
-                            "who": "developer",
+                            "actor": "developer",
                             "name": str(e.get("actor") or e.get("by") or ""),
                             "command": f"orch {e['type']} {card}",
-                            "where": "",
-                            "terminal": "",
                             "card": card,
                             "result": "ok",
                             "seconds": None,
                             "origin": "decision",
-                            "project": p.id,
-                            "projectName": p.name,
                             "detail": {
                                 "decision": str(e["type"]),
                                 "artifact": str(e.get("artifact") or ""),
@@ -487,7 +527,9 @@ class Studio:
         if parts == ["terminals"]:  # the terminals belong to the studio, not to a project
             return {"available": terminals_available(), "terminals": [t.view() for t in self.terminals.all()]}
         if parts == ["terminals", "journal"]:
-            return self.journal_view(query.get("project") or None)
+            return self.journal_view(query)
+        if parts == ["terminals", "journal", "options"]:
+            return self.journal_options(query)
         if len(parts) == 3 and parts[0] == "terminals" and parts[2] == "read":
             data, nxt, running = self.terminals.read(
                 parts[1], int(query.get("from") or 0), float(query.get("wait") or 15)
@@ -1536,6 +1578,9 @@ def make_handler(studio: Studio):
 
         def _query(self) -> tuple[str, dict]:
             url = urlparse(self.path)
+            values = parse_qs(url.query, keep_blank_values=True)
+            if url.path.rstrip("/").startswith("/api/terminals/journal"):  # repeated filters: lists
+                return url.path, {k: v if k in JOURNAL_LIST_PARAMS else v[-1] for k, v in values.items()}
             return url.path, {k: v[-1] for k, v in parse_qs(url.query).items()}
 
         def _guarded(self, action) -> None:

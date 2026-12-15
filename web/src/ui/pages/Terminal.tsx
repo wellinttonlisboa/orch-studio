@@ -1,7 +1,9 @@
 import { money, t } from "../i18n/index.ts";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -9,13 +11,34 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { keyBytes, type JournalRow, type Line, type TerminalInfo } from "../../domain/terminal.ts";
+import {
+  JOURNAL_PAGE_SIZE,
+  JOURNAL_SORTS,
+  activeJournalFilters,
+  cardsInProjects,
+  keyBytes,
+  type JournalActor,
+  type JournalOptions,
+  type JournalPage,
+  type JournalQuery,
+  type JournalRow,
+  type JournalSort,
+  type Line,
+  type TerminalInfo,
+} from "../../domain/terminal.ts";
 import type { CardSummary } from "../../domain/card.ts";
 import type { OpenTerminal as OpenTerminalBody } from "../../application/terminals.ts";
 import { useProjects, useStudio } from "../context.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { Button } from "../../shared/ui/ds/button.tsx";
+import { ClearFiltersButton } from "../../shared/ui/ds/clear-filters-button.tsx";
+import { EmptyState } from "../../shared/ui/ds/empty-state.tsx";
+import { FilterChip } from "../../shared/ui/ds/filter-chip.tsx";
+import { MultiCombobox, type ComboOption } from "../../shared/ui/ds/multi-combobox.tsx";
+import { SegGroup } from "../../shared/ui/ds/seg-group.tsx";
+import { SortMenu } from "../../shared/ui/ds/sort-menu.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import {
   TERM_CURSOR_ATTR,
@@ -30,13 +53,17 @@ import {
   jdTitleClassName,
   journalBackClassName,
   journalBodyClassName,
+  journalChipsClassName,
   journalDetailClassName,
-  journalFilterSelectClassName,
   journalFootClassName,
+  journalMainClassName,
+  journalPanelClassName,
+  journalPanelFieldClassName,
   journalResultClassName,
   journalRootClassName,
   journalRowClassName,
   journalRowHeadClassName,
+  journalSearchClassName,
   journalTableClassName,
   journalTermChipClassName,
   journalToolbarClassName,
@@ -643,39 +670,136 @@ export function JournalView({
   hideToolbar?: boolean;
 }) {
   const studio = useStudio();
-  const [rows, setRows] = useState<JournalRow[] | null>(null);
+  const [text, setText] = useState("");
+  const [search, setSearch] = useState("");
+  const [projects, setProjects] = useState<string[]>([]);
+  const [cards, setCards] = useState<string[]>([]);
+  const [actor, setActor] = useState<ActorFilter>("all");
+  const [sort, setSort] = useState<JournalSort>("recent");
+  const [page, setPage] = useState<JournalPage | null>(null);
+  const [rows, setRows] = useState<JournalRow[]>([]);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [options, setOptions] = useState<JournalOptions>({ projects: [], cards: [] });
   const [picked, setPicked] = useState<string | null>(null);
-  const [project, setProject] = useState("");
-  const [card, setCard] = useState("");
-  const [who, setWho] = useState("");
+  const morePages = useRef(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(text), 250);
+    return () => clearTimeout(timer);
+  }, [text]);
+
+  const query = useMemo<JournalQuery>(
+    () => ({
+      projects,
+      cards,
+      actor: actor === "all" ? null : actor,
+      terminal: term,
+      q: search,
+      sort,
+      offset: 0,
+      limit: JOURNAL_PAGE_SIZE,
+    }),
+    [projects, cards, actor, term, search, sort],
+  );
+  const current = useRef(query);
+  current.current = query;
+
+  // The server filters, searches, sorts, counts and pages. The first page refreshes every 5 s; once "Load more"
+  // brought more pages the refresh pauses until a filter or the sort changes, so new rows never shift the offsets.
   useEffect(() => {
     let live = true;
+    morePages.current = false;
     const load = () =>
       studio.api
-        .journal(project || null)
-        .then((r) => {
-          if (live) setRows(r.rows);
+        .journal(query)
+        .then((p) => {
+          if (!live || morePages.current) return;
+          setPage(p);
+          setRows(p.rows);
         })
         .catch(() => {
-          if (live) setRows([]);
+          if (live && !morePages.current) {
+            setPage({ rows: [], total: 0, offset: 0, limit: query.limit, nextOffset: null });
+            setRows([]);
+          }
         });
     void load();
-    const timer = setInterval(load, 5000);
+    const timer = setInterval(() => {
+      if (!morePages.current) void load();
+    }, 5000);
     return () => {
       live = false;
       clearInterval(timer);
     };
-  }, [project, studio]);
-  const projectsIn = useProjects();
-  const cards = [...new Set((rows ?? []).map((r) => r.card).filter(Boolean))];
-  const shown = (rows ?? []).filter(
-    (r) => (!card || r.card === card) && (!who || r.who === who) && (!term || r.terminal === term),
-  );
+  }, [query, studio]);
+
+  const loadOptions = useCallback(() => {
+    studio.api
+      .journalOptions(projects)
+      .then(setOptions)
+      .catch(() => undefined);
+  }, [studio, projects]);
+  useEffect(() => loadOptions(), [loadOptions]);
+
+  const loadMore = () => {
+    if (!page || page.nextOffset === null || loadingMore) return;
+    const asked = query;
+    morePages.current = true;
+    setLoadingMore(true);
+    studio.api
+      .journal({ ...asked, offset: page.nextOffset })
+      .then((p) => {
+        if (current.current !== asked) return;
+        setPage(p);
+        setRows((prev) => {
+          const seen = new Set(prev.map((r) => r.id));
+          return [...prev, ...p.rows.filter((r) => !seen.has(r.id))];
+        });
+      })
+      .catch(() => undefined)
+      .finally(() => setLoadingMore(false));
+  };
+
+  const chooseProjects = (next: string[]) => {
+    setProjects(next);
+    setCards((c) => cardsInProjects(c, next));
+  };
+  const clearFilters = () => {
+    setText("");
+    setSearch("");
+    setProjects([]);
+    setCards([]);
+    setActor("all");
+  };
+  const active = activeJournalFilters({ projects, cards, actor: actor === "all" ? null : actor, q: search });
+
+  const projectName = (id: string) =>
+    id ? options.projects.find((p) => p.id === id)?.name || id : t("ui.home.folder");
+  const projectOptions: ComboOption[] = options.projects.map((p) => ({
+    value: p.id,
+    label: projectName(p.id),
+    count: p.count,
+  }));
+  const cardLabel = (key: string) => {
+    const c = options.cards.find((o) => o.key === key);
+    const id = key.slice(key.lastIndexOf("/") + 1);
+    return c?.title ? `#${id} · ${c.title}` : `#${id}`;
+  };
+  const cardOptions: ComboOption[] = options.cards.map((c) => ({
+    value: c.key,
+    label: cardLabel(c.key),
+    group: c.project ? c.projectName || c.project : t("ui.home.folder"),
+    count: c.count,
+  }));
+  const actorLabel = (a: ActorFilter) =>
+    a === "developer" ? t("ui.developers") : a === "agent" ? t("ui.agents.2") : t("ui.all");
+  const sortLabel = (s: JournalSort) => t(SORT_LABEL[s]);
+
   useEffect(() => {
     // Esc closes the detail, then the journal
     const key = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Escape" || document.querySelector(".cmd-pal-overlay")) return;
-      const typing = (e.target as HTMLElement | null)?.closest?.("input, select, textarea");
+      const typing = (e.target as HTMLElement | null)?.closest?.("input, select, textarea, [role=dialog], [role=menu]");
       if (typing) return;
       if (picked) setPicked(null);
       else onClose();
@@ -694,7 +818,8 @@ export function JournalView({
         : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" },
     );
   };
-  const detailRow = picked ? shown.find((r) => rowKey(r) === picked) : null;
+  const detailRow = picked ? rows.find((r) => r.id === picked) : null;
+  const clear = <ClearFiltersButton count={active} onClear={clearFilters} />;
 
   return (
     <>
@@ -727,134 +852,220 @@ export function JournalView({
               </span>
             )}
             <span className="ml-auto" />
-            <label className={journalFilterSelectClassName()}>
-              <span className="sr-only">{t("ui.project.3")}</span>
-              <select
-                value={project}
-                onChange={(e) => {
-                  setProject(e.target.value);
-                  setCard("");
-                  setRows(null);
-                }}
-              >
-                <option value="">{t("ui.all.projects")}</option>
-                {projectsIn.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-              <DsIcon name="chevdown" size={16} />
-            </label>
-            <label className={journalFilterSelectClassName()}>
-              <span className="sr-only">{t("ui.card.2")}</span>
-              <select value={card} onChange={(e) => setCard(e.target.value)}>
-                <option value="">{t("ui.all.cards")}</option>
-                {cards.map((c) => (
-                  <option key={c} value={c}>
-                    #{c}
-                  </option>
-                ))}
-              </select>
-              <DsIcon name="chevdown" size={16} />
-            </label>
-            <label className={journalFilterSelectClassName()}>
-              <span className="sr-only">{t("ui.who")}</span>
-              <select value={who} onChange={(e) => setWho(e.target.value)}>
-                <option value="">{t("ui.developers.and.agents")}</option>
-                <option value="developer">{t("ui.developers")}</option>
-                <option value="agent">{t("ui.agents.2")}</option>
-              </select>
-              <DsIcon name="chevdown" size={16} />
-            </label>
-            <span className="text-xs text-faint">{t("ui.newest.first")}</span>
+            <SortMenu<JournalSort>
+              label={t("ui.journal.sort", { label: sortLabel(sort) })}
+              value={sort}
+              options={JOURNAL_SORTS.map((k) => ({ k, label: sortLabel(k) }))}
+              onChange={setSort}
+            />
             <span className={termSepClassName()} />
             <BarButton icon="x" label={t("ui.close.the.journal")} onClick={onClose} />
           </div>
         )}
         <div className={journalBodyClassName()}>
-          <div className={journalTableClassName()} role="table" aria-label={t("ui.journal")}>
-            <div className={journalRowHeadClassName()} role="row">
-              <span role="columnheader">{t("ui.when")}</span>
-              <span role="columnheader">{t("ui.who")}</span>
-              <span role="columnheader">{t("ui.command")}</span>
-              <span role="columnheader">{t("ui.result")}</span>
-              <span role="columnheader">{t("ui.card.and.project")}</span>
-              <span role="columnheader">{t("ui.origin")}</span>
-            </div>
-            {rows === null ? (
-              <div className="text-faint" style={{ padding: 16 }}>
-                <DsIcon name="spinner" size={16} className="animate-spin" /> {t("ui.loading")}
+          {!hideToolbar && (
+            <aside className={journalPanelClassName()} aria-label={t("ui.filters")}>
+              <label className={journalSearchClassName()}>
+                <DsIcon name="search" size={16} />
+                <input
+                  type="search"
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  placeholder={t("ui.journal.search.command")}
+                  aria-label={t("ui.journal.search.command")}
+                />
+              </label>
+              <div className={journalPanelFieldClassName()}>
+                <span>{t("ui.projects")}</span>
+                <MultiCombobox
+                  block
+                  icon="folder"
+                  label={t("ui.projects")}
+                  placeholder={t("ui.all.projects")}
+                  searchPlaceholder={t("ui.journal.search.project")}
+                  options={projectOptions}
+                  selected={projects}
+                  onChange={chooseProjects}
+                  recentKey="journal.projects"
+                  onOpenChange={(open) => open && loadOptions()}
+                />
               </div>
-            ) : !shown.length ? (
-              <div className="text-faint" style={{ padding: 16 }}>
-                {t("ui.nothing.in.the.journal.yet.commands")}
+              <div className={journalPanelFieldClassName()}>
+                <span>{t("ui.cards")}</span>
+                <MultiCombobox
+                  block
+                  icon="card"
+                  label={t("ui.cards")}
+                  placeholder={t("ui.all.cards")}
+                  searchPlaceholder={t("ui.journal.search.card")}
+                  options={cardOptions}
+                  selected={cards}
+                  onChange={setCards}
+                  recentKey="journal.cards"
+                  note={projects.length ? t("ui.journal.cards.scope") : undefined}
+                  onOpenChange={(open) => open && loadOptions()}
+                />
               </div>
-            ) : (
-              shown.map((r, i) => (
-                <div
-                  key={i}
-                  className={journalRowClassName(picked === rowKey(r))}
-                  role="row"
-                  tabIndex={0}
-                  aria-selected={picked === rowKey(r)}
-                  onClick={() => setPicked(picked === rowKey(r) ? null : rowKey(r))}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setPicked(picked === rowKey(r) ? null : rowKey(r));
-                    } else if (e.key === "Escape") setPicked(null);
-                  }}
-                >
-                  <span role="cell" className="font-mono">
-                    {when(r.ts)}
-                  </span>
-                  <span role="cell" className="flex min-w-0 flex-nowrap items-center gap-2">
-                    <span className={journalWhoClassName(r.who)}>{r.who === "agent" ? "AG" : initialsOf(r.name)}</span>
-                    <span className="truncate">
-                      {r.who === "agent" ? t("ui.agent", { model: r.name || "—" }) : r.name || t("ui.you")}
-                    </span>
-                  </span>
-                  <span role="cell" className="flex min-w-0 flex-col gap-2.5">
-                    <b className="truncate font-mono text-[12.5px]">{r.command}</b>
-                    <span className="truncate font-mono text-xs text-faint">
-                      {[shortPath(r.where), r.terminal && `term-${r.terminal}`].filter(Boolean).join(" · ")}
-                    </span>
-                  </span>
-                  <span role="cell" className="flex flex-col gap-0.5">
-                    <span className={journalResultClassName(r.result)}>{resultLabel(r)}</span>
-                    {r.seconds !== null && (
-                      <span className="font-mono text-xs text-faint">
-                        {r.seconds} s{r.cost ? ` · ${money(r.cost)}` : ""}
-                      </span>
-                    )}
-                  </span>
-                  <span role="cell" className="flex min-w-0 flex-col gap-2.5">
-                    {r.card && r.project ? (
-                      <Link to={href.card(r.project, r.card)} className="text-you" onClick={(e) => e.stopPropagation()}>
-                        #{r.card}
-                      </Link>
-                    ) : (
-                      <span className="text-faint">—</span>
-                    )}
-                    <span className="truncate text-xs text-faint">
-                      {r.projectName || (r.project ? "" : t("ui.home.folder.2"))}
-                    </span>
-                  </span>
-                  <span role="cell" className="text-muted" style={{ fontSize: 12.5 }}>
-                    {origin(r)}
-                  </span>
+              <div className={journalPanelFieldClassName()}>
+                <span>{t("ui.who")}</span>
+                <SegGroup<ActorFilter>
+                  label={t("ui.who")}
+                  value={actor}
+                  onChange={setActor}
+                  items={ACTORS.map((k) => ({ k, label: actorLabel(k) }))}
+                />
+              </div>
+              {active > 0 && <div className="mt-auto pt-2">{clear}</div>}
+            </aside>
+          )}
+          <div className={journalMainClassName()}>
+            {active > 0 && (
+              <div className={journalChipsClassName()} aria-label={t("ui.journal.active.filters")}>
+                {search.trim() && (
+                  <FilterChip
+                    label={t("ui.journal.chip.search", { q: search.trim() })}
+                    onRemove={() => {
+                      setText("");
+                      setSearch("");
+                    }}
+                  />
+                )}
+                {projects.map((p) => (
+                  <FilterChip
+                    key={`p:${p}`}
+                    label={t("ui.journal.chip.project", { name: projectName(p) })}
+                    onRemove={() => chooseProjects(projects.filter((x) => x !== p))}
+                  />
+                ))}
+                {cards.map((c) => (
+                  <FilterChip
+                    key={`c:${c}`}
+                    label={t("ui.journal.chip.card", { name: cardLabel(c) })}
+                    onRemove={() => setCards(cards.filter((x) => x !== c))}
+                  />
+                ))}
+                {actor !== "all" && (
+                  <FilterChip
+                    label={t("ui.journal.chip.who", { name: actorLabel(actor) })}
+                    onRemove={() => setActor("all")}
+                  />
+                )}
+                {clear}
+              </div>
+            )}
+            <div className={journalTableClassName()} role="table" aria-label={t("ui.journal")}>
+              <div className={journalRowHeadClassName()} role="row">
+                <span role="columnheader">{t("ui.when")}</span>
+                <span role="columnheader">{t("ui.who")}</span>
+                <span role="columnheader">{t("ui.command")}</span>
+                <span role="columnheader">{t("ui.result")}</span>
+                <span role="columnheader">{t("ui.card.and.project")}</span>
+                <span role="columnheader">{t("ui.origin")}</span>
+              </div>
+              {page === null ? (
+                <div className="text-faint" style={{ padding: 16 }}>
+                  <DsIcon name="spinner" size={16} className="animate-spin" /> {t("ui.loading")}
                 </div>
-              ))
+              ) : !rows.length ? (
+                <div className="p-4">
+                  {active > 0 ? (
+                    <EmptyState
+                      compact
+                      icon="filter"
+                      title={t("ui.journal.empty.filtered.title")}
+                      text={t("ui.journal.empty.filtered.text")}
+                    >
+                      {clear}
+                    </EmptyState>
+                  ) : (
+                    <EmptyState
+                      compact
+                      icon="journal"
+                      title={t("ui.journal.empty.title")}
+                      text={t("ui.nothing.in.the.journal.yet.commands")}
+                    />
+                  )}
+                </div>
+              ) : (
+                rows.map((r) => (
+                  <div
+                    key={r.id}
+                    className={journalRowClassName(picked === r.id)}
+                    role="row"
+                    tabIndex={0}
+                    aria-selected={picked === r.id}
+                    onClick={() => setPicked(picked === r.id ? null : r.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setPicked(picked === r.id ? null : r.id);
+                      } else if (e.key === "Escape") setPicked(null);
+                    }}
+                  >
+                    <span role="cell" className="font-mono">
+                      {when(r.ts)}
+                    </span>
+                    <span role="cell" className="flex min-w-0 flex-nowrap items-center gap-2">
+                      <span className={journalWhoClassName(r.who)}>
+                        {r.who === "agent" ? "AG" : initialsOf(r.name)}
+                      </span>
+                      <span className="truncate">
+                        {r.who === "agent" ? t("ui.agent", { model: r.name || "—" }) : r.name || t("ui.you")}
+                      </span>
+                    </span>
+                    <span role="cell" className="flex min-w-0 flex-col gap-0.5">
+                      <b className="truncate font-mono text-[12.5px]">{r.command}</b>
+                      <span className="truncate font-mono text-xs text-faint">
+                        {[shortPath(r.where), r.terminal && `term-${r.terminal}`].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <span role="cell" className="flex flex-col items-start gap-0.5">
+                      <span className={journalResultClassName(r.result)}>{resultLabel(r)}</span>
+                      {r.seconds !== null && (
+                        <span className="font-mono text-xs text-faint">
+                          {r.seconds} s{r.cost ? ` · ${money(r.cost)}` : ""}
+                        </span>
+                      )}
+                    </span>
+                    <span role="cell" className="flex min-w-0 flex-col gap-0.5">
+                      {r.card && r.project ? (
+                        <Link
+                          to={href.card(r.project, r.card)}
+                          className="truncate text-you"
+                          onClick={(e) => e.stopPropagation()}
+                          title={r.cardTitle || undefined}
+                        >
+                          {r.cardTitle ? `#${r.card} · ${r.cardTitle}` : `#${r.card}`}
+                        </Link>
+                      ) : (
+                        <span className="text-faint">—</span>
+                      )}
+                      <span className="truncate text-xs text-faint">
+                        {r.projectName || (r.project ? "" : t("ui.home.folder.2"))}
+                      </span>
+                    </span>
+                    <span role="cell" className="text-muted" style={{ fontSize: 12.5 }}>
+                      {origin(r)}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+            {page !== null && rows.length > 0 && (
+              <div className={journalFootClassName()}>
+                <span>{t("ui.journal.showing", { from: 1, to: rows.length, total: page.total })}</span>
+                {page.nextOffset !== null && (
+                  <Button variant="neutral" onClick={loadMore} disabled={loadingMore} className="ml-auto">
+                    {t("ui.journal.load.more")}
+                  </Button>
+                )}
+              </div>
             )}
           </div>
           {detailRow && !mobileDetail ? (
             <JournalDetail row={detailRow} onClose={() => setPicked(null)} onTerminal={onTerminal} onNew={onNew} />
           ) : null}
         </div>
-        {!mobileDetail && (
-          <div className={journalFootClassName("text-faint")}>{t("ui.row.s.click.a.row.to", { n: shown.length })}</div>
-        )}
       </div>
       {mobileDetail && detailRow ? (
         <Sheet
@@ -879,7 +1090,14 @@ export function JournalView({
   );
 }
 
-const rowKey = (r: JournalRow) => `${r.ts}|${r.origin}|${r.terminal}|${r.card}|${r.command}`;
+type ActorFilter = "all" | JournalActor;
+const ACTORS: ActorFilter[] = ["all", "developer", "agent"];
+const SORT_LABEL: Record<JournalSort, string> = {
+  recent: "ui.journal.sort.recent",
+  oldest: "ui.journal.sort.oldest",
+  duration: "ui.journal.sort.duration",
+  cost: "ui.journal.sort.cost",
+};
 
 function resultLabel(r: JournalRow) {
   if (r.origin === "decision") return t("ui.decided");

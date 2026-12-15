@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.15.18"
+    "version": "2.16.0"
   },
   "paths": {
     "/api/session": {
@@ -124,6 +124,232 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CommandPaletteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/terminals/journal": {
+      "get": {
+        "tags": [
+          "terminals"
+        ],
+        "summary": "Api Terminal Journal",
+        "operationId": "api_terminal_journal_api_terminals_journal_get",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Project ids (repeat); empty value = the home folder",
+              "default": [],
+              "title": "Project"
+            },
+            "description": "Project ids (repeat); empty value = the home folder"
+          },
+          {
+            "name": "card",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Cards as <project>/<card> (repeat)",
+              "default": [],
+              "title": "Card"
+            },
+            "description": "Cards as <project>/<card> (repeat)"
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "developer",
+                  "agent"
+                ],
+                "type": "string"
+              },
+              "description": "Who ran it (repeat)",
+              "default": [],
+              "title": "Actor"
+            },
+            "description": "Who ran it (repeat)"
+          },
+          {
+            "name": "terminal",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Only the commands of this terminal",
+              "default": "",
+              "title": "Terminal"
+            },
+            "description": "Only the commands of this terminal"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Text in the command",
+              "default": "",
+              "title": "Q"
+            },
+            "description": "Text in the command"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "recent",
+                "oldest",
+                "duration",
+                "cost"
+              ],
+              "type": "string",
+              "default": "recent",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalPageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/terminals/journal/options": {
+      "get": {
+        "tags": [
+          "terminals"
+        ],
+        "summary": "Api Terminal Journal Options",
+        "operationId": "api_terminal_journal_options_api_terminals_journal_options_get",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Projects whose cards to list (repeat); none = all",
+              "default": [],
+              "title": "Project"
+            },
+            "description": "Projects whose cards to list (repeat); none = all"
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "developer",
+                  "agent"
+                ],
+                "type": "string"
+              },
+              "description": "Who ran it (repeat)",
+              "default": [],
+              "title": "Actor"
+            },
+            "description": "Who ran it (repeat)"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Text in the command",
+              "default": "",
+              "title": "Q"
+            },
+            "description": "Text in the command"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalOptionsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1052,6 +1278,242 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "JournalCardOption": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Value of the card filter: <project>/<card>"
+          },
+          "project": {
+            "type": "string",
+            "title": "Project"
+          },
+          "projectName": {
+            "type": "string",
+            "title": "Projectname"
+          },
+          "card": {
+            "type": "string",
+            "title": "Card"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "project",
+          "projectName",
+          "card",
+          "title",
+          "count"
+        ],
+        "title": "JournalCardOption"
+      },
+      "JournalOptionsOut": {
+        "properties": {
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/JournalProjectOption"
+            },
+            "type": "array",
+            "title": "Projects"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/JournalCardOption"
+            },
+            "type": "array",
+            "title": "Cards"
+          }
+        },
+        "type": "object",
+        "required": [
+          "projects",
+          "cards"
+        ],
+        "title": "JournalOptionsOut"
+      },
+      "JournalPageOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/JournalRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows the filters keep, over every page"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextoffset",
+            "description": "Offset of the next page; null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "title": "JournalPageOut"
+      },
+      "JournalProjectOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Project id; empty for the home folder"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "count"
+        ],
+        "title": "JournalProjectOption"
+      },
+      "JournalRowOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "ts": {
+            "type": "string",
+            "title": "Ts"
+          },
+          "who": {
+            "type": "string",
+            "enum": [
+              "developer",
+              "agent"
+            ],
+            "title": "Who"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "command": {
+            "type": "string",
+            "title": "Command"
+          },
+          "where": {
+            "type": "string",
+            "title": "Where"
+          },
+          "terminal": {
+            "type": "string",
+            "title": "Terminal"
+          },
+          "card": {
+            "type": "string",
+            "title": "Card"
+          },
+          "cardTitle": {
+            "type": "string",
+            "title": "Cardtitle",
+            "default": ""
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "project": {
+            "type": "string",
+            "title": "Project",
+            "description": "Project id; empty for the home folder"
+          },
+          "projectName": {
+            "type": "string",
+            "title": "Projectname"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ts",
+          "who",
+          "name",
+          "command",
+          "where",
+          "terminal",
+          "card",
+          "result",
+          "origin",
+          "project",
+          "projectName"
+        ],
+        "title": "JournalRowOut"
       },
       "LiveFeedOut": {
         "properties": {

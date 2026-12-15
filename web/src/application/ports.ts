@@ -1,6 +1,6 @@
 import type { Health } from "../domain/health.ts";
 import type { ProjectSummary } from "../domain/project.ts";
-import type { JournalRow, TerminalInfo } from "../domain/terminal.ts";
+import type { JournalOptions, JournalPage, JournalQuery, TerminalInfo } from "../domain/terminal.ts";
 import type { Profile } from "../domain/profile.ts";
 // What the application needs from the outside world. The infrastructure implements these.
 import type { Knowledge, KnowledgeAction } from "../domain/knowledge.ts";
@@ -174,7 +174,8 @@ export interface StudioApi {
     action: "input" | "resize" | "interrupt" | "close",
     body?: Record<string, unknown>,
   ): Promise<void>;
-  journal(project?: string | null): Promise<{ rows: JournalRow[] }>;
+  journal(query: JournalQuery): Promise<JournalPage>;
+  journalOptions(projects: string[]): Promise<JournalOptions>;
   checkHealth(pid: string, body: { fix?: boolean; only?: string[]; accept?: string[] }): Promise<Health>;
   profile(pid: string | null): Promise<Profile>;
   changeProfile(body: Record<string, unknown>): Promise<Profile>;

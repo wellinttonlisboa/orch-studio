@@ -285,7 +285,11 @@ export {
   journalBackClassName,
   journalBodyClassName,
   journalDetailClassName,
-  journalFilterSelectClassName,
+  journalChipsClassName,
+  journalMainClassName,
+  journalPanelClassName,
+  journalPanelFieldClassName,
+  journalSearchClassName,
   journalFootClassName,
   journalResultClassName,
   journalRootClassName,
@@ -303,6 +307,10 @@ export {
   termSepClassName,
 } from "./terminal-ui.tsx";
 export { Count } from "./count.tsx";
+export { MultiCombobox, comboRows, COMBO_ROW, type ComboOption, type MultiComboboxProps } from "./multi-combobox.tsx";
+export { ClearFiltersButton } from "./clear-filters-button.tsx";
+export { FilterChip } from "./filter-chip.tsx";
+export { SortMenu, type SortOption } from "./sort-menu.tsx";
 export { ProgressBar } from "./progress-bar.tsx";
 export { KpiCard } from "./kpi-card.tsx";
 export { PageHead } from "./page-head.tsx";
