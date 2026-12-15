@@ -175,12 +175,12 @@ export function SprintDetailPage({ project, id }: { project: Project | null; id:
           <KpiCard
             label={t("ui.cards")}
             value={String(s.cards)}
-            sub={t("ui.shipped.5", { n: s.shipped })}
+            sub={t("ui.shipped.count", { n: s.shipped })}
             tone="neutral"
             icon="card"
           />
           <KpiCard
-            label={t("ui.waiting.on.you.2")}
+            label={t("ui.needs.you")}
             value={String(s.waiting)}
             sub={t("ui.pending.decisions")}
             tone={s.waiting ? "you" : "neutral"}

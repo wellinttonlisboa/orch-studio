@@ -2,6 +2,7 @@
 // timeline) and a card per item, with trace ids (CRITERION-1, TASK-2, TEST-3...) as chips that lead to
 // the screen where that item lives.
 import { t as tr } from "../i18n/index.ts";
+import { docHeading, docTitle } from "../doc-text.ts";
 import React, { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   bulletItems,
@@ -769,7 +770,7 @@ export function DocSections({
       {sections.map((x) => (
         <Item
           key={x.title}
-          title={tr(x.title as import("../i18n/index.ts").I18nKey)}
+          title={docHeading(x.title)}
           count={countOf(x, card)}
           open={open === x.title}
           onToggle={() => setOpen(open === x.title ? null : x.title)}
@@ -803,7 +804,7 @@ export function DocumentReader({ doc, card, pid }: { doc: Document; card: CardDe
     <div className={documentReaderClassName()}>
       {title && (
         <h2 className={documentReaderTitleClassName()}>
-          <InlineMarkdown text={title} />
+          <InlineMarkdown text={docTitle(title)} />
         </h2>
       )}
       {sections.map((x) => {
@@ -812,7 +813,7 @@ export function DocumentReader({ doc, card, pid }: { doc: Document; card: CardDe
         return (
           <section key={x.title} className={documentReaderSectionClassName()}>
             <h4 className={documentReaderHeadingClassName()}>
-              {tr((isQuestions ? "ui.questions.and.answers" : x.title) as import("../i18n/index.ts").I18nKey)}
+              {isQuestions ? tr("ui.questions.and.answers") : docHeading(x.title)}
               {countOf(x, card) != null && !isQuestions && (
                 <span className={documentReaderCountClassName()}>{countOf(x, card)}</span>
               )}

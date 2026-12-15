@@ -320,7 +320,7 @@ describe("Kanban mobile layout", () => {
     expect(within(mobile).getByRole("radio", { name: /Todos/i })).toBeTruthy();
     await user.click(within(mobile).getByRole("button", { name: /^Filtros/i }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    await waitFor(() => expect(within(mobile).getByText(/Agentes rodando/i)).toBeTruthy());
+    await waitFor(() => expect(within(mobile).getByText(/Agentes trabalhando/i)).toBeTruthy());
     expect(within(mobile).getByText("Card do colega")).toBeTruthy();
   });
 });

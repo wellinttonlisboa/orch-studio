@@ -26,7 +26,7 @@ function stepSub(card: CardDetail, state: PhaseState, reachable: boolean): strin
   if (state === "done") return t("ui.done.3");
   if (state === "current") {
     if (card.running || card.situation === "agent") return t("ui.agent.2");
-    if (card.situation === "you") return t("ui.waiting.for.you");
+    if (card.situation === "you") return t("ui.need.you");
     if (card.situation === "blocked") return t("ui.blocked.2");
     return t("ui.current.step");
   }

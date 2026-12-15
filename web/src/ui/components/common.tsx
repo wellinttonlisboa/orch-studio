@@ -1,4 +1,5 @@
 import { t } from "../i18n/index.ts";
+import { docLines, docTitle } from "../doc-text.ts";
 import DOMPurify from "dompurify";
 import { Marked } from "marked";
 import { useMemo, useState, type ReactNode } from "react";
@@ -23,14 +24,19 @@ const md = new Marked({
   },
 });
 
-/** Section headings come from Orch Studio templates, so they follow the developer's language. */
+/** Section headings come from Orch Studio templates, written in Portuguese; they follow the language of the studio. */
 function localizeHeadings(text: string): string {
-  return text.replace(/^(#{1,4})[ \t]+(.+?)[ \t]*$/gm, (_all, marks: string, title: string) => `${marks} ${t(title)}`);
+  return text.replace(
+    /^(#{1,4})[ \t]+(.+?)[ \t]*$/gm,
+    (_all, marks: string, title: string) => `${marks} ${docTitle(title)}`,
+  );
 }
 
 /** Markdown as sanitized HTML, inline (no paragraph) or as blocks; headings follow the developer's language. */
 export function markdownHtml(text: string, inline: boolean): string {
-  return DOMPurify.sanitize((inline ? md.parseInline(text) : md.parse(localizeHeadings(readableBody(text)))) as string);
+  return DOMPurify.sanitize(
+    (inline ? md.parseInline(docLines(text)) : md.parse(localizeHeadings(docLines(readableBody(text))))) as string,
+  );
 }
 
 /** One line of markdown (code spans, bold, links) without a paragraph around it. */

@@ -41,9 +41,9 @@ export function HomeAttentionQueue({
     >
       <div className="flex flex-wrap items-center gap-2.5 px-[18px] py-3.5">
         <span className="size-2 animate-pulse rounded-full bg-you" aria-hidden />
-        <b className="text-[15px] font-semibold text-text">{t("ui.waiting.on.you")}</b>
+        <b className="text-[15px] font-semibold text-text">{t("ui.needs.you")}</b>
         <span className="text-xs font-medium text-muted">
-          {t("ui.decisions.waiting.for.you", { n: items.length })}
+          {t("ui.decisions.need.you", { n: items.length })}
           {" · "}
           {t("ui.one.decision.per.line.oldest.first")}
         </span>

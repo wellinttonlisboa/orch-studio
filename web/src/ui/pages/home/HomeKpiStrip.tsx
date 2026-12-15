@@ -53,7 +53,7 @@ export function HomeKpiStrip({
       className={layout === "grid" ? "h-[104px]" : undefined}
       label={t(WORD.agents)}
       value={String(agents)}
-      sub={agents ? t("ui.agents.live_now") : t("ui.agents.none_running")}
+      sub={agents ? t("ui.agents.live_now") : t("ui.agents.none_working")}
       tone="agent"
       icon="bot"
     />

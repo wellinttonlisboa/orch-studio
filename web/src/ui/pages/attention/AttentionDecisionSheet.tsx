@@ -96,7 +96,7 @@ export function AttentionDecisionSheet({
         <p className="m-0 font-semibold text-bad-ink">{t("ui.attention.sheet.load.error")}</p>
         <p className="mt-2 text-muted">{item.ask}</p>
         <Button variant="neutral" className="mt-4" onClick={() => navigate(item.href)}>
-          {t("ui.open.card.2")}
+          {t("ui.open.card")}
         </Button>
       </div>
     );
@@ -233,7 +233,7 @@ function buildFooter(opts: {
     return row(
       <>
         <Button variant="neutral" className="min-h-11" onClick={() => navigate(href.card(pid, cardId))}>
-          {t("ui.open.card.2")}
+          {t("ui.open.card")}
         </Button>
         <Button variant="primary" className="min-h-11" onClick={() => navigate(item.href)}>
           {t("ui.attention.open.review")}
@@ -249,7 +249,7 @@ function buildFooter(opts: {
           {t("ui.see.what.happened")}
         </Button>
         <Button variant="neutral" className="min-h-11" onClick={() => navigate(href.card(pid, cardId))}>
-          {t("ui.open.card.2")}
+          {t("ui.open.card")}
         </Button>
       </>,
     );
@@ -310,7 +310,7 @@ function buildFooter(opts: {
   return row(
     <>
       <Button variant="neutral" className="min-h-11" onClick={() => navigate(href.card(pid, cardId))}>
-        {t("ui.open.card.2")}
+        {t("ui.open.card")}
       </Button>
       <Button variant="primary" className="min-h-11" onClick={() => navigate(href.card(pid, cardId, decision.screen))}>
         {t(decisionLabel(decision))}

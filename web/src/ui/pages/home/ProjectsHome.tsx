@@ -53,9 +53,6 @@ import { HealthDialog } from "../doctor/index.ts";
 import { Spark } from "../../components/spark.tsx";
 import { money, t, type I18nKey } from "../../i18n/index.ts";
 
-function loc(keyOrText: string): string {
-  return keyOrText.startsWith("ui.") || keyOrText.startsWith("overlay.") ? t(keyOrText as I18nKey) : keyOrText;
-}
 import { href, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { HOME_LEGEND, ORDER_KEY, STRIP_COLOR, VIEW_KEY } from "./constants.ts";
@@ -78,26 +75,10 @@ const HUES = [
 ] as const;
 
 const ONBOARD_STEPS = [
-  {
-    title: "ui.onboard.open.repo.title",
-    detail: "ui.onboard.open.repo.detail",
-    cta: "Abrir pasta",
-  },
-  {
-    title: "ui.onboard.start.project.title",
-    detail: "Cria o .orch/, agentes e skills e resolve o que o doctor conserta sozinho.",
-    cta: "ui.start.project",
-  },
-  {
-    title: "Criar a primeira sprint",
-    detail: "ui.onboard.first.sprint.detail",
-    cta: "Ir para sprints",
-  },
-  {
-    title: "Especificar o primeiro card",
-    detail: "ui.onboard.first.card.detail",
-    cta: "ui.onboard.first.card.cta",
-  },
+  { titleKey: "ui.onboard.open.repo.title", detailKey: "ui.onboard.open.repo.detail" },
+  { titleKey: "ui.onboard.start.project.title", detailKey: "ui.onboard.start.project.detail" },
+  { titleKey: "ui.onboard.first.sprint.title", detailKey: "ui.onboard.first.sprint.detail" },
+  { titleKey: "ui.onboard.first.card.title", detailKey: "ui.onboard.first.card.detail" },
 ] as const;
 
 function hue(name: string) {
@@ -145,7 +126,7 @@ function projectTargetHref(
 }
 
 function stripLabel(p: Project, strip: HomeStrip, s: ProjectSummary | undefined, doctorPending: number): string {
-  if (strip === "you") return t("ui.decision.waiting.for.you.decisions.waiting", { n: s?.waiting ?? 0 });
+  if (strip === "you") return t("ui.decisions.need.you", { n: s?.waiting ?? 0 });
   if (strip === "agent") return t("ui.agent.working.agents.working", { n: s?.agents ?? 0 });
   if (strip === "bad")
     return doctorPending > 0
@@ -170,7 +151,7 @@ function subline(p: Project, s?: ProjectSummary) {
 function homeSubtitle(badCount: number, waiting: number, youProjects: number, agents: number): string {
   if (badCount > 0) {
     const err = t("ui.home.subtitle.project_agent_error", { n: badCount });
-    if (waiting > 0) return `${err} ${t("ui.home.subtitle.decision_waiting", { n: waiting })}`;
+    if (waiting > 0) return `${err} ${t("ui.home.subtitle.decisions_need_you", { n: waiting })}`;
     return err;
   }
   if (waiting > 0) return t("ui.home.subtitle.decisions_in_projects", { waiting, projects: youProjects });
@@ -524,12 +505,12 @@ export function ProjectsPage() {
                           {
                             k: "grid",
                             icon: <DsIcon name="grid" size={16} />,
-                            aria: t("ui.show.as.a.grid"),
+                            aria: t("ui.view.as.grid"),
                           },
                           {
                             k: "list",
                             icon: <DsIcon name="list" size={16} />,
-                            aria: t("ui.show.as.a.list"),
+                            aria: t("ui.view.as.list"),
                           },
                         ]}
                       />
@@ -622,7 +603,7 @@ export function ProjectsPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="m-0 text-[13px] text-muted">{t("ui.no.agents.running.when.a.card")}</p>
+                <p className="m-0 text-[13px] text-muted">{t("ui.no.agents.working.when.a.card")}</p>
               )}
             </Panel>
             <Panel title={t("ui.keyboard.shortcuts")}>
@@ -694,10 +675,12 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
       </Button>
       <ol className="m-0 grid w-full max-w-[640px] list-none gap-3 p-0 sm:grid-cols-2">
         {ONBOARD_STEPS.map((s, i) => (
-          <li key={s.title} className="rounded-xl border border-line-2 bg-raised p-4">
-            <div className="text-xs font-semibold uppercase tracking-wide text-faint">Passo {i + 1}</div>
-            <div className="mt-1 font-semibold text-text">{t(s.title as I18nKey)}</div>
-            <p className="mt-1 mb-0 text-[12.5px] leading-snug text-muted">{loc(s.detail)}</p>
+          <li key={s.titleKey} className="rounded-xl border border-line-2 bg-raised p-4">
+            <div className="text-xs font-semibold uppercase tracking-wide text-faint">
+              {t("ui.onboard.step", { n: i + 1 })}
+            </div>
+            <div className="mt-1 font-semibold text-text">{t(s.titleKey)}</div>
+            <p className="mt-1 mb-0 text-[12.5px] leading-snug text-muted">{t(s.detailKey)}</p>
           </li>
         ))}
       </ol>
@@ -784,7 +767,7 @@ function ProjectCard({
         <div className="min-w-0 flex-1">
           <h2 className="m-0 truncate text-base font-semibold tracking-tight text-text">{p.name}</h2>
           <div className="truncate text-[12.5px] font-medium text-muted">
-            {strip === "start" ? loc("ui.not.an.orch.project.yet") : subline(p, s)}
+            {strip === "start" ? t("ui.not.an.orch.project.yet") : subline(p, s)}
           </div>
         </div>
         <ProjectCardMenu project={p} />
@@ -906,7 +889,7 @@ function Metric({
         <b className={`font-bold tabular-nums ${valueSize} ${valueClass ?? "text-text"}`}>{value}</b>
         {extra}
       </div>
-      <div className="h-[18px] truncate text-xs text-faint">{foot ? loc(foot) : null}</div>
+      <div className="h-[18px] truncate text-xs text-faint">{foot ?? null}</div>
     </div>
   );
 }
@@ -984,7 +967,7 @@ function ProjectListRow({
         <span className="min-w-0">
           <span className="block truncate font-semibold text-text">{p.name}</span>
           <span className="block truncate text-xs text-muted">
-            {strip === "start" ? loc("ui.not.an.orch.project.yet") : s?.stack || p.path}
+            {strip === "start" ? t("ui.not.an.orch.project.yet") : s?.stack || p.path}
           </span>
         </span>
       </span>

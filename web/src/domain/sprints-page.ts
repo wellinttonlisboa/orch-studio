@@ -115,7 +115,7 @@ export function partDistribution(s: SprintNumbers): { tone: SprintTone; label: s
     ready = s.items.filter((c) => c.situation === "ready").length;
   }
   const rows: { tone: SprintTone; label: string; count: number }[] = [
-    { tone: "you", label: t("ui.waiting.on.you.2"), count: waiting },
+    { tone: "you", label: t("ui.needs.you"), count: waiting },
     { tone: "agent", label: t("ui.agents.working"), count: agents },
     { tone: "neutral", label: t("ui.ready.for.agents"), count: ready },
   ];

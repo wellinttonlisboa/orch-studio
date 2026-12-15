@@ -103,7 +103,7 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
     actions = (
       <>
         <span className="text-xs text-faint" title={t("ui.change.it.in.settings")}>
-          {andRun ? t("ui.the.agents.carry.on.after") : t("ui.the.card.waits.for.you.after")}
+          {andRun ? t("ui.the.agents.carry.on.after") : t("ui.the.card.needs.you.after")}
         </span>
         <Button variant="neutral" size={36} onClick={() => setRejecting(true)}>
           {t("ui.ask.for.an.adjustment")}
@@ -130,7 +130,7 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
     actions = (
       <>
         <span className="text-xs text-faint" title={t("ui.change.it.in.settings")}>
-          {andRun ? t("ui.the.agents.carry.on.after") : t("ui.the.card.waits.for.you.after")}
+          {andRun ? t("ui.the.agents.carry.on.after") : t("ui.the.card.needs.you.after")}
         </span>
         <Button variant="neutral" size={36} onClick={() => window.dispatchEvent(new Event(ADJUST_EVENT))}>
           {t("ui.ask.for.an.adjustment")}
@@ -147,7 +147,7 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
       </>
     );
   } else if (decision && !here) {
-    msg = t("ui.this.card.is.waiting.for.you", { what: t(decisionLabel(decision)) });
+    msg = t("ui.this.card.needs.you", { what: t(decisionLabel(decision)) });
     icon = "route";
     actions = (
       <Button variant="primary" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>

@@ -65,12 +65,12 @@ function OverviewPanel({ sprint }: { sprint: SprintNumbers }) {
         <KpiCard
           label={t("ui.cards")}
           value={String(sprint.cards)}
-          sub={t("ui.shipped.5", { n: sprint.shipped })}
+          sub={t("ui.shipped.count", { n: sprint.shipped })}
           tone="neutral"
           icon="card"
         />
         <KpiCard
-          label={t("ui.waiting.on.you.2")}
+          label={t("ui.needs.you")}
           value={String(sprint.waiting)}
           sub={t("ui.pending.decisions")}
           tone={sprint.waiting ? "you" : "neutral"}

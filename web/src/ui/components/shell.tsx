@@ -95,7 +95,7 @@ export function Rail({ route }: { route: Route }) {
   const item = (to: string, label: string, icon: DsIconName, on: boolean, sub: string, badge?: number) => (
     <Link to={to} className={shellRailBtnClassName(on)} aria-label={label} aria-current={on ? "page" : undefined}>
       <DsIcon name={icon} size={20} />
-      <RailTip label={label} sub={badge ? t("ui.decision.waiting.for.you.decisions.waiting", { n: badge }) : sub} />
+      <RailTip label={label} sub={badge ? t("ui.decisions.need.you", { n: badge }) : sub} />
       {!!badge && <span className={countBadgeClassName("needs")}>{badge}</span>}
     </Link>
   );
@@ -364,12 +364,12 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
                 Boolean(agents),
               )}
             />
-            {agents ? t("ui.agent.working.agents.working", { n: agents }) : t("ui.no.agent.running")}
+            {agents ? t("ui.agent.working.agents.working", { n: agents }) : t("ui.no.agent.working")}
           </span>
           {you > 0 && (
             <span className={shellStatusBarItemClassName("you", "text-you-ink")}>
               <span className={statusDotClassName("bg-you")} />
-              {t("ui.decision.waiting.for.you.decisions.waiting", { n: you })}
+              {t("ui.decisions.need.you", { n: you })}
             </span>
           )}
         </Separated>
@@ -417,12 +417,12 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
               {t("ui.agent.working.agents.working", { n: working.length })}
             </Link>
           ) : (
-            <span className={shellStatusBarItemClassName()}>{t("ui.no.agent.running")}</span>
+            <span className={shellStatusBarItemClassName()}>{t("ui.no.agent.working")}</span>
           ))}
         {pid && waiting.length > 0 && (
           <Link className={shellStatusBarItemClassName("you", "text-you-ink")} to={href.home(pid)}>
             <span className={statusDotClassName("bg-you")} />
-            {t("ui.card.waits.for.you.cards.wait", { n: waiting.length })}
+            {t("ui.card.needs.you.cards.need.you", { n: waiting.length })}
           </Link>
         )}
         {pid && blocked.length > 0 && (

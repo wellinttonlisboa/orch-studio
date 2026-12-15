@@ -146,7 +146,7 @@ export const ComponentCatalog = () => {
       </CatRow>
       <CatRow name="KpiCard · PageHead · Panel" desc="ui.demo.cards.and.headers">
         <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-2">
-          <KpiCard label={t("ui.waiting.on.you.2")} value="2" sub="31 e 33" tone="you" icon="hand" />
+          <KpiCard label={t("ui.needs.you")} value="2" sub="31 e 33" tone="you" icon="hand" />
           <KpiCard label="ui.agents.2" value="1" sub="card 34" tone="agent" icon="bot" />
         </div>
         <PageHead eyebrow="Sprints ›" title="Sprint 1" sub="30 nov – 14 dez" className="w-full" />
@@ -167,7 +167,7 @@ export const ComponentCatalog = () => {
         <EmptyState
           icon="inbox"
           title={t("ui.all.caught.up")}
-          text={t("ui.no.decision.waiting.for.you")}
+          text={t("ui.nothing.needs.you")}
           className="min-w-[240px]"
         />
         <div className="grid gap-2">
