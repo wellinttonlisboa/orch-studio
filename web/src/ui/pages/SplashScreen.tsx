@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { SplashMark } from "../../shared/ui/icons/splash-mark.tsx";
@@ -66,14 +66,33 @@ export function SplashScreen({
   const pct = tokenMode ? 0 : ringPercent(stepIndex, failed);
   const ringSize = touch ? RING_TOUCH : RING_DESKTOP;
 
+  const revealLatch = useRef(revealDelayMs <= 0);
   const [revealed, setRevealed] = useState(!booting || revealDelayMs <= 0);
+
   useEffect(() => {
-    if (!booting || revealDelayMs <= 0) {
+    revealLatch.current = revealDelayMs <= 0;
+    setRevealed(!booting || revealDelayMs <= 0);
+  }, [replayKey]);
+
+  useEffect(() => {
+    if (!booting) {
+      setRevealed(true);
+      return;
+    }
+    if (revealLatch.current) {
+      setRevealed(true);
+      return;
+    }
+    if (revealDelayMs <= 0) {
+      revealLatch.current = true;
       setRevealed(true);
       return;
     }
     setRevealed(false);
-    const id = setTimeout(() => setRevealed(true), revealDelayMs);
+    const id = setTimeout(() => {
+      revealLatch.current = true;
+      setRevealed(true);
+    }, revealDelayMs);
     return () => clearTimeout(id);
   }, [booting, revealDelayMs, replayKey]);
 

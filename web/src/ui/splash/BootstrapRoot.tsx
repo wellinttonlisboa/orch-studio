@@ -9,7 +9,7 @@ import { SplashScreen } from "../pages/SplashScreen.tsx";
 import { lang } from "../i18n/index.ts";
 import { router } from "../router/tanstack-tree.tsx";
 import { PairingMobileFlow, type PairingMobileMode } from "../pairing/PairingMobileFlow.tsx";
-import { notifyDesktopHandoff, notifyDesktopSplashStep } from "./desktop-handoff.ts";
+import { notifyDesktopHandoff, notifyDesktopSplashStep, resetDesktopSplashMirror } from "./desktop-handoff.ts";
 import { splashRevealDelayMs } from "./steps.ts";
 import { formatBootstrapError, rememberConnectionErrorDetail, runSplashBootstrap } from "./run-bootstrap.ts";
 import { registerConnectionMonitor } from "../../infrastructure/connection/connection-monitor.ts";
@@ -79,10 +79,13 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
     };
   }, [initialToken]);
 
+  const bootRevealDelayMs = useMemo(() => splashRevealDelayMs(), [replayKey]);
+
   const startBoot = useCallback(async (studio: Studio, queryClient: ReturnType<typeof createStudioQueryClient>) => {
     setPhase("booting");
     setStepIndex(0);
     setErrorDetail(undefined);
+    resetDesktopSplashMirror();
     try {
       queryClient.clear();
       const { version: v } = await runSplashBootstrap(
@@ -147,10 +150,10 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
         replayKey={replayKey}
         errorDetail={errorDetail}
         onRetry={phase === "error" ? retry : undefined}
-        revealDelayMs={splashRevealDelayMs()}
+        revealDelayMs={bootRevealDelayMs}
       />
     );
-  }, [phase, stepIndex, version, reducedMotion, replayKey, errorDetail, retry]);
+  }, [phase, stepIndex, version, reducedMotion, replayKey, errorDetail, retry, bootRevealDelayMs]);
 
   if (phase === "auth-loading") return splash;
 

@@ -4,9 +4,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-## 2.16.22
+## 2.16.29
 
-- macOS app startup: desktop `orch serve` emits `splash-step: 1` after the studio engine finishes initializing (while migrations and registry setup run, the native splash stays on step 0); the macOS shell loads the studio with `orch_desktop_boot=1` so `__ORCH_DESKTOP_BOOT__` is set on the studio document, web bootstrap mirrors steps 2–4 onto the native overlay, and the reveal delay is 0 only during that handoff. Step 0 paints before the session bootstrap step continues.
+- macOS app startup: the web splash reveal delay is captured once per boot and does not increase after the splash is shown, so clearing the desktop boot handoff and advancing bootstrap no longer blanks the splash for 300 ms after the native overlay fades. The native splash step is monotonic (no backwards mirror onto step 0). Desktop `orch serve` still emits `splash-step: 1` after the studio engine finishes initializing; the shell loads the studio with `orch_desktop_boot=1` for the overlay handoff; step 0 paints before session bootstrap continues.
+
+## 2.16.21
+
+- Projects home and project Cards toolbar: fix native button chrome on filter controls (Filters, token remove, popover Clear and type options), keep Filters muted with a count badge instead of painting the whole control violet, make the group menu 36px on desktop (44px touch targets stay on phone), keep one toolbar row on desktop with horizontal scroll when chips overflow, and remove the separate Clear filters button — the Filters popover Clear now resets search, type, owners and status like before. The Filters popover portals to the document so toolbar scrolling cannot clip it (anchored below the control using measured height); inside sheets it stays in the overlay so Type and Clear work; toolbar items keep their size and scroll instead of shrinking.
 
 ## 2.16.17
 

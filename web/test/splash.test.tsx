@@ -207,6 +207,23 @@ describe("SplashScreen timing", () => {
     expect(screen.getByText(/reading your profile/i)).toBeInTheDocument();
   });
 
+  it("stays visible after the desktop boot flag clears and the reveal delay would rise", () => {
+    window.__ORCH_DESKTOP__ = true;
+    window.__ORCH_DESKTOP_BOOT__ = true;
+    const view = render(
+      <SplashScreen mode="booting" stepIndex={1} version="" reducedMotion replayKey={1} revealDelayMs={0} />,
+    );
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    window.__ORCH_DESKTOP_BOOT__ = false;
+    view.rerender(
+      <SplashScreen mode="booting" stepIndex={2} version="" reducedMotion replayKey={1} revealDelayMs={300} />,
+    );
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(screen.getByText(/loading your projects/i)).toBeInTheDocument();
+    delete window.__ORCH_DESKTOP__;
+    delete window.__ORCH_DESKTOP_BOOT__;
+  });
+
   it("shows boot progress immediately only during the native-overlay boot handoff", () => {
     window.__ORCH_DESKTOP__ = true;
     window.__ORCH_DESKTOP_BOOT__ = true;

@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import type { CardType } from "../../../domain/card.ts";
 import type { KanbanColumnDef, KanbanOwnerFilter, KanbanSituationFilter } from "../../../domain/kanban.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { ClearFiltersButton } from "../../../shared/ui/ds/clear-filters-button.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
 import type { Person } from "../../../shared/ui/ds/people-combo.tsx";
@@ -131,11 +130,8 @@ function FiltersSheet({
               ? [{ id: "dono", label: props.peopleToken, onRemove: () => props.setOwners([]) }]
               : []),
           ]}
-          onClear={() => {
-            props.setTypeFilter("all");
-            props.setOwners([]);
-            props.setQuery("");
-          }}
+          onClear={props.clearFilters}
+          clearEnabled={props.filterCount > 0}
           people={{
             id: "kb-dono",
             title: t("ui.owner"),
@@ -161,11 +157,6 @@ function FiltersSheet({
             ]}
           />
         )}
-        <ClearFiltersButton
-          className="mobile-touch w-full justify-center"
-          count={props.filterCount}
-          onClear={props.clearFilters}
-        />
       </div>
     </Sheet>
   );

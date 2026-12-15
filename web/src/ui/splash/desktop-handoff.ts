@@ -40,8 +40,21 @@ export function notifyDesktopHandoff(type: "splash-visible" | "app-ready" | "web
   window.webkit?.messageHandlers?.orchDesktop?.postMessage({ type });
 }
 
-/** While the native overlay is still visible, mirror web bootstrap steps onto it. */
+let mirroredSplashStep = -1;
+
+export function resetDesktopSplashMirror(): void {
+  mirroredSplashStep = -1;
+}
+
+/** Clears the boot handoff flag (same as the macOS shell after the native overlay hides). */
+export function clearDesktopBootFlag(): void {
+  if (typeof window !== "undefined") window.__ORCH_DESKTOP_BOOT__ = false;
+}
+
+/** While the native overlay is still visible, mirror web bootstrap steps onto it (never move backwards). */
 export function notifyDesktopSplashStep(stepIndex: number): void {
   if (!isDesktopBootSplash()) return;
+  if (stepIndex < mirroredSplashStep) return;
+  mirroredSplashStep = stepIndex;
   window.webkit?.messageHandlers?.orchDesktop?.postMessage({ type: "splash-progress", stepIndex });
 }

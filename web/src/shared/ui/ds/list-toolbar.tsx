@@ -23,11 +23,16 @@ export function ListToolbar({
     <div
       role="group"
       aria-label={label}
-      className={cn("flex flex-wrap items-center gap-2 max-md:flex-col max-md:items-stretch", className)}
+      className={cn("flex items-center gap-2 max-md:flex-col max-md:items-stretch md:flex-nowrap", className)}
       data-list-toolbar=""
     >
       {filters ? (
-        <div className="flex min-w-0 flex-wrap items-center gap-2 max-md:flex-col max-md:items-stretch">{filters}</div>
+        <div
+          className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto max-md:flex-col max-md:items-stretch max-md:overflow-visible md:flex-nowrap md:[scrollbar-width:thin] [&>*]:shrink-0 [&_[data-seg-group]]:max-w-none"
+          data-list-toolbar-filters=""
+        >
+          {filters}
+        </div>
       ) : null}
       {view ? <div className="ml-auto flex shrink-0 items-center gap-2 max-md:ml-0">{view}</div> : null}
     </div>

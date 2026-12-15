@@ -447,9 +447,10 @@ export function ProjectsPage() {
                           : []),
                       ]}
                       onClear={() => {
-                        setTeam([]);
+                        clearFilters();
                         pickOrder("priority");
                       }}
+                      clearEnabled={filterCount > 0 || order !== "priority"}
                       people={{
                         id: "h-time",
                         title: t("ui.team"),
@@ -480,7 +481,6 @@ export function ProjectsPage() {
                         { k: "idle", label: t("ui.home.legend.neutral.title"), count: counts.idle },
                       ]}
                     />
-                    <ClearFiltersButton count={filterCount} onClear={clearFilters} />
                     <div className="ml-auto flex">
                       <SegGroup
                         label={t("ui.view.2")}

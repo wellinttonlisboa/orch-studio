@@ -111,10 +111,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func hideStartupSplash(animated: Bool) {
         guard !startupSplash.isHidden else { return }
-        setDesktopBootFlag(false)
         let finish = { [weak self] in
             self?.startupSplash.isHidden = true
             self?.startupSplash.alphaValue = 1
+            self?.setDesktopBootFlag(false)
         }
         guard animated else {
             finish()

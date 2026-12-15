@@ -17,3 +17,8 @@ export function filterFieldClearClassName(className?: string) {
     className,
   );
 }
+
+/** Plain controls inside FilterField (Tailwind preflight is off; native button chrome must be cleared). */
+export function filterFieldPlainButtonClassName(className?: string) {
+  return cn("appearance-none border-0 bg-transparent p-0", className);
+}

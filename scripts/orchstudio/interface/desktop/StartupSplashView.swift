@@ -190,6 +190,7 @@ final class StartupSplashView: NSView {
     /// Updates dots, ring fill and status to match `web/src/ui/splash/steps.ts` (ring counts the active step as reached).
     func applyStep(_ index: Int) {
         let clamped = max(0, min(index, SplashMetrics.stepCount - 1))
+        guard clamped >= stepIndex else { return }
         stepIndex = clamped
         for (i, dot) in dotViews.enumerated() {
             dot.state = i < clamped ? .done : i == clamped ? .active : .todo
