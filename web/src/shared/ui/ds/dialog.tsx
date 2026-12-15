@@ -37,11 +37,21 @@ export function DialogFooterHint({ children, className }: { children: ReactNode;
 }
 
 /** Cancel / primary (and optional extra) actions — one row on desktop, full width stacked on phone with primary on top. */
-export function DialogFooterActions({ children, className }: { children: ReactNode; className?: string }) {
+export function DialogFooterActions({
+  children,
+  className,
+  mobileOrder = 1,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Flex order below md; use 2 when a leading row should appear above actions on phone. */
+  mobileOrder?: 1 | 2;
+}) {
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-end gap-2 max-md:order-1 max-md:w-full max-md:flex-col-reverse max-md:[&>*]:h-11 max-md:[&>*]:w-full",
+        "flex shrink-0 items-center justify-end gap-2 max-md:w-full max-md:flex-col-reverse max-md:[&>*]:h-11 max-md:[&>*]:w-full",
+        mobileOrder === 1 ? "max-md:order-1" : "max-md:order-2",
         className,
       )}
     >
@@ -54,20 +64,34 @@ export function DialogFooterActions({ children, className }: { children: ReactNo
 export function DialogFooter({
   hint,
   leading,
+  showLeadingOnMobile,
   children,
   className,
 }: {
   hint?: ReactNode;
-  /** Extra controls kept on the left on desktop (e.g. copy branch); hidden on phone unless passed inside actions. */
+  /** Extra controls kept on the left on desktop (e.g. copy branch); hidden on phone unless showLeadingOnMobile. */
   leading?: ReactNode;
+  /** Keeps the leading slot visible on phone (above footer actions when mobileOrder is 2). */
+  showLeadingOnMobile?: boolean;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <div className={cn("flex w-full flex-col gap-2 md:flex-row md:items-center md:gap-2", className)}>
-      {leading ? <div className="hidden min-w-0 items-center gap-2 md:flex">{leading}</div> : null}
+      {leading ? (
+        <div
+          className={cn(
+            "flex min-w-0 items-center gap-2",
+            showLeadingOnMobile
+              ? "max-md:order-1 max-md:w-full max-md:flex-wrap max-md:[&>*]:min-h-11 max-md:[&>*]:flex-1"
+              : "hidden md:flex",
+          )}
+        >
+          {leading}
+        </div>
+      ) : null}
       {hint ? <DialogFooterHint>{hint}</DialogFooterHint> : <span className="hidden flex-1 md:block" aria-hidden />}
-      <DialogFooterActions>{children}</DialogFooterActions>
+      <DialogFooterActions mobileOrder={showLeadingOnMobile ? 2 : 1}>{children}</DialogFooterActions>
     </div>
   );
 }

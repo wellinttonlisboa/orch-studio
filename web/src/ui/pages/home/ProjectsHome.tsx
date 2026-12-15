@@ -1087,11 +1087,13 @@ function OpenProjectFolderRow({
   name,
   up,
   chip,
+  selected,
   onClick,
 }: {
   name: string;
   up?: boolean;
   chip?: "git" | "orch";
+  selected?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -1099,15 +1101,20 @@ function OpenProjectFolderRow({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex min-h-9 w-full items-center gap-2 rounded-[10px] border border-transparent px-3 text-left text-[13px] font-medium text-text-2 transition-colors hover:border-line-2 hover:bg-raised max-md:min-h-11",
-        up && "text-muted",
+        "flex min-h-9 w-full appearance-none items-center gap-2 rounded-[10px] border-0 bg-transparent p-0 font-inherit text-left text-[13px] font-medium shadow-none transition-colors max-md:min-h-11",
+        selected ? selectedClassName : "text-text-2 hover:bg-raised",
+        up && !selected && "text-muted",
       )}
     >
-      <DsIcon name={up ? "chevdown" : "folder"} size={16} className={cn("shrink-0 text-muted", up && "rotate-180")} />
+      <DsIcon
+        name={up ? "chevdown" : "folder"}
+        size={16}
+        className={cn("shrink-0", selected ? "text-white" : "text-muted", up && !selected && "rotate-180")}
+      />
       <span className="min-w-0 flex-1 truncate">{name}</span>
       {chip === "orch" && <span className={inlineChipClassName({ tone: "ok" })}>{t("ui.orch.2")}</span>}
       {chip === "git" && <span className={inlineChipClassName()}>{t("ui.git.2")}</span>}
-      <DsIcon name="chev" size={16} className="shrink-0 text-faint" />
+      <DsIcon name="chev" size={16} className={cn("shrink-0", selected ? "text-white/80" : "text-faint")} />
     </button>
   );
 }
@@ -1193,8 +1200,8 @@ function OpenProject({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   className={cn(
-                    "rounded px-0.5 hover:text-text",
-                    i === crumbs.length - 1 ? "font-semibold text-text" : "text-muted",
+                    "inline-flex h-9 min-h-9 appearance-none items-center border-0 bg-transparent p-0 px-1 font-inherit shadow-none max-md:min-h-11",
+                    i === crumbs.length - 1 ? "font-semibold text-text" : "text-muted hover:text-text",
                   )}
                   onClick={() => void browse(c.path)}
                 >
@@ -1205,34 +1212,40 @@ function OpenProject({ onClose }: { onClose: () => void }) {
           </nav>
         )}
         {error && <span className="text-[12.5px] text-bad-ink">{error}</span>}
-        <div
+        <ul
           role="list"
           aria-label={t("ui.folder.2")}
           className={cn(
             cardListClassName(
-              "flex max-h-[min(360px,50dvh)] flex-col gap-0.5 overflow-auto p-1 max-md:max-h-[min(396px,42dvh)]",
+              "m-0 flex max-h-[min(360px,50dvh)] list-none flex-col gap-0.5 overflow-auto p-1 max-md:max-h-[min(396px,42dvh)]",
             ),
           )}
         >
           {listing?.parent && (
-            <OpenProjectFolderRow
-              name={t("ui.folder.above")}
-              up
-              onClick={() => void browse(listing.parent ?? undefined)}
-            />
+            <li role="listitem">
+              <OpenProjectFolderRow
+                name={t("ui.folder.above")}
+                up
+                onClick={() => void browse(listing.parent ?? undefined)}
+              />
+            </li>
           )}
           {listing?.folders.map((f) => (
-            <OpenProjectFolderRow
-              key={f.path}
-              name={f.name}
-              chip={f.orch ? "orch" : f.git ? "git" : undefined}
-              onClick={() => void browse(f.path)}
-            />
+            <li key={f.path} role="listitem">
+              <OpenProjectFolderRow
+                name={f.name}
+                chip={f.orch ? "orch" : f.git ? "git" : undefined}
+                selected={f.path === path}
+                onClick={() => void browse(f.path)}
+              />
+            </li>
           ))}
           {listing && !listing.folders.length && (
-            <div className="px-3 py-7 text-center text-[13px] text-faint">{t("ui.no.subfolders")}</div>
+            <li role="listitem" className="px-3 py-7 text-center text-[13px] text-faint">
+              {t("ui.no.subfolders")}
+            </li>
           )}
-        </div>
+        </ul>
       </div>
     </Dialog>
   );

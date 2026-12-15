@@ -229,7 +229,7 @@ function buildFooter(opts: {
 
   if (!item.card) {
     return row(
-      <Button variant="primary" className="min-h-11" onClick={() => navigate(item.href)}>
+      <Button variant="primary" onClick={() => navigate(item.href)}>
         {t("ui.open.project")}
       </Button>,
     );
@@ -238,10 +238,10 @@ function buildFooter(opts: {
   if (!card || !decision) {
     return row(
       <>
-        <Button variant="neutral" className="min-h-11" onClick={() => navigate(href.card(pid, cardId))}>
+        <Button variant="neutral" onClick={() => navigate(href.card(pid, cardId))}>
           {t("ui.open.card")}
         </Button>
-        <Button variant="primary" className="min-h-11" onClick={() => navigate(item.href)}>
+        <Button variant="primary" onClick={() => navigate(item.href)}>
           {t("ui.attention.open.review")}
         </Button>
       </>,
@@ -251,10 +251,10 @@ function buildFooter(opts: {
   if (decision.kind === "blocked" || item.kind === "failure") {
     return row(
       <>
-        <Button variant="danger" icon="alert" className="min-h-11" onClick={() => navigate(href.live(pid, cardId))}>
+        <Button variant="danger" icon="alert" onClick={() => navigate(href.live(pid, cardId))}>
           {t("ui.see.what.happened")}
         </Button>
-        <Button variant="neutral" className="min-h-11" onClick={() => navigate(href.card(pid, cardId))}>
+        <Button variant="neutral" onClick={() => navigate(href.card(pid, cardId))}>
           {t("ui.open.card")}
         </Button>
       </>,
@@ -264,12 +264,11 @@ function buildFooter(opts: {
   if (decision.kind === "approve" || decision.kind === "failing-tests") {
     return row(
       <>
-        <Button variant="danger" icon="undo" className="min-h-11" onClick={onReject}>
+        <Button variant="danger" icon="undo" onClick={onReject}>
           {t("ui.send.back")}
         </Button>
         <Button
           variant="primary"
-          className="min-h-11"
           disabled={!!questions.length || !approveTargets.length || busy === "approve"}
           onClick={() =>
             void studio.approve(pid, cardId, approveTargets, andRun).then(() => {
@@ -293,12 +292,11 @@ function buildFooter(opts: {
   if (decision.kind === "commit") {
     return row(
       <>
-        <Button variant="neutral" className="min-h-11" onClick={() => navigate(href.card(pid, cardId, "implement"))}>
+        <Button variant="neutral" onClick={() => navigate(href.card(pid, cardId, "implement"))}>
           {t("ui.read.the.diff.before.committing")}
         </Button>
         <Button
           variant="primary"
-          className="min-h-11"
           disabled={busy === "commit"}
           onClick={() =>
             void studio
@@ -315,10 +313,10 @@ function buildFooter(opts: {
 
   return row(
     <>
-      <Button variant="neutral" className="min-h-11" onClick={() => navigate(href.card(pid, cardId))}>
+      <Button variant="neutral" onClick={() => navigate(href.card(pid, cardId))}>
         {t("ui.open.card")}
       </Button>
-      <Button variant="primary" className="min-h-11" onClick={() => navigate(href.card(pid, cardId, decision.screen))}>
+      <Button variant="primary" onClick={() => navigate(href.card(pid, cardId, decision.screen))}>
         {t(decisionLabel(decision))}
       </Button>
     </>,

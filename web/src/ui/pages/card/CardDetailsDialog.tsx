@@ -71,6 +71,7 @@ export function CardDetailsDialog({
         wide
         footer={
           <DialogFooter
+            showLeadingOnMobile
             leading={
               <>
                 <Button

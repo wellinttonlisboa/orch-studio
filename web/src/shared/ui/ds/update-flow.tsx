@@ -45,18 +45,6 @@ export function updateNotesItemClassName(className?: string) {
   );
 }
 
-export function updateFooterHelperClassName(className?: string) {
-  return cn("mr-auto min-w-[160px] flex-1 text-xs leading-normal text-faint max-sm:w-full max-sm:flex-none", className);
-}
-
-/** @deprecated Prefer `DialogFooter` / `DialogFooterActions` from `dialog.tsx`. */
-export function updateFooterActionsClassName(className?: string) {
-  return cn(
-    "flex shrink-0 items-center justify-end gap-2 max-md:w-full max-md:flex-col-reverse max-md:[&>*]:h-11 max-md:[&>*]:w-full",
-    className,
-  );
-}
-
 export type UpdateStepStatus = "done" | "failed" | "running" | "pending" | "skipped" | string;
 
 export function updateStepsListClassName(className?: string) {
