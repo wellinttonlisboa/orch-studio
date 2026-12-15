@@ -487,9 +487,10 @@ export function ProjectsPage() {
                           : []),
                       ]}
                       onClear={() => {
-                        setTeam([]);
+                        clearFilters();
                         pickOrder("priority");
                       }}
+                      clearEnabled={filterCount > 0 || order !== "priority"}
                       people={{
                         id: "h-time",
                         title: t("ui.team"),
@@ -520,7 +521,6 @@ export function ProjectsPage() {
                         { k: "idle", label: t("ui.home.legend.neutral.title"), count: counts.idle },
                       ]}
                     />
-                    <ClearFiltersButton count={filterCount} onClear={clearFilters} />
                     <div className="ml-auto flex">
                       <SegGroup
                         label={t("ui.view.2")}
@@ -727,6 +727,11 @@ function ProjectSetupBox({ done }: { done: ProjectSetupDone }) {
   );
 }
 
+/** 44px touch targets below 1024px; 36px buttons on desktop (`mobile-touch` is a plain CSS class, not a Tailwind variant). */
+function setupActionClass(className?: string) {
+  return cn("mobile-touch min-h-11 w-full lg:min-h-9 lg:min-w-0 lg:w-auto", className);
+}
+
 function ProjectSetupActions({
   project,
   done,
@@ -736,17 +741,12 @@ function ProjectSetupActions({
   done: ProjectSetupDone;
   className?: string;
 }) {
-  const touch = cn("max-lg:mobile-touch", className);
+  const touch = setupActionClass(className);
   const pid = project.id;
-  if (done === 1) return <StartButton project={project} className={cn(touch, "w-full lg:w-auto")} />;
+  if (done === 1) return <StartButton project={project} className={touch} />;
   if (done === 2)
     return (
-      <Button
-        variant="primary"
-        icon="flag"
-        className={cn(touch, "w-full lg:w-auto")}
-        onClick={() => navigate(href.sprints(pid))}
-      >
+      <Button variant="primary" icon="flag" className={touch} onClick={() => navigate(href.sprints(pid))}>
         {t("ui.new.sprint")}
       </Button>
     );
@@ -996,7 +996,7 @@ function ProjectCard({
             {p.git ? t("ui.start.creates.orch.the.agents.and") : t("ui.the.folder.has.no.git.yet.2")}
           </p>
           <div onClick={(e) => e.stopPropagation()}>
-            <StartButton project={p} />
+            <StartButton project={p} className={setupActionClass()} />
           </div>
         </div>
       ) : strip === "gone" ? (

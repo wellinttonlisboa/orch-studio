@@ -2082,6 +2082,7 @@ export const catalogEn = {
   "ui.see.what.it.is.reading": "View what it is reading",
   "ui.select.a.tracker.card": "Select a tracker card",
   "ui.select.notification.preview": "Select a notification to preview",
+  "ui.select.at.least.one.criterion.to.validate": "Select at least one criterion to validate.",
   "ui.select.line": "Select line {n}",
   "ui.send": "Send",
   "ui.send.back": "Send back",
@@ -2554,6 +2555,8 @@ export const catalogEn = {
   "ui.v1.3.0.rc.1": "v1.3.0-rc.1",
   "ui.v1.3.0.rc.1.2": "v1.3.0-rc.1",
   "ui.validate.each.criterion.in.staging.with": "Validate each criterion in staging, with evidence",
+  "ui.validate.staging.guidance.body":
+    "After validation, the card moves to production. Select the criteria you checked, add the evidence and choose Validate selected.",
   "ui.validate.in.staging": "Validate in staging",
   "ui.validate.in.staging.2": "Validate in staging",
   "ui.validate.in.staging.3": "Validate in staging",

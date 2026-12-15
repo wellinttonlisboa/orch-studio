@@ -56,8 +56,9 @@ export function CardMetrics({ card, screen }: { card: CardDetail; screen: Screen
   }
 
   return (
-    <div className="card-metrics">
+    <div className="card-metrics card-metrics--pair">
       <KpiCard
+        className="rounded-[10px]"
         label={t("ui.tests")}
         value={t("ui.of", { done: passed, total: card.tests.length })}
         sub={t("ui.passing")}
@@ -65,6 +66,7 @@ export function CardMetrics({ card, screen }: { card: CardDetail; screen: Screen
         icon="testtube"
       />
       <KpiCard
+        className="rounded-[10px]"
         label={t("ui.ai.cost")}
         value={money(card.cost)}
         sub={t("ui.activities.2", { n: card.facts.activities })}
