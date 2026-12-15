@@ -109,7 +109,7 @@ export function knowledgeQueryOptions(api: StudioApi, pid: string) {
   });
 }
 
-export function sprintsQueryOptions(api: StudioApi, pid: string) {
+export function sprintsQueryOptions(api: StudioApi, pid: string | null) {
   return queryOptions({
     queryKey: queryKeys.sprints(pid),
     queryFn: () => api.sprints(pid),
@@ -117,7 +117,7 @@ export function sprintsQueryOptions(api: StudioApi, pid: string) {
   });
 }
 
-export function sprintReportQueryOptions(api: StudioApi, pid: string) {
+export function sprintReportQueryOptions(api: StudioApi, pid: string | null) {
   return queryOptions({
     queryKey: queryKeys.sprintReport(pid),
     queryFn: () => api.sprintReport(pid),
@@ -126,7 +126,7 @@ export function sprintReportQueryOptions(api: StudioApi, pid: string) {
   });
 }
 
-export function sprintDetailQueryOptions(api: StudioApi, pid: string, id: string) {
+export function sprintDetailQueryOptions(api: StudioApi, pid: string | null, id: string) {
   return queryOptions({
     queryKey: queryKeys.sprintDetail(pid, id),
     queryFn: () => api.sprint(pid, id),

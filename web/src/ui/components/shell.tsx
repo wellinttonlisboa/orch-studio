@@ -22,7 +22,7 @@ import { Button as DsButton } from "../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import { statusDotClassName, toolbarDividerClassName } from "../../shared/ui/ds/indicator.tsx";
 import {
-  shellRailBadgeClassName,
+  countBadgeClassName,
   shellRailBtnClassName,
   shellRailNavClassName,
   shellRailSepClassName,
@@ -95,14 +95,21 @@ export function Rail({ route }: { route: Route }) {
   const waiting = board.filter((c) => pendingDecision(c)).length; // the same count as "ui.needs.you" on Home
   const item = (to: string, label: string, icon: DsIconName, on: boolean, sub: string, badge?: number) => (
     <Link to={to} className={shellRailBtnClassName(on)} aria-label={label} aria-current={on ? "page" : undefined}>
-      <DsIcon name={icon} size={18} />
+      <DsIcon name={icon} size={20} />
       <RailTip label={label} sub={badge ? t("ui.decision.waiting.for.you.decisions.waiting", { n: badge }) : sub} />
-      {!!badge && <span className={shellRailBadgeClassName()}>{badge}</span>}
+      {!!badge && <span className={countBadgeClassName("needs")}>{badge}</span>}
     </Link>
   );
   return (
     <nav className={shellRailNavClassName()} aria-label={t("ui.main.navigation")} data-testid="desktop-shell-rail">
       {item("/", t("ui.projects"), "folder", route.name === "projects", t("ui.all.projects.on.this.machine"))}
+      {item(
+        href.sprints(null),
+        t("ui.sprints"),
+        "flag",
+        route.name === "sprints",
+        t("ui.today.s.sprint.and.the.previous"),
+      )}
       {pid &&
         item(
           href.home(pid),
@@ -111,14 +118,6 @@ export function Rail({ route }: { route: Route }) {
           route.name === "home" || route.name === "card" || route.name === "review" || route.name === "live",
           t("ui.the.project.s.board.and.what"),
           waiting,
-        )}
-      {pid &&
-        item(
-          href.sprints(pid),
-          t("ui.sprints"),
-          "flag",
-          route.name === "sprints",
-          t("ui.today.s.sprint.and.the.previous"),
         )}
       {pid &&
         item(
@@ -168,12 +167,12 @@ function TerminalRailButton({ on }: { on: boolean }) {
       aria-label={t("ui.terminal")}
       aria-current={on ? "page" : undefined}
     >
-      <DsIcon name="term" size={18} />
+      <DsIcon name="term" size={20} />
       <RailTip
         label={t("ui.terminal")}
         sub={open ? t("ui.open.shells.and.claude.code", { n: open }) : t("ui.shells.and.claude.code.in.tabs")}
       />
-      {running > 0 && <span className={shellRailBadgeClassName(true)}>{running}</span>}
+      {running > 0 && <span className={countBadgeClassName("status")}>{running}</span>}
     </Link>
   );
 }

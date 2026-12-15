@@ -2,8 +2,7 @@ import { cn } from "../../lib/cn.ts";
 
 /**
  * The one selected/active look of tabs, segments, choices and selected rows: the AA-safe violet gradient
- * #6c57ff to #4e61ff with white text (at least 4.5:1), on desktop and mobile. Primary buttons and the rail
- * keep the #8b7bff to #5b6cff tokens.
+ * #6c57ff to #4e61ff with white text (at least 4.5:1), on desktop and mobile, the rail included. Primary buttons keep the #8b7bff to #5b6cff tokens.
  */
 export const selectedClassName =
   "bg-gradient-to-br from-[#6c57ff] to-[#4e61ff] font-semibold text-white hover:from-[#6c57ff] hover:to-[#4e61ff] hover:text-white";

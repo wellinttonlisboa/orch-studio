@@ -144,7 +144,7 @@ export function NewCardDialog({
       }
       setPhase("success");
       void queryClient.invalidateQueries({ queryKey: queryKeys.board(pid) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sprints(pid) });
+      void queryClient.invalidateQueries({ queryKey: ["orch", "sprints"] });
       studio.toast("ok", start ? "ui.created.refinement.started" : "ui.created", undefined, { id: created.id });
       const dest = start ? href.card(pid, created.id) : `${href.home(pid)}?created=${encodeURIComponent(created.id)}`;
       window.setTimeout(() => navigate(dest, true), 400);

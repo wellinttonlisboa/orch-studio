@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { badgeCountLabel, bellBadge, type NotificationItem } from "../../../domain/notifications.ts";
+import { cn } from "../../../shared/lib/cn.ts";
+import { countBadgeClassName, countBadgeDotClassName } from "../../../shared/ui/ds/shell-chrome.tsx";
 import { notificationsQueryOptions } from "../../../infrastructure/query/options.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
@@ -107,16 +109,12 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
         onClick={() => (open ? close() : setOpen(true))}
       />
       {badge.count > 0 && !badge.dotOnly ? (
-        <span
-          className="pointer-events-none absolute top-0.5 right-0 grid min-w-[15px] place-items-center rounded-lg px-1 text-xs font-bold text-bg"
-          style={{ background: badge.color, boxShadow: open ? "0 0 0 2px #f7f8fc" : "0 0 0 2px #0b1020" }}
-        >
+        <span className={countBadgeClassName(badge.tone, cn("right-0 top-0", open && "shadow-[0_0_0_2px_#f7f8fc]"))}>
           {badgeCountLabel(badge.count)}
         </span>
       ) : badge.dotOnly ? (
         <span
-          className="pointer-events-none absolute top-1.5 right-1.5 size-2 rounded-full"
-          style={{ background: badge.color, boxShadow: open ? "0 0 0 2px #f7f8fc" : "0 0 0 2px #0b1020" }}
+          className={countBadgeDotClassName(badge.tone, open ? "shadow-[0_0_0_2px_#f7f8fc]" : undefined)}
           aria-hidden
         />
       ) : null}

@@ -35,16 +35,18 @@ import { SprintsListMobileLayout } from "./SprintsListMobileLayout.tsx";
 type Open =
   { kind: "new" } | { kind: "edit"; sprint: SprintNumbers } | { kind: "remove"; sprint: SprintNumbers } | null;
 
-export function SprintsListPage({ project }: { project: Project }) {
-  const pid = project.id;
+export function SprintsListPage({ project }: { project: Project | null }) {
+  const pid = project?.id ?? null;
+  // Sprints are machine-wide: with no project the API is read from the global endpoints.
+  const apiPid = pid;
   const studio = useStudio();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<SprintFilter>("all");
   const [open, setOpen] = useState<Open>(null);
-  const q = useQuery({ ...sprintReportQueryOptions(studio.api, pid) });
+  const q = useQuery({ ...sprintReportQueryOptions(studio.api, apiPid) });
 
   const done = (r: SprintReport) => {
-    qc.setQueryData(queryKeys.sprintReport(pid), r);
+    qc.setQueryData(queryKeys.sprintReport(apiPid), r);
     setOpen(null);
   };
 
@@ -196,7 +198,7 @@ export function SprintsListPage({ project }: { project: Project }) {
   );
 }
 
-function CurrentHero({ pid, sprint }: { pid: string; sprint: SprintNumbers; today: string }) {
+function CurrentHero({ pid, sprint }: { pid: string | null; sprint: SprintNumbers; today: string }) {
   const waitHint = waitingCardHint(sprint);
   const title = sprint.state === "current" ? t("ui.from.today", { name: sprint.name }) : sprint.name;
   return (
@@ -262,7 +264,7 @@ function SprintRow({
   onEdit,
   onRemove,
 }: {
-  pid: string;
+  pid: string | null;
   sprint: SprintNumbers;
   today: string;
   onEdit: () => void;

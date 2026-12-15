@@ -25,7 +25,7 @@ import { href, navigate } from "../../router/index.ts";
 import { BurndownChart } from "./BurndownChart.tsx";
 
 export type SprintsListMobileLayoutProps = {
-  pid: string;
+  pid: string | null;
   report: SprintReport;
   filter: SprintFilter;
   setFilter: (f: SprintFilter) => void;
@@ -73,7 +73,7 @@ function StateCount({
   );
 }
 
-function ActiveSprintSummary({ pid, sprint }: { pid: string; sprint: SprintNumbers }) {
+function ActiveSprintSummary({ pid, sprint }: { pid: string | null; sprint: SprintNumbers }) {
   const waitHint = waitingCardHint(sprint);
   const daysLeft = Math.max(0, sprint.workingDays - sprint.day);
   const pct = sprint.workingDays > 0 ? (sprint.day / sprint.workingDays) * 100 : 0;
@@ -135,7 +135,7 @@ function SprintListCard({
   onEdit,
   onRemove,
 }: {
-  pid: string;
+  pid: string | null;
   sprint: SprintNumbers;
   today: string;
   onEdit: () => void;

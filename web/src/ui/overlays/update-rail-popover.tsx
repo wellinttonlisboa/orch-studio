@@ -2,7 +2,7 @@ import { t } from "../i18n/index.ts";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { PopoverContent, PopoverRoot, PopoverTrigger } from "../../shared/ui/ds/popover.tsx";
 import { RailTip } from "../components/rail-tip.tsx";
-import { shellRailBtnClassName, shellRailDotClassName } from "../../shared/ui/ds/shell-chrome.tsx";
+import { countBadgeDotClassName, shellRailBtnClassName } from "../../shared/ui/ds/shell-chrome.tsx";
 import { useUpdateCheck } from "../components/update.tsx";
 import { UpdateAboutPanel } from "./update-about.tsx";
 
@@ -17,7 +17,7 @@ export function UpdateRailPopover() {
             label={t("overlay.update.railLabel")}
             sub={check?.available ? t("overlay.update.railSubAvailable") : t("overlay.update.railSubDefault")}
           />
-          {check?.available && <span className={shellRailDotClassName()} aria-hidden="true" />}
+          {check?.available && <span className={countBadgeDotClassName("status")} aria-hidden="true" />}
         </button>
       </PopoverTrigger>
       <PopoverContent

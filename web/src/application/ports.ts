@@ -151,7 +151,7 @@ export interface StudioApi {
   createCard(pid: string, card: NewCard): Promise<CardSummary>;
   trackerCard(pid: string, card: string): Promise<TrackerCard>;
   trackerSearch(pid: string, q: string, state?: "open" | "all"): Promise<TrackerSearchResult>;
-  sprints(pid: string): Promise<Sprints>;
+  sprints(pid: string | null): Promise<Sprints>;
   models(pid: string | null, light?: boolean): Promise<ModelSettings>;
   changeModels(pid: string | null, change: Record<string, unknown>): Promise<ModelSettings>;
   checkModels(pid: string | null): Promise<ModelSettings>;
@@ -176,13 +176,13 @@ export interface StudioApi {
   checkHealth(pid: string, body: { fix?: boolean; only?: string[]; accept?: string[] }): Promise<Health>;
   profile(pid: string | null): Promise<Profile>;
   changeProfile(body: Record<string, unknown>): Promise<Profile>;
-  sprintReport(pid: string): Promise<SprintReport>;
-  sprint(pid: string, id: string): Promise<SprintReport>;
-  editSprint(pid: string, id: string, body: SprintForm): Promise<SprintReport>;
-  removeSprint(pid: string, id: string): Promise<SprintReport>;
-  closeSprint(pid: string, id: string, to: string, cards: string[]): Promise<SprintReport>;
+  sprintReport(pid: string | null): Promise<SprintReport>;
+  sprint(pid: string | null, id: string): Promise<SprintReport>;
+  editSprint(pid: string | null, id: string, body: SprintForm): Promise<SprintReport>;
+  removeSprint(pid: string | null, id: string): Promise<SprintReport>;
+  closeSprint(pid: string | null, id: string, to: string, cards: string[]): Promise<SprintReport>;
   moveToSprint(pid: string, card: string, to: string, reason?: string): Promise<unknown>;
-  addSprint(pid: string, sprint: SprintForm & { id?: string }): Promise<Sprints>;
+  addSprint(pid: string | null, sprint: SprintForm & { id?: string }): Promise<Sprints>;
   act(pid: string, card: string, action: CardAction, body?: Record<string, unknown>): Promise<void>;
   sessions(pid: string): Promise<SessionSummary[]>;
   worktree(pid: string): Promise<{ files: (ChangedFile & { code: string })[]; binary: string[] }>;

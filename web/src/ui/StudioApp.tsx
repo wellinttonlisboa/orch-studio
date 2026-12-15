@@ -163,6 +163,9 @@ export function StudioApp() {
         <ProjectsPage />
       );
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
+  else if (route.name === "sprints" && !route.pid)
+    // Sprints are global: the page opens with no project selected.
+    page = route.sprint ? <SprintDetailPage project={null} id={route.sprint} /> : <SprintsListPage project={null} />;
   else if (pid && (projectsQuery.isPending || (projectsQuery.isFetching && !projects.length)))
     page = (
       <div className={pageClassName()}>

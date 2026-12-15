@@ -2,7 +2,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { pendingDecision } from "../../domain/card.ts";
 import { initials } from "../../domain/profile.ts";
 import type { Project } from "../../domain/project.ts";
-import { shellContentClassName } from "../../shared/ui/ds/shell-chrome.tsx";
+import { countBadgeClassName, shellContentClassName, type CountBadgeTone } from "../../shared/ui/ds/shell-chrome.tsx";
 import { selectedClassName } from "../../shared/ui/ds/selected.ts";
 import { StatusChip } from "../../shared/ui/ds/status-chip.tsx";
 import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
@@ -160,7 +160,7 @@ function tabHref(id: MobileTabId, pid: string | null): string {
     case "board":
       return pid ? href.home(pid) : href.projects();
     case "sprints":
-      return pid ? href.sprints(pid) : href.projects();
+      return href.sprints(null);
     case "more":
       return pid ? href.more(pid) : href.more();
     default:
@@ -191,7 +191,7 @@ export function MobileBottomTabBar({ route }: { route: Route }) {
             <span className={cnTabIcon(on, isMore, isAttention)}>
               <DsIcon name={tab.icon} size={22} />
               {tab.id === "attention" && waiting > 0 && (
-                <span className="mobile-tab-badge">{waiting > 9 ? "9+" : waiting}</span>
+                <span className={countBadgeClassName("needs", "right-1 -top-1")}>{waiting > 9 ? "9+" : waiting}</span>
               )}
             </span>
             <span className={cnTabLabel(isAttention)}>{t(tab.labelKey)}</span>
@@ -253,18 +253,25 @@ export function TabletNavRail({ route }: { route: Route }) {
   const attentionTotal = attention.total;
   const termRunning = useTerminals().runningCount();
 
-  const item = (to: string, label: string, icon: DsIconName, on: boolean, badge?: number) => (
+  const item = (
+    to: string,
+    label: string,
+    icon: DsIconName,
+    on: boolean,
+    badge?: number,
+    tone: CountBadgeTone = "needs",
+  ) => (
     <Link
       to={to}
       className={[
-        "tablet-rail-btn mobile-touch relative grid size-[52px] place-items-center rounded-xl text-muted",
+        "tablet-rail-btn mobile-touch relative grid size-[52px] place-items-center rounded-[10px] text-muted",
         on ? selectedClassName : "",
       ].join(" ")}
       aria-label={label}
       aria-current={on ? "page" : undefined}
     >
-      <DsIcon name={icon} size={22} />
-      {!!badge && <span className="mobile-tab-badge">{badge > 9 ? "9+" : badge}</span>}
+      <DsIcon name={icon} size={20} />
+      {!!badge && <span className={countBadgeClassName(tone)}>{badge > 9 ? "9+" : badge}</span>}
     </Link>
   );
 
@@ -278,6 +285,7 @@ export function TabletNavRail({ route }: { route: Route }) {
       </Link>
       <span className="my-0.5 h-px w-7 bg-line-2" aria-hidden />
       {item(href.projects(), t("ui.projects"), "folder", route.name === "projects")}
+      {item(href.sprints(null), t("ui.sprints"), "flag", route.name === "sprints")}
       {pid &&
         item(
           href.home(pid),
@@ -288,12 +296,11 @@ export function TabletNavRail({ route }: { route: Route }) {
         )}
       {item(href.attention(), t("ui.needs.you"), "hand", route.name === "attention", attentionTotal)}
       {pid && item(href.home(pid), t("ui.board"), "split", route.name === "home" && !route.newCard)}
-      {pid && item(href.sprints(pid), t("ui.sprints"), "flag", route.name === "sprints")}
       {pid && item(href.sessions(pid), t("ui.sessions.with.the.agent"), "chat", route.name === "sessions")}
       {pid && item(href.knowledge(pid), t("ui.project.knowledge"), "book", route.name === "knowledge")}
       {pid && item(href.files(pid), t("ui.project.files"), "branch", route.name === "files")}
       <span className="mt-auto" />
-      {item(href.terminal(), t("ui.terminal"), "term", route.name === "terminal", termRunning)}
+      {item(href.terminal(), t("ui.terminal"), "term", route.name === "terminal", termRunning, "status")}
     </nav>
   );
 }

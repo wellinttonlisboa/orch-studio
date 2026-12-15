@@ -4,6 +4,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.7
+
+- The desktop and tablet rail icons are crisper: 20px at whole-pixel positions, in the higher-contrast neutral colour, and no hover scale.
+- The active rail item uses the shared selected gradient with a 10px radius, and the detached left indicator bar is gone.
+- The rail and top bar count badges share one filled pill: blue for status counts, amber for decisions waiting for you.
+- Sprints is a global rail item, always visible, and opens at /sprints with no project selected.
+
 ## 2.15.6
 
 - The AI cost sparkline on the global home stays inside its KPI card at every width.

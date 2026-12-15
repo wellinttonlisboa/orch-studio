@@ -18,7 +18,7 @@ export function SprintDialog({
   onClose,
   onSaved,
 }: {
-  pid: string;
+  pid: string | null;
   report: SprintReport;
   sprint?: SprintNumbers;
   onClose: () => void;
@@ -166,7 +166,7 @@ export function RemoveSprintDialog({
   onClose,
   onDone,
 }: {
-  pid: string;
+  pid: string | null;
   sprint: SprintNumbers;
   onClose: () => void;
   onDone: (r: SprintReport) => void;
@@ -221,7 +221,7 @@ export function CloseSprintDialog({
   onClose,
   onDone,
 }: {
-  pid: string;
+  pid: string | null;
   report: SprintReport;
   sprint: SprintNumbers;
   onClose: () => void;
