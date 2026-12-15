@@ -1,5 +1,7 @@
 /** @vitest-environment jsdom */
+import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { SplashScreen } from "../src/ui/pages/SplashScreen.tsx";
 import { isOrchDesktopShell, notifyDesktopHandoff } from "../src/ui/splash/desktop-handoff.ts";
 
 describe("desktop handoff", () => {
@@ -12,6 +14,20 @@ describe("desktop handoff", () => {
     expect(isOrchDesktopShell()).toBe(false);
     window.__ORCH_DESKTOP__ = true;
     expect(isOrchDesktopShell()).toBe(true);
+  });
+
+  it("defers native fade until the web boot splash reaches the orch serve step", () => {
+    const postMessage = vi.fn();
+    window.__ORCH_DESKTOP__ = true;
+    window.webkit = { messageHandlers: { orchDesktop: { postMessage } } };
+    const view = render(
+      <SplashScreen mode="booting" stepIndex={0} version="" reducedMotion replayKey={1} revealDelayMs={0} />,
+    );
+    expect(postMessage).not.toHaveBeenCalled();
+    view.rerender(
+      <SplashScreen mode="booting" stepIndex={1} version="" reducedMotion replayKey={1} revealDelayMs={0} />,
+    );
+    expect(postMessage).toHaveBeenCalledWith({ type: "splash-visible" });
   });
 
   it("posts handoff messages only in the native shell", () => {

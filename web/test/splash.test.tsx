@@ -9,7 +9,12 @@ import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import * as schema from "../src/infrastructure/schemas.ts";
 import { SplashScreen } from "../src/ui/pages/SplashScreen.tsx";
 import { RING_DESKTOP, RING_TOUCH, ringClearance, ringPercent } from "../src/ui/splash/ring.ts";
-import { SPLASH_REVEAL_DELAY_MS, SPLASH_SLOW_AFTER_MS, SPLASH_STEPS } from "../src/ui/splash/steps.ts";
+import {
+  SPLASH_REVEAL_DELAY_DESKTOP_MS,
+  SPLASH_REVEAL_DELAY_MS,
+  SPLASH_SLOW_AFTER_MS,
+  SPLASH_STEPS,
+} from "../src/ui/splash/steps.ts";
 import { formatBootstrapError, runSplashBootstrap } from "../src/ui/splash/run-bootstrap.ts";
 import { setLang } from "../src/ui/i18n/index.ts";
 
@@ -200,6 +205,14 @@ describe("SplashScreen timing", () => {
     rerender(<SplashScreen {...props} stepIndex={3} />);
     expect(screen.queryByText("Taking longer than usual…")).toBeNull();
     expect(screen.getByText(/reading your profile/i)).toBeInTheDocument();
+  });
+
+  it("shows boot progress immediately in the macOS shell", () => {
+    window.__ORCH_DESKTOP__ = true;
+    render(<SplashScreen mode="booting" stepIndex={0} version="" reducedMotion replayKey={9} revealDelayMs={0} />);
+    expect(SPLASH_REVEAL_DELAY_DESKTOP_MS).toBe(0);
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    delete window.__ORCH_DESKTOP__;
   });
 
   it("stays invisible for the first 300ms of a boot, then shows the progress", () => {

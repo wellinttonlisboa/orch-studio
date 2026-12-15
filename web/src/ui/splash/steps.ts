@@ -37,5 +37,8 @@ export const SPLASH_STEPS: SplashStep[] = [
 /** The splash stays invisible this long while booting, so a fast boot goes straight to the app without a flash. */
 export const SPLASH_REVEAL_DELAY_MS = 300;
 
+/** In the macOS shell the native overlay covers boot until the web splash paints; skip the reveal delay there. */
+export const SPLASH_REVEAL_DELAY_DESKTOP_MS = 0;
+
 /** One step taking this long switches the status line to the "taking longer than usual" message. */
 export const SPLASH_SLOW_AFTER_MS = 8000;

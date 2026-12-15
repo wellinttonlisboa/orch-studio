@@ -90,6 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func showStartupSplash() {
+        startupSplash.applyStep(0)
         startupSplash.alphaValue = 1
         startupSplash.isHidden = false
     }
@@ -190,6 +191,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         do {
             try process.run()
             server = process
+            startupSplash.applyStep(1)
         } catch {
             fail(DesktopI18n.t("desktop.error.cannot.start", ["error": error.localizedDescription]))
         }

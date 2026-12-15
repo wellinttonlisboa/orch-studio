@@ -65,6 +65,29 @@ class BundleTest(unittest.TestCase):
         self.assertIn("DesktopI18n.swift", names)
         self.assertIn("StartupSplashView.swift", names)
 
+    def test_native_splash_steps_match_web_and_advance_during_server_start(self):
+        splash = (Path(__file__).resolve().parents[1] / "scripts/orchstudio/interface/desktop/StartupSplashView.swift").read_text(
+            encoding="utf-8"
+        )
+        main_src = (Path(__file__).resolve().parents[1] / "scripts/orchstudio/interface/desktop/main.swift").read_text(
+            encoding="utf-8"
+        )
+        i18n = (Path(__file__).resolve().parents[1] / "scripts/orchstudio/interface/desktop/DesktopI18n.swift").read_text(
+            encoding="utf-8"
+        )
+        for key in (
+            "ui.splash.step.read.session.key",
+            "ui.splash.step.connect.orch.serve",
+            "ui.loading.your.projects",
+            "ui.splash.step.read.profile",
+            "ui.splash.step.check.doctor",
+        ):
+            self.assertIn(f'"{key}"', splash)
+            self.assertIn(f'"{key}"', i18n)
+        self.assertIn("func applyStep", splash)
+        self.assertIn("applyStep(0)", main_src)
+        self.assertIn("applyStep(1)", main_src)
+
     def test_swift_compile_command_includes_every_swift_source(self):
         binary = Path("/tmp/OrchStudio-test")
         sources = [Path("/tmp/main.swift"), Path("/tmp/DesktopI18n.swift")]
