@@ -19,6 +19,26 @@ enum DesktopI18n {
       .en: "Connecting to orch serve",
       .es: "Conectando a orch serve",
     ],
+    "ui.splash.step.read.session.key": [
+      .pt: "Lendo a chave da sessão",
+      .en: "Reading the session key",
+      .es: "Leyendo la clave de la sesión",
+    ],
+    "ui.loading.your.projects": [
+      .pt: "Carregando seus projetos…",
+      .en: "Loading your projects…",
+      .es: "Cargando tus proyectos…",
+    ],
+    "ui.splash.step.read.profile": [
+      .pt: "Lendo seu perfil",
+      .en: "Reading your profile",
+      .es: "Leyendo tu perfil",
+    ],
+    "ui.splash.step.check.doctor": [
+      .pt: "Verificando o doctor",
+      .en: "Checking Doctor",
+      .es: "Verificando el doctor",
+    ],
     "desktop.error.missing.launch": [
       .pt: "O app não achou o comando do orch. Reinstale com: orch app install",
       .en: "The app could not find the orch command. Reinstall with: orch app install",

@@ -1,3 +1,5 @@
+import { isOrchDesktopShell } from "./desktop-handoff.ts";
+
 export type SplashStepKey = "token" | "server" | "projects" | "profile" | "doctor";
 
 export type SplashStep = {
@@ -36,6 +38,17 @@ export const SPLASH_STEPS: SplashStep[] = [
 
 /** The splash stays invisible this long while booting, so a fast boot goes straight to the app without a flash. */
 export const SPLASH_REVEAL_DELAY_MS = 300;
+
+/** In the macOS shell the native overlay covers boot until the web splash paints; skip the reveal delay there. */
+export const SPLASH_REVEAL_DELAY_DESKTOP_MS = 0;
+
+/** Anti-flash delay for browser tabs; on desktop, skip only during the native-overlay boot handoff. */
+export function splashRevealDelayMs(): number {
+  if (!isOrchDesktopShell()) return SPLASH_REVEAL_DELAY_MS;
+  return typeof window !== "undefined" && window.__ORCH_DESKTOP_BOOT__ === true
+    ? SPLASH_REVEAL_DELAY_DESKTOP_MS
+    : SPLASH_REVEAL_DELAY_MS;
+}
 
 /** One step taking this long switches the status line to the "taking longer than usual" message. */
 export const SPLASH_SLOW_AFTER_MS = 8000;

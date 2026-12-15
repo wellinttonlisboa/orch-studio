@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.32
+
+- macOS app startup: the web splash reveal delay is captured once per boot and does not increase after the splash is shown, so clearing the desktop boot handoff and advancing bootstrap no longer blanks the splash for 300 ms after the native overlay fades. The native splash step is monotonic (no backwards mirror onto step 0). Desktop `orch serve` still emits `splash-step: 1` after the studio engine finishes initializing; the shell loads the studio with `orch_desktop_boot=1` for the overlay handoff; step 0 paints before session bootstrap continues.
+
 ## 2.16.31
 
 - Home: on phone, project cards use a single-column grid so per-project First steps and sprint labels stay readable; setup actions use 44px touch targets below 1024px (including tablet) via the shared `mobile-touch` class.

@@ -20,6 +20,10 @@ final class DesktopHandoffHandler: NSObject, WKScriptMessageHandler {
             switch type {
             case "splash-visible":
                 self?.delegate?.hideStartupSplash(animated: true)
+            case "splash-progress":
+                if let step = body["stepIndex"] as? Int {
+                    self?.delegate?.updateStartupSplashStep(step)
+                }
             case "app-ready", "web-ui-shown":
                 self?.delegate?.hideStartupSplash(animated: false)
             default:
@@ -51,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         config.websiteDataStore = .default()
         let content = config.userContentController
         content.addUserScript(WKUserScript(
-            source: "window.__ORCH_DESKTOP__=true;",
+            source: "window.__ORCH_DESKTOP__=true;window.__ORCH_DESKTOP_BOOT__=false;",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true))
         content.add(handoffHandler, name: "orchDesktop")
@@ -90,8 +94,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func showStartupSplash() {
+        startupSplash.applyStep(0)
         startupSplash.alphaValue = 1
         startupSplash.isHidden = false
+    }
+
+    func updateStartupSplashStep(_ index: Int) {
+        guard !startupSplash.isHidden else { return }
+        startupSplash.applyStep(index)
+    }
+
+    private func setDesktopBootFlag(_ boot: Bool) {
+        let js = "window.__ORCH_DESKTOP_BOOT__=\(boot ? "true" : "false");"
+        web.evaluateJavaScript(js, completionHandler: nil)
     }
 
     func hideStartupSplash(animated: Bool) {
@@ -99,6 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let finish = { [weak self] in
             self?.startupSplash.isHidden = true
             self?.startupSplash.alphaValue = 1
+            self?.setDesktopBootFlag(false)
         }
         guard animated else {
             finish()
@@ -124,21 +140,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if let base = studio { show(path, on: base) }
     }
 
-    private func show(_ path: String, on base: URL) {
+    private func show(_ path: String, on base: URL, desktopBoot: Bool = false) {
         guard var parts = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return }
         let split = path.split(separator: "?", maxSplits: 1).map(String.init)
         parts.path = split[0]
         parts.percentEncodedQuery = split.count > 1 ? split[1] : nil
         if let target = parts.url {
             wanted = nil
-            loadStudioPage(target)
+            loadStudioPage(target, desktopBoot: desktopBoot)
         }
     }
 
-    private func loadStudioPage(_ url: URL) {
+    private func loadStudioPage(_ url: URL, desktopBoot: Bool = false) {
         connectionRetryURL = url
         connectionRetryDeadline = Date().addingTimeInterval(20)
-        web.load(URLRequest(url: url))
+        guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            web.load(URLRequest(url: url))
+            return
+        }
+        if desktopBoot {
+            var items = parts.queryItems ?? []
+            items.removeAll { $0.name == "orch_desktop_boot" }
+            items.append(URLQueryItem(name: "orch_desktop_boot", value: "1"))
+            parts.queryItems = items
+        }
+        web.load(URLRequest(url: parts.url ?? url))
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -201,9 +227,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         while let newline = pending.firstIndex(of: "\n") {
             let line = String(pending[..<newline]).trimmingCharacters(in: .whitespacesAndNewlines)
             pending = String(pending[pending.index(after: newline)...])
+            if !startupSplash.isHidden, line.hasPrefix("splash-step: "),
+               let index = Int(line.dropFirst("splash-step: ".count).trimmingCharacters(in: .whitespaces)) {
+                updateStartupSplashStep(index)
+                continue
+            }
             if studio == nil, line.hasPrefix("open: "), let url = URL(string: String(line.dropFirst(6))) {
                 studio = url
-                if let path = wanted { show(path, on: url) } else { loadStudioPage(url) }
+                let boot = !startupSplash.isHidden
+                if let path = wanted { show(path, on: url, desktopBoot: boot) } else { loadStudioPage(url, desktopBoot: boot) }
             }
         }
     }
