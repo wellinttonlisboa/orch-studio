@@ -141,6 +141,10 @@ export class HttpStudioApi implements StudioApi {
     return this.request("POST", "/api/devices/revoke", devicesRevokeSchema, { deviceId });
   }
 
+  devicesSignOut() {
+    return this.request("POST", "/api/devices/sign-out", devicesRevokeSchema, {});
+  }
+
   pushVapidPublic() {
     return this.request("GET", "/api/push/vapid-public", vapidPublicSchema);
   }

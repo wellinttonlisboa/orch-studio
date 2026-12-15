@@ -148,10 +148,19 @@ export function SettingsDevicesSection() {
     },
   });
 
+  const signOutMutation = useMutation({
+    mutationFn: () => studio.api.devicesSignOut(),
+    onSuccess: () => {
+      setConfirm(null);
+      clearDevicePaired();
+      window.location.assign("/");
+    },
+  });
+
   const onConfirm = () => {
     if (!confirm) return;
     if (confirm.kind === "sign_out") {
-      if (currentDeviceId) void revokeMutation.mutate(currentDeviceId);
+      if (currentDeviceId) void signOutMutation.mutate();
       return;
     }
     void revokeMutation.mutate(confirm.device.id);

@@ -112,6 +112,7 @@ export interface StudioApi {
   pairingClaim(body: { pairingId: string; code: string; label?: string }): Promise<{ device: PairedDevice }>;
   devices(): Promise<DevicesListResponse>;
   devicesRevoke(deviceId: string): Promise<{ ok: true }>;
+  devicesSignOut(): Promise<{ ok: true }>;
   pushVapidPublic(): Promise<{ publicKey: string; subject: string }>;
   pushSubscribe(body: { endpoint: string; keys: { p256dh: string; auth: string } }): Promise<{ ok: true }>;
   pushUnsubscribe(body: { endpoint: string }): Promise<{ ok: true }>;

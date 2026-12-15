@@ -261,6 +261,26 @@ def create_app(studio: Studio) -> FastAPI:
         )
         return JSONResponse(content=data, status_code=status)
 
+    @app.post(
+        "/api/devices/sign-out",
+        response_model=OkResponse,
+        tags=["devices"],
+        summary="Sign out this paired device (revokes its session and clears the device cookie)",
+    )
+    async def api_devices_sign_out(request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, "/api/devices/sign-out", {}, request_lang(studio)),
+        )
+        resp = JSONResponse(content=data, status_code=status)
+        if status == 200 and COOKIE_NAME in request.cookies:
+            secure = device_cookie_secure(
+                peer=_peer(request),
+                forwarded_proto=request.headers.get("x-forwarded-proto"),
+                scheme=request.url.scheme,
+            )
+            resp.delete_cookie(COOKIE_NAME, path="/", httponly=True, samesite="lax", secure=secure)
+        return resp
+
     @app.get(
         "/api/push/vapid-public",
         response_model=VapidPublicOut,

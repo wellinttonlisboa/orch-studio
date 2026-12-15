@@ -4,6 +4,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.5
+
+- Sign out in the account menu now works on a paired remote device: it revokes that device's session, clears its cookie and returns to the pairing or key screen. The local studio session has no sign-in to leave, so the item is not shown there.
+- Settings > Devices > Sign out of this device also clears the device cookie.
+
 ## 2.15.4
 
 - One segmented control for the whole studio: Terminals/Journal, Files/Git, Diff/File, Reading/Code, Documents, Type and Rollout now share the same 36 px control (44 px on touch) as the filter and view toggles.

@@ -112,7 +112,7 @@ def authorize(
             return "device"
         return None
 
-    if path_key == "/api/devices/revoke" and method == "POST":
+    if path_key in ("/api/devices/revoke", "/api/devices/sign-out") and method == "POST":
         if local and studio_token_ok(studio, token_header, query_token):
             return "studio"
         store = DeviceAuthStore(studio.home / "orch.db")

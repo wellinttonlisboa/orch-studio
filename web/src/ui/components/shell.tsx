@@ -16,6 +16,8 @@ import {
 import { Icon } from "../icons.tsx";
 import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
 import { TopActions } from "../../shared/ui/ds/top-actions.tsx";
+import { signOutPairedDevice } from "../../application/sign-out.ts";
+import { clearDevicePaired, TokenStore } from "../../infrastructure/http.ts";
 import { Button as DsButton } from "../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../shared/ui/ds/kbd.tsx";
 import { statusDotClassName, toolbarDividerClassName } from "../../shared/ui/ds/indicator.tsx";
@@ -306,6 +308,15 @@ export function TopBar({
           onAppTheme={(m) => prefs.setAppTheme(m)}
           onSettings={() => onSettings("ui")}
           onProfile={onProfile}
+          onSignOut={
+            TokenStore.has()
+              ? undefined
+              : () =>
+                  void signOutPairedDevice(studio.api, {
+                    clearPairedHint: clearDevicePaired,
+                    reload: () => window.location.assign("/"),
+                  })
+          }
           onCheckHealth={project ? () => void studio.checkHealth(project.id) : undefined}
           onOpenHealthDialog={() => setDoctor(true)}
           notifications={<NotificationsBell />}

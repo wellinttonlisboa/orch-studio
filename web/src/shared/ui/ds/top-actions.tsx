@@ -23,6 +23,8 @@ export type TopActionsProps = {
   onAppTheme: (mode: AppThemeMode) => void;
   onSettings: () => void;
   onProfile: () => void;
+  /** Paired remote devices only; omitted on the local studio session, which has no sign-in to leave. */
+  onSignOut?: () => void;
   onCheckHealth?: () => void;
   onOpenHealthDialog?: () => void;
   showDoctor?: boolean;
@@ -119,6 +121,7 @@ export function TopActions({
   onAppTheme,
   onSettings,
   onProfile,
+  onSignOut,
   onCheckHealth,
   onOpenHealthDialog,
   showDoctor = false,
@@ -249,11 +252,20 @@ export function TopActions({
               ]}
             />
           </div>
-          <MenuSeparator />
-          <MenuItem onSelect={() => setAcctOpen(false)}>
-            <DsIcon name="logout" size={16} />
-            {t("overlay.account.signOut")}
-          </MenuItem>
+          {onSignOut && (
+            <>
+              <MenuSeparator />
+              <MenuItem
+                onSelect={() => {
+                  setAcctOpen(false);
+                  onSignOut();
+                }}
+              >
+                <DsIcon name="logout" size={16} />
+                {t("overlay.account.signOut")}
+              </MenuItem>
+            </>
+          )}
         </MenuContent>
       </MenuRoot>
     </div>

@@ -331,6 +331,16 @@ const endpoints = makeApi([
     ],
   },
   {
+    method: "post",
+    path: "/api/devices/sign-out",
+    alias: "api_devices_sign_out_api_devices_sign_out_post",
+    requestFormat: "json",
+    response: z
+      .object({ ok: z.boolean().default(true) })
+      .partial()
+      .passthrough(),
+  },
+  {
     method: "get",
     path: "/api/notifications",
     alias: "api_notifications_api_notifications_get",
