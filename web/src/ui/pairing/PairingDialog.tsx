@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { PairingChallenge } from "../../domain/device-pairing.ts";
 import { formatPairingCode, pairingPageUrl } from "../../domain/device-pairing.ts";
 import { Button } from "../../shared/ui/ds/button.tsx";
-import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { useStudio } from "../context.tsx";
 import { t } from "../i18n/index.ts";
@@ -49,15 +49,20 @@ export function PairingDialog({ onClose }: { onClose: () => void }) {
       icon={<DsIcon name="monitor" className="text-muted" />}
       onClose={onClose}
       footer={
-        <div className="flex w-full justify-end gap-2">
-          <Button variant="neutral" onClick={onClose}>
+        <DialogFooter>
+          <Button variant="neutral" size={36} onClick={onClose}>
             {t("ui.pairing.mac.cancel")}
           </Button>
-          <Button variant={expired ? "primary" : "neutral"} disabled={loading} onClick={() => void load()}>
-            <DsIcon name="refresh" />
+          <Button
+            variant={expired ? "primary" : "neutral"}
+            size={36}
+            icon="refresh"
+            disabled={loading}
+            onClick={() => void load()}
+          >
             {t("ui.pairing.mac.regenerate")}
           </Button>
-        </div>
+        </DialogFooter>
       }
     >
       {error && <p className="text-[13px] text-bad-ink">{error}</p>}

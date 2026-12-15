@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.34
+
+- Dialogs and bottom sheets share one footer pattern: optional help on the left, Cancel (neutral outline) and the primary action aligned to the right on desktop; on phone, full-width stacked buttons with the primary on top. Destructive actions use a neutral outline with a red icon. Open project is redesigned (attached Go field, folder list, bottom sheet on narrow viewports). Git discard uses the in-app confirm dialog instead of the browser prompt. Open project folder rows and breadcrumbs reset native button chrome; card details keeps Copy branch and Reassign owner on phone; attention decision sheet buttons are 36px from tablet up.
+
 ## 2.16.31
 
 - Home: on phone, project cards use a single-column grid so per-project First steps and sprint labels stay readable; setup actions use 44px touch targets below 1024px (including tablet) via the shared `mobile-touch` class.

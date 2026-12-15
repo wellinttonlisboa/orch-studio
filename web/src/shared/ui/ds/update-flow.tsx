@@ -45,15 +45,6 @@ export function updateNotesItemClassName(className?: string) {
   );
 }
 
-export function updateFooterHelperClassName(className?: string) {
-  return cn("mr-auto min-w-[160px] flex-1 text-xs leading-normal text-faint max-sm:w-full max-sm:flex-none", className);
-}
-
-/** The actions of a footer: on a phone they stack, the primary first, with 44px controls. */
-export function updateFooterActionsClassName(className?: string) {
-  return cn("flex gap-2 max-sm:w-full max-sm:flex-col-reverse max-sm:[&>*]:h-11 max-sm:[&>*]:w-full", className);
-}
-
 export type UpdateStepStatus = "done" | "failed" | "running" | "pending" | "skipped" | string;
 
 export function updateStepsListClassName(className?: string) {

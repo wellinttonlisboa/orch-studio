@@ -41,6 +41,8 @@ import {
   gitViewerHeadClassName,
 } from "../../shared/ui/ds/git-panel.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { Button } from "../../shared/ui/ds/button.tsx";
+import { Dialog, DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 const CODE_LABEL: Record<string, string> = {
@@ -94,6 +96,7 @@ export function GitPanel({
     }
   });
   const [menu, setMenu] = useState<"more" | null>(null);
+  const [discardAsk, setDiscardAsk] = useState<string[] | null>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menu) return;
@@ -154,13 +157,12 @@ export function GitPanel({
       setWriting(false);
     }
   };
-  const discard = (paths: string[]) => {
-    const text =
-      paths.length === 1
-        ? t("ui.discard.the.changes.in.this.can", { path: paths[0]! })
-        : t("ui.discard.the.changes.in.files.this", { n: paths.length });
-    if (window.confirm(text)) void act("discard", { paths });
-  };
+  const discard = (paths: string[]) => setDiscardAsk(paths);
+  const discardMessage =
+    discardAsk &&
+    (discardAsk.length === 1
+      ? t("ui.discard.the.changes.in.this.can", { path: discardAsk[0]! })
+      : t("ui.discard.the.changes.in.files.this", { n: discardAsk.length }));
   const toggle = (key: string) =>
     setClosed((c) => {
       const n = new Set(c);
@@ -194,185 +196,244 @@ export function GitPanel({
         ));
 
   return (
-    <div className={gitPanelClassName()} ref={box}>
-      <div className={gitBranchRowClassName()}>
-        <DsIcon name="branch" size={16} />
-        <span className={cn("font-mono", gitBranchNameClassName())} title={status.upstream || t("ui.no.remote.branch")}>
-          {status.branch}
-        </span>
-        {status.upstream && (
+    <>
+      <div className={gitPanelClassName()} ref={box}>
+        <div className={gitBranchRowClassName()}>
+          <DsIcon name="branch" size={16} />
           <span
-            className="text-faint font-mono text-xs"
-            title={t("ui.to.push.to.pull.from", {
-              a: status.ahead,
-              b: status.behind,
-              up: status.upstream,
-            })}
+            className={cn("font-mono", gitBranchNameClassName())}
+            title={status.upstream || t("ui.no.remote.branch")}
           >
-            ↑{status.ahead} ↓{status.behind}
+            {status.branch}
           </span>
-        )}
-        <span className={gitToolsClassName()}>
-          <IconAction
-            icon={view === "list" ? "tree" : "list"}
-            label={view === "list" ? t("ui.view.as.tree") : t("ui.view.as.list")}
-            onClick={switchView}
-          />
-          <IconAction icon="check" label={t("ui.commit")} onClick={() => void commit()} />
-          <IconAction icon="refresh" label={t("ui.refresh")} onClick={() => reload()} />
-          <MenuRoot open={menu === "more"} onOpenChange={(o) => setMenu(o ? "more" : null)}>
-            <MenuTrigger asChild>
-              <span>
-                <IconAction icon="more" label={t("ui.more.actions")} onClick={() => undefined} />
-              </span>
-            </MenuTrigger>
-            <MenuContent align="end" className="min-w-[240px]">
-              <MenuItem disabled={!changes.length} onSelect={() => void act("stage", { all: true })}>
-                <DsIcon name="plus" size={16} />
-                {t("ui.stage.all")}
-              </MenuItem>
-              <MenuItem disabled={nothingStaged} onSelect={() => void act("unstage", { all: true })}>
-                <DsIcon name="minus" size={16} />
-                {t("ui.unstage.all")}
-              </MenuItem>
-              <MenuItem danger disabled={!changes.length} onSelect={() => discard(changes.map((f) => f.path))}>
-                <DsIcon name="undo" size={16} />
-                {t("ui.discard.all.changes")}
-              </MenuItem>
-              <MenuSeparator />
-              <MenuItem onSelect={() => void act("push", {}, "ui.pushed")}>
-                <DsIcon name="push" size={16} />
-                {t("ui.push")}
-              </MenuItem>
-            </MenuContent>
-          </MenuRoot>
-        </span>
-      </div>
-
-      <form
-        className={gitCommitFormClassName()}
-        onSubmit={(e) => {
-          e.preventDefault();
-          void commit();
-        }}
-      >
-        <div className={gitMessageWrapClassName()}>
-          <textarea
-            className={inputClassName(gitMessageTextareaClassName(), { textarea: true })}
-            rows={2}
-            value={message}
-            placeholder={t("ui.message.commits.on", { branch: status.branch })}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                e.preventDefault();
-                void commit();
-              }
-            }}
-          />
-          <button
-            type="button"
-            className={gitSparkleButtonClassName()}
-            onClick={() => void write()}
-            disabled={writing || !anything}
-            aria-label={t("ui.write.the.commit.message")}
-            data-hint={t("ui.write.the.commit.message")}
-            data-hint-sub={t("ui.write.the.message.in.the.flow")}
-          >
-            <DsIcon name={writing ? "spinner" : "sparkle"} size={16} className={writing ? "animate-spin" : undefined} />
-          </button>
-        </div>
-        <SplitButton
-          block
-          submit
-          icon="check"
-          disabled={busy || !message.trim() || !anything}
-          label={nothingStaged && anything ? t("ui.commit.all") : t("ui.commit")}
-          hint={nothingStaged && anything ? t("ui.commit.all") : t("ui.commit.what.is.staged")}
-          menuLabel={t("ui.other.ways.to.commit")}
-          menuWidth={280}
-        >
-          <MenuItem disabled={!message.trim() || nothingStaged} onSelect={() => void commit({ all: false })}>
-            {t("ui.commit.what.is.staged")}
-          </MenuItem>
-          <MenuItem disabled={!message.trim() || !anything} onSelect={() => void commit({ all: true })}>
-            {t("ui.commit.all")}
-          </MenuItem>
-          <MenuItem disabled={!message.trim()} onSelect={() => void commit({ amend: true, all: false })}>
-            {t("ui.commit.amend")}
-          </MenuItem>
-          <MenuSeparator />
-          <MenuItem disabled={!message.trim() || !anything} onSelect={() => void commit({ push: true })}>
-            {t("ui.commit.and.push")}
-          </MenuItem>
-        </SplitButton>
-      </form>
-
-      <Group
-        title={t("ui.staged")}
-        count={status.staged.length}
-        closed={closed.has("staged")}
-        onToggle={() => toggle("staged")}
-        actions={
-          status.staged.length > 0 && (
-            <IconAction icon="minus" label={t("ui.unstage.all")} onClick={() => void act("unstage", { all: true })} />
-          )
-        }
-      >
-        {files(status.staged, (f) => (
-          <Row key={f.path} file={f} on={selected.change === f.path} onOpen={() => open(f.path)} tree={view === "tree"}>
-            <IconAction icon="minus" label={t("ui.unstage")} onClick={() => void act("unstage", { paths: [f.path] })} />
-          </Row>
-        ))}
-      </Group>
-      <Group
-        title={t("ui.changes.3")}
-        count={changes.length}
-        closed={closed.has("changed")}
-        onToggle={() => toggle("changed")}
-        actions={
-          changes.length > 0 && (
-            <>
-              <IconAction icon="undo" label={t("ui.discard.all")} onClick={() => discard(changes.map((f) => f.path))} />
-              <IconAction
-                icon="plus"
-                label={t("ui.stage.all")}
-                onClick={() => void act("stage", { paths: changes.map((f) => f.path) })}
-              />
-            </>
-          )
-        }
-      >
-        {files(changes, (f) => (
-          <Row key={f.path} file={f} on={selected.change === f.path} onOpen={() => open(f.path)} tree={view === "tree"}>
+          {status.upstream && (
+            <span
+              className="text-faint font-mono text-xs"
+              title={t("ui.to.push.to.pull.from", {
+                a: status.ahead,
+                b: status.behind,
+                up: status.upstream,
+              })}
+            >
+              ↑{status.ahead} ↓{status.behind}
+            </span>
+          )}
+          <span className={gitToolsClassName()}>
             <IconAction
-              icon={f.code === "U" ? "trash" : "undo"}
-              label={f.code === "U" ? t("ui.delete") : t("ui.discard")}
-              onClick={() => discard([f.path])}
+              icon={view === "list" ? "tree" : "list"}
+              label={view === "list" ? t("ui.view.as.tree") : t("ui.view.as.list")}
+              onClick={switchView}
             />
-            <IconAction icon="plus" label={t("ui.stage")} onClick={() => void act("stage", { paths: [f.path] })} />
-          </Row>
-        ))}
-      </Group>
+            <IconAction icon="check" label={t("ui.commit")} onClick={() => void commit()} />
+            <IconAction icon="refresh" label={t("ui.refresh")} onClick={() => reload()} />
+            <MenuRoot open={menu === "more"} onOpenChange={(o) => setMenu(o ? "more" : null)}>
+              <MenuTrigger asChild>
+                <span>
+                  <IconAction icon="more" label={t("ui.more.actions")} onClick={() => undefined} />
+                </span>
+              </MenuTrigger>
+              <MenuContent align="end" className="min-w-[240px]">
+                <MenuItem disabled={!changes.length} onSelect={() => void act("stage", { all: true })}>
+                  <DsIcon name="plus" size={16} />
+                  {t("ui.stage.all")}
+                </MenuItem>
+                <MenuItem disabled={nothingStaged} onSelect={() => void act("unstage", { all: true })}>
+                  <DsIcon name="minus" size={16} />
+                  {t("ui.unstage.all")}
+                </MenuItem>
+                <MenuItem danger disabled={!changes.length} onSelect={() => discard(changes.map((f) => f.path))}>
+                  <DsIcon name="undo" size={16} />
+                  {t("ui.discard.all.changes")}
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem onSelect={() => void act("push", {}, "ui.pushed")}>
+                  <DsIcon name="push" size={16} />
+                  {t("ui.push")}
+                </MenuItem>
+              </MenuContent>
+            </MenuRoot>
+          </span>
+        </div>
 
-      {showLog && (
-        <Group
-          title={t("ui.commits")}
-          count={status.log.length}
-          closed={onOpenCommit ? !closed.has("log") : closed.has("log")}
-          onToggle={() => toggle("log")}
+        <form
+          className={gitCommitFormClassName()}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void commit();
+          }}
         >
-          {status.log.map((c) => (
-            <CommitRow
-              key={c.sha}
-              c={c}
-              on={selected.commit === c.sha}
-              onOpen={() => (onOpenCommit ? onOpenCommit(c.sha) : navigate(href.git(pid, { commit: c.sha }), true))}
+          <div className={gitMessageWrapClassName()}>
+            <textarea
+              className={inputClassName(gitMessageTextareaClassName(), { textarea: true })}
+              rows={2}
+              value={message}
+              placeholder={t("ui.message.commits.on", { branch: status.branch })}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                  e.preventDefault();
+                  void commit();
+                }
+              }}
             />
+            <button
+              type="button"
+              className={gitSparkleButtonClassName()}
+              onClick={() => void write()}
+              disabled={writing || !anything}
+              aria-label={t("ui.write.the.commit.message")}
+              data-hint={t("ui.write.the.commit.message")}
+              data-hint-sub={t("ui.write.the.message.in.the.flow")}
+            >
+              <DsIcon
+                name={writing ? "spinner" : "sparkle"}
+                size={16}
+                className={writing ? "animate-spin" : undefined}
+              />
+            </button>
+          </div>
+          <SplitButton
+            block
+            submit
+            icon="check"
+            disabled={busy || !message.trim() || !anything}
+            label={nothingStaged && anything ? t("ui.commit.all") : t("ui.commit")}
+            hint={nothingStaged && anything ? t("ui.commit.all") : t("ui.commit.what.is.staged")}
+            menuLabel={t("ui.other.ways.to.commit")}
+            menuWidth={280}
+          >
+            <MenuItem disabled={!message.trim() || nothingStaged} onSelect={() => void commit({ all: false })}>
+              {t("ui.commit.what.is.staged")}
+            </MenuItem>
+            <MenuItem disabled={!message.trim() || !anything} onSelect={() => void commit({ all: true })}>
+              {t("ui.commit.all")}
+            </MenuItem>
+            <MenuItem disabled={!message.trim()} onSelect={() => void commit({ amend: true, all: false })}>
+              {t("ui.commit.amend")}
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem disabled={!message.trim() || !anything} onSelect={() => void commit({ push: true })}>
+              {t("ui.commit.and.push")}
+            </MenuItem>
+          </SplitButton>
+        </form>
+
+        <Group
+          title={t("ui.staged")}
+          count={status.staged.length}
+          closed={closed.has("staged")}
+          onToggle={() => toggle("staged")}
+          actions={
+            status.staged.length > 0 && (
+              <IconAction icon="minus" label={t("ui.unstage.all")} onClick={() => void act("unstage", { all: true })} />
+            )
+          }
+        >
+          {files(status.staged, (f) => (
+            <Row
+              key={f.path}
+              file={f}
+              on={selected.change === f.path}
+              onOpen={() => open(f.path)}
+              tree={view === "tree"}
+            >
+              <IconAction
+                icon="minus"
+                label={t("ui.unstage")}
+                onClick={() => void act("unstage", { paths: [f.path] })}
+              />
+            </Row>
           ))}
         </Group>
+        <Group
+          title={t("ui.changes.3")}
+          count={changes.length}
+          closed={closed.has("changed")}
+          onToggle={() => toggle("changed")}
+          actions={
+            changes.length > 0 && (
+              <>
+                <IconAction
+                  icon="undo"
+                  label={t("ui.discard.all")}
+                  onClick={() => discard(changes.map((f) => f.path))}
+                />
+                <IconAction
+                  icon="plus"
+                  label={t("ui.stage.all")}
+                  onClick={() => void act("stage", { paths: changes.map((f) => f.path) })}
+                />
+              </>
+            )
+          }
+        >
+          {files(changes, (f) => (
+            <Row
+              key={f.path}
+              file={f}
+              on={selected.change === f.path}
+              onOpen={() => open(f.path)}
+              tree={view === "tree"}
+            >
+              <IconAction
+                icon={f.code === "U" ? "trash" : "undo"}
+                label={f.code === "U" ? t("ui.delete") : t("ui.discard")}
+                onClick={() => discard([f.path])}
+              />
+              <IconAction icon="plus" label={t("ui.stage")} onClick={() => void act("stage", { paths: [f.path] })} />
+            </Row>
+          ))}
+        </Group>
+
+        {showLog && (
+          <Group
+            title={t("ui.commits")}
+            count={status.log.length}
+            closed={onOpenCommit ? !closed.has("log") : closed.has("log")}
+            onToggle={() => toggle("log")}
+          >
+            {status.log.map((c) => (
+              <CommitRow
+                key={c.sha}
+                c={c}
+                on={selected.commit === c.sha}
+                onOpen={() => (onOpenCommit ? onOpenCommit(c.sha) : navigate(href.git(pid, { commit: c.sha }), true))}
+              />
+            ))}
+          </Group>
+        )}
+      </div>
+      {discardAsk && discardMessage && (
+        <Dialog
+          title={t("ui.discard")}
+          icon={<DsIcon name="undo" size={20} />}
+          onClose={() => setDiscardAsk(null)}
+          footer={
+            <DialogFooter>
+              <Button type="button" variant="neutral" size={36} onClick={() => setDiscardAsk(null)}>
+                {t("ui.cancel")}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size={36}
+                icon="trash"
+                disabled={busy}
+                onClick={() => {
+                  const paths = discardAsk;
+                  setDiscardAsk(null);
+                  void act("discard", { paths });
+                }}
+              >
+                {t("ui.discard")}
+              </Button>
+            </DialogFooter>
+          }
+        >
+          <p className="m-0 text-[13.5px] leading-relaxed text-muted">{discardMessage}</p>
+        </Dialog>
       )}
-    </div>
+    </>
   );
 }
 

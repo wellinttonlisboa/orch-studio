@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { DialogFooterActions } from "../../../shared/ui/ds/dialog.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { QuestionCard } from "../../components/common.tsx";
 import { useStudio } from "../../context.tsx";
@@ -11,11 +12,7 @@ import type { ScreenProps } from "./screen-props.ts";
 
 function sheetFooter(actions: ReactNode) {
   if (!actions) return null;
-  return (
-    <div className="flex w-full flex-col gap-2 [&_button]:min-h-11 [&_button]:w-full [&_span.text-xs]:hidden">
-      {actions}
-    </div>
-  );
+  return <DialogFooterActions className="w-full [&_span.text-xs]:hidden">{actions}</DialogFooterActions>;
 }
 
 export function CardDecisionSheet({

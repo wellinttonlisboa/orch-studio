@@ -19,7 +19,7 @@ import {
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogField, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { flexColumnBodyClass } from "../../../shared/ui/ds/scroll-fade-column.tsx";
 import { FieldSelect, FieldTextarea } from "../../../shared/ui/ds/form-controls.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
@@ -211,46 +211,23 @@ export function NewCardDialog({
     <Button
       type="button"
       variant="primary"
+      size={36}
       icon={start ? "play" : "plus"}
       data-testid="new-card-submit"
       disabled={frozen || tooBig}
-      className={phoneShell ? "mobile-touch min-h-11 w-full shrink-0" : "shrink-0"}
       onClick={() => createMutation.mutate()}
     >
       {submitLabel}
     </Button>
   );
 
-  const cancelButton = (
-    <Button
-      type="button"
-      variant="neutral"
-      onClick={onClose}
-      disabled={createMutation.isPending}
-      className={phoneShell ? "mobile-touch min-h-11 w-full shrink-0" : "shrink-0"}
-    >
-      {t("ui.cancel")}
-    </Button>
-  );
-
-  const footerHintEl = (
-    <span className="min-w-0 flex-1 text-xs leading-snug text-faint line-clamp-2">{footerHint}</span>
-  );
-
-  const footer = phoneShell ? (
-    <div className="flex w-full flex-col gap-2">
+  const footer = (
+    <DialogFooter hint={<span className="line-clamp-2">{footerHint}</span>}>
+      <Button type="button" variant="neutral" size={36} onClick={onClose} disabled={createMutation.isPending}>
+        {t("ui.cancel")}
+      </Button>
       {submitButton}
-      {cancelButton}
-      <span className="text-center text-xs leading-snug text-faint line-clamp-2">{footerHint}</span>
-    </div>
-  ) : (
-    <div className="flex w-full min-w-0 items-center gap-2">
-      {footerHintEl}
-      <div className="flex shrink-0 items-center gap-2">
-        {cancelButton}
-        {submitButton}
-      </div>
-    </div>
+    </DialogFooter>
   );
 
   const body = (
