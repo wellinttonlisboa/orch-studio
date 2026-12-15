@@ -203,80 +203,77 @@ export function FilterField({
 
   const popoverTarget = overlayHost ?? (typeof document !== "undefined" ? document.body : null);
 
-  const popoverPanel =
-    open &&
-    popoverBox &&
-    popoverTarget && (
-      <div
-        ref={popover}
-        className={cn(overlayHost ? "absolute" : "fixed", popoverClass)}
-        style={{ top: popoverBox.top, left: popoverBox.left }}
-        role="dialog"
-        aria-label={t("ui.filters")}
-        data-filter-field-popover=""
-        onMouseDown={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold text-text">{t("ui.filters")}</span>
-          <button
-            type="button"
-            className={filterFieldPlainButtonClassName(
-              "rounded-md px-1 text-[12.5px] font-semibold text-muted hover:text-text disabled:opacity-45",
-            )}
-            disabled={!canClear}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (canClear) onClear();
-            }}
-          >
-            {t("ui.clear")}
-          </button>
-        </div>
-        {sections.map((s) => (
-          <div key={s.id} className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold tracking-wide text-faint uppercase" id={`ff-l-${s.id}`}>
-              {loc(s.title)}
-            </span>
-            <div className="flex flex-wrap gap-1" role="radiogroup" aria-labelledby={`ff-l-${s.id}`}>
-              {s.options.map((o) => {
-                const on = o.k === s.value;
-                return (
-                  <button
-                    key={o.k}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    className={filterFieldPlainButtonClassName(
-                      cn(
-                        "inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium text-muted hover:bg-white/[0.04] hover:text-text",
-                        on && selectedWithChildrenClassName,
-                      ),
-                    )}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      s.onChange(o.k);
-                    }}
-                  >
-                    {o.icon}
-                    {loc(o.label)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-        {people && (
-          <PeopleCombo
-            id={people.id}
-            title={loc(people.title)}
-            people={people.people}
-            selected={people.selected}
-            onChange={people.onChange}
-          />
-        )}
+  const popoverPanel = open && popoverBox && popoverTarget && (
+    <div
+      ref={popover}
+      className={cn(overlayHost ? "absolute" : "fixed", popoverClass)}
+      style={{ top: popoverBox.top, left: popoverBox.left }}
+      role="dialog"
+      aria-label={t("ui.filters")}
+      data-filter-field-popover=""
+      onMouseDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-text">{t("ui.filters")}</span>
+        <button
+          type="button"
+          className={filterFieldPlainButtonClassName(
+            "rounded-md px-1 text-[12.5px] font-semibold text-muted hover:text-text disabled:opacity-45",
+          )}
+          disabled={!canClear}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (canClear) onClear();
+          }}
+        >
+          {t("ui.clear")}
+        </button>
       </div>
-    );
+      {sections.map((s) => (
+        <div key={s.id} className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold tracking-wide text-faint uppercase" id={`ff-l-${s.id}`}>
+            {loc(s.title)}
+          </span>
+          <div className="flex flex-wrap gap-1" role="radiogroup" aria-labelledby={`ff-l-${s.id}`}>
+            {s.options.map((o) => {
+              const on = o.k === s.value;
+              return (
+                <button
+                  key={o.k}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  className={filterFieldPlainButtonClassName(
+                    cn(
+                      "inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium text-muted hover:bg-white/[0.04] hover:text-text",
+                      on && selectedWithChildrenClassName,
+                    ),
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    s.onChange(o.k);
+                  }}
+                >
+                  {o.icon}
+                  {loc(o.label)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {people && (
+        <PeopleCombo
+          id={people.id}
+          title={loc(people.title)}
+          people={people.people}
+          selected={people.selected}
+          onChange={people.onChange}
+        />
+      )}
+    </div>
+  );
 
   return (
     <div
