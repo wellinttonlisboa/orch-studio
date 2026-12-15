@@ -130,4 +130,46 @@ describe("CardJourney Nova 2 strip", () => {
     expect(within(list).getByText("Liberação")).toBeTruthy();
     expect(within(list).getAllByRole("listitem").length).toBe(9);
   });
+
+  it("uses compact bar without labels on tablet", () => {
+    vi.mocked(useViewportTier).mockReturnValue("tablet");
+    const card = makeCard("implement", "agent");
+    const { container } = render(<CardJourney pid="demo" card={card} step="implement" />);
+    expect(container.querySelector(".card-journey-panel--compact")).toBeTruthy();
+    expect(container.querySelector(".card-journey-seg-label")).toBeNull();
+    expect(container.querySelector(".card-journey-next-hint")?.className).toContain("lg:inline");
+  });
+
+  it("does not navigate when tapping compact bar segments", () => {
+    vi.mocked(useViewportTier).mockReturnValue("phone");
+    const card = makeCard("implement", "agent");
+    render(<CardJourney pid="demo" card={card} step="implement" />);
+    const toggle = screen.getByRole("button", { expanded: false });
+    expect(within(toggle).queryByRole("link")).toBeNull();
+  });
+
+  it("stacks skipped-step note below the panel at full width", () => {
+    vi.mocked(useViewportTier).mockReturnValue("phone");
+    const bugPhases = PHASE_KEYS.map((key) => ({
+      key,
+      label: key,
+      state:
+        key === "specify"
+          ? ("current" as const)
+          : key === "analysis" || key === "test-design"
+            ? ("skipped" as const)
+            : ("next" as const),
+    }));
+    const card = cardDetail.parse({
+      ...makeCard("specify", "you"),
+      type: "bug",
+      phases: bugPhases,
+    });
+    const { container } = render(<CardJourney pid="demo" card={card} step="specify" />);
+    const nav = container.querySelector(".card-journey")!;
+    expect(nav.querySelector(".card-journey-panel")?.nextElementSibling?.classList.contains("card-journey-skipped")).toBe(
+      true,
+    );
+    expect(screen.getByText(/etapas não se aplicam a bug/i)).toBeTruthy();
+  });
 });

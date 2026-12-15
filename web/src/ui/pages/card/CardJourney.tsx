@@ -115,6 +115,7 @@ function JourneySegment({
   viewed,
   progress,
   showLabel,
+  allowNavigate,
 }: {
   pid: string;
   card: CardDetail;
@@ -122,6 +123,7 @@ function JourneySegment({
   viewed: boolean;
   progress: boolean;
   showLabel: boolean;
+  allowNavigate: boolean;
 }) {
   const label = t(STEP_LABEL[s.key]);
   const reachable = stepReachableJourney(card, s);
@@ -154,13 +156,19 @@ function JourneySegment({
     </>
   );
 
-  if (!reachable) {
-    return (
-      <span className="card-journey-seg card-journey-seg--locked" aria-disabled="true" aria-label={aria}>
-        {body}
-      </span>
-    );
-  }
+  const className = cn("card-journey-seg", !reachable && "card-journey-seg--locked");
+  const decor = (
+    <span
+      className={className}
+      aria-disabled={!reachable ? true : undefined}
+      aria-label={aria}
+      aria-current={progress ? "step" : undefined}
+    >
+      {body}
+    </span>
+  );
+
+  if (!allowNavigate || !reachable) return decor;
 
   return (
     <Link
@@ -243,7 +251,7 @@ function PhoneStepList({
 
 export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail; step: PhaseKey | null }) {
   const tier = useViewportTier();
-  const phone = tier === "phone";
+  const compactLayout = tier !== "desktop";
   const [listOpen, setListOpen] = useState(false);
 
   const steps = journey(card.phases);
@@ -262,7 +270,7 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
 
   const barCols = { gridTemplateColumns: `repeat(${Math.max(visible.length, 1)}, minmax(0, 1fr))` };
 
-  const bar = (compact: boolean) => (
+  const bar = (compact: boolean, allowNavigate: boolean) => (
     <div className={cn("card-journey-bar", compact && "card-journey-bar--compact")} style={barCols}>
       {visible.map((s) => (
         <JourneySegment
@@ -273,6 +281,7 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
           viewed={s.key === viewedKey}
           progress={s.key === progressKey}
           showLabel={!compact}
+          allowNavigate={allowNavigate}
         />
       ))}
     </div>
@@ -280,7 +289,7 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
 
   return (
     <nav className="card-journey" aria-label={t("ui.card.steps")}>
-      <div className="card-journey-panel">
+      <div className={cn("card-journey-panel", compactLayout && "card-journey-panel--compact")}>
         <div className="card-journey-head">
           <div className="card-journey-head-main">
             <span className="card-journey-head-count">
@@ -293,7 +302,7 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
           </div>
           <div className="card-journey-head-nav">
             {nextStep && (
-              <span className="card-journey-next-hint hidden sm:inline">
+              <span className="card-journey-next-hint hidden lg:inline">
                 {t("ui.next.colon", { name: t(STEP_LABEL[nextStep.key]) })}
               </span>
             )}
@@ -302,17 +311,17 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
           </div>
         </div>
 
-        {phone ? (
+        {compactLayout ? (
           <>
             <button
               type="button"
               className="card-journey-bar-toggle mobile-touch"
               aria-expanded={listOpen}
-              aria-controls="card-journey-phone-list"
-              id="card-journey-phone-bar"
+              aria-controls="card-journey-step-list"
+              id="card-journey-compact-bar"
               onClick={() => setListOpen((o) => !o)}
             >
-              {bar(true)}
+              {bar(true, false)}
               <DsIcon
                 name="chevdown"
                 size={16}
@@ -320,7 +329,7 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
               />
             </button>
             {listOpen && (
-              <div id="card-journey-phone-list">
+              <div id="card-journey-step-list">
                 <PhoneStepList
                   pid={pid}
                   card={card}
@@ -332,14 +341,14 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
             )}
           </>
         ) : (
-          bar(false)
+          bar(false, true)
         )}
       </div>
 
       {skipped.length > 0 && (
-        <span className="card-journey-skipped" data-hint={skipped.map((s) => t(STEP_LABEL[s.key])).join(", ")}>
+        <p className="card-journey-skipped" data-hint={skipped.map((s) => t(STEP_LABEL[s.key])).join(", ")}>
           {t("ui.step.doesn.t.apply.to.a", { n: skipped.length, type: card.type })}
-        </span>
+        </p>
       )}
     </nav>
   );
