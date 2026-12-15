@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { CardDetail } from "../../domain/card.ts";
 import { byFolder, type ChangedFile } from "../../domain/change.ts";
 import { useStudio } from "../context.tsx";
-import { Icon } from "../icons.tsx";
 import {
   commitBodyClassName,
   commitHeadSectionClassName,
@@ -22,6 +21,7 @@ import { FileDiff, FileList } from "./diff.tsx";
 import { RefChip } from "./blocks.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
+import { DsIcon } from "../../shared/ui/icons/index.ts";
 
 /** The message the developer is writing, read by the action bar when it commits. */
 export const commitDrafts = new Map<string, string>();
@@ -79,7 +79,7 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
     <div className="flex flex-col gap-3.5">
       <section className={commitHeadSectionClassName()}>
         <span className={commitMarkClassName()}>
-          <Icon name="commit" size={16} />
+          <DsIcon name="commit" size={16} />
         </span>
         <div className="flex flex-col gap-2.5" style={{ gap: 6, flex: 1, minWidth: 0 }}>
           <div className="flex flex-wrap items-center gap-2">
@@ -109,7 +109,7 @@ export function CommitPanel({ pid, root, card }: { pid: string; root: string; ca
         </div>
         {!adjusting && (
           <button className={actionButtonClassName()} onClick={() => setAdjusting(true)}>
-            <Icon name="chat" size={13} />
+            <DsIcon name="chat" size={16} />
             {t("ui.ask.for.an.adjustment")}
           </button>
         )}

@@ -131,8 +131,8 @@ function ModelsBody({
             value={scope}
             onChange={setScope}
             items={[
-              { k: "mine", label: t("ui.just.for.me"), icon: <DsIcon name="user" size={14} /> },
-              { k: "team", label: t("ui.team.git"), icon: <DsIcon name="users" size={14} /> },
+              { k: "mine", label: t("ui.just.for.me"), icon: <DsIcon name="user" size={16} /> },
+              { k: "team", label: t("ui.team.git"), icon: <DsIcon name="users" size={16} /> },
             ]}
           />
         </SettingsField>

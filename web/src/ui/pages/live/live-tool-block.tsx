@@ -50,7 +50,7 @@ export function LiveToolBlock({
                 className="grid size-7 place-items-center rounded-lg border border-line bg-rail text-muted"
                 style={{ color: permission ? undefined : "var(--bad-ink)" }}
               >
-                <DsIcon name={permission ? "lock" : "alert"} size={14} />
+                <DsIcon name={permission ? "lock" : "alert"} size={16} />
               </span>
               <div className="min-w-0 pt-0.5">
                 <div className="font-semibold text-text">{permission ? t("ui.no.permission") : t("ui.failed.3")}</div>
@@ -67,7 +67,7 @@ export function LiveToolBlock({
         return (
           <div key={i} className="grid min-h-7 grid-cols-[28px_minmax(0,1fr)] items-start gap-2.5 text-[12.5px]">
             <span className="grid size-7 place-items-center rounded-lg border border-line bg-rail text-text-2">
-              <DsIcon name={KIND_ICON[kind]} size={14} />
+              <DsIcon name={KIND_ICON[kind]} size={16} />
             </span>
             <div className="min-w-0 pt-0.5">
               <div className="font-semibold text-text">{t(KIND_LABEL[kind])}</div>

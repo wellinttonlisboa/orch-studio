@@ -24,7 +24,7 @@ export function ToastStack({ className }: { className?: string }) {
         >
           <DsIcon
             name={toast.tone === "error" ? "alert" : "check"}
-            size={14}
+            size={16}
             className={toast.tone === "error" ? "text-bad-ink" : "text-ok-ink"}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1">

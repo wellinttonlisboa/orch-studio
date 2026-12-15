@@ -101,7 +101,7 @@ export function LegendButton({
             ))}
           </div>
           <div className="flex items-center gap-1.5 text-xs text-faint">
-            <DsIcon name="info" size={14} />
+            <DsIcon name="info" size={16} />
             {loc(foot)}
           </div>
         </div>

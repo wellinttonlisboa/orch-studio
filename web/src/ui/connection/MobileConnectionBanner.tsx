@@ -48,7 +48,7 @@ export function MobileConnectionBanner() {
       aria-live="polite"
     >
       <div className="flex items-start gap-2">
-        <DsIcon name={isOffline ? "wifioff" : "refresh"} size={18} className="mt-0.5 shrink-0" aria-hidden />
+        <DsIcon name={isOffline ? "wifioff" : "refresh"} size={20} className="mt-0.5 shrink-0" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="m-0 font-semibold">
             {isOffline ? t("ui.mobile.connection.offline.title") : t("ui.mobile.connection.reconnecting.title")}

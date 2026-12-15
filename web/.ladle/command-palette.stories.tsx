@@ -123,7 +123,7 @@ function StaticPalette({ mode }: { mode: Mode }) {
     <div className="cmd-pal-overlay" style={{ position: "relative", inset: "auto", minHeight: 720 }}>
       <div className="cmd-pal-dialog" role="dialog" aria-label={t("ui.command.palette")}>
         <div className="cmd-pal-head">
-          <DsIcon name="search" size={18} className="text-muted" />
+          <DsIcon name="search" size={20} className="text-muted" />
           <input
             className="cmd-pal-input"
             defaultValue={q}
@@ -169,7 +169,7 @@ function StaticPalette({ mode }: { mode: Mode }) {
                       className="cmd-pal-row-icon"
                       style={tone ? { color: tone.ink, background: tone.bg } : undefined}
                     >
-                      <DsIcon name={locked ? "lock" : item.icon} size={15} />
+                      <DsIcon name={locked ? "lock" : item.icon} size={16} />
                     </span>
                     <span className="cmd-pal-row-label">{item.label}</span>
                     <span className={`cmd-pal-row-hint ${locked ? "text-you-ink" : "text-faint"}`}>

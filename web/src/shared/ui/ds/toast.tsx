@@ -11,7 +11,7 @@ export function Toast({ text, className }: { text: string; className?: string })
         className,
       )}
     >
-      <DsIcon name="check" size={14} className="text-ok-ink" />
+      <DsIcon name="check" size={16} className="text-ok-ink" />
       {text}
     </div>
   );

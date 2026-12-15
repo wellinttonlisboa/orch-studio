@@ -9,7 +9,7 @@ export function DoctorTerminalHint() {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-faint">
-      <DsIcon name="term" size={14} className="text-muted" />
+      <DsIcon name="term" size={16} className="text-muted" />
       <span>
         {t("ui.or.run")}{" "}
         <code className="rounded-md border border-line-2 px-2 py-0.5 font-mono text-text-2">{CMD}</code>{" "}

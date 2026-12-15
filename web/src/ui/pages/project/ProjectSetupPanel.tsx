@@ -167,7 +167,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
       return (
         <>
           <button type="button" className="kanban-setup-log-toggle" onClick={() => setShowLog((v) => !v)}>
-            <DsIcon name="chevdown" size={12} className={showLog ? "rotate-180" : ""} />
+            <DsIcon name="chevdown" size={16} className={showLog ? "rotate-180" : ""} />
             {showLog ? t("ui.hide.progress") : t("ui.see.what.it.is.reading")}
           </button>
           {showLog && <pre className="kanban-setup-log">{status.log}</pre>}
@@ -231,11 +231,11 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
               <div className="kanban-setup-step-node-wrap">
                 <span className="kanban-setup-node" aria-hidden="true">
                   {state === "done" ? (
-                    <DsIcon name="check" size={18} className="text-ok-ink" />
+                    <DsIcon name="check" size={20} className="text-ok-ink" />
                   ) : state === "bad" ? (
-                    <DsIcon name="alert" size={18} className="text-bad-ink" />
+                    <DsIcon name="alert" size={20} className="text-bad-ink" />
                   ) : (
-                    <DsIcon name={st.icon} size={18} />
+                    <DsIcon name={st.icon} size={20} />
                   )}
                 </span>
                 {i < steps.length - 1 && (
@@ -291,7 +291,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
                     </>
                   ) : state === "done" ? (
                     <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ok-ink">
-                      <DsIcon name="check" size={14} />
+                      <DsIcon name="check" size={16} />
                       {st.done}
                     </span>
                   ) : (

@@ -6,10 +6,10 @@ import type { SessionSummary } from "../../../domain/session.ts";
 import { ChatPanel, type ChatRef } from "../../components/chat.tsx";
 import { GitPanel, GitViewer } from "../../components/git.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
-import { Icon } from "../../icons.tsx";
 import { t } from "../../i18n/index.ts";
 import type { FileTree } from "../../../domain/project.ts";
 import { CodeArea, HowItWorks, ProjectFiles, SessionMeta, SessionRail } from "./sessions-parts.tsx";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 
 export type SessionsDesktopLayoutProps = {
   project: Project;
@@ -100,10 +100,10 @@ export function SessionsDesktopLayout({
               value={side}
               onChange={setSide}
               items={[
-                { k: "files", icon: <Icon name="nav-files" size={13} />, label: t("ui.files") },
+                { k: "files", icon: <DsIcon name="tree" size={16} />, label: t("ui.files") },
                 {
                   k: "git",
-                  icon: <Icon name="branch" size={13} />,
+                  icon: <DsIcon name="branch" size={16} />,
                   label: t("ui.git"),
                   count: changed > 0 ? changed : undefined,
                 },

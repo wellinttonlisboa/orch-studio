@@ -149,7 +149,7 @@ export function buildPaletteItems(opts: {
         group: t("ui.actions"),
         label: t("ui.open.project.in.editor"),
         hint: "",
-        icon: "ext",
+        icon: "code",
         action: "editor",
       },
       {

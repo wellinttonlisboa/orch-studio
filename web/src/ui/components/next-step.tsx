@@ -7,10 +7,10 @@ import type { CardDetail } from "../../domain/card.ts";
 import { useStudio, useStudioState } from "../context.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { nextStepClassName, nextStepIconClassName } from "../../shared/ui/ds/refine-flow.tsx";
-import { Icon, type IconName } from "../icons.tsx";
+import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 export interface Next {
-  icon: IconName;
+  icon: DsIconName;
   tone: string;
   title: string;
   text: string;
@@ -28,14 +28,14 @@ export function NextStep({ pid, card, next }: { pid: string; card: CardDetail; n
         disabled={busy === "run"}
         onClick={() => studio.run(pid, card.id)}
       >
-        <Icon name="play" size={13} />
+        <DsIcon name="play" size={16} />
         {t("ui.continue.with.agents")}
       </button>
     ) : null);
   return (
     <section className={nextStepClassName(next.tone)}>
       <span className={nextStepIconClassName(next.tone)}>
-        <Icon name={next.icon} size={16} className={next.icon === "spinner" ? "animate-spin" : undefined} />
+        <DsIcon name={next.icon} size={16} className={next.icon === "spinner" ? "animate-spin" : undefined} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
         <span className="text-[12.5px] text-faint">{t("ui.next.step")}</span>

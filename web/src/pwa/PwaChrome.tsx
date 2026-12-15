@@ -59,7 +59,7 @@ export function PwaChrome() {
           role="status"
           data-testid="pwa-update"
         >
-          <DsIcon name="refresh" size={18} className="shrink-0 text-agent-ink" aria-hidden />
+          <DsIcon name="refresh" size={20} aria-hidden />
           <p className="m-0 min-w-0 flex-1 text-[13px] text-text-2">{t("ui.pwa.update.available")}</p>
           <Button
             variant="primary"
@@ -81,7 +81,7 @@ export function PwaChrome() {
           data-testid="pwa-install"
         >
           <div className="mb-2 flex items-start gap-2">
-            <DsIcon name="plus" size={18} className="mt-0.5 shrink-0 text-muted" aria-hidden />
+            <DsIcon name="plus" size={20} className="mt-0.5 shrink-0 text-muted" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="m-0 text-[13.5px] font-semibold text-text">{t("ui.pwa.install.title")}</p>
               <p className="mt-1 mb-0 text-[13px] leading-snug text-text-2">

@@ -102,7 +102,7 @@ export function LiveTranscript({
                 <div className="grid grid-cols-[48px_30px_minmax(0,1fr)] items-start gap-2.5 border-t border-line px-4 py-3 first:border-t-0">
                   <span className="pt-1 font-mono text-xs text-faint">{timeLabel(act.started, false)}</span>
                   <span className="grid size-7 place-items-center rounded-lg border border-line bg-rail text-text-2">
-                    <DsIcon name="bot" size={14} />
+                    <DsIcon name="bot" size={16} />
                   </span>
                   <div className="min-w-0 text-[13.5px]">
                     <RichText text={String(b.text ?? "")} />
@@ -111,7 +111,7 @@ export function LiveTranscript({
               ) : b.event === "todo" ? (
                 <div className="grid grid-cols-[48px_30px_minmax(0,1fr)] items-center gap-2.5 border-t border-line px-4 py-3 text-[12.5px] text-faint first:border-t-0">
                   <span className="font-mono text-xs">{timeLabel(act.started, false)}</span>
-                  <DsIcon name="checks" size={14} className="justify-self-center text-muted" />
+                  <DsIcon name="checks" size={16} className="justify-self-center text-muted" />
                   <span>
                     {t("ui.updated.its.tasks")}
                     {todoNote(act.events, b)}
@@ -121,7 +121,7 @@ export function LiveTranscript({
                 <div className="grid grid-cols-[48px_30px_minmax(0,1fr)] items-start gap-2.5 border-t border-line px-4 py-3 first:border-t-0">
                   <span className="pt-1 font-mono text-xs text-faint">{timeLabel(act.started, false)}</span>
                   <span className="grid size-7 place-items-center rounded-lg border border-line bg-rail">
-                    <DsIcon name="bot" size={14} />
+                    <DsIcon name="bot" size={16} />
                   </span>
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-semibold text-text">{t("ui.claude.session.started")}</div>

@@ -85,7 +85,7 @@ export function MobileConnectionFullScreen() {
             isKey ? "border-bad-bd bg-bad-bg text-bad-ink" : "border-bad-bd bg-bad-bg text-bad-ink",
           ].join(" ")}
         >
-          <DsIcon name={isKey ? "lock" : "alert"} size={22} aria-hidden />
+          <DsIcon name={isKey ? "lock" : "alert"} size={24} aria-hidden />
         </span>
         <h1 id="mobile-connection-fs-title" className="m-0 text-[22px] font-bold tracking-tight">
           {isKey ? t("ui.mobile.connection.invalid_key.title") : t("ui.mobile.connection.no_build.title")}

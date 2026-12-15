@@ -123,7 +123,7 @@ const FILE_ICON_TONE: Record<string, string> = {
 };
 
 export function gitFileIconClassName(tone: string, className?: string) {
-  return cn("grid w-3.5 shrink-0 place-items-center text-faint", FILE_ICON_TONE[tone], className);
+  return cn("grid w-4 shrink-0 place-items-center text-muted", FILE_ICON_TONE[tone], className);
 }
 
 const CODE_TONE: Record<string, string> = {

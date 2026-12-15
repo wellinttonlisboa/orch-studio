@@ -37,9 +37,9 @@ export type KnowledgeDesktopLayoutProps = {
 };
 
 function tabIcon(kind: KnowledgeKind) {
-  if (kind === "rule") return <DsIcon name="checks" size={14} />;
-  if (kind === "memory") return <DsIcon name="bulb" size={14} />;
-  return <DsIcon name="scale" size={14} />;
+  if (kind === "rule") return <DsIcon name="checks" size={16} />;
+  if (kind === "memory") return <DsIcon name="bulb" size={16} />;
+  return <DsIcon name="scale" size={16} />;
 }
 
 function Suggestions({

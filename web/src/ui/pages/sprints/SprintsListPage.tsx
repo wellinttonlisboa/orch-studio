@@ -206,7 +206,7 @@ function CurrentHero({ pid, sprint }: { pid: string | null; sprint: SprintNumber
       <section className="overflow-hidden rounded-2xl border border-line bg-panel">
         <header className="flex min-h-[52px] items-center gap-2.5 border-b border-line px-4 py-3">
           <span className="grid size-9 place-items-center rounded-[11px] border border-line-2 bg-raised text-muted">
-            <DsIcon name="flag" size={18} />
+            <DsIcon name="flag" size={20} />
           </span>
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-text">{title}</div>
@@ -215,7 +215,7 @@ function CurrentHero({ pid, sprint }: { pid: string | null; sprint: SprintNumber
               {sprint.goal ? ` · ${sprint.goal}` : ""}
             </div>
           </div>
-          <Button variant="neutral" size={36} iconRight="chev" onClick={() => navigate(href.sprints(pid, sprint.id))}>
+          <Button variant="neutral" size={36} iconRight="arrow" onClick={() => navigate(href.sprints(pid, sprint.id))}>
             {t("ui.open")}
           </Button>
         </header>
@@ -283,7 +283,7 @@ function SprintRow({
               key={p.id}
               className="inline-flex max-w-full items-center gap-1 truncate rounded-md border border-line bg-raised px-2 py-0.5 text-xs text-text-2"
             >
-              <DsIcon name="folder" size={12} />
+              <DsIcon name="folder" size={16} />
               {p.name} {p.cards}
             </span>
           ))

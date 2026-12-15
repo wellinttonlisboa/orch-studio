@@ -130,7 +130,7 @@ export function Guided({
                 className={`review-layer-mark${seen.has(l.id) ? " review-layer-mark--seen" : ""}`}
                 style={isOutside && !seen.has(l.id) ? { color: "var(--you)" } : undefined}
               >
-                {seen.has(l.id) ? <DsIcon name="check" size={12} /> : isAll ? <DsIcon name="file" size={11} /> : i + 1}
+                {seen.has(l.id) ? <DsIcon name="check" size={16} /> : isAll ? <DsIcon name="file" size={16} /> : i + 1}
               </span>
               <span className="min-w-0 flex-1 text-left">
                 {l.id !== ALL && l.id !== OUTSIDE && <span className="block font-mono text-xs text-faint">{l.id}</span>}
@@ -228,7 +228,7 @@ export function Guided({
               </Button>
             )}
             {index < options.length - 1 && (
-              <Button variant="neutral" size={32} iconRight="chev" onClick={() => pick(options[index + 1]!.id)}>
+              <Button variant="neutral" size={32} iconRight="arrow" onClick={() => pick(options[index + 1]!.id)}>
                 {t("ui.next")}
               </Button>
             )}

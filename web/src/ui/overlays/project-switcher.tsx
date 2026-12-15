@@ -20,9 +20,9 @@ export function ProjectSwitcher({ project }: { project: Project | null }) {
           className="shell-topbar-tab inline-flex h-[34px] max-w-[220px] items-center gap-1.5 rounded-[9px] px-2.5 text-[13px] font-semibold text-text hover:bg-raised/60"
           aria-haspopup="menu"
         >
-          <DsIcon name="folder" size={14} className="shrink-0 text-muted" />
+          <DsIcon name="folder" size={16} className="shrink-0 text-muted" />
           <span className="truncate">{project?.name ?? t("overlay.project.fallbackTitle")}</span>
-          <DsIcon name="chevdown" size={12} className="shrink-0 text-faint" />
+          <DsIcon name="chevdown" size={16} className="shrink-0 text-muted" />
         </button>
       </MenuTrigger>
       <MenuContent className="w-[340px]" align="start">
@@ -38,7 +38,7 @@ export function ProjectSwitcher({ project }: { project: Project | null }) {
               className="grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5"
             >
               <span className={`grid place-items-center ${active ? "text-ok-ink" : "text-muted"}`}>
-                <DsIcon name={active ? "check" : "folder"} size={15} />
+                <DsIcon name={active ? "check" : "folder"} size={16} />
               </span>
               <span className="min-w-0">
                 <span className={`block truncate text-[13px] ${active ? "font-semibold" : "font-medium"}`}>
@@ -50,7 +50,7 @@ export function ProjectSwitcher({ project }: { project: Project | null }) {
               </span>
               {p.branch ? (
                 <span className="inline-flex items-center gap-1 font-mono text-xs text-muted">
-                  <DsIcon name="branch" size={12} />
+                  <DsIcon name="branch" size={16} />
                   {p.branch}
                 </span>
               ) : (

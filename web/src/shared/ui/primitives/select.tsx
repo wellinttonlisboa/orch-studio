@@ -1,6 +1,7 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "../../lib/cn.ts";
+import { DsIcon } from "../icons/index.ts";
 
 export const Select = SelectPrimitive.Root;
 export const SelectValue = SelectPrimitive.Value;
@@ -20,7 +21,7 @@ export function SelectTrigger({
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon aria-hidden className="text-faint">
+      <SelectPrimitive.Icon aria-hidden className="text-muted">
         <ChevronIcon />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
@@ -64,16 +65,5 @@ export function SelectItem({ className, children, ...props }: ComponentPropsWith
 }
 
 function ChevronIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
-      <path
-        d="M3 4.5l3 3 3-3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <DsIcon name="chevdown" />;
 }

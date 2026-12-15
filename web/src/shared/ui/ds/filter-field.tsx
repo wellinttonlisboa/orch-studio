@@ -87,7 +87,7 @@ export function FilterField({
       )}
     >
       <span className="text-faint" aria-hidden>
-        <DsIcon name="search" size={15} />
+        <DsIcon name="search" size={16} />
       </span>
       {tokens.map((token) => (
         <span
@@ -105,7 +105,7 @@ export function FilterField({
               token.onRemove();
             }}
           >
-            <DsIcon name="x" size={11} />
+            <DsIcon name="x" size={16} />
           </button>
         </span>
       ))}
@@ -134,7 +134,7 @@ export function FilterField({
         aria-label={active ? t("ui.filters.active", { n: active }) : t("ui.filters")}
         onClick={toggle}
       >
-        <DsIcon name="filters" size={15} />
+        <DsIcon name="filter" size={16} />
         <span className="max-[520px]:hidden">{t("ui.filters")}</span>
         {active > 0 && (
           <span className="inline-grid min-w-[18px] place-items-center rounded-md border border-line-2 bg-panel px-1 text-xs font-semibold text-text">

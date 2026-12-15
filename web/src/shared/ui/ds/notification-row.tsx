@@ -45,7 +45,7 @@ export function NotificationRow({
         style={{ background: tone.bg, color: tone.ink, borderColor: tone.bd }}
         aria-hidden
       >
-        <DsIcon name={icon} size={13} />
+        <DsIcon name={icon} size={16} />
       </span>
       <span className="min-w-0">
         <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-text">

@@ -54,13 +54,13 @@ export const MenuProjeto: Story = () => (
       <MenuContent className="w-[340px]">
         <MenuLabel>{t("overlay.project.openList")}</MenuLabel>
         <MenuItem size="lg" className="grid grid-cols-[18px_1fr_auto] gap-2">
-          <DsIcon name="check" size={15} className="text-ok-ink" />
+          <DsIcon name="check" size={16} className="text-ok-ink" />
           <span>
             <b className="block">orch-demo</b>
             <span className="font-mono text-[11.5px] text-faint">~/code/orch-demo</span>
           </span>
           <span className="font-mono text-[11.5px] text-muted">
-            <DsIcon name="branch" size={12} /> main
+            <DsIcon name="branch" size={16} /> main
           </span>
         </MenuItem>
         <MenuSeparator />

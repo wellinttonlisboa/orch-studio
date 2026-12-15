@@ -84,7 +84,7 @@ export function PeopleCombo({
       </span>
       <div className="relative">
         <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-faint">
-          <DsIcon name="search" size={14} />
+          <DsIcon name="search" size={16} />
         </span>
         <input
           className="color-scheme-dark h-[34px] w-full rounded-[9px] border border-line bg-[#0f1530] pr-16 pl-8 text-[13px] text-text outline-none focus:border-[#4a5688]"
@@ -155,7 +155,7 @@ export function PeopleCombo({
                   )}
                   aria-hidden
                 >
-                  {on && <DsIcon name="check" size={11} />}
+                  {on && <DsIcon name="check" size={16} />}
                 </span>
               </div>
             </div>

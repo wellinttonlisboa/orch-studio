@@ -10,7 +10,7 @@ export function ReviewMobileReadOnlyBanner() {
       data-testid="review-mobile-readonly-banner"
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
-        <DsIcon name="monitor" size={18} />
+        <DsIcon name="monitor" size={20} />
       </span>
       <div className="min-w-0">
         <div className="text-[13.5px] font-semibold text-text">{t("ui.files.mobile.commit_on_desktop.title")}</div>

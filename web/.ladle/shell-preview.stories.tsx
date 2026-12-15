@@ -51,17 +51,17 @@ export const ShellPreview = () => (
     <div className="flex min-h-0 flex-1">
       <nav className={shellRailNavClassName()} aria-label="Rail">
         <span className={shellRailBtnClassName(true)}>
-          <DsIcon name="folder" size={18} />
+          <DsIcon name="folder" size={20} />
         </span>
         <span className={shellRailBtnClassName()}>
-          <DsIcon name="home" size={18} />
+          <DsIcon name="home" size={20} />
         </span>
         <span className={shellRailBtnClassName()}>
-          <DsIcon name="flag" size={18} />
+          <DsIcon name="flag" size={20} />
         </span>
         <div className="flex-1" />
         <span className={`${shellRailBtnClassName()} relative`}>
-          <DsIcon name="term" size={18} />
+          <DsIcon name="term" size={20} />
           <span className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-lg bg-agent px-1 text-[10px] font-bold text-bg">
             2
           </span>

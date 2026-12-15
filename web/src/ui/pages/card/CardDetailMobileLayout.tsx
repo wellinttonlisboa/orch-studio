@@ -66,7 +66,7 @@ function CardMobileHeader({
         {sprintId && <span className="text-[12px] text-faint">· {t("ui.sprint.3", { id: sprintId })}</span>}
         <SizeBadge card={card} />
         <StatusChip tone={tone}>
-          {running && <DsIcon name="pulse" size={12} />}
+          {running && <DsIcon name="pulse" size={16} />}
           {situationLabel(card)}
         </StatusChip>
       </div>

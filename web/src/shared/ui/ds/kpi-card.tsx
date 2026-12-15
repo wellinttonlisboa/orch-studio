@@ -29,7 +29,7 @@ export function KpiCard({
     >
       <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-text">
         <span style={{ color: tone === "neutral" ? undefined : t.dot }}>
-          <DsIcon name={icon} size={14} />
+          <DsIcon name={icon} size={16} />
         </span>
         {label}
       </span>

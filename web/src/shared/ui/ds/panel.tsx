@@ -20,7 +20,7 @@ export function Panel({
       <header className="flex min-h-[52px] items-center gap-2.5 border-b border-line px-4 py-3">
         {icon && (
           <span className="grid size-9 place-items-center rounded-[11px] border border-line-2 bg-raised text-muted">
-            <DsIcon name={icon} size={18} />
+            <DsIcon name={icon} size={20} />
           </span>
         )}
         <div className="min-w-0 flex-1">

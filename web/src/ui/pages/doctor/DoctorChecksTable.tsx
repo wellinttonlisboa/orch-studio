@@ -33,7 +33,7 @@ function CheckIcon({ st }: { st: "ok" | "fail" | "warn" | "run" }) {
   const icon = st === "ok" ? "check" : st === "fail" ? "x" : st === "run" ? "refresh" : "alert";
   return (
     <span className={`grid size-[22px] place-items-center rounded-full ${box} ${st === "run" ? "animate-spin" : ""}`}>
-      <DsIcon name={icon} size={12} />
+      <DsIcon name={icon} size={16} />
     </span>
   );
 }

@@ -76,7 +76,7 @@ export function KanbanCard({
         <span className="kanban-card-top-end">
           {working && (
             <span className="kanban-card-agent" title={t("ui.agent.working.2")}>
-              <DsIcon name="bot" size={13} />
+              <DsIcon name="bot" size={16} />
             </span>
           )}
           <span className="kanban-card-avatar" title={ownerLabel ?? by} aria-label={ownerLabel ?? by}>
@@ -110,11 +110,11 @@ export function KanbanCard({
           title={t("ui.tests")}
           style={{ color: f.tests.total && f.tests.passed === f.tests.total ? STATUS_TONE.ok.ink : undefined }}
         >
-          <DsIcon name="testtube" size={13} />
+          <DsIcon name="testtube" size={16} />
           {f.tests.total ? `${f.tests.passed}/${f.tests.total}` : "–"}
         </span>
         <span className="kanban-card-metric" title={t("ui.acceptance.criteria")}>
-          <DsIcon name="target" size={13} />
+          <DsIcon name="target" size={16} />
           {f.criteria || "–"}
         </span>
         <span className="kanban-card-metric kanban-card-metric--grow" title={t("ui.last.activity")}>

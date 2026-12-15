@@ -5,7 +5,6 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { turns, type ChatItem, type SessionView } from "../../domain/session.ts";
 import type { LiveEvent } from "../../domain/live.ts";
 import { useStudio } from "../context.tsx";
-import { Icon } from "../icons.tsx";
 import { RefChip, RichText } from "./blocks.tsx";
 import { LiveToolBlock } from "../pages/live/live-tool-block.tsx";
 import { useWorkBlock } from "./new-menu.tsx";
@@ -27,6 +26,7 @@ import {
   chatTitleClassName,
 } from "../../shared/ui/ds/chat-panel.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { DsIcon } from "../../shared/ui/icons/index.ts";
 
 interface Props {
   pid: string;
@@ -170,7 +170,7 @@ export function ChatPanel({
       {!hideHead && (
         <header className={chatHeadClassName()}>
           <span className={chatMarkClassName()}>
-            <Icon name="sparkle" size={14} />
+            <DsIcon name="sparkle" size={16} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <b className={chatTitleClassName()}>{view?.title || start?.title || t("ui.chat.with.the.agent")}</b>
@@ -195,7 +195,7 @@ export function ChatPanel({
               onClick={onClose}
               aria-label={t("ui.close")}
             >
-              <Icon name="close" size={13} />
+              <DsIcon name="x" size={16} />
             </button>
           )}
         </header>
@@ -205,7 +205,7 @@ export function ChatPanel({
         {!items.length && empty}
         {!items.length && !empty && (
           <div className={chatEmptyClassName("text-faint")}>
-            <Icon name="sparkle" size={16} />
+            <DsIcon name="sparkle" size={16} />
             <span>{placeholder ?? t("ui.say.what.you.want.to.change")}</span>
           </div>
         )}
@@ -224,7 +224,7 @@ export function ChatPanel({
             <AgentTurn items={turn.agent} pid={pid} root={root} live={!!view?.running && i === all.length - 1} />
             {turn.end && (
               <div className={chatEndClassName(turn.end.ok === false)}>
-                <Icon name={turn.end.ok === false ? "alert" : "check"} size={11} />
+                <DsIcon name={turn.end.ok === false ? "alert" : "check"} size={16} />
                 {turn.end.ok === false ? t("ui.the.agent.stopped.with.an.error") : t("ui.done.5")}
                 {typeof turn.end.cost === "number" && turn.end.cost > 0 && <span>· {money(turn.end.cost)}</span>}
               </div>
@@ -260,7 +260,7 @@ export function ChatPanel({
                     aria-label={t("ui.remove.from.the.message", { name: refLabel(r) })}
                     onClick={() => onRefsChange?.(refs.filter((_, j) => j !== i))}
                   >
-                    <Icon name="close" size={10} />
+                    <DsIcon name="x" size={16} />
                   </button>
                 </span>
               ))}
@@ -290,7 +290,7 @@ export function ChatPanel({
           <div className="flex flex-wrap items-center gap-2">
             {blocked ? (
               <span className="text-xs text-you-ink">
-                <Icon name="lock" size={11} /> {blocked}
+                <DsIcon name="lock" size={16} /> {blocked}
               </span>
             ) : (
               <span className="text-xs text-faint">{t("ui.the.agent.never.commits")}</span>
@@ -301,7 +301,7 @@ export function ChatPanel({
                 className={actionButtonClassName({ variant: "danger", size: "sm" }, "ml-auto")}
                 onClick={() => void stop()}
               >
-                <Icon name="stop" size={12} />
+                <DsIcon name="stop" size={16} />
                 {t("ui.stop")}
               </button>
             ) : (
@@ -310,7 +310,7 @@ export function ChatPanel({
                 className={actionButtonClassName({ variant: "primary", size: "sm" }, "ml-auto")}
                 disabled={!text.trim() || busy || !!blocked}
               >
-                <Icon name="send" size={12} />
+                <DsIcon name="send" size={16} />
                 {t("ui.send")}
               </button>
             )}

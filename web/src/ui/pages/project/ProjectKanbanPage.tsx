@@ -462,7 +462,7 @@ export function ProjectKanbanPage({
                       {
                         k: "mine",
                         label: t("ui.my.cards"),
-                        icon: <DsIcon name="user" size={13} />,
+                        icon: <DsIcon name="user" size={16} />,
                         count: ownerCounts.mine,
                       },
                       { k: "all", label: t("ui.all"), count: ownerCounts.all },
@@ -482,9 +482,9 @@ export function ProjectKanbanPage({
                         onChange: (k) => setTypeFilter(k as "all" | CardType),
                         options: [
                           { k: "all", label: t("ui.all") },
-                          { k: "feature", label: "feature", icon: <DsIcon name="sparkle" size={13} /> },
-                          { k: "bug", label: "bug", icon: <DsIcon name="bug" size={13} /> },
-                          { k: "hotfix", label: "hotfix", icon: <DsIcon name="bolt" size={13} /> },
+                          { k: "feature", label: "feature", icon: <DsIcon name="sparkle" size={16} /> },
+                          { k: "bug", label: "bug", icon: <DsIcon name="bug" size={16} /> },
+                          { k: "hotfix", label: "hotfix", icon: <DsIcon name="bolt" size={16} /> },
                         ],
                       },
                     ]}
@@ -547,7 +547,7 @@ export function ProjectKanbanPage({
 
             {ownerScope === "mine" && !loading && !noMine && (colleagueBad.length > 0 || colleagueYou.length > 0) && (
               <div className="kanban-note" role="status">
-                <DsIcon name="users" size={14} className="text-faint" />
+                <DsIcon name="users" size={16} className="text-muted" />
                 {colleagueBad.length > 0 && (
                   <span className="text-bad-ink">
                     <span className="kanban-note-dot kanban-note-dot--bad" aria-hidden />
@@ -595,7 +595,7 @@ export function ProjectKanbanPage({
                     <section key={String(col.key)} className="kanban-col" aria-label={kanbanColumnLabel(col.title)}>
                       <header className="kanban-col-head">
                         <span style={{ color: col.color, display: "grid" }}>
-                          <DsIcon name={COL_ICON[col.icon] ?? "card"} size={14} />
+                          <DsIcon name={COL_ICON[col.icon] ?? "card"} size={16} />
                         </span>
                         <span className="font-semibold">{kanbanColumnLabel(col.title)}</span>
                         <span className="kanban-col-count">{cs.length}</span>

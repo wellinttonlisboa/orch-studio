@@ -138,7 +138,7 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
             {unreadItems.length === 0 ? (
               <div className="flex flex-col items-center gap-1.5 px-2 py-[18px] text-center">
                 <span className="grid size-9 place-items-center rounded-[10px] border border-line-2 bg-raised text-ok-ink">
-                  <DsIcon name="check" size={18} />
+                  <DsIcon name="check" size={20} />
                 </span>
                 <b className="text-[13.5px] text-text">{t("ui.all.caught.up")}</b>
                 <span className="text-[12.5px] text-muted">{t("ui.no.decision.waiting.for.you")}</span>

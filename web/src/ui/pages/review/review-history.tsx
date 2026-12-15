@@ -151,7 +151,7 @@ function HistoryFilterBar({ filter, onFilter }: { filter: HistoryFilter; onFilte
           icon: (
             <DsIcon
               name={({ all: "list", developer: "user", agent: "sparkle", wait: "clock" } as const)[f]}
-              size={15}
+              size={16}
             />
           ),
         }))}

@@ -56,7 +56,7 @@ export function DoctorHeadBanner({
         className="grid size-12 shrink-0 place-items-center rounded-[14px] border"
         style={{ borderColor: t.bd, background: t.bg, color: t.ink }}
       >
-        <DsIcon name={ICON[toneKey]} size={22} />
+        <DsIcon name={ICON[toneKey]} size={20} />
       </span>
       <div className="min-w-0 flex-1 basis-[280px] lg:basis-[360px]">
         <h1 className="text-[17px] font-semibold text-text lg:text-[19px]">{tr(head.title, head.titleVars)}</h1>

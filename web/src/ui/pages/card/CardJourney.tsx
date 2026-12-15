@@ -59,7 +59,7 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
               <span className="card-journey-title">
                 {s.state === "done" ? (
                   <span className="card-journey-check">
-                    <DsIcon name="check" size={14} />
+                    <DsIcon name="check" size={16} />
                   </span>
                 ) : (
                   <span

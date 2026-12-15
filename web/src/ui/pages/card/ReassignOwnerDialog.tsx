@@ -41,7 +41,7 @@ export function ReassignOwnerDialog({
     <Dialog
       title={t("ui.reassign.owner")}
       subtitle={t("ui.the.new.owner.will.see.the")}
-      icon={<DsIcon name="user" size={18} />}
+      icon={<DsIcon name="user" size={20} />}
       onClose={onClose}
       footer={
         <>

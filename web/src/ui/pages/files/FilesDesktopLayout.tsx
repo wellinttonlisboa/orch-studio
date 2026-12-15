@@ -2,7 +2,6 @@ import { SearchInput } from "../../components/search-input.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { languageOf, type FileContent, type FileTree, type Project, type TreeNode } from "../../../domain/project.ts";
 import { Empty, Markdown } from "../../components/common.tsx";
-import { Icon } from "../../icons.tsx";
 import { href, navigate } from "../../router/index.ts";
 import { CODE_THEMES, prefs, type CodeTheme } from "../../prefs.ts";
 import { GitPanel, GitViewer } from "../../components/git.tsx";
@@ -13,6 +12,7 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { selectClassName } from "../../../shared/ui/ds/choice.tsx";
 import { codeLineClassName, codeLineGutterClassName, codeViewerClassName } from "../../../shared/ui/ds/code-viewer.tsx";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 
 export type FilesGitAt = { change: string | null; commit: string | null };
 
@@ -78,10 +78,10 @@ export function FilesDesktopLayout({
               navigate(v === "git" ? href.git(project.id) : href.files(project.id, path ?? undefined), true)
             }
             items={[
-              { k: "files", icon: <Icon name="nav-files" size={13} />, label: t("ui.files") },
+              { k: "files", icon: <DsIcon name="tree" size={16} />, label: t("ui.files") },
               {
                 k: "git",
-                icon: <Icon name="branch" size={13} />,
+                icon: <DsIcon name="branch" size={16} />,
                 label: t("ui.git"),
                 count: pending > 0 ? pending : undefined,
               },
@@ -95,13 +95,13 @@ export function FilesDesktopLayout({
             onClick={() => void onRefresh()}
             className={refreshing ? "[&_svg]:animate-spin" : undefined}
           />
-          <IconButton icon="edit" label={t("ui.open.project.in.editor")} size={32} onClick={() => onOpenEditor()} />
+          <IconButton icon="code" label={t("ui.open.project.in.editor")} size={32} onClick={() => onOpenEditor()} />
         </div>
         <div className="flex items-center gap-2 px-3 py-2 text-xs">
           <span className="font-semibold text-text">{project.name}</span>
           {tree?.branch && (
             <span className="flex min-w-0 items-center gap-1 text-faint">
-              <Icon name="branch" size={12} />
+              <DsIcon name="branch" size={16} />
               <span className="truncate font-mono">{tree.branch}</span>
             </span>
           )}
@@ -141,7 +141,7 @@ export function FilesDesktopLayout({
         ) : file ? (
           <>
             <div className="flex min-h-[52px] flex-wrap items-center gap-2 border-b border-line px-[18px] py-2">
-              <Icon name="files" size={15} className="shrink-0 text-muted" />
+              <DsIcon name="file" size={16} className="shrink-0 text-muted" />
               <span className="min-w-0 truncate font-mono text-[12.5px]">{file.path}</span>
               <span className="text-xs text-faint">
                 {languageOf(file.path)} · {(file.size / 1024).toFixed(1)} KB
@@ -159,8 +159,8 @@ export function FilesDesktopLayout({
                   value={preview ? "read" : "code"}
                   onChange={(v) => setPreview(v === "read")}
                   items={[
-                    { k: "read", icon: <Icon name="read" size={13} />, label: t("ui.reading") },
-                    { k: "code", icon: <Icon name="code" size={13} />, label: t("ui.code") },
+                    { k: "read", icon: <DsIcon name="filetext" size={16} />, label: t("ui.reading") },
+                    { k: "code", icon: <DsIcon name="code" size={16} />, label: t("ui.code") },
                   ]}
                 />
               )}
@@ -179,14 +179,14 @@ export function FilesDesktopLayout({
               <Button variant="neutral" size={32} onClick={() => navigator.clipboard?.writeText(file.path)}>
                 {t("ui.copy.path")}
               </Button>
-              <Button variant="neutral" size={32} icon="edit" onClick={() => onOpenEditor(file.path)}>
+              <Button variant="neutral" size={32} icon="code" onClick={() => onOpenEditor(file.path)}>
                 {t("ui.open.in.editor")}
               </Button>
             </div>
             {file.binary || file.tooLarge ? (
               <Empty
                 fill
-                icon="files"
+                icon="file"
                 title={file.binary ? t("ui.binary.file") : t("ui.file.too.large.to.show.here")}
                 action={
                   <Button variant="primary" size={36} onClick={() => onOpenEditor(file.path)}>
@@ -214,7 +214,7 @@ export function FilesDesktopLayout({
             )}
           </>
         ) : (
-          <Empty fill icon="files" title={t("ui.pick.a.file")} text={t("ui.content.shows.here.to.edit.open")} />
+          <Empty fill icon="file" title={t("ui.pick.a.file")} text={t("ui.content.shows.here.to.edit.open")} />
         )}
       </section>
     </div>

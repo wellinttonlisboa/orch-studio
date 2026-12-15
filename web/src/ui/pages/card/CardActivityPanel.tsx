@@ -29,7 +29,7 @@ export function CardActivityPanel({ card }: { card: CardDetail }) {
               <div key={`${a.key}-${i}`} className="flex items-start gap-2 text-[13px]">
                 <DsIcon
                   name={a.ok === false ? "alert" : "check"}
-                  size={14}
+                  size={16}
                   className={a.ok === false ? "mt-0.5 shrink-0 text-bad-ink" : "mt-0.5 shrink-0 text-ok-ink"}
                 />
                 <div className="min-w-0 flex-1">

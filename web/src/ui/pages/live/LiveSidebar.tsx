@@ -147,7 +147,7 @@ export function LiveActivitiesPanel({
                 <div key={i} className="flex h-8 items-center gap-2 px-1 text-[12px]">
                   <DsIcon
                     name={a.ok === false ? "alert" : "check"}
-                    size={12}
+                    size={16}
                     className={a.ok === false ? "text-bad-ink" : "text-ok-ink"}
                   />
                   <span className="truncate font-mono">{a.key}</span>
@@ -210,7 +210,7 @@ function TodoRow({
     <div className="flex h-[30px] items-center gap-2.5 text-[13px]">
       <span className="grid w-4 shrink-0 place-items-center">
         {done ? (
-          <DsIcon name="check" size={15} className="text-ok-ink" />
+          <DsIcon name="check" size={16} className="text-ok-ink" />
         ) : doing ? (
           <span className={pulse ? "live-pulse-dot" : "size-2.5 rounded-full bg-agent-ink/50"} aria-hidden />
         ) : (

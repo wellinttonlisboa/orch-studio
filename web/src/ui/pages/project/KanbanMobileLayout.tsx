@@ -73,7 +73,7 @@ function KanbanColumnBody({
     return (
       <div className="kanban-mobile-col-empty">
         <span className="kanban-mobile-col-empty-icon" aria-hidden>
-          <DsIcon name={COL_ICON[col.icon] ?? "card"} size={18} />
+          <DsIcon name={COL_ICON[col.icon] ?? "card"} size={20} />
         </span>
         <span className="text-[13px] text-muted">{kanbanColumnLabel(col.empty)}</span>
       </div>
@@ -160,9 +160,9 @@ function FiltersSheet({
               onChange: (k) => props.setTypeFilter(k as "all" | CardType),
               options: [
                 { k: "all", label: t("ui.all") },
-                { k: "feature", label: "feature", icon: <DsIcon name="sparkle" size={13} /> },
-                { k: "bug", label: "bug", icon: <DsIcon name="bug" size={13} /> },
-                { k: "hotfix", label: "hotfix", icon: <DsIcon name="bolt" size={13} /> },
+                { k: "feature", label: "feature", icon: <DsIcon name="sparkle" size={16} /> },
+                { k: "bug", label: "bug", icon: <DsIcon name="bug" size={16} /> },
+                { k: "hotfix", label: "hotfix", icon: <DsIcon name="bolt" size={16} /> },
               ],
             },
           ]}
@@ -303,7 +303,7 @@ export function KanbanMobileLayout(props: KanbanMobileLayoutProps) {
           {
             k: "mine",
             label: t("ui.my.cards"),
-            icon: <DsIcon name="user" size={13} />,
+            icon: <DsIcon name="user" size={16} />,
             count: props.ownerCounts.mine,
           },
           { k: "all", label: t("ui.all"), count: props.ownerCounts.all },
@@ -347,7 +347,7 @@ export function KanbanMobileLayout(props: KanbanMobileLayoutProps) {
             >
               <header className="kanban-mobile-tablet-head">
                 <span className="text-agent" style={{ color: col.color }}>
-                  <DsIcon name={COL_ICON[col.icon] ?? "card"} size={14} />
+                  <DsIcon name={COL_ICON[col.icon] ?? "card"} size={16} />
                 </span>
                 <span className="text-[13px] font-semibold text-text">{kanbanColumnLabel(col.title)}</span>
                 <span className="kanban-col-count">{props.columnCards(String(col.key)).length}</span>

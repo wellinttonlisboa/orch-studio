@@ -149,8 +149,8 @@ export function NotificationsPage({
             value={group}
             onChange={setGroup}
             items={[
-              { k: "data", label: t("ui.date"), icon: <DsIcon name="calendar" size={14} /> },
-              { k: "projeto", label: t("ui.project.3"), icon: <DsIcon name="folder" size={14} /> },
+              { k: "data", label: t("ui.date"), icon: <DsIcon name="calendar" size={16} /> },
+              { k: "projeto", label: t("ui.project.3"), icon: <DsIcon name="folder" size={16} /> },
             ]}
           />
         </div>
@@ -171,7 +171,7 @@ export function NotificationsPage({
           groups.map(([label, rows]) => (
             <section key={label} className="notif-group">
               <div className="notif-group-head">
-                {group === "projeto" ? <DsIcon name="folder" size={14} className="text-muted" /> : null}
+                {group === "projeto" ? <DsIcon name="folder" size={16} className="text-muted" /> : null}
                 <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
                 <Count n={rows.length} />
               </div>

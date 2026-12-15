@@ -8,14 +8,14 @@ export function SizeBadge({ card }: { card: CardDetail }) {
   if (!d.set) {
     return (
       <StatusChip tone="you" title={t("ui.the.model.sets.the.size.during")}>
-        <DsIcon name="layers" size={12} />
+        <DsIcon name="layers" size={16} />
         {t("ui.size.to.be.decided")}
       </StatusChip>
     );
   }
   return (
     <StatusChip tone="neutral" title={sizeWho(d)}>
-      <DsIcon name="layers" size={12} />
+      <DsIcon name="layers" size={16} />
       {card.size}
     </StatusChip>
   );

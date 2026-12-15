@@ -4,6 +4,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.9
+
+- One icon set for the whole studio: every icon is the same stroke-1.5, round-capped glyph drawn on a whole-pixel grid at 16, 20 or 24 px, so icons are sharp at every size. The old second icon set and its size and stroke overrides are gone.
+- Icons now follow the approved designs: the same action shows the same icon everywhere (open and navigate use the arrow, more actions the kebab, open in editor the code icon, edit the pencil, delete the trash, close the X), and the projects table row shows the labelled action button followed by the more-actions menu again.
+- Idle icons use the muted text colour and turn to full text colour on hover and active; colours such as red, green or violet stay only where they carry meaning.
+- A test now rejects the old icon component, raw SVG outside the icon folder and charts, and non-standard icon sizes or strokes.
+
 ## 2.15.8
 
 - The shared count badge has a red error fill (#fca5a5, dark text). The top bar bell is red when any unread notification is an error; an error wins over needs-you, and needs-you wins over status.

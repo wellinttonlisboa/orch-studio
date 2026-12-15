@@ -98,7 +98,7 @@ function PaletteRow({
             tone ? { color: tone.ink, background: tone.bg } : { color: "var(--color-muted)", background: "transparent" }
           }
         >
-          <DsIcon name={locked ? "lock" : item.icon} size={15} />
+          <DsIcon name={locked ? "lock" : item.icon} size={16} />
         </span>
         <span className="cmd-pal-row-label">{item.label}</span>
         {hint ? (
@@ -179,7 +179,7 @@ function CommandPaletteBody({
   const inner = (
     <>
       <div className="cmd-pal-head">
-        <DsIcon name="search" size={18} className="text-muted shrink-0" />
+        <DsIcon name="search" size={20} className="text-muted shrink-0" />
         <input
           ref={inputRef}
           className="cmd-pal-input"
@@ -336,7 +336,7 @@ export function CommandPaletteDialog({
         open
         onOpenChange={(open) => !open && onClose()}
         title={t("ui.command.palette")}
-        icon={<DsIcon name="search" size={18} />}
+        icon={<DsIcon name="search" size={20} />}
         fullScreen
         className="cmd-pal-sheet-shell bg-panel-2"
       >

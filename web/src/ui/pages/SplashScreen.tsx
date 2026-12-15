@@ -110,7 +110,7 @@ export function SplashScreen({
             <StandardAlert
               icon={
                 <span className="splash-icon splash-icon-bad">
-                  <DsIcon name="wifioff" size={18} />
+                  <DsIcon name="wifioff" size={20} />
                 </span>
               }
               title={t("ui.could.not.talk.to.orch.serve")}
@@ -153,7 +153,7 @@ export function SplashScreen({
             <StandardAlert
               icon={
                 <span className="splash-icon">
-                  <DsIcon name="key" size={18} />
+                  <DsIcon name="key" size={20} />
                 </span>
               }
               title={t("ui.open.the.link.orch.serve.printed")}

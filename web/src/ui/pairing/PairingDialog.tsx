@@ -86,7 +86,7 @@ export function PairingDialog({ onClose }: { onClose: () => void }) {
             </p>
             <p className="text-[12.5px] text-faint">{t("ui.pairing.mac.host", { host: hostLabel })}</p>
             <p className={`flex items-center gap-1.5 text-[13.5px] ${expired ? "text-bad-ink" : "text-text-2"}`}>
-              <DsIcon name="clock" className="size-[15px]" />
+              <DsIcon name="clock" />
               {expired
                 ? t("ui.pairing.mac.expired")
                 : t("ui.pairing.mac.expires_in", { time: formatCountdownMmSs(secondsLeft) })}

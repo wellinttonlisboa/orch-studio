@@ -67,7 +67,7 @@ export function SettingsDialog({
           className="settings-nav flex flex-col gap-0.5 border-b border-line bg-rail p-3 md:border-r md:border-b-0"
         >
           <div className="flex items-center gap-2 px-2 pb-3 text-[13px] font-semibold tracking-wide text-faint uppercase">
-            <DsIcon name="gear" size={17} />
+            <DsIcon name="gear" size={20} />
             {t("ui.settings")}
           </div>
           {nav.map((n) => (

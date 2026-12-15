@@ -72,7 +72,7 @@ export function UpdateAboutPanel({ onInstall }: { onInstall?: () => void }) {
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {check.notes.slice(0, 5).map((n) => (
               <li key={n} className="flex min-h-7 min-w-0 items-start gap-2 text-[13px] leading-snug">
-                <DsIcon name="check" size={14} className="mt-[3px] shrink-0 text-ok-ink" />
+                <DsIcon name="check" size={16} className="mt-[3px] shrink-0 text-ok-ink" />
                 <span className="min-w-0 break-words">{n}</span>
               </li>
             ))}

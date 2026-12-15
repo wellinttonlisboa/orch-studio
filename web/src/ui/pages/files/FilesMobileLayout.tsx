@@ -10,7 +10,6 @@ import type { GitFile, GitStatus } from "../../../domain/git.ts";
 import { pendingCount } from "../../../domain/git.ts";
 import { Empty, Markdown } from "../../components/common.tsx";
 import { GitViewer } from "../../components/git.tsx";
-import { Icon } from "../../icons.tsx";
 import { href, navigate } from "../../router/index.ts";
 import { highlightLines, languageFor } from "../../code.ts";
 import { t } from "../../i18n/index.ts";
@@ -42,7 +41,7 @@ function ReadOnlyBanner() {
       data-testid="files-mobile-readonly-banner"
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
-        <DsIcon name="monitor" size={18} />
+        <DsIcon name="monitor" size={20} />
       </span>
       <div className="min-w-0">
         <div className="text-[13.5px] font-semibold text-text">{t("ui.files.mobile.commit_on_desktop.title")}</div>
@@ -79,7 +78,7 @@ function GitChangeRow({ file, selected, onOpen }: { file: GitFile; selected: boo
       <span className="font-mono text-xs font-bold text-you">{file.code}</span>
       <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-text-2">{file.path}</span>
       <span className="truncate text-[12px] text-muted max-[380px]:hidden">{name}</span>
-      <Icon name="chevron" size={14} className="shrink-0 text-faint" />
+      <DsIcon name="arrow" size={16} className="shrink-0 text-muted" />
     </button>
   );
 }
@@ -151,7 +150,7 @@ function FilesTab({
       <div className="flex items-center gap-2">
         {tree?.branch && (
           <p className="m-0 flex min-w-0 flex-1 items-center gap-2 text-[12px] text-muted">
-            <Icon name="branch" size={12} />
+            <DsIcon name="branch" size={16} />
             <span className="truncate font-mono">{tree.branch}</span>
           </p>
         )}
@@ -162,7 +161,7 @@ function FilesTab({
           aria-label={t("ui.refresh")}
           title={t("ui.refresh.the.file.list")}
         >
-          <Icon name="refresh" size={16} className={refreshing ? "animate-spin" : undefined} />
+          <DsIcon name="refresh" size={16} className={refreshing ? "animate-spin" : undefined} />
         </button>
       </div>
       <FilterField
@@ -225,7 +224,7 @@ function GitTab({ project, git, status }: { project: Project; git: FilesGitAt | 
     <div className="flex flex-col gap-3" data-read-only="" data-testid="files-mobile-git">
       <ReadOnlyBanner />
       <p className="m-0 flex items-center gap-2 text-[12px] text-muted">
-        <Icon name="branch" size={12} />
+        <DsIcon name="branch" size={16} />
         <span className="font-mono">{status.branch}</span>
         {status.upstream && (
           <span className="text-faint">
