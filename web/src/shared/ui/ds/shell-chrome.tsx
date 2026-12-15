@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn.ts";
+import { selectedClassName } from "./selected.ts";
 
 /** Desktop column: project sections, terminal, update control (logo lives in the top bar). */
 export function shellRailNavClassName(className?: string) {
@@ -11,18 +12,11 @@ export function shellRailNavClassName(className?: string) {
 
 export function shellRailBtnClassName(on?: boolean, className?: string) {
   return cn(
-    "shell-rail-mark group relative grid size-9 place-items-center rounded-[11px] border-0 bg-transparent text-faint no-underline",
-    "transition-[background,color,transform] duration-150",
-    "hover:bg-[#ffffff0d] hover:text-text-2",
+    "shell-rail-mark group relative grid size-9 place-items-center rounded-[10px] border-0 bg-transparent text-muted no-underline",
+    "transition-[background,color] duration-150",
+    "hover:bg-[#ffffff0d] hover:text-text",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b7bff88]",
-    "[&_svg]:transition-transform [&_svg]:duration-150 hover:[&_svg]:scale-[1.06] active:[&_svg]:scale-[0.96]",
-    on && [
-      "bg-gradient-to-br from-violet to-violet-2 text-white shadow-none",
-      "hover:from-violet hover:to-violet-2",
-      "before:absolute before:-left-[9px] before:top-1/2 before:h-[22px] before:w-1 before:-translate-y-1/2",
-      "before:rounded-r before:bg-gradient-to-b before:from-violet before:to-violet-2",
-      "before:shadow-[0_0_12px_#8b7bffaa] before:content-['']",
-    ],
+    on && [selectedClassName, "shadow-none"],
     className,
   );
 }

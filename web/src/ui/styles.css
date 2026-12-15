@@ -382,11 +382,6 @@ html[data-theme="light"] .color-scheme-dark {
     container-type: inline-size;
     container-name: orch-card;
   }
-
-  .tablet-rail-btn.on::before {
-    content: "";
-    @apply pointer-events-none absolute -left-0.5 top-1/2 h-[22px] w-1 -translate-y-1/2 rounded-r bg-gradient-to-b from-[#6c57ff] to-[#4e61ff];
-  }
 }
 
 @media (max-width: 1023px) {

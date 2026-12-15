@@ -148,7 +148,7 @@ export function NewRailButton({ pid, on }: { pid: string; on: boolean }) {
           aria-label={t("overlay.new.label")}
           disabled={!!blocked}
         >
-          <DsIcon name="plus" size={18} />
+          <DsIcon name="plus" size={20} />
           <RailTip label={t("overlay.new.label")} sub={t("overlay.new.railSub")} />
         </button>
       </MenuTrigger>

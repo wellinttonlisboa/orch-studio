@@ -257,13 +257,13 @@ export function TabletNavRail({ route }: { route: Route }) {
     <Link
       to={to}
       className={[
-        "tablet-rail-btn mobile-touch relative grid size-[52px] place-items-center rounded-xl text-muted",
+        "tablet-rail-btn mobile-touch relative grid size-[52px] place-items-center rounded-[10px] text-muted",
         on ? selectedClassName : "",
       ].join(" ")}
       aria-label={label}
       aria-current={on ? "page" : undefined}
     >
-      <DsIcon name={icon} size={22} />
+      <DsIcon name={icon} size={20} />
       {!!badge && <span className="mobile-tab-badge">{badge > 9 ? "9+" : badge}</span>}
     </Link>
   );

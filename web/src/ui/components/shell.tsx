@@ -95,7 +95,7 @@ export function Rail({ route }: { route: Route }) {
   const waiting = board.filter((c) => pendingDecision(c)).length; // the same count as "ui.needs.you" on Home
   const item = (to: string, label: string, icon: DsIconName, on: boolean, sub: string, badge?: number) => (
     <Link to={to} className={shellRailBtnClassName(on)} aria-label={label} aria-current={on ? "page" : undefined}>
-      <DsIcon name={icon} size={18} />
+      <DsIcon name={icon} size={20} />
       <RailTip label={label} sub={badge ? t("ui.decision.waiting.for.you.decisions.waiting", { n: badge }) : sub} />
       {!!badge && <span className={shellRailBadgeClassName()}>{badge}</span>}
     </Link>
@@ -168,7 +168,7 @@ function TerminalRailButton({ on }: { on: boolean }) {
       aria-label={t("ui.terminal")}
       aria-current={on ? "page" : undefined}
     >
-      <DsIcon name="term" size={18} />
+      <DsIcon name="term" size={20} />
       <RailTip
         label={t("ui.terminal")}
         sub={open ? t("ui.open.shells.and.claude.code", { n: open }) : t("ui.shells.and.claude.code.in.tabs")}
