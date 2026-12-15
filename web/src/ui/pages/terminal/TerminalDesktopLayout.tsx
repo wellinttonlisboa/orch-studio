@@ -70,8 +70,9 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
   if (!hub.available)
     return (
       <div className={pageShell}>
-        <div className="p-6">
+        <div className="flex min-h-0 flex-1 flex-col p-6">
           <Empty
+            fill
             icon="term"
             title={t("ui.the.terminal.needs.macos.or.linux")}
             text={t("ui.on.windows.use.the.system.terminal")}
@@ -83,8 +84,9 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
   if (!journal && !current)
     return (
       <div className={pageShell}>
-        <div className="p-6">
+        <div className="flex min-h-0 flex-1 flex-col p-6">
           <Empty
+            fill
             icon="term"
             title={t("ui.no.terminal.open")}
             text={t("ui.open.a.shell.in.your.home")}

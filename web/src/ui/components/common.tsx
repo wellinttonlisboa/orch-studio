@@ -76,6 +76,7 @@ export function Empty({
 }) {
   return (
     <div
+      data-empty-pane={fill ? "" : undefined}
       className={cn(
         "flex flex-col items-center gap-2 px-7 py-7 text-center text-[13px] text-faint",
         large && "max-w-[540px] gap-2.5",

@@ -4,8 +4,9 @@ import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 
 export function CardErrorState({ cardId, onRetry }: { cardId: string; onRetry?: () => void }) {
   return (
-    <div className="card-page card-page-body">
+    <div className="card-page card-page-body flex-1">
       <EmptyState
+        fill
         icon="alert"
         title={t("ui.could.not.open.card", { id: cardId })}
         text={t("ui.the.orch.server.did.not.respond")}
