@@ -65,24 +65,51 @@ class BundleTest(unittest.TestCase):
         self.assertIn("DesktopI18n.swift", names)
         self.assertIn("StartupSplashView.swift", names)
 
-    def test_native_splash_steps_match_web_and_advance_during_server_start(self):
+    def test_desktop_serve_emits_splash_steps_before_open(self):
+        """The macOS shell advances the native splash from orch serve stdout during the server wait."""
         root = Path(__file__).resolve().parents[1]
-        desktop_dir = root / "scripts/orchstudio/interface/desktop"
-        splash = (desktop_dir / "StartupSplashView.swift").read_text(encoding="utf-8")
-        main_src = (desktop_dir / "main.swift").read_text(encoding="utf-8")
-        i18n = (desktop_dir / "DesktopI18n.swift").read_text(encoding="utf-8")
-        for key in (
-            "ui.splash.step.read.session.key",
-            "ui.splash.step.connect.orch.serve",
-            "ui.loading.your.projects",
-            "ui.splash.step.read.profile",
-            "ui.splash.step.check.doctor",
-        ):
-            self.assertIn(f'"{key}"', splash)
-            self.assertIn(f'"{key}"', i18n)
-        self.assertIn("func applyStep", splash)
-        self.assertIn("applyStep(0)", main_src)
-        self.assertIn("applyStep(1)", main_src)
+        home = Path(tempfile.mkdtemp()) / "home"
+        home.mkdir(parents=True)
+        port = _free_port()
+        code = f"""
+import os
+import sys
+
+sys.path.insert(0, {str(root / "scripts")!r})
+os.environ["ORCH_HOME"] = {str(home)!r}
+os.environ.pop("ORCH_AGENT", None)
+os.environ.pop("CLAUDECODE", None)
+
+from orchstudio.interface.server import serve
+
+raise SystemExit(serve(port={port}, open_browser=False, desktop=True, env=os.environ))
+"""
+        proc = subprocess.Popen(
+            [sys.executable, "-c", code],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
+        self.assertIsNotNone(proc.stdout)
+        steps: list[int] = []
+        open_url = None
+        try:
+            for line in proc.stdout:
+                line = line.strip()
+                if line.startswith("splash-step:"):
+                    steps.append(int(line.split(":", 1)[1].strip()))
+                elif line.startswith("open:"):
+                    open_url = line.split("open:", 1)[1].strip()
+                    break
+            proc.terminate()
+            proc.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=5)
+            self.fail("timed out waiting for desktop serve to print open:")
+        self.assertIsNotNone(open_url)
+        self.assertEqual(steps, [0, 1])
 
     def test_swift_compile_command_includes_every_swift_source(self):
         binary = Path("/tmp/OrchStudio-test")

@@ -23,6 +23,13 @@ export type BootstrapProgress = {
   version: string;
 };
 
+/** Lets the splash paint step 0 before step 1 when bootstrap reports both synchronously. */
+export function yieldForSplashStep(): Promise<void> {
+  return new Promise((resolve) => {
+    queueMicrotask(resolve);
+  });
+}
+
 export async function runSplashBootstrap(
   api: StudioApi,
   queryClient: QueryClient,
@@ -34,6 +41,7 @@ export async function runSplashBootstrap(
   const pid = routePid(route);
 
   onProgress({ stepIndex: 0, stepKey: "token", version });
+  await yieldForSplashStep();
 
   onProgress({ stepIndex: 1, stepKey: "server", version });
   try {

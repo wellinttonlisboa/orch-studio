@@ -1747,6 +1747,8 @@ def serve(
     if any(base.get(k) for k in AGENT_VARS):
         raise FlowError("orch serve is the developer's app: start it in your own terminal, not inside an agent session")
     port = port or (DESKTOP_PORT if desktop else PORT)
+    if desktop:
+        print("splash-step: 0", flush=True)
     studio = Studio(port, base)
     studio.desktop = desktop
     opened = None
@@ -1767,6 +1769,8 @@ def serve(
         httpd = _bind(studio, port, tries=tries)
     else:
         uvicorn_listener = _listen_for_uvicorn(studio, port, tries)
+    if desktop:
+        print("splash-step: 1", flush=True)
     port = studio.port
     url = f"http://127.0.0.1:{port}/" + (f"p/{opened.id}" if opened else "") + f"#token={studio.token}"
     print(f"Orch Studio {VERSION} at http://127.0.0.1:{port}/  (Ctrl+C to stop)", flush=True)

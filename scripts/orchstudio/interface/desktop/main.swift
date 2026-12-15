@@ -20,6 +20,10 @@ final class DesktopHandoffHandler: NSObject, WKScriptMessageHandler {
             switch type {
             case "splash-visible":
                 self?.delegate?.hideStartupSplash(animated: true)
+            case "splash-progress":
+                if let step = body["stepIndex"] as? Int {
+                    self?.delegate?.updateStartupSplashStep(step)
+                }
             case "app-ready", "web-ui-shown":
                 self?.delegate?.hideStartupSplash(animated: false)
             default:
@@ -51,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         config.websiteDataStore = .default()
         let content = config.userContentController
         content.addUserScript(WKUserScript(
-            source: "window.__ORCH_DESKTOP__=true;",
+            source: "window.__ORCH_DESKTOP__=true;window.__ORCH_DESKTOP_BOOT__=false;",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true))
         content.add(handoffHandler, name: "orchDesktop")
@@ -95,8 +99,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         startupSplash.isHidden = false
     }
 
+    func updateStartupSplashStep(_ index: Int) {
+        guard !startupSplash.isHidden else { return }
+        startupSplash.applyStep(index)
+    }
+
+    private func setDesktopBootFlag(_ boot: Bool) {
+        let js = "window.__ORCH_DESKTOP_BOOT__=\(boot ? "true" : "false");"
+        web.evaluateJavaScript(js, completionHandler: nil)
+    }
+
     func hideStartupSplash(animated: Bool) {
         guard !startupSplash.isHidden else { return }
+        setDesktopBootFlag(false)
         let finish = { [weak self] in
             self?.startupSplash.isHidden = true
             self?.startupSplash.alphaValue = 1
@@ -191,7 +206,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         do {
             try process.run()
             server = process
-            startupSplash.applyStep(1)
         } catch {
             fail(DesktopI18n.t("desktop.error.cannot.start", ["error": error.localizedDescription]))
         }
@@ -203,8 +217,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         while let newline = pending.firstIndex(of: "\n") {
             let line = String(pending[..<newline]).trimmingCharacters(in: .whitespacesAndNewlines)
             pending = String(pending[pending.index(after: newline)...])
+            if !startupSplash.isHidden, line.hasPrefix("splash-step: "),
+               let index = Int(line.dropFirst("splash-step: ".count).trimmingCharacters(in: .whitespaces)) {
+                updateStartupSplashStep(index)
+                continue
+            }
             if studio == nil, line.hasPrefix("open: "), let url = URL(string: String(line.dropFirst(6))) {
                 studio = url
+                setDesktopBootFlag(true)
                 if let path = wanted { show(path, on: url) } else { loadStudioPage(url) }
             }
         }

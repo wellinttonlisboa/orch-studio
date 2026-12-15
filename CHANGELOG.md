@@ -6,7 +6,7 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 
 ## 2.16.16
 
-- macOS app startup: the native splash advances from the session-key step to connecting while `orch serve` starts; the web boot splash shows immediately in the desktop shell (no 300ms reveal delay) and drives dots, status and ring progress through real bootstrap steps before handing off, instead of staying frozen on the first step until the studio opens.
+- macOS app startup: `orch serve --desktop` prints `splash-step:` milestones while the engine boots; the native splash follows those lines, then mirrors web bootstrap steps until the WKWebView handoff. The web reveal delay stays at 300ms except during the native-overlay boot (`__ORCH_DESKTOP_BOOT__`), and step 0 is painted before the session step runs.
 
 ## 2.16.11
 

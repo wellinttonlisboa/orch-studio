@@ -2,11 +2,16 @@
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SplashScreen } from "../src/ui/pages/SplashScreen.tsx";
-import { isOrchDesktopShell, notifyDesktopHandoff } from "../src/ui/splash/desktop-handoff.ts";
+import {
+  isOrchDesktopShell,
+  notifyDesktopHandoff,
+  notifyDesktopSplashStep,
+} from "../src/ui/splash/desktop-handoff.ts";
 
 describe("desktop handoff", () => {
   afterEach(() => {
     delete window.__ORCH_DESKTOP__;
+    delete window.__ORCH_DESKTOP_BOOT__;
     delete window.webkit;
   });
 
@@ -28,6 +33,19 @@ describe("desktop handoff", () => {
       <SplashScreen mode="booting" stepIndex={1} version="" reducedMotion replayKey={1} revealDelayMs={0} />,
     );
     expect(postMessage).toHaveBeenCalledWith({ type: "splash-visible" });
+  });
+
+  it("mirrors bootstrap steps to the native overlay only during boot handoff", () => {
+    const postMessage = vi.fn();
+    window.__ORCH_DESKTOP__ = true;
+    window.__ORCH_DESKTOP_BOOT__ = true;
+    window.webkit = { messageHandlers: { orchDesktop: { postMessage } } };
+    notifyDesktopSplashStep(2);
+    expect(postMessage).toHaveBeenCalledWith({ type: "splash-progress", stepIndex: 2 });
+    postMessage.mockClear();
+    window.__ORCH_DESKTOP_BOOT__ = false;
+    notifyDesktopSplashStep(2);
+    expect(postMessage).not.toHaveBeenCalled();
   });
 
   it("posts handoff messages only in the native shell", () => {

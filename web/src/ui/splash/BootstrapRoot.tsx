@@ -9,8 +9,8 @@ import { SplashScreen } from "../pages/SplashScreen.tsx";
 import { lang } from "../i18n/index.ts";
 import { router } from "../router/tanstack-tree.tsx";
 import { PairingMobileFlow, type PairingMobileMode } from "../pairing/PairingMobileFlow.tsx";
-import { isOrchDesktopShell, notifyDesktopHandoff } from "./desktop-handoff.ts";
-import { SPLASH_REVEAL_DELAY_DESKTOP_MS, SPLASH_REVEAL_DELAY_MS } from "./steps.ts";
+import { notifyDesktopHandoff, notifyDesktopSplashStep } from "./desktop-handoff.ts";
+import { splashRevealDelayMs } from "./steps.ts";
 import { formatBootstrapError, rememberConnectionErrorDetail, runSplashBootstrap } from "./run-bootstrap.ts";
 import { registerConnectionMonitor } from "../../infrastructure/connection/connection-monitor.ts";
 import { syncWebUiFromSession } from "../../infrastructure/connection/connection-store.ts";
@@ -95,6 +95,7 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
         (p) => {
           setStepIndex(p.stepIndex);
           setVersion(p.version);
+          notifyDesktopSplashStep(p.stepIndex);
         },
       );
       const session =
@@ -135,8 +136,6 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
     setReplayKey((k) => k + 1);
   }, []);
 
-  const revealDelayMs = isOrchDesktopShell() ? SPLASH_REVEAL_DELAY_DESKTOP_MS : SPLASH_REVEAL_DELAY_MS;
-
   const splash = useMemo(() => {
     const mode = phase === "token" ? "token" : phase === "error" ? "error" : "booting";
     return (
@@ -148,10 +147,10 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
         replayKey={replayKey}
         errorDetail={errorDetail}
         onRetry={phase === "error" ? retry : undefined}
-        revealDelayMs={revealDelayMs}
+        revealDelayMs={splashRevealDelayMs()}
       />
     );
-  }, [phase, stepIndex, version, reducedMotion, replayKey, errorDetail, retry, revealDelayMs]);
+  }, [phase, stepIndex, version, reducedMotion, replayKey, errorDetail, retry]);
 
   if (phase === "auth-loading") return splash;
 
