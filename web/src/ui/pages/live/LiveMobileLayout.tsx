@@ -1,3 +1,4 @@
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { useState } from "react";
 import type { Project } from "../../../domain/project.ts";
 import type { CardDetail } from "../../../domain/card.ts";
@@ -78,12 +79,7 @@ export function LiveMobileLayout(props: LiveMobileLayoutProps) {
       }}
     >
       {!connected && (
-        <div className="live-offline" role="status">
-          <span className="live-pulse-dot live-pulse-dot--muted" aria-hidden />
-          <span>
-            {t("ui.no.live.connection")} — {t("ui.live.updates.resume.when.the.sse")}
-          </span>
-        </div>
+        <Banner icon="wifioff">{`${t("ui.no.live.connection")} — ${t("ui.live.updates.resume.when.the.sse")}`}</Banner>
       )}
       <LiveStatusStrip pid={pid} card={card} act={act} live={live} tools={tools} showStopButton={false} />
       <SwipeTabs label={t("ui.live.2")} value={tab} onChange={setTab} stretch mobileShell items={tabs} />

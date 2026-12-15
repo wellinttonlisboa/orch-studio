@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { activities, agentTodos, touchedFiles, type Activity, type LiveEvent } from "../../../domain/live.ts";
 import type { CardDetail } from "../../../domain/card.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Panel } from "../../../shared/ui/ds/panel.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
@@ -43,11 +44,7 @@ export function LiveAgentTasksPanel({
   const todos = useMemo(() => agentTodos(act?.events ?? []), [act]);
   if (todos.length === 0) {
     if (hideWhenEmpty) return null;
-    return (
-      <p className="m-0 rounded-2xl border border-line bg-panel p-4 text-[13px] text-muted" role="status">
-        {t("ui.no.agent.tasks.in.this.run")}
-      </p>
-    );
+    return <Banner>{t("ui.no.agent.tasks.in.this.run")}</Banner>;
   }
   return (
     <Panel

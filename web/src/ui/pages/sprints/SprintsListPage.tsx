@@ -14,7 +14,7 @@ import {
 } from "../../../domain/sprints-page.ts";
 import { sprintReportQueryOptions } from "../../../infrastructure/query/options.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
-import { ActionBar } from "../../../shared/ui/ds/action-bar.tsx";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
@@ -131,16 +131,18 @@ export function SprintsListPage({ project }: { project: Project | null }) {
 
       <div className="hidden flex-col gap-4 lg:flex" data-testid="sprints-desktop">
         {!cur && (
-          <ActionBar
+          <Banner
             tone="you"
             icon="calendar"
-            message={t("ui.no.sprint.covers.today")}
             sub={t("ui.new.cards.need.one.create.the")}
+            actions={
+              <Button variant="you" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
+                {t("ui.create.next")}
+              </Button>
+            }
           >
-            <Button variant="you" size={36} icon="plus" onClick={() => setOpen({ kind: "new" })}>
-              {t("ui.create.next")}
-            </Button>
-          </ActionBar>
+            {t("ui.no.sprint.covers.today")}
+          </Banner>
         )}
 
         {cur && <CurrentHero pid={pid} sprint={cur} today={report.today} />}

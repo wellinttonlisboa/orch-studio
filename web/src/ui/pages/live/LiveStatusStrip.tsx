@@ -1,9 +1,8 @@
 import { modelLabel } from "../../../domain/models.ts";
 import { blockNotice, decisionLabel, pendingDecision, type CardDetail } from "../../../domain/card.ts";
 import type { Activity } from "../../../domain/live.ts";
-import { ActionBar } from "../../../shared/ui/ds/action-bar.tsx";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { elapsed } from "../../../domain/live.ts";
 import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
@@ -58,24 +57,24 @@ export function LiveStatusStrip({
       .filter(Boolean)
       .join(" · ");
     return (
-      <section className="live-status live-status--running">
-        <span className="live-pulse-dot shrink-0" aria-hidden />
-        <div className="min-w-[260px] flex-1">
-          <div className="font-semibold text-text">{t("ui.agent.working.now")}</div>
-          <div className="text-[12.5px] text-faint">{sub}</div>
-        </div>
-        {showStopButton ? (
-          <Button
-            variant="neutral"
-            icon="stop"
-            disabled={busy === "cancel"}
-            className="[&_svg]:text-bad-ink"
-            onClick={() => void studio.cancel(pid, card.id)}
-          >
-            {t("ui.stop")}
-          </Button>
-        ) : null}
-      </section>
+      <Banner
+        tone="agent"
+        leading={<span className="live-pulse-dot shrink-0" aria-hidden />}
+        title={t("ui.agent.working.now")}
+        sub={sub}
+        actions={
+          showStopButton ? (
+            <Button
+              variant="destructive"
+              icon="stop"
+              disabled={busy === "cancel"}
+              onClick={() => void studio.cancel(pid, card.id)}
+            >
+              {t("ui.stop")}
+            </Button>
+          ) : null
+        }
+      />
     );
   }
 
@@ -88,59 +87,63 @@ export function LiveStatusStrip({
       .filter(Boolean)
       .join(" · ");
     return (
-      <ActionBar
+      <Banner
         tone="you"
         icon="commit"
-        message={card.gate?.reason ? `${t("ui.activity.finished")}: ${card.gate.reason}` : t("ui.activity.finished")}
         sub={sub}
+        actions={
+          <Button variant="you" icon="commit" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
+            {t("ui.go.to.the.commit")}
+          </Button>
+        }
       >
-        <Button variant="you" icon="commit" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
-          {t("ui.go.to.the.commit")}
-        </Button>
-      </ActionBar>
+        {card.gate?.reason ? `${t("ui.activity.finished")}: ${card.gate.reason}` : t("ui.activity.finished")}
+      </Banner>
     );
   }
 
   if (!running && (notice || card.situation === "blocked")) {
     const limit = notice?.kind === "limit";
     return (
-      <section className="live-status live-status--error" role="alert">
-        <span className="grid shrink-0 text-bad-ink">
-          <DsIcon name="alert" size={20} />
-        </span>
-        <div className="min-w-[260px] flex-1">
-          <div className="font-semibold text-text">
-            {notice ? t(notice.title.id, notice.title.vars) : t("ui.the.agent.stopped.with.an.error")}
-          </div>
-          <div className="text-[12.5px] text-faint">
-            {limit ? t("ui.nothing.was.lost.when.the.limit") : notice?.detail || card.blockedDetail || card.blocked}
-          </div>
-        </div>
-        {decision && decision.kind !== "blocked" ? (
-          <Button variant="primary" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
-            {t(decisionLabel(decision))}
-          </Button>
-        ) : (
-          <Button
-            variant="primary"
-            icon="refresh"
-            disabled={busy === "retry"}
-            onClick={() => void studio.retry(pid, card.id)}
-          >
-            {t("ui.try.again")}
-          </Button>
-        )}
-      </section>
+      <Banner
+        tone="bad"
+        icon="alert"
+        title={notice ? t(notice.title.id, notice.title.vars) : t("ui.the.agent.stopped.with.an.error")}
+        sub={limit ? t("ui.nothing.was.lost.when.the.limit") : notice?.detail || card.blockedDetail || card.blocked}
+        actions={
+          decision && decision.kind !== "blocked" ? (
+            <Button variant="you" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
+              {t(decisionLabel(decision))}
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              icon="refresh"
+              disabled={busy === "retry"}
+              onClick={() => void studio.retry(pid, card.id)}
+            >
+              {t("ui.try.again")}
+            </Button>
+          )
+        }
+      />
     );
   }
 
   if (!running && decision && decision.kind !== "blocked") {
     return (
-      <ActionBar tone="you" icon="hand" message={t(decisionLabel(decision))} sub={card.gate?.reason ?? undefined}>
-        <Button variant="you" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
-          {t(decisionLabel(decision))}
-        </Button>
-      </ActionBar>
+      <Banner
+        tone="you"
+        icon="hand"
+        sub={card.gate?.reason ?? undefined}
+        actions={
+          <Button variant="you" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
+            {t(decisionLabel(decision))}
+          </Button>
+        }
+      >
+        {t(decisionLabel(decision))}
+      </Banner>
     );
   }
 

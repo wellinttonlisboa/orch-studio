@@ -3,6 +3,7 @@ import { useState } from "react";
 import { queryKeys } from "../../infrastructure/query/keys.ts";
 import { subscribeDevicePush } from "../../pwa/push-client.ts";
 import { isAndroidChrome, isIphoneLike, pushEnvironmentUsable } from "../../pwa/push-support.ts";
+import { Banner } from "../../shared/ui/ds/banner.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
@@ -169,16 +170,11 @@ export function EnablePushSheet({
       {mode === "unsupported" ? (
         <div className="flex flex-col gap-3">
           <p className="m-0 text-[14px] leading-relaxed text-text-2">{t("ui.push.sheet.unsupported.body")}</p>
-          <div
-            className="rounded-xl border border-line bg-panel px-3 py-2.5 text-[13px] leading-relaxed text-text-2"
-            role="status"
-          >
-            <span className="mb-1 flex items-center gap-2 font-semibold text-text">
-              <DsIcon name="bell" size={16} className="text-muted" aria-hidden />
-              {t("ui.push.sheet.unsupported.meanwhile.title")}
-            </span>
-            {t("ui.push.sheet.unsupported.meanwhile.body")}
-          </div>
+          <Banner
+            icon="bell"
+            title={t("ui.push.sheet.unsupported.meanwhile.title")}
+            sub={t("ui.push.sheet.unsupported.meanwhile.body")}
+          />
         </div>
       ) : null}
     </Sheet>

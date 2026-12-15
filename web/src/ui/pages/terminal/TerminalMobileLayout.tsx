@@ -6,6 +6,7 @@ import type { TerminalHub } from "../../../application/terminals.ts";
 import type { TerminalInfo } from "../../../domain/terminal.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { inlineChipClassName } from "../../../shared/ui/ds/inline-chip.tsx";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { SwipeTabs } from "../../../shared/ui/primitives/swipe-tabs.tsx";
@@ -33,21 +34,14 @@ export type TerminalMobileLayoutProps = {
 
 function ReadOnlyShellBanner() {
   return (
-    <div
-      className="flex gap-3 rounded-xl border border-line border-l-[3px] border-l-faint bg-panel px-3.5 py-3"
+    <Banner
+      icon="monitor"
+      title={t("ui.terminal.mobile.shell_on_desktop.title")}
       role="status"
       data-testid="terminal-mobile-readonly-banner"
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
-        <DsIcon name="monitor" size={20} />
-      </span>
-      <div className="min-w-0">
-        <div className="text-[13.5px] font-semibold text-text">{t("ui.terminal.mobile.shell_on_desktop.title")}</div>
-        <div className="mt-0.5 text-[12.5px] leading-snug text-muted">
-          {t("ui.terminal.mobile.shell_on_desktop.text")}
-        </div>
-      </div>
-    </div>
+      {t("ui.terminal.mobile.shell_on_desktop.text")}
+    </Banner>
   );
 }
 

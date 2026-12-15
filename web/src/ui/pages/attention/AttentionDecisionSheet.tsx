@@ -15,6 +15,7 @@ import {
 } from "../../../domain/card.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { cardQueryOptions } from "../../../infrastructure/query/options.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { TypeChip, type CardType } from "../../../shared/ui/ds/type-chip.tsx";
@@ -92,13 +93,17 @@ export function AttentionDecisionSheet({
     body = <SheetSkeleton />;
   } else if (cardQ.isError || !card) {
     body = (
-      <div className="rounded-[12px] border border-bad/40 bg-panel p-4 text-[13px] text-text-2">
-        <p className="m-0 font-semibold text-bad-ink">{t("ui.attention.sheet.load.error")}</p>
-        <p className="mt-2 text-muted">{item.ask}</p>
-        <Button variant="neutral" className="mt-4" onClick={() => navigate(item.href)}>
-          {t("ui.open.card")}
-        </Button>
-      </div>
+      <Banner
+        tone="bad"
+        icon="alert"
+        title={t("ui.attention.sheet.load.error")}
+        sub={item.ask}
+        actions={
+          <Button variant="neutral" onClick={() => navigate(item.href)}>
+            {t("ui.open.card")}
+          </Button>
+        }
+      />
     );
   } else {
     const phaseKey = card.phase as PhaseKey;

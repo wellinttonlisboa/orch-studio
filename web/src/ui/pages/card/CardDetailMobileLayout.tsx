@@ -8,10 +8,11 @@ import {
   type Screen,
 } from "../../../domain/card.ts";
 import type { ProjectSummary } from "../../../domain/project.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
+import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
-import { STATUS_TONE, type StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { SwipeTabs, type SwipeTabTone } from "../../../shared/ui/primitives/swipe-tabs.tsx";
 import { href, navigate } from "../../router/index.ts";
@@ -120,13 +121,9 @@ function DecisionsPanel({
   return (
     <div className="flex flex-col gap-4">
       {bar.msg && (
-        <div className="rounded-[12px] border border-line-2 bg-panel p-4">
-          <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-text">
-            <DsIcon name={bar.icon} size={16} style={{ color: STATUS_TONE[bar.tone].dot }} />
-            {bar.msg}
-          </div>
-          {bar.sub && <p className="m-0 text-[12.5px] text-muted">{bar.sub}</p>}
-        </div>
+        <Banner tone={bar.tone} icon={bar.icon} sub={bar.sub}>
+          {bar.msg}
+        </Banner>
       )}
       {bar.questions.map((q) => (
         <p key={`${q.id}-${q.document}`} className="text-[13px] text-text-2">

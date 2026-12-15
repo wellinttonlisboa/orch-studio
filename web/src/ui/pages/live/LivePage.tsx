@@ -1,3 +1,4 @@
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type { Project } from "../../../domain/project.ts";
@@ -90,12 +91,7 @@ export function LivePage({ project, card }: { project: Project; card: CardDetail
   return (
     <div className="live-stack">
       {!connected && (
-        <div className="live-offline" role="status">
-          <span className="live-pulse-dot live-pulse-dot--muted" aria-hidden />
-          <span>
-            {t("ui.no.live.connection")} — {t("ui.live.updates.resume.when.the.sse")}
-          </span>
-        </div>
+        <Banner icon="wifioff">{`${t("ui.no.live.connection")} — ${t("ui.live.updates.resume.when.the.sse")}`}</Banner>
       )}
       {empty ? (
         <EmptyState fill icon="pulse" title={t("ui.no.runs.yet")} text={t("ui.when.agents.run.each.step.shows")}>

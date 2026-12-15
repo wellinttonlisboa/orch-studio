@@ -15,7 +15,7 @@ import { href, navigate } from "../../router/index.ts";
 import { usePrefs } from "../../prefs.ts";
 import { byFolder } from "../../../domain/change.ts";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ReviewMobileReadOnlyBanner } from "./ReviewMobileReadOnlyBanner.tsx";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { ALL, CommitList, FindingList, TestList, matchLayerFile, plainTitle, statusLabel } from "./review-shared.tsx";
 
 type Tab = "changes" | "tests" | "findings" | "commits" | "prompt";
@@ -102,7 +102,16 @@ export function Guided({
 
   return (
     <div className="review-guided">
-      {mobile ? <ReviewMobileReadOnlyBanner /> : null}
+      {mobile ? (
+        <Banner
+          icon="monitor"
+          title={t("ui.files.mobile.commit_on_desktop.title")}
+          role="status"
+          data-testid="review-mobile-readonly-banner"
+        >
+          {t("ui.files.mobile.commit_on_desktop.text")}
+        </Banner>
+      ) : null}
       <Panel
         title={t("ui.layers")}
         icon="layers"

@@ -162,7 +162,7 @@ export function useCardDecisionBar({ pid, card, decision, here, selected, screen
     msg = t("ui.this.card.needs.you", { what: t(decisionLabel(decision)) });
     icon = "route";
     actions = (
-      <Button variant="primary" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
+      <Button variant="you" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
         {t(decisionLabel(decision))}
       </Button>
     );

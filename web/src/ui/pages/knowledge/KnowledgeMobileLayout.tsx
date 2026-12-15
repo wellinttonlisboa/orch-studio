@@ -2,6 +2,7 @@ import type { Knowledge, KnowledgeEntry, KnowledgeKind } from "../../../domain/k
 import { RichText } from "../../components/blocks.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { SwipeTabs } from "../../../shared/ui/primitives/swipe-tabs.tsx";
@@ -32,18 +33,13 @@ export type KnowledgeMobileLayoutProps = {
 
 function ReadOnlyBanner() {
   return (
-    <div
-      className="flex gap-3 rounded-xl border border-line border-l-[3px] border-l-faint bg-panel px-3.5 py-3"
+    <Banner
+      icon="monitor"
+      title={t("ui.knowledge.mobile.edit_on_desktop.title")}
       data-testid="knowledge-mobile-readonly-banner"
     >
-      <span className="grid size-9 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
-        <DsIcon name="monitor" size={20} />
-      </span>
-      <div>
-        <div className="text-[13.5px] font-semibold text-text">{t("ui.knowledge.mobile.edit_on_desktop.title")}</div>
-        <div className="mt-0.5 text-[12.5px] text-muted">{t("ui.knowledge.mobile.edit_on_desktop.text")}</div>
-      </div>
-    </div>
+      {t("ui.knowledge.mobile.edit_on_desktop.text")}
+    </Banner>
   );
 }
 
@@ -119,13 +115,12 @@ export function KnowledgeMobileLayout(props: KnowledgeMobileLayoutProps) {
         </Button>
       </div>
       {props.k.running && (
-        <div className="flex items-center gap-3 rounded-2xl border border-agent/35 bg-panel px-3.5 py-2.5">
-          <span className="size-2.5 animate-pulse rounded-full bg-agent" aria-hidden />
-          <div className="text-[13px]">
-            <b>{t("ui.agent.working.2")}</b>
-            <div className="block text-faint">{t("ui.reading.the.code.and.the.delivered")}</div>
-          </div>
-        </div>
+        <Banner
+          tone="agent"
+          leading={<span className="size-2.5 shrink-0 animate-pulse rounded-full bg-agent" aria-hidden />}
+          title={t("ui.agent.working.2")}
+          sub={t("ui.reading.the.code.and.the.delivered")}
+        />
       )}
       <ReadOnlyBanner />
       {proposals.length > 0 && (

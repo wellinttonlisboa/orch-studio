@@ -4,6 +4,12 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.17
+
+- One shared Banner for every inline notice: neutral panel surface and border, radius 10, a 3px left stripe coloured by meaning (amber needs you, red error, blue status, green done, neutral otherwise), a DsIcon and actions on the right. The card and review action bar, the Sprints, Live, New card, Settings, command palette, kanban, pairing, mobile connection, PWA update and mobile read-only notices now use it, and the old ActionBar and per-screen notice styles are gone.
+- The card and review action bar sits on the panel surface as a rounded banner instead of a near-black strip, and its icon is 20px.
+- When a card needs you at another step, the button that opens that step is amber, like every needs-you action.
+
 ## 2.15.16
 
 - Notifications follow the new list-page standard: the title and description, then one toolbar row with the All / Unread / Needs you filter (filled count badges, outline only at zero) on the left and a "Group: Date" menu on the right.

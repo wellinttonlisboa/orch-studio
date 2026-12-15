@@ -1,6 +1,6 @@
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useProfile } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
 import type { SettingsSection } from "./SettingsDialog.tsx";
@@ -69,16 +69,17 @@ export function SettingsSectionBody({
       {section === "flow" && <SettingsFlowSection />}
 
       {section === "profile" && saveError && (
-        <div
-          role="alert"
-          className="flex items-center gap-2.5 rounded-xl border border-bad-ink/30 bg-bad-ink/10 px-3 py-2.5 text-[13px] text-text"
+        <Banner
+          tone="bad"
+          icon="alert"
+          actions={
+            <Button variant="primary" size={36} icon="refresh" onClick={() => setSaveError("")}>
+              {t("ui.try.again")}
+            </Button>
+          }
         >
-          <DsIcon name="alert" size={16} className="text-bad-ink shrink-0" />
-          <span className="flex-1">{saveError}</span>
-          <Button variant="primary" size={36} icon="refresh" onClick={() => setSaveError("")}>
-            {t("ui.try.again")}
-          </Button>
-        </div>
+          {saveError}
+        </Banner>
       )}
 
       {section === "profile" && saved && !saveError && (

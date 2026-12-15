@@ -3,6 +3,7 @@ import { RichText } from "../../components/blocks.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
@@ -219,16 +220,12 @@ export function KnowledgeDesktopLayout(props: KnowledgeDesktopLayoutProps) {
         </Button>
       </PageHead>
       {props.k.running && (
-        <div
-          className="flex min-h-16 items-center gap-3 rounded-2xl border border-agent/35 bg-panel px-4 py-3"
-          role="status"
-        >
-          <span className="size-2.5 animate-pulse rounded-full bg-agent" aria-hidden />
-          <div>
-            <div className="font-semibold">{t("ui.agent.working.2")}</div>
-            <div className="text-[12.5px] text-faint">{t("ui.suggestions.show.up.here.as.it")}</div>
-          </div>
-        </div>
+        <Banner
+          tone="agent"
+          leading={<span className="size-2.5 shrink-0 animate-pulse rounded-full bg-agent" aria-hidden />}
+          title={t("ui.agent.working.2")}
+          sub={t("ui.suggestions.show.up.here.as.it")}
+        />
       )}
       <SegGroup
         label={t("ui.type")}

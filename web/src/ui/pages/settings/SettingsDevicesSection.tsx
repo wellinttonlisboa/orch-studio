@@ -4,6 +4,7 @@ import type { PairedDevice } from "../../../application/ports.ts";
 import { devicesQueryOptions } from "../../../infrastructure/query/devices.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { clearDevicePaired, TokenStore } from "../../../infrastructure/http.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
 import { SettingsRow } from "../../../shared/ui/ds/settings-row.tsx";
@@ -195,12 +196,9 @@ export function SettingsDevicesSection() {
       )}
 
       {q.isError && (
-        <div
-          role="alert"
-          className="rounded-[14px] border border-bad-ink/30 bg-bad-ink/10 px-3 py-2.5 text-[13px] text-text"
-        >
+        <Banner tone="bad" icon="alert">
           {t("ui.devices.load_error")}
-        </div>
+        </Banner>
       )}
 
       {!q.isLoading && !q.isError && devices.length > 0 && (

@@ -1,5 +1,5 @@
 import { decisionLabel, documentsOf, openQuestions, pendingDecision, type CardDetail } from "../../../domain/card.ts";
-import { ActionBar } from "../../../shared/ui/ds/action-bar.tsx";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
 import type { DsIconName } from "../../../shared/ui/icons/index.ts";
@@ -150,7 +150,7 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
     msg = t("ui.this.card.needs.you", { what: t(decisionLabel(decision)) });
     icon = "route";
     actions = (
-      <Button variant="primary" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
+      <Button variant="you" onClick={() => navigate(href.card(pid, card.id, decision.screen))}>
         {t(decisionLabel(decision))}
       </Button>
     );
@@ -200,9 +200,9 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
 
   return (
     <>
-      <ActionBar tone={tone} icon={icon} message={msg} sub={sub}>
-        {actions}
-      </ActionBar>
+      <Banner sticky tone={tone} icon={icon} sub={sub} actions={actions}>
+        {msg}
+      </Banner>
       {rejecting && (
         <RejectDialog
           pid={pid}
