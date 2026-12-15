@@ -8,6 +8,7 @@ export { filterFieldBoxClassName, filterFieldClearClassName, filterFieldInputCla
 export { inlineChipClassName, type InlineChipLevel, type InlineChipOpts, type InlineChipTone } from "./inline-chip.tsx";
 export { Button, type DsButtonProps, type DsButtonVariant } from "./button.tsx";
 export { IconButton, type DsIconButtonProps } from "./icon-button.tsx";
+export { Badge, type BadgeProps } from "./badge.tsx";
 export { StatusChip, type StatusChipProps } from "./status-chip.tsx";
 export { TypeChip, type CardType } from "./type-chip.tsx";
 export { SegGroup, type SegGroupProps, type SegItem } from "./seg-group.tsx";

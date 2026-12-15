@@ -91,6 +91,8 @@ export interface PairedDevice {
   expiresAt: string;
   lastSeenAt: string;
   revoked: boolean;
+  /** Push alerts are on for this device and it has a push subscription. */
+  pushEnabled: boolean;
 }
 
 export interface DevicesListResponse {

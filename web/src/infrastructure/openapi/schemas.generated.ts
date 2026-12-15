@@ -150,6 +150,7 @@ const DeviceOut = z
     expiresAt: z.string(),
     lastSeenAt: z.string(),
     revoked: z.boolean(),
+    pushEnabled: z.boolean().optional().default(false),
   })
   .passthrough();
 const PairingClaimOut = z.object({ device: DeviceOut }).passthrough();

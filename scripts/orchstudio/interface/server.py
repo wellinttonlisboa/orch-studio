@@ -420,7 +420,10 @@ class Studio:
             from .device_auth import DeviceAuthStore, device_view
 
             store = DeviceAuthStore(self.home / "orch.db")
-            devices = [device_view(d) for d in store.list_devices() if not d.revoked]
+            from .web_push import push_enabled_device_ids
+
+            push_on = push_enabled_device_ids(self.home / "orch.db")
+            devices = [device_view(d, push_enabled=d.id in push_on) for d in store.list_devices() if not d.revoked]
             from .request_context import get_request_ctx
 
             cookie = cookie_value(get_request_ctx().cookie)

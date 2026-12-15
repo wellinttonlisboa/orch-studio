@@ -84,7 +84,7 @@ def pairing_view(challenge: PairingChallenge) -> dict:
     }
 
 
-def device_view(session: DeviceSession) -> dict:
+def device_view(session: DeviceSession, *, push_enabled: bool = False) -> dict:
     return {
         "id": session.id,
         "label": session.label,
@@ -92,6 +92,7 @@ def device_view(session: DeviceSession) -> dict:
         "expiresAt": session.expires_at,
         "lastSeenAt": session.last_seen_at,
         "revoked": session.revoked,
+        "pushEnabled": push_enabled,
     }
 
 

@@ -4,6 +4,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.15
+
+- Settings > Notifications on the computer lists the paired devices with their push status ("Push on" or "Push off"), a summary of how many receive alerts, and an "Open Devices" button that goes to Settings > Devices. With no paired device it shows a compact empty state with a way to pair.
+- GET /api/devices returns pushEnabled for each device: push alerts are on and the device has a push subscription.
+
 ## 2.15.14
 
 - The app logo tile in the desktop top bar lines up with the left rail items: it has the same 36px width and sits on the same edges and centre axis, on whole pixels. The wordmark next to it stays where it was.

@@ -21,6 +21,7 @@ export type PairedDevice = {
   expiresAt: string;
   lastSeenAt: string;
   revoked: boolean;
+  pushEnabled: boolean;
 };
 
 export function formatPairingCode(code: string): string {

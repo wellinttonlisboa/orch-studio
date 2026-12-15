@@ -9,6 +9,7 @@ export function EmptyState({
   children,
   className,
   fill = false,
+  compact = false,
 }: {
   icon: DsIconName;
   title: string;
@@ -17,7 +18,28 @@ export function EmptyState({
   className?: string;
   /** Alone in a pane or page area (terminal, live, a viewer): the area is filled and the message sits in its middle. */
   fill?: boolean;
+  /** A slim row for a list inside a settings or form column: solid border, radius 10, actions on the right. */
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-3 rounded-[10px] border border-line bg-panel px-5 py-4",
+          className,
+        )}
+      >
+        <span className="grid size-10 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
+          <DsIcon name={icon} size={20} />
+        </span>
+        <div className="min-w-0 flex-1 basis-60">
+          <div className="text-[15px] font-semibold text-text">{title}</div>
+          <div className="text-[13px] leading-snug text-muted">{text}</div>
+        </div>
+        {children && <div className="flex shrink-0 flex-wrap gap-2">{children}</div>}
+      </div>
+    );
+  }
   const state = (
     <div
       className={cn(
