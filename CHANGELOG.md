@@ -4,19 +4,19 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.11
+
+- Sprints list: standard page margins; desktop shows four KPI cards in one row above a full-width burndown chart; phone and tablet (below 1024px) use the same four KPIs in a 2×2 grid, then the sprint chart panel (170px burndown), then history cards with compact status tags. Burndown legend shows actual vs ideal markers; axis labels stay at 12px and no longer scale with chart width. The current-sprint chart panel has a blue status stripe; ended sprints show a green "Ended" tag. On desktop, the history table status column is content-sized so chips match the compact tags on mobile.
+
 ## 2.16.10
 
 - Card detail: the step strip is Nova 2 — the viewed step in large type with step count, state, next-step hint and prev/next arrows, plus a segmented progress bar with labels (green done, violet glow on the current step, gray ahead). On tablet and phone, a label-free bar with an expandable step list; skipped-step notes stack below the panel at full width.
 
 ## 2.16.9
 
-<<<<<<< HEAD
 - Settings, Models: the dialog body scrolls again on desktop because section blocks no longer shrink inside the flex column (the step table was squeezed instead of scrolling); the shipped web bundle is rebuilt with this fix.
 - Settings, Models: on phone, the step table uses wider cost and first-time columns plus header padding so localized labels (for example Custo and De primeira) do not touch.
 - Settings, Models: in Fixed mode, every step row shows the model chosen in "Model for everything" (the backend already applied it at run time; the table was still showing the suggested model).
-=======
-- Sprints list: standard page margins; desktop shows four KPI cards in one row above a full-width burndown chart; phone and tablet (below 1024px) use the same four KPIs in a 2×2 grid, then the sprint chart panel (170px burndown), then history cards with compact status tags. Burndown legend shows actual vs ideal markers; axis labels stay at 12px and no longer scale with chart width. The current-sprint chart panel has a blue status stripe; ended sprints show a green “Ended” tag.
->>>>>>> 66d0fd1 (Align mobile Sprints list with recommended hero layout)
 
 ## 2.16.8
 

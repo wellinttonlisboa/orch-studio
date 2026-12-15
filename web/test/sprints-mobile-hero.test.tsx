@@ -111,7 +111,9 @@ describe("SprintsListMobileLayout hero", () => {
     expect(within(hero).getByText("Needs you")).toBeTruthy();
     expect(within(hero).getByText("Agents working")).toBeTruthy();
     expect(within(hero).getByText("AI cost")).toBeTruthy();
-    const panel = within(hero).getByRole("img", { name: /Open cards per day/i }).closest("section");
+    const panel = within(hero)
+      .getByRole("img", { name: /Open cards per day/i })
+      .closest("section");
     expect(panel?.getAttribute("style")).toMatch(/3px.*inset/);
   });
 });
