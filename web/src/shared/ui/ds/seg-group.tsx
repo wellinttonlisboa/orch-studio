@@ -19,17 +19,26 @@ export type SegGroupProps<K extends string> = {
   value: K;
   onChange: (k: K) => void;
   label: string;
+  /** Underline strip instead of the boxed control (navigation rows). */
   tabs?: boolean;
+  /** Announce the group as a tablist and the items as tabs, for a control that switches a view. */
+  tabRole?: boolean;
   scroll?: boolean;
   className?: string;
 };
 
+/**
+ * The one segmented/toggle control of the studio: views, filters, choices and tabs.
+ * 36 px high (44 px on touch), 8 px gap, border-line on bg-panel. Unselected items are transparent with a neutral
+ * label and icon, raised on hover; the selected item is the shared violet gradient.
+ */
 export function SegGroup<K extends string>({
   items,
   value,
   onChange,
   label,
   tabs,
+  tabRole,
   scroll,
   className,
 }: SegGroupProps<K>) {
@@ -39,8 +48,9 @@ export function SegGroup<K extends string>({
       value={value}
       onValueChange={(v) => v && onChange(v as K)}
       aria-label={label}
+      {...(tabRole ? { role: "tablist" } : {})}
       className={cn(
-        "inline-flex h-9 max-w-full items-center gap-2 rounded-[10px] border border-line bg-panel p-0.5 color-scheme-dark",
+        "inline-flex h-9 max-w-full items-center gap-2 rounded-[10px] border border-line bg-panel p-0.5 color-scheme-dark max-md:h-11",
         tabs && "rounded-none border-0 border-b border-line bg-transparent p-0",
         scroll && "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
@@ -54,12 +64,13 @@ export function SegGroup<K extends string>({
             value={o.k}
             aria-label={o.aria ?? o.label}
             title={o.title}
+            {...(tabRole ? { role: "tab", "aria-selected": on, "aria-checked": undefined } : {})}
             className={cn(
-              "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[7px] border-0 bg-transparent px-2.5 text-[13px] font-medium text-muted transition-colors",
-              "hover:bg-white/[0.04] hover:text-text",
+              "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[7px] border-0 bg-transparent px-2.5 text-[13px] font-medium text-muted transition-colors max-md:h-[38px]",
+              "data-[state=off]:hover:bg-raised data-[state=off]:hover:text-text",
               "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-muted",
               selectedStateOnClassName,
-              !o.label && "w-8 px-0",
+              !o.label && "w-8 px-0 max-md:w-10",
             )}
           >
             {o.bar && (

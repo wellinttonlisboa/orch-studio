@@ -116,12 +116,6 @@ export {
   gitViewerHeadClassName,
 } from "./git-panel.tsx";
 export {
-  segmentedItemClassName,
-  segmentedRootClassName,
-  sessionsAsideTabsClassName,
-  type SegmentedSize,
-} from "./segmented-control.tsx";
-export {
   updateBannerClassName,
   updateBannerGhostButtonClassName,
   updateBannerMarkClassName,

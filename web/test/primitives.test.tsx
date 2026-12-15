@@ -15,8 +15,6 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
-  Segmented,
-  SegmentedItem,
   Tabs,
   TabsContent,
   TabsList,
@@ -142,21 +140,5 @@ describe("Dialog", () => {
     await user.click(screen.getByRole("button", { name: "Abrir modal" }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Título do modal" })).toBeInTheDocument();
-  });
-});
-
-describe("Segmented", () => {
-  test("toggles selection on click", async () => {
-    const user = userEvent.setup();
-    render(
-      <Segmented type="single" defaultValue="list">
-        <SegmentedItem value="list">Lista</SegmentedItem>
-        <SegmentedItem value="grid">Grade</SegmentedItem>
-      </Segmented>,
-    );
-
-    const grid = screen.getByRole("radio", { name: "Grade" });
-    await user.click(grid);
-    expect(grid).toHaveAttribute("data-state", "on");
   });
 });

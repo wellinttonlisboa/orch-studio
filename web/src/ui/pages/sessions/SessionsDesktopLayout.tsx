@@ -1,13 +1,12 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Segmented } from "../../components/segmented.tsx";
 import type { Project } from "../../../domain/project.ts";
 import type { ChangedFile } from "../../../domain/change.ts";
 import { pendingCount, type GitStatus } from "../../../domain/git.ts";
 import type { SessionSummary } from "../../../domain/session.ts";
 import { ChatPanel, type ChatRef } from "../../components/chat.tsx";
 import { GitPanel, GitViewer } from "../../components/git.tsx";
-import { gitCountClassName } from "../../../shared/ui/ds/git-panel.tsx";
-import { sessionsAsideTabsClassName } from "../../../shared/ui/ds/segmented-control.tsx";
+import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
+import { Icon } from "../../icons.tsx";
 import { t } from "../../i18n/index.ts";
 import type { FileTree } from "../../../domain/project.ts";
 import { CodeArea, HowItWorks, ProjectFiles, SessionMeta, SessionRail } from "./sessions-parts.tsx";
@@ -94,19 +93,19 @@ export function SessionsDesktopLayout({
             className="flex w-[290px] shrink-0 flex-col overflow-auto border-r border-line p-2 pb-8 text-[13px]"
             aria-label={t("ui.files.and.git")}
           >
-            <Segmented
-              tabs
-              className={sessionsAsideTabsClassName()}
+            <SegGroup
+              tabRole
+              className="mb-2 flex w-full [&_button]:flex-1"
               label={t("ui.files.and.git")}
               value={side}
               onChange={setSide}
-              options={[
-                { value: "files", icon: "nav-files", label: t("ui.files") },
+              items={[
+                { k: "files", icon: <Icon name="nav-files" size={13} />, label: t("ui.files") },
                 {
-                  value: "git",
-                  icon: "branch",
+                  k: "git",
+                  icon: <Icon name="branch" size={13} />,
                   label: t("ui.git"),
-                  after: changed > 0 ? <span className={gitCountClassName()}>{changed}</span> : null,
+                  count: changed > 0 ? changed : undefined,
                 },
               ]}
             />

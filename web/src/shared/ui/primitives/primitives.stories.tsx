@@ -1,5 +1,4 @@
 import type { Story } from "@ladle/react";
-import { useState } from "react";
 import { t } from "../../../ui/i18n/index.ts";
 import {
   Avatar,
@@ -23,8 +22,6 @@ import {
   MenuLabel,
   MenuSeparator,
   MenuTrigger,
-  Segmented,
-  SegmentedItem,
   Select,
   SelectContent,
   SelectItem,
@@ -207,17 +204,3 @@ export const TabsDefault: Story = () => (
     <TabsContent value="tab3">Conteúdo de git.</TabsContent>
   </Tabs>
 );
-
-export const SegmentedDefault: Story = () => {
-  const [value, setValue] = useState("list");
-  return (
-    <Segmented type="single" value={value} onValueChange={(v) => v && setValue(v)}>
-      <SegmentedItem value="list" aria-label="ui.list">
-        Lista
-      </SegmentedItem>
-      <SegmentedItem value="grid" aria-label="ui.grid">
-        Grade
-      </SegmentedItem>
-    </Segmented>
-  );
-};

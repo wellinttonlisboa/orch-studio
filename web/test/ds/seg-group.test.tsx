@@ -67,4 +67,41 @@ describe("SegGroup", () => {
     }
     expect(screen.getByRole("radio", { name: "Dark" })).toHaveAttribute("data-state", "on");
   });
+
+  test("unselected items are neutral and raise on hover, the control is 36 px (44 px on touch) with 8 px gap", () => {
+    render(<Demo />);
+    const group = screen.getByRole("radiogroup", { name: "Demo" });
+    for (const cls of ["h-9", "max-md:h-11", "gap-2", "rounded-[10px]", "border-line", "bg-panel"]) {
+      expect(group).toHaveClass(cls);
+    }
+    const b = screen.getByRole("radio", { name: "B" });
+    expect(b).toHaveClass(
+      "text-muted",
+      "bg-transparent",
+      "data-[state=off]:hover:bg-raised",
+      "data-[state=off]:hover:text-text",
+    );
+    expect(b).toHaveClass("h-7", "max-md:h-[38px]");
+  });
+
+  test("tab mode announces a tablist with tabs and switches on click", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <SegGroup<"a" | "b">
+        label="View"
+        tabRole
+        value="a"
+        onChange={onChange}
+        items={[
+          { k: "a", label: "A", count: 2 },
+          { k: "b", label: "B" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("tablist", { name: "View" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "A" })).toHaveAttribute("aria-selected", "true");
+    await user.click(screen.getByRole("tab", { name: "B" }));
+    expect(onChange).toHaveBeenCalledWith("b");
+  });
 });

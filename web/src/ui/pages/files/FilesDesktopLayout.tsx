@@ -1,5 +1,5 @@
 import { SearchInput } from "../../components/search-input.tsx";
-import { Segmented } from "../../components/segmented.tsx";
+import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { languageOf, type FileContent, type FileTree, type Project, type TreeNode } from "../../../domain/project.ts";
 import { Empty, Markdown } from "../../components/common.tsx";
 import { Icon } from "../../icons.tsx";
@@ -10,7 +10,6 @@ import { pendingCount, type GitStatus } from "../../../domain/git.ts";
 import { t } from "../../i18n/index.ts";
 import { FilesTreeNode } from "./files-tree.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Count } from "../../../shared/ui/ds/count.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { selectClassName } from "../../../shared/ui/ds/choice.tsx";
 import { codeLineClassName, codeLineGutterClassName, codeViewerClassName } from "../../../shared/ui/ds/code-viewer.tsx";
@@ -70,21 +69,21 @@ export function FilesDesktopLayout({
         aria-label={t("ui.files")}
       >
         <div className="flex min-h-[52px] items-center gap-2 border-b border-line px-3 pb-2">
-          <Segmented
-            tabs
-            className="mb-0 min-w-0 flex-1"
+          <SegGroup<"files" | "git">
+            tabRole
+            className="mb-0 min-w-0 flex-1 [&_button]:flex-1"
             label={t("ui.files.and.git")}
             value={git ? "git" : "files"}
             onChange={(v) =>
               navigate(v === "git" ? href.git(project.id) : href.files(project.id, path ?? undefined), true)
             }
-            options={[
-              { value: "files", icon: "nav-files", label: t("ui.files") },
+            items={[
+              { k: "files", icon: <Icon name="nav-files" size={13} />, label: t("ui.files") },
               {
-                value: "git",
-                icon: "branch",
+                k: "git",
+                icon: <Icon name="branch" size={13} />,
                 label: t("ui.git"),
-                after: pending > 0 ? <Count n={pending} tone="agent" className="ml-1 text-xs" /> : null,
+                count: pending > 0 ? pending : undefined,
               },
             ]}
           />
@@ -154,15 +153,14 @@ export function FilesDesktopLayout({
               )}
               <span className="flex-1" />
               {file.path.endsWith(".md") && (
-                <Segmented
-                  tabs
-                  size="sm"
+                <SegGroup<"read" | "code">
+                  tabRole
                   label={t("ui.how.to.show")}
                   value={preview ? "read" : "code"}
                   onChange={(v) => setPreview(v === "read")}
-                  options={[
-                    { value: "read", icon: "read", label: t("ui.reading") },
-                    { value: "code", icon: "code", label: t("ui.code") },
+                  items={[
+                    { k: "read", icon: <Icon name="read" size={13} />, label: t("ui.reading") },
+                    { k: "code", icon: <Icon name="code" size={13} />, label: t("ui.code") },
                   ]}
                 />
               )}

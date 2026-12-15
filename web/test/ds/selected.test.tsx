@@ -11,11 +11,8 @@ import {
   selectedStateOnClassName,
   selectedWithChildrenClassName,
 } from "../../src/shared/ui/ds/selected.ts";
-import { segmentedItemClassName } from "../../src/shared/ui/ds/segmented-control.tsx";
-import { Segmented, SegmentedItem } from "../../src/shared/ui/primitives/segmented.tsx";
 import { SwipeTabs } from "../../src/shared/ui/primitives/swipe-tabs.tsx";
 import { Tabs, TabsList, TabsTrigger } from "../../src/shared/ui/primitives/tabs.tsx";
-import { Segmented as StudioSegmented } from "../../src/ui/components/segmented.tsx";
 
 afterEach(() => cleanup());
 
@@ -55,25 +52,25 @@ describe("the shared selected state", () => {
 });
 
 describe("shared components use the selected state", () => {
-  it("Segmented marks only the selected option", () => {
+  it("SegGroup in tab mode marks only the selected tab", () => {
     render(
-      <StudioSegmented
+      <SegGroup<"a" | "b">
         label="View"
-        tabs
+        tabRole
         value="a"
         onChange={() => undefined}
-        options={[
-          { value: "a", label: "Terminals" },
-          { value: "b", label: "Journal" },
+        items={[
+          { k: "a", label: "Terminals" },
+          { k: "b", label: "Journal" },
         ]}
       />,
     );
     const [a, b] = screen.getAllByRole("tab");
-    expect(a.className).toContain("from-[#6c57ff]");
-    expect(a.className).toContain("text-white");
-    expect(a.className).not.toMatch(OLD_ACTIVE);
-    expect(b.className).not.toContain("from-[#6c57ff]");
-    expect(segmentedItemClassName(true)).toContain("to-[#4e61ff]");
+    expect(a).toHaveAttribute("aria-selected", "true");
+    expect(b).toHaveAttribute("aria-selected", "false");
+    expect(a.className).toContain("data-[state=on]:from-[#6c57ff]");
+    expect(a.className).toContain("data-[state=on]:text-white");
+    expect(a.className).not.toContain("data-[state=on]:bg-raised");
   });
 
   it("SegGroup marks the on item", () => {
@@ -93,18 +90,6 @@ describe("shared components use the selected state", () => {
     expect(a.className).toContain("data-[state=on]:text-white");
     expect(a.className).not.toContain("data-[state=on]:bg-raised");
     expect(b).toHaveAttribute("data-state", "off");
-  });
-
-  it("the primitive Segmented marks the on item", () => {
-    render(
-      <Segmented type="single" value="a">
-        <SegmentedItem value="a">A</SegmentedItem>
-        <SegmentedItem value="b">B</SegmentedItem>
-      </Segmented>,
-    );
-    const a = screen.getByRole("radio", { name: "A" });
-    expect(a.className).toContain("data-[state=on]:from-[#6c57ff]");
-    expect(a.className).not.toContain("data-[state=on]:bg-raised");
   });
 
   it("Tabs and SwipeTabs mark the active tab", () => {

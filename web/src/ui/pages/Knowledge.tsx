@@ -1,7 +1,7 @@
 // What the project knows beyond a card: ADRs (docs/adr/), rules and memories (.claude/rules/), which Claude Code
 // loads in every session. A developer writes or accepts; the knowledge skill only proposes.
 import { t } from "../i18n/index.ts";
-import { Segmented } from "../components/segmented.tsx";
+import { SegGroup } from "../../shared/ui/ds/seg-group.tsx";
 import { useEffect, useState } from "react";
 import type { Project } from "../../domain/project.ts";
 import type { KnowledgeKind } from "../../domain/knowledge.ts";
@@ -131,15 +131,15 @@ function NewEntryDialog({ pid, kind, onClose }: { pid: string; kind: KnowledgeKi
 
 function TypeSwitch({ type, onType }: { type: KnowledgeKind; onType: (t: KnowledgeKind) => void }) {
   return (
-    <Segmented
-      tabs
+    <SegGroup<KnowledgeKind>
+      tabRole
       label={t("ui.type")}
-      style={{ alignSelf: "flex-start" }}
+      className="self-start"
       value={type}
       onChange={onType}
-      options={TABS.map((tab) => ({
-        value: tab.key,
-        icon: tab.icon,
+      items={TABS.map((tab) => ({
+        k: tab.key,
+        icon: <Icon name={tab.icon} size={13} />,
         label: t(tab.key === "adr" ? "ADR" : tab.key === "rule" ? "ui.rule" : "ui.memory"),
       }))}
     />
