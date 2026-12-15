@@ -21,6 +21,7 @@ from .device_auth import COOKIE_NAME, SESSION_SECONDS
 from .request_context import request_scope
 from .schemas_api import (
     AttentionResponse,
+    CardListOut,
     CommandPaletteResponse,
     DeviceRevokeBody,
     DevicesListOut,
@@ -211,6 +212,43 @@ def create_app(studio: Studio) -> FastAPI:
             lambda: dispatch_post(studio, f"/api/projects/{pid}/relocate", body.model_dump(), request_lang(studio)),
         )
         return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/projects/{pid}/cards",
+        response_model=CardListOut,
+        tags=["cards"],
+        summary="One page of the cards of a project, filtered, searched, sorted and counted",
+    )
+    async def api_cards(
+        pid: str,
+        request: Request,
+        q: Annotated[str, Query(description="Text in the card id or title")] = "",
+        status: Annotated[str, Query(description="Comma separated: you, bad, agent, ok, idle")] = "",
+        type: Annotated[str, Query(description="Comma separated: feature, bug, hotfix")] = "",
+        owner: Annotated[str, Query(description="Comma separated e-mails of the people who created the cards")] = "",
+        scope: Annotated[str, Query(description="mine (created by the current developer) or all")] = "all",
+        group: Annotated[str, Query(description="Grouping of the board columns: state or type")] = "state",
+        column: Annotated[str, Query(description="Only the cards of this column of the grouping")] = "",
+        sort: Annotated[str, Query(description="id, title, updated or cost")] = "id",
+        order: Annotated[str, Query(description="asc or desc")] = "asc",
+        page: Annotated[str, Query(description="1-based page number")] = "1",
+        pageSize: Annotated[str, Query(description="Cards per page, 1 to 200")] = "30",
+    ):
+        params = {
+            "q": q,
+            "status": status,
+            "type": type,
+            "owner": owner,
+            "scope": scope,
+            "group": group,
+            "column": column,
+            "sort": sort,
+            "order": order,
+            "page": page,
+            "pageSize": pageSize,
+        }
+        status_code, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/cards", params))
+        return JSONResponse(content=data, status_code=status_code)
 
     @app.get("/api/projects/{pid}/cards/{card}/live", response_model=LiveFeedOut, tags=["cards"])
     async def api_card_live(pid: str, card: str, request: Request):

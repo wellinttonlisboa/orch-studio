@@ -1,37 +1,30 @@
 import { useEffect, useState, type ReactNode, type RefObject } from "react";
-import type { CardSummary, CardType } from "../../../domain/card.ts";
+import type { CardType } from "../../../domain/card.ts";
 import type { KanbanColumnDef, KanbanOwnerFilter, KanbanSituationFilter } from "../../../domain/kanban.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
+import { ClearFiltersButton } from "../../../shared/ui/ds/clear-filters-button.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
 import type { Person } from "../../../shared/ui/ds/people-combo.tsx";
 import { LegendButton } from "../../../shared/ui/ds/legend-button.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
+import { StatusFilter } from "../../../shared/ui/ds/status-filter.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { SwipeTabs, type SwipeTabTone } from "../../../shared/ui/primitives/swipe-tabs.tsx";
-import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useViewportTier } from "../../shell/viewport.ts";
 import { t, type I18nKey } from "../../i18n/index.ts";
 import { KANBAN_LEGEND } from "./constants.ts";
-import { KanbanCard } from "./KanbanCard.tsx";
+import {
+  KANBAN_COLUMN_ICON,
+  KanbanColumnCards,
+  kanbanColumnLabel,
+  type KanbanFilterParams,
+} from "./KanbanColumnCards.tsx";
+import type { CardListState } from "./use-card-list.ts";
 
 type KanbanView = "quadro" | "lista";
 type KanbanGroup = "estado" | "tipo";
-
-export function kanbanColumnLabel(title: string): string {
-  return title.startsWith("ui.") ? t(title as I18nKey) : title;
-}
-
-const COL_ICON: Record<string, DsIconName> = {
-  bot: "bot",
-  hand: "hand",
-  play: "play",
-  target: "target",
-  check: "check",
-  sparkle: "sparkle",
-  bug: "bug",
-  zap: "bolt",
-};
 
 const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, I18nKey> = {
   you: "ui.needs.you",
@@ -41,13 +34,7 @@ const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, I18nKey> =
   idle: "ui.idle",
 };
 
-const SITUATION_BAR: Record<Exclude<KanbanSituationFilter, "all">, string> = {
-  you: "bg-you",
-  bad: "bg-bad",
-  agent: "bg-agent",
-  ok: "bg-ok",
-  idle: "bg-faint",
-};
+const STATUS_ORDER = ["you", "bad", "agent", "ok", "idle"] as const;
 
 function columnSwipeTone(key: string): SwipeTabTone | undefined {
   if (key === "you") return "you";
@@ -56,59 +43,22 @@ function columnSwipeTone(key: string): SwipeTabTone | undefined {
   return "idle";
 }
 
-function KanbanColumnBody({
-  pid,
-  col,
-  cards,
-  created,
-  developerName,
-}: {
-  pid: string;
-  col: KanbanColumnDef;
-  cards: CardSummary[];
-  created: string | null;
-  developerName: (email: string) => string;
-}) {
-  if (cards.length === 0) {
-    return (
-      <div className="kanban-mobile-col-empty">
-        <span className="kanban-mobile-col-empty-icon" aria-hidden>
-          <DsIcon name={COL_ICON[col.icon] ?? "card"} size={20} />
-        </span>
-        <span className="text-[13px] text-muted">{kanbanColumnLabel(col.empty)}</span>
-      </div>
-    );
-  }
-  return (
-    <div className="kanban-mobile-cards" data-testid="kanban-mobile-cards">
-      {cards.map((c) => (
-        <KanbanCard
-          key={c.id}
-          pid={pid}
-          card={c}
-          fresh={c.id === created}
-          ownerLabel={developerName(c.facts.createdBy)}
-        />
-      ))}
-    </div>
-  );
-}
-
 export type KanbanMobileLayoutProps = {
   pid: string;
   loading: boolean;
   columns: KanbanColumnDef[];
   group: KanbanGroup;
   pickGroup: (g: KanbanGroup) => void;
-  columnCards: (key: string) => CardSummary[];
+  /** The page filters, sent to the API by every column. */
+  filters: KanbanFilterParams;
+  /** The list the API answered for the page filters: the totals and the count of every filter. */
+  list: CardListState;
   created: string | null;
   developerName: (email: string) => string;
   ownerScope: KanbanOwnerFilter;
   pickOwner: (k: KanbanOwnerFilter) => void;
-  ownerCounts: { mine: number; all: number };
   situation: KanbanSituationFilter;
   setSituation: (s: KanbanSituationFilter) => void;
-  counts: Record<KanbanSituationFilter, number>;
   query: string;
   setQuery: (q: string) => void;
   typeFilter: "all" | CardType;
@@ -129,7 +79,8 @@ export type KanbanMobileLayoutProps = {
   pickView: (v: KanbanView) => void;
   noMine: boolean;
   pickOwnerAll: () => void;
-  filteredCount: number;
+  filterCount: number;
+  clearFilters: () => void;
   boardCount: number;
   listPanel?: ReactNode;
 };
@@ -199,39 +150,21 @@ function FiltersSheet({
             },
           }}
         />
-        <SegGroup
-          label={t("ui.group.by")}
-          value={props.group}
-          onChange={props.pickGroup}
-          items={[
-            { k: "estado", label: t("ui.by.status") },
-            { k: "tipo", label: t("ui.by.type") },
-          ]}
-        />
-        <SegGroup
-          scroll
-          label={t("ui.filter.by.status")}
-          value={props.situation}
-          onChange={props.setSituation}
-          items={[
-            { k: "all", label: t("ui.all"), count: props.counts.all },
-            ...(["you", "bad", "agent", "ok", "idle"] as const).map((k) => ({
-              k,
-              label: t(SITUATION_LABELS[k]),
-              count: props.counts[k],
-              bar: SITUATION_BAR[k],
-            })),
-          ]}
-        />
-        <LegendButton items={KANBAN_LEGEND} title={t("ui.color.legend")} foot={t("ui.hover.a.card.s.lane.to")} />
-        <SegGroup
-          label={t("ui.view.2")}
-          value={props.view}
-          onChange={props.pickView}
-          items={[
-            { k: "quadro", icon: <DsIcon name="grid" size={16} />, aria: t("ui.board") },
-            { k: "lista", icon: <DsIcon name="list" size={16} />, aria: t("ui.list") },
-          ]}
+        {props.view === "quadro" && (
+          <SegGroup
+            label={t("ui.group.by")}
+            value={props.group}
+            onChange={props.pickGroup}
+            items={[
+              { k: "estado", label: t("ui.by.status") },
+              { k: "tipo", label: t("ui.by.type") },
+            ]}
+          />
+        )}
+        <ClearFiltersButton
+          className="mobile-touch w-full justify-center"
+          count={props.filterCount}
+          onClear={props.clearFilters}
         />
       </div>
     </Sheet>
@@ -253,6 +186,9 @@ export function KanbanMobileLayout(props: KanbanMobileLayoutProps) {
     (props.typeFilter !== "all" ? 1 : 0) +
     (props.owners.length ? 1 : 0) +
     (props.situation !== "all" ? 1 : 0);
+  const counts = props.list.counts;
+  const statusCounts = counts?.status ?? { all: 0, you: 0, bad: 0, agent: 0, ok: 0, idle: 0 };
+  const columnCount = (key: string) => counts?.columns[key] ?? 0;
 
   if (props.loading) {
     return (
@@ -268,7 +204,7 @@ export function KanbanMobileLayout(props: KanbanMobileLayoutProps) {
     return (
       <div className="kanban-mobile" data-testid="kanban-mobile">
         <EmptyState icon="user" title={t("ui.no.cards.assigned.to.you")} text={t("ui.you.have.not.created.any.cards")}>
-          <Button variant="ghost" size={36} className="mobile-touch" onClick={props.pickOwnerAll}>
+          <Button variant="neutral" size={36} className="mobile-touch" onClick={props.pickOwnerAll}>
             {t("ui.view.all.cards")}
           </Button>
         </EmptyState>
@@ -277,22 +213,35 @@ export function KanbanMobileLayout(props: KanbanMobileLayoutProps) {
   }
 
   const panelFor = (col: KanbanColumnDef) => (
-    <KanbanColumnBody
+    <KanbanColumnCards
       pid={props.pid}
       col={col}
-      cards={props.columnCards(String(col.key))}
+      filters={props.filters}
       created={props.created}
       developerName={props.developerName}
+      mobile
     />
   );
 
   return (
     <div className="kanban-mobile flex flex-col gap-3" data-testid="kanban-mobile">
       <div className="flex flex-wrap items-center gap-2">
-        <b className="text-[15px] font-semibold text-text">{t("ui.cards")}</b>
+        <h3 className="m-0 text-[15px] font-semibold text-text">{t("ui.cards")}</h3>
         <span className="text-[13px] text-faint tabular-nums">
-          {props.filteredCount === props.boardCount ? props.boardCount : `${props.filteredCount} / ${props.boardCount}`}
+          {props.filterCount > 0 || props.ownerScope === "mine"
+            ? t("ui.of", { done: props.list.total, total: props.boardCount })
+            : props.boardCount}
         </span>
+        <span className="ml-auto" />
+        <SegGroup
+          label={t("ui.view.2")}
+          value={props.view}
+          onChange={props.pickView}
+          items={[
+            { k: "quadro", icon: <DsIcon name="grid" size={16} />, aria: t("ui.board") },
+            { k: "lista", icon: <DsIcon name="list" size={16} />, aria: t("ui.list") },
+          ]}
+        />
       </div>
 
       <SegGroup
@@ -304,9 +253,10 @@ export function KanbanMobileLayout(props: KanbanMobileLayoutProps) {
             k: "mine",
             label: t("ui.my.cards"),
             icon: <DsIcon name="user" size={16} />,
-            count: props.ownerCounts.mine,
+            count: counts?.scope.mine ?? 0,
+            tone: "status",
           },
-          { k: "all", label: t("ui.all"), count: props.ownerCounts.all },
+          { k: "all", label: t("ui.all"), count: counts?.scope.all ?? 0, tone: "status" },
         ]}
       />
 
@@ -320,6 +270,19 @@ export function KanbanMobileLayout(props: KanbanMobileLayoutProps) {
         {activeFilters > 0 ? t("ui.filters.active", { n: activeFilters }) : t("ui.filters")}
       </Button>
 
+      <div className="flex items-center gap-2">
+        <StatusFilter
+          label={t("ui.filter.by.status")}
+          value={props.situation}
+          onChange={props.setSituation}
+          items={[
+            { k: "all", label: t("ui.all"), count: statusCounts.all },
+            ...STATUS_ORDER.map((k) => ({ k, label: t(SITUATION_LABELS[k]), count: statusCounts[k] })),
+          ]}
+        />
+        <LegendButton items={KANBAN_LEGEND} title={t("ui.color.legend")} foot={t("ui.hover.a.card.s.lane.to")} />
+      </div>
+
       {props.view === "lista" && props.listPanel ? (
         props.listPanel
       ) : tier === "phone" ? (
@@ -332,7 +295,7 @@ export function KanbanMobileLayout(props: KanbanMobileLayoutProps) {
           items={props.columns.map((col) => ({
             key: String(col.key),
             label: kanbanColumnLabel(col.title),
-            count: props.columnCards(String(col.key)).length,
+            count: columnCount(String(col.key)),
             tone: columnSwipeTone(String(col.key)),
             panel: panelFor(col),
           }))}
@@ -347,10 +310,10 @@ export function KanbanMobileLayout(props: KanbanMobileLayoutProps) {
             >
               <header className="kanban-mobile-tablet-head">
                 <span className="text-agent" style={{ color: col.color }}>
-                  <DsIcon name={COL_ICON[col.icon] ?? "card"} size={16} />
+                  <DsIcon name={KANBAN_COLUMN_ICON[col.icon] ?? "card"} size={16} />
                 </span>
                 <span className="text-[13px] font-semibold text-text">{kanbanColumnLabel(col.title)}</span>
-                <span className="kanban-col-count">{props.columnCards(String(col.key)).length}</span>
+                <span className="kanban-col-count">{columnCount(String(col.key))}</span>
               </header>
               {panelFor(col)}
             </section>

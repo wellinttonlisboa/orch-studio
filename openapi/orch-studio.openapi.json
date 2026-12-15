@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.16.6"
+    "version": "2.16.7"
   },
   "paths": {
     "/api/session": {
@@ -511,6 +511,180 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/cards": {
+      "get": {
+        "tags": [
+          "cards"
+        ],
+        "summary": "One page of the cards of a project, filtered, searched, sorted and counted",
+        "operationId": "api_cards_api_projects__pid__cards_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Text in the card id or title",
+              "default": "",
+              "title": "Q"
+            },
+            "description": "Text in the card id or title"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Comma separated: you, bad, agent, ok, idle",
+              "default": "",
+              "title": "Status"
+            },
+            "description": "Comma separated: you, bad, agent, ok, idle"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Comma separated: feature, bug, hotfix",
+              "default": "",
+              "title": "Type"
+            },
+            "description": "Comma separated: feature, bug, hotfix"
+          },
+          {
+            "name": "owner",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Comma separated e-mails of the people who created the cards",
+              "default": "",
+              "title": "Owner"
+            },
+            "description": "Comma separated e-mails of the people who created the cards"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "mine (created by the current developer) or all",
+              "default": "all",
+              "title": "Scope"
+            },
+            "description": "mine (created by the current developer) or all"
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Grouping of the board columns: state or type",
+              "default": "state",
+              "title": "Group"
+            },
+            "description": "Grouping of the board columns: state or type"
+          },
+          {
+            "name": "column",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Only the cards of this column of the grouping",
+              "default": "",
+              "title": "Column"
+            },
+            "description": "Only the cards of this column of the grouping"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "id, title, updated or cost",
+              "default": "id",
+              "title": "Sort"
+            },
+            "description": "id, title, updated or cost"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "asc or desc",
+              "default": "asc",
+              "title": "Order"
+            },
+            "description": "asc or desc"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "1-based page number",
+              "default": "1",
+              "title": "Page"
+            },
+            "description": "1-based page number"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Cards per page, 1 to 200",
+              "default": "30",
+              "title": "Pagesize"
+            },
+            "description": "Cards per page, 1 to 200"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardListOut"
+                }
               }
             }
           },
@@ -1183,6 +1357,149 @@
           "total"
         ],
         "title": "AttentionResponse"
+      },
+      "CardListCounts": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CardListStatusCounts"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/CardListScopeCounts"
+          },
+          "columns": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Columns",
+            "description": "Cards per column of the chosen grouping (state or type)"
+          },
+          "peers": {
+            "$ref": "#/components/schemas/CardListPeerCounts",
+            "description": "Cards of other developers that need a decision or have an error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "scope",
+          "columns",
+          "peers"
+        ],
+        "title": "CardListCounts",
+        "description": "What each filter would show: status and scope ignore their own filter, columns ignore the column."
+      },
+      "CardListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Cards that pass every filter, across all pages"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "pageSize": {
+            "type": "integer",
+            "title": "Pagesize"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CardListCounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize",
+          "counts"
+        ],
+        "title": "CardListOut",
+        "description": "One page of the cards of a project (GET /api/projects/{pid}/cards)."
+      },
+      "CardListPeerCounts": {
+        "properties": {
+          "you": {
+            "type": "integer",
+            "title": "You"
+          },
+          "bad": {
+            "type": "integer",
+            "title": "Bad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "you",
+          "bad"
+        ],
+        "title": "CardListPeerCounts"
+      },
+      "CardListScopeCounts": {
+        "properties": {
+          "mine": {
+            "type": "integer",
+            "title": "Mine"
+          },
+          "all": {
+            "type": "integer",
+            "title": "All"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mine",
+          "all"
+        ],
+        "title": "CardListScopeCounts"
+      },
+      "CardListStatusCounts": {
+        "properties": {
+          "all": {
+            "type": "integer",
+            "title": "All"
+          },
+          "you": {
+            "type": "integer",
+            "title": "You"
+          },
+          "bad": {
+            "type": "integer",
+            "title": "Bad"
+          },
+          "agent": {
+            "type": "integer",
+            "title": "Agent"
+          },
+          "ok": {
+            "type": "integer",
+            "title": "Ok"
+          },
+          "idle": {
+            "type": "integer",
+            "title": "Idle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "all",
+          "you",
+          "bad",
+          "agent",
+          "ok",
+          "idle"
+        ],
+        "title": "CardListStatusCounts"
       },
       "CommandPaletteItem": {
         "properties": {

@@ -20,6 +20,7 @@ import { okPushSchema, pushPreferencesSchema, vapidPublicSchema } from "./push-s
 import type { KnowledgeAction } from "../domain/knowledge.ts";
 import { journalOptionsSearch, journalSearch, type JournalQuery } from "../domain/terminal.ts";
 import type { NotificationFilter, NotificationGroup } from "../domain/notifications.ts";
+import type { CardListParams } from "../domain/kanban.ts";
 
 const DEVICE_PAIRED_KEY = "orch-device-paired";
 
@@ -251,7 +252,23 @@ export class HttpStudioApi implements StudioApi {
   }
 
   board(pid: string) {
-    return this.request("GET", `${this.p(pid)}/cards`, schema.cardSummary.array());
+    return this.request("GET", `${this.p(pid)}/board`, schema.cardSummary.array());
+  }
+  cardList(pid: string, params: CardListParams) {
+    const query = new URLSearchParams({
+      q: params.q,
+      status: params.status.join(","),
+      type: params.types.join(","),
+      owner: params.owners.join(","),
+      scope: params.scope,
+      group: params.group,
+      sort: params.sort ?? "id",
+      order: params.order ?? "asc",
+      page: String(params.page),
+      pageSize: String(params.pageSize),
+    });
+    if (params.column) query.set("column", params.column);
+    return this.request("GET", `${this.p(pid)}/cards?${query}`, schema.cardListPage);
   }
   card(pid: string, card: string) {
     return this.request("GET", `${this.p(pid)}/cards/${encodeURIComponent(card)}`, schema.cardDetail);

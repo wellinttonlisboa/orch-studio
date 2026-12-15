@@ -315,6 +315,7 @@ export { ProgressBar } from "./progress-bar.tsx";
 export { KpiCard } from "./kpi-card.tsx";
 export { PageHead } from "./page-head.tsx";
 export { ListToolbar } from "./list-toolbar.tsx";
+export { StatusFilter, type StatusFilterItem, type StatusFilterKind } from "./status-filter.tsx";
 export { ListSummaryRow } from "./list-summary-row.tsx";
 export { ViewMenu, type ViewMenuItem } from "./view-menu.tsx";
 export { Panel } from "./panel.tsx";

@@ -15,61 +15,39 @@ export function kanbanKind(card: CardSummary): KanbanKind {
   return "idle";
 }
 
-export function kanbanMatchesSituation(card: CardSummary, filter: KanbanSituationFilter): boolean {
-  if (filter === "all") return true;
-  return kanbanKind(card) === filter;
-}
-
-export function kanbanMatchesType(card: CardSummary, type: "all" | CardType): boolean {
-  if (type === "all") return true;
-  return card.type === type;
-}
-
-export function kanbanMatchesQuery(card: CardSummary, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  return `${card.id} ${card.title}`.toLowerCase().includes(q);
-}
-
-export function kanbanMatchesOwners(card: CardSummary, owners: string[]): boolean {
-  if (!owners.length) return true;
-  const by = card.facts.createdBy.toLowerCase();
-  return owners.some((o) => o.toLowerCase() === by);
-}
-
 export function kanbanIsMine(card: CardSummary, profileEmail: string): boolean {
   const mine = profileEmail.trim().toLowerCase();
   if (!mine) return false;
   return card.facts.createdBy.trim().toLowerCase() === mine;
 }
 
-export function filterKanbanCards(
-  cards: CardSummary[],
-  opts: {
-    query: string;
-    type: "all" | CardType;
-    owners: string[];
-    ownerScope: KanbanOwnerFilter;
-    profileEmail: string;
-    situation: KanbanSituationFilter;
-  },
-): CardSummary[] {
-  let out = cards.filter(
-    (c) => kanbanMatchesQuery(c, opts.query) && kanbanMatchesType(c, opts.type) && kanbanMatchesOwners(c, opts.owners),
-  );
-  if (opts.ownerScope === "mine") {
-    out = out.filter((c) => kanbanIsMine(c, opts.profileEmail));
-  }
-  if (opts.situation !== "all") {
-    out = out.filter((c) => kanbanMatchesSituation(c, opts.situation));
-  }
-  return out;
+/** The query of the cards list: the API filters, searches, sorts, pages and counts (GET /projects/{pid}/cards). */
+export interface CardListParams {
+  q: string;
+  status: KanbanKind[];
+  types: CardType[];
+  owners: string[];
+  scope: KanbanOwnerFilter;
+  group: "state" | "type";
+  column?: string;
+  sort?: "id" | "title" | "updated" | "cost";
+  order?: "asc" | "desc";
+  page: number;
+  pageSize: number;
 }
 
-export function kanbanSituationCounts(cards: CardSummary[]): Record<KanbanSituationFilter, number> {
-  const base = { all: cards.length, you: 0, bad: 0, agent: 0, ok: 0, idle: 0 };
-  for (const c of cards) base[kanbanKind(c)] += 1;
-  return base;
+/** One page of the list, with the total and what each filter would show. */
+export interface CardListPage {
+  items: CardSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
+  counts: {
+    status: Record<KanbanSituationFilter, number>;
+    scope: { mine: number; all: number };
+    columns: Record<string, number>;
+    peers: { you: number; bad: number };
+  };
 }
 
 export interface KanbanColumnDef {

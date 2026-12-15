@@ -173,6 +173,35 @@ const LocateCandidate = z
   .passthrough();
 const LocateResponse = z.object({ candidates: z.array(LocateCandidate) }).passthrough();
 const RelocateBody = z.object({ path: z.string() }).passthrough();
+const CardListStatusCounts = z
+  .object({
+    all: z.number().int(),
+    you: z.number().int(),
+    bad: z.number().int(),
+    agent: z.number().int(),
+    ok: z.number().int(),
+    idle: z.number().int(),
+  })
+  .passthrough();
+const CardListScopeCounts = z.object({ mine: z.number().int(), all: z.number().int() }).passthrough();
+const CardListPeerCounts = z.object({ you: z.number().int(), bad: z.number().int() }).passthrough();
+const CardListCounts = z
+  .object({
+    status: CardListStatusCounts,
+    scope: CardListScopeCounts,
+    columns: z.record(z.number().int()),
+    peers: CardListPeerCounts,
+  })
+  .passthrough();
+const CardListOut = z
+  .object({
+    items: z.array(z.object({}).partial().passthrough()),
+    total: z.number().int(),
+    page: z.number().int(),
+    pageSize: z.number().int(),
+    counts: CardListCounts,
+  })
+  .passthrough();
 const LiveFeedOut = z
   .object({
     running: z.boolean().default(false),
@@ -280,6 +309,11 @@ export const schemas = {
   LocateCandidate,
   LocateResponse,
   RelocateBody,
+  CardListStatusCounts,
+  CardListScopeCounts,
+  CardListPeerCounts,
+  CardListCounts,
+  CardListOut,
   LiveFeedOut,
   PairingStartBody,
   PairingQrOut,
@@ -508,6 +542,82 @@ const endpoints = makeApi([
       },
     ],
     response: PairingStartOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/cards",
+    alias: "api_cards_api_projects__pid__cards_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+      {
+        name: "q",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "status",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "type",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "owner",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "scope",
+        type: "Query",
+        schema: z.string().optional().default("all"),
+      },
+      {
+        name: "group",
+        type: "Query",
+        schema: z.string().optional().default("state"),
+      },
+      {
+        name: "column",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "sort",
+        type: "Query",
+        schema: z.string().optional().default("id"),
+      },
+      {
+        name: "order",
+        type: "Query",
+        schema: z.string().optional().default("asc"),
+      },
+      {
+        name: "page",
+        type: "Query",
+        schema: z.string().optional().default("1"),
+      },
+      {
+        name: "pageSize",
+        type: "Query",
+        schema: z.string().optional().default("30"),
+      },
+    ],
+    response: CardListOut,
     errors: [
       {
         status: 422,

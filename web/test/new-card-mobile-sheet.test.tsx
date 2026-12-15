@@ -41,7 +41,7 @@ const sprints = {
 
 const server = setupServer(
   http.get("http://test/api/projects/demo/sprints", () => HttpResponse.json(sprints)),
-  http.get("http://test/api/projects/demo/cards", () => HttpResponse.json([])),
+  http.get("http://test/api/projects/demo/board", () => HttpResponse.json([])),
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));

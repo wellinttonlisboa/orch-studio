@@ -228,7 +228,7 @@ let reviewDelay = 0;
 
 const server = setupServer(
   http.get("/api/profile", () => HttpResponse.json(profile)),
-  http.get("/api/projects/demo/cards", () => HttpResponse.json(board)),
+  http.get("/api/projects/demo/board", () => HttpResponse.json(board)),
   http.get("/api/projects/demo/cards/33/review", async () => {
     if (reviewDelay) await new Promise((r) => setTimeout(r, reviewDelay));
     return reviewStatus === 200

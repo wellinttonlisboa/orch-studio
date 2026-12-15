@@ -2146,6 +2146,7 @@ export const catalogEs = {
   "ui.show.details": "Mostrar detalles",
   "ui.show.every.terminal": "Mostrar todos los terminales",
   "ui.show.less": "Mostrar menos",
+  "ui.show.more": "Mostrar más",
   "ui.shows.every.project.again": "Vuelve a mostrar todos los proyectos",
   "ui.sign.off.traceability.matrix.coverage.and": "Dictamen final: matriz de trazabilidad, cobertura y veredicto.",
   "ui.signoff": "Dictamen de cierre",

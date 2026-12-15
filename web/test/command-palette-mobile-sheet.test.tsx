@@ -40,7 +40,7 @@ const project = {
 
 const server = setupServer(
   http.get("/api/command-palette", () => HttpResponse.json(commandPaletteResponse.parse({ items: [] }))),
-  http.get("/api/projects/demo/cards", () => HttpResponse.json([])),
+  http.get("/api/projects/demo/board", () => HttpResponse.json([])),
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));

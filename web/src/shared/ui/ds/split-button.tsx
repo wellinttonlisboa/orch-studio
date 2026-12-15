@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "./button.tsx";
-import { IconButton } from "./icon-button.tsx";
 import { MenuContent, MenuRoot, MenuTrigger } from "./menu.tsx";
-import type { DsIconName } from "../icons/index.ts";
+import { DsIcon, type DsIconName } from "../icons/index.ts";
 
+/**
+ * A primary action with a menu of other ways to do it: the label button and the chevron are one control, both in the
+ * primary gradient, joined with a thin divider and the 10px radius only on the outer corners. Disabled, the two halves
+ * go flat together (see the Button primitive).
+ */
 export function SplitButton({
   icon,
   label,
@@ -30,7 +34,7 @@ export function SplitButton({
 }) {
   return (
     <MenuRoot>
-      <div className={cn("inline-flex items-stretch", block && "w-full")}>
+      <div className={cn("inline-flex items-stretch", block && "w-full")} data-split-button="">
         <Button
           type={submit ? "submit" : "button"}
           variant="primary"
@@ -39,18 +43,20 @@ export function SplitButton({
           disabled={disabled}
           onClick={onClick}
           title={hint}
-          className={cn("!rounded-r-none", block && "min-w-0 flex-1 justify-center")}
+          className={cn("mobile-touch !rounded-r-none", block && "min-w-0 flex-1 justify-center")}
         >
           {label}
         </Button>
         <MenuTrigger asChild>
-          <IconButton
-            icon="chevdown"
-            label={menuLabel}
+          <Button
+            variant="primary"
             size={36}
             disabled={disabled}
-            className="!rounded-l-none border-l border-white/15"
-          />
+            aria-label={menuLabel}
+            className="mobile-touch w-9 shrink-0 !rounded-l-none !border-l !border-white/25 !px-0 disabled:!border-line"
+          >
+            <DsIcon name="chevdown" size={20} />
+          </Button>
         </MenuTrigger>
       </div>
       <MenuContent style={{ width: menuWidth }} align="end">

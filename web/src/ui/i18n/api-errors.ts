@@ -12,6 +12,7 @@ export const apiErrorEn: Record<string, string> = {
   "api.error.generic": "Something went wrong",
   "api.error.internal": "An internal error occurred",
   "api.error.not_found": "Not found",
+  "api.error.invalid_param": "That filter is not valid: {param}",
 };
 
 export const apiErrorPt: Record<string, string> = {
@@ -28,6 +29,7 @@ export const apiErrorPt: Record<string, string> = {
   "api.error.generic": "Algo deu errado",
   "api.error.internal": "Erro interno",
   "api.error.not_found": "Não encontrado",
+  "api.error.invalid_param": "Esse filtro não é válido: {param}",
 };
 
 export const apiErrorEs: Record<string, string> = {
@@ -44,4 +46,5 @@ export const apiErrorEs: Record<string, string> = {
   "api.error.generic": "Algo salió mal",
   "api.error.internal": "Error interno",
   "api.error.not_found": "No encontrado",
+  "api.error.invalid_param": "Ese filtro no es válido: {param}",
 };

@@ -160,6 +160,29 @@ const deployment = z
   .optional()
   .transform((v) => v ?? null);
 
+const statusCounts = z.object({
+  all: count,
+  you: count,
+  bad: count,
+  agent: count,
+  ok: count,
+  idle: count,
+});
+
+/** One page of the cards list: the cards, the total and what each filter would show. */
+export const cardListPage = z.object({
+  items: z.array(cardSummary),
+  total: count,
+  page: count,
+  pageSize: count,
+  counts: z.object({
+    status: statusCounts,
+    scope: z.object({ mine: count, all: count }),
+    columns: z.record(z.string(), count),
+    peers: z.object({ you: count, bad: count }),
+  }),
+});
+
 export const cardDetail = cardSummary.extend({
   adrs: z
     .record(z.string(), z.string())

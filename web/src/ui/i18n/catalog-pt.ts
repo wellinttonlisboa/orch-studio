@@ -2136,6 +2136,7 @@ export const catalogPt = {
   "ui.show.details": "Mostrar detalhes",
   "ui.show.every.terminal": "Mostrar todos os terminais",
   "ui.show.less": "Mostrar menos",
+  "ui.show.more": "Mostrar mais",
   "ui.shows.every.project.again": "Volta a mostrar todos os projetos",
   "ui.sign.off.traceability.matrix.coverage.and":
     "Parecer de finalização: matriz de rastreabilidade, cobertura e veredito.",
