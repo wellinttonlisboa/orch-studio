@@ -225,10 +225,13 @@ describe("SprintDetailPage", () => {
 });
 
 describe("Sprints mobile layout", () => {
-  it("shows active sprint summary and filter sheet on list", async () => {
+  it("shows KPI hero and sprint history cards on mobile", async () => {
     render(wrap(<SprintsListPage project={project} />));
     const mobile = await screen.findByTestId("sprints-mobile");
-    await waitFor(() => expect(within(mobile).getByText(/Progresso da sprint/i)).toBeTruthy());
+    await waitFor(() => expect(within(mobile).getByTestId("sprints-mobile-current-hero")).toBeTruthy());
+    expect(within(mobile).getByText("Cards na sprint")).toBeTruthy();
+    expect(within(mobile).getByText("Precisa de você")).toBeTruthy();
+    expect(within(mobile).queryByText(/Progresso da sprint/i)).toBeFalsy();
     expect(within(mobile).getAllByTestId("sprints-mobile-card").length).toBeGreaterThan(0);
   });
 });

@@ -4,25 +4,21 @@ import {
   filterCounts,
   filterSprints,
   sprintDateRangeShort,
-  sprintDayLabel,
   sprintStatusChip,
-  waitingCardHint,
   type SprintFilter,
 } from "../../../domain/sprints-page.ts";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
-import { ProgressBar } from "../../../shared/ui/ds/progress-bar.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { SwipeTabs } from "../../../shared/ui/primitives/swipe-tabs.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
-import { useViewportTier } from "../../shell/viewport.ts";
 import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
-import { BurndownChart } from "./BurndownChart.tsx";
+import { SprintsCurrentHero } from "./SprintsCurrentHero.tsx";
 
 export type SprintsListMobileLayoutProps = {
   pid: string | null;
@@ -34,99 +30,6 @@ export type SprintsListMobileLayoutProps = {
   onEdit: (s: SprintNumbers) => void;
   onRemove: (s: SprintNumbers) => void;
 };
-
-function sprintBlockedCount(s: SprintNumbers): number {
-  return s.items?.filter((c) => c.situation === "blocked").length ?? 0;
-}
-
-function StateCount({
-  tone,
-  label,
-  value,
-}: {
-  tone: "you" | "bad" | "agent" | "ok" | "neutral";
-  label: string;
-  value: number;
-}) {
-  const ink =
-    tone === "you"
-      ? "text-you-ink"
-      : tone === "bad"
-        ? "text-bad-ink"
-        : tone === "agent"
-          ? "text-agent-ink"
-          : tone === "ok"
-            ? "text-ok-ink"
-            : "text-text";
-  return (
-    <div className="sprints-mobile-state-count rounded-xl border border-line bg-panel px-3 py-2.5">
-      <div className="mb-1 flex items-center gap-1.5 text-[12px] text-muted">
-        <span
-          className="h-3 w-[3px] shrink-0 rounded-[2px]"
-          style={{ background: STATUS_TONE[tone].dot }}
-          aria-hidden
-        />
-        {label}
-      </div>
-      <div className={`text-[20px] font-bold tabular-nums leading-none ${ink}`}>{value}</div>
-    </div>
-  );
-}
-
-function ActiveSprintSummary({ pid, sprint }: { pid: string | null; sprint: SprintNumbers }) {
-  const waitHint = waitingCardHint(sprint);
-  const daysLeft = Math.max(0, sprint.workingDays - sprint.day);
-  const pct = sprint.workingDays > 0 ? (sprint.day / sprint.workingDays) * 100 : 0;
-  const blocked = sprintBlockedCount(sprint);
-  const ready = Math.max(0, sprint.cards - sprint.waiting - sprint.agents - sprint.shipped - blocked);
-  const title = sprint.state === "current" ? t("ui.from.today", { name: sprint.name }) : sprint.name;
-
-  return (
-    <section className="sprints-mobile-active flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4">
-      <div className="flex items-start gap-2.5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-[11px] border border-line-2 bg-raised text-muted">
-          <DsIcon name="flag" size={20} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-semibold text-text">{title}</div>
-          <div className="text-[12px] text-faint">
-            {sprintDateRangeShort(sprint)} · {sprintDayLabel(sprint)}
-          </div>
-          {sprint.goal ? <p className="mt-1 text-[13px] text-muted">{sprint.goal}</p> : null}
-        </div>
-        <Button
-          variant="neutral"
-          size={36}
-          className="mobile-touch shrink-0"
-          iconRight="arrow"
-          onClick={() => navigate(href.sprints(pid, sprint.id))}
-        >
-          {t("ui.open")}
-        </Button>
-      </div>
-      <div>
-        <div className="mb-1 flex justify-between text-[12px] text-muted">
-          <span>{t("ui.sprint.progress")}</span>
-          <span className="tabular-nums text-text-2">{t("ui.sprint.days.left", { n: daysLeft })}</span>
-        </div>
-        <ProgressBar pct={pct} tone="neutral" label={t("ui.sprint.progress")} />
-      </div>
-      <div className="sprints-mobile-state-grid">
-        <StateCount tone="you" label={t("ui.needs.you")} value={sprint.waiting} />
-        <StateCount tone="bad" label={t("ui.with.errors")} value={blocked} />
-        <StateCount tone="agent" label={t("ui.agents.working")} value={sprint.agents} />
-        <StateCount tone="ok" label={t("ui.shipped.2")} value={sprint.shipped} />
-        <StateCount tone="neutral" label={t("ui.cards")} value={sprint.cards} />
-        <StateCount tone="neutral" label={t("ui.ready.for.agents")} value={ready} />
-      </div>
-      <BurndownChart sprint={sprint} height={130} />
-      <p className="text-[12px] text-faint">
-        {waitHint ? t("ui.needs.you.for", { t: waitHint }) : t("ui.nothing.pending")}
-        {sprint.cost > 0 ? ` · ${money(sprint.cost)}` : ""}
-      </p>
-    </section>
-  );
-}
 
 function SprintListCard({
   pid,
@@ -143,12 +46,14 @@ function SprintListCard({
 }) {
   const chip = sprintStatusChip(sprint, today);
   const canRemove = removable(sprint);
+  const stripe = STATUS_TONE[chip.tone].dot;
   return (
     <article
-      className="sprints-mobile-card mobile-touch"
+      className="sprints-mobile-card-row mobile-touch relative overflow-hidden"
       data-testid="sprints-mobile-card"
       tabIndex={0}
       role="button"
+      style={{ boxShadow: `inset 3px 0 0 ${stripe}` }}
       onClick={() => navigate(href.sprints(pid, sprint.id))}
       onKeyDown={(e) => e.key === "Enter" && navigate(href.sprints(pid, sprint.id))}
     >
@@ -161,13 +66,28 @@ function SprintListCard({
           {chip.label}
         </StatusChip>
       </div>
+      {sprint.projects?.length ? (
+        <div className="mt-2 flex min-w-0 flex-wrap gap-1.5">
+          {sprint.projects.map((p) => (
+            <span
+              key={p.id}
+              className="inline-flex max-w-full items-center gap-1 truncate rounded-md border border-line bg-raised px-2 py-0.5 text-xs text-text-2"
+            >
+              <DsIcon name="folder" size={16} />
+              {p.name} {p.cards}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[12px]">
         <div>
           <div className="font-semibold tabular-nums text-text">{sprint.cards}</div>
           <div className="text-faint">{t("ui.cards")}</div>
         </div>
         <div>
-          <div className="font-semibold tabular-nums text-ok-ink">{sprint.shipped}</div>
+          <div className="font-semibold tabular-nums text-ok-ink">
+            {sprint.shipped}/{sprint.cards || "—"}
+          </div>
           <div className="text-faint">{t("ui.shipped.2")}</div>
         </div>
         <div>
@@ -195,7 +115,6 @@ function SprintListCard({
 }
 
 export function SprintsListMobileLayout(props: SprintsListMobileLayoutProps) {
-  const tier = useViewportTier();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [swipeKey, setSwipeKey] = useState("open");
   const counts = filterCounts(props.report);
@@ -203,11 +122,9 @@ export function SprintsListMobileLayout(props: SprintsListMobileLayoutProps) {
   const openSprints = useMemo(() => shown.filter((s) => s.state === "current" || s.state === "planned"), [shown]);
   const closedSprints = useMemo(() => shown.filter((s) => s.state === "ended" || s.state === "closed"), [shown]);
   const useSwipe = props.filter === "all";
-  const gridClass =
-    tier === "tablet" ? "sprints-mobile-card-grid sprints-mobile-card-grid--tablet" : "sprints-mobile-card-grid";
 
   const listPanel = (items: SprintNumbers[]) => (
-    <div className={gridClass}>
+    <div className="sprints-mobile-card-grid">
       {items.length === 0 ? (
         <p className="col-span-full py-8 text-center text-[13px] text-faint">{t("ui.no.sprint.in.this.filter")}</p>
       ) : (
@@ -226,10 +143,10 @@ export function SprintsListMobileLayout(props: SprintsListMobileLayoutProps) {
   );
 
   return (
-    <div className="sprints-mobile flex flex-col gap-3 pb-24" data-testid="sprints-mobile">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="m-0 text-[18px] font-bold text-text">{t("ui.sprints")}</h2>
-        <span className="text-[13px] text-faint">{t("ui.global.settings.apply.to.every.project")}</span>
+    <div className="sprints-mobile flex flex-col gap-4 pb-24" data-testid="sprints-mobile">
+      <div className="flex flex-col gap-1">
+        <h2 className="m-0 text-[22px] font-bold tracking-tight text-text">{t("ui.sprints")}</h2>
+        <p className="m-0 text-[13px] text-faint">{t("ui.global.settings.apply.to.every.project")}</p>
       </div>
 
       {!props.cur && (
@@ -247,7 +164,15 @@ export function SprintsListMobileLayout(props: SprintsListMobileLayoutProps) {
         </Banner>
       )}
 
-      {props.cur && <ActiveSprintSummary pid={props.pid} sprint={props.cur} />}
+      {props.cur && (
+        <SprintsCurrentHero
+          pid={props.pid}
+          sprint={props.cur}
+          chartHeight={170}
+          testId="sprints-mobile-current-hero"
+          touchOpen
+        />
+      )}
 
       <Button
         variant="neutral"

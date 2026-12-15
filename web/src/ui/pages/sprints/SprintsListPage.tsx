@@ -7,9 +7,7 @@ import {
   filterCounts,
   filterSprints,
   sprintDateRangeShort,
-  sprintDayLabel,
   sprintStatusChip,
-  waitingCardHint,
   type SprintFilter,
 } from "../../../domain/sprints-page.ts";
 import { sprintReportQueryOptions } from "../../../infrastructure/query/options.ts";
@@ -19,7 +17,6 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
-import { KpiCard } from "../../../shared/ui/ds/kpi-card.tsx";
 import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
@@ -30,7 +27,7 @@ import { grid4ClassName, pageClassName } from "../../../shared/ui/ds/layout.tsx"
 import { useStudio } from "../../context.tsx";
 import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
-import { BurndownChart } from "./BurndownChart.tsx";
+import { SprintsCurrentHero } from "./SprintsCurrentHero.tsx";
 import { RemoveSprintDialog, SprintDialog } from "./SprintDialogs.tsx";
 import { SprintsListMobileLayout } from "./SprintsListMobileLayout.tsx";
 
@@ -151,7 +148,7 @@ export function SprintsListPage({ project }: { project: Project | null }) {
           </Banner>
         )}
 
-        {cur && <CurrentHero pid={pid} sprint={cur} today={report.today} />}
+        {cur && <SprintsCurrentHero pid={pid} sprint={cur} chartHeight={220} />}
 
         <DataTable>
           <DataTableHead
@@ -202,69 +199,6 @@ export function SprintsListPage({ project }: { project: Project | null }) {
       {open?.kind === "remove" && (
         <RemoveSprintDialog pid={pid} sprint={open.sprint} onClose={() => setOpen(null)} onDone={done} />
       )}
-    </div>
-  );
-}
-
-function CurrentHero({ pid, sprint }: { pid: string | null; sprint: SprintNumbers; today: string }) {
-  const waitHint = waitingCardHint(sprint);
-  const title = sprint.state === "current" ? t("ui.from.today", { name: sprint.name }) : sprint.name;
-  return (
-    <div className="sprints-current-hero" data-testid="sprints-current-hero">
-      <div className={grid4ClassName("gap-2")}>
-        <KpiCard
-          className="h-auto min-h-0 py-3"
-          label={t("ui.cards.in.sprint")}
-          value={String(sprint.cards)}
-          sub={t("ui.shipped.count", { n: sprint.shipped })}
-          tone="neutral"
-          icon="card"
-        />
-        <KpiCard
-          className="h-auto min-h-0 py-3"
-          label={t("ui.needs.you")}
-          value={String(sprint.waiting)}
-          sub={waitHint ?? t("ui.nothing.pending")}
-          tone={sprint.waiting ? "you" : "neutral"}
-          icon="hand"
-        />
-        <KpiCard
-          className="h-auto min-h-0 py-3"
-          label={t("ui.agents.working")}
-          value={String(sprint.agents)}
-          sub={sprint.agents ? t("ui.cards.in.progress") : t("ui.none")}
-          tone={sprint.agents ? "agent" : "neutral"}
-          icon="bot"
-        />
-        <KpiCard
-          className="h-auto min-h-0 py-3"
-          label={t("ui.ai.cost")}
-          value={money(sprint.cost)}
-          sub={t("ui.in.sprint")}
-          tone="neutral"
-          icon="coin"
-        />
-      </div>
-      <section className="overflow-hidden rounded-2xl border border-line bg-panel">
-        <header className="flex min-h-[52px] items-center gap-2.5 border-b border-line px-4 py-3">
-          <span className="grid size-9 place-items-center rounded-[11px] border border-line-2 bg-raised text-muted">
-            <DsIcon name="flag" size={20} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="font-semibold text-text">{title}</div>
-            <div className="text-xs text-faint">
-              {sprintDateRangeShort(sprint)} · {sprintDayLabel(sprint)}
-              {sprint.goal ? ` · ${sprint.goal}` : ""}
-            </div>
-          </div>
-          <Button variant="neutral" size={36} iconRight="arrow" onClick={() => navigate(href.sprints(pid, sprint.id))}>
-            {t("ui.open")}
-          </Button>
-        </header>
-        <div className="px-4 pb-4 pt-2">
-          <BurndownChart sprint={sprint} height={220} />
-        </div>
-      </section>
     </div>
   );
 }

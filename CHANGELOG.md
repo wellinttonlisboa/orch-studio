@@ -10,9 +10,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 
 ## 2.16.9
 
+<<<<<<< HEAD
 - Settings, Models: the dialog body scrolls again on desktop because section blocks no longer shrink inside the flex column (the step table was squeezed instead of scrolling); the shipped web bundle is rebuilt with this fix.
 - Settings, Models: on phone, the step table uses wider cost and first-time columns plus header padding so localized labels (for example Custo and De primeira) do not touch.
 - Settings, Models: in Fixed mode, every step row shows the model chosen in "Model for everything" (the backend already applied it at run time; the table was still showing the suggested model).
+=======
+- Sprints list: standard page margins; desktop shows four KPI cards in one row above a full-width burndown chart; phone and tablet (below 1024px) use the same four KPIs in a 2×2 grid, then the sprint chart panel (170px burndown), then history cards with compact status tags. Burndown legend shows actual vs ideal markers; axis labels stay at 12px and no longer scale with chart width. The current-sprint chart panel has a blue status stripe; ended sprints show a green “Ended” tag.
+>>>>>>> 66d0fd1 (Align mobile Sprints list with recommended hero layout)
 
 ## 2.16.8
 
