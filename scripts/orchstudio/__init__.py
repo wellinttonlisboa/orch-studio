@@ -8,4 +8,3 @@ Layers (dependencies point inward):
 """
 
 VERSION = "2.16.26"
-
