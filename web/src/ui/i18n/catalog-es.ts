@@ -1484,7 +1484,12 @@ export const catalogEs = {
   "ui.on.windows.use.the.system.terminal":
     "En Windows, usa el terminal del sistema: el journal muestra lo que ejecutaron los agentes.",
   "ui.onboard.open.repo.cta": "Abrir carpeta del repositorio",
+  "ui.onboard.next.step": "Siguiente: {step}",
   "ui.onboard.progress": "{done} de {total} pasos completados",
+  "ui.home.badge.no.cards.yet": "Sin cards aún",
+  "ui.home.badge.recently.added": "Recién añadido",
+  "ui.home.project.added": "Proyecto {name} añadido. Siguiente paso: {nextStep}. Está destacado en la lista.",
+  "ui.home.project.added.only": "Proyecto {name} añadido.",
   "ui.onboard.state.done": "Completado",
   "ui.onboard.state.later": "Después",
   "ui.onboard.state.next": "Siguiente paso",

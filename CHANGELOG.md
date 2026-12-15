@@ -4,9 +4,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-## 2.16.30
+## 2.16.33
 
-- Sessions (Files): merge toolbar (#127) with Option A; restore 44px Filters control below 1024px on tablet and phone while keeping 36px desktop file-toolbar controls. Shipped web bundle rebuilt.
+- Sessions (Files): merge main (home per-project setup, card staging, toolbar #127) with Option A; restore 44px Filters control below 1024px on tablet and phone while keeping 36px desktop file-toolbar controls. Shipped web bundle rebuilt.
+
+## 2.16.31
+
+- Home: on phone, project cards use a single-column grid so per-project First steps and sprint labels stay readable; setup actions use 44px touch targets below 1024px (including tablet) via the shared `mobile-touch` class.
 
 ## 2.16.28
 
@@ -15,6 +19,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 ## 2.16.26
 
 - Sessions (Files): Option A review follow-up — 36px desktop control heights for the file filter, Cite in chat and Open in editor; 44px touch targets on the tablet range (768–1023px) for Chat/Code tabs, Send, file filter and Filters. Diff view shows a single Open in editor in the file toolbar only. Merged main (card steps list+detail, New card dialog, Nova 2 strip). Shipped web bundle rebuilt.
+
+## 2.16.23
+
+- Home: with at least one project, the main projects screen (KPIs, filters, list, side panel) always shows. First-run steps live inside each project card until that project has a card, instead of replacing the whole home. Adding a project stays on the list, scrolls to and highlights the new card, and shows a confirmation toast with the correct next step (the project board no longer opens automatically, including the former single-project shortcut).
 
 ## 2.16.15
 

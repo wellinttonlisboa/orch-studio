@@ -4,8 +4,9 @@ import { decisionsForHome } from "../../../domain/attention.ts";
 import {
   costChange,
   FIRST_RUN_STEPS,
-  firstRun,
   type FirstRun,
+  projectSetupDone,
+  type ProjectSetupDone,
   homeFilterMatch,
   homeStrip,
   homeStripRank,
@@ -187,7 +188,8 @@ export function ProjectsPage() {
   const summaries = useSummariesMap(initIds);
 
   const [opening, setOpening] = useState(false);
-  const firstRunState = loading ? null : firstRun(projects, summaries);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const showWelcome = !loading && projects.length === 0;
   const [view, setView] = useState<HomeView>(() =>
     typeof localStorage !== "undefined" && localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid",
   );
@@ -217,6 +219,14 @@ export function ProjectsPage() {
     window.addEventListener(OPEN_PROJECT_EVENT, ask);
     return () => window.removeEventListener(OPEN_PROJECT_EVENT, ask);
   }, []);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.querySelector(`[data-project-card="${highlightId}"]`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const timer = window.setTimeout(() => setHighlightId(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [highlightId, projects]);
 
   const pickView = (v: HomeView) => {
     setView(v);
@@ -291,9 +301,11 @@ export function ProjectsPage() {
   const youProjects = counts.you;
   const subtitle = loading
     ? t("ui.loading.your.projects")
-    : firstRunState
+    : showWelcome
       ? t("ui.specify.orchestrate.review.ship")
       : homeSubtitle(badCount, waiting, youProjects, agents);
+
+  const welcomeRun: FirstRun<Project> = { project: null, done: 0 };
 
   const liveFeed = useMemo(() => {
     const rows: { pid: string; card: string; text: string }[] = [];
@@ -320,7 +332,37 @@ export function ProjectsPage() {
       ? `${t("ui.team")}: ${team.map((id) => peopleMap.find((x) => x.id === id)?.name ?? id).join(", ")}`
       : "";
 
-  const hasSide = !loading && !firstRunState;
+  const hasSide = !loading && projects.length > 0;
+
+  const onProjectAdded = async (project: Project) => {
+    setHighlightId(project.id);
+    let summary = summaries[project.id];
+    if (project.initialized && project.exists && summary === undefined) {
+      summary = (await studio.loadSummary(project.id)) ?? undefined;
+    }
+    const done = projectSetupDone(project, summary);
+    if (done === null) {
+      studio.toast("ok", "ui.home.project.added.only", undefined, { name: project.name });
+      return;
+    }
+    const stepKey = ONBOARD_STEPS[done]?.titleKey ?? "ui.onboard.start.project.title";
+    studio.toast("ok", "ui.home.project.added", undefined, {
+      name: project.name,
+      nextStep: t(stepKey),
+    });
+  };
+
+  const renderProjectCard = (p: Project) => (
+    <ProjectCard
+      key={p.id}
+      project={p}
+      summary={summaries[p.id]}
+      strip={stripOf(p)}
+      attention={attention.items}
+      highlighted={highlightId === p.id}
+      setupDone={projectSetupDone(p, summaries[p.id])}
+    />
+  );
 
   const reviewSequence = () => {
     const first = [...decisions].sort((a, b) => (a.ageSeconds ?? 0) - (b.ageSeconds ?? 0))[0];
@@ -362,9 +404,7 @@ export function ProjectsPage() {
       filterRef={filterRef}
       onFilterYou={() => setSituation("you")}
       onFilterAgent={() => setSituation("agent")}
-      renderProjectCard={(p) => (
-        <ProjectCard key={p.id} project={p} summary={summaries[p.id]} strip={stripOf(p)} attention={attention.items} />
-      )}
+      renderProjectCard={renderProjectCard}
     />
   );
 
@@ -386,8 +426,8 @@ export function ProjectsPage() {
         <div className="flex w-full min-w-0 flex-col gap-[18px]">
           {loading ? (
             <HomeLoadingSkeleton />
-          ) : firstRunState ? (
-            <FirstUseOnboarding run={firstRunState} onOpen={() => setOpening(true)} />
+          ) : showWelcome ? (
+            <FirstUseOnboarding run={welcomeRun} onOpen={() => setOpening(true)} />
           ) : (
             <>
               <HomeKpiStrip
@@ -513,17 +553,7 @@ export function ProjectsPage() {
                   <ClearFiltersButton count={filterCount} onClear={clearFilters} />
                 </EmptyState>
               ) : view === "grid" ? (
-                <div className="home-card-grid">
-                  {shown.map((p) => (
-                    <ProjectCard
-                      key={p.id}
-                      project={p}
-                      summary={summaries[p.id]}
-                      strip={stripOf(p)}
-                      attention={attention.items}
-                    />
-                  ))}
-                </div>
+                <div className="home-card-grid">{shown.map((p) => renderProjectCard(p))}</div>
               ) : (
                 <DataTable className="home-list" aria-label={t("ui.projects")}>
                   <DataTableHead
@@ -548,6 +578,8 @@ export function ProjectsPage() {
                       summary={summaries[p.id]}
                       strip={stripOf(p)}
                       attention={attention.items}
+                      highlighted={highlightId === p.id}
+                      setupDone={projectSetupDone(p, summaries[p.id])}
                     />
                   ))}
                 </DataTable>
@@ -607,14 +639,14 @@ export function ProjectsPage() {
           <HomeLoadingSkeleton />
         </div>
       )}
-      {!loading && firstRunState && (
+      {!loading && showWelcome && (
         <div className="lg:hidden">
-          <FirstUseOnboarding run={firstRunState} onOpen={() => setOpening(true)} />
+          <FirstUseOnboarding run={welcomeRun} onOpen={() => setOpening(true)} />
         </div>
       )}
-      {!loading && !firstRunState && <div className="lg:hidden">{mobileLayout}</div>}
+      {!loading && !showWelcome && <div className="lg:hidden">{mobileLayout}</div>}
 
-      {opening && <OpenProject onClose={() => setOpening(false)} />}
+      {opening && <OpenProject onClose={() => setOpening(false)} onAdded={onProjectAdded} />}
     </div>
   );
 }
@@ -659,27 +691,82 @@ function stepTagClassName(state: StepState): string {
   return "text-faint";
 }
 
-/** The next action of the first run: it follows the first step that is not done yet. */
+/** The next action of the zero-project welcome: open the first repository folder. */
 function FirstRunAction({ run, onOpen }: { run: FirstRun<Project>; onOpen: () => void }) {
   const touch = "mobile-touch w-full md:w-auto";
-  const pid = run.project?.id;
-  if (run.done === 0 || !pid)
+  if (run.done === 0)
     return (
       <Button variant="primary" icon="folder" className={touch} onClick={onOpen}>
         {t("ui.onboard.open.repo.cta")}
       </Button>
     );
-  if (run.done === 1 && run.project) return <StartButton project={run.project} className={touch} />;
-  if (run.done === 2)
+  return null;
+}
+
+function ProjectSetupBox({ done }: { done: ProjectSetupDone }) {
+  const step = ONBOARD_STEPS[done]!;
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-[10px] border border-violet/40 bg-violet/[0.07] p-3"
+      data-testid="home-project-setup"
+    >
+      <div className="flex justify-between text-xs font-semibold tracking-wide text-faint uppercase">
+        <span>{t("ui.onboard.steps.label")}</span>
+        <span>{t("ui.onboard.progress", { done, total: FIRST_RUN_STEPS })}</span>
+      </div>
+      <div className="grid grid-cols-4 gap-1">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className={cn("h-1 rounded-sm", i < done ? "bg-violet" : "bg-line-2")} aria-hidden />
+        ))}
+      </div>
+      <div className="text-[13px] leading-5 font-semibold text-text">
+        {t("ui.onboard.next.step", { step: t(step.titleKey) })}
+      </div>
+      <p className="m-0 text-xs leading-[18px] text-muted">{t(step.detailKey)}</p>
+    </div>
+  );
+}
+
+/** 44px touch targets below 1024px; 36px buttons on desktop (`mobile-touch` is a plain CSS class, not a Tailwind variant). */
+function setupActionClass(className?: string) {
+  return cn("mobile-touch min-h-11 w-full lg:min-h-9 lg:min-w-0 lg:w-auto", className);
+}
+
+function ProjectSetupActions({
+  project,
+  done,
+  className,
+}: {
+  project: Project;
+  done: ProjectSetupDone;
+  className?: string;
+}) {
+  const touch = setupActionClass(className);
+  const pid = project.id;
+  if (done === 1) return <StartButton project={project} className={touch} />;
+  if (done === 2)
     return (
       <Button variant="primary" icon="flag" className={touch} onClick={() => navigate(href.sprints(pid))}>
         {t("ui.new.sprint")}
       </Button>
     );
   return (
-    <Button variant="primary" icon="card" className={touch} onClick={() => navigate(href.newCard(pid))}>
-      {t("ui.new.card")}
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      <Button variant="primary" size={36} icon="card" className={touch} onClick={() => navigate(href.newCard(pid))}>
+        {t("ui.new.card")}
+      </Button>
+      {project.initialized && (
+        <Button
+          variant="neutral"
+          size={36}
+          iconRight="arrow"
+          className={touch}
+          onClick={() => navigate(href.home(pid))}
+        >
+          {t("ui.open.project")}
+        </Button>
+      )}
+    </div>
   );
 }
 
@@ -792,32 +879,45 @@ function ProjectCard({
   summary: s,
   strip,
   attention,
+  setupDone,
+  highlighted,
 }: {
   project: Project;
   summary?: ProjectSummary;
   strip: HomeStrip;
   attention: AttentionItem[];
+  setupDone: ProjectSetupDone | null;
+  highlighted: boolean;
 }) {
   const health = useProjectHealth(p.id);
   const [doctor, setDoctor] = useState(false);
   const [c1, c2] = hue(p.name);
   const doctorPending = health?.pending.length ?? 0;
   const change = s ? costChange(s) : null;
-  const target = projectTargetHref(p, s, strip, attention);
+  const inSetup = setupDone !== null;
+  const target = inSetup ? null : projectTargetHref(p, s, strip, attention);
   const tone = stripTone(strip);
-  const dashed = strip === "start";
+  const dashed = highlighted || (!inSetup && strip === "start");
 
   const go = () => {
     if (target) navigate(target);
   };
 
+  const borderClass = highlighted
+    ? "border-dashed border-violet"
+    : dashed
+      ? "border-dashed border-[#4a5688]"
+      : "border-line";
+
   return (
     <article
+      data-project-card={p.id}
+      data-setup={inSetup ? "1" : undefined}
       className={`home-card flex flex-col gap-3.5 overflow-hidden rounded-2xl border bg-panel px-5 py-[18px] pl-[22px] transition-[border-color,transform] ${
         target ? "cursor-pointer hover:-translate-y-px hover:border-[#4a5688]" : ""
-      } ${dashed ? "border-dashed border-[#4a5688]" : "border-line"}`}
-      style={{ boxShadow: `inset 3px 0 0 ${STRIP_COLOR[strip]}` }}
-      title={stripLabel(p, strip, s, doctorPending)}
+      } ${borderClass}`}
+      style={{ boxShadow: highlighted ? undefined : `inset 3px 0 0 ${STRIP_COLOR[strip]}` }}
+      title={inSetup ? t("ui.onboard.steps.label") : stripLabel(p, strip, s, doctorPending)}
       onClick={go}
       onKeyDown={(e) => {
         if (e.key === "Enter" && target) navigate(target);
@@ -842,7 +942,13 @@ function ProjectCard({
       </div>
 
       <div className="flex min-h-[26px] flex-nowrap items-center gap-2">
-        {strip !== "ok" && <StatusChip tone={tone}>{stripLabel(p, strip, s, doctorPending)}</StatusChip>}
+        {inSetup ? (
+          <StatusChip tone={highlighted ? "violet" : "neutral"}>
+            {highlighted ? t("ui.home.badge.recently.added") : t("ui.home.badge.no.cards.yet")}
+          </StatusChip>
+        ) : (
+          strip !== "ok" && <StatusChip tone={tone}>{stripLabel(p, strip, s, doctorPending)}</StatusChip>
+        )}
         {doctorPending > 0 && strip !== "bad" && (
           <button
             type="button"
@@ -863,14 +969,34 @@ function ProjectCard({
         <ProjectPeople project={p} />
       </div>
 
-      {strip === "start" ? (
+      {inSetup ? (
+        <div className="flex flex-1 flex-col gap-3" onClick={(e) => e.stopPropagation()}>
+          {s?.sprint ? (
+            <div className="min-h-[44px]">
+              <div className="mb-1.5 flex justify-between text-xs font-semibold tracking-wide text-faint uppercase">
+                <span>{t("ui.sprint.3", { id: s.sprint.id })}</span>
+                <span className="tabular-nums">
+                  {t("ui.sprint.day.of", { id: s.sprint.id, d: s.sprint.day, n: s.sprint.workingDays })}
+                </span>
+              </div>
+              <ProgressBar
+                pct={(s.sprint.day / s.sprint.workingDays) * 100}
+                tone="neutral"
+                label={t("ui.sprint.3", { id: s.sprint.id })}
+              />
+            </div>
+          ) : null}
+          <ProjectSetupBox done={setupDone} />
+          <ProjectSetupActions project={p} done={setupDone} />
+        </div>
+      ) : strip === "start" ? (
         <div className="flex flex-1 flex-col gap-3">
           <span className="text-xs text-faint">{p.path}</span>
           <p className="m-0 text-[13px] text-muted">
             {p.git ? t("ui.start.creates.orch.the.agents.and") : t("ui.the.folder.has.no.git.yet.2")}
           </p>
           <div onClick={(e) => e.stopPropagation()}>
-            <StartButton project={p} />
+            <StartButton project={p} className={setupActionClass()} />
           </div>
         </div>
       ) : strip === "gone" ? (
@@ -881,9 +1007,7 @@ function ProjectCard({
             <div className="min-h-[44px]">
               <div className="mb-1.5 flex justify-between text-xs font-semibold tracking-wide text-faint uppercase">
                 <span>{t("ui.sprint.3", { id: s.sprint.id })}</span>
-                <span className="tabular-nums">
-                  dia {s.sprint.day} de {s.sprint.workingDays}
-                </span>
+                <span className="tabular-nums">{t("ui.day.of", { d: s.sprint.day, n: s.sprint.workingDays })}</span>
               </div>
               <ProgressBar
                 pct={(s.sprint.day / s.sprint.workingDays) * 100}
@@ -1004,22 +1128,35 @@ function ProjectListRow({
   summary: s,
   strip,
   attention,
+  setupDone,
+  highlighted,
 }: {
   project: Project;
   summary?: ProjectSummary;
   strip: HomeStrip;
   attention: AttentionItem[];
+  setupDone: ProjectSetupDone | null;
+  highlighted: boolean;
 }) {
   const health = useProjectHealth(p.id);
   const doctorPending = health?.pending.length ?? 0;
   const [c1, c2] = hue(p.name);
-  const target = projectTargetHref(p, s, strip, attention);
+  const inSetup = setupDone !== null;
+  const target = inSetup ? null : projectTargetHref(p, s, strip, attention);
   const tone = stripTone(strip);
   const dash = <span className="text-faint">–</span>;
-  const ready = strip !== "start" && strip !== "gone";
+  const ready = !inSetup && strip !== "start" && strip !== "gone";
 
   return (
-    <DataTableRow className="home-list-grid relative cursor-pointer" onClick={() => target && navigate(target)}>
+    <DataTableRow
+      data-project-card={p.id}
+      className={cn(
+        "home-list-grid relative",
+        target && "cursor-pointer",
+        highlighted && "outline outline-1 outline-violet",
+      )}
+      onClick={() => target && navigate(target)}
+    >
       <span
         aria-hidden
         className="pointer-events-none absolute top-0 bottom-0 left-0 w-[3px]"
@@ -1040,16 +1177,21 @@ function ProjectListRow({
         </span>
       </span>
       <span>
-        {strip !== "ok" ? <StatusChip tone={tone}>{stripLabel(p, strip, s, doctorPending)}</StatusChip> : null}
+        {inSetup ? (
+          <StatusChip tone={highlighted ? "violet" : "neutral"}>
+            {highlighted ? t("ui.home.badge.recently.added") : t("ui.home.badge.no.cards.yet")}
+          </StatusChip>
+        ) : strip !== "ok" ? (
+          <StatusChip tone={tone}>{stripLabel(p, strip, s, doctorPending)}</StatusChip>
+        ) : null}
       </span>
       <span className="truncate text-[13px] text-text-2 tabular-nums">
         {ready && s?.sprint ? (
-          <>
-            {t("ui.sprint.3", { id: s.sprint.id })}{" "}
-            <span className="text-muted">
-              · dia {s.sprint.day}/{s.sprint.workingDays}
-            </span>
-          </>
+          t("ui.sprint.day.of.2", {
+            id: s.sprint.id,
+            d: s.sprint.day,
+            n: s.sprint.workingDays,
+          })
         ) : ready ? (
           <span className="text-muted">{t("ui.no.sprint.today")}</span>
         ) : (
@@ -1065,14 +1207,24 @@ function ProjectListRow({
         <ProjectPeople project={p} />
       </span>
       <span className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-        <CardCta project={p} summary={s} strip={strip} attention={attention} className="min-w-[184px] justify-center" />
+        {inSetup && setupDone !== null ? (
+          <ProjectSetupActions project={p} done={setupDone} className="min-w-[184px] justify-center" />
+        ) : (
+          <CardCta
+            project={p}
+            summary={s}
+            strip={strip}
+            attention={attention}
+            className="min-w-[184px] justify-center"
+          />
+        )}
         <ProjectCardMenu project={p} />
       </span>
     </DataTableRow>
   );
 }
 
-function OpenProject({ onClose }: { onClose: () => void }) {
+function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (project: Project) => void }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
   const [listing, setListing] = useState<FolderListing | null>(null);
@@ -1097,7 +1249,7 @@ function OpenProject({ onClose }: { onClose: () => void }) {
     const project = await studio.openProject(target);
     if (!project) return;
     onClose();
-    if (project.initialized) navigate(href.home(project.id));
+    onAdded(project);
   };
 
   return (
