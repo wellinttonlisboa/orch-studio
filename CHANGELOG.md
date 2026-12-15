@@ -4,9 +4,25 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-## 2.16.24
+## 2.16.34
 
 - Dialogs and bottom sheets share one footer pattern: optional help on the left, Cancel (neutral outline) and the primary action aligned to the right on desktop; on phone, full-width stacked buttons with the primary on top. Destructive actions use a neutral outline with a red icon. Open project is redesigned (attached Go field, folder list, bottom sheet on narrow viewports). Git discard uses the in-app confirm dialog instead of the browser prompt. Open project folder rows and breadcrumbs reset native button chrome; card details keeps Copy branch and Reassign owner on phone; attention decision sheet buttons are 36px from tablet up.
+
+## 2.16.31
+
+- Home: on phone, project cards use a single-column grid so per-project First steps and sprint labels stay readable; setup actions use 44px touch targets below 1024px (including tablet) via the shared `mobile-touch` class.
+
+## 2.16.28
+
+- Card staging: two-column layout at desktop (validation left, 400px deploy sidebar); steps stack below 1101px. Deploy panel uses four-column metadata and one input row only from 1024px–1100px; below 1024, narrow layout (two-column metadata, full-width version, flag and pipeline paired). KPI pair row, status stripes, checklist criteria, inline guidance callout.
+
+## 2.16.23
+
+- Home: with at least one project, the main projects screen (KPIs, filters, list, side panel) always shows. First-run steps live inside each project card until that project has a card, instead of replacing the whole home. Adding a project stays on the list, scrolls to and highlights the new card, and shows a confirmation toast with the correct next step (the project board no longer opens automatically, including the former single-project shortcut).
+
+## 2.16.21
+
+- Projects home and project Cards toolbar: fix native button chrome on filter controls (Filters, token remove, popover Clear and type options), keep Filters muted with a count badge instead of painting the whole control violet, make the group menu 36px on desktop (44px touch targets stay on phone), keep one toolbar row on desktop with horizontal scroll when chips overflow, and remove the separate Clear filters button — the Filters popover Clear now resets search, type, owners and status like before. The Filters popover portals to the document so toolbar scrolling cannot clip it (anchored below the control using measured height); inside sheets it stays in the overlay so Type and Clear work; toolbar items keep their size and scroll instead of shrinking.
 
 ## 2.16.17
 

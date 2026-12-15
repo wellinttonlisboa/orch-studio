@@ -228,6 +228,7 @@ export function Dialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/55 data-[state=open]:animate-in data-[state=closed]:animate-out" />
         <DialogPrimitive.Content
           aria-label={title}
+          data-orch-dialog-host=""
           className={cn(
             "fixed top-1/2 left-1/2 z-[61] flex max-h-[min(90vh,720px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[10px] border border-line-2 bg-panel shadow-[0_18px_48px_-16px_#000000b3] outline-none",
             SIZE_CLASS[resolvedSize],

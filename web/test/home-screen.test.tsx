@@ -259,45 +259,40 @@ describe("ProjectsPage (home)", () => {
     expect(screen.queryByRole("button", { name: "New project", hidden: true })).toBeNull();
   });
 
-  it("keeps the first-run steps until the first card exists, with the real state of the project", async () => {
+  it("shows the main home with setup inside the project card when there is no card yet", async () => {
     server.use(
       http.get("/api/projects/demo/summary", () =>
         HttpResponse.json({ ...summaryReady, cards: 0, open: 0, waiting: 0 }),
       ),
     );
     render(wrap(<ProjectsPage />));
-    const [steps] = await screen.findAllByRole("list", { name: "First steps", hidden: true });
-    const items = within(steps!).getAllByRole("listitem", { hidden: true });
-    expect(within(items[0]!).getByText("Done")).toBeInTheDocument();
-    expect(within(items[1]!).getByText("Done")).toBeInTheDocument();
-    expect(within(items[2]!).getByText("Done")).toBeInTheDocument();
-    expect(items[3]).toHaveAttribute("aria-current", "step");
-    expect(screen.getAllByText(/orch-demo · 3 of 4 steps done/, { hidden: true }).length).toBeGreaterThan(0);
+    const mobile = await screen.findByTestId("home-mobile");
+    expect(screen.queryByTestId("home-first-run")).toBeNull();
+    expect(screen.getAllByText("Needs you").length).toBeGreaterThan(0);
+    expect(within(mobile).getAllByTestId("home-project-setup").length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "New card", hidden: true }).length).toBeGreaterThan(0);
+    expect(within(mobile).getAllByText(/3 of 4 steps done/).length).toBeGreaterThan(0);
   });
 
-  it("points the first run at the sprint when the project is started but has none", async () => {
+  it("points setup at the sprint inside the card when the project has none", async () => {
     server.use(
       http.get("/api/projects/demo/summary", () =>
         HttpResponse.json({ ...summaryReady, cards: 0, open: 0, waiting: 0, sprint: null }),
       ),
     );
     render(wrap(<ProjectsPage />));
-    const [steps] = await screen.findAllByRole("list", { name: "First steps", hidden: true });
-    const items = within(steps!).getAllByRole("listitem", { hidden: true });
-    expect(items[2]).toHaveAttribute("aria-current", "step");
+    const mobile = await screen.findByTestId("home-mobile");
+    expect(within(mobile).getAllByTestId("home-project-setup").length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "New sprint", hidden: true }).length).toBeGreaterThan(0);
   });
 
-  it("offers to start a project that is not initialized yet, in the first run", async () => {
+  it("offers to start inside the card when the project is not initialized yet", async () => {
     server.use(
       http.get("/api/projects", () => HttpResponse.json([{ ...projectReady, initialized: false, git: false }])),
     );
     render(wrap(<ProjectsPage />));
-    const [steps] = await screen.findAllByRole("list", { name: "First steps", hidden: true });
-    const items = within(steps!).getAllByRole("listitem", { hidden: true });
-    expect(within(items[0]!).getByText("Done")).toBeInTheDocument();
-    expect(items[1]).toHaveAttribute("aria-current", "step");
+    const mobile = await screen.findByTestId("home-mobile");
+    expect(within(mobile).getAllByTestId("home-project-setup").length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "Start project", hidden: true }).length).toBeGreaterThan(0);
   });
 
