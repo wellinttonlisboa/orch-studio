@@ -37,7 +37,7 @@ function ReadOnlyBanner() {
       data-testid="knowledge-mobile-readonly-banner"
     >
       <span className="grid size-9 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
-        <DsIcon name="monitor" size={18} />
+        <DsIcon name="monitor" size={20} />
       </span>
       <div>
         <div className="text-[13.5px] font-semibold text-text">{t("ui.knowledge.mobile.edit_on_desktop.title")}</div>
@@ -80,9 +80,9 @@ function EntryCard({ entry }: { entry: KnowledgeEntry }) {
 }
 
 function tabIcon(kind: KnowledgeKind) {
-  if (kind === "rule") return <DsIcon name="checks" size={14} />;
-  if (kind === "memory") return <DsIcon name="bulb" size={14} />;
-  return <DsIcon name="scale" size={14} />;
+  if (kind === "rule") return <DsIcon name="checks" size={16} />;
+  if (kind === "memory") return <DsIcon name="bulb" size={16} />;
+  return <DsIcon name="scale" size={16} />;
 }
 
 export function KnowledgeMobileLayout(props: KnowledgeMobileLayoutProps) {

@@ -13,7 +13,6 @@ import {
   useStudioState,
   useSummariesMap,
 } from "../context.tsx";
-import { Icon } from "../icons.tsx";
 import { DsIcon, OrchMark, type DsIconName } from "../../shared/ui/icons/index.ts";
 import { TopActions } from "../../shared/ui/ds/top-actions.tsx";
 import { signOutPairedDevice } from "../../application/sign-out.ts";
@@ -233,18 +232,18 @@ export function TopBar({
             <span className={toolbarDividerClassName()} />
             <div className="tb-tabs flex min-w-0 items-center gap-1 overflow-hidden">
               <Link to={href.home(pid)} className={`shell-topbar-tab ${route.name === "home" ? "on" : ""}`}>
-                <DsIcon name="home" size={14} />
+                <DsIcon name="home" size={16} />
                 <span>{t("ui.home")}</span>
               </Link>
               {route.name === "sprints" && (
                 <Link to={href.sprints(pid)} className={`shell-topbar-tab ${route.sprint ? "" : "on"}`}>
-                  <DsIcon name="flag" size={14} />
+                  <DsIcon name="flag" size={16} />
                   <span>{t("ui.sprints")}</span>
                 </Link>
               )}
               {route.name === "sprints" && route.sprint && (
                 <span className="shell-topbar-tab on">
-                  <DsIcon name="flag" size={14} />
+                  <DsIcon name="flag" size={16} />
                   <span>{t("ui.sprint.3", { id: route.sprint })}</span>
                 </span>
               )}
@@ -267,7 +266,7 @@ export function TopBar({
                         if (on) navigate(href.home(pid));
                       }}
                     >
-                      <DsIcon name="x" size={12} />
+                      <DsIcon name="x" size={16} />
                     </button>
                   </span>
                 );
@@ -396,13 +395,13 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
         )}
         {project?.branch && (
           <span className={shellStatusBarItemClassName()} title={project.path}>
-            <Icon name="branch" size={12} />
+            <DsIcon name="branch" size={16} />
             {project.branch}
           </span>
         )}
         {pid && stopped && (
           <span className={shellStatusBarItemClassName("bad")}>
-            <Icon name="lock" size={12} />
+            <DsIcon name="lock" size={16} />
             {t("ui.orch.stopped")}
           </span>
         )}
@@ -414,7 +413,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
               to={href.live(pid, working[0]!.id)}
               title={working.map((c) => c.id).join(", ")}
             >
-              <Icon name="spinner" size={12} className="animate-spin" />
+              <DsIcon name="spinner" size={16} className="animate-spin" />
               {t("ui.agent.working.agents.working", { n: working.length })}
             </Link>
           ) : (
@@ -428,7 +427,7 @@ export function StatusBar({ project, onAbout }: { project: Project | null; onAbo
         )}
         {pid && blocked.length > 0 && (
           <Link className={shellStatusBarItemClassName("bad")} to={href.card(pid, blocked[0]!.id)}>
-            <Icon name="alert" size={12} />
+            <DsIcon name="alert" size={16} />
             {t("ui.blocked.blocked", { n: blocked.length })}
           </Link>
         )}
@@ -486,7 +485,7 @@ function TerminalsItem() {
   if (!n) return null;
   return (
     <Link className={shellStatusBarTermClassName()} to={href.terminal()}>
-      <Icon name="terminal" size={13} />
+      <DsIcon name="term" size={16} />
       {t(n === 1 ? "ui.1.terminal" : "ui.terminals", { n })}
     </Link>
   );

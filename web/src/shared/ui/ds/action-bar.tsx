@@ -28,7 +28,7 @@ export function ActionBar({
       style={{ borderColor: t.bd, boxShadow: `inset 3px 0 0 ${t.dot}` }}
     >
       <span className="grid text-current" style={{ color: t.ink }}>
-        <DsIcon name={icon} size={18} />
+        <DsIcon name={icon} size={20} />
       </span>
       <div className="min-w-[260px] flex-1">
         <div className="font-semibold text-text">{message}</div>

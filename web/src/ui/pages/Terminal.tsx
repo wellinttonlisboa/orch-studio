@@ -51,10 +51,10 @@ import {
   TERM_PAD_Y,
 } from "../../shared/ui/ds/terminal-ui.tsx";
 import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
-import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
 import { TerminalDesktopLayout } from "./terminal/TerminalDesktopLayout.tsx";
 import { TerminalMobileLayout } from "./terminal/TerminalMobileLayout.tsx";
+import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 /** Redraws when the terminals change (new output, opened, closed), at most once a frame. */
 export function useTerminals() {
@@ -173,7 +173,7 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
       {closing && (
         <Dialog
           title={t("ui.close.the.terminal")}
-          icon={<Icon name="terminal" />}
+          icon={<DsIcon name="term" />}
           onClose={() => setClosing(null)}
           footer={
             <>
@@ -184,7 +184,7 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
                 {t("ui.cancel")}
               </button>
               <button className={actionButtonClassName({ variant: "danger" })} onClick={() => void close(closing)}>
-                <Icon name="close" size={14} />
+                <DsIcon name="x" size={16} />
                 {t("ui.terminate.and.close")}
               </button>
             </>
@@ -209,7 +209,7 @@ export function BarButton({
   disabled,
   on,
 }: {
-  icon: IconName;
+  icon: DsIconName;
   label: string;
   onClick: () => void;
   disabled?: boolean;
@@ -224,16 +224,16 @@ export function BarButton({
       disabled={disabled}
       onClick={onClick}
     >
-      <Icon name={icon} size={15} />
+      <DsIcon name={icon} size={16} />
     </button>
   );
 }
 
-export function kindIcon(t: TerminalInfo): IconName {
+export function kindIcon(t: TerminalInfo): DsIconName {
   if (t.title.startsWith("Claude")) return "sparkle";
   if (t.kind === "home") return "home";
   if (t.kind === "card") return "card";
-  return "terminal";
+  return "term";
 }
 
 export function shortPath(path: string) {
@@ -436,13 +436,13 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
     else go({ kind: "project", then });
   };
 
-  type Item = { icon: IconName; title: string; hint: string; group: string; pick: () => void };
+  type Item = { icon: DsIconName; title: string; hint: string; group: string; pick: () => void };
   let items: Item[];
   if (stage?.kind === "card") {
     items = (cards ?? [])
       .filter((c) => c.situation !== "done")
       .map((c) => ({
-        icon: "card" as IconName,
+        icon: "card" as DsIconName,
         title: `#${c.id} ${c.title}`,
         hint: stage.then === "folder" ? c.dir : t("ui.claude.code.at.the.root.with"),
         group: t("ui.pick.the.card"),
@@ -455,7 +455,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
       }));
   } else if (stage?.kind === "project") {
     items = choices(stage.then).map((p) => ({
-      icon: "folder" as IconName,
+      icon: "folder" as DsIconName,
       title: p.name,
       hint: shortPath(p.path),
       group: t("ui.choose.the.project"),
@@ -471,7 +471,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
         pick: () => onPick({ where: "home" }),
       },
       ...all.map((p) => ({
-        icon: "folder" as IconName,
+        icon: "folder" as DsIconName,
         title: p.name,
         hint: shortPath(p.path) + (p.initialized ? "" : ` · ${t("ui.not.started.yet.2")}`),
         group: t("ui.projects"),
@@ -480,7 +480,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
       ...(projects.length
         ? [
             {
-              icon: "card" as IconName,
+              icon: "card" as DsIconName,
               title: t("ui.a.card.s.folder"),
               hint: t("ui.the.card.s.folder.in.specs"),
               group: t("ui.projects"),
@@ -491,7 +491,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
       ...(all.length
         ? [
             {
-              icon: "sparkle" as IconName,
+              icon: "sparkle" as DsIconName,
               title: t("ui.claude.code.in.a.project"),
               hint: t("ui.claude.at.the.project.root"),
               group: t("ui.with.the.agent"),
@@ -502,21 +502,21 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
       ...(projects.length
         ? [
             {
-              icon: "sparkle" as IconName,
+              icon: "sparkle" as DsIconName,
               title: t("ui.claude.code.with.a.card"),
               hint: t("ui.claude.at.the.root.tagged.with"),
               group: t("ui.with.the.agent"),
               pick: () => askProject("claude-card"),
             },
             {
-              icon: "pulse" as IconName,
+              icon: "pulse" as DsIconName,
               title: "orch doctor",
               hint: t("ui.checks.the.machine.and.the.project"),
               group: t("ui.orch.commands"),
               pick: () => askProject("doctor"),
             },
             {
-              icon: "refresh" as IconName,
+              icon: "refresh" as DsIconName,
               title: "orch status",
               hint: t("ui.where.each.card.is.and.what"),
               group: t("ui.orch.commands"),
@@ -561,7 +561,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
     >
       <div className="cmd-pal-dialog term-palette" role="dialog" aria-label={t("ui.open.a.terminal.in")}>
         <div className="cmd-pal-head">
-          <Icon name="search" size={15} />
+          <DsIcon name="search" size={16} />
           <input
             className="cmd-pal-input"
             autoFocus
@@ -594,7 +594,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
                   onClick={item.pick}
                 >
                   <span className={termPickIconClassName()}>
-                    <Icon name={item.icon} size={14} />
+                    <DsIcon name={item.icon} size={16} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left leading-snug">
                     <b className="truncate text-[13.5px] font-semibold">{item.title}</b>
@@ -606,7 +606,7 @@ export function OpenTerminal({ onPick, onClose }: { onPick: (b: OpenTerminalBody
           })}
           {stage?.kind === "card" && cards === null && (
             <div className="text-faint" style={{ padding: 14 }}>
-              <Icon name="spinner" size={13} className="animate-spin" /> {t("ui.loading")}
+              <DsIcon name="spinner" size={16} className="animate-spin" /> {t("ui.loading")}
             </div>
           )}
           {!shown.length && !(stage?.kind === "card" && cards === null) && (
@@ -708,7 +708,7 @@ export function JournalView({
               data-hint={t("ui.back.to.the.terminals")}
               data-hint-sub="Esc"
             >
-              <Icon name="back" size={14} />
+              <DsIcon name="chevleft" size={16} />
               {t("ui.terminals.2")}
             </button>
             <span className="text-faint">/</span>
@@ -722,7 +722,7 @@ export function JournalView({
                   data-hint={t("ui.show.every.terminal")}
                   onClick={() => onFilterTerm(null)}
                 >
-                  <Icon name="close" size={11} />
+                  <DsIcon name="x" size={16} />
                 </button>
               </span>
             )}
@@ -744,7 +744,7 @@ export function JournalView({
                   </option>
                 ))}
               </select>
-              <Icon name="down" size={13} />
+              <DsIcon name="chevdown" size={16} />
             </label>
             <label className={journalFilterSelectClassName()}>
               <span className="sr-only">{t("ui.card.2")}</span>
@@ -756,7 +756,7 @@ export function JournalView({
                   </option>
                 ))}
               </select>
-              <Icon name="down" size={13} />
+              <DsIcon name="chevdown" size={16} />
             </label>
             <label className={journalFilterSelectClassName()}>
               <span className="sr-only">{t("ui.who")}</span>
@@ -765,11 +765,11 @@ export function JournalView({
                 <option value="developer">{t("ui.developers")}</option>
                 <option value="agent">{t("ui.agents.2")}</option>
               </select>
-              <Icon name="down" size={13} />
+              <DsIcon name="chevdown" size={16} />
             </label>
             <span className="text-xs text-faint">{t("ui.newest.first")}</span>
             <span className={termSepClassName()} />
-            <BarButton icon="close" label={t("ui.close.the.journal")} onClick={onClose} />
+            <BarButton icon="x" label={t("ui.close.the.journal")} onClick={onClose} />
           </div>
         )}
         <div className={journalBodyClassName()}>
@@ -784,7 +784,7 @@ export function JournalView({
             </div>
             {rows === null ? (
               <div className="text-faint" style={{ padding: 16 }}>
-                <Icon name="spinner" size={13} className="animate-spin" /> {t("ui.loading")}
+                <DsIcon name="spinner" size={16} className="animate-spin" /> {t("ui.loading")}
               </div>
             ) : !shown.length ? (
               <div className="text-faint" style={{ padding: 16 }}>
@@ -1075,7 +1075,7 @@ function JournalDetail({
             className={actionButtonClassName({ variant: "primary" })}
             onClick={() => onTerminal(row.terminal)}
           >
-            <Icon name="terminal" size={14} />
+            <DsIcon name="term" size={16} />
             {t("ui.go.to.the.terminal")}
           </button>
         ) : (
@@ -1086,12 +1086,12 @@ function JournalDetail({
             data-hint={t("ui.new.terminal")}
             data-hint-sub={t("ui.in.the.same.folder.as.this")}
           >
-            <Icon name="plus" size={14} stroke={2.2} />
+            <DsIcon name="plus" size={16} />
             {t("ui.new.terminal")}
           </button>
         )}
         <button type="button" className={actionButtonClassName()} onClick={copy}>
-          <Icon name="copy" size={14} />
+          <DsIcon name="copy" size={16} />
           {t("ui.copy.command")}
         </button>
       </>
@@ -1103,7 +1103,7 @@ function JournalDetail({
         <div className={jdHeadClassName()}>
           <b>{t("ui.detail")}</b>
           <span className="ml-auto" />
-          <BarButton icon="close" label={t("ui.close.the.detail")} onClick={onClose} />
+          <BarButton icon="x" label={t("ui.close.the.detail")} onClick={onClose} />
         </div>
       )}
       <div className={jdTitleClassName()}>

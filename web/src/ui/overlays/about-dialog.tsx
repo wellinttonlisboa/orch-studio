@@ -9,7 +9,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
     <Dialog
       title={t("overlay.update.title")}
       subtitle={t("overlay.update.dialogSubtitle")}
-      icon={<DsIcon name="update" size={18} />}
+      icon={<DsIcon name="update" size={20} />}
       onClose={onClose}
     >
       <UpdateAboutPanel onInstall={onClose} />

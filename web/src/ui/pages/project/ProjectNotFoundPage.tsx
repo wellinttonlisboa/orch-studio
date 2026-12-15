@@ -126,7 +126,7 @@ export function ProjectNotFoundPage({ kind, pid, project }: ProjectNotFoundPageP
             showSearch ? "border-agent/30 bg-agent/10 text-agent-ink" : "border-line-2 bg-raised text-muted",
           )}
         >
-          <DsIcon name={showSearch ? "search" : "alert"} size={26} />
+          <DsIcon name={showSearch ? "search" : "alert"} size={24} />
         </span>
 
         <h1 className="m-0 text-xl font-bold tracking-tight text-text">{title}</h1>
@@ -215,7 +215,7 @@ export function ProjectNotFoundPage({ kind, pid, project }: ProjectNotFoundPageP
                     <b className="font-semibold">{p.name}</b>{" "}
                     <span className={waiting > 0 ? "text-you-ink" : "text-faint"}>· {sub}</span>
                   </span>
-                  <DsIcon name="chevdown" size={14} className="rotate-[-90deg] text-faint" />
+                  <DsIcon name="chevdown" size={16} className="rotate-[-90deg] text-muted" />
                 </button>
               );
             })}

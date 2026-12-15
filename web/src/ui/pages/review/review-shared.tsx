@@ -47,9 +47,9 @@ export function criterionMark(id: string, statuses: string[]): { marker: ReactNo
   const n = /-(\d+)$/.exec(id)?.[1] ?? "";
   if (!statuses.length) return { marker: n, tone: "bad", label: "ui.no.test" };
   if (statuses.some((s) => s === "failed"))
-    return { marker: <DsIcon name="x" size={10} />, tone: "bad", label: "ui.test.failing" };
+    return { marker: <DsIcon name="x" size={16} />, tone: "bad", label: "ui.test.failing" };
   if (statuses.every((s) => s === "passed"))
-    return { marker: <DsIcon name="check" size={11} />, tone: "ok", label: "ui.proven" };
+    return { marker: <DsIcon name="check" size={16} />, tone: "ok", label: "ui.proven" };
   return { marker: n, tone: "neutral", label: "ui.tests.not.run" };
 }
 
@@ -101,7 +101,7 @@ function TestExpandRow({ test, open, onToggle }: { test: ReviewTest; open: boole
         </StatusChip>
         {test.log ? (
           <span className="grid place-items-center text-faint">
-            <DsIcon name={open ? "chevdown" : "chev"} size={14} />
+            <DsIcon name={open ? "chevdown" : "chev"} size={16} />
           </span>
         ) : (
           <span />

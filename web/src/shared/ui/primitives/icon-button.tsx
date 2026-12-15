@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "../../lib/cn.ts";
 
 const iconButtonVariants = cva(
-  "inline-grid shrink-0 place-items-center rounded-[10px] border-0 text-icon-ink transition-[filter,background-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-[0.55] [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-grid shrink-0 place-items-center rounded-[10px] border-0 transition-[filter,background-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-[0.55] [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       size: {

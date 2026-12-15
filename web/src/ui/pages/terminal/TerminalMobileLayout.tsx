@@ -10,7 +10,6 @@ import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { SwipeTabs } from "../../../shared/ui/primitives/swipe-tabs.tsx";
 import { Empty } from "../../components/common.tsx";
-import { Icon } from "../../icons.tsx";
 import { href, Link } from "../../router/index.ts";
 import { t } from "../../i18n/index.ts";
 import { BarButton, JournalView, TerminalView, kindIcon, shortPath } from "../Terminal.tsx";
@@ -40,7 +39,7 @@ function ReadOnlyShellBanner() {
       data-testid="terminal-mobile-readonly-banner"
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
-        <DsIcon name="monitor" size={18} />
+        <DsIcon name="monitor" size={20} />
       </span>
       <div className="min-w-0">
         <div className="text-[13.5px] font-semibold text-text">{t("ui.terminal.mobile.shell_on_desktop.title")}</div>
@@ -117,7 +116,7 @@ function MobileTerminalsPanel({
           aria-label={t("ui.new.terminal")}
           onClick={() => setPicking(true)}
         >
-          <Icon name="plus" size={18} />
+          <DsIcon name="plus" size={20} />
         </button>
       </div>
 
@@ -125,7 +124,7 @@ function MobileTerminalsPanel({
         <div className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-bg">
           <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-[12.5px]">
             <span className="text-faint">{nameOf(current.project)}</span>
-            <Icon name={kindIcon(current)} size={13} className="text-muted" />
+            <DsIcon name={kindIcon(current)} size={16} className="text-muted" />
             <b className="min-w-0 truncate font-mono text-xs font-semibold" title={current.cwd}>
               {shortPath(current.cwd)}
             </b>
@@ -136,7 +135,7 @@ function MobileTerminalsPanel({
             )}
             <span className="flex-1" />
             <BarButton icon="journal" label={t("ui.this.terminal.s.journal")} onClick={() => toJournal(current.id)} />
-            <BarButton icon="close" label={t("ui.close.the.terminal.2")} onClick={() => ask(current)} />
+            <BarButton icon="x" label={t("ui.close.the.terminal.2")} onClick={() => ask(current)} />
           </div>
           <TerminalView key={current.id} id={current.id} readOnly />
         </div>
@@ -179,7 +178,7 @@ export function TerminalMobileLayout(props: TerminalMobileLayoutProps) {
     return (
       <div className="term-mobile flex flex-col gap-3 px-4 pb-24 pt-3 lg:hidden" data-testid="terminal-mobile">
         <Empty
-          icon="terminal"
+          icon="term"
           title={t("ui.the.terminal.needs.macos.or.linux")}
           text={t("ui.on.windows.use.the.system.terminal")}
         />

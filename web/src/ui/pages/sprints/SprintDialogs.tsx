@@ -62,7 +62,7 @@ export function SprintDialog({
           ? t("ui.global.all.projects.card.s.total", { n: sprint!.cards })
           : t("ui.global.all.projects.follows.numbering.sprint", { id: next.id })
       }
-      icon={<DsIcon name="flag" size={18} />}
+      icon={<DsIcon name="flag" size={20} />}
       onClose={onClose}
       wide
       footer={
@@ -185,7 +185,7 @@ export function RemoveSprintDialog({
     <Dialog
       title={t("ui.remove.3", { name: sprint.name })}
       subtitle={t("ui.it.has.no.cards.in.any")}
-      icon={<DsIcon name="trash" size={18} />}
+      icon={<DsIcon name="trash" size={20} />}
       onClose={onClose}
       footer={
         <>
@@ -249,7 +249,7 @@ export function CloseSprintDialog({
     <Dialog
       title={t("ui.close.6", { name: sprint.name })}
       subtitle={t("ui.shipped.stay.in.it.with.metrics", { n: sprint.shipped })}
-      icon={<DsIcon name="flag" size={18} />}
+      icon={<DsIcon name="flag" size={20} />}
       onClose={onClose}
       wide
       footer={

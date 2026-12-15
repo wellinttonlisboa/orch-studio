@@ -117,7 +117,7 @@ function DevicesConfirm({
   }
 
   return (
-    <Dialog title={title} icon={<DsIcon name="alert" size={18} />} onClose={onClose} footer={footer}>
+    <Dialog title={title} icon={<DsIcon name="alert" size={20} />} onClose={onClose} footer={footer}>
       <p className="text-[14px] leading-relaxed text-text-2">{body}</p>
     </Dialog>
   );
@@ -221,7 +221,7 @@ export function SettingsDevicesSection() {
 
       {showEmpty && (
         <div className="rounded-[14px] border border-dashed border-line-2 bg-panel px-4 py-8 text-center" role="status">
-          <DsIcon name="monitor" size={28} className="mx-auto text-faint" aria-hidden />
+          <DsIcon name="monitor" size={24} className="mx-auto text-muted" aria-hidden />
           <p className="mt-3 text-[15px] font-semibold text-text">{t("ui.devices.empty.title")}</p>
           <p className="mx-auto mt-1 max-w-sm text-[13px] text-muted">{t("ui.devices.empty.body")}</p>
           <Button type="button" variant="primary" size={36} className="mt-4" onClick={openPairing}>

@@ -85,7 +85,7 @@ export function MobileTopBar({
           aria-label={t("ui.back")}
           onClick={() => navigate(backHref(route))}
         >
-          <DsIcon name="chev" size={22} />
+          <DsIcon name="chevleft" size={20} />
         </button>
       ) : attentionScreen ? null : (
         <Link to={href.projects()} className="flex shrink-0 items-center px-1.5" aria-label={t("ui.orch.studio")}>
@@ -113,7 +113,7 @@ export function MobileTopBar({
         aria-label={t("ui.search")}
         onClick={onPalette}
       >
-        <DsIcon name="search" size={22} />
+        <DsIcon name="search" size={20} />
       </button>
       {inAppBell ? (
         <button
@@ -122,7 +122,7 @@ export function MobileTopBar({
           aria-label={t("ui.notifications")}
           onClick={() => navigate(href.notifications())}
         >
-          <DsIcon name="bell" size={22} />
+          <DsIcon name="bell" size={20} />
         </button>
       ) : null}
       <button
@@ -189,7 +189,7 @@ export function MobileBottomTabBar({ route }: { route: Route }) {
         const inner = (
           <>
             <span className={cnTabIcon(on, isMore, isAttention)}>
-              <DsIcon name={tab.icon} size={22} />
+              <DsIcon name={tab.icon} size={20} />
               {tab.id === "attention" && waiting > 0 && (
                 <span className={countBadgeClassName("needs", "right-1 -top-1")}>{waiting > 9 ? "9+" : waiting}</span>
               )}

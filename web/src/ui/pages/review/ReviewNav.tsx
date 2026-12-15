@@ -29,7 +29,7 @@ export function ReviewNav({
             className={`review-nav-item ${on ? "review-nav-item--on" : ""}`}
             aria-current={on ? "page" : undefined}
           >
-            <DsIcon name={item.icon} size={15} />
+            <DsIcon name={item.icon} size={16} />
             <span className="flex-1">{t(item.label)}</span>
             {badge !== null && badge !== undefined && badge !== "" && <span className="review-nav-badge">{badge}</span>}
           </Link>

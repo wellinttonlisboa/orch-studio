@@ -16,7 +16,7 @@ export function TypeChip({ type, label = true, className }: { type: CardType; la
         className,
       )}
     >
-      <DsIcon name={icon} size={12} />
+      <DsIcon name={icon} size={16} />
       {label ? type : null}
     </span>
   );

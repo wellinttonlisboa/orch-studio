@@ -195,7 +195,7 @@ export function NewCardDialog({
 
   const shellTitle = t("ui.new.card");
   const shellSubtitle = t("ui.a.card.goes.from.refinement.to");
-  const shellIcon = <DsIcon name="plus" size={18} />;
+  const shellIcon = <DsIcon name="plus" size={20} />;
 
   const submitButton = (
     <Button
@@ -226,7 +226,7 @@ export function NewCardDialog({
   const footer = mobileShell ? (
     <div className="flex w-full flex-col gap-2">
       <span className="inline-flex items-center justify-center gap-1.5 text-center text-xs text-faint">
-        <DsIcon name="play" size={12} />
+        <DsIcon name="play" size={16} />
         {footerHint}
       </span>
       <div className="flex w-full gap-2">
@@ -237,7 +237,7 @@ export function NewCardDialog({
   ) : (
     <>
       <span className="mr-auto inline-flex items-center gap-1.5 text-xs text-faint">
-        <DsIcon name="play" size={12} />
+        <DsIcon name="play" size={16} />
         {footerHint}
       </span>
       {cancelButton}
@@ -289,8 +289,8 @@ export function NewCardDialog({
               setFieldErrors((e) => ({ ...e, trackerKey: "" }));
             }}
             items={[
-              { k: "write", label: t("ui.write"), icon: <DsIcon name="edit" size={14} /> },
-              { k: "tracker", label: t("ui.from.tracker"), icon: <DsIcon name="search" size={14} /> },
+              { k: "write", label: t("ui.write"), icon: <DsIcon name="edit" size={16} /> },
+              { k: "tracker", label: t("ui.from.tracker"), icon: <DsIcon name="search" size={16} /> },
             ]}
           />
         </DialogField>
@@ -300,9 +300,9 @@ export function NewCardDialog({
             value={type}
             onChange={setType}
             items={[
-              { k: "feature", label: "feature", icon: <DsIcon name="sparkle" size={14} /> },
-              { k: "bug", label: "bug", icon: <DsIcon name="bug" size={14} /> },
-              { k: "hotfix", label: "hotfix", icon: <DsIcon name="bolt" size={14} /> },
+              { k: "feature", label: "feature", icon: <DsIcon name="sparkle" size={16} /> },
+              { k: "bug", label: "bug", icon: <DsIcon name="bug" size={16} /> },
+              { k: "hotfix", label: "hotfix", icon: <DsIcon name="bolt" size={16} /> },
             ]}
           />
         </DialogField>
@@ -465,7 +465,7 @@ export function NewCardDialog({
                   aria-label={t("ui.remove", { name: f.name })}
                   onClick={() => setFiles((now) => now.filter((n) => n !== f))}
                 >
-                  <DsIcon name="x" size={12} />
+                  <DsIcon name="x" size={16} />
                 </button>
               </span>
             ))}

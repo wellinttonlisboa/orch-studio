@@ -4,9 +4,9 @@ import { buildTree, languageOf, type FileContent, type FileTree, type TreeNode }
 import { Empty, Markdown } from "../../components/common.tsx";
 import { useStudio } from "../../context.tsx";
 import { highlightLines, languageFor } from "../../code.ts";
-import { Icon } from "../../icons.tsx";
 import { t } from "../../i18n/index.ts";
 import { codeLineClassName, codeLineGutterClassName, codeViewerClassName } from "../../../shared/ui/ds/code-viewer.tsx";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 
 function underCard(path: string, root: string) {
   return path === root || path.startsWith(`${root}/`);
@@ -36,7 +36,7 @@ function Node({
         style={{ paddingLeft: pad }}
         onClick={() => onPick(node.path)}
       >
-        <Icon name="files" size={13} />
+        <DsIcon name="file" size={16} />
         <span className="truncate font-mono text-[12px]">{node.name}</span>
       </button>
     );
@@ -50,7 +50,7 @@ function Node({
         style={{ paddingLeft: pad }}
         onClick={() => toggle(node.path)}
       >
-        <Icon name={isOpen ? "down" : "chevron"} size={12} />
+        <DsIcon name={isOpen ? "chevdown" : "chev"} size={16} />
         <span className="truncate text-[12.5px] font-semibold text-text-2">{node.name}</span>
       </button>
       {isOpen &&
@@ -118,14 +118,14 @@ export function CardFilesReadOnlyPanel({ pid, card }: { pid: string; card: CardD
   }
 
   if (!root.children.length) {
-    return <Empty icon="files" title={t("ui.files")} text={t("ui.files.show.up.here.once.this")} fill={false} />;
+    return <Empty icon="file" title={t("ui.files")} text={t("ui.files.show.up.here.once.this")} fill={false} />;
   }
 
   return (
     <div className="card-mobile-files flex flex-col gap-3" data-read-only="">
       {tree.branch && (
         <p className="m-0 flex items-center gap-2 text-[12px] text-muted">
-          <Icon name="branch" size={12} />
+          <DsIcon name="branch" size={16} />
           <span className="font-mono">{tree.branch}</span>
           <span className="text-faint">· {languageOf(prefix)}</span>
         </p>

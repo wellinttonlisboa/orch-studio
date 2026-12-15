@@ -67,7 +67,7 @@ export function Sheet({
               className="grid size-11 shrink-0 place-items-center rounded-xl text-text-2 hover:bg-raised/80"
               aria-label={t("ui.close")}
             >
-              <DsIcon name="x" size={20} />
+              <DsIcon name="x" size={16} />
             </DialogPrimitive.Close>
           </div>
           <div

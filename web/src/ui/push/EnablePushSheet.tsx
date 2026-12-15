@@ -139,7 +139,7 @@ export function EnablePushSheet({
       onOpenChange={(v) => !v && onClose()}
       title={title}
       subtitle={subtitle}
-      icon={<DsIcon name="bell" size={18} />}
+      icon={<DsIcon name="bell" size={20} />}
       footer={footer}
     >
       {mode === "ask" ? (

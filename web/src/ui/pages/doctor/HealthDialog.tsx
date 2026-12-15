@@ -36,7 +36,7 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
     .join(" · ");
 
   const title = tr("ui.health.of", { name: project.name });
-  const icon = <DsIcon name="heart" size={18} />;
+  const icon = <DsIcon name="heart" size={20} />;
 
   const summary = (
     <div className="flex gap-3 rounded-xl border px-4 py-3.5" style={{ borderColor: t.bd, background: t.bg }}>
@@ -46,7 +46,7 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
       >
         <DsIcon
           name={tone === "ok" ? "check" : tone === "warn" ? "alert" : tone === "unknown" ? "shield" : "x"}
-          size={15}
+          size={16}
         />
       </span>
       <div className="min-w-0">

@@ -5,7 +5,7 @@ import {
   filterFieldClearClassName,
   filterFieldInputClassName,
 } from "../../shared/ui/ds/filter-field-box.tsx";
-import { Icon } from "../icons.tsx";
+import { DsIcon } from "../../shared/ui/icons/index.ts";
 
 export function SearchInput({
   value,
@@ -22,7 +22,7 @@ export function SearchInput({
 }) {
   return (
     <div className={filterFieldBoxClassName(className)}>
-      <Icon name="search" size={13} />
+      <DsIcon name="search" size={16} />
       <input
         className={filterFieldInputClassName()}
         value={value}
@@ -45,7 +45,7 @@ export function SearchInput({
           data-hint-sub="Esc"
           onClick={() => onChange("")}
         >
-          <Icon name="clear" size={12} stroke={2.4} />
+          <DsIcon name="x" size={16} />
         </button>
       )}
     </div>

@@ -56,7 +56,7 @@ import { money, t, type I18nKey } from "../../i18n/index.ts";
 function loc(keyOrText: string): string {
   return keyOrText.startsWith("ui.") || keyOrText.startsWith("overlay.") ? t(keyOrText as I18nKey) : keyOrText;
 }
-import { href, Link, navigate } from "../../router/index.ts";
+import { href, navigate } from "../../router/index.ts";
 import { WORD } from "../../words.ts";
 import { HOME_LEGEND, ORDER_KEY, STRIP_COLOR, VIEW_KEY } from "./constants.ts";
 import { HomeAttentionQueue } from "./HomeAttentionQueue.tsx";
@@ -715,7 +715,7 @@ function ProjectPeople({ project }: { project: Project }) {
   );
 }
 
-function StartButton({ project: p }: { project: Project }) {
+function StartButton({ project: p, className }: { project: Project; className?: string }) {
   const studio = useStudio();
   const busy = useStudioState((x) => x.busy);
   return (
@@ -723,6 +723,7 @@ function StartButton({ project: p }: { project: Project }) {
       variant="primary"
       size={36}
       icon="sparkle"
+      className={className}
       disabled={busy === "prepare"}
       title={t("ui.git.init.if.missing.orch.init")}
       onClick={async (e) => {
@@ -915,14 +916,16 @@ function CardCta({
   summary: s,
   strip,
   attention,
+  className,
 }: {
   project: Project;
   summary?: ProjectSummary;
   strip: HomeStrip;
   attention: AttentionItem[];
+  className?: string;
 }) {
   const target = projectTargetHref(p, s, strip, attention);
-  if (strip === "start") return <StartButton project={p} />;
+  if (strip === "start") return <StartButton project={p} className={className} />;
   if (!target) return null;
   const variant = strip === "you" ? "you" : strip === "agent" ? "neutral" : "neutral";
   const label =
@@ -936,7 +939,7 @@ function CardCta({
             ? "ui.fix"
             : "ui.open.project";
   return (
-    <Button variant={variant} size={32} iconRight="arrow" onClick={() => navigate(target)}>
+    <Button variant={variant} size={32} iconRight="arrow" className={className} onClick={() => navigate(target)}>
       {strip === "agent" && (
         <span className="mr-1 inline-block size-2 animate-pulse rounded-full bg-agent" aria-hidden />
       )}
@@ -1011,17 +1014,8 @@ function ProjectListRow({
         <ProjectPeople project={p} />
       </span>
       <span className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-        {strip === "start" && <StartButton project={p} />}
+        <CardCta project={p} summary={s} strip={strip} attention={attention} className="min-w-[184px] justify-center" />
         <ProjectCardMenu project={p} />
-        {target && (
-          <Link
-            to={target}
-            className="inline-grid size-[30px] place-items-center rounded-lg border border-transparent bg-transparent p-0 text-muted transition-colors hover:border-line-2 hover:bg-[#18203d] hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-agent focus-visible:outline-offset-1"
-            aria-label={t("ui.open.9", { name: p.name })}
-          >
-            <DsIcon name="arrow" size={17} />
-          </Link>
-        )}
       </span>
     </DataTableRow>
   );
@@ -1107,14 +1101,14 @@ function OpenProject({ onClose }: { onClose: () => void }) {
       <div className={cardListClassName("max-h-[360px] overflow-auto")}>
         {listing?.parent && (
           <button type="button" className="tree-row h-9" onClick={() => browse(listing.parent ?? undefined)}>
-            <DsIcon name="chevdown" size={14} className="rotate-180" />
+            <DsIcon name="chevdown" size={16} className="rotate-180" />
             ..
           </button>
         )}
         {listing?.folders.map((f) => (
           <div key={f.path} className="flex flex-wrap items-center gap-2.5 flex-nowrap pr-2">
             <button type="button" className="tree-row h-9 flex-1" onClick={() => browse(f.path)}>
-              <DsIcon name="folder" size={14} />
+              <DsIcon name="folder" size={16} />
               {f.name}
               {f.orch && <span className={inlineChipClassName({ tone: "ok" }, "ml-2")}>{t("ui.orch.2")}</span>}
               {!f.orch && f.git && <span className={inlineChipClassName(undefined, "ml-2")}>{t("ui.git.2")}</span>}

@@ -15,13 +15,13 @@ import { refLabelClassName } from "../../shared/ui/ds/block-rail.tsx";
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
-import { Icon, type IconName } from "../icons.tsx";
 import { href, Link, navigate } from "../router/index.ts";
 import { KnowledgeDesktopLayout } from "./knowledge/KnowledgeDesktopLayout.tsx";
 import { KnowledgeMobileLayout } from "./knowledge/KnowledgeMobileLayout.tsx";
 import { knowledgeIsEmpty, parseTab } from "./knowledge/knowledge-shared.ts";
+import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
-const TABS: { key: KnowledgeKind; label: string; icon: IconName; what: string; where: string }[] = [
+const TABS: { key: KnowledgeKind; label: string; icon: DsIconName; what: string; where: string }[] = [
   {
     key: "adr",
     label: "ui.adrs",
@@ -139,7 +139,7 @@ function TypeSwitch({ type, onType }: { type: KnowledgeKind; onType: (t: Knowled
       onChange={onType}
       items={TABS.map((tab) => ({
         k: tab.key,
-        icon: <Icon name={tab.icon} size={13} />,
+        icon: <DsIcon name={tab.icon} size={16} />,
         label: t(tab.key === "adr" ? "ADR" : tab.key === "rule" ? "ui.rule" : "ui.memory"),
       }))}
     />
@@ -169,7 +169,7 @@ function SimpleEntryDialog({
   return (
     <Dialog
       title={t("ui.new.knowledge")}
-      icon={<Icon name="book" />}
+      icon={<DsIcon name="book" />}
       onClose={onClose}
       footer={
         <>
@@ -290,7 +290,7 @@ function AdrInterview({
         n: Math.min(step + 1, questions.length + 1),
         total: questions.length + 1,
       })}
-      icon={<Icon name="scale" />}
+      icon={<DsIcon name="scale" />}
       onClose={onClose}
       footer={
         <>
@@ -303,7 +303,7 @@ function AdrInterview({
               disabled={!ready || busy === "knowledge:add"}
               onClick={save}
             >
-              <Icon name="check" size={12} stroke={2.6} />
+              <DsIcon name="check" size={16} />
               {t("ui.create.adr")}
             </button>
           ) : (
@@ -398,7 +398,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
   return (
     <Dialog
       title={t("ui.generate.with.the.agent")}
-      icon={<Icon name="sparkle" />}
+      icon={<DsIcon name="sparkle" />}
       onClose={onClose}
       footer={
         <>
@@ -410,7 +410,7 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
             disabled={busy === "knowledge:generate"}
             onClick={start}
           >
-            <Icon name="play" size={12} />
+            <DsIcon name="play" size={16} />
             {t("ui.start")}
           </button>
         </>

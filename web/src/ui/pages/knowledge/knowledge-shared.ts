@@ -1,12 +1,12 @@
 import type { KnowledgeEntry, KnowledgeKind } from "../../../domain/knowledge.ts";
-import type { IconName } from "../../icons.tsx";
 import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { t } from "../../i18n/index.ts";
+import type { DsIconName } from "../../../shared/ui/icons/index.ts";
 
 export const KNOWLEDGE_TABS: {
   key: KnowledgeKind;
   label: string;
-  icon: IconName;
+  icon: DsIconName;
   what: string;
   where: string;
 }[] = [

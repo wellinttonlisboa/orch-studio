@@ -1528,7 +1528,6 @@ export const catalogPt = {
   "ui.open.6": "aberta",
   "ui.open.7": "Abrir a {name}",
   "ui.open.8": "Abertas",
-  "ui.open.9": "Abrir {name}",
   "ui.open.a.folder.on.this.machine": "Abrir uma pasta desta máquina ou criar uma do zero",
   "ui.open.a.git.repository.folder.if":
     "Abra a pasta de um repositório git. Se ele ainda não usa o orch, a gente prepara.",

@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ago, citedIn, type GitCommit, type GitFile, type GitStatus } from "../../domain/git.ts";
 import { byFolder, type ChangedFile } from "../../domain/change.ts";
 import { useStudio } from "../context.tsx";
-import { Icon } from "../icons.tsx";
 import { usePrefs } from "../prefs.ts";
 import { href, navigate } from "../router/index.ts";
 import { Empty } from "./common.tsx";
@@ -42,6 +41,7 @@ import {
   gitViewerHeadClassName,
 } from "../../shared/ui/ds/git-panel.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 const CODE_LABEL: Record<string, string> = {
   M: "ui.modified.2",
@@ -185,7 +185,7 @@ export function GitPanel({
           <div key={dir || "."}>
             {dir && (
               <div className={gitDirRowClassName()}>
-                <Icon name="folder" size={12} />
+                <DsIcon name="folder" size={16} />
                 {dir}
               </div>
             )}
@@ -196,7 +196,7 @@ export function GitPanel({
   return (
     <div className={gitPanelClassName()} ref={box}>
       <div className={gitBranchRowClassName()}>
-        <Icon name="branch" size={13} />
+        <DsIcon name="branch" size={16} />
         <span className={cn("font-mono", gitBranchNameClassName())} title={status.upstream || t("ui.no.remote.branch")}>
           {status.branch}
         </span>
@@ -228,20 +228,20 @@ export function GitPanel({
             </MenuTrigger>
             <MenuContent align="end" className="min-w-[240px]">
               <MenuItem disabled={!changes.length} onSelect={() => void act("stage", { all: true })}>
-                <Icon name="plus" size={13} />
+                <DsIcon name="plus" size={16} />
                 {t("ui.stage.all")}
               </MenuItem>
               <MenuItem disabled={nothingStaged} onSelect={() => void act("unstage", { all: true })}>
-                <Icon name="minus" size={13} />
+                <DsIcon name="minus" size={16} />
                 {t("ui.unstage.all")}
               </MenuItem>
               <MenuItem danger disabled={!changes.length} onSelect={() => discard(changes.map((f) => f.path))}>
-                <Icon name="undo" size={13} />
+                <DsIcon name="undo" size={16} />
                 {t("ui.discard.all.changes")}
               </MenuItem>
               <MenuSeparator />
               <MenuItem onSelect={() => void act("push", {}, "ui.pushed")}>
-                <Icon name="push" size={13} />
+                <DsIcon name="push" size={16} />
                 {t("ui.push")}
               </MenuItem>
             </MenuContent>
@@ -279,7 +279,7 @@ export function GitPanel({
             data-hint={t("ui.write.the.commit.message")}
             data-hint-sub={t("ui.write.the.message.in.the.flow")}
           >
-            <Icon name={writing ? "spinner" : "sparkle"} size={14} className={writing ? "animate-spin" : undefined} />
+            <DsIcon name={writing ? "spinner" : "sparkle"} size={16} className={writing ? "animate-spin" : undefined} />
           </button>
         </div>
         <SplitButton
@@ -436,7 +436,7 @@ function Group({
     <section className={gitGroupClassName()}>
       <div className={gitGroupHeadClassName()}>
         <button className={gitGroupToggleClassName()} onClick={onToggle} aria-expanded={!closed}>
-          <Icon name={closed ? "chevron" : "down"} size={11} />
+          <DsIcon name={closed ? "chev" : "chevdown"} size={16} />
           <span>{title}</span>
           <span className={gitCountClassName()}>{count}</span>
         </button>
@@ -466,7 +466,7 @@ function Row({
     <div className={gitRowClassName({ selected: on, nested: tree })}>
       <button className={gitRowOpenButtonClassName(on)} onClick={onOpen} title={file.path}>
         <span className={gitFileIconClassName(fileTone(file.path))} aria-hidden="true">
-          <Icon name="files" size={12} />
+          <DsIcon name="file" size={16} />
         </span>
         <span className={gitFileNameClassName()}>{name}</span>
         {folder && !tree && <span className={gitFolderClassName()}>{folder}</span>}
@@ -479,15 +479,7 @@ function Row({
   );
 }
 
-function IconAction({
-  icon,
-  label,
-  onClick,
-}: {
-  icon: Parameters<typeof Icon>[0]["name"];
-  label: string;
-  onClick: () => void;
-}) {
+function IconAction({ icon, label, onClick }: { icon: DsIconName; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -499,7 +491,7 @@ function IconAction({
       aria-label={label}
       data-hint={label}
     >
-      <Icon name={icon} size={13} />
+      <DsIcon name={icon} size={16} />
     </button>
   );
 }
@@ -568,7 +560,7 @@ export function GitViewer({
     <div className="flex flex-col gap-3">
       {commit && (
         <div className={gitViewerHeadClassName()}>
-          <Icon name="commit" size={15} />
+          <DsIcon name="commit" size={16} />
           <div className="flex flex-col gap-2.5" style={{ gap: 2, minWidth: 0 }}>
             <b style={{ fontSize: 14 }}>{commit.subject}</b>
             <span className="text-faint" style={{ fontSize: 12 }}>
@@ -592,7 +584,7 @@ export function GitViewer({
       ) : selected ? (
         <FileDiff key={selected.path} pid={pid} file={selected} theme={codeTheme} findings={[]} plan={false} />
       ) : (
-        <Empty icon="files" title={t("ui.no.diff.to.show")} text={t("ui.the.file.has.no.text.change")} />
+        <Empty icon="file" title={t("ui.no.diff.to.show")} text={t("ui.the.file.has.no.text.change")} />
       )}
     </div>
   );

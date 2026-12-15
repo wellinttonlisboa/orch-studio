@@ -23,9 +23,9 @@ import { byFolder, diffRows, type ChangedFile } from "../../domain/change.ts";
 import type { ReviewFinding } from "../../domain/review.ts";
 import { highlightLines, languageFor } from "../code.ts";
 import { useStudio } from "../context.tsx";
-import { Icon } from "../icons.tsx";
 import { RefChip } from "./blocks.tsx";
 import type { CodeTheme } from "../prefs.ts";
+import { DsIcon } from "../../shared/ui/icons/index.ts";
 
 export const STATUS: Record<ChangedFile["status"], { letter: string; cls: "ok" | "you" | "bad"; label: string }> = {
   added: { letter: "A", cls: "ok", label: "ui.added" },
@@ -155,7 +155,7 @@ export function FileDiff({
               className={actionButtonClassName({ variant: "primary", size: "sm" })}
               onClick={() => studio.openInEditor(pid, file.path, firstChange)}
             >
-              <Icon name="editor" size={13} />
+              <DsIcon name="code" size={16} />
               {t("ui.open.in.editor")}
             </button>
           )}
@@ -170,7 +170,7 @@ export function FileDiff({
                 className={diffCollapsedGapClassName()}
                 onClick={() => setOpen((o) => new Set([...o, r.id]))}
               >
-                <Icon name="down" size={12} />
+                <DsIcon name="chevdown" size={16} />
                 {t("ui.unchanged.line.unchanged.lines", { n: r.count })}
               </button>
             );
@@ -191,7 +191,7 @@ export function FileDiff({
               </div>
               {here?.map((f) => (
                 <div key={f.id + r.new} className={diffInlineNoteClassName(f.status === "open")}>
-                  <Icon name="alert" size={12} />
+                  <DsIcon name="alert" size={16} />
                   <b className="font-mono">{f.id}</b>
                   {f.severity && <span className={inlineChipClassName()}>{f.severity}</span>}
                   <span>{f.text}</span>

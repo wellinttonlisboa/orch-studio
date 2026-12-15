@@ -7,8 +7,8 @@ import { IconButton } from "../../../shared/ui/primitives/icon-button.tsx";
 import { Empty } from "../../components/common.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { t } from "../../i18n/index.ts";
-import { Icon } from "../../icons.tsx";
 import { JournalView, TerminalView } from "../Terminal.tsx";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 
 export type TerminalDesktopLayoutProps = {
   hub: TerminalHub;
@@ -72,7 +72,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
       <div className={pageShell}>
         <div className="p-6">
           <Empty
-            icon="terminal"
+            icon="term"
             title={t("ui.the.terminal.needs.macos.or.linux")}
             text={t("ui.on.windows.use.the.system.terminal")}
           />
@@ -85,13 +85,13 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
       <div className={pageShell}>
         <div className="p-6">
           <Empty
-            icon="terminal"
+            icon="term"
             title={t("ui.no.terminal.open")}
             text={t("ui.open.a.shell.in.your.home")}
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className={actionButtonClassName()} onClick={() => toJournal()}>
-                  <Icon name="journal" size={16} />
+                  <DsIcon name="journal" size={16} />
                   {t("ui.journal")}
                 </button>
                 <button
@@ -99,7 +99,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                   className={actionButtonClassName({ variant: "primary" })}
                   onClick={() => setPicking(true)}
                 >
-                  <Icon name="plus" size={16} stroke={2.2} />
+                  <DsIcon name="plus" size={16} />
                   {t("ui.new.terminal")}
                 </button>
               </div>
@@ -121,10 +121,10 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
             {
               k: "terminals",
               label: t("ui.terminals.2"),
-              icon: <Icon name="terminal" size={13} />,
+              icon: <DsIcon name="term" size={16} />,
               count: list.length || undefined,
             },
-            { k: "journal", label: t("ui.journal"), icon: <Icon name="journal" size={13} /> },
+            { k: "journal", label: t("ui.journal"), icon: <DsIcon name="journal" size={16} /> },
           ]}
         />
         {!journal && (
@@ -161,7 +161,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
                         ask(termInfo);
                       }}
                     >
-                      <Icon name="close" size={12} />
+                      <DsIcon name="x" size={16} />
                     </button>
                   </div>
                 );
@@ -173,7 +173,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
               data-hint={t("ui.new.terminal")}
               onClick={() => setPicking(true)}
             >
-              <Icon name="plus" size={16} />
+              <DsIcon name="plus" size={16} />
             </IconButton>
             <span className="flex-1" />
             <IconButton
@@ -185,7 +185,7 @@ export function TerminalDesktopLayout(props: TerminalDesktopLayoutProps) {
               disabled={!split && list.length < 2}
               onClick={() => setSplit(split ? null : (list.find((x) => x.id !== current?.id)?.id ?? null))}
             >
-              <Icon name="split" size={16} />
+              <DsIcon name="split" size={16} />
             </IconButton>
           </>
         )}

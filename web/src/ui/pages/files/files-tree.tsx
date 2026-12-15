@@ -1,7 +1,7 @@
-import { Icon } from "../../icons.tsx";
 import type { TreeNode } from "../../../domain/project.ts";
 import { cn } from "../../../shared/lib/cn.ts";
 import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
 
 export function ancestors(path: string): string[] {
   const parts = path.split("/");
@@ -36,7 +36,7 @@ export function FilesTreeNode({
   if (node.kind === "file") {
     return (
       <button className={rowClass(selected === node.path)} style={pad} onClick={() => onPick(node.path)}>
-        <Icon name="files" size={13} />
+        <DsIcon name="file" size={16} />
         <span className="min-w-0 truncate">{node.name}</span>
         {node.status && <span className="ml-auto font-mono text-xs font-bold text-you">{node.status}</span>}
       </button>
@@ -45,7 +45,7 @@ export function FilesTreeNode({
   return (
     <>
       <button className={rowClass(false)} style={pad} onClick={() => toggle(node.path)} aria-expanded={expanded}>
-        <Icon name={expanded ? "down" : "chevron"} size={12} />
+        <DsIcon name={expanded ? "chevdown" : "chev"} size={16} />
         {node.name}
         {node.status && <span className="ml-auto text-xs text-you-ink">{node.status}</span>}
       </button>
@@ -94,7 +94,7 @@ export function FilesMobileTreeNode({
         style={{ paddingLeft: pad }}
         onClick={() => onPick(node.path)}
       >
-        <Icon name="files" size={13} />
+        <DsIcon name="file" size={16} />
         <span className="truncate font-mono text-[12px]">{node.name}</span>
         {node.status && <span className="ml-auto font-mono text-xs text-you">{node.status}</span>}
       </button>
@@ -109,7 +109,7 @@ export function FilesMobileTreeNode({
         style={{ paddingLeft: pad }}
         onClick={() => toggle(node.path)}
       >
-        <Icon name={isOpen ? "down" : "chevron"} size={12} />
+        <DsIcon name={isOpen ? "chevdown" : "chev"} size={16} />
         <span className="truncate text-[12.5px] font-semibold text-text-2">{node.name}</span>
         {node.status && <span className="ml-auto text-xs text-you">{node.status}</span>}
       </button>

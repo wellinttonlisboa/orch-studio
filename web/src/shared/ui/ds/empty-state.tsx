@@ -23,7 +23,7 @@ export function EmptyState({
       )}
     >
       <span className="grid size-12 place-items-center rounded-[14px] border border-line-2 bg-raised text-muted">
-        <DsIcon name={icon} size={22} />
+        <DsIcon name={icon} size={24} />
       </span>
       <div className="text-base font-semibold text-text">{title}</div>
       <div className="max-w-[460px] text-[13.5px] text-muted">{text}</div>

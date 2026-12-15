@@ -9,9 +9,9 @@ function MoreRow({ to, icon, label, onClick }: { icon: DsIconName; label: string
     "mobile-more-row mobile-touch flex min-h-11 w-full items-center gap-3 border-b border-line px-3 py-2 text-left text-[14.5px] font-semibold text-text-2 last:border-b-0";
   const inner = (
     <>
-      <DsIcon name={icon} size={18} className="shrink-0 text-muted" />
+      <DsIcon name={icon} size={20} className="shrink-0 text-muted" />
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      <DsIcon name="arrow" size={16} className="shrink-0 text-faint" aria-hidden />
+      <DsIcon name="arrow" size={16} className="shrink-0 text-muted" aria-hidden />
     </>
   );
   if (to) {

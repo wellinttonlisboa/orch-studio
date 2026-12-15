@@ -106,7 +106,7 @@ export function LiveStatusStrip({
     return (
       <section className="live-status live-status--error" role="alert">
         <span className="grid shrink-0 text-bad-ink">
-          <DsIcon name="alert" size={18} />
+          <DsIcon name="alert" size={20} />
         </span>
         <div className="min-w-[260px] flex-1">
           <div className="font-semibold text-text">

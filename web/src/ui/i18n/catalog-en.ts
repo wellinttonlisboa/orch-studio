@@ -1520,7 +1520,6 @@ export const catalogEn = {
   "ui.open.6": "open",
   "ui.open.7": "Open {name}",
   "ui.open.8": "Open",
-  "ui.open.9": "Open {name}",
   "ui.open.a.folder.on.this.machine": "Open a folder on this machine or start one from scratch",
   "ui.open.a.git.repository.folder.if": "Open a git repository folder. If it doesn't use orch yet, we'll set it up.",
   "ui.open.a.project.to.pick.the": "Open a project to pick the models: each project has its team's rules.",

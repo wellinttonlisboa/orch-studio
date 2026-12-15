@@ -43,9 +43,9 @@ function SettingsNavList({
             ].join(" ");
             const inner = (
               <>
-                <DsIcon name={n.icon} size={18} className="shrink-0 text-muted" />
+                <DsIcon name={n.icon} size={20} className="shrink-0 text-muted" />
                 <span className="min-w-0 flex-1 truncate">{label}</span>
-                <DsIcon name="arrow" size={16} className="shrink-0 text-faint" aria-hidden />
+                <DsIcon name="arrow" size={16} className="shrink-0 text-muted" aria-hidden />
               </>
             );
             if (onSelect) {

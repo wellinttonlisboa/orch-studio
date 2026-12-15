@@ -81,7 +81,7 @@ export function CardHeader({
             )}
             <SizeBadge card={card} />
             <StatusChip tone={tone}>
-              {running && <DsIcon name="pulse" size={12} />}
+              {running && <DsIcon name="pulse" size={16} />}
               {situationLabel(card)}
             </StatusChip>
           </div>
@@ -98,7 +98,7 @@ export function CardHeader({
             title={t("ui.copy.branch")}
           >
             <span className="font-mono text-xs">{branchName(card)}</span>
-            <DsIcon name="copy" size={13} />
+            <DsIcon name="copy" size={16} />
           </Button>
           <SegGroup<CardView>
             label={t("ui.card.view")}
@@ -111,7 +111,7 @@ export function CardHeader({
               else navigate(href.files(pid, cardDir(card)));
             }}
             items={[
-              { k: "etapas", label: t("ui.steps"), icon: <DsIcon name="route" size={14} /> },
+              { k: "etapas", label: t("ui.steps"), icon: <DsIcon name="route" size={16} /> },
               {
                 k: "live",
                 label: t("ui.live.2"),
@@ -123,11 +123,11 @@ export function CardHeader({
                 ),
                 bar: running ? STATUS_TONE.agent.dot : undefined,
               },
-              { k: "review", label: t("ui.review"), icon: <DsIcon name="eye" size={14} /> },
+              { k: "review", label: t("ui.review"), icon: <DsIcon name="eye" size={16} /> },
               {
                 k: "files",
                 label: t("ui.files"),
-                icon: <DsIcon name="filecode" size={14} />,
+                icon: <DsIcon name="filecode" size={16} />,
               },
             ]}
           />

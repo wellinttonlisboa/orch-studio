@@ -186,7 +186,7 @@ export function Overview({
                 <Button
                   variant="neutral"
                   size={32}
-                  iconRight="chev"
+                  iconRight="arrow"
                   onClick={() => go(a.section, files ? { layer: ALL } : {})}
                 >
                   {t("ui.view")}

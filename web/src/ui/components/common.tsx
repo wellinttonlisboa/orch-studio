@@ -3,7 +3,6 @@ import DOMPurify from "dompurify";
 import { Marked } from "marked";
 import { useMemo, useState, type ReactNode } from "react";
 import { readableBody, type Question } from "../../domain/card.ts";
-import { Icon } from "../icons.tsx";
 import { highlight } from "../code.ts";
 import { usePrefs } from "../prefs.ts";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
@@ -11,6 +10,7 @@ import { cn } from "../../shared/lib/cn.ts";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
 import { proseDocumentClassName, proseInlineClassName } from "../../shared/ui/ds/prose-document.tsx";
+import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 const md = new Marked({
   async: false,
@@ -59,7 +59,7 @@ export function Empty({
   large = false,
   fill = false,
 }: {
-  icon?: Parameters<typeof Icon>[0]["name"];
+  icon?: DsIconName;
   title: string;
   text?: ReactNode;
   action?: ReactNode;
@@ -84,7 +84,7 @@ export function Empty({
           tone === "you" && "bg-[#f5a5241f] text-you shadow-[inset_0_0_0_1px_#f5a52444]",
         )}
       >
-        <Icon name={icon} size={large ? 22 : 16} />
+        <DsIcon name={icon} size={large ? 24 : 16} />
       </span>
       <strong className={cn("font-semibold text-text", large && "text-[17px]")}>{title}</strong>
       {text && <span className={cn(large && "text-[13.5px] leading-snug text-muted")}>{text}</span>}

@@ -53,9 +53,9 @@ import {
   useFocusRef,
 } from "../components/blocks.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
-import { Icon, type IconName } from "../icons.tsx";
 import { href, Link } from "../router/index.ts";
 import { SizeBadge, sizeWho, type ScreenProps } from "./card/index.ts";
+import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 /** Sections a developer checks before approving a refined card; the rest is in the document. */
 const REVIEW = [
@@ -88,7 +88,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
   useEffect(() => {
     if (card.situation === "blocked") void studio.loadLive(pid, card.id);
   }, [card.situation, pid, card.id, studio]);
-  let next: { icon: IconName; title: string; text: string; tone: string; action?: ReactElement };
+  let next: { icon: DsIconName; title: string; text: string; tone: string; action?: ReactElement };
   if (block) {
     next = {
       icon: block.kind === "limit" ? "hourglass" : "alert",
@@ -103,7 +103,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
       action: (
         <div className="flex flex-wrap items-center gap-2">
           <Link className={actionButtonClassName()} to={href.live(pid, card.id)}>
-            <Icon name="play" size={13} />
+            <DsIcon name="play" size={16} />
             {t("ui.see.what.happened")}
           </Link>
           <button
@@ -124,7 +124,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
       text: t("ui.questions.and.the.summary.show.here"),
       action: (
         <Link className={actionButtonClassName()} to={href.live(pid, card.id)}>
-          <Icon name="play" size={13} />
+          <DsIcon name="play" size={16} />
           {t("ui.watch.live")}
         </Link>
       ),
@@ -141,7 +141,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
           disabled={busy === "run"}
           onClick={() => studio.run(pid, card.id)}
         >
-          <Icon name="play" size={13} />
+          <DsIcon name="play" size={16} />
           {t("ui.start.refinement")}
         </button>
       ),
@@ -155,7 +155,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
     };
   } else if (open.length) {
     next = {
-      icon: "question",
+      icon: "help",
       tone: "you",
       title: t("ui.answer.question.to.close.refinement.answer", { n: open.length }),
       text: t("ui.each.answer.shapes.scope.or.size"),
@@ -197,7 +197,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
         <div className={cardSplitWideClassName("flex flex-col gap-3.5")}>
           {!doc ? (
             <Empty
-              icon="read"
+              icon="filetext"
               title={t("ui.refinement.hasn.t.started.yet")}
               text={t("ui.the.agent.writes.this.document.when")}
             />
@@ -217,7 +217,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
           {doc && <DocumentCard pid={pid} card={card} doc={doc} onRead={() => setReading(true)} />}
           <section className={cardClassName({ pad: true }, "flex flex-col gap-2.5")}>
             <h3 className="flex flex-wrap items-center gap-2">
-              <Icon name="check" size={14} />
+              <DsIcon name="check" size={16} />
               {t("ui.acceptance.criteria")}
               <span className="text-faint" style={{ fontWeight: 400, marginLeft: "auto", fontSize: 12 }}>
                 {card.criteria.length}
@@ -249,7 +249,7 @@ export function RefineScreen({ pid, card, decision, here }: ScreenProps) {
           wide
           title={card.type === "feature" ? t("ui.refined.card") : t("ui.diagnosis")}
           subtitle={t("ui.words", { n: doc.words })}
-          icon={<Icon name="read" />}
+          icon={<DsIcon name="filetext" />}
           onClose={() => setReading(false)}
         >
           <DocumentReader doc={doc} card={card} pid={pid} />
@@ -274,7 +274,7 @@ function DocumentCard({
   return (
     <section className={cardClassName({ pad: true }, "flex flex-col gap-2.5")}>
       <div className="flex flex-wrap items-center gap-2">
-        <Icon name="read" size={14} />
+        <DsIcon name="filetext" size={16} />
         <b style={{ fontSize: 13 }}>{card.type === "feature" ? t("ui.refined.card") : t("ui.diagnosis")}</b>
         <span
           className={inlineChipClassName(
@@ -294,14 +294,14 @@ function DocumentCard({
       </span>
       <div className="flex flex-wrap items-center gap-1.5">
         <button className={actionButtonClassName({ size: "sm" })} onClick={onRead}>
-          <Icon name="read" size={13} />
+          <DsIcon name="filetext" size={16} />
           {t("ui.read.document")}
         </button>
         <button
           className={actionButtonClassName({ size: "sm" })}
           onClick={() => studio.openInEditor(pid, `${cardDir(card)}/${doc.file}`)}
         >
-          <Icon name="editor" size={13} />
+          <DsIcon name="code" size={16} />
           {t("ui.open.in.editor")}
         </button>
       </div>
@@ -400,7 +400,7 @@ export function QuestionWizard({
               className={refineWizardDotClassName({ on: i === index, done: x.status !== "open" })}
               onClick={() => setIndex(i)}
             >
-              {x.status !== "open" ? <Icon name="check" size={10} stroke={3.5} /> : i + 1}
+              {x.status !== "open" ? <DsIcon name="check" size={16} /> : i + 1}
             </button>
           ))}
         </div>
@@ -448,7 +448,7 @@ export function QuestionWizard({
               onClick={() => setOther(true)}
             >
               <Kbd className={refineChoiceKbdClassName(other)}>
-                <Icon name="edit" size={12} />
+                <DsIcon name="edit" size={16} />
               </Kbd>
               <span className={refineChoiceTextClassName("text-muted")}>
                 {q.options.length ? t("ui.another.answer") : t("ui.your.answer")}
@@ -477,7 +477,7 @@ export function QuestionWizard({
 
       <footer className={refineWizardFootClassName()}>
         <button className={actionButtonClassName()} disabled={index === 0} onClick={() => setIndex(index - 1)}>
-          <Icon name="chevron" size={13} className={chevronFlipClassName()} />
+          <DsIcon name="chev" size={16} className={chevronFlipClassName()} />
           {t("ui.back")}
         </button>
         <span className={refineWizardFootHintClassName()}>{t("ui.1.9.picks.enter.answers.moves")}</span>
@@ -487,7 +487,7 @@ export function QuestionWizard({
             disabled={!value || busy === "answer"}
             onClick={() => void submit()}
           >
-            {busy === "answer" ? <Icon name="spinner" size={13} className="animate-spin" /> : null}
+            {busy === "answer" ? <DsIcon name="spinner" size={16} className="animate-spin" /> : null}
             {t("ui.answer.and.continue")}
             <Kbd>↵</Kbd>
           </button>
@@ -498,7 +498,7 @@ export function QuestionWizard({
             onClick={() => setIndex(index + 1)}
           >
             {t("ui.next")}
-            <Icon name="chevron" size={13} />
+            <DsIcon name="chev" size={16} />
           </button>
         )}
       </footer>
@@ -541,7 +541,7 @@ function ReviewChecklist({
       <header className="flex flex-wrap items-center gap-2 px-[18px] py-3.5">
         <h3>{t("ui.what.to.check")}</h3>
         <button className={actionButtonClassName({ size: "sm" }, "ml-auto")} onClick={onRead}>
-          <Icon name="read" size={13} />
+          <DsIcon name="filetext" size={16} />
           {t("ui.read.the.whole.document")}
         </button>
       </header>
@@ -589,7 +589,7 @@ function SizeCard({ card }: { card: CardDetail }) {
   return (
     <section className={cardClassName({ pad: true }, "flex flex-col gap-2")}>
       <div className="flex flex-wrap items-center gap-2">
-        <Icon name="bars" size={14} />
+        <DsIcon name="bars" size={16} />
         <b style={{ fontSize: 13 }}>{t("ui.size")}</b>
         <span style={{ marginLeft: "auto" }}>
           <SizeBadge card={card} />

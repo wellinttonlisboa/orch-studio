@@ -80,7 +80,7 @@ function NewOptions({ pid, compact, onDone }: { pid: string; compact?: boolean; 
       {compact && <MenuLabel>{t("overlay.new.label")}</MenuLabel>}
       {blocked && (
         <MenuHint className="flex items-start gap-2 text-you-ink">
-          <DsIcon name="lock" size={12} className="mt-0.5 shrink-0" />
+          <DsIcon name="lock" size={16} className="mt-0.5 shrink-0" />
           {blocked}
         </MenuHint>
       )}

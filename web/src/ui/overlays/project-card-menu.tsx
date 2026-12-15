@@ -33,13 +33,13 @@ export function ProjectCardMenu({ project: p }: { project: Project }) {
       <MenuContent align="end" className="min-w-[280px]">
         {p.exists && (
           <MenuItem onSelect={() => run(() => studio.openInEditor(p.id))}>
-            <DsIcon name="ext" size={16} />
+            <DsIcon name="code" size={16} />
             {t("overlay.projectCard.openInEditor")}
           </MenuItem>
         )}
         {p.exists && (
           <MenuItem onSelect={() => run(() => studio.api.revealProject(p.id))}>
-            <DsIcon name="eye" size={16} />
+            <DsIcon name="folder" size={16} />
             {t("overlay.projectCard.revealFolder")}
           </MenuItem>
         )}

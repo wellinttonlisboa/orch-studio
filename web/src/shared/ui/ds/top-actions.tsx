@@ -246,9 +246,9 @@ export function TopActions({
               value={themeSeg}
               onChange={(k) => onAppTheme(k)}
               items={[
-                { k: "dark", icon: <DsIcon name="moon" size={14} />, aria: t("overlay.account.theme.dark") },
-                { k: "light", icon: <DsIcon name="sun" size={14} />, aria: t("overlay.account.theme.light") },
-                { k: "system", icon: <DsIcon name="monitor" size={14} />, aria: t("overlay.account.theme.system") },
+                { k: "dark", icon: <DsIcon name="moon" size={16} />, aria: t("overlay.account.theme.dark") },
+                { k: "light", icon: <DsIcon name="sun" size={16} />, aria: t("overlay.account.theme.light") },
+                { k: "system", icon: <DsIcon name="monitor" size={16} />, aria: t("overlay.account.theme.system") },
               ]}
             />
           </div>

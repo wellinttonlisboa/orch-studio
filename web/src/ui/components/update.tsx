@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import type { StudioApi } from "../../application/ports.ts";
 import type { Project, UpdateCheck, UpdateJob, UpdateStepId } from "../../domain/project.ts";
 import { useStudio } from "../context.tsx";
-import { Icon } from "../icons.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { CodeLog } from "../../shared/ui/ds/code-log.tsx";
@@ -26,6 +25,7 @@ import {
   updateStepsListClassName,
   updateVersionPillClassName,
 } from "../../shared/ui/ds/update-flow.tsx";
+import { DsIcon } from "../../shared/ui/icons/index.ts";
 
 // One check for the whole page (banner and status bar), asked again on demand.
 let shared: UpdateCheck | null = null;
@@ -109,7 +109,7 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
     <>
       <section className={updateBannerClassName()} aria-label={t("ui.orch.update")}>
         <span className={updateBannerMarkClassName()} aria-hidden="true">
-          <Icon name="arrowup" size={19} />
+          <DsIcon name="update" size={20} />
         </span>
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +125,7 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
             <ul className={updateNotesListClassName()}>
               {check.notes.slice(0, NOTES_SHOWN).map((n) => (
                 <li key={n} className={updateNotesItemClassName()}>
-                  <Icon name="check" size={13} className="mt-[3px] shrink-0 text-ok-ink" />
+                  <DsIcon name="check" size={16} className="mt-[3px] shrink-0 text-ok-ink" />
                   <span className="min-w-0 break-words">{n}</span>
                 </li>
               ))}
@@ -149,7 +149,7 @@ export function UpdateBanner({ projects }: { projects: Project[] }) {
             </Button>
           )}
           <Button variant="primary" size={32} onClick={() => setOpen(true)}>
-            <Icon name="download" size={14} />
+            <DsIcon name="download" size={16} />
             {t("ui.update.now")}
           </Button>
         </div>
@@ -239,7 +239,7 @@ export function UpdateDialog({
     <Dialog
       title={target ? t("ui.update.orch.to", { v: target }) : t("ui.update.orch")}
       subtitle={running ? t("ui.takes.less.than.a.minute.running") : t("ui.installs.the.new.version.and.if")}
-      icon={<Icon name="download" />}
+      icon={<DsIcon name="download" />}
       onClose={onClose}
       footer={
         job ? (
@@ -276,9 +276,9 @@ export function UpdateDialog({
             <li key={s.id} className={updateStepRowClassName(s.status)}>
               <span className={updateStepDotClassName(s.status)} aria-hidden="true">
                 {s.status === "done" ? (
-                  <Icon name="check" size={12} stroke={3} />
+                  <DsIcon name="check" size={16} />
                 ) : s.status === "failed" ? (
-                  <Icon name="close" size={12} stroke={3} />
+                  <DsIcon name="x" size={16} />
                 ) : null}
               </span>
               <span className={updateStepBodyClassName()}>
@@ -305,7 +305,7 @@ export function UpdateDialog({
       )}
       {!job && check.skills.length > 0 && (
         <div className={updateSkillsCalloutClassName()}>
-          <Icon name="sparkle" size={14} />
+          <DsIcon name="sparkle" size={16} />
           <span>
             {t("ui.orch.studio.skill.s.changed.in.2", { n: check.skills.length, names: check.skills.join(", ") })}
           </span>
@@ -346,7 +346,7 @@ export function UpdateDialog({
       {job?.log && (
         <div className="flex flex-col gap-2">
           <Button variant="ghost" size="sm" className="self-start" onClick={() => setLog(!log)}>
-            <Icon name="down" size={12} />
+            <DsIcon name="chevdown" size={16} />
             {log ? t("ui.hide.progress") : t("ui.see.progress")}
           </Button>
           {log && (

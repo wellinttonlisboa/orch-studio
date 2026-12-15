@@ -54,7 +54,7 @@ export function Button({
   children,
   ...props
 }: DsButtonProps) {
-  const iconSize = size === 32 || size === "sm" ? 14 : 16;
+  const iconSize = 16;
   return (
     <PrimitiveButton
       variant={mapVariant(variant)}

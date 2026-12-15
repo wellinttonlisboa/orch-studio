@@ -1,3 +1,3 @@
-export { DsIcon, type DsIconName, type DsIconProps } from "./ds-icon.tsx";
+export { DsIcon, type DsIconName, type DsIconProps, type DsIconSize } from "./ds-icon.tsx";
 export { OrchMark, type OrchMarkProps } from "./orch-mark.tsx";
 export { SplashMark, type SplashMarkProps } from "./splash-mark.tsx";

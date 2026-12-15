@@ -85,7 +85,7 @@ function ActiveSprintSummary({ pid, sprint }: { pid: string | null; sprint: Spri
     <section className="sprints-mobile-active flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4">
       <div className="flex items-start gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-[11px] border border-line-2 bg-raised text-muted">
-          <DsIcon name="flag" size={18} />
+          <DsIcon name="flag" size={20} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-semibold text-text">{title}</div>
@@ -98,7 +98,7 @@ function ActiveSprintSummary({ pid, sprint }: { pid: string | null; sprint: Spri
           variant="neutral"
           size={36}
           className="mobile-touch shrink-0"
-          iconRight="chev"
+          iconRight="arrow"
           onClick={() => navigate(href.sprints(pid, sprint.id))}
         >
           {t("ui.open")}

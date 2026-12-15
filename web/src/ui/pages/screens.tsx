@@ -50,12 +50,12 @@ import {
 } from "../../shared/ui/ds/plan-doc-nav.tsx";
 import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
-import { Icon, type IconName } from "../icons.tsx";
 import type { ScreenProps } from "./card/screen-props.ts";
 import { QuestionWizard } from "./Refine.tsx";
 import { CriterionGist, DocSections, DocumentReader, RefChip, TestRail } from "../components/blocks.tsx";
 import { href, Link } from "../router/index.ts";
 import { CommitPanel } from "../components/commit.tsx";
+import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 // ------------------------------------------------------------------------------------------- shared pieces
 
@@ -70,7 +70,7 @@ function DocumentView({
   card: CardDetail;
   pid: string;
 }) {
-  if (!doc) return <Empty icon="read" title={empty} text={t("ui.the.agent.writes.this.document.when")} />;
+  if (!doc) return <Empty icon="filetext" title={empty} text={t("ui.the.agent.writes.this.document.when")} />;
   return (
     <article className="flex flex-col gap-2.5 doc" style={{ gap: 14 }}>
       <div className={planDocMetaClassName("flex flex-wrap items-center gap-2.5 text-[12.5px] text-faint")}>
@@ -127,11 +127,11 @@ function QuestionsPanel({
   );
 }
 
-function Panel({ title, children, icon }: { title: string; children: ReactNode; icon?: IconName }) {
+function Panel({ title, children, icon }: { title: string; children: ReactNode; icon?: DsIconName }) {
   return (
     <section className={cardClassName({ pad: true }, "flex flex-col gap-3")}>
       <h3 className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
-        {icon && <Icon name={icon} size={14} />}
+        {icon && <DsIcon name={icon} size={16} />}
         {title}
       </h3>
       {children}
@@ -166,7 +166,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
   const running = card.running || card.situation === "agent";
   const reader = docs.find((d) => d.name === reading);
 
-  let next: { icon: IconName; tone: string; title: string; text: string; action?: ReactNode };
+  let next: { icon: DsIconName; tone: string; title: string; text: string; action?: ReactNode };
   if (running)
     next = {
       icon: "spinner",
@@ -175,14 +175,14 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
       text: t("ui.the.analysis.test.plan.and.development"),
       action: (
         <Link className={actionButtonClassName()} to={href.live(pid, card.id)}>
-          <Icon name="play" size={13} />
+          <DsIcon name="play" size={16} />
           {t("ui.watch.live")}
         </Link>
       ),
     };
   else if (open.length)
     next = {
-      icon: "question",
+      icon: "help",
       tone: "you",
       title: t("ui.answer.planning.question.answer.planning.questions", { n: open.length }),
       text: t("ui.answers.apply.to.the.analysis.and"),
@@ -240,7 +240,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
             />
           ) : (
             <Empty
-              icon="read"
+              icon="filetext"
               title={t("ui.not.written.yet", { doc: labels[tab] ?? tab })}
               text={t("ui.the.agent.writes.this.document.when")}
             />
@@ -249,7 +249,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
         <aside className={cardSplitNarrowClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
           <section className={cardClassName({ pad: true }, "flex flex-col gap-2.5")}>
             <h3 className="flex flex-wrap items-center gap-2.5" style={{ gap: 8 }}>
-              <Icon name="read" size={14} />
+              <DsIcon name="filetext" size={16} />
               {t("ui.documents")}
             </h3>
             {planDocs.map((name) => {
@@ -274,7 +274,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
                         aria-label={t("ui.read.document")}
                         onClick={() => setReading(d.name)}
                       >
-                        <Icon name="read" size={14} />
+                        <DsIcon name="filetext" size={16} />
                       </button>
                       <button
                         className="inline-grid size-[30px] place-items-center rounded-lg border border-transparent bg-transparent p-0 text-muted transition-colors hover:border-line-2 hover:bg-[#18203d] hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-agent focus-visible:outline-offset-1"
@@ -283,7 +283,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
                         onClick={() => studio.openInEditor(pid, `${cardDir(card)}/${d.file}`)}
                         disabled={busy === "editor"}
                       >
-                        <Icon name="editor" size={14} />
+                        <DsIcon name="code" size={16} />
                       </button>
                     </>
                   ) : (
@@ -301,7 +301,7 @@ export function PlanningScreen({ pid, card, step, decision, here }: ScreenProps)
           wide
           title={labels[reader.name] ?? reader.name}
           subtitle={t("ui.words", { n: reader.words })}
-          icon={<Icon name="read" />}
+          icon={<DsIcon name="filetext" />}
           onClose={() => setReading(null)}
         >
           <DocumentReader doc={reader} card={card} pid={pid} />
@@ -326,7 +326,7 @@ function Coverage({ card }: { card: CardDetail }) {
   return (
     <section className={cardClassName({ pad: true }, "flex flex-col gap-2.5")}>
       <div className="flex flex-wrap items-center gap-2">
-        <Icon name="check" size={14} />
+        <DsIcon name="check" size={16} />
         <h3>{t("ui.criteria.coverage")}</h3>
         <span className={inlineChipClassName({ tone: gaps.length ? "you" : "ok" }, "ml-auto")}>
           {gaps.length ? t("ui.gap.gaps", { n: gaps.length }) : t("ui.complete")}
@@ -377,7 +377,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
   if (!card.prompts.length) {
     return (
       <Empty
-        icon="read"
+        icon="filetext"
         title={card.size === "small" ? t("ui.small.card.no.prompts") : t("ui.the.prompts.haven.t.been.written")}
         text={
           card.size === "small"
@@ -420,7 +420,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
                 aria-label={`Marcar ${p.name}`}
                 onClick={() => setSelected(on ? selected.filter((s) => s !== p.name) : [...selected, p.name])}
               >
-                {on && <Icon name="check" size={11} stroke={3.5} />}
+                {on && <DsIcon name="check" size={16} />}
               </button>
               <button
                 className="flex flex-col gap-2.5"
@@ -459,10 +459,10 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
 // ------------------------------------------------------------------------------------------- build
 
 const NO_LIVE: LiveItem[] = [];
-const EVENT_ICON: Record<string, IconName> = {
+const EVENT_ICON: Record<string, DsIconName> = {
   start: "play",
   init: "dot",
-  text: "read",
+  text: "filetext",
   tool: "term",
   tool_error: "alert",
   result: "check",
@@ -520,7 +520,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                   color: "var(--bg)",
                 }}
               >
-                {task.status === "done" && <Icon name="check" size={10} stroke={3.5} />}
+                {task.status === "done" && <DsIcon name="check" size={16} />}
               </span>
               <div className="flex flex-col gap-2.5" style={{ gap: 2 }}>
                 <span className="text-faint text-xs">
@@ -572,7 +572,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             {live.map((e, i) => (
               <div key={i} className={liveFeedRowClassName(i === live.length - 1 && card.running)}>
                 <span className={liveFeedRowIconClassName()}>
-                  <Icon name={EVENT_ICON[String(e.event)] ?? "dot"} size={13} />
+                  <DsIcon name={EVENT_ICON[String(e.event)] ?? "dot"} size={16} />
                 </span>
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-[13.5px]">{describe(e)}</span>
@@ -590,7 +590,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                       className={liveFeedRowIconClassName()}
                       style={{ color: a.ok ? "var(--ok)" : a.ok === false ? "var(--bad)" : undefined }}
                     >
-                      <Icon name={a.ok === false ? "alert" : "check"} size={13} />
+                      <DsIcon name={a.ok === false ? "alert" : "check"} size={16} />
                     </span>
                     <div className="flex flex-col gap-0.5">
                       <span className="font-mono text-[12.5px]">{a.key}</span>
@@ -715,7 +715,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
       <>
         <section className={verdictHeroClassName(card.verdict ?? "none")}>
           <span className={verdictIconClassName(card.verdict ?? "none")}>
-            <Icon name={card.verdict === "approved" ? "check" : card.verdict ? "alert" : "question"} size={18} />
+            <DsIcon name={card.verdict === "approved" ? "check" : card.verdict ? "alert" : "help"} size={20} />
           </span>
           <div className="flex flex-col gap-2.5" style={{ gap: 4, flex: 1 }}>
             <span className="text-[12.5px] text-faint">{t("ui.verdict")}</span>
@@ -725,7 +725,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
             </span>
           </div>
           <Link className={actionButtonClassName()} to={href.card(pid, card.id, "quality", "review")}>
-            <Icon name="code" size={13} />
+            <DsIcon name="code" size={16} />
             {t("ui.see.the.code.review")}
           </Link>
         </section>
@@ -736,7 +736,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
               <DocumentView doc={docs[0]} card={card} pid={pid} empty="" />
             ) : (
               <Empty
-                icon="read"
+                icon="filetext"
                 title={t("ui.the.signoff.is.not.written.yet")}
                 text={t("ui.the.agent.writes.the.signoff.after")}
               />
@@ -780,7 +780,7 @@ export function QualityScreen({ pid, card, decision, step }: ScreenProps) {
                 onChange={setDoc}
                 items={docs.map((d) => ({
                   k: d.name,
-                  icon: <Icon name={d.name === "review" ? "code" : "flask"} size={13} />,
+                  icon: <DsIcon name={d.name === "review" ? "code" : "flask"} size={16} />,
                   label: d.name === "review" ? t("ui.code.review") : t("ui.test.report"),
                 }))}
               />
@@ -1012,7 +1012,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                     setVersion("");
                 }}
               >
-                <Icon name="rocket" size={14} />
+                <DsIcon name="rocket" size={16} />
                 {t("ui.record.staging.deploy")}
               </button>
             </>
@@ -1063,7 +1063,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   aria-label={`Marcar ${i.item}`}
                   onClick={() => setPicked(on ? picked.filter((p) => p !== i.item) : [...picked, i.item])}
                 >
-                  {(on || i.state === "ok") && <Icon name="check" size={11} stroke={3.5} />}
+                  {(on || i.state === "ok") && <DsIcon name="check" size={16} />}
                 </button>
                 <div className="flex flex-col gap-2.5" style={{ gap: 3, flex: 1 }}>
                   <span className="font-mono text-xs text-you-ink">
@@ -1121,7 +1121,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                     if (await studio.validate(pid, card.id, picked, false, evidence, note)) setPicked([]);
                   }}
                 >
-                  <Icon name="close" size={14} />
+                  <DsIcon name="x" size={16} />
                   {t("ui.record.failure")}
                 </button>
                 <button
@@ -1235,7 +1235,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
                   studio.deploy(pid, card.id, { env: "production", version: version.trim(), flag, rollout })
                 }
               >
-                <Icon name="rocket" size={14} />
+                <DsIcon name="rocket" size={16} />
                 {t("ui.record.production.deploy")}
               </button>
               <span className="text-faint" style={{ fontSize: 12 }}>

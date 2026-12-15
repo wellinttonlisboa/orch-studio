@@ -10,7 +10,7 @@ import {
   stepBarSegClassName,
   stepBarSegStyle,
 } from "../../shared/ui/ds/board-ui.tsx";
-import { Icon, type IconName } from "../icons.tsx";
+import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 /** The four parts of the journey; the nine steps (STEP_KEYS) are drawn in these groups. */
 export const STEP_GROUPS: { label: string; size: number }[] = [
@@ -68,7 +68,7 @@ export function BoardColumn({
   empty,
   children,
 }: {
-  icon: IconName;
+  icon: DsIconName;
   color: string;
   title: string;
   count: number;
@@ -79,7 +79,7 @@ export function BoardColumn({
     <div className={boardColumnClassName()}>
       <div className={boardColumnHeadClassName()}>
         <span style={{ color, display: "grid" }}>
-          <Icon name={icon} size={14} stroke={2} />
+          <DsIcon name={icon} size={16} />
         </span>
         {title}
         <span className="text-faint" style={{ fontWeight: 400 }}>

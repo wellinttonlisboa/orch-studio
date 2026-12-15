@@ -1534,7 +1534,6 @@ export const catalogEs = {
   "ui.open.6": "abierta",
   "ui.open.7": "Abrir el {name}",
   "ui.open.8": "Abiertos",
-  "ui.open.9": "Abrir {name}",
   "ui.open.a.folder.on.this.machine": "Abrir una carpeta de esta máquina o crear una desde cero",
   "ui.open.a.git.repository.folder.if": "Abre la carpeta de un repositorio git. Si aún no usa orch, lo preparamos.",
   "ui.open.a.project.to.pick.the":

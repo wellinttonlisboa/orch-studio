@@ -1,5 +1,6 @@
 import type { Story } from "@ladle/react";
 import { t } from "../../../ui/i18n/index.ts";
+import { DsIcon } from "../icons/index.ts";
 import {
   Avatar,
   AvatarFallback,
@@ -40,20 +41,11 @@ import {
 const row = { display: "flex", flexWrap: "wrap" as const, gap: 12, alignItems: "center" };
 
 function GearIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-    </svg>
-  );
+  return <DsIcon name="gear" />;
 }
 
 function TrashIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
-    </svg>
-  );
+  return <DsIcon name="trash" />;
 }
 
 export const ButtonAttention: Story = () => <Button variant="attention">Review decision</Button>;

@@ -17,7 +17,6 @@ import {
 } from "../../domain/card.ts";
 import { InlineMarkdown, Markdown, markdownHtml } from "./common.tsx";
 import { useStudio, useStudioState } from "../context.tsx";
-import { Icon } from "../icons.tsx";
 import { href, Link, navigate, useRoute } from "../router/index.ts";
 import {
   criterionGistButtonClassName,
@@ -65,6 +64,7 @@ import {
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { inlineChipClassName, type InlineChipLevel, type InlineChipTone } from "../../shared/ui/ds/inline-chip.tsx";
+import { DsIcon } from "../../shared/ui/icons/index.ts";
 
 // ------------------------------------------------------------------------------------------- references
 
@@ -298,7 +298,7 @@ export function Item({
   return (
     <div className={reviewItemClassName()}>
       <button type="button" className={reviewToggleClassName()} onClick={onToggle} aria-expanded={open}>
-        <Icon name="chevron" size={13} className={chevronRotClassName(open)} />
+        <DsIcon name="chev" size={16} className={chevronRotClassName(open)} />
         <span>{title}</span>
         {count != null && (
           <span className="text-faint" style={{ marginLeft: "auto", fontSize: 12 }}>
@@ -316,7 +316,7 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
   const a = splitAnswer(answer);
   return (
     <div className={wizardAnswerClassName()}>
-      <Icon name="check" size={14} />
+      <DsIcon name="check" size={16} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-[12.5px] text-faint">{tr("ui.your.answer")}</span>
         <Markdown text={a.text} />
@@ -330,7 +330,7 @@ export function AnswerCard({ answer, onChange, busy }: { answer: string; onChang
           onClick={onChange}
           title={tr("ui.reopens.the.question.to.answer.it")}
         >
-          <Icon name="edit" size={12} />
+          <DsIcon name="edit" size={16} />
           {tr("ui.change.answer")}
         </button>
       )}
@@ -358,7 +358,7 @@ export function AnswerRail({
         <RailItem
           key={`${q.target}-${q.id}`}
           refId={q.id}
-          marker={q.status === "open" ? numberOf(q.id, i) : <Icon name="check" size={11} stroke={3} />}
+          marker={q.status === "open" ? numberOf(q.id, i) : <DsIcon name="check" size={16} />}
           tone={q.status === "open" ? "you" : "done"}
           head={
             <>
@@ -496,7 +496,7 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
                     className={inlineChipClassName({ tone: "you", link: true }, "ml-auto no-underline")}
                     title={tr("ui.the.agent.suggested.an.adr.for")}
                   >
-                    <Icon name="sparkle" size={11} />
+                    <DsIcon name="sparkle" size={16} />
                     {tr("ui.adr.suggested")}
                   </Link>
                 ) : refs.adrs[it.id] ? (
@@ -505,7 +505,7 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
                     className={inlineChipClassName({ tone: "adr", link: true }, "ml-auto")}
                     title={tr("ui.already.a.project.adr.open")}
                   >
-                    <Icon name="scale" size={11} />
+                    <DsIcon name="scale" size={16} />
                     {refs.adrs[it.id]}
                   </Link>
                 ) : (
@@ -516,7 +516,7 @@ export function TraceRail({ items }: { items: NonNullable<ReturnType<typeof trac
                     title={tr("ui.becomes.a.project.adr.with.this")}
                     onClick={() => void studio.promote(refs.pid, refs.card, it.id)}
                   >
-                    <Icon name="scale" size={12} />
+                    <DsIcon name="scale" size={16} />
                     {tr("ui.promote.to.adr")}
                   </button>
                 ))}
@@ -548,7 +548,7 @@ export function TaskRail({ card }: { card: CardDetail }) {
           key={t.id}
           refId={t.id}
           tone={t.status === "done" ? "done" : "k-task"}
-          marker={t.status === "done" ? <Icon name="check" size={11} stroke={3} /> : numberOf(t.id, i)}
+          marker={t.status === "done" ? <DsIcon name="check" size={16} /> : numberOf(t.id, i)}
           head={
             <>
               <span className={blockRailIdClassName()}>{t.id}</span>
@@ -605,7 +605,7 @@ export function TestRail({ card }: { card: CardDetail }) {
           key={t.id}
           refId={t.id}
           tone={resultTone(t.result)}
-          marker={t.result === "passed" ? <Icon name="check" size={11} stroke={3} /> : numberOf(t.id, i)}
+          marker={t.result === "passed" ? <DsIcon name="check" size={16} /> : numberOf(t.id, i)}
           head={
             <>
               <span className={blockRailIdClassName()}>{t.id}</span>
@@ -683,7 +683,7 @@ export function BulletRail({ items }: { items: string[] }) {
           // for plain lists only, so a check never sits next to a number
           <RailItem
             key={i}
-            marker={checked ? <Icon name="check" size={11} stroke={3} /> : checked === false ? "" : i + 1}
+            marker={checked ? <DsIcon name="check" size={16} /> : checked === false ? "" : i + 1}
             tone={checked ? "done" : checked === false ? "unchecked" : "k-note"}
           >
             <div className={blockRailTitleClassName()}>
@@ -700,7 +700,7 @@ export function BulletRail({ items }: { items: string[] }) {
 export function ProseCard({ text }: { text: string }) {
   return (
     <Rail>
-      <RailItem marker={<Icon name="read" size={11} />} tone="k-note">
+      <RailItem marker={<DsIcon name="filetext" size={16} />} tone="k-note">
         <RichText text={text} className={blockRailProseClassName()} />
       </RailItem>
     </Rail>
@@ -752,7 +752,7 @@ export function DocSections({
           {doc.status === "approved" ? tr("ui.approved.2") : tr("ui.draft")}
         </span>
         <button className={actionButtonClassName({ size: "sm" }, "ml-auto")} onClick={onRead}>
-          <Icon name="read" size={13} />
+          <DsIcon name="filetext" size={16} />
           {tr("ui.read.the.whole.document")}
         </button>
       </header>
@@ -847,7 +847,7 @@ export function CriterionGist({ id, text, gist }: { id: string; text: string; gi
       <span className={criterionGistTextClassName(open)}>
         {open ? <ScenarioLines text={text} /> : <InlineMarkdown text={gist} />}
       </span>
-      <Icon name="chevron" size={12} className={criterionGistChevronClassName(open)} />
+      <DsIcon name="chev" size={16} className={criterionGistChevronClassName(open)} />
       <span className="sr-only">{id}</span>
     </button>
   );

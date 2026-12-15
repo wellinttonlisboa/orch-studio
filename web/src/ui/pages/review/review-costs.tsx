@@ -108,7 +108,7 @@ export function Costs({ review }: { review: CardReview }) {
               icon="key"
             />
             <KpiCard label={t("ui.cache.read")} value={num(term.cacheRead)} sub=" " tone="neutral" icon="eye" />
-            <KpiCard label={t("ui.cache.written")} value={num(term.cacheWrite)} sub=" " tone="neutral" icon="edit" />
+            <KpiCard label={t("ui.cache.written")} value={num(term.cacheWrite)} sub=" " tone="neutral" icon="layers" />
           </div>
           <p className="mt-3 text-xs text-faint">{t("ui.your.claude.code.conversations.on.this")}</p>
         </Panel>

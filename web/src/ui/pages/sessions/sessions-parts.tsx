@@ -11,7 +11,6 @@ import { Empty } from "../../components/common.tsx";
 import { FileDiff } from "../../components/diff.tsx";
 import { useStudio } from "../../context.tsx";
 import { useWorkBlock } from "../../components/new-menu.tsx";
-import { Icon } from "../../icons.tsx";
 import { usePrefs } from "../../prefs.ts";
 import { highlightLines, languageFor } from "../../code.ts";
 import { href, Link, navigate } from "../../router/index.ts";
@@ -53,7 +52,7 @@ export function ReadOnlyCommitBanner() {
       data-testid="sessions-mobile-readonly-banner"
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
-        <DsIcon name="monitor" size={18} />
+        <DsIcon name="monitor" size={20} />
       </span>
       <div className="min-w-0">
         <div className="text-sm font-semibold text-text">{t("ui.files.mobile.commit_on_desktop.title")}</div>
@@ -101,12 +100,12 @@ export function SessionSwitcher({
           <b className="min-w-0 truncate font-semibold">
             {current ? current.title || current.id : t("ui.new.session")}
           </b>
-          <Icon name="down" size={12} />
+          <DsIcon name="chevdown" size={16} />
         </button>
       </MenuTrigger>
       <MenuContent align="start" className="min-w-[320px]">
         <MenuItem disabled={!!blocked} title={blocked ?? undefined} onSelect={() => go(href.sessions(pid, NEW))}>
-          <Icon name={blocked ? "lock" : "plus"} size={13} />
+          <DsIcon name={blocked ? "lock" : "plus"} size={16} />
           <b>{t("ui.new.session")}</b>
         </MenuItem>
         {list.length > 0 && <MenuLabel>{t("ui.recent")}</MenuLabel>}
@@ -330,7 +329,7 @@ export function CodeArea({
     setSel((s) => (extend && s ? { from: Math.min(s.from, n), to: Math.max(s.to, n) } : { from: n, to: n }));
 
   if (!active) {
-    return <Empty fill icon="files" title={t("ui.pick.a.file")} text={t("ui.open.any.file.on.the.left")} />;
+    return <Empty fill icon="file" title={t("ui.pick.a.file")} text={t("ui.open.any.file.on.the.left")} />;
   }
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -361,7 +360,7 @@ export function CodeArea({
                 aria-label={t("ui.close.4", { name: tabPath })}
                 onClick={() => closeTab(tabPath)}
               >
-                <Icon name="close" size={10} />
+                <DsIcon name="x" size={16} />
               </button>
             )}
           </div>
@@ -374,8 +373,8 @@ export function CodeArea({
             value={mode}
             onChange={setMode}
             items={[
-              { k: "diff", icon: <Icon name="code" size={13} />, label: t("ui.diff") },
-              { k: "file", icon: <Icon name="files" size={13} />, label: t("ui.file") },
+              { k: "diff", icon: <DsIcon name="code" size={16} />, label: t("ui.diff") },
+              { k: "file", icon: <DsIcon name="file" size={16} />, label: t("ui.file") },
             ]}
           />
         ) : (
@@ -389,7 +388,7 @@ export function CodeArea({
             className={actionButtonClassName({ variant: "ghost", size: "sm" })}
             onClick={() => studio.openInEditor(pid, active)}
           >
-            <Icon name="editor" size={13} />
+            <DsIcon name="code" size={16} />
             {t("ui.open.in.editor")}
           </button>
         )}
@@ -401,7 +400,7 @@ export function CodeArea({
       ) : !file ? (
         <div className="p-4 text-[13px] text-muted">{t("ui.loading")}</div>
       ) : file.binary || file.tooLarge ? (
-        <Empty fill icon="files" title={file.binary ? t("ui.binary.file") : t("ui.file.too.large.to.show.here")} />
+        <Empty fill icon="file" title={file.binary ? t("ui.binary.file") : t("ui.file.too.large.to.show.here")} />
       ) : (
         <div
           className={codeViewerSelectableClassName()}
@@ -433,7 +432,7 @@ export function CodeArea({
                 aria-label={t("ui.clear.the.selection")}
                 onClick={() => setSel(null)}
               >
-                <Icon name="close" size={11} />
+                <DsIcon name="x" size={16} />
               </button>
             </div>
           )}

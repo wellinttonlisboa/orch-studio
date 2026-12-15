@@ -102,7 +102,7 @@ export function PairingMobileFlow({
             className="flex gap-2.5 rounded-xl border border-line bg-panel p-3 text-[13.5px] leading-snug"
             style={{ boxShadow: "inset 3px 0 0 var(--color-you)" }}
           >
-            <DsIcon name="alert" className="mt-0.5 size-[18px] text-you-ink" />
+            <DsIcon name="alert" size={20} className="mt-0.5 text-you-ink" />
             <div className="flex min-w-0 flex-col gap-1">
               <b className="font-semibold text-text">{t("ui.pairing.gate.expired.banner.title")}</b>
               <span className="text-[13px] text-muted">{t("ui.pairing.gate.expired.banner.text")}</span>
@@ -136,7 +136,7 @@ export function PairingMobileFlow({
       <PairingShell>
         <div className="flex flex-col items-center gap-3 px-4 pt-14 text-center">
           <span className="grid size-[72px] place-items-center rounded-[20px] border border-line bg-panel-2 text-ok-ink">
-            <DsIcon name="check" className="size-9" />
+            <DsIcon name="check" size={24} />
           </span>
           <h1 className="m-0 text-[22px] font-semibold text-text">{t("ui.pairing.success.title")}</h1>
           <p className="m-0 text-[14px] leading-snug text-muted">
@@ -169,7 +169,7 @@ export function PairingMobileFlow({
       />
       {invalid && (
         <p className="flex items-center gap-1.5 text-[13.5px] text-bad-ink">
-          <DsIcon name="alert" className="size-[15px]" />
+          <DsIcon name="alert" />
           {t("ui.pairing.phone.invalid", { attempts: attemptsLeft })}
         </p>
       )}
@@ -179,7 +179,7 @@ export function PairingMobileFlow({
           className="flex gap-2.5 rounded-xl border border-line bg-panel p-3 text-[13.5px]"
           style={{ boxShadow: "inset 3px 0 0 var(--color-bad)" }}
         >
-          <DsIcon name="clock" className="mt-0.5 size-[18px] text-bad-ink" />
+          <DsIcon name="clock" size={20} className="mt-0.5 text-bad-ink" />
           <div className="flex min-w-0 flex-col gap-1">
             <b className="font-semibold">{t("ui.pairing.phone.expired_banner.title")}</b>
             <span className="text-[13px] text-muted">{t("ui.pairing.phone.expired_banner.text")}</span>

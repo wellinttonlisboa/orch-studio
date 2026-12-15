@@ -30,7 +30,7 @@ export function RejectDialog({
     <Dialog
       title={t("ui.send.back.with.reason")}
       subtitle={t("ui.the.agent.redoes.the.step.reading")}
-      icon={<DsIcon name="undo" size={18} />}
+      icon={<DsIcon name="undo" size={20} />}
       onClose={onClose}
       footer={
         <>
