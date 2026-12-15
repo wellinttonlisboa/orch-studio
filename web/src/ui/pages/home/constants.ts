@@ -18,7 +18,7 @@ export const HOME_LEGEND: LegendItem[] = [
   {
     color: STATUS_TONE.agent.dot,
     ink: STATUS_TONE.agent.ink,
-    title: "ui.agent.running",
+    title: "ui.agent.working.2",
     detail: "ui.home.legend.agent.detail",
   },
   {

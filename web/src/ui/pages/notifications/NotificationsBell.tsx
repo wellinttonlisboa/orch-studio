@@ -141,7 +141,7 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
                   <DsIcon name="check" size={20} />
                 </span>
                 <b className="text-[13.5px] text-text">{t("ui.all.caught.up")}</b>
-                <span className="text-[12.5px] text-muted">{t("ui.no.decision.waiting.for.you")}</span>
+                <span className="text-[12.5px] text-muted">{t("ui.nothing.needs.you")}</span>
               </div>
             ) : (
               unreadItems

@@ -114,7 +114,7 @@ function DecisionsPanel({
   const decision = pendingDecision(card);
 
   if (bar.hide && !decision) {
-    return <p className="py-10 text-center text-[13px] text-faint">{t("ui.nothing.is.waiting.for.you.agents")}</p>;
+    return <p className="py-10 text-center text-[13px] text-faint">{t("ui.nothing.needs.you.agents.go.on")}</p>;
   }
 
   return (

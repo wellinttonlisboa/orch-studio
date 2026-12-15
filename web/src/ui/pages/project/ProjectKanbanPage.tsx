@@ -59,7 +59,7 @@ const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, I18nKey> =
   bad: "ui.with.errors",
   agent: "ui.agents.2",
   ok: "ui.shipped",
-  idle: "ui.idle.or.waiting",
+  idle: "ui.idle",
 };
 
 const SITUATION_BAR: Record<Exclude<KanbanSituationFilter, "all">, string> = {
@@ -320,7 +320,7 @@ export function ProjectKanbanPage({
               className="min-w-0 flex-[1_1_150px]"
               label={t(WORD.you)}
               value={String(decisions.length)}
-              sub={decisions.length ? t("ui.the.flow.moves.after.each.decision") : t("ui.nothing.waiting")}
+              sub={decisions.length ? t("ui.the.flow.moves.after.each.decision") : t("ui.nothing.needs.you.sub")}
               tone="you"
               icon="hand"
             />
@@ -654,7 +654,7 @@ export function ProjectKanbanPage({
                   ))}
                 </ul>
               ) : (
-                <p className="m-0 text-[13px] text-muted">{t("ui.no.agents.running.when.a.card")}</p>
+                <p className="m-0 text-[13px] text-muted">{t("ui.no.agents.working.when.a.card")}</p>
               )}
             </Panel>
             {summary?.sprint && (
@@ -786,7 +786,7 @@ function KanbanAttentionQueue({
                   {t(decisionLabel(d))}
                 </Button>
                 <Button variant="ghost" size={32} onClick={() => navigate(href.card(pid, c.id))}>
-                  {t("ui.open.card.2")}
+                  {t("ui.open.card")}
                 </Button>
               </div>
             )}

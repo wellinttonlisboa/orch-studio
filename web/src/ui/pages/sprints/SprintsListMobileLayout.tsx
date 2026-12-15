@@ -112,7 +112,7 @@ function ActiveSprintSummary({ pid, sprint }: { pid: string | null; sprint: Spri
         <ProgressBar pct={pct} tone="neutral" label={t("ui.sprint.progress")} />
       </div>
       <div className="sprints-mobile-state-grid">
-        <StateCount tone="you" label={t("ui.waiting.on.you.2")} value={sprint.waiting} />
+        <StateCount tone="you" label={t("ui.needs.you")} value={sprint.waiting} />
         <StateCount tone="bad" label={t("ui.with.errors")} value={blocked} />
         <StateCount tone="agent" label={t("ui.agents.working")} value={sprint.agents} />
         <StateCount tone="ok" label={t("ui.shipped.2")} value={sprint.shipped} />
@@ -121,7 +121,7 @@ function ActiveSprintSummary({ pid, sprint }: { pid: string | null; sprint: Spri
       </div>
       <BurndownChart sprint={sprint} height={130} />
       <p className="text-[12px] text-faint">
-        {waitHint ? t("ui.waiting.on.you.3", { t: waitHint }) : t("ui.nothing.pending")}
+        {waitHint ? t("ui.needs.you.for", { t: waitHint }) : t("ui.nothing.pending")}
         {sprint.cost > 0 ? ` · ${money(sprint.cost)}` : ""}
       </p>
     </section>

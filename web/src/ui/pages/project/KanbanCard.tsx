@@ -21,9 +21,9 @@ const KIND_TONE: Record<KanbanKind, StatusTone> = {
 const KIND_NAME: Record<KanbanKind, I18nKey> = {
   you: "ui.needs.you",
   bad: "ui.with.errors",
-  agent: "ui.agent.running",
+  agent: "ui.agent.working.2",
   ok: "ui.shipped",
-  idle: "ui.idle.or.waiting",
+  idle: "ui.idle",
 };
 
 function say(msg: { id: I18nKey | string; vars?: Record<string, string | number> }) {

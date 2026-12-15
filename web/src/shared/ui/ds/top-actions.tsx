@@ -104,7 +104,7 @@ function DoctorPopoverBody({
             disabled={busy}
             onClick={onRun}
           >
-            {t("overlay.doctor.run")}
+            {t("ui.run.doctor")}
           </Button>
         )}
       </div>

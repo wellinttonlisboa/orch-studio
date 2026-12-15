@@ -103,7 +103,7 @@ describe("NB-47 global home", () => {
     expect(screen.getAllByText("Grid or list").length).toBeGreaterThan(0);
     expect(screen.getAllByText("New project").length).toBeGreaterThan(0);
     expect(
-      screen.getAllByText("No agents running. When a card is in progress, the latest agent action shows up here.")
+      screen.getAllByText("No agents working. When a card is in progress, the latest agent action shows up here.")
         .length,
     ).toBeGreaterThan(0);
     for (const pt of ["Agora", "Filtrar projetos", "Grade ou lista", "Novo projeto", "Equipe"]) {

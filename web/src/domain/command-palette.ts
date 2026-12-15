@@ -111,7 +111,7 @@ export function buildPaletteItems(opts: {
     if (project && it.pid !== project.id) continue;
     out.push({
       id: `attn:${it.pid}:${it.card}`,
-      group: t("ui.waiting.on.you.2"),
+      group: t("ui.needs.you"),
       groupTone: "you",
       label: `${it.card} · ${it.title}`,
       hint: it.ask,
@@ -179,7 +179,7 @@ export function buildPaletteItems(opts: {
         id: `card-${c.id}`,
         group: t("ui.cards"),
         label: `${c.id} · ${c.title}`,
-        hint: d ? t("ui.waiting.for.you") : agent ? t("ui.agents.working.2") : t(PHASE_LABEL[c.phase]),
+        hint: d ? t("ui.need.you") : agent ? t("ui.agents.working.2") : t(PHASE_LABEL[c.phase]),
         icon: "card",
         href: `/p/${encodeURIComponent(pid)}/c/${encodeURIComponent(c.id)}`,
         tone: d ? "you" : agent ? "agent" : undefined,

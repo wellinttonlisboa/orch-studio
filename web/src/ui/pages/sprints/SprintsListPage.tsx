@@ -227,12 +227,12 @@ function CurrentHero({ pid, sprint }: { pid: string | null; sprint: SprintNumber
         <KpiCard
           label={t("ui.cards.in.sprint")}
           value={String(sprint.cards)}
-          sub={t("ui.shipped.4", { n: sprint.shipped })}
+          sub={t("ui.shipped.count", { n: sprint.shipped })}
           tone="neutral"
           icon="card"
         />
         <KpiCard
-          label={t("ui.waiting.on.you.2")}
+          label={t("ui.needs.you")}
           value={String(sprint.waiting)}
           sub={waitHint ?? t("ui.nothing.pending")}
           tone={sprint.waiting ? "you" : "neutral"}
@@ -241,7 +241,7 @@ function CurrentHero({ pid, sprint }: { pid: string | null; sprint: SprintNumber
         <KpiCard
           label={t("ui.agents.working")}
           value={String(sprint.agents)}
-          sub={sprint.agents ? t("ui.cards.in.progress.3") : t("ui.none")}
+          sub={sprint.agents ? t("ui.cards.in.progress") : t("ui.none")}
           tone={sprint.agents ? "agent" : "neutral"}
           icon="bot"
         />

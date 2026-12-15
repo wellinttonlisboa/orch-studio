@@ -16,7 +16,7 @@ const SCAN_DIRS = [
   path.join(webRoot, ".ladle"),
 ];
 
-const SKIP = /\/(i18n\/catalog-|i18n\/en\.ts|i18n\/pt\.ts|i18n\/es\.ts|i18n\/api-errors\.ts|i18n\/overlay\.ts)/;
+const SKIP = /\/(i18n\/catalog-|i18n\/api-errors\.ts)/;
 
 /** Portuguese diacritics or very common PT-only words in user-facing literals */
 const PT_LITERAL =

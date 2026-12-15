@@ -291,7 +291,7 @@ describe("Review screen", () => {
   it("renders overview with KPIs and review queue", async () => {
     render(wrap(<ReviewPage pid="demo" card={card} at={{ section: null, layer: null, file: null }} />));
     await waitFor(() => expect(screen.getByText("Arquivos")).toBeTruthy());
-    expect(screen.getByText(/Precisa de você/i)).toBeTruthy();
+    expect(screen.getAllByText(/Precisa de você/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Revisar em sequência/i)).toBeTruthy();
     expect(screen.getByText(/Critérios provados/i)).toBeTruthy();
     expect(screen.getByText(/Achados abertos/i)).toBeTruthy();

@@ -38,7 +38,7 @@ const SITUATION_LABELS: Record<Exclude<KanbanSituationFilter, "all">, I18nKey> =
   bad: "ui.with.errors",
   agent: "ui.agents.2",
   ok: "ui.shipped",
-  idle: "ui.idle.or.waiting",
+  idle: "ui.idle",
 };
 
 const SITUATION_BAR: Record<Exclude<KanbanSituationFilter, "all">, string> = {

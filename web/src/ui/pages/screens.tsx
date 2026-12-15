@@ -112,7 +112,7 @@ function QuestionsPanel({
         <span className={statusDotClassName()} style={{ background: "var(--you)" }} />
         <h2>{title}</h2>
         <span className="ml-auto" style={{ fontSize: 12, color: "#b9a67f" }}>
-          {all.length - open.length} de {all.length} dúvidas respondidas
+          {t("ui.of.answered", { done: all.length - open.length, total: all.length })}
         </span>
       </div>
       {all.map((q) => (
@@ -393,7 +393,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
         <div className="flex flex-wrap items-center gap-2.5">
           <h2>{t("ui.prompts")}</h2>
           <span className="text-faint" style={{ fontSize: 12 }}>
-            um por task · {selected.length} marcado(s)
+            {t("ui.prompts.one.per.task.selected", { n: selected.length })}
           </span>
         </div>
         {card.prompts.map((p) => {
@@ -417,7 +417,7 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
               <button
                 className={checkChoiceClassName(on)}
                 disabled={!canPick}
-                aria-label={`Marcar ${p.name}`}
+                aria-label={t("ui.select.item", { name: p.name })}
                 onClick={() => setSelected(on ? selected.filter((s) => s !== p.name) : [...selected, p.name])}
               >
                 {on && <DsIcon name="check" size={16} />}
@@ -486,7 +486,10 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
         <h2>
           {t("ui.tasks")}{" "}
           <span className="text-faint" style={{ fontWeight: 400 }}>
-            {card.tasks.filter((t) => t.status === "done").length} de {card.tasks.length} prontas
+            {t("ui.of.done", {
+              done: card.tasks.filter((task) => task.status === "done").length,
+              total: card.tasks.length,
+            })}
           </span>
         </h2>
         {card.tasks.map((task) => {
@@ -562,7 +565,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
             />
             <h3>{card.running ? t("ui.agent.working.now") : t("ui.last.run")}</h3>
             <span className="text-faint ml-auto" style={{ fontSize: 12 }}>
-              {card.workflow.runs} execução(ões) · {money(card.cost)}
+              {t("ui.runs.count", { n: card.workflow.runs })} · {money(card.cost)}
             </span>
           </div>
           <div
@@ -851,7 +854,7 @@ function FindingCard({
             placeholder={t("ui.reason.optional")}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            aria-label={`Motivo para ${finding.id}`}
+            aria-label={t("ui.reason.for.finding", { id: finding.id })}
           />
           <button
             className={actionButtonClassName({ size: "sm" })}
@@ -962,7 +965,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
               {homolog
                 ? t("ui.deployed")
                 : decision?.kind === "deploy-homolog"
-                  ? t("ui.waiting.for.you")
+                  ? t("ui.need.you")
                   : t("ui.after.the.verdict")}
             </span>
           </div>
@@ -971,7 +974,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
               <Info label={t("ui.version")} value={homolog.version} mono />
               <Info label={t("ui.when")} value={homolog.at.slice(0, 16).replace("T", " ")} />
               <Info label={t("ui.by")} value={homolog.by} />
-              <Info label={t("ui.flag")} value={homolog.flag || "sem flag"} mono />
+              <Info label={t("ui.flag")} value={homolog.flag || t("ui.no.flag")} mono />
             </div>
           )}
           {canDeploy && (
@@ -1060,7 +1063,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                 <button
                   className={checkChoiceClassName(on || i.state === "ok")}
                   disabled={!editable}
-                  aria-label={`Marcar ${i.item}`}
+                  aria-label={t("ui.select.item", { name: i.item })}
                   onClick={() => setPicked(on ? picked.filter((p) => p !== i.item) : [...picked, i.item])}
                 >
                   {(on || i.state === "ok") && <DsIcon name="check" size={16} />}
@@ -1179,7 +1182,7 @@ export function ProductionScreen({ pid, card, decision }: ScreenProps) {
               {production
                 ? `${t("ui.production.2")} · ${production.version}`
                 : ready
-                  ? t("ui.waiting.for.you")
+                  ? t("ui.need.you")
                   : t("ui.after.staging.is.validated")}
             </span>
           </div>

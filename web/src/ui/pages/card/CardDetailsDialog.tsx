@@ -30,7 +30,7 @@ function stageLine(card: CardDetail) {
   const label = PHASE_LABEL[card.phase] ?? card.phase;
   const wait =
     card.situation === "you"
-      ? t("ui.waiting.for.you")
+      ? t("ui.need.you")
       : card.situation === "agent"
         ? t("ui.agent.2")
         : card.situation === "blocked"

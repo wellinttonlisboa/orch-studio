@@ -186,7 +186,7 @@ describe("buildPaletteItems", () => {
       searchRows: [],
       tr,
     });
-    expect(items[0]?.group).toBe("Esperam você");
+    expect(items[0]?.group).toBe("Precisa de você");
     expect(items.some((i) => i.group === "Ações")).toBe(true);
   });
 });
@@ -195,7 +195,7 @@ describe("CommandPaletteDialog", () => {
   it("open lists groups and shortcuts", async () => {
     render(wrap(<CommandPaletteDialog project={project} onClose={() => {}} onSettings={() => {}} />));
     expect(await screen.findByRole("dialog", { name: /Paleta de comandos/i })).toBeTruthy();
-    expect(screen.getByText("Esperam você")).toBeTruthy();
+    expect(screen.getByText("Precisa de você")).toBeTruthy();
     expect(screen.getByText("Novo card")).toBeTruthy();
     expect(screen.getByText("orch 2.13.0")).toBeTruthy();
   });
@@ -225,7 +225,7 @@ describe("CommandPaletteDialog", () => {
   it("navigates with arrows and Enter", async () => {
     render(wrap(<CommandPaletteDialog project={project} onClose={vi.fn()} onSettings={() => {}} />));
     const dialog = await screen.findByRole("dialog", { name: /Paleta de comandos/i });
-    await screen.findByText("Esperam você");
+    await screen.findByText("Precisa de você");
     fireEvent.keyDown(dialog, { key: "Enter" });
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/p/demo/c/31"));
   });

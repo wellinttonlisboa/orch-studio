@@ -286,7 +286,7 @@ function AdrInterview({
   return (
     <Dialog
       title={t("ui.new.adr")}
-      subtitle={t("ui.question.of.2", {
+      subtitle={t("ui.question.of", {
         n: Math.min(step + 1, questions.length + 1),
         total: questions.length + 1,
       })}

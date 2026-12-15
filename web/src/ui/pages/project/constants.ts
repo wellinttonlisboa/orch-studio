@@ -17,7 +17,7 @@ export const KANBAN_LEGEND: LegendItem[] = [
   {
     color: STATUS_TONE.agent.dot,
     ink: STATUS_TONE.agent.ink,
-    title: "ui.agent.running",
+    title: "ui.agent.working.2",
     detail: "ui.kanban.legend.agent.detail",
   },
   {
@@ -29,7 +29,7 @@ export const KANBAN_LEGEND: LegendItem[] = [
   {
     color: STATUS_TONE.neutral.dot,
     ink: STATUS_TONE.neutral.ink,
-    title: "ui.idle.or.waiting",
+    title: "ui.idle",
     detail: "ui.kanban.legend.idle.detail",
   },
 ];

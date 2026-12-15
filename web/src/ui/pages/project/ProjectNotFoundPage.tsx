@@ -36,7 +36,7 @@ function pickSubline(p: Project, summary: ProjectSummary | undefined): string {
   const open = summary.open;
   if (open === 0) return t("ui.project.not.found.pick.no.open.cards");
   if (summary.waiting > 0) {
-    return t("ui.project.not.found.pick.cards.waiting", { open, waiting: summary.waiting });
+    return t("ui.project.not.found.pick.cards.need.you", { open, waiting: summary.waiting });
   }
   return t("ui.project.not.found.pick.cards.only", { open });
 }

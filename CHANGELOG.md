@@ -4,6 +4,14 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.10
+
+- One vocabulary across the studio in English, Portuguese and Spanish: "Needs you" ("Precisa de você", "Te necesita") everywhere a card or decision waits for the person, "Idle", "Shipped" for cards and "Up to date" for projects, one empty-state phrasing and one verb for each button action. The terms are written down in docs/design/glossary.md and a test fails when a banned synonym comes back.
+- Duplicate and numbered translation keys were merged into stable English keys and the unused translation files were removed.
+- The document viewer (review, spec, plan and agent-written files) translates the section headings, the "written by" line, the word count, the approval badge and the decision line, and formats the date for the UI language.
+- The first-use steps on Projects, the "one per task" bar, the "{n} of {m} done" counter, the run count, the "no flag" label and the "Select" and "Reason for" labels use the UI language instead of hardcoded Portuguese.
+- The translation checks also catch text in JSX, in title, label or detail properties and in labels built with template literals.
+
 ## 2.15.9
 
 - One icon set for the whole studio: every icon is the same stroke-1.5, round-capped glyph drawn on a whole-pixel grid at 16, 20 or 24 px, so icons are sharp at every size. The old second icon set and its size and stroke overrides are gone.

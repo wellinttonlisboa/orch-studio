@@ -1,6 +1,7 @@
 // Refinement as a guided task: answer the open questions one at a time, then review what matters and approve.
 // The full feature.md stays one click away (reader or editor), but the screen shows only what needs doing.
 import { t } from "../i18n/index.ts";
+import { docHeading } from "../doc-text.ts";
 import { NextStep } from "../components/next-step.tsx";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import {
@@ -571,7 +572,7 @@ function ReviewChecklist({
       {items.map((s) => (
         <Item
           key={s.title}
-          title={t(s.title)}
+          title={docHeading(s.title)}
           count={traceItems(s.text)?.length}
           open={open === s.title}
           onToggle={() => setOpen(open === s.title ? null : s.title)}

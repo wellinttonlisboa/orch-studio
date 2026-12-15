@@ -13,7 +13,7 @@ import { ALL } from "./review-shared.tsx";
 import { criterionMark, TestRefChip } from "./review-shared.tsx";
 
 const ATTENTION: Record<AttentionKind, { text: string; tone: StatusTone; icon: DsIconName }> = {
-  gate: { text: "ui.document.awaiting.your.decision", tone: "you", icon: "user" },
+  gate: { text: "ui.document.needs.your.decision", tone: "you", icon: "user" },
   finding: { text: "ui.open.finding", tone: "you", icon: "alert" },
   failing: { text: "ui.failing.test", tone: "bad", icon: "x" },
   untested: { text: "ui.criterion.without.a.test", tone: "bad", icon: "target" },
@@ -110,7 +110,7 @@ export function Overview({
           <KpiCard
             label={t("ui.lead.time")}
             value={s.leadSeconds ? duration(s.leadSeconds) : "—"}
-            sub={s.waitingSeconds ? t("ui.waiting.on.you.3", { t: duration(s.waitingSeconds) }) : " "}
+            sub={s.waitingSeconds ? t("ui.needs.you.for", { t: duration(s.waitingSeconds) }) : " "}
             tone="neutral"
             icon="clock"
           />
@@ -145,7 +145,7 @@ export function Overview({
         </Panel>
       )}
 
-      <Panel title={t("ui.needs.your.attention")} icon="hand" className="border-you/30 [&>div:last-child]:p-0">
+      <Panel title={t("ui.needs.you")} icon="hand" className="border-you/30 [&>div:last-child]:p-0">
         {!items.length ? (
           <div className="flex items-center gap-2.5 px-4 py-3 text-[13px] text-muted">
             <DsIcon name="check" size={16} className="text-ok" />

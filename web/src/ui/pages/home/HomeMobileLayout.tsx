@@ -142,8 +142,8 @@ function MobileFiltersSheet({
           value={props.view}
           onChange={props.pickView}
           items={[
-            { k: "grid", icon: <DsIcon name="grid" size={16} />, aria: t("ui.show.as.a.grid") },
-            { k: "list", icon: <DsIcon name="list" size={16} />, aria: t("ui.show.as.a.list") },
+            { k: "grid", icon: <DsIcon name="grid" size={16} />, aria: t("ui.view.as.grid") },
+            { k: "list", icon: <DsIcon name="list" size={16} />, aria: t("ui.view.as.list") },
           ]}
         />
       </div>
