@@ -27,7 +27,10 @@ export function ListToolbar({
       data-list-toolbar=""
     >
       {filters ? (
-        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto max-md:flex-col max-md:items-stretch max-md:overflow-visible md:flex-nowrap md:[scrollbar-width:thin]">
+        <div
+          className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto max-md:flex-col max-md:items-stretch max-md:overflow-visible md:flex-nowrap md:[scrollbar-width:thin] [&>*]:shrink-0 [&_[data-seg-group]]:max-w-none"
+          data-list-toolbar-filters=""
+        >
           {filters}
         </div>
       ) : null}

@@ -52,8 +52,9 @@ export function SegGroup<K extends string>({
       onValueChange={(v) => v && onChange(v as K)}
       aria-label={label}
       {...(tabRole ? { role: "tablist" } : {})}
+      data-seg-group=""
       className={cn(
-        "inline-flex h-9 max-w-full items-center gap-2 rounded-[10px] border border-line bg-panel p-0.5 color-scheme-dark max-md:h-11",
+        "inline-flex h-9 max-w-full shrink-0 items-center gap-2 rounded-[10px] border border-line bg-panel p-0.5 color-scheme-dark max-md:h-11",
         tabs && "rounded-none border-0 border-b border-line bg-transparent p-0",
         scroll && "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,

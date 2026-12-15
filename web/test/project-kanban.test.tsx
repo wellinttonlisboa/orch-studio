@@ -329,6 +329,39 @@ describe("Cards toolbar", () => {
     expect(within(bar).getByRole("button", { name: "Agrupar: Por tipo", hidden: true })).toBeTruthy();
   });
 
+  it("renders the Filters popover in a document portal outside the toolbar scroller", async () => {
+    mockViewportWidth(1440);
+    localStorage.setItem("orch:kanban-owner", "all");
+    const user = userEvent.setup();
+    const { bar } = await renderDesktop();
+    const scroller = bar.querySelector("[data-list-toolbar-filters]") as HTMLElement;
+    await user.click(within(bar).getByRole("button", { name: /Filtros/, hidden: true }));
+    const dialog = await screen.findByRole("dialog", { name: "Filtros", hidden: true });
+    expect(dialog).toHaveAttribute("data-filter-field-popover");
+    expect(dialog.parentElement).toBe(document.body);
+    expect(scroller.contains(dialog)).toBe(false);
+  });
+
+  it("keeps the group menu at 36px on desktop and does not add mobile-touch", async () => {
+    mockViewportWidth(1440);
+    localStorage.setItem("orch:kanban-owner", "all");
+    const { bar } = await renderDesktop();
+    const view = bar.lastElementChild as HTMLElement;
+    const group = within(view).getByRole("button", { name: "Agrupar: Por estado", hidden: true });
+    expect(group.className).toContain("max-md:mobile-touch");
+    expect(group.className).toContain("h-9");
+  });
+
+  it("shows every status chip in the toolbar scroller at 1100px", async () => {
+    mockViewportWidth(1100);
+    localStorage.setItem("orch:kanban-owner", "all");
+    const { bar } = await renderDesktop();
+    const chips = within(bar).getByRole("radiogroup", { name: "Filtrar por situação", hidden: true });
+    expect(within(chips).getByRole("radio", { name: /Agentes/, hidden: true })).toBeTruthy();
+    expect(within(chips).getByRole("radio", { name: /Entregue/, hidden: true })).toBeTruthy();
+    expect(within(chips).getByRole("radio", { name: /Inativo/, hidden: true })).toBeTruthy();
+  });
+
   it("clears every filter from the Filters popover", async () => {
     localStorage.setItem("orch:kanban-owner", "all");
     const user = userEvent.setup();
@@ -421,7 +454,9 @@ describe("Kanban mobile layout", () => {
     await waitFor(() => expect(within(mobile).getByRole("radio", { name: /Meus cards/i })).toBeTruthy());
     expect(within(mobile).getAllByRole("radio", { name: /Todos/i }).length).toBe(2);
     await user.click(within(mobile).getByRole("button", { name: /^Filtros/i }));
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    const sheet = await screen.findByRole("dialog");
+    expect(sheet).toBeInTheDocument();
+    expect(within(sheet).queryByRole("button", { name: /Limpar filtros/i })).toBeNull();
     await waitFor(() => expect(within(mobile).getByText(/Agentes trabalhando/i)).toBeTruthy());
     expect(within(mobile).getByText("Card do colega")).toBeTruthy();
   });
