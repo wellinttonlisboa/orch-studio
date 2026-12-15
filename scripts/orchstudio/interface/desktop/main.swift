@@ -186,11 +186,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private func page(title: String, body: String) -> String {
         """
         <!doctype html><html><head><meta charset="utf-8"><style>
-        html,body{margin:0;height:100%;background:#09090b;color:#d4d4d8;font:14px -apple-system,system-ui,sans-serif}
+        html,body{margin:0;height:100%;background:#070a16;color:#e3e7f3;font:14px -apple-system,system-ui,sans-serif}
         main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box}
-        h1{font-size:15px;font-weight:600;color:#f4f4f5;margin:0;text-align:center}
-        .btn{color:#09090b;background:#f4f4f5;border-radius:8px;padding:8px 14px;text-decoration:none;font-weight:600}
-        pre{max-width:900px;max-height:45vh;overflow:auto;background:#111114;border:1px solid #1e1e22;border-radius:10px;padding:12px;font:12px ui-monospace,Menlo,monospace;color:#a1a1aa;white-space:pre-wrap}
+        h1{font-size:15px;font-weight:600;color:#f7f8fc;margin:0;text-align:center}
+        .btn{color:#ffffff;background:linear-gradient(135deg,#6c57ff,#4e61ff);border-radius:10px;padding:9px 14px;text-decoration:none;font-weight:600;font-size:13px}
+        pre{max-width:900px;max-height:45vh;overflow:auto;background:#0b1020;border:1px solid #2e3860;border-radius:10px;padding:12px;font:12px ui-monospace,Menlo,monospace;color:#c5cbe0;white-space:pre-wrap}
         </style></head><body><main><h1>\(title)</h1>\(body)</main></body></html>
         """
     }

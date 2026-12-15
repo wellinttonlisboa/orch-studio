@@ -33,3 +33,9 @@ export const SPLASH_STEPS: SplashStep[] = [
     detail: "ui.splash.step.check.doctor.detail",
   },
 ];
+
+/** The splash stays invisible this long while booting, so a fast boot goes straight to the app without a flash. */
+export const SPLASH_REVEAL_DELAY_MS = 300;
+
+/** One step taking this long switches the status line to the "taking longer than usual" message. */
+export const SPLASH_SLOW_AFTER_MS = 8000;

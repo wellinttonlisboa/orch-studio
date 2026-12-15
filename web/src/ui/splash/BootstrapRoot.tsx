@@ -10,7 +10,6 @@ import { lang } from "../i18n/index.ts";
 import { router } from "../router/tanstack-tree.tsx";
 import { PairingMobileFlow, type PairingMobileMode } from "../pairing/PairingMobileFlow.tsx";
 import { formatBootstrapError, rememberConnectionErrorDetail, runSplashBootstrap } from "./run-bootstrap.ts";
-import { SPLASH_STEPS } from "./steps.ts";
 import { registerConnectionMonitor } from "../../infrastructure/connection/connection-monitor.ts";
 import { syncWebUiFromSession } from "../../infrastructure/connection/connection-store.ts";
 import { sessionQueryOptions } from "../../infrastructure/query/options.ts";
@@ -34,7 +33,6 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
     initialToken ? { kind: "studio", token: initialToken } : null,
   );
   const [stepIndex, setStepIndex] = useState(0);
-  const [stepsDone, setStepsDone] = useState(false);
   const [version, setVersion] = useState("");
   const [replayKey, setReplayKey] = useState(0);
   const [errorDetail, setErrorDetail] = useState<string | undefined>();
@@ -72,45 +70,37 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
     };
   }, [initialToken]);
 
-  const startBoot = useCallback(
-    async (studio: Studio, queryClient: ReturnType<typeof createStudioQueryClient>) => {
-      setPhase("booting");
-      setStepIndex(0);
-      setStepsDone(false);
-      setErrorDetail(undefined);
-      try {
-        queryClient.clear();
-        const { version: v } = await runSplashBootstrap(
-          studio.api,
-          queryClient,
-          {
-            pathname: window.location.pathname,
-            search: window.location.search,
-            reducedMotion,
-          },
-          (p) => {
-            setStepIndex(p.stepIndex);
-            setVersion(p.version);
-          },
-        );
-        const session =
-          queryClient.getQueryData(sessionQueryOptions(studio.api).queryKey) ??
-          (await queryClient.fetchQuery(sessionQueryOptions(studio.api)));
-        syncWebUiFromSession(session.webUi);
-        setVersion(v);
-        setStepIndex(SPLASH_STEPS.length);
-        setStepsDone(true);
-        await new Promise((r) => setTimeout(r, reducedMotion ? 120 : 450));
-        setPhase("ready");
-      } catch (e) {
-        const detail = formatBootstrapError(e);
-        setErrorDetail(detail);
-        rememberConnectionErrorDetail(detail);
-        setPhase("error");
-      }
-    },
-    [reducedMotion],
-  );
+  const startBoot = useCallback(async (studio: Studio, queryClient: ReturnType<typeof createStudioQueryClient>) => {
+    setPhase("booting");
+    setStepIndex(0);
+    setErrorDetail(undefined);
+    try {
+      queryClient.clear();
+      const { version: v } = await runSplashBootstrap(
+        studio.api,
+        queryClient,
+        {
+          pathname: window.location.pathname,
+          search: window.location.search,
+        },
+        (p) => {
+          setStepIndex(p.stepIndex);
+          setVersion(p.version);
+        },
+      );
+      const session =
+        queryClient.getQueryData(sessionQueryOptions(studio.api).queryKey) ??
+        (await queryClient.fetchQuery(sessionQueryOptions(studio.api)));
+      syncWebUiFromSession(session.webUi);
+      setVersion(v);
+      setPhase("ready");
+    } catch (e) {
+      const detail = formatBootstrapError(e);
+      setErrorDetail(detail);
+      rememberConnectionErrorDetail(detail);
+      setPhase("error");
+    }
+  }, []);
 
   useEffect(() => {
     if (!auth) return;
@@ -141,7 +131,6 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
       <SplashScreen
         mode={mode}
         stepIndex={stepIndex}
-        stepsDone={stepsDone}
         version={version}
         reducedMotion={reducedMotion}
         replayKey={replayKey}
@@ -149,7 +138,7 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
         onRetry={phase === "error" ? retry : undefined}
       />
     );
-  }, [phase, stepIndex, stepsDone, version, reducedMotion, replayKey, errorDetail, retry]);
+  }, [phase, stepIndex, version, reducedMotion, replayKey, errorDetail, retry]);
 
   if (phase === "auth-loading") return splash;
 

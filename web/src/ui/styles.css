@@ -235,15 +235,38 @@ html[data-theme="light"] .color-scheme-dark {
   }
 
   .splash-center {
-    @apply flex w-[min(420px,88%)] flex-col items-center gap-[26px];
+    @apply flex w-[min(420px,88%)] flex-col items-center gap-[22px];
   }
 
   .splash-brand {
-    @apply flex items-center gap-4;
+    @apply flex flex-col items-center gap-[18px];
+  }
+
+  .splash-ring {
+    @apply relative grid shrink-0 place-items-center;
+  }
+
+  .splash-ring-svg {
+    @apply absolute inset-0;
+    overflow: visible;
+  }
+
+  .splash-ring-track {
+    stroke: var(--color-line);
+  }
+
+  .splash-ring-fill {
+    transition: stroke-dashoffset 300ms ease-out;
+  }
+
+  .splash-ring-glow {
+    @apply pointer-events-none absolute -inset-12 rounded-full;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-violet) 22%, transparent), transparent);
+    animation: splash-glow-pulse 2.4s ease-in-out infinite alternate;
   }
 
   .splash-word {
-    @apply relative h-[59px] w-[268px];
+    @apply relative h-[55px] w-[248px];
   }
 
   .splash-word img {
@@ -252,7 +275,7 @@ html[data-theme="light"] .color-scheme-dark {
 
   .splash-orch {
     clip-path: inset(0 58.7% 0 0);
-    animation: splash-orch-in 0.3s 0.46s ease-out both;
+    animation: splash-orch-in 0.2s 0.1s ease-out both;
   }
 
   .splash-studio {
@@ -261,32 +284,44 @@ html[data-theme="light"] .color-scheme-dark {
     mask-size: 300% 100%;
     mask-repeat: no-repeat;
     mask-position: 0 0;
-    animation: splash-studio-brush 0.5s 0.72s cubic-bezier(0.55, 0.1, 0.3, 1) both;
+    animation: splash-studio-brush 0.4s 0.25s cubic-bezier(0.55, 0.1, 0.3, 1) both;
   }
 
   .splash-prog {
-    @apply flex w-full flex-col gap-2.5;
-    animation: splash-fade-in 0.25s 1.1s ease-out both;
+    @apply flex flex-col items-center gap-2.5;
   }
 
-  .splash-track {
-    @apply h-[3px] overflow-hidden rounded-sm bg-white/[0.08];
+  .splash-status {
+    @apply m-0 text-center text-sm text-text-2;
   }
 
-  .splash-fill {
-    @apply h-full rounded-sm transition-[width] duration-100 ease-linear;
+  .splash-dots {
+    @apply flex items-center gap-1.5;
+  }
+
+  .splash-dot {
+    @apply h-1.5 w-1.5 rounded-full bg-raised;
+    transition:
+      width 200ms ease-out,
+      background-color 200ms ease-out;
+  }
+
+  .splash-dot[data-state="done"] {
+    background: var(--color-violet);
+  }
+
+  .splash-dot[data-state="active"] {
+    @apply w-[18px];
     background: linear-gradient(90deg, var(--color-violet), var(--color-violet-2));
   }
 
-  .splash-line {
-    @apply flex justify-between text-[12.5px] text-muted;
+  .splash-card {
+    @apply w-full rounded-[10px] border border-line bg-panel p-4 text-left;
+    animation: splash-card-in 0.2s ease-out both;
   }
 
-  .splash-card {
-    @apply w-full rounded-[14px] border border-line p-4 text-left;
-    background: color-mix(in srgb, #181f3c 72%, transparent);
-    backdrop-filter: blur(12px);
-    animation: splash-card-in 0.2s ease-out both;
+  .splash-card-bad {
+    border-color: color-mix(in srgb, var(--color-bad-ink) 28%, transparent);
   }
 
   .splash-icon {
@@ -315,26 +350,25 @@ html[data-theme="light"] .color-scheme-dark {
 
   .splash-foot {
     @apply absolute inset-x-0 bottom-3.5 text-center text-xs text-faint;
-    animation: splash-fade-in 0.3s 1.1s both;
+    animation: splash-fade-in 0.2s ease-out both;
   }
 
   .splash-mark-anim {
-    animation: splash-mark-in 0.42s ease-out both;
-    filter: drop-shadow(0 10px 30px color-mix(in srgb, var(--color-violet) 25%, transparent));
+    animation: splash-mark-in 0.3s ease-out both;
   }
 
   .splash-tr path {
     stroke-dasharray: 1;
-    animation: splash-draw 0.55s 0.1s ease-out both;
+    animation: splash-draw 0.4s 0.05s ease-out both;
   }
 
   .splash-halo {
-    animation: splash-halo-in 0.3s 0.34s ease-out both;
+    animation: splash-halo-in 0.2s 0.2s ease-out both;
   }
 
   .splash-dots,
   .splash-link {
-    animation: splash-fade-in 0.3s 0.3s ease-out both;
+    animation: splash-fade-in 0.2s 0.15s ease-out both;
   }
 
   .splash-a,
@@ -342,19 +376,19 @@ html[data-theme="light"] .color-scheme-dark {
   .splash-g {
     transform-box: fill-box;
     transform-origin: 20% 50%;
-    animation: splash-tube 0.26s ease-out both;
+    animation: splash-tube 0.2s ease-out both;
   }
 
   .splash-a {
-    animation-delay: 0.16s;
+    animation-delay: 0.1s;
   }
 
   .splash-b {
-    animation-delay: 0.27s;
+    animation-delay: 0.18s;
   }
 
   .splash-g {
-    animation-delay: 0.38s;
+    animation-delay: 0.26s;
   }
 
   .splash-static *,
@@ -448,6 +482,15 @@ html[data-theme="light"] .color-scheme-dark {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes splash-glow-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -2540,18 +2583,17 @@ html[data-theme="light"] .color-scheme-dark {
 
   .splash-screen-touch .splash-center {
     width: min(420px, 100%);
-    gap: 22px;
+    gap: 20px;
   }
 
   .splash-screen-touch .splash-brand {
-    flex-direction: column;
-    gap: 14px;
+    gap: 16px;
   }
 
   .splash-screen-touch .splash-word {
-    width: min(268px, 78vw);
+    width: min(220px, 70vw);
     height: auto;
-    aspect-ratio: 268 / 59;
+    aspect-ratio: 1443 / 319;
   }
 
   .splash-screen-touch .splash-foot {

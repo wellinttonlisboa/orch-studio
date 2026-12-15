@@ -2144,8 +2144,9 @@ export const catalogEn = {
   "ui.specify.orchestrate.review.ship": "Specify. Orchestrate. Review. Ship.",
   "ui.splash.connection.refused.detail":
     "GET /api/session → net::ERR_CONNECTION_REFUSED\nattempts: 3 · last at 15:36 (UTC-3)\n\nIn the project terminal, run:\n  orch serve\nand open the link it shows.",
-  "ui.splash.no.orch.serve.response": "No response from orch serve",
-  "ui.splash.ready.opening.projects": "Ready · opening your projects",
+  "ui.splash.failed.at.step": "Stopped at “{step}”.",
+  "ui.splash.progress.aria": "Step {done} of {total}",
+  "ui.splash.slow": "Taking longer than usual…",
   "ui.splash.starting.orch.studio": "Starting Orch Studio",
   "ui.splash.step.check.doctor": "Checking Doctor",
   "ui.splash.step.check.doctor.detail": "GET /api/projects/:pid/health when the route is a project",

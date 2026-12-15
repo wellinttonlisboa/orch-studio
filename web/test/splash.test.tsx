@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -8,6 +8,8 @@ import type { StudioApi } from "../src/application/ports.ts";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import * as schema from "../src/infrastructure/schemas.ts";
 import { SplashScreen } from "../src/ui/pages/SplashScreen.tsx";
+import { RING_DESKTOP, RING_TOUCH, ringClearance, ringPercent } from "../src/ui/splash/ring.ts";
+import { SPLASH_REVEAL_DELAY_MS, SPLASH_SLOW_AFTER_MS, SPLASH_STEPS } from "../src/ui/splash/steps.ts";
 import { formatBootstrapError, runSplashBootstrap } from "../src/ui/splash/run-bootstrap.ts";
 import { setLang } from "../src/ui/i18n/index.ts";
 
@@ -41,7 +43,10 @@ const server = setupServer(
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+});
 afterAll(() => server.close());
 
 describe("SplashScreen", () => {
@@ -55,7 +60,7 @@ describe("SplashScreen", () => {
   });
 
   it("shows missing session key state", () => {
-    render(<SplashScreen mode="token" stepIndex={0} stepsDone={false} version="" reducedMotion replayKey={1} />);
+    render(<SplashScreen mode="token" stepIndex={0} version="" reducedMotion replayKey={1} />);
     expect(screen.getByText(/link.*orch serve/i)).toBeInTheDocument();
     expect(screen.getByText(/#token=/i)).toBeInTheDocument();
   });
@@ -67,7 +72,6 @@ describe("SplashScreen", () => {
       <SplashScreen
         mode="error"
         stepIndex={1}
-        stepsDone={false}
         version=""
         reducedMotion
         replayKey={2}
@@ -84,18 +88,137 @@ describe("SplashScreen", () => {
 
   it("shows boot progress", () => {
     render(
-      <SplashScreen mode="booting" stepIndex={2} stepsDone={false} version="2.13.0" reducedMotion replayKey={3} />,
+      <SplashScreen mode="booting" stepIndex={2} version="2.13.0" reducedMotion replayKey={3} revealDelayMs={0} />,
     );
-    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40");
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "60");
     expect(screen.getByText(/loading your projects/i)).toBeInTheDocument();
     expect(screen.getByText(/orch 2\.13\.0/i)).toBeInTheDocument();
   });
 
   it("honors reduced motion via static class", () => {
     const { container } = render(
-      <SplashScreen mode="booting" stepIndex={0} stepsDone={false} version="" reducedMotion replayKey={4} />,
+      <SplashScreen mode="booting" stepIndex={0} version="" reducedMotion replayKey={4} revealDelayMs={0} />,
     );
     expect(container.querySelector(".splash-static")).toBeTruthy();
+  });
+});
+
+describe("SplashScreen progress ring", () => {
+  beforeEach(() => setLang("en"));
+
+  it("fills 20% of the ring per boot step and moves the dots with it", () => {
+    const { rerender } = render(
+      <SplashScreen mode="booting" stepIndex={0} version="" reducedMotion replayKey={1} revealDelayMs={0} />,
+    );
+    const fill = () => screen.getByTestId("splash-ring-fill");
+    const expected = [20, 40, 60, 80, 100];
+    expect(SPLASH_STEPS).toHaveLength(expected.length);
+    expected.forEach((pct, index) => {
+      rerender(
+        <SplashScreen mode="booting" stepIndex={index} version="" reducedMotion replayKey={1} revealDelayMs={0} />,
+      );
+      expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(pct));
+      expect(fill()).toHaveAttribute("data-pct", String(pct));
+      const circumference = 2 * Math.PI * Number(fill().getAttribute("r"));
+      expect(Number(fill().getAttribute("stroke-dashoffset"))).toBeCloseTo(circumference * (1 - pct / 100), 3);
+      const dots = Array.from(document.querySelectorAll(".splash-dot")).map((d) => d.getAttribute("data-state"));
+      expect(dots.filter((d) => d === "done")).toHaveLength(index);
+      expect(dots[index]).toBe("active");
+      expect(dots).toHaveLength(5);
+    });
+  });
+
+  it("counts only finished steps on a failure", () => {
+    expect(ringPercent(1, true)).toBe(20);
+    expect(ringPercent(1, false)).toBe(40);
+    expect(ringPercent(9, false)).toBe(100);
+    expect(ringPercent(0, true)).toBe(0);
+  });
+
+  it("keeps a clear gap between the icon and the ring on whole pixels", () => {
+    for (const size of [RING_DESKTOP, RING_TOUCH]) {
+      expect(Number.isInteger(size.ring)).toBe(true);
+      expect(Number.isInteger(size.mark)).toBe(true);
+      expect(ringClearance(size)).toBeGreaterThanOrEqual(12);
+      expect(ringClearance(size)).toBeLessThanOrEqual(16);
+    }
+    render(<SplashScreen mode="booting" stepIndex={1} version="" reducedMotion replayKey={1} revealDelayMs={0} />);
+    expect(document.querySelector(".splash-ring")).toHaveStyle({ width: "152px", height: "152px" });
+  });
+
+  it("turns the ring red and names the step it stopped at on error", () => {
+    render(
+      <SplashScreen
+        mode="error"
+        stepIndex={1}
+        version=""
+        reducedMotion
+        replayKey={2}
+        errorDetail="x"
+        onRetry={() => {}}
+      />,
+    );
+    const fill = screen.getByTestId("splash-ring-fill");
+    expect(fill).toHaveAttribute("data-failed", "true");
+    expect(fill).toHaveAttribute("data-pct", "20");
+    expect(fill.getAttribute("style")).toContain("--color-bad-ink");
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(/Stopped at “Connecting to orch serve”\./);
+    expect(screen.getByRole("button", { name: /Try again/i }).className).toMatch(/from-violet/);
+    expect(screen.getByRole("button", { name: /Show details/i }).className).toMatch(/border-line-2/);
+  });
+
+  it("styles the missing session key card like the error card", () => {
+    render(<SplashScreen mode="token" stepIndex={0} version="" reducedMotion replayKey={1} />);
+    expect(screen.getByTestId("splash-ring-fill")).toHaveAttribute("data-pct", "0");
+    expect(document.querySelector(".splash-card")).toBeTruthy();
+  });
+});
+
+describe("SplashScreen timing", () => {
+  beforeEach(() => {
+    setLang("en");
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it("says a step is slow after 8 seconds and resets on the next step", () => {
+    const props = { mode: "booting" as const, version: "", reducedMotion: true, replayKey: 1, revealDelayMs: 0 };
+    const { rerender } = render(<SplashScreen {...props} stepIndex={2} />);
+    act(() => {
+      vi.advanceTimersByTime(SPLASH_SLOW_AFTER_MS - 1);
+    });
+    expect(screen.queryByText("Taking longer than usual…")).toBeNull();
+    expect(screen.getByText(/loading your projects/i)).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.getByText("Taking longer than usual…")).toBeInTheDocument();
+    rerender(<SplashScreen {...props} stepIndex={3} />);
+    expect(screen.queryByText("Taking longer than usual…")).toBeNull();
+    expect(screen.getByText(/reading your profile/i)).toBeInTheDocument();
+  });
+
+  it("stays invisible for the first 300ms of a boot, then shows the progress", () => {
+    render(<SplashScreen mode="booting" stepIndex={0} version="" reducedMotion replayKey={1} />);
+    expect(SPLASH_REVEAL_DELAY_MS).toBe(300);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(SPLASH_REVEAL_DELAY_MS - 1);
+    });
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+  });
+
+  it("never delays an error or the missing key card", () => {
+    render(<SplashScreen mode="error" stepIndex={1} version="" reducedMotion replayKey={1} onRetry={() => {}} />);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
   });
 });
 
@@ -110,11 +233,8 @@ describe("runSplashBootstrap", () => {
     } as unknown as StudioApi;
     const queryClient = createStudioQueryClient();
     const steps: number[] = [];
-    const result = await runSplashBootstrap(
-      api,
-      queryClient,
-      { pathname: "/p/demo", search: "", reducedMotion: true },
-      (p) => steps.push(p.stepIndex),
+    const result = await runSplashBootstrap(api, queryClient, { pathname: "/p/demo", search: "" }, (p) =>
+      steps.push(p.stepIndex),
     );
     expect(result.version).toBe("2.13.0");
     expect(api.session).toHaveBeenCalled();
@@ -136,9 +256,7 @@ describe("runSplashBootstrap", () => {
       profile: vi.fn(),
     } as unknown as StudioApi;
     const queryClient = createStudioQueryClient();
-    await expect(
-      runSplashBootstrap(api, queryClient, { pathname: "/", search: "", reducedMotion: true }, () => {}),
-    ).rejects.toThrow();
+    await expect(runSplashBootstrap(api, queryClient, { pathname: "/", search: "" }, () => {})).rejects.toThrow();
     expect(formatBootstrapError(new Error("Network"))).toMatch(/GET \/api\/session → Network/);
     expect(formatBootstrapError(new Error("Network"))).toMatch(/orch serve/i);
   });

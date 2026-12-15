@@ -89,4 +89,18 @@ describe("BootstrapRoot", () => {
 
     expect(screen.getByTestId("app-shell")).toBeInTheDocument();
   });
+
+  it("goes straight to the app without ever showing the progress when the boot is fast", async () => {
+    let progressShown = false;
+    const watch = new MutationObserver(() => {
+      if (document.querySelector('[role="progressbar"]')) progressShown = true;
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+    const startedAt = performance.now();
+    render(<BootstrapRoot token="studio-token" />);
+    await waitFor(() => expect(screen.getByTestId("app-shell")).toBeInTheDocument());
+    watch.disconnect();
+    expect(performance.now() - startedAt).toBeLessThan(300);
+    expect(progressShown).toBe(false);
+  });
 });
