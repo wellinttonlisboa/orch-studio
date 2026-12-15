@@ -66,15 +66,11 @@ class BundleTest(unittest.TestCase):
         self.assertIn("StartupSplashView.swift", names)
 
     def test_native_splash_steps_match_web_and_advance_during_server_start(self):
-        splash = (Path(__file__).resolve().parents[1] / "scripts/orchstudio/interface/desktop/StartupSplashView.swift").read_text(
-            encoding="utf-8"
-        )
-        main_src = (Path(__file__).resolve().parents[1] / "scripts/orchstudio/interface/desktop/main.swift").read_text(
-            encoding="utf-8"
-        )
-        i18n = (Path(__file__).resolve().parents[1] / "scripts/orchstudio/interface/desktop/DesktopI18n.swift").read_text(
-            encoding="utf-8"
-        )
+        root = Path(__file__).resolve().parents[1]
+        desktop_dir = root / "scripts/orchstudio/interface/desktop"
+        splash = (desktop_dir / "StartupSplashView.swift").read_text(encoding="utf-8")
+        main_src = (desktop_dir / "main.swift").read_text(encoding="utf-8")
+        i18n = (desktop_dir / "DesktopI18n.swift").read_text(encoding="utf-8")
         for key in (
             "ui.splash.step.read.session.key",
             "ui.splash.step.connect.orch.serve",
