@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.14
+
+- The app logo tile in the desktop top bar lines up with the left rail items: it has the same 36px width and sits on the same edges and centre axis, on whole pixels. The wordmark next to it stays where it was.
+
 ## 2.15.13
 
 - The empty home is a welcome strip with the four first steps side by side (one per row below 1100px, and on the phone), instead of a big centred panel.
