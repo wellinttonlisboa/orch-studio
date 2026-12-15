@@ -1811,8 +1811,14 @@ export const catalogEn = {
   "ui.push.settings.master.meta_off": "Off on {device}",
   "ui.push.settings.master.meta_on": "On for {device}",
   "ui.push.settings.master.title": "Push notifications",
-  "ui.push.settings.studio_only.body":
-    "Push is configured on each paired phone or tablet. Open Orch Studio on that device to enable alerts, or pair this browser from Settings → Devices.",
+  "ui.push.devices.empty.text": "Pair a phone or tablet in Devices to receive push alerts.",
+  "ui.push.devices.off": "Push off",
+  "ui.push.devices.on": "Push on",
+  "ui.push.devices.open": "Open Devices",
+  "ui.push.devices.pair": "Pair in Devices",
+  "ui.push.devices.summary":
+    "{on} of {n} paired device receives alerts. Push is turned on in each device.|{on} of {n} paired devices receive alerts. Push is turned on in each device.",
+  "ui.push.devices.summary.none": "No paired devices yet. Push is turned on in each device.",
   "ui.push.settings.studio_only.sub": "Desktop session",
   "ui.push.settings.sub": "Alerts on this device. The in-app bell is separate below.",
   "ui.push.sheet.ask.body":

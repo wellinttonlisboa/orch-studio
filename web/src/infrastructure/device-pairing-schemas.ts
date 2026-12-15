@@ -24,6 +24,7 @@ export const pairedDeviceSchema = z
     expiresAt: z.string(),
     lastSeenAt: z.string(),
     revoked: z.boolean(),
+    pushEnabled: z.boolean(),
   })
   .passthrough();
 

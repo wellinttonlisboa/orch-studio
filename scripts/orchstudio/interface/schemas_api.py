@@ -167,6 +167,10 @@ class DeviceOut(BaseModel):
     expiresAt: str
     lastSeenAt: str
     revoked: bool
+    pushEnabled: bool = Field(
+        default=False,
+        description="True when the device has push alerts switched on and at least one push subscription",
+    )
 
 
 class PairingClaimOut(BaseModel):

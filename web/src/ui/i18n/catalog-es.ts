@@ -1829,8 +1829,14 @@ export const catalogEs = {
   "ui.push.settings.master.meta_off": "Desactivado en {device}",
   "ui.push.settings.master.meta_on": "Activado en {device}",
   "ui.push.settings.master.title": "Notificaciones push",
-  "ui.push.settings.studio_only.body":
-    "El push se configura en cada teléfono o tablet emparejado. Abre Orch Studio en ese dispositivo para activar alertas, o empareja este navegador en Configuración → Dispositivos.",
+  "ui.push.devices.empty.text": "Empareja un teléfono o tablet en Dispositivos para recibir alertas push.",
+  "ui.push.devices.off": "Push desactivado",
+  "ui.push.devices.on": "Push activo",
+  "ui.push.devices.open": "Abrir dispositivos",
+  "ui.push.devices.pair": "Emparejar en Dispositivos",
+  "ui.push.devices.summary":
+    "{on} de {n} dispositivo emparejado recibe alertas. El push se activa en cada dispositivo.|{on} de {n} dispositivos emparejados reciben alertas. El push se activa en cada dispositivo.",
+  "ui.push.devices.summary.none": "Aún no hay dispositivos emparejados. El push se activa en cada dispositivo.",
   "ui.push.settings.studio_only.sub": "Sesión en el escritorio",
   "ui.push.settings.sub": "Alertas en este dispositivo. La campana en la app es independiente abajo.",
   "ui.push.sheet.ask.body":

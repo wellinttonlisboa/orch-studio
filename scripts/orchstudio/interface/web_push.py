@@ -431,6 +431,17 @@ def unsubscribe_view(studio: Studio, device_id: str, body: dict) -> dict:
     return PushSubscriptionStore(studio.home / "orch.db").unsubscribe(device_id, body)
 
 
+def push_enabled_device_ids(db_path: Path) -> set[str]:
+    """Devices that receive pushes: alerts switched on and at least one subscription."""
+    store = PushSubscriptionStore(db_path)
+    with store._connect() as con:
+        rows = con.execute(
+            "SELECT DISTINCT s.device_id FROM push_subscriptions s "
+            "JOIN push_preferences p ON p.device_id = s.device_id WHERE p.enabled = 1"
+        ).fetchall()
+    return {str(r["device_id"]) for r in rows}
+
+
 def preferences_view(studio: Studio, device_id: str) -> dict:
     db = studio.home / "orch.db"
     subs = PushSubscriptionStore(db)

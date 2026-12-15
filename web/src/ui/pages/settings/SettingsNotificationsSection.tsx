@@ -14,6 +14,7 @@ import { useStudio } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
 import { EnablePushSheet, type EnablePushSheetMode } from "../../push/EnablePushSheet.tsx";
 import { useState } from "react";
+import { SettingsDesktopPush } from "./SettingsDesktopPush.tsx";
 
 function CategoryRow({
   icon,
@@ -88,19 +89,7 @@ export function SettingsNotificationsSection() {
     await qc.invalidateQueries({ queryKey: queryKeys.pushPreferences });
   };
 
-  if (!isDevice) {
-    return (
-      <>
-        <div>
-          <h3 className="m-0 text-xl font-semibold text-text">{t("ui.notifications")}</h3>
-          <p className="mt-1 text-[13px] text-muted">{t("ui.push.settings.studio_only.sub")}</p>
-        </div>
-        <div className="rounded-[14px] border border-line bg-panel px-4 py-3 text-[13px] text-text-2" role="status">
-          {t("ui.push.settings.studio_only.body")}
-        </div>
-      </>
-    );
-  }
+  if (!isDevice) return <SettingsDesktopPush />;
 
   return (
     <>

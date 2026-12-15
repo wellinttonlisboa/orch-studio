@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.15.14"
+    "version": "2.15.15"
   },
   "paths": {
     "/api/session": {
@@ -980,6 +980,12 @@
           "revoked": {
             "type": "boolean",
             "title": "Revoked"
+          },
+          "pushEnabled": {
+            "type": "boolean",
+            "title": "Pushenabled",
+            "description": "True when the device has push alerts switched on and at least one push subscription",
+            "default": false
           }
         },
         "type": "object",

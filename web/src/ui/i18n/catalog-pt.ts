@@ -1821,8 +1821,14 @@ export const catalogPt = {
   "ui.push.settings.master.meta_off": "Desligado em {device}",
   "ui.push.settings.master.meta_on": "Ligado em {device}",
   "ui.push.settings.master.title": "Notificações push",
-  "ui.push.settings.studio_only.body":
-    "O push é configurado em cada celular ou tablet pareado. Abra o Orch Studio nesse aparelho para ativar alertas, ou pareie este navegador em Configurações → Aparelhos.",
+  "ui.push.devices.empty.text": "Pareie um celular ou tablet em Aparelhos para receber alertas push.",
+  "ui.push.devices.off": "Push desligado",
+  "ui.push.devices.on": "Push ativo",
+  "ui.push.devices.open": "Abrir aparelhos",
+  "ui.push.devices.pair": "Parear em Aparelhos",
+  "ui.push.devices.summary":
+    "{on} de {n} aparelho pareado recebe alertas. O push é ligado em cada aparelho.|{on} de {n} aparelhos pareados recebem alertas. O push é ligado em cada aparelho.",
+  "ui.push.devices.summary.none": "Nenhum aparelho pareado ainda. O push é ligado em cada aparelho.",
   "ui.push.settings.studio_only.sub": "Sessão no computador",
   "ui.push.settings.sub": "Alertas neste aparelho. O sininho no app é separado abaixo.",
   "ui.push.sheet.ask.body":

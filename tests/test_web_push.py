@@ -17,7 +17,7 @@ sys.path.insert(0, str(STUDIO_ROOT / "tests"))
 
 from pywebpush import WebPushException
 
-from orchstudio.interface.device_auth import COOKIE_NAME
+from orchstudio.interface.device_auth import COOKIE_NAME, DeviceAuthStore
 from orchstudio.interface.fastapi_app import create_app
 from orchstudio.interface.notifications import notifications_view
 from orchstudio.interface.server import Studio
@@ -155,6 +155,30 @@ class WebPushTest(unittest.TestCase):
         self.assertTrue(out["notifyYou"])
         self.assertTrue(out["notifyBad"])
         self.assertFalse(out["notifyOk"])
+
+    def test_devices_list_reports_push_enabled_per_device(self):
+        """GET /api/devices tells which paired devices receive pushes (alerts on and subscribed)."""
+        on_cookie = self._pair_phone()
+        off_cookie = self._pair_phone()
+        sub_only_cookie = self._pair_phone()
+        on_headers = {**self.remote_headers, "Cookie": f"{COOKIE_NAME}={on_cookie}"}
+        sub_only_headers = {**self.remote_headers, "Cookie": f"{COOKIE_NAME}={sub_only_cookie}"}
+        sub = {"keys": {"p256dh": "BB", "auth": "CC"}}
+        self.client.post("/api/push/subscribe", headers=on_headers, json={**sub, "endpoint": "https://push.example/on"})
+        self.client.post("/api/push/preferences", headers=on_headers, json={"enabled": True})
+        self.client.post(
+            "/api/push/subscribe", headers=sub_only_headers, json={**sub, "endpoint": "https://push.example/sub"}
+        )
+        listed = self.client.get("/api/devices", headers=self.local_headers).json()["devices"]
+        by_id = {d["id"]: d["pushEnabled"] for d in listed}
+        store_ids = {
+            DeviceAuthStore(self.studio.home / "orch.db").verify_token(c)
+            for c in (on_cookie, off_cookie, sub_only_cookie)
+        }
+        self.assertEqual(set(by_id), store_ids)
+        on_id = DeviceAuthStore(self.studio.home / "orch.db").verify_token(on_cookie)
+        self.assertTrue(by_id[on_id])
+        self.assertEqual(sorted(by_id.values()), [False, False, True])
 
     def test_push_preferences_get_without_device_returns_defaults(self):
         """Studio token on loopback: read prefs without a paired device (no 400)."""
