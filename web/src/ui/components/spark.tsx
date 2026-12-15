@@ -7,15 +7,18 @@ export function Spark({
   width = 96,
   height = 30,
   fill = true,
+  fluid = false,
 }: {
   values: number[];
   color: string;
   width?: number;
   height?: number;
   fill?: boolean;
+  /** Fill the container width instead of the fixed pixel width, so the line never leaves its box. */
+  fluid?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
-  if (values.length < 2) return <svg width={width} height={height} aria-hidden="true" />;
+  if (values.length < 2) return <svg width={fluid ? "100%" : width} height={height} aria-hidden="true" />;
   const lo = Math.min(...values),
     hi = Math.max(...values),
     range = hi - lo || 1;
@@ -36,7 +39,14 @@ export function Spark({
   const last = pts[pts.length - 1]!,
     first = pts[0]!;
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" className="spark">
+    <svg
+      width={fluid ? "100%" : width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio={fluid ? "none" : undefined}
+      aria-hidden="true"
+      className="spark"
+    >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={color} stopOpacity={0.35} />

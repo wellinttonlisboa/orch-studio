@@ -527,7 +527,7 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                   <span className="font-mono" style={{ color: "var(--text-2)" }}>
                     {task.id}
                   </span>
-                  {task.evidence ? " · verificada" : now ? " · agora" : ""}
+                  {task.evidence ? t("ui.verified.short") : now ? t("ui.now.2") : ""}
                 </span>
                 <span style={{ fontSize: 13 }}>
                   {/^\(converge\)/i.test(task.title) && (

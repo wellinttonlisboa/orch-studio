@@ -136,10 +136,10 @@ export const ComponentCatalog = () => {
         </div>
       </CatRow>
       <CatRow name="StatusChip · TypeChip" desc="faixa de 3 px">
-        <StatusChip tone="you">Precisa de você</StatusChip>
-        <StatusChip tone="bad">Com erro</StatusChip>
-        <StatusChip tone="agent">Rodando</StatusChip>
-        <StatusChip tone="ok">Entregue</StatusChip>
+        <StatusChip tone="you">Needs you</StatusChip>
+        <StatusChip tone="bad">With errors</StatusChip>
+        <StatusChip tone="agent">Running</StatusChip>
+        <StatusChip tone="ok">Shipped</StatusChip>
         <TypeChip type="feature" />
         <TypeChip type="bug" />
         <TypeChip type="hotfix" />
@@ -150,14 +150,14 @@ export const ComponentCatalog = () => {
           <KpiCard label="ui.agents.2" value="1" sub="card 34" tone="agent" icon="bot" />
         </div>
         <PageHead eyebrow="Sprints ›" title="Sprint 1" sub="30 nov – 14 dez" className="w-full" />
-        <Panel title="Agora" icon="pulse" sub="o que os agentes fazem" className="w-full">
-          <span className="text-[13px] text-muted">Conteúdo do painel</span>
+        <Panel title="Now" icon="pulse" sub="what the agents do" className="w-full">
+          <span className="text-[13px] text-muted">Panel content</span>
         </Panel>
       </CatRow>
       <CatRow name="Toast · Kbd · Count · ProgressBar" desc="ui.demo.utilities">
         <Toast text="Sprint 2 removida" className="relative" />
         <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-raised px-2 py-1 text-xs">
-          Notificações <Kbd>G N</Kbd>
+          Notifications <Kbd>G N</Kbd>
         </span>
         <Count n={7} />
         <Count n={2} tone="you" />

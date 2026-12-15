@@ -56,19 +56,19 @@ function TrashIcon() {
   );
 }
 
-export const ButtonAttention: Story = () => <Button variant="attention">Revisar decisão</Button>;
-export const ButtonPrimary: Story = () => <Button variant="primary">Novo projeto</Button>;
-export const ButtonNeutral: Story = () => <Button variant="neutral">Abrir projeto</Button>;
-export const ButtonGhost: Story = () => <Button variant="ghost">Cancelar</Button>;
+export const ButtonAttention: Story = () => <Button variant="attention">Review decision</Button>;
+export const ButtonPrimary: Story = () => <Button variant="primary">New project</Button>;
+export const ButtonNeutral: Story = () => <Button variant="neutral">Open project</Button>;
+export const ButtonGhost: Story = () => <Button variant="ghost">Cancel</Button>;
 export const ButtonDanger: Story = () => (
   <Button variant="danger">
-    <TrashIcon /> Excluir
+    <TrashIcon /> Delete
   </Button>
 );
 export const ButtonSizes: Story = () => (
   <div style={row}>
-    <Button size="sm">Pequeno</Button>
-    <Button size="md">Médio</Button>
+    <Button size="sm">Small</Button>
+    <Button size="md">Medium</Button>
   </div>
 );
 export const ButtonDisabled: Story = () => (
@@ -94,7 +94,7 @@ export const IconButtonOpen: Story = () => (
 );
 export const IconButtonSizes: Story = () => (
   <div style={row}>
-    <IconButton size="sm" label="Pequeno">
+    <IconButton size="sm" label="Small">
       <GearIcon />
     </IconButton>
     <IconButton size="md" label="ui.size.medium">
@@ -103,18 +103,18 @@ export const IconButtonSizes: Story = () => (
   </div>
 );
 
-export const InputDefault: Story = () => <Input placeholder="Buscar projetos…" style={{ width: 280 }} />;
+export const InputDefault: Story = () => <Input placeholder="Search projects…" style={{ width: 280 }} />;
 export const InputDisabled: Story = () => <Input disabled defaultValue="Campo bloqueado" style={{ width: 280 }} />;
 
 export const SelectDefault: Story = () => (
   <Select defaultValue="all">
     <SelectTrigger style={{ width: 200 }}>
-      <SelectValue placeholder="Filtrar" />
+      <SelectValue placeholder="Filter" />
     </SelectTrigger>
     <SelectContent>
-      <SelectItem value="all">Todos</SelectItem>
-      <SelectItem value="you">Esperam por você</SelectItem>
-      <SelectItem value="agent">Com agente</SelectItem>
+      <SelectItem value="all">All</SelectItem>
+      <SelectItem value="you">Waiting on you</SelectItem>
+      <SelectItem value="agent">With agent</SelectItem>
     </SelectContent>
   </Select>
 );
@@ -122,10 +122,10 @@ export const SelectDefault: Story = () => (
 export const ChipVariants: Story = () => (
   <div style={row}>
     <Chip>feature</Chip>
-    <Chip variant="you">Espera você</Chip>
-    <Chip variant="ok">Em dia</Chip>
+    <Chip variant="you">Waiting on you</Chip>
+    <Chip variant="ok">Up to date</Chip>
     <Chip variant="bad">Erro</Chip>
-    <Chip variant="status">Agente rodando</Chip>
+    <Chip variant="status">Agent running</Chip>
   </div>
 );
 
@@ -160,18 +160,18 @@ export const TooltipDefault: Story = () => (
 export const DialogDefault: Story = () => (
   <Dialog>
     <DialogTrigger asChild>
-      <Button variant="primary">Abrir diálogo</Button>
+      <Button variant="primary">Open dialog</Button>
     </DialogTrigger>
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>Novo card</DialogTitle>
-        <DialogDescription>Os primitives usam Radix para foco e teclado.</DialogDescription>
+        <DialogTitle>New card</DialogTitle>
+        <DialogDescription>The primitives use Radix for focus and keyboard.</DialogDescription>
       </DialogHeader>
       <div style={row}>
         <DialogClose asChild>
-          <Button variant="ghost">Fechar</Button>
+          <Button variant="ghost">Close</Button>
         </DialogClose>
-        <Button variant="primary">Continuar</Button>
+        <Button variant="primary">Continue</Button>
       </div>
     </DialogContent>
   </Dialog>
@@ -183,9 +183,9 @@ export const MenuDefault: Story = () => (
       <Button variant="neutral">Menu</Button>
     </MenuTrigger>
     <MenuContent>
-      <MenuLabel>Ações</MenuLabel>
-      <MenuItem>Novo card</MenuItem>
-      <MenuItem>Novo sprint</MenuItem>
+      <MenuLabel>Actions</MenuLabel>
+      <MenuItem>New card</MenuItem>
+      <MenuItem>New sprint</MenuItem>
       <MenuSeparator />
       <MenuItem>{t("ui.settings")}</MenuItem>
     </MenuContent>
@@ -195,12 +195,12 @@ export const MenuDefault: Story = () => (
 export const TabsDefault: Story = () => (
   <Tabs defaultValue="tab1" style={{ width: 360 }}>
     <TabsList>
-      <TabsTrigger value="tab1">Resumo</TabsTrigger>
-      <TabsTrigger value="tab2">Sessões</TabsTrigger>
+      <TabsTrigger value="tab1">Summary</TabsTrigger>
+      <TabsTrigger value="tab2">Sessions</TabsTrigger>
       <TabsTrigger value="tab3">Git</TabsTrigger>
     </TabsList>
-    <TabsContent value="tab1">Conteúdo do resumo.</TabsContent>
-    <TabsContent value="tab2">Conteúdo de sessões.</TabsContent>
-    <TabsContent value="tab3">Conteúdo de git.</TabsContent>
+    <TabsContent value="tab1">Summary content.</TabsContent>
+    <TabsContent value="tab2">Sessions content.</TabsContent>
+    <TabsContent value="tab3">Git content.</TabsContent>
   </Tabs>
 );

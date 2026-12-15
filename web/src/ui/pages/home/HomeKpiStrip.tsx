@@ -87,7 +87,7 @@ export function HomeKpiStrip({
             : "pointer-events-none absolute top-11 right-4 w-[70px]"
         }
       >
-        <Spark values={costDays} color="var(--faint)" height={layout === "grid" ? 26 : 30} />
+        <Spark fluid values={costDays} color="var(--faint)" height={layout === "grid" ? 26 : 30} />
       </div>
     </div>
   );

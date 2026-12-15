@@ -320,7 +320,9 @@ export function ProjectsPage() {
   };
 
   const peopleToken =
-    team.length > 0 ? `Time: ${team.map((id) => peopleMap.find((x) => x.id === id)?.name ?? id).join(", ")}` : "";
+    team.length > 0
+      ? `${t("ui.team")}: ${team.map((id) => peopleMap.find((x) => x.id === id)?.name ?? id).join(", ")}`
+      : "";
 
   const hasSide = !loading && projects.length > 0;
 
@@ -576,9 +578,9 @@ export function ProjectsPage() {
                       t(WORD.inProgress),
                       t(WORD.you),
                       t("ui.7.days", { what: t(WORD.cost) }),
-                      "Equipe",
+                      t("ui.project.owner"),
                       <span key="act" className="sr-only">
-                        Ações
+                        {t("ui.actions")}
                       </span>,
                     ]}
                   />
@@ -599,7 +601,7 @@ export function ProjectsPage() {
 
         {hasSide && (
           <aside className="home-side flex flex-col gap-4">
-            <Panel title="Agora">
+            <Panel title={t("ui.now.3")}>
               {liveFeed.length > 0 ? (
                 <ul className="m-0 flex list-none flex-col gap-0 p-0">
                   {liveFeed.map((l) => (
@@ -620,25 +622,22 @@ export function ProjectsPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="m-0 text-[13px] text-muted">
-                  Nenhum agente rodando. Quando um card estiver em andamento, a ação mais recente do agente aparece
-                  aqui.
-                </p>
+                <p className="m-0 text-[13px] text-muted">{t("ui.no.agents.running.when.a.card")}</p>
               )}
             </Panel>
             <Panel title={t("ui.keyboard.shortcuts")}>
               <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[12.5px] text-muted">
                 <li className="flex items-center gap-2.5">
                   <Kbd>/</Kbd>
-                  Filtrar projetos
+                  {t("ui.filter.projects")}
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Kbd>G</Kbd>
-                  Grade ou lista
+                  {t("ui.grid.or.list")}
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Kbd>N</Kbd>
-                  Novo projeto
+                  {t("ui.new.project")}
                 </li>
               </ul>
             </Panel>
@@ -706,28 +705,12 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-function ProjectPeople({ project, list }: { project: Project; list: ProjectSummary["developers"] }) {
-  const others = list.filter((x) => x.user !== project.owner);
+/** The project's owner: the developer of this machine who opened it in the studio. One avatar, never a stack. */
+function ProjectPeople({ project }: { project: Project }) {
+  if (!project.owner) return null;
   return (
-    <span className="inline-flex">
-      {project.owner && (
-        <span
-          className={avatarClassName(true, "owner z-[1] size-[26px] text-xs")}
-          title={project.ownerName || project.owner}
-        >
-          {initials(project.ownerName, project.owner)}
-        </span>
-      )}
-      {others.map((x, i) => (
-        <span
-          key={x.user}
-          className={avatarClassName(true, "size-[26px] text-xs")}
-          style={{ marginLeft: project.owner || i ? -7 : 0 }}
-          title={x.name || x.user}
-        >
-          {x.initials}
-        </span>
-      ))}
+    <span className={avatarClassName(true, "owner size-[26px] text-xs")} title={project.ownerName || project.owner}>
+      {initials(project.ownerName, project.owner)}
     </span>
   );
 }
@@ -825,7 +808,7 @@ function ProjectCard({
           </button>
         )}
         <span className="flex-1" />
-        <ProjectPeople project={p} list={s?.developers ?? []} />
+        <ProjectPeople project={p} />
       </div>
 
       {strip === "start" ? (
@@ -858,7 +841,7 @@ function ProjectCard({
             </div>
           ) : (
             <div className="flex min-h-[44px] items-center rounded-[10px] border border-dashed border-line-2 px-2.5 text-xs font-semibold tracking-wide text-faint uppercase">
-              Nenhuma sprint ativa. Crie a próxima para os agentes começarem.
+              {t("ui.no.active.sprint.create.next")}
             </div>
           )}
           <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-3.5">
@@ -1025,7 +1008,7 @@ function ProjectListRow({
       </span>
       <span className="text-right text-sm font-semibold tabular-nums">{ready && s ? money(s.cost) : dash}</span>
       <span>
-        <ProjectPeople project={p} list={s?.developers ?? []} />
+        <ProjectPeople project={p} />
       </span>
       <span className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
         {strip === "start" && <StartButton project={p} />}
