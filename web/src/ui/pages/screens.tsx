@@ -26,6 +26,7 @@ import {
   cardSplitClassName,
   cardSplitNarrowClassName,
   cardSplitWideClassName,
+  cardStagingSplitClassName,
   grid3ClassName,
   grid4ClassName,
 } from "../../shared/ui/ds/layout.tsx";
@@ -37,10 +38,16 @@ import {
 } from "../../shared/ui/ds/block-rail.tsx";
 import {
   cardClassName,
+  cardSurfaceStripeStyle,
   verdictCtaLinkClassName,
   verdictHeroClassName,
   verdictIconClassName,
 } from "../../shared/ui/ds/surface.tsx";
+import { Banner } from "../../shared/ui/ds/banner.tsx";
+import { Button } from "../../shared/ui/ds/button.tsx";
+import { StatusChip } from "../../shared/ui/ds/status-chip.tsx";
+import { cn } from "../../shared/lib/cn.ts";
+import type { StatusTone } from "../../shared/ui/ds/tones.ts";
 import { monoLogClassName, statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import {
@@ -933,6 +940,26 @@ function VerdictPanel({ pid, card, proposed }: { pid: string; card: CardDetail; 
 
 // ------------------------------------------------------------------------------------------- homologação
 
+function StagingStepHead({
+  step,
+  title,
+  status,
+}: {
+  step: string;
+  title: string;
+  status: { tone: StatusTone; label: string };
+}) {
+  return (
+    <div className="flex min-h-6 items-center gap-2">
+      <span className="inline-grid size-6 shrink-0 place-items-center rounded-full border border-line-2 bg-raised text-xs font-semibold text-text-2">
+        {step}
+      </span>
+      <h2 className="min-w-0 flex-1 text-[17px] font-semibold leading-6 text-text">{title}</h2>
+      <StatusChip tone={status.tone}>{status.label}</StatusChip>
+    </div>
+  );
+}
+
 export function HomologScreen({ pid, card, decision }: ScreenProps) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
@@ -946,189 +973,132 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
   const [note, setNote] = useState("");
   const pending = card.rollout.items.filter((i) => i.state !== "ok");
   const canDeploy = decision?.kind === "deploy-homolog" || (!!homolog && decision?.kind === "validate");
+  const validationStripe: StatusTone | undefined =
+    decision?.kind === "validate" || (homolog && pending.length > 0) ? "you" : undefined;
+  const deployStripe: StatusTone | undefined = homolog
+    ? "ok"
+    : decision?.kind === "deploy-homolog"
+      ? "you"
+      : undefined;
+  const showGuidance = !!homolog && pending.length > 0;
+
   return (
-    <div className={cardSplitClassName()}>
-      <div className={cardSplitNarrowClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
+    <div className="flex flex-col gap-4">
+      <div className={cardStagingSplitClassName()}>
         <section
-          className={cardClassName({ pad: true, you: decision?.kind === "deploy-homolog" }, "flex flex-col gap-2.5")}
-          style={{ gap: 12 }}
+          className={cardClassName({ pad: true }, "flex min-w-0 flex-col gap-3 rounded-[10px]")}
+          style={cardSurfaceStripeStyle(validationStripe)}
         >
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-faint" style={{ fontSize: 12 }}>
-              1
-            </span>
-            <h2>{t("ui.deploy.to.staging")}</h2>
-            <span
-              className={`ml-auto ${homolog ? "text-ok-ink" : decision?.kind === "deploy-homolog" ? "text-you-ink" : "text-faint"}`}
-              style={{ fontSize: 12 }}
-            >
-              {homolog
-                ? t("ui.deployed")
-                : decision?.kind === "deploy-homolog"
-                  ? t("ui.need.you")
-                  : t("ui.after.the.verdict")}
-            </span>
-          </div>
-          {homolog && (
-            <div className={grid3ClassName("grid-cols-2 text-[12.5px]")}>
-              <Info label={t("ui.version")} value={homolog.version} mono />
-              <Info label={t("ui.when")} value={homolog.at.slice(0, 16).replace("T", " ")} />
-              <Info label={t("ui.by")} value={homolog.by} />
-              <Info label={t("ui.flag")} value={homolog.flag || t("ui.no.flag")} mono />
-            </div>
-          )}
-          {canDeploy && (
-            <>
-              <Field
-                label={homolog ? t("ui.deployed.again.new.version") : t("ui.deployed.version.tag.build.or.commit")}
-              >
-                <input
-                  className={inputClassName("font-mono")}
-                  value={version}
-                  onChange={(e) => setVersion(e.target.value)}
-                  placeholder={t("ui.v1.3.0.rc.1")}
-                />
-              </Field>
-              <div className="flex flex-wrap items-center gap-2.5" style={{ flexWrap: "nowrap" }}>
-                <Field label={t("ui.flag.on")}>
-                  <input
-                    className={inputClassName("font-mono")}
-                    value={flag}
-                    onChange={(e) => setFlag(e.target.value)}
-                    placeholder={t("ui.optional")}
-                  />
-                </Field>
-                <Field label={t("ui.pipeline")}>
-                  <input
-                    className={inputClassName()}
-                    value={pipeline}
-                    onChange={(e) => setPipeline(e.target.value)}
-                    placeholder={t("ui.link.optional")}
-                  />
-                </Field>
-              </div>
-              <button
-                className={actionButtonClassName({ variant: "primary" })}
-                disabled={!version.trim() || busy === "deploy"}
-                onClick={async () => {
-                  if (await studio.deploy(pid, card.id, { env: "homolog", version: version.trim(), flag, pipeline }))
-                    setVersion("");
-                }}
-              >
-                <DsIcon name="rocket" size={16} />
-                {t("ui.record.staging.deploy")}
-              </button>
-            </>
-          )}
-          <span className="text-faint" style={{ fontSize: 12 }}>
-            {t("ui.deploy.through.your.pipeline.or.by")}
-          </span>
-        </section>
-      </div>
-      <div className={cardSplitWideClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
-        <section
-          className={cardClassName({ pad: true, you: decision?.kind === "validate" }, "flex flex-col gap-2.5")}
-          style={{ gap: 12 }}
-        >
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-faint" style={{ fontSize: 12 }}>
-              2
-            </span>
-            <h2>{t("ui.your.validation.in.staging")}</h2>
-            <span className="ml-auto text-you-ink" style={{ fontSize: 12 }}>
-              {t("ui.of.validated", { done: progress.done, total: progress.total })}
-              {progress.failed ? ` · ${t("ui.failed.2", { n: progress.failed })}` : ""}
-            </span>
-          </div>
-          <span className="text-muted" style={{ fontSize: 13 }}>
-            {t("ui.there.s.no.separate.qa.whoever")}
-          </span>
-          {card.rollout.items.map((i) => {
-            const on = picked.includes(i.item);
-            const editable = !!homolog && i.state !== "ok";
-            return (
-              <div
-                key={i.item}
-                className="flex flex-wrap items-center gap-2.5"
-                style={{
-                  flexWrap: "nowrap",
-                  alignItems: "flex-start",
-                  gap: 12,
-                  padding: 12,
-                  borderRadius: 12,
-                  border: `1px solid ${i.state === "failed" ? "var(--bad-line)" : i.state === "ok" ? "#173026" : "#3a2f18"}`,
-                  background: i.state === "ok" ? "#0c1410" : "#16140f",
-                }}
-              >
+          <StagingStepHead
+            step="2"
+            title={t("ui.your.validation.in.staging")}
+            status={{
+              tone: progress.done === progress.total && progress.total > 0 ? "ok" : "you",
+              label: `${t("ui.of.validated", { done: progress.done, total: progress.total })}${
+                progress.failed ? ` · ${t("ui.failed.2", { n: progress.failed })}` : ""
+              }`,
+            }}
+          />
+          <p className="m-0 text-[13px] leading-5 text-muted">{t("ui.there.s.no.separate.qa.whoever")}</p>
+          <div className="flex flex-col gap-2">
+            {card.rollout.items.map((i) => {
+              const on = picked.includes(i.item);
+              const checked = on || i.state === "ok";
+              const editable = !!homolog && i.state !== "ok";
+              const stateTone: StatusTone =
+                i.state === "ok" ? "ok" : i.state === "failed" ? "bad" : "neutral";
+              const stateLabel =
+                i.state === "ok" ? t("ui.validated") : i.state === "failed" ? t("ui.failed") : t("ui.pending");
+              return (
                 <button
-                  className={checkChoiceClassName(on || i.state === "ok")}
+                  key={i.item}
+                  type="button"
                   disabled={!editable}
                   aria-label={t("ui.select.item", { name: i.item })}
+                  className={cn(
+                    "flex w-full items-start gap-3 rounded-[10px] border px-3 py-2.5 text-left",
+                    "min-h-[52px] max-md:min-h-14",
+                    editable && "cursor-pointer",
+                    !editable && "cursor-default opacity-60",
+                    checked && editable && "border-violet bg-raised",
+                    !checked && editable && "border-line bg-transparent hover:border-line-2 hover:bg-raised",
+                    i.state === "failed" && "border-bad-line bg-transparent",
+                  )}
                   onClick={() => setPicked(on ? picked.filter((p) => p !== i.item) : [...picked, i.item])}
                 >
-                  {(on || i.state === "ok") && <DsIcon name="check" size={16} />}
-                </button>
-                <div className="flex flex-col gap-2.5" style={{ gap: 3, flex: 1 }}>
-                  <span className="font-mono text-xs text-you-ink">
-                    {i.item === "REGRESSION" ? t("ui.regression") : i.item}
-                  </span>
-                  <span style={{ fontSize: 13.5 }}>{i.text}</span>
-                  {(i.evidence || i.note) && (
-                    <span className="text-faint" style={{ fontSize: 12 }}>
-                      {[i.evidence, i.note, i.by && `${i.by}, ${i.at.slice(0, 16).replace("T", " ")}`]
-                        .filter(Boolean)
-                        .join(" · ")}
+                  <span className="mt-0.5 inline-flex h-5 shrink-0 items-center">
+                    <span className={checkChoiceClassName(checked)} aria-hidden>
+                      {checked && <DsIcon name="check" size={16} />}
                     </span>
-                  )}
-                </div>
-                <span
-                  className={i.state === "ok" ? "text-ok-ink" : i.state === "failed" ? "text-bad-ink" : "text-faint"}
-                  style={{ fontSize: 12 }}
-                >
-                  {i.state === "ok" ? t("ui.validated") : i.state === "failed" ? t("ui.failed") : t("ui.pending")}
-                </span>
-              </div>
-            );
-          })}
-          {!homolog && (
-            <span className="text-faint" style={{ fontSize: 12.5 }}>
-              {t("ui.deploy.to.staging.to.validate")}
-            </span>
-          )}
-          {homolog && pending.length > 0 && (
-            <div className="flex flex-col gap-2.5" style={{ gap: 8 }}>
-              <Field label={t("ui.evidence.project.file.or.link")}>
-                <input
-                  className={inputClassName()}
-                  value={evidence}
-                  onChange={(e) => setEvidence(e.target.value)}
-                  placeholder={t("evidencias/tela-confirmacao.png")}
-                />
-              </Field>
-              <Field label={t("ui.what.you.checked")}>
-                <input
-                  className={inputClassName()}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder={t("ui.the.whole.flow.with.a.test")}
-                />
-              </Field>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button className={actionButtonClassName()} onClick={() => setPicked(pending.map((p) => p.item))}>
-                  {t("ui.mark.all")}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-mono text-xs font-semibold uppercase tracking-wide text-faint">
+                      {i.item === "REGRESSION" ? t("ui.regression") : i.item}
+                    </span>
+                    <span className="mt-0.5 block text-[13.5px] leading-5 text-text-2">{i.text}</span>
+                    {(i.evidence || i.note) && (
+                      <span className="mt-1 block text-xs text-faint">
+                        {[i.evidence, i.note, i.by && `${i.by}, ${i.at.slice(0, 16).replace("T", " ")}`]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    )}
+                  </span>
+                  <StatusChip tone={stateTone} noBar>
+                    {stateLabel}
+                  </StatusChip>
                 </button>
-                <button
-                  className={actionButtonClassName({ variant: "danger" }, "ml-auto")}
+              );
+            })}
+          </div>
+          {!homolog && <p className="m-0 text-xs text-faint">{t("ui.deploy.to.staging.to.validate")}</p>}
+          {homolog && pending.length > 0 && (
+            <>
+              <div className="flex flex-col gap-2 md:flex-row">
+                <Field label={t("ui.evidence.project.file.or.link")}>
+                  <input
+                    className={inputClassName()}
+                    value={evidence}
+                    onChange={(e) => setEvidence(e.target.value)}
+                    placeholder={t("evidencias/tela-confirmacao.png")}
+                  />
+                </Field>
+                <Field label={t("ui.what.you.checked")}>
+                  <input
+                    className={inputClassName()}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder={t("ui.the.whole.flow.with.a.test")}
+                  />
+                </Field>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 max-md:flex-col max-md:items-stretch">
+                <Button
+                  className="max-md:order-2 max-md:w-full"
+                  variant="neutral"
+                  size={36}
+                  onClick={() => setPicked(pending.map((p) => p.item))}
+                >
+                  {t("ui.mark.all")}
+                </Button>
+                <span className="flex-1 max-md:hidden" />
+                <Button
+                  className="max-md:order-3 max-md:w-full"
+                  variant="destructive"
+                  size={36}
+                  icon="x"
                   disabled={picked.length !== 1 || !note.trim() || busy === "validate"}
                   onClick={async () => {
                     if (await studio.validate(pid, card.id, picked, false, evidence, note)) setPicked([]);
                   }}
                 >
-                  <DsIcon name="x" size={16} />
                   {t("ui.record.failure")}
-                </button>
-                <button
-                  className={actionButtonClassName({ variant: "primary" })}
+                </Button>
+                <Button
+                  className="max-md:order-1 max-md:w-full"
+                  variant="primary"
+                  size={36}
+                  icon="check"
                   disabled={!picked.length || busy === "validate"}
                   onClick={async () => {
                     if (await studio.validate(pid, card.id, picked, true, evidence, note)) {
@@ -1139,12 +1109,113 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                   }}
                 >
                   {picked.length ? t("ui.validate.selected", { n: picked.length }) : t("ui.validate.selected.2")}
-                </button>
+                </Button>
+              </div>
+              {!picked.length && (
+                <p className="m-0 flex items-center gap-2 text-xs text-faint">
+                  <DsIcon name="info" size={16} />
+                  {t("ui.select.at.least.one.criterion.to.validate")}
+                </p>
+              )}
+            </>
+          )}
+        </section>
+
+        <section
+          className={cardClassName({ pad: true }, "flex min-w-0 flex-col gap-3 rounded-[10px]")}
+          style={cardSurfaceStripeStyle(deployStripe)}
+        >
+          <StagingStepHead
+            step="1"
+            title={t("ui.deploy.to.staging")}
+            status={{
+              tone: homolog ? "ok" : decision?.kind === "deploy-homolog" ? "you" : "neutral",
+              label: homolog
+                ? t("ui.deployed")
+                : decision?.kind === "deploy-homolog"
+                  ? t("ui.need.you")
+                  : t("ui.after.the.verdict"),
+            }}
+          />
+          {homolog && (
+            <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 max-[1100px]:grid-cols-4">
+              <Info label={t("ui.version")} value={homolog.version} mono />
+              <Info label={t("ui.when")} value={homolog.at.slice(0, 16).replace("T", " ")} />
+              <Info label={t("ui.by")} value={homolog.by} />
+              <Info label={t("ui.flag")} value={homolog.flag || t("ui.no.flag")} mono />
+            </dl>
+          )}
+          {canDeploy && (
+            <div className="flex flex-col gap-3 border-t border-line pt-3">
+              <div className="flex flex-col gap-2 min-[1101px]:flex-col max-[1100px]:flex-row max-[1100px]:flex-wrap max-[1100px]:items-end">
+                <div className="min-w-0 min-[1101px]:w-full max-[1100px]:w-[280px]">
+                  <Field
+                    label={homolog ? t("ui.deployed.again.new.version") : t("ui.deployed.version.tag.build.or.commit")}
+                  >
+                    <input
+                      className={inputClassName("font-mono")}
+                      value={version}
+                      onChange={(e) => setVersion(e.target.value)}
+                      placeholder={t("ui.v1.3.0.rc.1")}
+                    />
+                  </Field>
+                </div>
+                <div className="flex min-w-0 flex-1 gap-2 max-[1100px]:contents">
+                  <div className="min-w-0 flex-1 min-[1101px]:flex-1 max-[1100px]:w-[160px] max-[1100px]:flex-none">
+                    <Field label={t("ui.flag.on")}>
+                      <input
+                        className={inputClassName("font-mono")}
+                        value={flag}
+                        onChange={(e) => setFlag(e.target.value)}
+                        placeholder={t("ui.optional")}
+                      />
+                    </Field>
+                  </div>
+                  <div className="min-w-0 flex-1 min-[1101px]:flex-1 max-[1100px]:w-[280px] max-[1100px]:flex-none">
+                    <Field label={t("ui.pipeline")}>
+                      <input
+                        className={inputClassName()}
+                        value={pipeline}
+                        onChange={(e) => setPipeline(e.target.value)}
+                        placeholder={t("ui.link.optional")}
+                      />
+                    </Field>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="primary"
+                  size={36}
+                  icon="rocket"
+                  className="shrink-0 max-md:w-full"
+                  disabled={!version.trim() || busy === "deploy"}
+                  onClick={async () => {
+                    if (await studio.deploy(pid, card.id, { env: "homolog", version: version.trim(), flag, pipeline }))
+                      setVersion("");
+                  }}
+                >
+                  {t("ui.record.staging.deploy")}
+                </Button>
+                <p className="m-0 min-w-[12rem] flex-1 text-xs leading-[18px] text-faint max-md:basis-full">
+                  {t("ui.deploy.through.your.pipeline.or.by")}
+                </p>
               </div>
             </div>
           )}
+          {!canDeploy && (
+            <p className="m-0 text-xs leading-[18px] text-faint">{t("ui.deploy.through.your.pipeline.or.by")}</p>
+          )}
         </section>
       </div>
+      {showGuidance && (
+        <Banner
+          tone="you"
+          icon="alert"
+          title={t("ui.validate.each.criterion.in.staging.with")}
+          sub={t("ui.validate.staging.guidance.body")}
+        />
+      )}
     </div>
   );
 }

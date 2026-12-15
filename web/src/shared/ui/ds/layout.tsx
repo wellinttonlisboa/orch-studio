@@ -43,3 +43,8 @@ export function cardSplitWideClassName(className?: string) {
 export function cardSplitNarrowClassName(className?: string) {
   return cn(CARD_SPLIT_NARROW, className);
 }
+
+/** Staging screen: validation (main) + 400px deploy sidebar at desktop; stacks with validation first. */
+export function cardStagingSplitClassName(className?: string) {
+  return cn("grid grid-cols-1 items-start gap-4 min-[1101px]:grid-cols-[minmax(0,1fr)_400px]", className);
+}

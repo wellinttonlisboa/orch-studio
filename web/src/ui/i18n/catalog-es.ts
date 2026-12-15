@@ -2097,6 +2097,7 @@ export const catalogEs = {
   "ui.see.what.it.is.reading": "Ver qué está leyendo",
   "ui.select.a.tracker.card": "Selecciona un card del tracker",
   "ui.select.notification.preview": "Selecciona un aviso para ver el detalle",
+  "ui.select.at.least.one.criterion.to.validate": "Selecciona al menos un criterio para validar.",
   "ui.select.line": "Seleccionar la línea {n}",
   "ui.send": "Enviar",
   "ui.send.back": "Devolver",
@@ -2574,6 +2575,8 @@ export const catalogEs = {
   "ui.v1.3.0.rc.1": "v1.3.0-rc.1",
   "ui.v1.3.0.rc.1.2": "v1.3.0-rc.1",
   "ui.validate.each.criterion.in.staging.with": "Valida cada criterio en homologación, con evidencia",
+  "ui.validate.staging.guidance.body":
+    "Tras la validación, el card pasa a producción. Selecciona los criterios que revisaste, añade la evidencia y elige Validar seleccionados.",
   "ui.validate.in.staging": "Validar en homologación",
   "ui.validate.in.staging.2": "Valida en homologación",
   "ui.validate.in.staging.3": "Valida en homologación",
