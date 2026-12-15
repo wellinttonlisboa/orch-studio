@@ -73,8 +73,8 @@ export function formatNotificationAge(seconds: number | null): string {
 
 export function bellBadge(data: NotificationsResponse | undefined): {
   count: number;
-  /** Amber for decisions waiting for you (or failures), blue for plain status. */
-  tone: "status" | "needs";
+  /** Red for errors, amber for decisions waiting for you, blue for plain status (error wins over needs-you). */
+  tone: "status" | "needs" | "error";
   dotOnly: boolean;
   tip: string;
 } {
@@ -85,7 +85,7 @@ export function bellBadge(data: NotificationsResponse | undefined): {
     const n = act.length;
     return {
       count: n,
-      tone: "needs",
+      tone: act.some((x) => x.kind === "bad") ? "error" : "needs",
       dotOnly: false,
       tip:
         n === 1

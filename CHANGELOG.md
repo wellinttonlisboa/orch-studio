@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.8
+
+- The shared count badge has a red error fill (#fca5a5, dark text). The top bar bell is red when any unread notification is an error; an error wins over needs-you, and needs-you wins over status.
+
 ## 2.15.7
 
 - The desktop and tablet rail icons are crisper: 20px at whole-pixel positions, in the higher-contrast neutral colour, and no hover scale.
