@@ -67,7 +67,7 @@ function MobileTerminalsPanel({
 >) {
   if (!list.length) {
     return (
-      <EmptyState icon="term" title={t("ui.no.terminal.open")} text={t("ui.open.a.shell.in.your.home")}>
+      <EmptyState fill icon="term" title={t("ui.no.terminal.open")} text={t("ui.open.a.shell.in.your.home")}>
         <Button variant="primary" size={36} icon="plus" onClick={() => setPicking(true)}>
           {t("ui.new.terminal")}
         </Button>
@@ -178,6 +178,7 @@ export function TerminalMobileLayout(props: TerminalMobileLayoutProps) {
     return (
       <div className="term-mobile flex flex-col gap-3 px-4 pb-24 pt-3 lg:hidden" data-testid="terminal-mobile">
         <Empty
+          fill
           icon="term"
           title={t("ui.the.terminal.needs.macos.or.linux")}
           text={t("ui.on.windows.use.the.system.terminal")}

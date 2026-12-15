@@ -2799,3 +2799,22 @@ html[data-theme="light"] .color-scheme-dark {
 .card-journey-step--on {
   border-color: transparent;
 }
+
+/* Full-pane empty states (data-empty-pane): every wrapper between the content area and the empty state grows,
+   so the empty state fills the pane and sits in its middle, on desktop, tablet and phone. */
+main.content:has([data-empty-pane]) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Side-by-side swipe panels (shrink-0, full width) keep their width and only stretch in height. */
+main.content:has([data-empty-pane]) *:has([data-empty-pane]):not([class~="shrink-0"]) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+main.content:has([data-empty-pane])
+  *:has([data-empty-pane]):not([class~="flex"]):not([class~="grid"]):not([class~="hidden"]) {
+  display: flex;
+  flex-direction: column;
+}

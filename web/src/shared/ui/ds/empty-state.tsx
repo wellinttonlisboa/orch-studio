@@ -8,14 +8,17 @@ export function EmptyState({
   text,
   children,
   className,
+  fill = false,
 }: {
   icon: DsIconName;
   title: string;
   text: string;
   children?: ReactNode;
   className?: string;
+  /** Alone in a pane or page area (terminal, live, a viewer): the area is filled and the message sits in its middle. */
+  fill?: boolean;
 }) {
-  return (
+  const state = (
     <div
       className={cn(
         "flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-line-2 bg-panel px-6 py-10 text-center",
@@ -28,6 +31,12 @@ export function EmptyState({
       <div className="text-base font-semibold text-text">{title}</div>
       <div className="max-w-[460px] text-[13.5px] text-muted">{text}</div>
       {children && <div className="mt-1.5 flex flex-wrap justify-center gap-2">{children}</div>}
+    </div>
+  );
+  if (!fill) return state;
+  return (
+    <div data-empty-pane="" className="flex min-h-0 w-full flex-1 items-center justify-center [&>*]:w-full">
+      {state}
     </div>
   );
 }

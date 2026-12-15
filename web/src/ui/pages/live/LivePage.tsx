@@ -51,7 +51,7 @@ export function LivePage({ project, card }: { project: Project; card: CardDetail
   if (liveQ.isError && !items.length) {
     const msg = liveQ.error instanceof Error ? liveQ.error.message : String(liveQ.error);
     return (
-      <EmptyState icon="alert" title={t("ui.could.not.load.the.run")} text={msg}>
+      <EmptyState fill icon="alert" title={t("ui.could.not.load.the.run")} text={msg}>
         <Button variant="primary" onClick={() => void liveQ.refetch()}>
           {t("ui.try.again")}
         </Button>
@@ -98,7 +98,7 @@ export function LivePage({ project, card }: { project: Project; card: CardDetail
         </div>
       )}
       {empty ? (
-        <EmptyState icon="pulse" title={t("ui.no.runs.yet")} text={t("ui.when.agents.run.each.step.shows")}>
+        <EmptyState fill icon="pulse" title={t("ui.no.runs.yet")} text={t("ui.when.agents.run.each.step.shows")}>
           <Button variant="primary" icon="play" disabled={busy === "run"} onClick={() => void studio.run(pid, card.id)}>
             {t("ui.continue.with.agents")}
           </Button>
