@@ -61,11 +61,21 @@ class NotificationItem(BaseModel):
     href: str
 
 
+class NotificationCounts(BaseModel):
+    all: int
+    unread: int
+    needsYou: int
+
+
 class NotificationsResponse(BaseModel):
     items: list[NotificationItem]
-    total: int
+    filter: Literal["all", "unread", "needsYou"]
+    total: int = Field(description="Notifications matching the filter, across all pages")
+    counts: NotificationCounts
     unread: int
     actionUnread: int
+    actionError: bool = Field(description="True when an unread notification is an error")
+    nextCursor: str | None = None
 
 
 class NotificationsReadBody(BaseModel):

@@ -2561,6 +2561,7 @@ export const catalogEn = {
   "ui.view.2": "View",
   "ui.view.3": "View",
   "ui.view.all": "View all",
+  "ui.load.more": "Load more",
   "ui.view.all.2": "View all",
   "ui.view.all.cards": "View all cards",
   "ui.view.as": "View as",

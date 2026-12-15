@@ -2575,6 +2575,7 @@ export const catalogPt = {
   "ui.view.2": "Visualização",
   "ui.view.3": "Visualização",
   "ui.view.all": "Ver todas",
+  "ui.load.more": "Carregar mais",
   "ui.view.all.2": "Ver todos",
   "ui.view.all.cards": "Ver todos os cards",
   "ui.view.as": "Ver como",

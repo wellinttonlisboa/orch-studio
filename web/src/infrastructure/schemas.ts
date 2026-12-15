@@ -961,7 +961,11 @@ export const notificationItem = z.object({
 
 export const notificationsResponse = z.object({
   items: z.array(notificationItem),
+  filter: z.enum(["all", "unread", "needsYou"]),
   total: count,
+  counts: z.object({ all: count, unread: count, needsYou: count }),
+  actionError: z.boolean(),
+  nextCursor: z.string().nullable(),
   unread: count,
   actionUnread: count,
 });

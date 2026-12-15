@@ -91,7 +91,18 @@ const server = setupServer(
   http.get("/api/profile", () => HttpResponse.json(profile)),
   http.get("/api/projects", () => HttpResponse.json([projectReady])),
   http.get("/api/attention", () => HttpResponse.json(attentionPayload)),
-  http.get("/api/notifications", () => HttpResponse.json({ items: [], total: 0, unread: 0, actionUnread: 0 })),
+  http.get("/api/notifications", () =>
+    HttpResponse.json({
+      items: [],
+      total: 0,
+      unread: 0,
+      actionUnread: 0,
+      filter: "all",
+      counts: { all: 0, unread: 0, needsYou: 0 },
+      actionError: false,
+      nextCursor: null,
+    }),
+  ),
   http.get("/api/update", () =>
     HttpResponse.json({
       current: "2.13.0",

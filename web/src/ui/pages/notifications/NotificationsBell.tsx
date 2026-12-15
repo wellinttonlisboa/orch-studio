@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { badgeCountLabel, bellBadge, type NotificationItem } from "../../../domain/notifications.ts";
 import { cn } from "../../../shared/lib/cn.ts";
 import { countBadgeClassName, countBadgeDotClassName } from "../../../shared/ui/ds/shell-chrome.tsx";
-import { notificationsQueryOptions } from "../../../infrastructure/query/options.ts";
+import { bellNotificationsQueryOptions } from "../../../infrastructure/query/notifications.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
@@ -27,10 +27,10 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
   const [open, setOpen] = useState(initialOpen);
   const box = useRef<HTMLDivElement>(null);
 
-  const q = useQuery({ ...notificationsQueryOptions(studio.api) });
+  const q = useQuery({ ...bellNotificationsQueryOptions(studio.api) });
   const mark = useMutation({
     mutationFn: (body: { id?: string; all?: boolean }) => studio.api.markNotificationsRead(body),
-    onSuccess: (data) => qc.setQueryData(queryKeys.notifications, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.notifications }),
   });
 
   const close = () => setOpen(false);
@@ -82,7 +82,8 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
 
   const badge = bellBadge(q.data);
   const items = q.data?.items ?? [];
-  const unreadItems = items.filter((n) => n.unread);
+  // The API returns the unread notifications only (filter=unread).
+  const unreadItems = items;
   const unread = q.data?.unread ?? 0;
 
   const openItem = (item: NotificationItem) => {
@@ -120,8 +121,10 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
                 variant="ghost"
                 size={32}
                 icon="checkall"
-                disabled={mark.isPending}
-                onClick={() => void mark.mutate({ all: true })}
+                aria-busy={mark.isPending || undefined}
+                onClick={() => {
+                  if (!mark.isPending) void mark.mutate({ all: true });
+                }}
               >
                 {t("ui.mark.all.as.read")}
               </Button>

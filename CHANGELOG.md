@@ -4,6 +4,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.3
+
+- Notifications are filtered and paged by the API: GET /api/notifications takes a filter (all, unread, needsYou), a cursor and a limit, and returns the counts of every filter, the next cursor and whether an unread notification is an error. The page and the phone tabs ask the API for the chosen filter, show a "Load more" button for the next page, and no longer filter in the browser.
+- The bell popover asks the API for the unread notifications, and its badge uses the counts from the API. Its "Mark all as read" no longer greys out while the request runs.
+
 ## 2.16.2
 
 - The update dialog runs its steps in the order it lists them: on macOS the Orch Studio app is rebuilt last, right before the restart, because rebuilding it quits and reopens the app and its server. Before, the app was rebuilt in the middle (inside install.sh for a checkout, or before the mod and the project files for a package install), so the app reopened while later steps were still pending or never ran.

@@ -479,7 +479,7 @@ class Studio:
         if parts == ["notifications"]:
             from .notifications import notifications_view
 
-            return notifications_view(self)
+            return notifications_view(self, query)
         if parts == ["push", "vapid-public"]:
             from .web_push import vapid_public_view
 

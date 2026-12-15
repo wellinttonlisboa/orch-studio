@@ -36,6 +36,7 @@ const AttentionResponse = z
     total: z.number().int(),
   })
   .passthrough();
+const cursor = z.union([z.string(), z.null()]).optional();
 const NotificationItem = z
   .object({
     id: z.string(),
@@ -53,20 +54,24 @@ const NotificationItem = z
     href: z.string(),
   })
   .passthrough();
+const NotificationCounts = z
+  .object({
+    all: z.number().int(),
+    unread: z.number().int(),
+    needsYou: z.number().int(),
+  })
+  .passthrough();
 const NotificationsResponse = z
   .object({
     items: z.array(NotificationItem),
+    filter: z.enum(["all", "unread", "needsYou"]),
     total: z.number().int(),
+    counts: NotificationCounts,
     unread: z.number().int(),
     actionUnread: z.number().int(),
+    actionError: z.boolean(),
+    nextCursor: z.union([z.string(), z.null()]).optional(),
   })
-  .passthrough();
-const NotificationsReadBody = z
-  .object({
-    id: z.union([z.string(), z.null()]),
-    all: z.boolean().default(false),
-  })
-  .partial()
   .passthrough();
 const ValidationError = z
   .object({
@@ -79,6 +84,13 @@ const ValidationError = z
   .passthrough();
 const HTTPValidationError = z
   .object({ detail: z.array(ValidationError) })
+  .partial()
+  .passthrough();
+const NotificationsReadBody = z
+  .object({
+    id: z.union([z.string(), z.null()]),
+    all: z.boolean().default(false),
+  })
   .partial()
   .passthrough();
 const CommandPaletteItem = z
@@ -240,11 +252,13 @@ export const schemas = {
   AttentionProjectCount,
   AttentionItem,
   AttentionResponse,
+  cursor,
   NotificationItem,
+  NotificationCounts,
   NotificationsResponse,
-  NotificationsReadBody,
   ValidationError,
   HTTPValidationError,
+  NotificationsReadBody,
   CommandPaletteItem,
   CommandPaletteResponse,
   JournalRowOut,
@@ -397,7 +411,31 @@ const endpoints = makeApi([
     path: "/api/notifications",
     alias: "api_notifications_api_notifications_get",
     requestFormat: "json",
+    parameters: [
+      {
+        name: "filter",
+        type: "Query",
+        schema: z.enum(["all", "unread", "needsYou"]).optional().default("all"),
+      },
+      {
+        name: "cursor",
+        type: "Query",
+        schema: cursor,
+      },
+      {
+        name: "limit",
+        type: "Query",
+        schema: z.number().int().gte(1).lte(100).optional().default(30),
+      },
+    ],
     response: NotificationsResponse,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
   },
   {
     method: "post",

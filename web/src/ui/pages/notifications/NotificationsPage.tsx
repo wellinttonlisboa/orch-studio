@@ -1,13 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  filterNotifications,
-  groupNotifications,
-  type NotificationFilter,
-  type NotificationGroup,
-} from "../../../domain/notifications.ts";
-import { notificationsQueryOptions } from "../../../infrastructure/query/options.ts";
-import { queryKeys } from "../../../infrastructure/query/keys.ts";
+import { groupNotifications, type NotificationFilter, type NotificationGroup } from "../../../domain/notifications.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
@@ -19,28 +11,48 @@ import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { ViewMenu } from "../../../shared/ui/ds/view-menu.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
-import { useStudio } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { NotificationsMobileLayout } from "./NotificationsMobileLayout.tsx";
+import { useMarkNotificationsRead, useNotificationsList } from "./useNotificationsList.ts";
+
+export function LoadMoreButton({
+  hasMore,
+  loading,
+  onClick,
+}: {
+  hasMore: boolean;
+  loading: boolean;
+  onClick: () => void;
+}) {
+  if (!hasMore) return null;
+  return (
+    <div className="flex justify-center">
+      <Button
+        variant="neutral"
+        size={36}
+        className="mobile-touch"
+        aria-busy={loading || undefined}
+        onClick={() => !loading && onClick()}
+      >
+        {t("ui.load.more")}
+      </Button>
+    </div>
+  );
+}
 
 export function NotificationsPage({
-  initialFilter = "todas",
+  initialFilter = "all",
   initialGroup = "data",
 }: {
   initialFilter?: NotificationFilter;
   initialGroup?: NotificationGroup;
 } = {}) {
-  const studio = useStudio();
-  const qc = useQueryClient();
-  const q = useQuery({ ...notificationsQueryOptions(studio.api) });
   const [filter, setFilter] = useState<NotificationFilter>(initialFilter);
   const [group, setGroup] = useState<NotificationGroup>(initialGroup);
-
-  const mark = useMutation({
-    mutationFn: (body: { id?: string; all?: boolean }) => studio.api.markNotificationsRead(body),
-    onSuccess: (data) => qc.setQueryData(queryKeys.notifications, data),
-  });
+  const list = useNotificationsList(filter);
+  const mark = useMarkNotificationsRead();
+  const q = list.query;
 
   const mobileLoading = (
     <div className="notif-page notif-page--loading px-4 pt-3 lg:hidden">
@@ -60,7 +72,7 @@ export function NotificationsPage({
     </div>
   );
 
-  if (q.isError) {
+  if (q.isError && !list.summary) {
     const msg = q.error instanceof Error ? q.error.message : String(q.error);
     return (
       <>
@@ -76,7 +88,7 @@ export function NotificationsPage({
     );
   }
 
-  if (q.isLoading && !q.data) {
+  if (!list.summary) {
     return (
       <>
         {mobileLoading}
@@ -92,17 +104,13 @@ export function NotificationsPage({
     );
   }
 
-  const data = q.data;
-  if (!data) return null;
-
-  const all = data.items;
-  const shown = filterNotifications(all, filter);
+  const counts = list.summary.counts;
+  const unread = list.summary.unread;
+  const shown = list.items;
   const groups = groupNotifications(shown, group);
-  const unread = data.unread;
-  const voceCount = all.filter((n) => n.kind === "you").length;
   const groupLabel = group === "projeto" ? t("ui.project.3") : t("ui.date");
 
-  const openItem = (item: (typeof all)[number]) => {
+  const openItem = (item: (typeof shown)[number]) => {
     void mark.mutateAsync({ id: item.id }).then(() => {
       navigate(item.href.startsWith("/") ? item.href : href.home(item.pid));
     });
@@ -111,8 +119,8 @@ export function NotificationsPage({
   return (
     <>
       <NotificationsMobileLayout
-        items={all}
         unread={unread}
+        counts={counts}
         filter={filter}
         setFilter={setFilter}
         group={group}
@@ -132,9 +140,9 @@ export function NotificationsPage({
               value={filter}
               onChange={setFilter}
               items={[
-                { k: "todas", label: t("ui.all.3"), count: all.length, tone: "status" },
-                { k: "naolidas", label: t("ui.unread"), count: unread, tone: "status" },
-                { k: "voce", label: t("ui.needs.you"), count: voceCount, tone: "needs" },
+                { k: "all", label: t("ui.all.3"), count: counts.all, tone: "status" },
+                { k: "unread", label: t("ui.unread"), count: counts.unread, tone: "status" },
+                { k: "needsYou", label: t("ui.needs.you"), count: counts.needsYou, tone: "needs" },
               ]}
             />
           }
@@ -165,35 +173,38 @@ export function NotificationsPage({
         {shown.length === 0 ? (
           <EmptyState
             icon="inbox"
-            title={all.length === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
-            text={all.length === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
+            title={counts.all === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
+            text={counts.all === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
           >
-            {all.length > 0 ? (
-              <Button variant="primary" size={36} onClick={() => setFilter("todas")}>
+            {counts.all > 0 ? (
+              <Button variant="primary" size={36} onClick={() => setFilter("all")}>
                 {t("ui.view.all")}
               </Button>
             ) : null}
           </EmptyState>
         ) : (
-          groups.map(([label, rows]) => (
-            <section key={label} className="notif-group">
-              <div className="notif-group-head">
-                {group === "projeto" ? <DsIcon name="folder" size={16} className="text-muted" /> : null}
-                <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
-                <Count n={rows.length} />
-              </div>
-              <div className="flex flex-col gap-0.5 overflow-hidden rounded-[10px] border border-line bg-panel p-1.5">
-                {rows.map((n) => (
-                  <NotificationRow
-                    key={n.id}
-                    item={n}
-                    onRead={() => void mark.mutate({ id: n.id })}
-                    onOpen={() => openItem(n)}
-                  />
-                ))}
-              </div>
-            </section>
-          ))
+          <>
+            {groups.map(([label, rows]) => (
+              <section key={label} className="notif-group">
+                <div className="notif-group-head">
+                  {group === "projeto" ? <DsIcon name="folder" size={16} className="text-muted" /> : null}
+                  <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
+                  <Count n={rows.length} />
+                </div>
+                <div className="flex flex-col gap-0.5 overflow-hidden rounded-[10px] border border-line bg-panel p-1.5">
+                  {rows.map((n) => (
+                    <NotificationRow
+                      key={n.id}
+                      item={n}
+                      onRead={() => void mark.mutate({ id: n.id })}
+                      onOpen={() => openItem(n)}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+            <LoadMoreButton hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+          </>
         )}
       </div>
     </>

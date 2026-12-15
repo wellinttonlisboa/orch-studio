@@ -22,7 +22,7 @@ export interface InitStatus {
 }
 import type { AttentionResponse } from "../domain/attention.ts";
 import type { CommandPaletteSearchItem } from "../domain/command-palette.ts";
-import type { NotificationsResponse } from "../domain/notifications.ts";
+import type { NotificationFilter, NotificationsResponse } from "../domain/notifications.ts";
 import type { SessionInfo } from "./session.ts";
 import type { FileContent, FileTree, FolderListing, Project, UpdateCheck, UpdateJob } from "../domain/project.ts";
 import type { SprintReport, Sprints } from "../domain/sprint.ts";
@@ -124,7 +124,11 @@ export interface StudioApi {
   ): Promise<PushPreferences>;
   attention(): Promise<AttentionResponse>;
   commandPaletteSearch(q: string, pid: string | null): Promise<{ items: CommandPaletteSearchItem[] }>;
-  notifications(): Promise<NotificationsResponse>;
+  notifications(params: {
+    filter: NotificationFilter;
+    cursor?: string | null;
+    limit?: number;
+  }): Promise<NotificationsResponse>;
   markNotificationsRead(body: { id?: string; all?: boolean }): Promise<NotificationsResponse>;
   projects(): Promise<Project[]>;
   openProject(path: string): Promise<Project>;

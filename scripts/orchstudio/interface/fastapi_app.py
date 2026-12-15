@@ -144,8 +144,16 @@ def create_app(studio: Studio) -> FastAPI:
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/notifications", response_model=NotificationsResponse, tags=["studio"])
-    async def api_notifications(request: Request):
-        status, data = await off_loop(lambda: dispatch_get(studio, "/api/notifications", {}))
+    async def api_notifications(
+        request: Request,
+        filter: Literal["all", "unread", "needsYou"] = Query("all", description="Which notifications to list"),
+        cursor: str | None = Query(None, description="nextCursor of the previous page"),
+        limit: int = Query(30, ge=1, le=100, description="Page size"),
+    ):
+        q = {"filter": filter, "limit": str(limit)}
+        if cursor is not None:
+            q["cursor"] = cursor
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/notifications", q))
         return JSONResponse(content=data, status_code=status)
 
     @app.post("/api/notifications/read", response_model=NotificationsResponse, tags=["studio"])
