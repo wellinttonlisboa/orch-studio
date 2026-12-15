@@ -9,6 +9,8 @@ import { RefChip, RichText } from "./blocks.tsx";
 import { LiveToolBlock } from "../pages/live/live-tool-block.tsx";
 import { useWorkBlock } from "./new-menu.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
+import { Banner } from "../../shared/ui/ds/banner.tsx";
+import { Button } from "../../shared/ui/ds/button.tsx";
 import {
   chatAskClassName,
   chatBubbleClassName,
@@ -27,6 +29,7 @@ import {
 } from "../../shared/ui/ds/chat-panel.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
+import { cn } from "../../shared/lib/cn.ts";
 
 interface Props {
   pid: string;
@@ -43,6 +46,8 @@ interface Props {
   draft?: { text: string; n: number }; // text put in the box from outside (n changes on each request)
   hideHead?: boolean;
   empty?: ReactNode; // what an empty chat shows
+  /** Centers the welcome empty state (sessions desktop, no file open). */
+  centerEmpty?: boolean;
 }
 
 /** A file, or a range of its lines, cited in the chat. */
@@ -86,6 +91,7 @@ export function ChatPanel({
   draft,
   hideHead,
   empty,
+  centerEmpty,
 }: Props) {
   const studio = useStudio();
   const [view, setView] = useState<SessionView | null>(null);
@@ -139,7 +145,7 @@ export function ChatPanel({
   ];
   useEffect(() => {
     const el = box.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el && items.length) el.scrollTop = el.scrollHeight;
   }, [items.length, view?.running]);
 
   const blocked = useWorkBlock(session ? null : pid); // a new session waits while the project is blocked
@@ -201,8 +207,10 @@ export function ChatPanel({
         </header>
       )}
 
-      <div className={chatScrollClassName()} ref={box}>
-        {!items.length && empty}
+      <div className={chatScrollClassName(cn(centerEmpty && "flex flex-col items-center"))} ref={box}>
+        {!items.length && empty && (
+          <div className={centerEmpty ? "flex w-full max-w-[720px] flex-1 flex-col px-6 py-2" : undefined}>{empty}</div>
+        )}
         {!items.length && !empty && (
           <div className={chatEmptyClassName("text-faint")}>
             <DsIcon name="sparkle" size={16} />
@@ -250,6 +258,27 @@ export function ChatPanel({
             void send();
           }}
         >
+          {blocked && (
+            <Banner
+              tone="you"
+              icon="lock"
+              actions={
+                <Button
+                  type="button"
+                  variant="you"
+                  icon="sparkle"
+                  className="mobile-touch min-h-11 lg:min-h-9"
+                  onClick={() =>
+                    void studio.api.analyzeProject(pid).then(() => studio.toast("ok", t("ui.project.analysis.started")))
+                  }
+                >
+                  {t("ui.analyze")}
+                </Button>
+              }
+            >
+              {blocked}
+            </Banner>
+          )}
           {refs.length > 0 && (
             <div className={chatRefsClassName()}>
               {refs.map((r, i) => (
@@ -271,7 +300,7 @@ export function ChatPanel({
             className={inputClassName("min-h-[54px] resize-y text-[13px]")}
             rows={compact ? 2 : 3}
             value={text}
-            disabled={view?.running}
+            disabled={view?.running || !!blocked}
             placeholder={
               view?.running
                 ? t("ui.the.agent.is.working.2")
@@ -289,9 +318,7 @@ export function ChatPanel({
           />
           <div className="flex flex-wrap items-center gap-2">
             {blocked ? (
-              <span className="text-xs text-you-ink">
-                <DsIcon name="lock" size={16} /> {blocked}
-              </span>
+              <span className="text-xs text-muted">{t("ui.sessions.compose.hint")}</span>
             ) : (
               <span className="text-xs text-faint">{t("ui.the.agent.never.commits")}</span>
             )}

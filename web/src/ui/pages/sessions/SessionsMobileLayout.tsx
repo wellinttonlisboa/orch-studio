@@ -7,10 +7,20 @@ import type { FileTree } from "../../../domain/project.ts";
 import type { SessionSummary } from "../../../domain/session.ts";
 import { pendingCount, type GitStatus } from "../../../domain/git.ts";
 import { ChatPanel, type ChatRef } from "../../components/chat.tsx";
-import { t } from "../../i18n/index.ts";
+import { t, when } from "../../i18n/index.ts";
 import { FilesMobileTreeNode } from "../files/files-tree.tsx";
 import { buildTree } from "../../../domain/project.ts";
-import { CodeArea, HowItWorks, ReadOnlyCommitBanner, SessionMeta, SessionSwitcher } from "./sessions-parts.tsx";
+import {
+  CodeArea,
+  ExplorerStatusLegend,
+  HowItWorks,
+  ReadOnlyCommitBanner,
+  SessionMeta,
+  SessionSwitcher,
+} from "./sessions-parts.tsx";
+import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
+import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { cn } from "../../../shared/lib/cn.ts";
 
 export type SessionsMobileLayoutProps = {
   project: Project;
@@ -73,10 +83,41 @@ function MobileCodePanel({
       return n;
     });
 
+  if (active) {
+    return (
+      <div className="flex flex-col gap-2" data-testid="sessions-mobile-code-view">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className={cn(actionButtonClassName({ size: "sm" }), "mobile-touch min-h-11")}
+            onClick={() => setActive(null)}
+          >
+            <DsIcon name="chev" size={16} />
+            {t("ui.sessions.show.files")}
+          </button>
+        </div>
+        <div className="overflow-hidden rounded-[10px] border border-line">
+          <CodeArea
+            pid={pid}
+            tabs={tabs}
+            active={active}
+            setActive={(p) => setActive(p)}
+            closeTab={closeTab}
+            changes={changes}
+            status={tree?.status ?? {}}
+            cite={cite}
+            readOnly
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3" data-testid="sessions-mobile-code">
       <ReadOnlyCommitBanner />
       <FilterField
+        className="!flex-none w-full max-w-none"
         value={filter}
         onValue={setFilter}
         placeholder={t("ui.search.or.filter")}
@@ -85,42 +126,31 @@ function MobileCodePanel({
         tokens={[]}
         onClear={() => setFilter("")}
       />
-      <div className="card-mobile-files-layout">
-        <div className="card-mobile-files-tree" aria-label={t("ui.files")}>
-          {!tree ? (
-            <p className="py-8 text-center text-[13px] text-faint">{t("ui.loading")}</p>
-          ) : (
-            root.children.map((n) => (
-              <FilesMobileTreeNode
-                key={n.path}
-                node={n}
-                depth={0}
-                open={openDirs}
-                toggle={toggle}
-                selected={active}
-                onPick={open}
-              />
-            ))
-          )}
+      <div className="sessions-mobile-code-layout card-mobile-files-layout">
+        <div className="card-mobile-files-tree flex min-h-0 flex-col" aria-label={t("ui.files")}>
+          <div className="min-h-0 flex-1 overflow-auto">
+            {!tree ? (
+              <p className="py-8 text-center text-[13px] text-faint">{t("ui.loading")}</p>
+            ) : (
+              root.children.map((n) => (
+                <FilesMobileTreeNode
+                  key={n.path}
+                  node={n}
+                  depth={0}
+                  open={openDirs}
+                  toggle={toggle}
+                  selected={active}
+                  onPick={open}
+                />
+              ))
+            )}
+          </div>
+          <div className="shrink-0 border-t border-line px-2 pb-2 pt-2">
+            <ExplorerStatusLegend />
+          </div>
         </div>
-        <div className="card-mobile-files-viewer">
-          {!active ? (
-            <p className="p-4 text-center text-[13px] text-faint">{t("ui.pick.a.file")}</p>
-          ) : (
-            <div className="overflow-hidden">
-              <CodeArea
-                pid={pid}
-                tabs={tabs}
-                active={active}
-                setActive={setActive}
-                closeTab={closeTab}
-                changes={changes}
-                status={tree?.status ?? {}}
-                cite={cite}
-                readOnly
-              />
-            </div>
-          )}
+        <div className="card-mobile-files-viewer hidden md:block">
+          <p className="p-4 text-center text-[13px] text-faint">{t("ui.pick.a.file")}</p>
         </div>
       </div>
     </div>
@@ -161,11 +191,12 @@ export function SessionsMobileLayout({
       root={project.path}
       session={session}
       hideHead
+      centerEmpty
       refs={refs}
       onRefsChange={setRefs}
       draft={draft}
       placeholder={session ? t("ui.ask.for.a.change.cite.files") : t("ui.what.should.change.sends")}
-      empty={<HowItWorks onPick={(text) => setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }))} />}
+      empty={<HowItWorks compact onPick={(text) => setDraft((d) => ({ text, n: (d?.n ?? 0) + 1 }))} />}
       onOpened={onOpened}
       onTurn={() => {
         reload();
@@ -177,9 +208,14 @@ export function SessionsMobileLayout({
   return (
     <div className="flex flex-col px-4 pb-24 pt-3 lg:hidden" data-testid="sessions-mobile">
       <header className="mb-3 flex flex-col gap-2 border-b border-line pb-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <SessionSwitcher pid={pid} current={summary} list={list} />
-        </div>
+        <SessionSwitcher pid={pid} current={summary} list={list} fullWidth />
+        {summary && (
+          <p className="text-xs text-muted">
+            {[summary.createdBy && t("ui.opened.by", { who: summary.createdBy }), when(summary.createdAt)]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <SessionMeta pid={pid} summary={summary} forCard={forCard} session={session} onClose={onCloseSession} />
         </div>
@@ -195,7 +231,7 @@ export function SessionsMobileLayout({
           {
             key: "chat",
             label: t("ui.chat.with.the.agent"),
-            panel: <div className="min-h-[50vh]">{chatPanel}</div>,
+            panel: <div className="min-h-[50vh] @container">{chatPanel}</div>,
           },
           {
             key: "code",

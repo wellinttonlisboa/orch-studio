@@ -4,6 +4,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.14
+
+- Sessions (Files): Option A layout — conversation centered at ~720px when no file is open; code and diff move to the center with chat on the right at 380px when a file opens; the desktop sessions column is gone in favor of the header session switcher, metadata, End session and New session.
+- Sessions explorer: status chips (M, A), folder change dots, footer legend, 36px rows on desktop and 44px on touch.
+- Sessions: unanalyzed projects show the amber Needs you banner with Analyze in the composer (field and Send disabled), matching the New card dialog; how-it-works steps use titled cards and shorter copy in en, pt-BR and es.
+- Sessions on phone and tablet: full-width session picker, Code tab with tablet two-column explorer plus diff; shipped web bundle rebuilt.
+
 ## 2.16.11
 
 - Sprints list: standard page margins; desktop shows four KPI cards in one row above a full-width burndown chart; phone and tablet (below 1024px) use the same four KPIs in a 2×2 grid, then the sprint chart panel (170px burndown), then history cards with compact status tags. Burndown legend shows actual vs ideal markers; axis labels stay at 12px and no longer scale with chart width. The current-sprint chart panel has a blue status stripe; ended sprints show a green "Ended" tag. On desktop, the history table status column is content-sized so chips match the compact tags on mobile.

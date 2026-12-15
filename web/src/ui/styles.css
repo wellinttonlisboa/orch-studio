@@ -1960,6 +1960,12 @@ html[data-theme="light"] .color-scheme-dark {
   }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sessions-mobile-code-layout {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+}
+
 .card-mobile-files-tree {
   max-height: 240px;
   overflow: auto;
