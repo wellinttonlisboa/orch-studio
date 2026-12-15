@@ -15,7 +15,7 @@ export const ShellPreview = () => (
     <header className={shellTopbarClassName()} role="banner">
       <div className="shell-topbar-left">
         <span className="-ml-3.5 inline-flex items-center gap-2.5">
-          <OrchMark size={36} />
+          <OrchMark size={36} className="translate-x-0.5" />
           <img src="/orch-logo.png" alt="" className="h-7 w-auto" />
         </span>
       </div>

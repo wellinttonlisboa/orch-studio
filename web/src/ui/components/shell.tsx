@@ -221,7 +221,7 @@ export function TopBar({
     <header className={shellTopbarClassName()} data-testid="desktop-shell-topbar">
       <div className="shell-topbar-left">
         <Link to="/" className="-ml-3.5 inline-flex items-center gap-2.5" aria-label={t("ui.orch.studio.projects")}>
-          <OrchMark size={36} />
+          <OrchMark size={36} className="translate-x-0.5" />
           <img
             src="/orch-logo.png"
             alt=""
