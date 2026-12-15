@@ -6,6 +6,7 @@ import { menuContentClass } from "./menu.tsx";
 export const PopoverRoot = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
 export const PopoverAnchor = PopoverPrimitive.Anchor;
+export const PopoverClose = PopoverPrimitive.Close;
 
 export function PopoverContent({
   className,

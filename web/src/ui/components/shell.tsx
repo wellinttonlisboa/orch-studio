@@ -462,7 +462,7 @@ function StatusBarTrailing({
           <span className={shellStatusBarSepClassName()} aria-hidden="true" />
         </>
       )}
-      <span className="font-mono text-faint" data-testid="desktop-shell-orch-version">
+      <span className="text-faint" data-testid="desktop-shell-orch-version">
         orch {version}
       </span>
     </>

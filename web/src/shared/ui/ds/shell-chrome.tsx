@@ -161,7 +161,7 @@ export function shellStatusBarSepClassName(className?: string) {
 }
 
 export function shellStatusBarUpdateClassName(className?: string) {
-  return cn(shellStatusBarBtnClassName(), "sb-update text-[12.5px] font-semibold text-[#c4b5fd]", className);
+  return cn(shellStatusBarBtnClassName(), "sb-update text-[12.5px] font-semibold text-agent-ink", className);
 }
 
 export function shellStatusBarTermClassName(className?: string) {
