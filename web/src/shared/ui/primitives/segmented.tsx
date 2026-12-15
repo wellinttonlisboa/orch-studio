@@ -21,7 +21,7 @@ export function SegmentedItem({ className, ...props }: ComponentPropsWithoutRef<
   return (
     <ToggleGroup.Item
       className={cn(
-        "inline-flex h-7 min-w-9 items-center justify-center rounded-[7px] px-2.5 text-[13px] font-medium text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-50 ",
+        "inline-flex h-7 min-w-9 items-center justify-center rounded-[7px] bg-transparent px-2.5 text-[13px] font-medium text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-50 ",
         selectedStateOnClassName,
         className,
       )}

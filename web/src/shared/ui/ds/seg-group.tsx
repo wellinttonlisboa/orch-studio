@@ -55,7 +55,7 @@ export function SegGroup<K extends string>({
             aria-label={o.aria ?? o.label}
             title={o.title}
             className={cn(
-              "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[7px] border-0 px-2.5 text-[13px] font-medium text-muted transition-colors",
+              "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[7px] border-0 bg-transparent px-2.5 text-[13px] font-medium text-muted transition-colors",
               "hover:bg-white/[0.04] hover:text-text",
               "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-muted",
               selectedStateOnClassName,

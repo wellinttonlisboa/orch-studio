@@ -80,7 +80,6 @@ export const ComponentCatalog = () => {
             fromGit: true,
             avatar: null,
           }}
-          version="2.12.0"
           appTheme="dark"
           onAppTheme={() => undefined}
           onSettings={() => setToast(t("ui.settings"))}

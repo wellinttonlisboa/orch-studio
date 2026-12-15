@@ -155,7 +155,7 @@ export function SwipeTabs({
               aria-controls={panelId}
               tabIndex={active ? 0 : -1}
               className={cn(
-                "inline-flex h-9 min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[14px] font-medium whitespace-nowrap text-muted",
+                "inline-flex h-9 min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-transparent px-3 text-[14px] font-medium whitespace-nowrap text-muted",
                 active && selectedWithChildrenClassName,
                 mobileShell && !active && "max-md:bg-transparent",
                 fill && "flex-1",

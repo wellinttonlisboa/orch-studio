@@ -197,7 +197,6 @@ export function TopBar({
   const { board } = useBoard(project?.id);
   const profile = useProfile();
   const health = useProjectHealth(project?.id);
-  const version = useSessionVersion();
   const busy = useStudioState((s) => s.busy);
   const { appTheme } = usePrefs();
   const [doctor, setDoctor] = useState(false);
@@ -300,7 +299,6 @@ export function TopBar({
         )}
         <TopActions
           profile={profile}
-          version={version}
           health={health}
           showDoctor={!!project}
           busyHealth={busy === "health-check"}
