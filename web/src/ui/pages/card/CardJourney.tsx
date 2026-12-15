@@ -256,7 +256,7 @@ export function CardJourney({ pid, card, step }: { pid: string; card: CardDetail
   const viewedLabel = t(STEP_LABEL[viewedKey]);
   const viewedReachable = stepReachableJourney(card, viewed);
   const viewedSub = stepSub(card, viewed.state, viewedReachable);
-  const viewedInk = stateInk(card, viewed, viewedReachable);
+  const viewedInk = stateInk(card, viewed);
   const nextStep = adjacentStep(visible, viewedKey, 1);
   const prevStep = adjacentStep(visible, viewedKey, -1);
 
