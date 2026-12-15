@@ -78,7 +78,7 @@ export class Studio {
   }
 
   async loadProjects(): Promise<void> {
-    await this.queryClient.fetchQuery(projectsQueryOptions(this.api));
+    await this.queryClient.fetchQuery({ ...projectsQueryOptions(this.api), staleTime: 0 });
   }
 
   async openProject(path: string): Promise<Project | null> {

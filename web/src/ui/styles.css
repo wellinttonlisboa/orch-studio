@@ -562,21 +562,17 @@ html[data-theme="light"] .color-scheme-dark {
   box-sizing: border-box;
 }
 
-/* Projects home (Mockup) */
-.home-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: stretch;
-  gap: 1.25rem;
-}
-
-.home-layout--side {
-  grid-template-columns: minmax(0, 1fr) 250px;
-}
-
-@media (max-width: 900px) {
-  .home-layout--side {
+/* Projects home (Mockup) — grid only from lg up; below that Tailwind `hidden` must win over display */
+@media (min-width: 1024px) {
+  .home-layout {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+
+  .home-layout--side {
+    grid-template-columns: minmax(0, 1fr) 250px;
   }
 }
 
@@ -588,25 +584,38 @@ html[data-theme="light"] .color-scheme-dark {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 1rem;
-  align-items: stretch;
+  align-items: start;
 }
 
 .home-card {
-  height: 340px;
+  min-height: 340px;
+  height: auto;
+}
+
+.home-card[data-setup="1"] {
+  overflow: visible;
 }
 
 .home-mobile-project-grid {
   container-type: inline-size;
   container-name: home-mobile-projects;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-items: stretch;
 }
 
-@container home-mobile-projects (min-width: 520px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .home-mobile-project-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container home-mobile-projects (min-width: 520px) {
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .home-mobile-project-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 }
 

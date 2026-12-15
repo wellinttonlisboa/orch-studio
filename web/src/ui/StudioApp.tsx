@@ -108,18 +108,6 @@ export function StudioApp() {
   }, [route.name]);
 
   useEffect(() => {
-    if (
-      route.name === "projects" &&
-      projects.length === 1 &&
-      projects[0]?.initialized &&
-      !sessionStorage.getItem("orch-studio-seen")
-    ) {
-      sessionStorage.setItem("orch-studio-seen", "1");
-      navigate(href.home(projects[0].id), true);
-    }
-  }, [route.name, projects]);
-
-  useEffect(() => {
     if (locked) {
       /* recarrega health via query quando o servidor devolve 423 */
     }
@@ -150,14 +138,13 @@ export function StudioApp() {
       </>
     );
   } else if (route.name === "projects") {
-    page =
-      projectsQuery.isPending || (projectsQuery.isFetching && !projects.length) ? (
-        <div className={pageClassName()}>
-          <Empty fill icon="spinner" title={t("ui.splash.step.load.projects")} />
-        </div>
-      ) : (
-        <ProjectsPage />
-      );
+    page = projectsQuery.isPending ? (
+      <div className={pageClassName()}>
+        <Empty fill icon="spinner" title={t("ui.splash.step.load.projects")} />
+      </div>
+    ) : (
+      <ProjectsPage />
+    );
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
   else if (route.name === "sprints" && !route.pid)
     // Sprints are global: the page opens with no project selected.
