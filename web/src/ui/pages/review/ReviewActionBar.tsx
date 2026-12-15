@@ -3,7 +3,7 @@ import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
 import type { DsIconName } from "../../../shared/ui/icons/index.ts";
-import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
+import type { BannerTone } from "../../../shared/ui/ds/banner.tsx";
 import { useEffect, useState, type ReactNode } from "react";
 import { ADJUST_EVENT, commitDrafts } from "../../components/commit.tsx";
 import { useStudio, useStudioState } from "../../context.tsx";
@@ -18,7 +18,7 @@ function barMeta(
   decision: ReturnType<typeof pendingDecision>,
   questions: number,
 ): {
-  tone: StatusTone;
+  tone: BannerTone;
   icon: DsIconName;
   msg: string;
   sub?: string;
@@ -69,7 +69,7 @@ export function ReviewActionBar({ pid, card }: { pid: string; card: CardDetail }
   const questions =
     decision?.kind === "approve" ? openQuestions(card, [...new Set([...approveTargets, ...screenDocs])]) : [];
 
-  let tone: StatusTone = "you";
+  let tone: BannerTone = "you";
   let icon: DsIconName = "hand";
   let msg = "";
   let sub: string | undefined;

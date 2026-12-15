@@ -3,8 +3,8 @@ import { DsIcon, type DsIconName } from "../icons/index.ts";
 import { cn } from "../../lib/cn.ts";
 import { STATUS_TONE, type StatusTone } from "./tones.ts";
 
-/** Banner meanings; the "violet" status tone is not a notice meaning and renders neutral. */
-export type BannerTone = StatusTone;
+/** Banner meanings: amber needs you, red error, blue status, green done, neutral otherwise. */
+export type BannerTone = Exclude<StatusTone, "violet">;
 
 export type BannerProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   /** Meaning of the notice: amber needs you, red error, blue status, green done, neutral otherwise. */
@@ -42,7 +42,7 @@ export function Banner({
   style,
   ...rest
 }: BannerProps) {
-  const t = STATUS_TONE[tone === "violet" ? "neutral" : tone];
+  const t = STATUS_TONE[tone];
   const hasTitle = Boolean(title);
   const hasBody = children !== undefined && children !== null && children !== false;
   const hasSub = sub !== undefined && sub !== null && sub !== "" && sub !== false;

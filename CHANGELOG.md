@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.1
+
+- The shared Banner tone no longer accepts "violet": its tones are only the notice meanings (needs you, error, status, done, neutral), and the card and review action bars type their tone the same way.
+
 ## 2.16.0
 
 - Terminals > Journal has a filter panel at the left: search by command, Projects and Cards as searchable multi-select lists with the recent picks first (the cards grouped by project and limited to the chosen projects), and Who (All, Developers, Agents). Each active filter shows as a removable chip, and a "Clear filters" button with the number of filters on shows at the end of the chips and at the bottom of the panel.

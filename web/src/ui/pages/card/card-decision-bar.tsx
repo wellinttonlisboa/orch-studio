@@ -3,7 +3,7 @@ import { decisionLabel, documentsOf, openQuestions, type Decision, type Screen }
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
 import type { DsIconName } from "../../../shared/ui/icons/index.ts";
-import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
+import type { BannerTone } from "../../../shared/ui/ds/banner.tsx";
 import { useEffect, useState, type ReactNode } from "react";
 import { ADJUST_EVENT, commitDrafts } from "../../components/commit.tsx";
 import { useStudio, useStudioState } from "../../context.tsx";
@@ -16,7 +16,7 @@ export function barMeta(
   screen: Screen,
   decision: Decision | null,
   questions: number,
-): { tone: StatusTone; icon: DsIconName; msg: string; sub?: string } {
+): { tone: BannerTone; icon: DsIconName; msg: string; sub?: string } {
   if (decision?.kind === "commit") {
     return {
       tone: "you",
@@ -81,7 +81,7 @@ export function useCardDecisionBar({ pid, card, decision, here, selected, screen
   let hide = false;
   let msg = "";
   let sub: string | undefined;
-  let tone: StatusTone = "you";
+  let tone: BannerTone = "you";
   let icon: DsIconName = "hand";
   let actions: ReactNode = null;
 
