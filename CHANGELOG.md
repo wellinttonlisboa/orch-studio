@@ -4,7 +4,9 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-## 2.15.1
+## 2.15.2
+
+- Destructive buttons are neutral outline buttons with a red icon and normal-coloured text, and every destructive confirmation shows its icon.
 
 - The selected state uses the AA-safe violet gradient (#6c57ff to #4e61ff) with white text on desktop and mobile.
 

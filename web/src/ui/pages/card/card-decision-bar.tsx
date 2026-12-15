@@ -94,7 +94,12 @@ export function useCardDecisionBar({ pid, card, decision, here, selected, screen
         <Button variant="neutral" onClick={() => navigate(href.live(pid, card.id))}>
           {t("ui.watch.live")}
         </Button>
-        <Button variant="destructive" disabled={busy === "cancel"} onClick={() => studio.cancel(pid, card.id)}>
+        <Button
+          variant="destructive"
+          icon="stop"
+          disabled={busy === "cancel"}
+          onClick={() => studio.cancel(pid, card.id)}
+        >
           {t("ui.stop")}
         </Button>
       </>
@@ -110,7 +115,7 @@ export function useCardDecisionBar({ pid, card, decision, here, selected, screen
         <span className="text-xs text-faint" title={t("ui.change.it.in.settings")}>
           {andRun ? t("ui.the.agents.carry.on.after") : t("ui.the.card.waits.for.you.after")}
         </span>
-        <Button variant="destructive" size={36} onClick={() => setRejecting(true)}>
+        <Button variant="destructive" size={36} icon="undo" onClick={() => setRejecting(true)}>
           {t("ui.send.back")}
         </Button>
         <Button

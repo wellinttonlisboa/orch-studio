@@ -3,6 +3,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "../../lib/cn.ts";
 
+/** Destructive action: a neutral outline button whose icon is red; the text keeps the neutral colour. */
+export const destructiveButtonClassName =
+  "border border-line-2 bg-panel-2 text-text-2 hover:border-[#3a4468] focus-visible:outline-bad [&_svg]:text-bad";
+
 export const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-medium transition-[filter,background-color,border-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-[0.55]",
   {
@@ -13,8 +17,7 @@ export const buttonVariants = cva(
           "border-0 bg-gradient-to-br from-violet to-violet-2 text-white shadow-[0_6px_20px_-6px_#7c6cffb3] hover:brightness-110 focus-visible:outline-violet",
         neutral: "border border-line-2 bg-panel-2 text-text-2 hover:border-[#3a4468] focus-visible:outline-muted",
         ghost: "border border-transparent bg-transparent text-text-2 hover:bg-white/[0.05]",
-        danger:
-          "border border-line-2 bg-panel-2 text-text-2 hover:border-[#3a4468] focus-visible:outline-bad [&_svg]:text-bad",
+        danger: destructiveButtonClassName,
       },
       size: {
         sm: "h-8 rounded-[7px] px-[11px] text-[12.5px]",
