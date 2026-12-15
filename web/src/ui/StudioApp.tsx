@@ -151,7 +151,7 @@ export function StudioApp() {
     );
   } else if (route.name === "projects") {
     page =
-      projectsQuery.isPending || (projectsQuery.isFetching && !projects.length) ? (
+      projectsQuery.isPending ? (
         <div className={pageClassName()}>
           <Empty fill icon="spinner" title={t("ui.splash.step.load.projects")} />
         </div>

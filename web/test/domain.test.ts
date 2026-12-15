@@ -305,7 +305,7 @@ test("a model is named as people say it", async () => {
   assert.equal(modelLabel("gpt-x"), "gpt-x");
 });
 
-import { firstRun, type ProjectSummary } from "../src/domain/project.ts";
+import { projectSetupDone, type ProjectSummary } from "../src/domain/project.ts";
 
 const frProject = (id: string, over: Partial<{ exists: boolean; git: boolean; initialized: boolean }> = {}) => ({
   id,
@@ -317,24 +317,19 @@ const frProject = (id: string, over: Partial<{ exists: boolean; git: boolean; in
 });
 const frSummary = (over: Partial<ProjectSummary>) => ({ cards: 0, sprint: null, ...over }) as ProjectSummary;
 
-test("first run: no project means no step is done", () => {
-  assert.deepEqual(firstRun([], {}), { project: null, done: 0 });
+test("project setup: the steps follow what each project already has", () => {
+  const sprint = { id: "S1", day: 1, workingDays: 10 };
+  const p = frProject("a");
+  assert.equal(projectSetupDone({ ...p, exists: false }, null), 0);
+  assert.equal(projectSetupDone({ ...p, initialized: false }, null), 1);
+  assert.equal(projectSetupDone({ ...p, git: false }, null), 1);
+  assert.equal(projectSetupDone(p, frSummary({})), 2);
+  assert.equal(projectSetupDone(p, frSummary({ sprint })), 3);
 });
 
-test("first run: the steps follow what the project already has", () => {
+test("project setup: it ends when the project has a card", () => {
   const sprint = { id: "S1", day: 1, workingDays: 10 };
-  assert.equal(firstRun([frProject("a", { exists: false })], {})?.done, 0);
-  assert.equal(firstRun([frProject("a", { initialized: false })], {})?.done, 1);
-  assert.equal(firstRun([frProject("a", { git: false })], {})?.done, 1);
-  assert.equal(firstRun([frProject("a")], { a: frSummary({}) })?.done, 2);
-  assert.equal(firstRun([frProject("a")], { a: frSummary({ sprint }) })?.done, 3);
-});
-
-test("first run: it follows the project furthest along and ends with the first card", () => {
-  const sprint = { id: "S1", day: 1, workingDays: 10 };
-  const projects = [frProject("a", { initialized: false }), frProject("b"), frProject("c")];
-  const summaries = { b: frSummary({}), c: frSummary({ sprint }) };
-  assert.equal(firstRun(projects, summaries)?.project?.id, "c");
-  assert.equal(firstRun(projects, { ...summaries, a: frSummary({ cards: 1 }) }), null);
-  assert.equal(firstRun([frProject("a")], { a: frSummary({ cards: 1 }) }), null);
+  const p = frProject("a");
+  assert.equal(projectSetupDone(p, frSummary({ cards: 1 })), null);
+  assert.equal(projectSetupDone(p, frSummary({ sprint, cards: 1 })), null);
 });

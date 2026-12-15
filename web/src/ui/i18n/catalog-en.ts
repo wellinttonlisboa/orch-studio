@@ -1467,7 +1467,11 @@ export const catalogEn = {
   "ui.on.windows.use.the.system.terminal":
     "On Windows, use the system terminal: the journal shows what the agents ran.",
   "ui.onboard.open.repo.cta": "Open repository folder",
+  "ui.onboard.next.step": "Next: {step}",
   "ui.onboard.progress": "{done} of {total} steps done",
+  "ui.home.badge.no.cards.yet": "No cards yet",
+  "ui.home.badge.recently.added": "Recently added",
+  "ui.home.project.added": "Project {name} added. Next step: {nextStep}. It is highlighted in the list.",
   "ui.onboard.state.done": "Done",
   "ui.onboard.state.later": "Later",
   "ui.onboard.state.next": "Next step",

@@ -75,38 +75,28 @@ export function homeStrip(
 /** The first-run steps of the home: open the repository folder, start the project, create the first sprint, specify the first card. */
 export const FIRST_RUN_STEPS = 4;
 
+/** How many first-run steps are complete for one project: 0–3. The fourth step is the first card. */
+export type ProjectSetupDone = 0 | 1 | 2 | 3;
+
 export interface FirstRun<P> {
-  /** The project the steps follow: the one furthest along (the first one on a tie); null when none was opened yet. */
+  /** Welcome-only: null while no repository was opened yet. */
   project: P | null;
-  /** How many steps are done: 0 to 3, because the fourth step is the first card and ends the first run. */
-  done: 0 | 1 | 2 | 3;
+  /** How many steps are done on the zero-project welcome (always 0 there). */
+  done: ProjectSetupDone;
 }
 
 /**
- * The first run lasts until the first card exists in any project. While it lasts, the home shows the steps with their
- * real state, read from what the studio already knows (exists, git, initialized, the active sprint, the cards),
- * in place of the project list. Returns null once a card exists, so the home goes back to the projects.
+ * Per-project setup on the home: open folder, start, first sprint, first card. Returns null once the project has a card;
+ * otherwise returns how many steps are already done (0–3), read from exists/git/initialized, sprint and cards.
  */
-export function firstRun<P extends { id: string; name: string; exists: boolean; git: boolean; initialized: boolean }>(
-  projects: P[],
-  summaries: Record<string, ProjectSummary | undefined>,
-): FirstRun<P> | null {
-  if (projects.some((p) => (summaries[p.id]?.cards ?? 0) > 0)) return null;
-  const doneOf = (p: P): FirstRun<P>["done"] => {
-    if (!p.exists) return 0;
-    if (!p.git || !p.initialized) return 1;
-    return summaries[p.id]?.sprint ? 3 : 2;
-  };
-  let best: P | null = null;
-  let bestDone: FirstRun<P>["done"] = 0;
-  for (const p of projects) {
-    const d = doneOf(p);
-    if (!best || d > bestDone) {
-      best = p;
-      bestDone = d;
-    }
-  }
-  return { project: best, done: bestDone };
+export function projectSetupDone(
+  p: { exists: boolean; git: boolean; initialized: boolean },
+  s: ProjectSummary | undefined | null,
+): ProjectSetupDone | null {
+  if ((s?.cards ?? 0) > 0) return null;
+  if (!p.exists) return 0;
+  if (!p.git || !p.initialized) return 1;
+  return s?.sprint ? 3 : 2;
 }
 
 const HOME_STRIP_RANK: Record<HomeStrip, number> = {
