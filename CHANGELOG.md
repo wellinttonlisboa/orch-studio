@@ -4,10 +4,26 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-## 2.16.27
+## 2.16.35
 
-- Component catalog (step 1): approved fundamentals in `styles.css` `@theme` (surface, border, label, meta, primary and selected gradients, needs-you, done, status, 10px control radius, 36/44px control heights, 20px checkbox, avatar and notification-badge sizes). Deferred tone-surface hex values live in `catalog-deferred-tokens.css` without emitting `bg-you-bg`, `text-error`, and similar utilities on unmigrated screens.
+- Component catalog (step 1): approved fundamentals in `styles.css` `@theme` (surface, border, meta, primary and selected gradients, needs-you, done, status, 10px control radius, 36/44px control heights, 20px checkbox, avatar and notification-badge sizes). Deferred catalog values (including `label` and tone-surface hex) live in `catalog-deferred-tokens.css` without emitting `text-label`, `bg-you-bg`, `text-error`, and similar utilities on unmigrated screens.
 - CI catalog guards run in Vitest as visible warnings on the current baseline; they turn into errors per directory as screens migrate (`CATALOG_MIGRATED_PREFIXES`, optional `CATALOG_GUARD_MODE=error` for the final pass). Selected-state utilities use `selected-from` / `selected-to` theme colors.
+
+## 2.16.31
+
+- Home: on phone, project cards use a single-column grid so per-project First steps and sprint labels stay readable; setup actions use 44px touch targets below 1024px (including tablet) via the shared `mobile-touch` class.
+
+## 2.16.28
+
+- Card staging: two-column layout at desktop (validation left, 400px deploy sidebar); steps stack below 1101px. Deploy panel uses four-column metadata and one input row only from 1024px–1100px; below 1024, narrow layout (two-column metadata, full-width version, flag and pipeline paired). KPI pair row, status stripes, checklist criteria, inline guidance callout.
+
+## 2.16.23
+
+- Home: with at least one project, the main projects screen (KPIs, filters, list, side panel) always shows. First-run steps live inside each project card until that project has a card, instead of replacing the whole home. Adding a project stays on the list, scrolls to and highlights the new card, and shows a confirmation toast with the correct next step (the project board no longer opens automatically, including the former single-project shortcut).
+
+## 2.16.21
+
+- Projects home and project Cards toolbar: fix native button chrome on filter controls (Filters, token remove, popover Clear and type options), keep Filters muted with a count badge instead of painting the whole control violet, make the group menu 36px on desktop (44px touch targets stay on phone), keep one toolbar row on desktop with horizontal scroll when chips overflow, and remove the separate Clear filters button — the Filters popover Clear now resets search, type, owners and status like before. The Filters popover portals to the document so toolbar scrolling cannot clip it (anchored below the control using measured height); inside sheets it stays in the overlay so Type and Clear work; toolbar items keep their size and scroll instead of shrinking.
 
 ## 2.16.17
 

@@ -9,7 +9,7 @@
   --line-2: var(--color-line-2);
   --text: var(--color-text);
   --text-2: var(--color-text-2);
-  --muted: var(--color-label);
+  --muted: #c5cbe0;
   --faint: var(--color-meta);
   --you: var(--color-needs-you-strong);
   --you-ink: var(--color-needs-you);

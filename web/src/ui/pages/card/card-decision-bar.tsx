@@ -168,6 +168,13 @@ export function useCardDecisionBar({ pid, card, decision, here, selected, screen
     );
   } else if (decision?.kind === "blocked") {
     hide = true;
+  } else if (
+    screen === "homolog" &&
+    here &&
+    !card.running &&
+    (!decision || decision.kind === "validate" || decision.kind === "deploy-homolog")
+  ) {
+    hide = true;
   } else if (card.situation === "ready" && SCREENS_WITH_NEXT_STEP.includes(screen)) {
     hide = true;
   } else if (card.situation === "ready") {
