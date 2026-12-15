@@ -16,7 +16,7 @@ import type { Studio } from "../src/application/studio.ts";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import { HttpStudioApi } from "../src/infrastructure/http.ts";
 import { modelSettings, profile as profileSchema } from "../src/infrastructure/schemas.ts";
-import { setLang } from "../src/ui/i18n/index.ts";
+import { setLang, t } from "../src/ui/i18n/index.ts";
 import { stepRowModel, stepSelectValue } from "../src/domain/models.ts";
 
 const profile = profileSchema.parse({
@@ -147,14 +147,22 @@ describe("Settings Models", () => {
 });
 
 describe("Settings Models on phone", () => {
-  it("shows step names and compact table columns without overlapping headers", async () => {
+  it.each([
+    { lang: "en" as const, stepHeading: "Models", stepName: "Refinement" },
+    { lang: "pt" as const, stepHeading: "Modelos", stepName: "Refinamento" },
+    { lang: "es" as const, stepHeading: "Modelos", stepName: "Refinamiento" },
+  ])("shows spaced cost and first-time headers in $lang", async ({ lang, stepHeading, stepName }) => {
+    setLang(lang);
     render(wrap(<SettingsMobilePage section="models" pid={null} />));
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Models" })).toBeInTheDocument());
-    expect(screen.getByText("Refinement")).toBeInTheDocument();
-    expect(screen.getAllByLabelText(/^Model for (?!everything)[a-z][a-z0-9-]*$/)).toHaveLength(allSteps.length);
-    const grid = document.querySelector(".settings-models-grid") as HTMLElement;
-    expect(grid.className).toMatch(/max-md:grid-cols/);
-    expect(grid.className).toContain("minmax(0,1fr)");
+    await waitFor(() => expect(screen.getByRole("heading", { name: stepHeading })).toBeInTheDocument());
+    expect(screen.getByText(stepName)).toBeInTheDocument();
+    expect(screen.getByText(t("ui.cost.2"))).toHaveClass("settings-models-head-cell--cost");
+    const firstHead = document.querySelector(".settings-models-head-cell--first");
+    expect(firstHead?.textContent).toContain(t("ui.first.time"));
+    const grid = document.querySelector(".settings-models-head.settings-models-grid") as HTMLElement;
+    expect(grid.className).toMatch(/minmax\(3rem,3\.25rem\)/);
+    expect(grid.className).toMatch(/minmax\(3\.5rem,4rem\)/);
+    expect(grid.className).toMatch(/gap-x-2\.5/);
   });
 });
 
