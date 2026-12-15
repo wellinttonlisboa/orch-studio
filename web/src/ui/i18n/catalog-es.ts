@@ -943,8 +943,6 @@ export const catalogEs = {
     "Cuatro etapas. Mientras tanto, cards y sesiones esperan; el resto del studio funciona.",
   "ui.four.stages.meanwhile.cards.and.sessions.2":
     "Cuatro etapas. Mientras tanto, cards y sesiones esperan; el resto del studio funciona.",
-  "ui.four.steps.from.repo.to.first.delivery":
-    "Cuatro pasos del repositorio a la primera entrega. Orch prepara lo que falte.",
   "ui.from": "de {source}",
   "ui.from.2": "de",
   "ui.from.another.sprint": "{n} de otro sprint",
@@ -1456,6 +1454,14 @@ export const catalogEs = {
     "Activado: al aprobar una etapa, los agentes empiezan la siguiente solos. Desactivado: el card espera a que hagas clic en Continuar con los agentes.",
   "ui.on.windows.use.the.system.terminal":
     "En Windows, usa el terminal del sistema: el journal muestra lo que ejecutaron los agentes.",
+  "ui.onboard.open.repo.cta": "Abrir carpeta del repositorio",
+  "ui.onboard.progress": "{done} de {total} pasos completados",
+  "ui.onboard.state.done": "Completado",
+  "ui.onboard.state.later": "Después",
+  "ui.onboard.state.next": "Siguiente paso",
+  "ui.onboard.steps.label": "Primeros pasos",
+  "ui.onboard.subtitle.start": "Abre la carpeta git de un repositorio de esta máquina. Orch prepara el resto.",
+  "ui.onboard.title.continue": "Sigue configurando tu primer proyecto",
   "ui.onboard.first.card.detail": "Describe qué entregar; orch orquesta especificación, implementación y revisión.",
   "ui.onboard.first.sprint.detail": "Organiza el trabajo en sprints para que los agentes empiecen en los cards.",
   "ui.onboard.open.repo.detail": "Elige la carpeta git del proyecto. No se copia nada: orch trabaja en sus archivos.",
@@ -2791,7 +2797,6 @@ export const catalogEs = {
   "ui.doc.line.accepted": "aceptado por {who} el {day}: {reason}",
   "ui.doc.line.risk.accepted.as.written": "riesgo aceptado como se describe en el hallazgo",
   "ui.doc.heading.pad": "PAD: plan de acción de desarrollo",
-  "ui.onboard.step": "Paso {n}",
   "ui.onboard.first.sprint.title": "Crear el primer sprint",
   "ui.onboard.first.card.title": "Especificar el primer card",
   "ui.onboard.start.project.detail": "Crea .orch/, los agentes y las skills y resuelve lo que Doctor arregla solo.",

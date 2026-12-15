@@ -83,6 +83,7 @@ def summary(c, stack: bool = True) -> dict:
     out = {
         "today": day.isoformat(),
         "days": [d.isoformat() for d in days],
+        "cards": len(cards),
         "open": sum(x["situation"] != "done" for x in cards),
         "waiting": len(waiting),
         "agents": len(agents),

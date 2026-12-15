@@ -37,7 +37,7 @@ const READABLE_ATTR = /\b(?:aria-label|title|alt|placeholder|label)="([A-Za-z][A
 /** t(x.title) or tr(doc.heading): the argument is data, not a catalog key; use a lookup such as docHeading(). */
 const DATA_KEY = /\b(?:t|tr)\(\s*(?!head\.)[A-Za-z_][\w.]*\.(?:title|heading)\s*[,)]/;
 /** aria-label={`Mark ${name}`}: a sentence glued together in code cannot be translated. */
-const READABLE_TEMPLATE = /\b(?:aria-label|title|alt|placeholder|label)=\{\`[A-Za-z][^\`$]*\$\{/;
+const READABLE_TEMPLATE = /\b(?:aria-label|title|alt|placeholder|label)=\{`[A-Za-z][^`$]*\$\{/;
 /** A property that feeds t() later must hold a catalog key, never the text itself: { title: "Create the first sprint" }. */
 const KEY_PROPERTY = /\b(?:title|detail|cta|label|text|hint|sub|subtitle|description|empty|msg|reason):\s*"([^"]*)"/g;
 function isPlainText(value: string): boolean {

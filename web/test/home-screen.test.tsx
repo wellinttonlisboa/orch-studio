@@ -14,6 +14,7 @@ import { HttpStudioApi } from "../src/infrastructure/http.ts";
 import * as schema from "../src/infrastructure/schemas.ts";
 import { homeFilterMatch, homeStrip } from "../src/domain/project.ts";
 import { setLang } from "../src/ui/i18n/index.ts";
+import { TopBar } from "../src/ui/components/shell.tsx";
 
 const profile = {
   owner: "dev@test",
@@ -26,6 +27,7 @@ const profile = {
 const summaryReady = {
   today: "2026-12-13",
   days: [],
+  cards: 3,
   open: 3,
   waiting: 2,
   agents: 1,
@@ -149,6 +151,33 @@ function wrap(ui: ReactNode) {
   );
 }
 
+describe("top bar on the projects screen", () => {
+  const bar = (
+    <TopBar
+      route={{ name: "projects" }}
+      project={null}
+      tabs={[]}
+      closeTab={() => {}}
+      onPalette={() => {}}
+      onProfile={() => {}}
+      onSettings={() => {}}
+    />
+  );
+
+  it("hides New project while there are no projects, because the first-run home has the one action", async () => {
+    server.use(http.get("/api/projects", () => HttpResponse.json([])));
+    render(wrap(bar));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Search/i })).toBeInTheDocument());
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole("button", { name: "New project" })).toBeNull();
+  });
+
+  it("shows New project once a project exists", async () => {
+    render(wrap(bar));
+    expect(await screen.findByRole("button", { name: "New project" })).toBeInTheDocument();
+  });
+});
+
 describe("homeStrip and filters", () => {
   it("prioritizes waiting-for-you over agent", () => {
     expect(homeStrip(projectReady, { ...summaryReady, waiting: 1, agents: 2 }, 0)).toBe("you");
@@ -203,12 +232,62 @@ describe("ProjectsPage (home)", () => {
     expect(document.querySelector(".animate-shimmer")).toBeTruthy();
   });
 
-  it("shows onboarding with no projects", async () => {
+  it("shows the first-run steps with no projects", async () => {
     server.use(http.get("/api/projects", () => HttpResponse.json([])));
     render(wrap(<ProjectsPage />));
     await waitFor(() => {
       expect(screen.getAllByText(/Start with your first project/i, { hidden: true }).length).toBeGreaterThan(0);
     });
+    const [steps] = screen.getAllByRole("list", { name: "First steps", hidden: true });
+    const items = within(steps!).getAllByRole("listitem", { hidden: true });
+    expect(items).toHaveLength(4);
+    expect(items[0]).toHaveAttribute("aria-current", "step");
+    expect(within(items[0]!).getByText("Next step")).toBeInTheDocument();
+    expect(within(items[1]!).getByText("Later")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Open repository folder", hidden: true }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "New project", hidden: true })).toBeNull();
+  });
+
+  it("keeps the first-run steps until the first card exists, with the real state of the project", async () => {
+    server.use(
+      http.get("/api/projects/demo/summary", () =>
+        HttpResponse.json({ ...summaryReady, cards: 0, open: 0, waiting: 0 }),
+      ),
+    );
+    render(wrap(<ProjectsPage />));
+    const [steps] = await screen.findAllByRole("list", { name: "First steps", hidden: true });
+    const items = within(steps!).getAllByRole("listitem", { hidden: true });
+    expect(within(items[0]!).getByText("Done")).toBeInTheDocument();
+    expect(within(items[1]!).getByText("Done")).toBeInTheDocument();
+    expect(within(items[2]!).getByText("Done")).toBeInTheDocument();
+    expect(items[3]).toHaveAttribute("aria-current", "step");
+    expect(screen.getAllByText(/orch-demo · 3 of 4 steps done/, { hidden: true }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "New card", hidden: true }).length).toBeGreaterThan(0);
+  });
+
+  it("points the first run at the sprint when the project is started but has none", async () => {
+    server.use(
+      http.get("/api/projects/demo/summary", () =>
+        HttpResponse.json({ ...summaryReady, cards: 0, open: 0, waiting: 0, sprint: null }),
+      ),
+    );
+    render(wrap(<ProjectsPage />));
+    const [steps] = await screen.findAllByRole("list", { name: "First steps", hidden: true });
+    const items = within(steps!).getAllByRole("listitem", { hidden: true });
+    expect(items[2]).toHaveAttribute("aria-current", "step");
+    expect(screen.getAllByRole("button", { name: "New sprint", hidden: true }).length).toBeGreaterThan(0);
+  });
+
+  it("offers to start a project that is not initialized yet, in the first run", async () => {
+    server.use(
+      http.get("/api/projects", () => HttpResponse.json([{ ...projectReady, initialized: false, git: false }])),
+    );
+    render(wrap(<ProjectsPage />));
+    const [steps] = await screen.findAllByRole("list", { name: "First steps", hidden: true });
+    const items = within(steps!).getAllByRole("listitem", { hidden: true });
+    expect(within(items[0]!).getByText("Done")).toBeInTheDocument();
+    expect(items[1]).toHaveAttribute("aria-current", "step");
+    expect(screen.getAllByRole("button", { name: "Start project", hidden: true }).length).toBeGreaterThan(0);
   });
 
   it("renders project card in grid", async () => {

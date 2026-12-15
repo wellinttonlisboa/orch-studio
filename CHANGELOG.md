@@ -4,9 +4,18 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.13
+
+- The empty home is a welcome strip with the four first steps side by side (one per row below 1100px, and on the phone), instead of a big centred panel.
+- The steps show their real state (done, next step, later) and the strip stays until the first card exists, reading what the studio knows: the opened folder, git and .orch/, the active sprint and the cards.
+- The one action follows the next step: Open repository folder, Start project, New sprint, New card. The top bar hides New project while there are no projects.
+- The step texts, the state labels and the progress are translated in pt-BR, en and es; "Passo" and the other hardcoded Portuguese texts are gone.
+- The project summary reports the number of cards of the project.
+
 ## 2.15.12
 
 - Full-pane empty states sit in the middle of their pane, horizontally and vertically: the Terminal page with no terminal open (desktop, tablet and phone), the Terminal page when the terminal is not available, the Live view with no runs yet or when the run cannot load, and the card error state. The shared empty states gained a `fill` layout option; list-page empty states are unchanged.
+
 
 ## 2.15.11
 

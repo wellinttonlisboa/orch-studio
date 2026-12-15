@@ -8,6 +8,7 @@ import {
   useProfile,
   useProjectHealth,
   useProjects,
+  useProjectsQuery,
   useSessionVersion,
   useStudio,
   useStudioState,
@@ -197,6 +198,9 @@ export function TopBar({
   const { board } = useBoard(project?.id);
   const profile = useProfile();
   const health = useProjectHealth(project?.id);
+  const projectsQuery = useProjectsQuery();
+  // With no project yet, the first-run home has the one action to open a folder: the top bar does not repeat it.
+  const noProjects = projectsQuery.isSuccess && projectsQuery.data.length === 0;
   const busy = useStudioState((s) => s.busy);
   const { appTheme } = usePrefs();
   const [doctor, setDoctor] = useState(false);
@@ -285,7 +289,7 @@ export function TopBar({
         </button>
       </div>
       <div className="shell-topbar-right">
-        {route.name === "projects" && (
+        {route.name === "projects" && !noProjects && (
           <DsButton
             variant="primary"
             icon="plus"

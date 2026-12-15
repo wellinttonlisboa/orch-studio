@@ -31,6 +31,7 @@ const projectReady = {
 const summaryReady = {
   today: "2026-12-13",
   days: [],
+  cards: 5,
   open: 5,
   waiting: 2,
   agents: 1,

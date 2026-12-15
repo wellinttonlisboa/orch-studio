@@ -932,8 +932,6 @@ export const catalogEn = {
     "Four stages. Meanwhile cards and sessions wait; the rest of the studio still works.",
   "ui.four.stages.meanwhile.cards.and.sessions.2":
     "Four stages. Meanwhile cards and sessions wait; the rest of the studio still works.",
-  "ui.four.steps.from.repo.to.first.delivery":
-    "Four steps from the repository to the first delivery. Orch prepares whatever is missing.",
   "ui.from": "from {source}",
   "ui.from.2": "from",
   "ui.from.another.sprint": "{n} from another sprint",
@@ -1441,6 +1439,14 @@ export const catalogEn = {
     "On: when you approve a step, the agents start the next one by themselves. Off: the card waits for you to click Continue with the agents.",
   "ui.on.windows.use.the.system.terminal":
     "On Windows, use the system terminal: the journal shows what the agents ran.",
+  "ui.onboard.open.repo.cta": "Open repository folder",
+  "ui.onboard.progress": "{done} of {total} steps done",
+  "ui.onboard.state.done": "Done",
+  "ui.onboard.state.later": "Later",
+  "ui.onboard.state.next": "Next step",
+  "ui.onboard.steps.label": "First steps",
+  "ui.onboard.subtitle.start": "Open the git folder of a repository on this machine. Orch prepares the rest.",
+  "ui.onboard.title.continue": "Keep setting up your first project",
   "ui.onboard.first.card.detail":
     "Describe what to deliver; orch orchestrates specification, implementation, and review.",
   "ui.onboard.first.sprint.detail": "Organize work in sprints so agents can start on cards.",
@@ -2764,7 +2770,6 @@ export const catalogEn = {
   "ui.doc.line.accepted": "accepted by {who} on {day}: {reason}",
   "ui.doc.line.risk.accepted.as.written": "risk accepted as described in the finding",
   "ui.doc.heading.pad": "PAD: development action plan",
-  "ui.onboard.step": "Step {n}",
   "ui.onboard.first.sprint.title": "Create the first sprint",
   "ui.onboard.first.card.title": "Specify the first card",
   "ui.onboard.start.project.detail": "Creates .orch/, agents and skills and fixes what Doctor can fix on its own.",

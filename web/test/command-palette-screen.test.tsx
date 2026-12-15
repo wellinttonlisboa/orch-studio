@@ -97,6 +97,7 @@ const server = setupServer(
     HttpResponse.json({
       today: "2026-12-13",
       days: [],
+      cards: 2,
       open: 2,
       waiting: 1,
       agents: 1,

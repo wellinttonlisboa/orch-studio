@@ -15,6 +15,7 @@ import { setLang } from "../src/ui/i18n/index.ts";
 const summary = {
   today: "2026-12-13",
   days: [],
+  cards: 3,
   open: 3,
   waiting: 2,
   agents: 0,

@@ -874,6 +874,7 @@ export const profile = z.object({
 export const projectSummary = z.object({
   today: text,
   days: list(z.string()),
+  cards: count,
   open: count,
   waiting: count,
   agents: count,
