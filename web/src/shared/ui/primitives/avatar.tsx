@@ -6,7 +6,7 @@ export function Avatar({ className, ...props }: ComponentPropsWithoutRef<typeof 
   return (
     <AvatarPrimitive.Root
       className={cn(
-        "relative flex size-[34px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-text bg-transparent",
+        "relative flex size-[34px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-transparent",
         className,
       )}
       {...props}

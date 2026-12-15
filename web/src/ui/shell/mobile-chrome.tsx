@@ -131,7 +131,7 @@ export function MobileTopBar({
         aria-label={t("ui.profile")}
         onClick={onProfile}
       >
-        <span className="grid size-8 place-items-center rounded-full border border-white bg-transparent text-[12px] font-semibold text-[#c4b5fd]">
+        <span className="grid size-8 place-items-center rounded-full bg-transparent text-[12px] font-semibold text-[#c4b5fd]">
           {avatar}
         </span>
       </button>

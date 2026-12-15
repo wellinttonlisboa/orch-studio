@@ -692,7 +692,7 @@ function FirstUseOnboarding({ onOpen }: { onOpen: () => void }) {
 function ProjectPeople({ project }: { project: Project }) {
   if (!project.owner) return null;
   return (
-    <span className={avatarClassName(true, "owner size-[26px] text-xs")} title={project.ownerName || project.owner}>
+    <span className={avatarClassName("owner size-[26px] text-xs")} title={project.ownerName || project.owner}>
       {initials(project.ownerName, project.owner)}
     </span>
   );

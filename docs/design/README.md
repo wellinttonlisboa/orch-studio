@@ -119,7 +119,7 @@ Side rail: amber needs you, red error, blue running agent, green on track or shi
 
 - Search fields and selects are **dark**, background `#151c36`, border `#2e3860`, `color-scheme: dark`.
 - Open icon buttons (bell, settings, update) use a **white** background and **`#4338ca` icon baked into the SVG** so they stay visible. Only one stays open at a time.
-- Avatar: transparent fill, **white ring**, WL initials in **`#c4b5fd`**.
+- Avatar: transparent fill, **no ring**, WL initials in **`#c4b5fd`**.
 - **Single shared TopBar**, fixed **64px**, one row; on narrow widths, secondary items hide via *container queries* instead of wrapping.
 - Modern Lucide-style icons; Terminal keeps the previous icon shape.
 - Animations respect `prefers-reduced-motion`.

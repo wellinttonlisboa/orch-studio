@@ -13,10 +13,7 @@ export function SettingsAvatar({
 }) {
   const init = initials(profile.name, profile.email);
   return (
-    <Avatar
-      className={cn("shrink-0 border-2 border-text font-semibold text-[#c4b5fd]", className)}
-      style={{ width: size, height: size }}
-    >
+    <Avatar className={cn("shrink-0 font-semibold text-[#c4b5fd]", className)} style={{ width: size, height: size }}>
       {profile.avatar ? <AvatarImage src={profile.avatar} alt="" /> : null}
       <AvatarFallback className="bg-transparent text-inherit" style={{ fontSize: size / 3.2 }}>
         {init}
