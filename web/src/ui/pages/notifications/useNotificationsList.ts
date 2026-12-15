@@ -1,13 +1,13 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { NotificationFilter, NotificationItem } from "../../../domain/notifications.ts";
+import type { NotificationFilter, NotificationGroup, NotificationItem } from "../../../domain/notifications.ts";
 import { notificationsInfiniteQueryOptions } from "../../../infrastructure/query/notifications.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { useStudio } from "../../context.tsx";
 
 /** One filtered, paged list of notifications, as the API returns it. */
-export function useNotificationsList(filter: NotificationFilter) {
+export function useNotificationsList(filter: NotificationFilter, group: NotificationGroup) {
   const studio = useStudio();
-  const q = useInfiniteQuery(notificationsInfiniteQueryOptions(studio.api, filter));
+  const q = useInfiniteQuery(notificationsInfiniteQueryOptions(studio.api, filter, group));
   const pages = q.data?.pages ?? [];
   const last = pages.at(-1);
   const items: NotificationItem[] = pages.flatMap((p) => p.items);

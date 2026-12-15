@@ -955,6 +955,7 @@ export const notificationItem = z.object({
     .optional()
     .transform((v) => v ?? null),
   day: text,
+  groupKey: z.string().nullable(),
   unread: z.boolean(),
   href: z.string(),
 });
@@ -962,6 +963,8 @@ export const notificationItem = z.object({
 export const notificationsResponse = z.object({
   items: z.array(notificationItem),
   filter: z.enum(["all", "unread", "needsYou"]),
+  group: z.enum(["none", "date", "project"]),
+  groups: z.array(z.object({ key: z.string(), label: z.string().nullable(), total: count })),
   total: count,
   counts: z.object({ all: count, unread: count, needsYou: count }),
   actionError: z.boolean(),

@@ -147,10 +147,13 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_notifications(
         request: Request,
         filter: Literal["all", "unread", "needsYou"] = Query("all", description="Which notifications to list"),
+        group: Literal["none", "date", "project"] = Query(
+            "none", description="Order by group and return the group totals"
+        ),
         cursor: str | None = Query(None, description="nextCursor of the previous page"),
         limit: int = Query(30, ge=1, le=100, description="Page size"),
     ):
-        q = {"filter": filter, "limit": str(limit)}
+        q = {"filter": filter, "group": group, "limit": str(limit)}
         if cursor is not None:
             q["cursor"] = cursor
         status, data = await off_loop(lambda: dispatch_get(studio, "/api/notifications", q))

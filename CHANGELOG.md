@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.5
+
+- Notifications are grouped by the API: GET /api/notifications takes a group (none, date or project), orders the list so each group is together, and returns the groups with their totals across all pages. Each notification carries its group key. The page and the phone tabs show the group headers with those full totals while paging, and the date labels are translated. The grouping in the browser is gone.
+
 ## 2.16.4
 
 - The splash shows the app icon inside a progress ring that fills 20% per boot step, with the logo below, one status line and five dots, one per step. The ring never touches the icon: there is a clear gap of about 14px on the desktop and on the phone, on whole pixels.

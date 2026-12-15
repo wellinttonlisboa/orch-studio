@@ -354,6 +354,8 @@ export const catalogEs = {
   "ui.becomes.a.project.adr.with.this":
     "Se vuelve un ADR del proyecto con este card como origen; Claude lo sigue en todos los cards",
   "ui.before": "Antes",
+  "ui.notifications.group.today": "Hoy",
+  "ui.notifications.group.yesterday": "Ayer",
   "ui.binary.file": "Archivo binario",
   "ui.blocked": "Bloqueado: {reason}",
   "ui.blocked.2": "bloqueado",

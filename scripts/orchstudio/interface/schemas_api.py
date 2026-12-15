@@ -57,6 +57,7 @@ class NotificationItem(BaseModel):
     since: str = ""
     ageSeconds: float | None = None
     day: str = ""
+    groupKey: str | None = Field(default=None, description="Key of the group this notification belongs to")
     unread: bool = True
     href: str
 
@@ -67,9 +68,19 @@ class NotificationCounts(BaseModel):
     needsYou: int
 
 
+class NotificationGroupTotal(BaseModel):
+    key: str
+    label: str | None = Field(
+        default=None, description="Project name for project groups; date groups are translated by key"
+    )
+    total: int = Field(description="Notifications of this group across all pages")
+
+
 class NotificationsResponse(BaseModel):
     items: list[NotificationItem]
     filter: Literal["all", "unread", "needsYou"]
+    group: Literal["none", "date", "project"]
+    groups: list[NotificationGroupTotal]
     total: int = Field(description="Notifications matching the filter, across all pages")
     counts: NotificationCounts
     unread: int

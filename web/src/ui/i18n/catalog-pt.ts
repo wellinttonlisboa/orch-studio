@@ -350,6 +350,8 @@ export const catalogPt = {
   "ui.becomes.a.project.adr.with.this":
     "Vira um ADR do projeto, com este card como origem; o Claude passa a seguir em todos os cards",
   "ui.before": "Antes",
+  "ui.notifications.group.today": "Hoje",
+  "ui.notifications.group.yesterday": "Ontem",
   "ui.binary.file": "Arquivo binário",
   "ui.blocked": "Bloqueado: {reason}",
   "ui.blocked.2": "bloqueado",
