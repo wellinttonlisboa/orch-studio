@@ -22,6 +22,7 @@ export { Kbd } from "./kbd.tsx";
 export { inputClassName } from "./input.tsx";
 export {
   checkChoiceClassName,
+  stepListRowClassName,
   optionChoiceClassName,
   radioChoiceClassName,
   selectClassName,
@@ -32,6 +33,9 @@ export {
   cardStagingSplitClassName,
   cardSplitNarrowClassName,
   cardSplitWideClassName,
+  cardListDetailClassName,
+  cardListDetailListClassName,
+  cardListDetailPanelClassName,
   grid3ClassName,
   grid4ClassName,
   pageClassName,
@@ -245,7 +249,12 @@ export {
   documentReaderSectionClassName,
   documentReaderTitleClassName,
 } from "./document-reader.tsx";
-export { liveFeedRowClassName, liveFeedRowIconClassName } from "./live-feed-row.tsx";
+export {
+  liveFeedRowClassName,
+  liveFeedRowIconClassName,
+  runHistoryGridClassName,
+  runHistoryHeaderClassName,
+} from "./live-feed-row.tsx";
 export { proseDocumentClassName, proseInlineClassName, proseRichClassName } from "./prose-document.tsx";
 export {
   chevronFlipClassName,

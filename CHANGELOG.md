@@ -4,9 +4,13 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
-## 2.16.18
+## 2.16.25
 
-- Card staging: two-column layout at desktop (validation left, 400px deploy sidebar right); validation stacks first below 1101px. KPI row uses two equal columns; panels use left status stripes instead of amber fills; criterion rows use checkbox list styling; deploy and validation actions use 36px buttons; guidance is an inline callout instead of a sticky footer bar.
+- Card staging: two-column layout at desktop (validation left, 400px deploy sidebar right); steps stack with validation first below 1101px. Deploy panel at 1024 uses four-column metadata and a single input row; phone uses full-width version plus flag and pipeline side by side. KPI row uses two equal columns; panels use left status stripes; criterion checklist styling; 36px desktop / 44px phone actions; inline guidance callout.
+
+## 2.16.17
+
+- Card steps (Prompts, Implementation): list + detail layout with a fixed list column (320px from 1440px, 280px from 1024px) and full-width detail; phone stacks list above detail. Prompt documents use a single panel with in-header metadata and continuous prose (up to 760px). Implementation run history uses a columnar activity table. CardJourney (Nova 2 strip) unchanged.
 
 ## 2.16.12
 

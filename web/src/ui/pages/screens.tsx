@@ -1,5 +1,6 @@
 // One screen per part of the journey. Each shows the work of the agents and the decision of the developer.
-import { money, t } from "../i18n/index.ts";
+import { money, t, when } from "../i18n/index.ts";
+import { cn } from "../../shared/lib/cn.ts";
 import { NextStep } from "../components/next-step.tsx";
 import { Kpi } from "../components/kpi.tsx";
 import { SegGroup } from "../../shared/ui/ds/seg-group.tsx";
@@ -20,9 +21,22 @@ import type { LiveItem } from "../../application/ports.ts";
 import { Empty, Field, QuestionCard } from "../components/common.tsx";
 import { Dialog } from "../../shared/ui/ds/dialog.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
-import { checkChoiceClassName, optionChoiceClassName, radioChoiceClassName } from "../../shared/ui/ds/choice.tsx";
-import { liveFeedRowClassName, liveFeedRowIconClassName } from "../../shared/ui/ds/live-feed-row.tsx";
 import {
+  checkChoiceClassName,
+  optionChoiceClassName,
+  radioChoiceClassName,
+  stepListRowClassName,
+} from "../../shared/ui/ds/choice.tsx";
+import {
+  liveFeedRowClassName,
+  liveFeedRowIconClassName,
+  runHistoryGridClassName,
+  runHistoryHeaderClassName,
+} from "../../shared/ui/ds/live-feed-row.tsx";
+import {
+  cardListDetailClassName,
+  cardListDetailListClassName,
+  cardListDetailPanelClassName,
   cardSplitClassName,
   cardSplitNarrowClassName,
   cardSplitWideClassName,
@@ -46,7 +60,6 @@ import {
 import { Banner } from "../../shared/ui/ds/banner.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { StatusChip } from "../../shared/ui/ds/status-chip.tsx";
-import { cn } from "../../shared/lib/cn.ts";
 import type { StatusTone } from "../../shared/ui/ds/tones.ts";
 import { monoLogClassName, statusDotClassName } from "../../shared/ui/ds/indicator.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
@@ -71,13 +84,52 @@ function DocumentView({
   empty,
   card,
   pid,
+  panel,
 }: {
   doc: Document | undefined;
   empty: string;
   card: CardDetail;
   pid: string;
+  /** List + detail layout: metadata and body inside one panel, continuous prose. */
+  panel?: boolean;
 }) {
+  const studio = useStudio();
+  const busy = useStudioState((s) => s.busy);
   if (!doc) return <Empty icon="filetext" title={empty} text={t("ui.the.agent.writes.this.document.when")} />;
+  if (panel) {
+    return (
+      <article className={cardClassName(undefined, "doc flex min-w-0 flex-col overflow-hidden")}>
+        <header className="flex flex-wrap items-center gap-2 border-b border-line bg-panel-2 px-4 py-3 min-[1024px]:px-6">
+          <DsIcon name="filetext" size={16} className="text-faint" />
+          <span className="font-mono text-[12.5px] text-text-2">{doc.file}</span>
+          {doc.skill && (
+            <span className="text-xs text-faint">
+              {t("ui.written.by.the.agent", { skill: doc.skill })} · {t("ui.words", { n: doc.words })}
+            </span>
+          )}
+          {!doc.skill && <span className="text-xs text-faint">{t("ui.words", { n: doc.words })}</span>}
+          <span className={inlineChipClassName({ tone: doc.status === "approved" ? "ok" : "you" })}>
+            {doc.status === "approved" ? t("ui.approved.by", { who: doc.approvedBy ?? "?" }) : t("ui.draft")}
+          </span>
+          <span className="flex-1" />
+          <button
+            type="button"
+            className={actionButtonClassName()}
+            onClick={() => studio.openInEditor(pid, `${cardDir(card)}/${doc.file}`)}
+            disabled={busy === "editor"}
+          >
+            <DsIcon name="code" size={16} />
+            {t("ui.open.in.editor")}
+          </button>
+        </header>
+        <div className="px-4 py-5 min-[1024px]:px-8 min-[1024px]:py-6">
+          <div className="max-w-[760px]">
+            <DocumentReader doc={doc} card={card} pid={pid} continuous />
+          </div>
+        </div>
+      </article>
+    );
+  }
   return (
     <article className="flex flex-col gap-2.5 doc" style={{ gap: 14 }}>
       <div className={planDocMetaClassName("flex flex-wrap items-center gap-2.5 text-[12.5px] text-faint")}>
@@ -395,33 +447,21 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
     );
   }
   return (
-    <div className={cardSplitClassName()}>
-      <div className={cardSplitNarrowClassName("flex flex-col gap-2.5")} style={{ gap: 6, maxWidth: 420 }}>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h2>{t("ui.prompts")}</h2>
-          <span className="text-faint" style={{ fontSize: 12 }}>
-            {t("ui.prompts.one.per.task.selected", { n: selected.length })}
-          </span>
+    <div className={cardListDetailClassName()}>
+      <aside className={cardListDetailListClassName("gap-1.5")}>
+        <div className="flex min-h-9 flex-wrap items-center gap-2 px-1">
+          <h2 className="text-[15px] font-semibold">{t("ui.prompts")}</h2>
+          <span className="text-xs text-faint">{t("ui.prompts.one.per.task.selected", { n: selected.length })}</span>
         </div>
         {card.prompts.map((p) => {
           const task = card.tasks.find((t) => t.prompt === p.name);
           const canPick = waiting.has(p.name);
           const on = selected.includes(p.name);
+          const picked = open === p.name;
           return (
-            <div
-              key={p.name}
-              className="flex flex-wrap items-center gap-2.5"
-              style={{
-                flexWrap: "nowrap",
-                alignItems: "flex-start",
-                gap: 10,
-                padding: 12,
-                borderRadius: 12,
-                background: open === p.name ? "var(--raised)" : "transparent",
-                border: `1px solid ${open === p.name ? "#2e2e36" : "transparent"}`,
-              }}
-            >
+            <div key={p.name} className={stepListRowClassName(picked)}>
               <button
+                type="button"
                 className={checkChoiceClassName(on)}
                 disabled={!canPick}
                 aria-label={t("ui.select.item", { name: p.name })}
@@ -430,20 +470,17 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
                 {on && <DsIcon name="check" size={16} />}
               </button>
               <button
-                className="flex flex-col gap-2.5"
-                style={{ gap: 3, flex: 1, textAlign: "left", background: "none", border: 0, padding: 0 }}
+                type="button"
+                className="flex min-w-0 flex-1 flex-col gap-0.5 border-0 bg-transparent p-0 text-left"
                 onClick={() => setOpen(p.name)}
               >
-                <span className="text-faint text-xs">
-                  <span className="font-mono" style={{ color: "var(--text-2)" }}>
-                    {p.name}
-                  </span>
+                <span className="font-mono text-xs leading-4">
+                  {p.name}
                   {task ? ` · ${task.id}` : ""}
                 </span>
-                <span style={{ fontSize: 13.5, fontWeight: 500 }}>{task?.title.slice(0, 90) ?? p.file}</span>
-                <span
-                  className={`text-xs ${p.status === "approved" ? "text-ok-ink" : canPick ? "text-you-ink" : "text-faint"}`}
-                >
+                <span className="text-[13.5px] font-semibold leading-5">{task?.title.slice(0, 90) ?? p.file}</span>
+                <span className="flex items-center gap-1.5 text-xs leading-4">
+                  {p.status === "approved" && <DsIcon name="check" size={16} className={picked ? "" : "text-ok-ink"} />}
                   {p.status === "approved"
                     ? t("ui.approved.2")
                     : canPick
@@ -455,9 +492,9 @@ export function PromptsScreen({ pid, card, decision, selected, setSelected }: Sc
           );
         })}
         <QuestionsPanel pid={pid} card={card} targets={card.prompts.map((p) => p.name)} />
-      </div>
-      <div className={cardSplitWideClassName()}>
-        <DocumentView doc={doc} card={card} pid={pid} empty={t("ui.pick.a.prompt")} />
+      </aside>
+      <div className={cardListDetailPanelClassName()}>
+        <DocumentView doc={doc} card={card} pid={pid} empty={t("ui.pick.a.prompt")} panel />
       </div>
     </div>
   );
@@ -487,59 +524,42 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
   }, [pid, card.id, card.workflow.runs, studio]);
   const activities = useMemo(() => [...card.workflow.activities].reverse().slice(0, 14), [card.workflow.activities]);
   if (card.commit && !card.running) return <CommitPanel pid={pid} root={root} card={card} />;
+  const tasksDone = card.tasks.filter((task) => task.status === "done").length;
   return (
-    <div className={cardSplitClassName()}>
-      <div className={cardSplitNarrowClassName("flex flex-col gap-2.5")} style={{ gap: 6, maxWidth: 360 }}>
-        <h2>
-          {t("ui.tasks")}{" "}
-          <span className="text-faint" style={{ fontWeight: 400 }}>
-            {t("ui.of.done", {
-              done: card.tasks.filter((task) => task.status === "done").length,
-              total: card.tasks.length,
-            })}
+    <div className={cardListDetailClassName()}>
+      <aside className={cardListDetailListClassName("gap-1.5")}>
+        <div className="flex min-h-9 flex-wrap items-center gap-2 px-1">
+          <h2 className="text-[15px] font-semibold">{t("ui.tasks")}</h2>
+          <span className="text-xs text-faint">
+            {t("ui.build.tasks.summary", { done: tasksDone, total: card.tasks.length, n: card.tasks.length })}
           </span>
-        </h2>
+        </div>
         {card.tasks.map((task) => {
           const now =
             card.running && task.status !== "done" && card.tasks.find((x) => x.status !== "done")?.id === task.id;
           return (
             <div
               key={task.id}
-              className="flex flex-wrap items-center gap-2.5"
-              style={{
-                flexWrap: "nowrap",
-                alignItems: "flex-start",
-                gap: 10,
-                padding: "10px 10px",
-                borderRadius: 11,
-                background: now ? "var(--agent-bg)" : "transparent",
-              }}
+              className={cardClassName(
+                undefined,
+                cn("flex items-start gap-3 p-3", now ? "border-agent/40 bg-agent-bg" : "border-line bg-panel"),
+              )}
             >
-              <span
-                className="ring"
-                style={{
-                  width: 18,
-                  height: 18,
-                  borderRadius: 9,
-                  flex: "none",
-                  display: "grid",
-                  placeItems: "center",
-                  marginTop: 1,
-                  border: `1.5px solid ${task.status === "done" ? "var(--text-2)" : now ? "var(--agent)" : "#3f3f46"}`,
-                  background: task.status === "done" ? "var(--text-2)" : undefined,
-                  color: "var(--bg)",
-                }}
-              >
-                {task.status === "done" && <DsIcon name="check" size={16} />}
+              <span className="mt-0.5 shrink-0 text-ok-ink">
+                {task.status === "done" ? (
+                  <DsIcon name="check" size={20} />
+                ) : now ? (
+                  <DsIcon name="spinner" size={20} className="text-agent" />
+                ) : (
+                  <span className="inline-block size-5 rounded-full border border-line-2" />
+                )}
               </span>
-              <div className="flex flex-col gap-2.5" style={{ gap: 2 }}>
-                <span className="text-faint text-xs">
-                  <span className="font-mono" style={{ color: "var(--text-2)" }}>
-                    {task.id}
-                  </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="font-mono text-xs text-faint">
+                  {task.id}
                   {task.evidence ? t("ui.verified.short") : now ? t("ui.now.2") : ""}
                 </span>
-                <span style={{ fontSize: 13 }}>
+                <span className="text-[13.5px] leading-5 text-text-2">
                   {/^\(converge\)/i.test(task.title) && (
                     <span
                       className={inlineChipClassName({ tone: "agent" }, "mr-1.5")}
@@ -551,64 +571,77 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                   {task.title.replace(/^\(converge\)\s*/i, "").slice(0, 120)}
                 </span>
               </div>
+              {task.status === "done" && (
+                <span className={inlineChipClassName({ tone: "ok" }, "shrink-0")}>{t("ui.task.status.done")}</span>
+              )}
             </div>
           );
         })}
-        {!card.tasks.length && (
-          <span className="text-faint" style={{ fontSize: 13 }}>
-            {t("ui.the.plan.has.no.tasks.yet")}
-          </span>
-        )}
-      </div>
-      <div className={cardSplitWideClassName("flex flex-col gap-2.5")} style={{ gap: 14 }}>
-        <section className={cardClassName(undefined, "flex flex-col gap-0")}>
-          <div
-            className="flex flex-wrap items-center gap-2.5"
-            style={{ padding: "12px 18px", borderBottom: "1px solid var(--line)" }}
-          >
-            <span
-              className={statusDotClassName(undefined, card.running)}
-              style={{ background: card.running ? "var(--agent)" : "#52525b" }}
-            />
-            <h3>{card.running ? t("ui.agent.working.now") : t("ui.last.run")}</h3>
-            <span className="text-faint ml-auto" style={{ fontSize: 12 }}>
+        {!card.tasks.length && <span className="px-1 text-[13px] text-faint">{t("ui.the.plan.has.no.tasks.yet")}</span>}
+      </aside>
+      <div className={cardListDetailPanelClassName("flex flex-col gap-3.5")}>
+        <section
+          className={cardClassName(undefined, "flex flex-col overflow-hidden shadow-[inset_3px_0_0_0_var(--ok)]")}
+        >
+          <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 min-[1024px]:px-5">
+            <DsIcon name="history" size={16} className="text-faint" />
+            <h3 className="text-[15px] font-semibold">{card.running ? t("ui.agent.working.now") : t("ui.last.run")}</h3>
+            <span className="ml-auto text-xs text-faint">
               {t("ui.runs.count", { n: card.workflow.runs })} · {money(card.cost)}
             </span>
-          </div>
-          <div
-            className="flex flex-col gap-2.5"
-            style={{ gap: 4, padding: "10px 12px", maxHeight: 460, overflow: "auto" }}
-          >
-            {live.map((e, i) => (
-              <div key={i} className={liveFeedRowClassName(i === live.length - 1 && card.running)}>
-                <span className={liveFeedRowIconClassName()}>
-                  <DsIcon name={EVENT_ICON[String(e.event)] ?? "dot"} size={16} />
-                </span>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-[13.5px]">{describe(e)}</span>
-                  {detail(e) && (
-                    <span className="font-mono text-xs text-faint [overflow-wrap:anywhere]">{detail(e)}</span>
-                  )}
-                </div>
-              </div>
-            ))}
-            {!live.length &&
-              (activities.length ? (
-                activities.map((a, i) => (
-                  <div key={i} className={liveFeedRowClassName()}>
-                    <span
-                      className={liveFeedRowIconClassName()}
-                      style={{ color: a.ok ? "var(--ok)" : a.ok === false ? "var(--bad)" : undefined }}
-                    >
-                      <DsIcon name={a.ok === false ? "alert" : "check"} size={16} />
+          </header>
+          <div className="max-h-[460px] overflow-auto">
+            {live.length > 0 ? (
+              <div className="flex flex-col">
+                {live.map((e, i) => (
+                  <div
+                    key={i}
+                    className={liveFeedRowClassName(i === live.length - 1 && card.running, "px-4 min-[1024px]:px-5")}
+                  >
+                    <span className={liveFeedRowIconClassName()}>
+                      <DsIcon name={EVENT_ICON[String(e.event)] ?? "dot"} size={16} />
                     </span>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-mono text-[12.5px]">{a.key}</span>
-                      <span className="text-xs text-faint">
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-[13.5px]">{describe(e)}</span>
+                      {detail(e) && (
+                        <span className="font-mono text-xs text-faint [overflow-wrap:anywhere]">{detail(e)}</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : activities.length ? (
+              <>
+                <div className={runHistoryHeaderClassName()}>
+                  <span aria-hidden="true" />
+                  <span>{t("ui.activity.2")}</span>
+                  <span>{t("ui.model")}</span>
+                  <span className="text-right">{t("ui.cost.2")}</span>
+                  <span className="text-right">{t("ui.date")}</span>
+                </div>
+                {activities.map((a, i) => (
+                  <div key={i} className={cn(runHistoryGridClassName(), "border-b border-line py-2.5 last:border-b-0")}>
+                    <DsIcon
+                      name={a.ok === false ? "alert" : "check"}
+                      size={16}
+                      className={a.ok === false ? "text-bad-ink" : "text-ok-ink"}
+                    />
+                    <div className="contents min-w-0">
+                      <span className="truncate font-mono text-[12.5px] text-text-2">{a.key}</span>
+                      <span className="hidden truncate text-[12.5px] text-label min-[1024px]:block">
+                        {a.model ?? "—"}
+                      </span>
+                      <span className="hidden text-right text-[12.5px] tabular-nums text-label min-[1024px]:block">
+                        {a.cost != null ? money(a.cost) : "—"}
+                      </span>
+                      <span className="hidden whitespace-nowrap text-right text-xs tabular-nums text-faint min-[1024px]:block">
+                        {a.ts ? when(a.ts) : "—"}
+                      </span>
+                      <span className="text-xs text-faint min-[1024px]:hidden">
                         {[
                           a.model,
                           a.cost != null ? money(a.cost) : null,
-                          a.ts?.slice(0, 16).replace("T", " "),
+                          a.ts ? when(a.ts) : null,
                           a.error?.slice(0, 160),
                         ]
                           .filter(Boolean)
@@ -616,20 +649,23 @@ export function BuildScreen({ pid, card, root }: ScreenProps) {
                       </span>
                     </div>
                   </div>
-                ))
-              ) : (
+                ))}
+              </>
+            ) : (
+              <div className="p-4">
                 <Empty icon="play" title={t("ui.no.runs.yet")} text={t("ui.when.agents.run.each.step.shows")} />
-              ))}
+              </div>
+            )}
           </div>
+          {log && (
+            <div className="border-t border-line p-3 min-[1024px]:px-4">
+              <details>
+                <summary className="cursor-pointer text-[12.5px] text-faint">{t("ui.orch.run.output")}</summary>
+                <pre className={monoLogClassName()}>{log}</pre>
+              </details>
+            </div>
+          )}
         </section>
-        {log && (
-          <details>
-            <summary className="text-faint" style={{ cursor: "pointer", fontSize: 12.5 }}>
-              {t("ui.orch.run.output")}
-            </summary>
-            <pre className={monoLogClassName()}>{log}</pre>
-          </details>
-        )}
       </div>
     </div>
   );
@@ -1167,7 +1203,13 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
             }}
           />
           {homolog && (
-            <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
+            <dl
+              className={cn(
+                "m-0 grid grid-cols-2 gap-x-4 gap-y-3",
+                "md:max-[1100px]:grid-cols-4 md:max-[1100px]:gap-y-2",
+                "min-[1101px]:grid-cols-2",
+              )}
+            >
               <Info label={t("ui.version")} value={homolog.version} mono />
               <Info label={t("ui.when")} value={homolog.at.slice(0, 16).replace("T", " ")} />
               <Info label={t("ui.by")} value={homolog.by} />
@@ -1176,8 +1218,14 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
           )}
           {canDeploy && (
             <div className="flex flex-col gap-3 border-t border-line pt-3">
-              <div className="flex flex-col gap-2 max-[1100px]:max-md:flex-row max-[1100px]:max-md:flex-wrap max-[1100px]:max-md:items-end">
-                <div className="w-full max-[1100px]:max-md:w-[280px] max-[1100px]:max-md:shrink-0">
+              <div
+                className={cn(
+                  "flex flex-col gap-2",
+                  "min-[1101px]:flex-col max-md:flex-col",
+                  "md:max-[1100px]:flex-row md:max-[1100px]:flex-wrap md:max-[1100px]:items-end",
+                )}
+              >
+                <div className={cn("w-full shrink-0", "md:max-[1100px]:w-[280px]")}>
                   <Field
                     label={homolog ? t("ui.deployed.again.new.version") : t("ui.deployed.version.tag.build.or.commit")}
                   >
@@ -1189,8 +1237,14 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                     />
                   </Field>
                 </div>
-                <div className="flex w-full gap-2 max-[1100px]:max-md:contents">
-                  <div className="min-w-0 flex-1 max-[1100px]:max-md:w-[160px] max-[1100px]:max-md:flex-none">
+                <div
+                  className={cn(
+                    "flex w-full gap-2",
+                    "min-[1101px]:flex-row max-md:flex-row",
+                    "md:max-[1100px]:contents",
+                  )}
+                >
+                  <div className={cn("min-w-0 flex-1", "md:max-[1100px]:w-[160px] md:max-[1100px]:flex-none")}>
                     <Field label={t("ui.flag.on")}>
                       <input
                         className={inputClassName("font-mono")}
@@ -1200,7 +1254,7 @@ export function HomologScreen({ pid, card, decision }: ScreenProps) {
                       />
                     </Field>
                   </div>
-                  <div className="min-w-0 flex-1 max-[1100px]:max-md:w-[280px] max-[1100px]:max-md:flex-none">
+                  <div className={cn("min-w-0 flex-1", "md:max-[1100px]:w-[280px] md:max-[1100px]:flex-none")}>
                     <Field label={t("ui.pipeline")}>
                       <input
                         className={inputClassName()}
