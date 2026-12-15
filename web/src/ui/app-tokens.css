@@ -1,34 +1,34 @@
-/* Semantic CSS variables (inline styles and a few components still use var(--*)). */
+/* Semantic CSS variables for var(--*) call sites. Palette hex lives in styles.css @theme; tone surfaces stay here until migration. */
 :root {
-  --bg: #070a16;
-  --rail: #0b1020;
-  --panel: #151c36;
-  --panel-2: #1a2240;
-  --raised: #1c2444;
-  --line: #2e3860;
-  --line-2: #3a4570;
-  --text: #f7f8fc;
-  --text-2: #e3e7f3;
+  --bg: var(--color-bg);
+  --rail: var(--color-rail);
+  --panel: var(--color-surface);
+  --panel-2: var(--color-panel-2);
+  --raised: var(--color-raised);
+  --line: var(--color-border);
+  --line-2: var(--color-line-2);
+  --text: var(--color-text);
+  --text-2: var(--color-text-2);
   --muted: #c5cbe0;
-  --faint: #b4bcd6;
-  --you: #f5a524;
-  --you-ink: #f5c46a;
+  --faint: var(--color-meta);
+  --you: var(--color-needs-you-strong);
+  --you-ink: var(--color-needs-you);
   --you-bg: #13110c;
   --you-line: #3a2f18;
-  --agent: #60a5fa;
+  --agent: var(--color-agent);
   --agent-bg: #0f1522;
-  --ok: #4ade80;
-  --ok-ink: #86efac;
+  --ok: var(--color-ok);
+  --ok-ink: var(--color-done);
   --ok-bg: #0f1f17;
-  --bad: #f87171;
-  --bad-ink: #fca5a5;
+  --bad: var(--color-bad);
+  --bad-ink: var(--color-bad-ink);
   --bad-bg: #160d0e;
   --bad-line: #3b1d1d;
-  --adr: #c4b5fd;
-  --violet: #8b7bff;
-  --violet-2: #5b6cff;
-  --statusbar: #0a0e1d;
-  --radius: 12px;
+  --adr: var(--color-avatar-ink);
+  --violet: var(--color-primary-from);
+  --violet-2: var(--color-primary-to);
+  --statusbar: var(--color-statusbar);
+  --radius: var(--radius-control);
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: dark;
 }

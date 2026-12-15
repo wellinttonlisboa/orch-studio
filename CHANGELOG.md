@@ -4,6 +4,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.35
+
+- Component catalog (step 1): approved fundamentals in `styles.css` `@theme` (surface, border, meta, primary and selected gradients, needs-you, done, status, 10px control radius, 36/44px control heights, 20px checkbox, avatar and notification-badge sizes). Deferred catalog values (including `label` and tone-surface hex) live in `catalog-deferred-tokens.css` without emitting `text-label`, `bg-you-bg`, `text-error`, and similar utilities on unmigrated screens.
+- CI catalog guards run in Vitest as visible warnings on the current baseline; they turn into errors per directory as screens migrate (`CATALOG_MIGRATED_PREFIXES`, optional `CATALOG_GUARD_MODE=error` for the final pass). Selected-state utilities use `selected-from` / `selected-to` theme colors.
+
 ## 2.16.31
 
 - Home: on phone, project cards use a single-column grid so per-project First steps and sprint labels stay readable; setup actions use 44px touch targets below 1024px (including tablet) via the shared `mobile-touch` class.
