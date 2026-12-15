@@ -47,6 +47,9 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
 
   useEffect(() => {
     if (phase === "error" || phase === "token") notifyDesktopHandoff("splash-visible");
+    if (phase === "pair-gate" || phase === "pair-gate-expired" || phase === "pair-code") {
+      notifyDesktopHandoff("web-ui-shown");
+    }
   }, [phase]);
 
   useEffect(() => {

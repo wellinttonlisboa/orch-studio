@@ -43,57 +43,36 @@ private final class SplashRingView: NSView {
 private final class SplashDotView: NSView {
     enum State { case todo, active, done }
     var state: State = .todo {
-        didSet { needsLayout = true; needsDisplay = true }
+        didSet {
+            invalidateIntrinsicContentSize()
+            needsDisplay = true
+        }
     }
 
     override var isFlipped: Bool { true }
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        wantsLayer = true
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
-
-    override func layout() {
-        super.layout()
-        layer?.cornerRadius = bounds.height / 2
-    }
-
-    override func updateLayer() {
-        let violet = NSColor(red: 139 / 255, green: 123 / 255, blue: 255 / 255, alpha: 1)
-        let violet2 = NSColor(red: 91 / 255, green: 108 / 255, blue: 255 / 255, alpha: 1)
-        let raised = NSColor(red: 22 / 255, green: 28 / 255, blue: 48 / 255, alpha: 1)
-        switch state {
-        case .todo:
-            layer?.backgroundColor = raised.cgColor
-        case .done:
-            layer?.backgroundColor = violet.cgColor
-        case .active:
-            let gradient = CAGradientLayer()
-            gradient.frame = bounds
-            gradient.colors = [violet.cgColor, violet2.cgColor]
-            gradient.startPoint = CGPoint(x: 0, y: 0.5)
-            gradient.endPoint = CGPoint(x: 1, y: 0.5)
-            gradient.cornerRadius = bounds.height / 2
-            layer?.sublayers?.removeAll()
-            layer?.addSublayer(gradient)
-            return
-        }
-        layer?.sublayers?.removeAll()
-    }
-
-    override func makeBackingLayer() -> CALayer {
-        let layer = CALayer()
-        layer.masksToBounds = true
-        return layer
-    }
 
     override var intrinsicContentSize: NSSize {
         switch state {
         case .active: return NSSize(width: 18, height: 6)
         default: return NSSize(width: 6, height: 6)
+        }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let violet = NSColor(red: 139 / 255, green: 123 / 255, blue: 255 / 255, alpha: 1)
+        let violet2 = NSColor(red: 91 / 255, green: 108 / 255, blue: 255 / 255, alpha: 1)
+        let raised = NSColor(red: 22 / 255, green: 28 / 255, blue: 48 / 255, alpha: 1)
+        let path = NSBezierPath(roundedRect: bounds, xRadius: bounds.height / 2, yRadius: bounds.height / 2)
+        switch state {
+        case .todo:
+            raised.setFill()
+            path.fill()
+        case .done:
+            violet.setFill()
+            path.fill()
+        case .active:
+            path.addClip()
+            NSGradient(colors: [violet, violet2])?.draw(in: bounds, angle: 0)
         }
     }
 }

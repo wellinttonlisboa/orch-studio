@@ -20,7 +20,7 @@ final class DesktopHandoffHandler: NSObject, WKScriptMessageHandler {
             switch type {
             case "splash-visible":
                 self?.delegate?.hideStartupSplash(animated: true)
-            case "app-ready":
+            case "app-ready", "web-ui-shown":
                 self?.delegate?.hideStartupSplash(animated: false)
             default:
                 break

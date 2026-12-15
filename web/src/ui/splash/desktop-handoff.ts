@@ -14,7 +14,8 @@ export function isOrchDesktopShell(): boolean {
   return typeof window !== "undefined" && window.__ORCH_DESKTOP__ === true;
 }
 
-export function notifyDesktopHandoff(type: "splash-visible" | "app-ready"): void {
+/** `web-ui-shown`: any non–boot-splash screen (pairing, shell, etc.) — hide the native overlay immediately. */
+export function notifyDesktopHandoff(type: "splash-visible" | "app-ready" | "web-ui-shown"): void {
   if (!isOrchDesktopShell()) return;
   window.webkit?.messageHandlers?.orchDesktop?.postMessage({ type });
 }

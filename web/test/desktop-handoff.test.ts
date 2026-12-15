@@ -21,6 +21,9 @@ describe("desktop handoff", () => {
     notifyDesktopHandoff("app-ready");
     expect(postMessage).toHaveBeenCalledWith({ type: "app-ready" });
     postMessage.mockClear();
+    notifyDesktopHandoff("web-ui-shown");
+    expect(postMessage).toHaveBeenCalledWith({ type: "web-ui-shown" });
+    postMessage.mockClear();
     delete window.__ORCH_DESKTOP__;
     notifyDesktopHandoff("splash-visible");
     expect(postMessage).not.toHaveBeenCalled();
