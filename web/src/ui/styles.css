@@ -2420,12 +2420,6 @@ html[data-theme="light"] .color-scheme-dark {
 .notif-page--loading {
   gap: 12px;
 }
-.notif-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
 .notif-group {
   display: flex;
   flex-direction: column;

@@ -2,6 +2,7 @@ import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
 import { selectedStateOnClassName } from "./selected.ts";
+import { countPillClassName, type CountBadgeTone } from "./shell-chrome.tsx";
 
 export type SegItem<K extends string> = {
   k: K;
@@ -10,6 +11,8 @@ export type SegItem<K extends string> = {
   bar?: string;
   ink?: string;
   count?: number;
+  /** Fills the count by meaning (blue status, amber needs you, red error, green done); zero is outline only. */
+  tone?: CountBadgeTone;
   aria?: string;
   title?: string;
 };
@@ -78,17 +81,28 @@ export function SegGroup<K extends string>({
             )}
             {o.icon}
             {o.label && <span>{o.label}</span>}
-            {o.count !== undefined && (
-              <span
-                className={cn(
-                  "inline-grid min-w-5 place-items-center rounded-md border border-line-2 bg-raised px-1.5 text-xs font-semibold tabular-nums text-text-2",
-                  on && "border-white/40 bg-white/15 text-white",
-                )}
-                style={o.ink ? { color: o.ink } : undefined}
-              >
-                {o.count}
-              </span>
-            )}
+            {o.count !== undefined &&
+              (o.tone ? (
+                <span
+                  className={countPillClassName(
+                    o.tone,
+                    o.count,
+                    on && o.count === 0 ? "border-white/50 text-white" : undefined,
+                  )}
+                >
+                  {o.count}
+                </span>
+              ) : (
+                <span
+                  className={cn(
+                    "inline-grid min-w-5 place-items-center rounded-md border border-line-2 bg-raised px-1.5 text-xs font-semibold tabular-nums text-text-2",
+                    on && "border-white/40 bg-white/15 text-white",
+                  )}
+                  style={o.ink ? { color: o.ink } : undefined}
+                >
+                  {o.count}
+                </span>
+              ))}
           </ToggleGroup.Item>
         );
       })}

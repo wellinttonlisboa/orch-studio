@@ -75,7 +75,6 @@ export function StudioApp() {
   const openPalette = useChromeStore((s) => s.openPalette);
   const closePalette = useChromeStore((s) => s.closePalette);
   const togglePalette = useChromeStore((s) => s.togglePalette);
-  const setNotificationsOpen = useChromeStore((s) => s.setNotificationsOpen);
   const pairingOpen = useChromeStore((s) => s.pairingOpen);
   const closePairing = useChromeStore((s) => s.closePairing);
   useEffect(() => {
@@ -100,10 +99,6 @@ export function StudioApp() {
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, [route, openSettings, closeSettings]);
-
-  useEffect(() => {
-    if (route.name === "notifications") setNotificationsOpen(true);
-  }, [route.name, setNotificationsOpen]);
 
   useEffect(() => {
     if (route.name === "splash") {

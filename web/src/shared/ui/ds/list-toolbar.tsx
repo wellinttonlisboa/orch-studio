@@ -1,0 +1,35 @@
+import type { ReactNode } from "react";
+import { cn } from "../../lib/cn.ts";
+
+/**
+ * The one toolbar of a list page, a single row under the `PageHead`: search and filters grouped on the left
+ * (`filters`, 8px apart), and one view or group menu button on the right (`view`, a `ViewMenu`). The right side is the
+ * only control that sits at the far end, and only because it changes how the list is shown, not what is in it.
+ * Controls are 36px high (44px on touch) with a 10px radius. On a phone the groups stack: filters first, then the menu.
+ */
+export function ListToolbar({
+  filters,
+  view,
+  label,
+  className,
+}: {
+  filters?: ReactNode;
+  view?: ReactNode;
+  /** Accessible name of the toolbar, when the page has more than one. */
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={cn("flex flex-wrap items-center gap-2 max-md:flex-col max-md:items-stretch", className)}
+      data-list-toolbar=""
+    >
+      {filters ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-2 max-md:flex-col max-md:items-stretch">{filters}</div>
+      ) : null}
+      {view ? <div className="ml-auto flex shrink-0 items-center gap-2 max-md:ml-0">{view}</div> : null}
+    </div>
+  );
+}

@@ -10,9 +10,10 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { NotificationRow } from "../../../shared/ui/ds/notification-row.tsx";
-import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
+import { ListSummaryRow } from "../../../shared/ui/ds/list-summary-row.tsx";
+import { ListToolbar } from "../../../shared/ui/ds/list-toolbar.tsx";
+import { ViewMenu } from "../../../shared/ui/ds/view-menu.tsx";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
-import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { SwipeTabs } from "../../../shared/ui/primitives/swipe-tabs.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { LegendButton } from "../../../shared/ui/ds/legend-button.tsx";
@@ -56,7 +57,7 @@ function NotificationGroups({
             <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
             <Count n={rows.length} />
           </div>
-          <div className="flex flex-col gap-0.5 overflow-hidden rounded-2xl border border-line bg-panel p-1.5">
+          <div className="flex flex-col gap-0.5 overflow-hidden rounded-[10px] border border-line bg-panel p-1.5">
             {rows.map((n) => (
               <NotificationRow
                 key={n.id}
@@ -131,11 +132,11 @@ function NotificationDetailPane({
 
 export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps) {
   const tier = useViewportTier();
-  const [sheetOpen, setSheetOpen] = useState(false);
   const [selected, setSelected] = useState<NotificationItem | null>(null);
 
   const all = props.items;
   const voceCount = all.filter((n) => n.kind === "you").length;
+  const groupLabel = props.group === "projeto" ? t("ui.project.3") : t("ui.date");
 
   const onRowPress = (item: NotificationItem) => {
     if (tier === "tablet") setSelected(item);
@@ -144,31 +145,48 @@ export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps)
 
   const panelScroll = (content: ReactNode) => <div className="notif-mobile-panel flex flex-col gap-3">{content}</div>;
 
+  const summaryRow =
+    props.unread > 0 ? (
+      <ListSummaryRow
+        summary={t("ui.unread.summary", { n: props.unread })}
+        actionLabel={t("ui.mark.all.as.read")}
+        actionIcon="checkall"
+        busy={props.markPending}
+        onAction={() => props.onMarkRead({ all: true })}
+      />
+    ) : null;
+
   const panel = (f: NotificationFilter) => {
     const shown = filterNotifications(all, f);
     if (shown.length === 0) {
       return panelScroll(
-        <EmptyState
-          icon="inbox"
-          title={all.length === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
-          text={all.length === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
-        >
-          {all.length > 0 && f !== "todas" ? (
-            <Button variant="primary" size={36} onClick={() => props.setFilter("todas")}>
-              {t("ui.view.all")}
-            </Button>
-          ) : null}
-        </EmptyState>,
+        <>
+          {summaryRow}
+          <EmptyState
+            icon="inbox"
+            title={all.length === 0 ? t("ui.all.caught.up") : t("ui.nothing.in.this.filter")}
+            text={all.length === 0 ? t("ui.nothing.needs.your.decision.when.an") : t("ui.change.the.filter.to.see.the")}
+          >
+            {all.length > 0 && f !== "todas" ? (
+              <Button variant="primary" size={36} onClick={() => props.setFilter("todas")}>
+                {t("ui.view.all")}
+              </Button>
+            ) : null}
+          </EmptyState>
+        </>,
       );
     }
     const groups = groupNotifications(shown, props.group);
     return panelScroll(
-      <NotificationGroups
-        groups={groups}
-        groupBy={props.group}
-        selectedId={selected?.id ?? null}
-        onRowPress={onRowPress}
-      />,
+      <>
+        {summaryRow}
+        <NotificationGroups
+          groups={groups}
+          groupBy={props.group}
+          selectedId={selected?.id ?? null}
+          onRowPress={onRowPress}
+        />
+      </>,
     );
   };
 
@@ -181,13 +199,11 @@ export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps)
       mobileShell
       items={[
         { key: "todas", label: t("ui.all.3"), count: all.length, tone: "agent", panel: panel("todas") },
-        { key: "naolidas", label: t("ui.unread"), count: props.unread, tone: "bad", panel: panel("naolidas") },
+        { key: "naolidas", label: t("ui.unread"), count: props.unread, tone: "agent", panel: panel("naolidas") },
         { key: "voce", label: t("ui.needs.you"), count: voceCount, tone: "you", panel: panel("voce") },
       ]}
     />
   );
-
-  const filtersLabel = props.group !== "data" ? t("ui.filters.active", { n: 1 }) : t("ui.filters.and.actions");
 
   return (
     <div
@@ -208,27 +224,20 @@ export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps)
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button
-          variant="neutral"
-          size={36}
-          className="mobile-touch min-h-11 flex-1 border-line-2"
-          icon="search"
-          onClick={() => setSheetOpen(true)}
-        >
-          {filtersLabel}
-        </Button>
-        <Button
-          variant="neutral"
-          size={36}
-          className="mobile-touch min-h-11 shrink-0"
-          icon="checkall"
-          disabled={props.unread === 0 || props.markPending}
-          onClick={() => props.onMarkRead({ all: true })}
-        >
-          {t("ui.mark.all.as.read")}
-        </Button>
-      </div>
+      <ListToolbar
+        view={
+          <ViewMenu<NotificationGroup>
+            label={t("ui.group.by")}
+            triggerLabel={t("ui.group.value", { value: groupLabel })}
+            value={props.group}
+            onChange={props.setGroup}
+            items={[
+              { k: "data", label: t("ui.date"), icon: "calendar" },
+              { k: "projeto", label: t("ui.project.3"), icon: "folder" },
+            ]}
+          />
+        }
+      />
 
       <div className="notif-mobile-tabs min-h-0 flex-1">
         {tier === "tablet" ? (
@@ -245,49 +254,6 @@ export function NotificationsMobileLayout(props: NotificationsMobileLayoutProps)
           filterTabs
         )}
       </div>
-
-      <Sheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        title={t("ui.filters.and.actions")}
-        subtitle={t("ui.notifications")}
-        icon={<DsIcon name="bell" size={20} />}
-        footer={
-          <Button
-            variant="primary"
-            size={36}
-            className="mobile-touch min-h-11 w-full"
-            onClick={() => setSheetOpen(false)}
-          >
-            {t("ui.done.5")}
-          </Button>
-        }
-      >
-        <div className="flex flex-col gap-4 px-4 py-2">
-          <SegGroup<NotificationGroup>
-            label={t("ui.group.by")}
-            value={props.group}
-            onChange={props.setGroup}
-            items={[
-              { k: "data", label: t("ui.date"), icon: <DsIcon name="calendar" size={16} /> },
-              { k: "projeto", label: t("ui.project.3"), icon: <DsIcon name="folder" size={16} /> },
-            ]}
-          />
-          <Button
-            variant="neutral"
-            size={36}
-            className="mobile-touch min-h-11 w-full"
-            icon="checkall"
-            disabled={props.unread === 0 || props.markPending}
-            onClick={() => {
-              props.onMarkRead({ all: true });
-              setSheetOpen(false);
-            }}
-          >
-            {t("ui.mark.all.as.read")}
-          </Button>
-        </div>
-      </Sheet>
     </div>
   );
 }

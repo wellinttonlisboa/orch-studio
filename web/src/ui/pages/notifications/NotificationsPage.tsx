@@ -9,12 +9,14 @@ import {
 import { notificationsQueryOptions } from "../../../infrastructure/query/options.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
 import { Count } from "../../../shared/ui/ds/count.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { NotificationRow } from "../../../shared/ui/ds/notification-row.tsx";
+import { ListSummaryRow } from "../../../shared/ui/ds/list-summary-row.tsx";
+import { ListToolbar } from "../../../shared/ui/ds/list-toolbar.tsx";
 import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
+import { ViewMenu } from "../../../shared/ui/ds/view-menu.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
@@ -98,6 +100,7 @@ export function NotificationsPage({
   const groups = groupNotifications(shown, group);
   const unread = data.unread;
   const voceCount = all.filter((n) => n.kind === "you").length;
+  const groupLabel = group === "projeto" ? t("ui.project.3") : t("ui.date");
 
   const openItem = (item: (typeof all)[number]) => {
     void mark.mutateAsync({ id: item.id }).then(() => {
@@ -120,40 +123,44 @@ export function NotificationsPage({
       />
 
       <div className="notif-page hidden lg:block" data-testid="notif-desktop">
-        <PageHead title={t("ui.notifications")} sub={t("ui.what.agents.need.from.you.and")}>
-          <Button
-            variant="neutral"
-            size={36}
-            icon="checkall"
-            disabled={unread === 0 || mark.isPending}
-            onClick={() => void mark.mutate({ all: true })}
-          >
-            {t("ui.mark.all.as.read")}
-          </Button>
-        </PageHead>
+        <PageHead title={t("ui.notifications")} sub={t("ui.what.agents.need.from.you.and")} />
 
-        <div className="notif-toolbar">
-          <SegGroup<NotificationFilter>
-            label={t("ui.show")}
-            value={filter}
-            onChange={setFilter}
-            items={[
-              { k: "todas", label: t("ui.all.3"), count: all.length },
-              { k: "naolidas", label: t("ui.unread"), count: unread },
-              { k: "voce", label: t("ui.needs.you"), count: voceCount, bar: STATUS_TONE.you.dot },
-            ]}
+        <ListToolbar
+          filters={
+            <SegGroup<NotificationFilter>
+              label={t("ui.show")}
+              value={filter}
+              onChange={setFilter}
+              items={[
+                { k: "todas", label: t("ui.all.3"), count: all.length, tone: "status" },
+                { k: "naolidas", label: t("ui.unread"), count: unread, tone: "status" },
+                { k: "voce", label: t("ui.needs.you"), count: voceCount, tone: "needs" },
+              ]}
+            />
+          }
+          view={
+            <ViewMenu<NotificationGroup>
+              label={t("ui.group.by")}
+              triggerLabel={t("ui.group.value", { value: groupLabel })}
+              value={group}
+              onChange={setGroup}
+              items={[
+                { k: "data", label: t("ui.date"), icon: "calendar" },
+                { k: "projeto", label: t("ui.project.3"), icon: "folder" },
+              ]}
+            />
+          }
+        />
+
+        {unread > 0 ? (
+          <ListSummaryRow
+            summary={t("ui.unread.summary", { n: unread })}
+            actionLabel={t("ui.mark.all.as.read")}
+            actionIcon="checkall"
+            busy={mark.isPending}
+            onAction={() => void mark.mutate({ all: true })}
           />
-          <span className="flex-1" />
-          <SegGroup<NotificationGroup>
-            label={t("ui.group.by")}
-            value={group}
-            onChange={setGroup}
-            items={[
-              { k: "data", label: t("ui.date"), icon: <DsIcon name="calendar" size={16} /> },
-              { k: "projeto", label: t("ui.project.3"), icon: <DsIcon name="folder" size={16} /> },
-            ]}
-          />
-        </div>
+        ) : null}
 
         {shown.length === 0 ? (
           <EmptyState
@@ -175,7 +182,7 @@ export function NotificationsPage({
                 <b className="text-[12.5px] font-semibold text-text-2">{label}</b>
                 <Count n={rows.length} />
               </div>
-              <div className="flex flex-col gap-0.5 overflow-hidden rounded-2xl border border-line bg-panel p-1.5">
+              <div className="flex flex-col gap-0.5 overflow-hidden rounded-[10px] border border-line bg-panel p-1.5">
                 {rows.map((n) => (
                   <NotificationRow
                     key={n.id}
