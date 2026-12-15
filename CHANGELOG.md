@@ -4,9 +4,17 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.31
+
+- Home: on phone, project cards use a single-column grid so per-project First steps and sprint labels stay readable; setup actions use 44px touch targets below 1024px (including tablet) via the shared `mobile-touch` class.
+
 ## 2.16.28
 
 - Card staging: two-column layout at desktop (validation left, 400px deploy sidebar); steps stack below 1101px. Deploy panel uses four-column metadata and one input row only from 1024px–1100px; below 1024, narrow layout (two-column metadata, full-width version, flag and pipeline paired). KPI pair row, status stripes, checklist criteria, inline guidance callout.
+
+## 2.16.23
+
+- Home: with at least one project, the main projects screen (KPIs, filters, list, side panel) always shows. First-run steps live inside each project card until that project has a card, instead of replacing the whole home. Adding a project stays on the list, scrolls to and highlights the new card, and shows a confirmation toast with the correct next step (the project board no longer opens automatically, including the former single-project shortcut).
 
 ## 2.16.21
 
