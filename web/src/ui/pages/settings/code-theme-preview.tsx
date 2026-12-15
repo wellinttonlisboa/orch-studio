@@ -5,7 +5,7 @@ export function CodeThemePreview({ theme, className }: { theme: CodeTheme; class
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-line bg-bg font-mono text-[12.5px] leading-5 text-text-2",
+        "overflow-hidden rounded-[10px] border border-line bg-bg font-mono text-[12.5px] leading-5 text-text-2",
         `code-theme-${theme}`,
         className,
       )}

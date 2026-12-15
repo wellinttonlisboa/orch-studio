@@ -336,5 +336,5 @@ export {
 export { PopoverRoot, PopoverTrigger, PopoverAnchor, PopoverClose, PopoverContent } from "./popover.tsx";
 export { SplitButton, SplitMenuFooter } from "./split-button.tsx";
 export { Toggle } from "./toggle.tsx";
-export { SettingsField } from "./settings-field.tsx";
+export { SettingsField, SettingsFieldGrid } from "./settings-field.tsx";
 export { SettingsRow } from "./settings-row.tsx";

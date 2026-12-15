@@ -41,9 +41,9 @@ export function SettingsSectionBody({
     return (
       <>
         <Skeleton className="h-7 w-44" />
-        <Skeleton className="h-[76px] rounded-[14px]" />
-        <Skeleton className="h-[76px] rounded-[14px]" />
-        <Skeleton className="h-[76px] rounded-[14px]" />
+        <Skeleton className="h-[76px] rounded-[10px]" />
+        <Skeleton className="h-[76px] rounded-[10px]" />
+        <Skeleton className="h-[76px] rounded-[10px]" />
       </>
     );
   }

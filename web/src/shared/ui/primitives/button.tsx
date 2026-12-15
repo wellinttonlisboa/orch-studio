@@ -8,7 +8,7 @@ export const destructiveButtonClassName =
   "border border-line-2 bg-panel-2 text-text-2 hover:border-[#3a4468] focus-visible:outline-bad [&_svg]:text-bad";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-medium transition-[filter,background-color,border-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted disabled:pointer-events-none disabled:opacity-[0.55]",
+  "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-medium transition-[filter,background-color,border-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted disabled:pointer-events-none disabled:border disabled:border-line disabled:bg-raised disabled:bg-none disabled:text-faint disabled:opacity-100 disabled:shadow-none disabled:[&_svg]:text-faint",
   {
     variants: {
       variant: {

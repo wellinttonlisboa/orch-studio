@@ -24,7 +24,7 @@ export function SettingsInterfaceSection() {
 
       <SettingsRow icon="code" title={t("ui.code.theme")} description={t("ui.code.colors.in.files.review.and")}>
         <select
-          className="color-scheme-dark h-9 w-[180px] rounded-[10px] border border-line-2 bg-panel px-3 text-[13px] text-text outline-none focus:border-[#4a5688]"
+          className="ds-field-dark h-9 w-[180px] rounded-[10px] border px-3 text-[13px] outline-none max-md:h-11"
           value={codeTheme}
           onChange={(e) => prefs.setCodeTheme(e.target.value as CodeTheme)}
           aria-label={t("ui.code.theme")}
