@@ -30,17 +30,18 @@ export function shellRailSpacerClassName(className?: string) {
 }
 
 /** What a count badge means: a status count (running terminals, updates) or decisions waiting for you. */
-export type CountBadgeTone = "status" | "needs";
+export type CountBadgeTone = "status" | "needs" | "error";
 
 /**
  * The one count badge of the rail and the top bar: a solid pill (at least 16px, 12px bold dark text) filled by
- * meaning, blue #93c5fd for status counts and amber #f5c46a for "needs you", with a thin ring in the rail colour.
+ * meaning, blue #93c5fd for status counts, amber #f5c46a for "needs you" and red #fca5a5 for errors, with a thin
+ * ring in the rail colour.
  */
 export function countBadgeClassName(tone: CountBadgeTone, className?: string) {
   return cn(
     "pointer-events-none absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1",
     "text-[12px] font-bold leading-4 tabular-nums text-[#070a16] shadow-[0_0_0_2px_var(--color-rail)]",
-    tone === "needs" ? "bg-[#f5c46a]" : "bg-[#93c5fd]",
+    tone === "error" ? "bg-[#fca5a5]" : tone === "needs" ? "bg-[#f5c46a]" : "bg-[#93c5fd]",
     className,
   );
 }
@@ -49,7 +50,7 @@ export function countBadgeClassName(tone: CountBadgeTone, className?: string) {
 export function countBadgeDotClassName(tone: CountBadgeTone, className?: string) {
   return cn(
     "pointer-events-none absolute right-1.5 top-1.5 size-2 rounded-full shadow-[0_0_0_2px_var(--color-rail)]",
-    tone === "needs" ? "bg-[#f5c46a]" : "bg-[#93c5fd]",
+    tone === "error" ? "bg-[#fca5a5]" : tone === "needs" ? "bg-[#f5c46a]" : "bg-[#93c5fd]",
     className,
   );
 }

@@ -132,10 +132,10 @@ describe("notifications domain", () => {
     expect(groupNotifications(payload.items, "data")[0]![0]).toBe("Hoje");
     expect(groupNotifications(payload.items, "projeto")[0]![0]).toBe("orch-demo");
   });
-  it("bell badge marks error actions as needing you", () => {
+  it("bell badge marks error actions in red", () => {
     const b = bellBadge(payload);
     expect(b.count).toBe(2);
-    expect(b.tone).toBe("needs");
+    expect(b.tone).toBe("error");
   });
 });
 
