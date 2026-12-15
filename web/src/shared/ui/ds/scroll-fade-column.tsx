@@ -37,7 +37,7 @@ export function ScrollFadeColumn({
   }, [scrollFade, children]);
 
   if (!scrollFade) {
-    return <div className={className}>{children}</div>;
+    return <div className={cn("overflow-y-auto", className)}>{children}</div>;
   }
 
   return (
