@@ -49,6 +49,8 @@ export {
   shellMainClassName,
   studioAppShellClassName,
   countBadgeClassName,
+  countPillClassName,
+  type CountBadgeTone,
   shellRailBtnClassName,
   countBadgeDotClassName,
   shellRailNavClassName,
@@ -298,6 +300,9 @@ export { Count } from "./count.tsx";
 export { ProgressBar } from "./progress-bar.tsx";
 export { KpiCard } from "./kpi-card.tsx";
 export { PageHead } from "./page-head.tsx";
+export { ListToolbar } from "./list-toolbar.tsx";
+export { ListSummaryRow } from "./list-summary-row.tsx";
+export { ViewMenu, type ViewMenuItem } from "./view-menu.tsx";
 export { Panel } from "./panel.tsx";
 export { DataTable, DataTableHead, DataTableRow } from "./data-table.tsx";
 export { LegendButton, type LegendItem } from "./legend-button.tsx";

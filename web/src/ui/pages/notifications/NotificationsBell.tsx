@@ -11,8 +11,7 @@ import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
 import { NotificationRow } from "../../../shared/ui/ds/notification-row.tsx";
 import { useStudio } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
-import { href, navigate } from "../../router/index.ts";
-import { useChromeStore } from "../../chrome-store.ts";
+import { href, navigate, router } from "../../router/index.ts";
 import { readInAppBellEnabled, subscribeInAppBell } from "../../../pwa/in-app-bell.ts";
 
 function openHref(item: NotificationItem): string {
@@ -25,8 +24,6 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
   const inAppBell = useSyncExternalStore(subscribeInAppBell, readInAppBellEnabled, () => true);
   const studio = useStudio();
   const qc = useQueryClient();
-  const routeOpen = useChromeStore((s) => s.notificationsOpen);
-  const setRouteOpen = useChromeStore((s) => s.setNotificationsOpen);
   const [open, setOpen] = useState(initialOpen);
   const box = useRef<HTMLDivElement>(null);
 
@@ -36,14 +33,10 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
     onSuccess: (data) => qc.setQueryData(queryKeys.notifications, data),
   });
 
-  useEffect(() => {
-    if (routeOpen) setOpen(true);
-  }, [routeOpen]);
+  const close = () => setOpen(false);
 
-  const close = () => {
-    setOpen(false);
-    setRouteOpen(false);
-  };
+  // The popover is a transient layer over the current page: any navigation closes it.
+  useEffect(() => router.subscribe("onResolved", () => setOpen(false)), []);
 
   useEffect(() => {
     const win = window as Window & { __orchG?: boolean };

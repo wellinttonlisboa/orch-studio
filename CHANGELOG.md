@@ -4,6 +4,14 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.15.16
+
+- Notifications follow the new list-page standard: the title and description, then one toolbar row with the All / Unread / Needs you filter (filled count badges, outline only at zero) on the left and a "Group: Date" menu on the right.
+- "Mark all as read" moved next to the list: a slim summary row above the first item ("3 unread · Mark all as read"). It only shows when something is unread, and nothing is greyed out. On a phone the action is 44px high and the old "Filters and actions" sheet is gone.
+- The bell popover closes when you click "View all" or whenever the route changes; opening the Notifications page no longer opens the popover over it.
+- The shared empty state is a compact strip with a solid border and a 10px radius instead of a large dashed box (the full-pane centered option is kept).
+- New shared list-page parts: page actions right-aligned in the page head, the list toolbar, the list summary row, the view menu, and count badges that fill by meaning (blue, amber, red, green; outline only at zero).
+
 ## 2.15.15
 
 - Settings > Notifications on the computer lists the paired devices with their push status ("Push on" or "Push off"), a summary of how many receive alerts, and an "Open Devices" button that goes to Settings > Devices. With no paired device it shows a compact empty state with a way to pair.

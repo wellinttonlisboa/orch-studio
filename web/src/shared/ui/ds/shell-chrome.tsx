@@ -29,19 +29,53 @@ export function shellRailSpacerClassName(className?: string) {
   return cn("mt-auto", className);
 }
 
-/** What a count badge means: a status count (running terminals, updates) or decisions waiting for you. */
-export type CountBadgeTone = "status" | "needs" | "error";
+/**
+ * What a count badge means: a status count or total (blue), decisions waiting for you (amber), an error (red) or
+ * something finished (green).
+ */
+export type CountBadgeTone = "status" | "needs" | "error" | "done";
+
+const COUNT_BADGE_FILL: Record<CountBadgeTone, string> = {
+  status: "bg-[#93c5fd]",
+  needs: "bg-[#f5c46a]",
+  error: "bg-[#fca5a5]",
+  done: "bg-[#86efac]",
+};
+
+const COUNT_BADGE_BORDER: Record<CountBadgeTone, string> = {
+  status: "border-[#93c5fd]",
+  needs: "border-[#f5c46a]",
+  error: "border-[#fca5a5]",
+  done: "border-[#86efac]",
+};
 
 /**
  * The one count badge of the rail and the top bar: a solid pill (at least 16px, 12px bold dark text) filled by
- * meaning, blue #93c5fd for status counts, amber #f5c46a for "needs you" and red #fca5a5 for errors, with a thin
- * ring in the rail colour.
+ * meaning, blue #93c5fd for status counts, amber #f5c46a for "needs you", red #fca5a5 for errors and green #86efac
+ * for done, with a thin ring in the rail colour.
  */
 export function countBadgeClassName(tone: CountBadgeTone, className?: string) {
   return cn(
     "pointer-events-none absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1",
     "text-[12px] font-bold leading-4 tabular-nums text-[#070a16] shadow-[0_0_0_2px_var(--color-rail)]",
-    tone === "error" ? "bg-[#fca5a5]" : tone === "needs" ? "bg-[#f5c46a]" : "bg-[#93c5fd]",
+    COUNT_BADGE_FILL[tone],
+    className,
+  );
+}
+
+/**
+ * The same badge inline, inside a segment or next to a heading: 18px high, 6px radius, filled by meaning with
+ * dark text (#070a16). A count of zero is outline only (no fill, a neutral border and label colour), so an empty
+ * bucket never competes with a bucket that has something in it.
+ */
+export function countPillClassName(tone: CountBadgeTone, n: number | string, className?: string) {
+  const zero = Number(n) === 0;
+  return cn(
+    "inline-grid h-[18px] min-w-5 shrink-0 place-items-center rounded-md border px-1.5",
+    "text-[12px] font-bold leading-[18px] tabular-nums",
+    zero
+      ? "border-line-2 bg-transparent text-text-2"
+      : ["text-[#070a16]", COUNT_BADGE_FILL[tone], COUNT_BADGE_BORDER[tone]],
     className,
   );
 }
@@ -50,7 +84,7 @@ export function countBadgeClassName(tone: CountBadgeTone, className?: string) {
 export function countBadgeDotClassName(tone: CountBadgeTone, className?: string) {
   return cn(
     "pointer-events-none absolute right-1.5 top-1.5 size-2 rounded-full shadow-[0_0_0_2px_var(--color-rail)]",
-    tone === "error" ? "bg-[#fca5a5]" : tone === "needs" ? "bg-[#f5c46a]" : "bg-[#93c5fd]",
+    COUNT_BADGE_FILL[tone],
     className,
   );
 }

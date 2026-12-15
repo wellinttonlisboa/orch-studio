@@ -2,6 +2,10 @@ import type { ReactNode } from "react";
 import { DsIcon, type DsIconName } from "../icons/index.ts";
 import { cn } from "../../lib/cn.ts";
 
+/**
+ * The empty state of a list or a section: a compact strip with a solid border and a 10px radius, a 40px icon tile,
+ * the title and one line of text, and the action (if any) at the right end. It never grows into a big dashed box.
+ */
 export function EmptyState({
   icon,
   title,
@@ -43,16 +47,18 @@ export function EmptyState({
   const state = (
     <div
       className={cn(
-        "flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-line-2 bg-panel px-6 py-10 text-center",
+        "flex flex-wrap items-center gap-3 rounded-[10px] border border-line bg-panel px-5 py-4",
         className,
       )}
     >
-      <span className="grid size-12 place-items-center rounded-[14px] border border-line-2 bg-raised text-muted">
-        <DsIcon name={icon} size={24} />
+      <span className="grid size-10 shrink-0 place-items-center rounded-[10px] border border-line-2 bg-raised text-muted">
+        <DsIcon name={icon} size={20} />
       </span>
-      <div className="text-base font-semibold text-text">{title}</div>
-      <div className="max-w-[460px] text-[13.5px] text-muted">{text}</div>
-      {children && <div className="mt-1.5 flex flex-wrap justify-center gap-2">{children}</div>}
+      <div className="min-w-0 flex-[1_1_240px]">
+        <div className="text-[15px] font-semibold text-text">{title}</div>
+        <div className="text-[13px] leading-[19px] text-muted">{text}</div>
+      </div>
+      {children && <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
   if (!fill) return state;

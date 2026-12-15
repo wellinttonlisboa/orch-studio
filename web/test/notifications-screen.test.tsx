@@ -19,6 +19,7 @@ import { StudioProvider } from "../src/ui/context.tsx";
 import { NotificationsPage } from "../src/ui/pages/notifications/NotificationsPage.tsx";
 import { NotificationsBell } from "../src/ui/pages/notifications/NotificationsBell.tsx";
 import { setLang } from "../src/ui/i18n/index.ts";
+import { href, navigate } from "../src/ui/router/index.ts";
 
 const payload = notificationsSchema.parse({
   items: [
@@ -178,6 +179,64 @@ describe("NotificationsPage", () => {
     });
   });
 
+  it("shows the unread summary row with the bulk action above the list, and no header action", async () => {
+    render(wrap(<NotificationsPage />));
+    const desktop = await waitFor(() => screen.getByTestId("notif-desktop"));
+    await waitFor(() => expect(within(desktop).getByText("2 não lidas")).toBeTruthy());
+    const markAll = within(desktop).getByRole("button", { name: "Marcar todas como lidas" });
+    expect(markAll).not.toBeDisabled();
+    expect(within(desktop).getAllByRole("button", { name: "Marcar todas como lidas" })).toHaveLength(1);
+    expect(markAll.closest("[data-list-summary]")).toBeTruthy();
+    expect(desktop.querySelector("h2")!.parentElement!.parentElement!.querySelector("button")).toBeNull();
+  });
+
+  it("marking all as read hides the summary row", async () => {
+    render(wrap(<NotificationsPage />));
+    const desktop = await waitFor(() => screen.getByTestId("notif-desktop"));
+    fireEvent.click(await within(desktop).findByRole("button", { name: "Marcar todas como lidas" }));
+    await waitFor(() => expect(within(desktop).queryByRole("button", { name: "Marcar todas como lidas" })).toBeNull());
+    expect(desktop.querySelector("[data-list-summary]")).toBeNull();
+  });
+
+  it("filters sit in the toolbar with a Group menu at the right and filled count badges", async () => {
+    render(wrap(<NotificationsPage />));
+    const desktop = await waitFor(() => screen.getByTestId("notif-desktop"));
+    const bar = await waitFor(() => {
+      const el = desktop.querySelector("[data-list-toolbar]");
+      expect(el).toBeTruthy();
+      return el as HTMLElement;
+    });
+    expect(within(bar).getByRole("radio", { name: "Precisa de você" })).toBeTruthy();
+    expect(within(bar).getByRole("button", { name: "Agrupar: Data" })).toBeTruthy();
+    expect(within(bar).getByText("1").className).toContain("bg-[#f5c46a]");
+  });
+
+  it("empty state is a compact strip and shows no summary row", async () => {
+    server.use(
+      http.get("/api/notifications", () =>
+        HttpResponse.json({ items: [], total: 0, unread: 0, actionUnread: 0 } satisfies NotificationsResponse),
+      ),
+    );
+    render(wrap(<NotificationsPage />));
+    const desktop = await waitFor(() => screen.getByTestId("notif-desktop"));
+    await waitFor(() => expect(within(desktop).getByText("Tudo em dia")).toBeTruthy());
+    expect(desktop.querySelector("[data-list-summary]")).toBeNull();
+    expect(desktop.querySelector(".border-dashed")).toBeNull();
+  });
+
+  it("mobile layout has the group menu and a 44px summary action, with no disabled buttons", async () => {
+    render(wrap(<NotificationsPage />));
+    const mobile = await waitFor(() => screen.getByTestId("notif-mobile"));
+    expect(within(mobile).getByRole("button", { name: "Agrupar: Data" })).toBeTruthy();
+    const actions = within(mobile).getAllByRole("button", { name: "Marcar todas como lidas" });
+    expect(actions.length).toBeGreaterThan(0);
+    for (const a of actions) {
+      expect(a).not.toBeDisabled();
+      expect(a.className).toContain("mobile-touch");
+    }
+    expect(mobile.querySelectorAll("button:disabled")).toHaveLength(0);
+  });
+
   it("empty state", async () => {
     server.use(
       http.get("/api/notifications", () =>
@@ -195,6 +254,24 @@ describe("NotificationsBell", () => {
     await waitFor(() => expect(screen.getByLabelText(/Notificações/)).toBeTruthy());
     fireEvent.click(screen.getByLabelText(/Notificações/));
     await waitFor(() => expect(screen.getByText("Pagamento por Pix")).toBeTruthy());
+  });
+
+  it("View all opens the Notifications page and closes the popover", async () => {
+    render(wrap(<NotificationsBell />));
+    await waitFor(() => expect(screen.getByLabelText(/Notificações/)).toBeTruthy());
+    fireEvent.click(screen.getByLabelText(/Notificações/));
+    fireEvent.click(await screen.findByRole("button", { name: "Ver todas" }));
+    await waitFor(() => expect(window.location.pathname).toBe(href.notifications()));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Notificações" })).toBeNull());
+  });
+
+  it("closes the popover when the route changes while it is open", async () => {
+    render(wrap(<NotificationsBell />));
+    await waitFor(() => expect(screen.getByLabelText(/Notificações/)).toBeTruthy());
+    fireEvent.click(screen.getByLabelText(/Notificações/));
+    await screen.findByRole("dialog", { name: "Notificações" });
+    navigate(href.projects());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Notificações" })).toBeNull());
   });
 
   it("empty popover when all read", async () => {
