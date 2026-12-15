@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.16.26"
+    "version": "2.16.30"
   },
   "paths": {
     "/api/session": {

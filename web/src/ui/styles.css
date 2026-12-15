@@ -1990,20 +1990,24 @@ html[data-theme="light"] .color-scheme-dark {
   overflow: hidden;
 }
 
-.sessions-filter-field button[aria-haspopup="dialog"] {
+.sessions-filter-field[data-filter-field] button[aria-haspopup="dialog"] {
   height: calc(100% - 4px);
   min-height: 2rem;
 }
 
 @media (max-width: 1023px) {
-  .sessions-filter-field button[aria-haspopup="dialog"] {
+  .sessions-filter-field[data-filter-field] {
     min-height: 44px;
+  }
+
+  .sessions-filter-field[data-filter-field] button[aria-haspopup="dialog"] {
+    min-height: 38px;
     height: auto;
     padding-inline: 12px;
   }
 
-  .sessions-filter-field input {
-    min-height: 44px;
+  .sessions-filter-field[data-filter-field] input {
+    min-height: 38px;
   }
 }
 

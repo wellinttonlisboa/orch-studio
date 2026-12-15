@@ -5,6 +5,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 
 
 
+## 2.16.30
+
+- Sessions (Files): merge toolbar (#127) with Option A; keep passed control heights and single Open in editor in the file toolbar. Shipped web bundle rebuilt.
+
 ## 2.16.26
 
 - Sessions (Files): Option A review follow-up — 36px desktop control heights for the file filter, Cite in chat and Open in editor; 44px touch targets on the tablet range (768–1023px) for Chat/Code tabs, Send, file filter and Filters. Diff view shows a single Open in editor in the file toolbar only. Merged main (card steps list+detail, New card dialog, Nova 2 strip). Shipped web bundle rebuilt.
@@ -19,6 +23,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 - Sessions explorer: status chips (M, A), folder change dots, footer legend, 36px rows on desktop and 44px on touch.
 - Sessions: unanalyzed projects show the amber Needs you banner with Analyze in the composer (field and Send disabled), matching the New card dialog; how-it-works steps use titled cards and shorter copy in en, pt-BR and es.
 - Sessions on phone and tablet: full-width session picker, Code tab with tablet two-column explorer plus diff; shipped web bundle rebuilt.
+
+## 2.16.21
+
+- Projects home and project Cards toolbar: fix native button chrome on filter controls (Filters, token remove, popover Clear and type options), keep Filters muted with a count badge instead of painting the whole control violet, make the group menu 36px on desktop (44px touch targets stay on phone), keep one toolbar row on desktop with horizontal scroll when chips overflow, and remove the separate Clear filters button — the Filters popover Clear now resets search, type, owners and status like before. The Filters popover portals to the document so toolbar scrolling cannot clip it (anchored below the control using measured height); inside sheets it stays in the overlay so Type and Clear work; toolbar items keep their size and scroll instead of shrinking.
 
 ## 2.16.17
 
