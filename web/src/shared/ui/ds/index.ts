@@ -30,6 +30,7 @@ export {
 export { monoLogClassName, statusDotClassName, toolbarDividerClassName } from "./indicator.tsx";
 export {
   cardSplitClassName,
+  cardStagingSplitClassName,
   cardSplitNarrowClassName,
   cardSplitWideClassName,
   cardListDetailClassName,

@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.28
+
+- Card staging: two-column layout at desktop (validation left, 400px deploy sidebar); steps stack below 1101px. Deploy panel uses four-column metadata and one input row only from 1024px–1100px; below 1024, narrow layout (two-column metadata, full-width version, flag and pipeline paired). KPI pair row, status stripes, checklist criteria, inline guidance callout.
+
 ## 2.16.21
 
 - Projects home and project Cards toolbar: fix native button chrome on filter controls (Filters, token remove, popover Clear and type options), keep Filters muted with a count badge instead of painting the whole control violet, make the group menu 36px on desktop (44px touch targets stay on phone), keep one toolbar row on desktop with horizontal scroll when chips overflow, and remove the separate Clear filters button — the Filters popover Clear now resets search, type, owners and status like before. The Filters popover portals to the document so toolbar scrolling cannot clip it (anchored below the control using measured height); inside sheets it stays in the overlay so Type and Clear work; toolbar items keep their size and scroll instead of shrinking.
