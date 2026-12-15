@@ -18,6 +18,7 @@ import {
   SessionChatPaneHead,
   SessionMeta,
   SessionSwitcher,
+  sessionsFilterBoxClass,
 } from "./sessions-parts.tsx";
 import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
@@ -102,7 +103,7 @@ function MobileCodePanel({
         </div>
       )}
       <FilterField
-        className="!flex-none h-9 w-full max-w-none max-md:h-11"
+        className={cn("sessions-filter-field !flex-none w-full max-w-none", sessionsFilterBoxClass)}
         value={filter}
         onValue={setFilter}
         placeholder={t("ui.search.or.filter")}
@@ -250,7 +251,7 @@ export function SessionsMobileLayout({
         onChange={(key) => setTab(key as "chat" | "code")}
         stretch
         mobileShell
-        className="[&_button]:max-md:h-11"
+        className="sessions-swipe-tabs max-lg:[&_[role=tablist]]:!h-11 max-lg:[&_[role=tab]]:!min-h-11 max-lg:[&_[role=tab]]:!h-11"
         items={[
           {
             key: "chat",

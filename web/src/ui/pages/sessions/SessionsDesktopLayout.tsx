@@ -8,7 +8,14 @@ import { GitPanel, GitViewer } from "../../components/git.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { t } from "../../i18n/index.ts";
 import type { FileTree } from "../../../domain/project.ts";
-import { CodeArea, HowItWorks, ProjectFiles, SessionChatPaneHead, SessionsHeader } from "./sessions-parts.tsx";
+import {
+  CodeArea,
+  HowItWorks,
+  ProjectFiles,
+  SessionChatPaneHead,
+  SessionsHeader,
+  sessionsSegGroupClass,
+} from "./sessions-parts.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { cn } from "../../../shared/lib/cn.ts";
 
@@ -85,7 +92,7 @@ export function SessionsDesktopLayout({
     >
       <SegGroup
         tabRole
-        className="flex w-full shrink-0 [&_button]:h-9 [&_button]:flex-1 max-md:[&_button]:min-h-11"
+        className={cn("flex w-full shrink-0 [&_button]:flex-1", sessionsSegGroupClass)}
         label={t("ui.files.and.git")}
         value={side}
         onChange={setSide}

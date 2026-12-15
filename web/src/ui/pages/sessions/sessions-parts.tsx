@@ -27,6 +27,13 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { cn } from "../../../shared/lib/cn.ts";
 import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 
+/** Sessions-only: 36px from 1024px up; 44px touch targets from 768–1023 (and phone). */
+export const sessionsFilterBoxClass = "!h-9 min-h-9 max-lg:!h-11 max-lg:min-h-11 [&_input]:!h-full [&_input]:!min-h-0";
+export const sessionsSegGroupClass = "[&_button]:!h-8 max-lg:!h-11 max-lg:min-h-11 max-lg:[&_button]:!min-h-[38px]";
+export function sessionsToolbarAction(variant: "default" | "ghost" = "default") {
+  return cn(actionButtonClassName({ variant, size: "md" }), "h-9 min-h-9 shrink-0 max-lg:mobile-touch max-lg:min-h-11");
+}
+
 export const NEW = "new";
 
 export function SessionStatusDot({ state }: { state: string }) {
@@ -301,7 +308,7 @@ export function ProjectFiles({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <SearchInput
-        className="h-9 shrink-0 max-md:h-11"
+        className={cn(sessionsFilterBoxClass, "shrink-0")}
         value={filter}
         onChange={setFilter}
         placeholder={t("ui.filter.files.2")}
@@ -416,6 +423,7 @@ export function CodeArea({
         {change ? (
           <SegGroup
             tabRole
+            className={sessionsSegGroupClass}
             label={t("ui.how.to.show")}
             value={mode}
             onChange={setMode}
@@ -427,12 +435,13 @@ export function CodeArea({
         ) : (
           <span className="text-xs text-muted">{t("ui.no.changes")}</span>
         )}
-        <button className={actionButtonClassName({ size: "sm" })} onClick={() => cite({ path: active })}>
+        <button type="button" className={sessionsToolbarAction()} onClick={() => cite({ path: active })}>
           @ {t("ui.cite.in.chat")}
         </button>
         {!readOnly && (
           <button
-            className={actionButtonClassName({ variant: "ghost", size: "sm" })}
+            type="button"
+            className={sessionsToolbarAction("ghost")}
             onClick={() => studio.openInEditor(pid, active)}
           >
             <DsIcon name="code" size={16} />
@@ -442,7 +451,15 @@ export function CodeArea({
       </div>
       {showDiff ? (
         <div className="min-h-0 flex-1 overflow-auto p-3">
-          <FileDiff key={change!.path} pid={pid} file={change!} theme={codeTheme} findings={[]} plan={false} />
+          <FileDiff
+            key={change!.path}
+            pid={pid}
+            file={change!}
+            theme={codeTheme}
+            findings={[]}
+            plan={false}
+            showOpenInEditor={false}
+          />
         </div>
       ) : !file ? (
         <div className="p-4 text-[13px] text-muted">{t("ui.loading")}</div>

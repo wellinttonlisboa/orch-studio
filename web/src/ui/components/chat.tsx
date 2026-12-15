@@ -289,7 +289,7 @@ export function ChatPanel({
                     type="button"
                     variant="you"
                     icon="sparkle"
-                    className="mobile-touch min-h-11 lg:min-h-9"
+                    className="h-9 min-h-9 max-lg:mobile-touch max-lg:min-h-11"
                     onClick={() =>
                       void studio.api
                         .analyzeProject(pid)
@@ -360,7 +360,7 @@ export function ChatPanel({
                   type="submit"
                   className={actionButtonClassName(
                     { variant: "primary", size: docked ? "md" : "sm" },
-                    cn("ml-auto", docked && "h-9 min-h-9 max-md:mobile-touch max-md:min-h-11"),
+                    cn("ml-auto", docked && "h-9 min-h-9 max-lg:mobile-touch max-lg:min-h-11"),
                   )}
                   disabled={!text.trim() || busy || !!blocked}
                 >

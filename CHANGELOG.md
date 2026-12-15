@@ -4,6 +4,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+
+## 2.16.26
+
+- Sessions (Files): Option A review follow-up — 36px desktop control heights for the file filter, Cite in chat and Open in editor; 44px touch targets on the tablet range (768–1023px) for Chat/Code tabs, Send, file filter and Filters. Diff view shows a single Open in editor in the file toolbar only. Merged main (card steps list+detail, New card dialog, Nova 2 strip). Shipped web bundle rebuilt.
+
 ## 2.16.15
 
 - Sessions (Files): dock the chat panel flush in its column (no floating card), keep a 720px reading column for the welcome state, messages and composer, and preserve composer text when opening files. Tablet Code stays two columns with a file open; header actions use outline styling and 36/44px control heights.
@@ -14,6 +19,14 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 - Sessions explorer: status chips (M, A), folder change dots, footer legend, 36px rows on desktop and 44px on touch.
 - Sessions: unanalyzed projects show the amber Needs you banner with Analyze in the composer (field and Send disabled), matching the New card dialog; how-it-works steps use titled cards and shorter copy in en, pt-BR and es.
 - Sessions on phone and tablet: full-width session picker, Code tab with tablet two-column explorer plus diff; shipped web bundle rebuilt.
+
+## 2.16.17
+
+- Card steps (Prompts, Implementation): list + detail layout with a fixed list column (320px from 1440px, 280px from 1024px) and full-width detail; phone stacks list above detail. Prompt documents use a single panel with in-header metadata and continuous prose (up to 760px). Implementation run history uses a columnar activity table. CardJourney (Nova 2 strip) unchanged.
+
+## 2.16.12
+
+- New card dialog: 640px desktop width via Dialog `size`, Origin and Type segmented rows with container-query stacking, two-column Sprint/Severity for bugs, unified disabled field styling, footer hint and button layout, sheet spacing and blocked-banner "Needs you" label, and bottom scroll fade.
 
 ## 2.16.11
 
