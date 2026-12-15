@@ -323,7 +323,15 @@ export { DataTable, DataTableHead, DataTableRow } from "./data-table.tsx";
 export { LegendButton, type LegendItem } from "./legend-button.tsx";
 export { STATUS_TONE, type StatusTone } from "./tones.ts";
 export { Banner, type BannerProps, type BannerTone } from "./banner.tsx";
-export { Dialog, DialogField } from "./dialog.tsx";
+export {
+  Dialog,
+  DialogAttachedField,
+  DialogField,
+  DialogFooter,
+  DialogFooterActions,
+  DialogFooterHint,
+  dialogFooterShellClassName,
+} from "./dialog.tsx";
 export {
   MenuRoot,
   MenuTrigger,

@@ -6,7 +6,7 @@ import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { clearDevicePaired, TokenStore } from "../../../infrastructure/http.ts";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { SettingsRow } from "../../../shared/ui/ds/settings-row.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
@@ -91,8 +91,8 @@ function DevicesConfirm({
   const action =
     kind.kind === "sign_out" ? t("ui.devices.sign_out.confirm.action") : t("ui.devices.revoke.confirm.action");
   const footer = (
-    <>
-      <Button type="button" variant="neutral" size={36} className="flex-1 md:flex-none" onClick={onClose}>
+    <DialogFooter>
+      <Button type="button" variant="neutral" size={36} onClick={onClose}>
         {t("ui.cancel")}
       </Button>
       <Button
@@ -100,13 +100,12 @@ function DevicesConfirm({
         variant="destructive"
         size={36}
         icon={kind.kind === "sign_out" ? "logout" : "trash"}
-        className="flex-1 md:flex-none"
         disabled={pending}
         onClick={onConfirm}
       >
         {action}
       </Button>
-    </>
+    </DialogFooter>
   );
 
   if (useSheet) {

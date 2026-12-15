@@ -19,7 +19,7 @@ import {
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogField, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { useViewportTier } from "../../shell/viewport.ts";
 import { FilterField, type FilterSection } from "../../../shared/ui/ds/filter-field.tsx";
@@ -202,48 +202,30 @@ export function NewCardDialog({
     <Button
       type="button"
       variant="primary"
+      size={36}
       icon="sparkle"
       data-testid="new-card-submit"
       disabled={frozen || tooBig}
-      className={mobileShell ? "mobile-touch min-h-11 flex-1" : undefined}
       onClick={() => createMutation.mutate()}
     >
       {createMutation.isPending ? t("ui.creating") : start ? t("ui.create.and.start") : t("ui.create.card")}
     </Button>
   );
 
-  const cancelButton = (
-    <Button
-      type="button"
-      variant="neutral"
-      onClick={onClose}
-      disabled={createMutation.isPending}
-      className={mobileShell ? "mobile-touch min-h-11 flex-1" : undefined}
+  const footer = (
+    <DialogFooter
+      hint={
+        <span className="inline-flex items-center justify-center gap-1.5 md:justify-start">
+          <DsIcon name="play" size={16} />
+          {footerHint}
+        </span>
+      }
     >
-      {t("ui.cancel")}
-    </Button>
-  );
-
-  const footer = mobileShell ? (
-    <div className="flex w-full flex-col gap-2">
-      <span className="inline-flex items-center justify-center gap-1.5 text-center text-xs text-faint">
-        <DsIcon name="play" size={16} />
-        {footerHint}
-      </span>
-      <div className="flex w-full gap-2">
-        {cancelButton}
-        {submitButton}
-      </div>
-    </div>
-  ) : (
-    <>
-      <span className="mr-auto inline-flex items-center gap-1.5 text-xs text-faint">
-        <DsIcon name="play" size={16} />
-        {footerHint}
-      </span>
-      {cancelButton}
+      <Button type="button" variant="neutral" size={36} onClick={onClose} disabled={createMutation.isPending}>
+        {t("ui.cancel")}
+      </Button>
       {submitButton}
-    </>
+    </DialogFooter>
   );
 
   const body = (

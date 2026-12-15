@@ -20,6 +20,7 @@ import { Button } from "../../../shared/ui/ds/button.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { TypeChip, type CardType } from "../../../shared/ui/ds/type-chip.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { DialogFooterActions } from "../../../shared/ui/ds/dialog.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { Markdown, QuestionCard } from "../../components/common.tsx";
 import { useStudio } from "../../context.tsx";
@@ -224,7 +225,7 @@ function buildFooter(opts: {
   } = opts;
   if (!item) return null;
 
-  const row = (nodes: ReactNode) => <div className="flex w-full flex-1 gap-2 [&>button]:flex-1">{nodes}</div>;
+  const row = (nodes: ReactNode) => <DialogFooterActions className="w-full">{nodes}</DialogFooterActions>;
 
   if (!item.card) {
     return row(

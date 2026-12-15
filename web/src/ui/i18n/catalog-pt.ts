@@ -958,6 +958,7 @@ export const catalogPt = {
   "ui.focus.optional": "Foco (opcional)",
   "ui.folder": "Pasta",
   "ui.folder.2": "Pasta",
+  "ui.folder.above": "Pasta acima",
   "ui.folder.not.found": "pasta não encontrada",
   "ui.folder.not.found.2": "Pasta não encontrada",
   "ui.folder.path": "Caminho da pasta",

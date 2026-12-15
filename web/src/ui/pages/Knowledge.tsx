@@ -6,14 +6,13 @@ import { useEffect, useState } from "react";
 import type { Project } from "../../domain/project.ts";
 import type { KnowledgeKind } from "../../domain/knowledge.ts";
 import { Field } from "../components/common.tsx";
-import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { EmptyState } from "../../shared/ui/ds/empty-state.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
 import { refineWizardBarClassName, refineWizardBarFillClassName } from "../../shared/ui/ds/refine-flow.tsx";
 import { refLabelClassName } from "../../shared/ui/ds/block-rail.tsx";
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
-import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { href, Link, navigate } from "../router/index.ts";
 import { KnowledgeDesktopLayout } from "./knowledge/KnowledgeDesktopLayout.tsx";
@@ -172,18 +171,14 @@ function SimpleEntryDialog({
       icon={<DsIcon name="book" />}
       onClose={onClose}
       footer={
-        <>
-          <button className={actionButtonClassName()} onClick={onClose}>
+        <DialogFooter>
+          <Button type="button" variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
-          </button>
-          <button
-            className={actionButtonClassName({ variant: "primary" })}
-            disabled={!ready || busy === "knowledge:add"}
-            onClick={save}
-          >
+          </Button>
+          <Button type="button" variant="primary" size={36} disabled={!ready || busy === "knowledge:add"} onClick={save}>
             {t("ui.create")}
-          </button>
-        </>
+          </Button>
+        </DialogFooter>
       }
     >
       <div className="flex flex-col gap-2.5" style={{ gap: 14 }}>
@@ -293,29 +288,33 @@ function AdrInterview({
       icon={<DsIcon name="scale" />}
       onClose={onClose}
       footer={
-        <>
-          <button className={actionButtonClassName()} disabled={step === 0} onClick={() => setStep(step - 1)}>
+        <DialogFooter>
+          <Button type="button" variant="neutral" size={36} disabled={step === 0} onClick={() => setStep(step - 1)}>
             {t("ui.back")}
-          </button>
+          </Button>
           {last ? (
-            <button
-              className={actionButtonClassName({ variant: "primary" })}
+            <Button
+              type="button"
+              variant="primary"
+              size={36}
+              icon="check"
               disabled={!ready || busy === "knowledge:add"}
               onClick={save}
             >
-              <DsIcon name="check" size={16} />
               {t("ui.create.adr")}
-            </button>
+            </Button>
           ) : (
-            <button
-              className={actionButtonClassName({ variant: "primary" })}
+            <Button
+              type="button"
+              variant="primary"
+              size={36}
               disabled={!!q?.required && !answers[q.key].trim()}
               onClick={() => setStep(step + 1)}
             >
               {t("ui.next")}
-            </button>
+            </Button>
           )}
-        </>
+        </DialogFooter>
       }
     >
       <div className="flex flex-col gap-3.5">
@@ -401,19 +400,14 @@ function GenerateDialog({ pid, onClose }: { pid: string; onClose: () => void }) 
       icon={<DsIcon name="sparkle" />}
       onClose={onClose}
       footer={
-        <>
-          <button className={actionButtonClassName()} onClick={onClose}>
+        <DialogFooter>
+          <Button type="button" variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
-          </button>
-          <button
-            className={actionButtonClassName({ variant: "primary" })}
-            disabled={busy === "knowledge:generate"}
-            onClick={start}
-          >
-            <DsIcon name="play" size={16} />
+          </Button>
+          <Button type="button" variant="primary" size={36} icon="play" disabled={busy === "knowledge:generate"} onClick={start}>
             {t("ui.start")}
-          </button>
-        </>
+          </Button>
+        </DialogFooter>
       }
     >
       <div className="flex flex-col gap-2.5" style={{ gap: 12 }}>

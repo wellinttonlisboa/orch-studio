@@ -9,8 +9,8 @@ import { Button } from "../../shared/ui/ds/button.tsx";
 import { IconButton } from "../../shared/ui/ds/icon-button.tsx";
 import { StatusBadge } from "../../shared/ui/ds/status-badge.tsx";
 import type { StatusTone } from "../../shared/ui/ds/tones.ts";
+import { DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import {
-  updateFooterActionsClassName,
   updateMetaLabelClassName,
   updateMetaListClassName,
   updateMetaRowClassName,
@@ -198,13 +198,14 @@ export function UpdateAboutActions({ about, onInstall }: { about: UpdateAbout; o
   const { view, checking, target } = about;
   const update = view === "available" || view === "changes";
   return (
-    <div className={updateFooterActionsClassName()}>
-      <Button variant="neutral" icon="refresh" disabled={checking} onClick={() => void about.again()}>
+    <DialogFooter>
+      <Button variant="neutral" size={36} icon="refresh" disabled={checking} onClick={() => void about.again()}>
         {checking ? t("overlay.update.checking") : view === "error" ? t("ui.try.again") : t("overlay.update.checkNow")}
       </Button>
       {update && (
         <Button
           variant="primary"
+          size={36}
           icon="update"
           onClick={() => {
             onInstall?.();
@@ -214,6 +215,6 @@ export function UpdateAboutActions({ about, onInstall }: { about: UpdateAbout; o
           {target ? t("overlay.update.upgradeTo", { v: target }) : t("overlay.update.upgradeNow")}
         </Button>
       )}
-    </div>
+    </DialogFooter>
   );
 }

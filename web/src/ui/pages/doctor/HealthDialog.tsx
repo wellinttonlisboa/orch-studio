@@ -3,7 +3,7 @@ import { healthTone } from "../../../domain/health.ts";
 import type { Health } from "../../../domain/health.ts";
 import type { Project } from "../../../domain/project.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { STATUS_TONE } from "../../../shared/ui/ds/tones.ts";
@@ -22,8 +22,6 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
   const head = doctorHeadline(health);
   const chipTone = tone === "ok" ? "ok" : tone === "warn" ? "you" : tone === "unknown" ? "you" : "bad";
   const t = STATUS_TONE[chipTone];
-  const actionClass = mobile ? "mobile-touch min-h-11 w-full sm:w-auto flex-1" : undefined;
-
   const subtitle = [
     tr("ui.orch.doctor.of.this.machine.and"),
     health.checked &&
@@ -62,38 +60,12 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
     <DoctorChecksTable pid={project.id} health={health} />
   );
 
-  const footer = mobile ? (
-    <div className="flex w-full flex-col gap-2 sm:flex-row">
+  const footer = (
+    <DialogFooter hint={tr("ui.checks.are.kept.they.run.again")}>
       <Button
         variant="neutral"
         size={36}
-        icon={busy === "health-check" ? "refresh" : "refresh"}
-        className={busy === "health-check" ? "[&_svg]:animate-spin" : actionClass}
-        disabled={!!busy}
-        onClick={() => void studio.checkHealth(project.id)}
-      >
-        {tr("ui.check.again")}
-      </Button>
-      {auto.length > 0 && (
-        <Button
-          variant="primary"
-          size={36}
-          icon="wrench"
-          className={actionClass}
-          disabled={!!busy}
-          onClick={() => void studio.checkHealth(project.id, true, auto)}
-        >
-          {tr("ui.fix.the.automatic.ones", { n: auto.length })}
-        </Button>
-      )}
-    </div>
-  ) : (
-    <>
-      <span className="mr-auto max-w-md text-xs text-faint">{tr("ui.checks.are.kept.they.run.again")}</span>
-      <Button
-        variant="neutral"
-        size={36}
-        icon={busy === "health-check" ? "refresh" : "refresh"}
+        icon="refresh"
         className={busy === "health-check" ? "[&_svg]:animate-spin" : undefined}
         disabled={!!busy}
         onClick={() => void studio.checkHealth(project.id)}
@@ -111,7 +83,7 @@ export function HealthDialog({ project, health, onClose }: { project: Project; h
           {tr("ui.fix.the.automatic.ones", { n: auto.length })}
         </Button>
       )}
-    </>
+    </DialogFooter>
   );
 
   const body = (

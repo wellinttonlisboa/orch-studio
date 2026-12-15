@@ -41,6 +41,8 @@ import {
   gitViewerHeadClassName,
 } from "../../shared/ui/ds/git-panel.tsx";
 import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { Button } from "../../shared/ui/ds/button.tsx";
+import { Dialog, DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 const CODE_LABEL: Record<string, string> = {
@@ -94,6 +96,7 @@ export function GitPanel({
     }
   });
   const [menu, setMenu] = useState<"more" | null>(null);
+  const [discardAsk, setDiscardAsk] = useState<string[] | null>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menu) return;
@@ -154,13 +157,12 @@ export function GitPanel({
       setWriting(false);
     }
   };
-  const discard = (paths: string[]) => {
-    const text =
-      paths.length === 1
-        ? t("ui.discard.the.changes.in.this.can", { path: paths[0]! })
-        : t("ui.discard.the.changes.in.files.this", { n: paths.length });
-    if (window.confirm(text)) void act("discard", { paths });
-  };
+  const discard = (paths: string[]) => setDiscardAsk(paths);
+  const discardMessage =
+    discardAsk &&
+    (discardAsk.length === 1
+      ? t("ui.discard.the.changes.in.this.can", { path: discardAsk[0]! })
+      : t("ui.discard.the.changes.in.files.this", { n: discardAsk.length }));
   const toggle = (key: string) =>
     setClosed((c) => {
       const n = new Set(c);
@@ -194,6 +196,7 @@ export function GitPanel({
         ));
 
   return (
+    <>
     <div className={gitPanelClassName()} ref={box}>
       <div className={gitBranchRowClassName()}>
         <DsIcon name="branch" size={16} />
@@ -373,6 +376,37 @@ export function GitPanel({
         </Group>
       )}
     </div>
+    {discardAsk && discardMessage && (
+      <Dialog
+        title={t("ui.discard")}
+        icon={<DsIcon name="undo" size={20} />}
+        onClose={() => setDiscardAsk(null)}
+        footer={
+          <DialogFooter>
+            <Button type="button" variant="neutral" size={36} onClick={() => setDiscardAsk(null)}>
+              {t("ui.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size={36}
+              icon="trash"
+              disabled={busy}
+              onClick={() => {
+                const paths = discardAsk;
+                setDiscardAsk(null);
+                void act("discard", { paths });
+              }}
+            >
+              {t("ui.discard")}
+            </Button>
+          </DialogFooter>
+        }
+      >
+        <p className="m-0 text-[13.5px] leading-relaxed text-muted">{discardMessage}</p>
+      </Dialog>
+    )}
+    </>
   );
 }
 
