@@ -1,10 +1,11 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { isValidElement, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { isValidElement, type ReactNode, useId } from "react";
 import { cn } from "../../lib/cn.ts";
 import { t } from "../../../ui/i18n/index.ts";
 import { CloseButton } from "./close-button.tsx";
 import { FieldSelect } from "./form-controls.tsx";
 import { SegGroup } from "./seg-group.tsx";
+import { flexColumnBodyClass, ScrollFadeColumn } from "./scroll-fade-column.tsx";
 
 export type DialogSize = 480 | 640 | 920;
 
@@ -28,45 +29,14 @@ function DialogScrollBody({
   className?: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [showFade, setShowFade] = useState(false);
-
-  useEffect(() => {
-    if (!scrollFade) return;
-    const el = ref.current;
-    if (!el) return;
-    const update = () => {
-      const overflow = el.scrollHeight > el.clientHeight + 1;
-      const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
-      setShowFade(overflow && !atEnd);
-    };
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    const RO = typeof ResizeObserver !== "undefined" ? ResizeObserver : null;
-    const ro = RO ? new RO(update) : null;
-    ro?.observe(el);
-    return () => {
-      el.removeEventListener("scroll", update);
-      ro?.disconnect();
-    };
-  }, [scrollFade, children]);
-
   if (!scrollFade) {
     return <div className={cn("flex flex-1 flex-col gap-3 overflow-auto p-4", className)}>{children}</div>;
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
-      <div ref={ref} className={cn("flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4", className)}>
-        {children}
-      </div>
-      {showFade && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-panel to-transparent"
-        />
-      )}
-    </div>
+    <ScrollFadeColumn scrollFade className={cn("flex min-h-0 flex-1 p-4", flexColumnBodyClass, className)}>
+      {children}
+    </ScrollFadeColumn>
   );
 }
 

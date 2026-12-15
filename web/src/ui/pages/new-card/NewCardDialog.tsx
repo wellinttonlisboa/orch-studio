@@ -20,6 +20,7 @@ import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
+import { flexColumnBodyClass } from "../../../shared/ui/ds/scroll-fade-column.tsx";
 import { FieldSelect, FieldTextarea } from "../../../shared/ui/ds/form-controls.tsx";
 import { Sheet } from "../../../shared/ui/primitives/sheet.tsx";
 import { useViewportTier } from "../../shell/viewport.ts";
@@ -494,7 +495,8 @@ export function NewCardDialog({
         footer={footer}
         fullScreen={phoneShell}
         className="new-card-dialog-shell"
-        bodyClassName="flex flex-col gap-4"
+        scrollFade
+        bodyClassName={flexColumnBodyClass}
         footerClassName={tabletShell ? "justify-end" : undefined}
       >
         {body}

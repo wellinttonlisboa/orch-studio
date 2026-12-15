@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn.ts";
 import { DsIcon } from "../icons/index.ts";
 
 const fieldClass =
-  "ds-field-dark w-full min-w-0 rounded-[10px] border text-[13.5px] outline-none placeholder:text-faint color-scheme-dark max-md:min-h-11";
+  "ds-field-dark w-full min-w-0 rounded-[10px] border text-[13.5px] outline-none placeholder:text-faint color-scheme-dark";
 
 export function FieldSelect({ className, disabled, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
@@ -27,10 +27,6 @@ export function FieldSelect({ className, disabled, ...props }: SelectHTMLAttribu
 
 export function FieldTextarea({ className, disabled, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
-    <textarea
-      className={cn(fieldClass, "min-h-24 resize-y px-3 py-2.5 max-md:min-h-11", className)}
-      disabled={disabled}
-      {...props}
-    />
+    <textarea className={cn(fieldClass, "min-h-24 resize-y px-3 py-2.5", className)} disabled={disabled} {...props} />
   );
 }

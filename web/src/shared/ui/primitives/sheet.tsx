@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
 import { t } from "../../../ui/i18n/index.ts";
 import { CloseButton } from "../ds/close-button.tsx";
+import { ScrollFadeColumn } from "../ds/scroll-fade-column.tsx";
 
 export function Sheet({
   open,
@@ -15,6 +16,7 @@ export function Sheet({
   className,
   bodyClassName,
   footerClassName,
+  scrollFade,
   fullScreen,
 }: {
   open: boolean;
@@ -27,9 +29,17 @@ export function Sheet({
   className?: string;
   bodyClassName?: string;
   footerClassName?: string;
+  /** Bottom fade when the body can scroll further. */
+  scrollFade?: boolean;
   /** Bottom drawer on phone: full viewport height. */
   fullScreen?: boolean;
 }) {
+  const bodyPad = cn(
+    "min-h-0 flex-1 px-4 pb-4",
+    !footer && "pb-[max(1rem,env(safe-area-inset-bottom))]",
+    bodyClassName,
+  );
+
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -70,15 +80,9 @@ export function Sheet({
               <CloseButton label={t("ui.close")} size={44} className="shrink-0" />
             </DialogPrimitive.Close>
           </div>
-          <div
-            className={cn(
-              "min-h-0 flex-1 overflow-y-auto px-4 pb-4",
-              !footer && "pb-[max(1rem,env(safe-area-inset-bottom))]",
-              bodyClassName,
-            )}
-          >
+          <ScrollFadeColumn scrollFade={scrollFade} className={bodyPad}>
             {children}
-          </div>
+          </ScrollFadeColumn>
           {footer && (
             <div
               className={cn(
