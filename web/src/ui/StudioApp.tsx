@@ -207,7 +207,7 @@ export function StudioApp() {
           onSettings={(section) => openSettings(section)}
         />
       </div>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
         <div className="hidden lg:contents">
           <Rail route={route} />
         </div>
