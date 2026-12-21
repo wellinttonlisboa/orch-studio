@@ -4,6 +4,14 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.17.0
+
+- MCP servers in Orch Studio: Knowledge has an MCP tab that lists the servers Claude Code reads for the project, grouped by origin — the project's `.mcp.json` (shared by the team), the developer's `~/.claude.json` (only here or every project) and plugins (read only) — with status (connected, needs sign-in, missing key, error, not tested, off), tools and an on switch per server. A banner on top says which servers need you.
+- Add a server from a catalog (GitHub, Atlassian, Linear, Notion, Sentry, Postgres), by hand (local program or remote server) or by pasting the `mcpServers` JSON of a README. Secrets are only referenced as `${ORCH_MCP_...}` environment variables: a value that looks like a token, a password or a URL with a password is refused and never reaches a file.
+- The connection test starts the server (stdio) or calls it (HTTP), lists its tools and keeps the answer in `.orch/cache/mcp/`. A server that needs OAuth shows "Needs sign-in" with the `/mcp` step in Claude Code.
+- The agents of the flow use the MCP servers on their own when they need them: headless runs get the allowed tools in `--allowedTools` and the blocked ones in `--disallowedTools`. Reading tools are allowed by default; a tool that writes is allowed only when a developer turns it on in the server's details. The choice is kept in `.orch/mcp.json` (versioned); turning a project server on or off also records it in `.claude/settings.local.json`, so a headless run starts it without asking.
+- `orch mcp list|test|add|remove|enable|disable|allow|block`, the API under `/api/projects/{pid}/mcp`, and a doctor check (a warning, never blocking) for servers in use that cannot answer. Agents may list and test servers but never add, remove or allow them (guardrails and hooks).
+
 ## 2.16.32
 
 - macOS app startup: the web splash reveal delay is captured once per boot and does not increase after the splash is shown, so clearing the desktop boot handoff and advancing bootstrap no longer blanks the splash for 300 ms after the native overlay fades. The native splash step is monotonic (no backwards mirror onto step 0). Desktop `orch serve` still emits `splash-step: 1` after the studio engine finishes initializing; the shell loads the studio with `orch_desktop_boot=1` for the overlay handoff; step 0 paints before session bootstrap continues.

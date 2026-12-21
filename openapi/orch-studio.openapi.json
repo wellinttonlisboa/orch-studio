@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.16.32"
+    "version": "2.17.0"
   },
   "paths": {
     "/api/session": {
@@ -684,6 +684,364 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CardListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "MCP servers of a project",
+        "operationId": "api_mcp_api_projects__pid__mcp_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Add an MCP server",
+        "operationId": "api_mcp_add_api_projects__pid__mcp_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpAddBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/catalog": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Known MCP servers",
+        "operationId": "api_mcp_catalog_api_projects__pid__mcp_catalog_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpCatalogOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/test": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Test an MCP server",
+        "operationId": "api_mcp_test_api_projects__pid__mcp__name__test_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/enable": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Turn an MCP server on or off for the project's agents",
+        "operationId": "api_mcp_enable_api_projects__pid__mcp__name__enable_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpEnableBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/tool": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Allow or block one tool for the project's agents",
+        "operationId": "api_mcp_tool_api_projects__pid__mcp__name__tool_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpToolBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/remove": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Remove an MCP server",
+        "operationId": "api_mcp_remove_api_projects__pid__mcp__name__remove_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
                 }
               }
             }
@@ -1978,6 +2336,455 @@
           "candidates"
         ],
         "title": "LocateResponse"
+      },
+      "McpAddBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "default": ""
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "local",
+              "user"
+            ],
+            "title": "Scope",
+            "default": "project"
+          },
+          "catalog": {
+            "type": "string",
+            "title": "Catalog",
+            "description": "Catalog id; when set, the catalog entry fills the connection",
+            "default": ""
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "stdio",
+              "http",
+              "sse"
+            ],
+            "title": "Transport",
+            "default": "stdio"
+          },
+          "command": {
+            "type": "string",
+            "title": "Command",
+            "default": ""
+          },
+          "args": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Args"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "default": ""
+          },
+          "env": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Env",
+            "description": "Plain settings; secrets go in keys"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Headers",
+            "description": "Plain headers; secrets go in keys"
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/McpKeyIn"
+            },
+            "type": "array",
+            "title": "Keys"
+          },
+          "test": {
+            "type": "boolean",
+            "title": "Test",
+            "description": "Test the connection right after adding",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "McpAddBody"
+      },
+      "McpCatalogItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "code",
+              "tasks",
+              "docs",
+              "data",
+              "monitoring"
+            ],
+            "title": "Category"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "stdio",
+              "http",
+              "sse"
+            ],
+            "title": "Transport"
+          },
+          "auth": {
+            "type": "string",
+            "enum": [
+              "oauth",
+              "token",
+              "url"
+            ],
+            "title": "Auth"
+          },
+          "sensitive": {
+            "type": "boolean",
+            "title": "Sensitive"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "vars": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Vars"
+          },
+          "added": {
+            "type": "boolean",
+            "title": "Added"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "category",
+          "transport",
+          "auth",
+          "sensitive",
+          "address",
+          "vars",
+          "added"
+        ],
+        "title": "McpCatalogItemOut"
+      },
+      "McpCatalogOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/McpCatalogItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "McpCatalogOut"
+      },
+      "McpCountsOut": {
+        "properties": {
+          "all": {
+            "type": "integer",
+            "title": "All"
+          },
+          "you": {
+            "type": "integer",
+            "title": "You"
+          },
+          "bad": {
+            "type": "integer",
+            "title": "Bad"
+          },
+          "ok": {
+            "type": "integer",
+            "title": "Ok"
+          },
+          "off": {
+            "type": "integer",
+            "title": "Off"
+          }
+        },
+        "type": "object",
+        "required": [
+          "all",
+          "you",
+          "bad",
+          "ok",
+          "off"
+        ],
+        "title": "McpCountsOut"
+      },
+      "McpEnableBody": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "McpEnableBody"
+      },
+      "McpKeyIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Variable or header the server reads, e.g. DATABASE_URL or Authorization"
+          },
+          "var": {
+            "type": "string",
+            "title": "Var",
+            "description": "Environment variable that holds the value, e.g. ORCH_MCP_PG_URL"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "var"
+        ],
+        "title": "McpKeyIn"
+      },
+      "McpKeyOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Variable or header the server reads (empty when used in the address or args)"
+          },
+          "var": {
+            "type": "string",
+            "title": "Var",
+            "description": "Environment variable the value comes from"
+          },
+          "set": {
+            "type": "boolean",
+            "title": "Set",
+            "description": "Whether the variable is set for orch serve (the value is never returned)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "var",
+          "set"
+        ],
+        "title": "McpKeyOut"
+      },
+      "McpListOut": {
+        "properties": {
+          "servers": {
+            "items": {
+              "$ref": "#/components/schemas/McpServerOut"
+            },
+            "type": "array",
+            "title": "Servers"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/McpCountsOut"
+          },
+          "added": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added"
+          }
+        },
+        "type": "object",
+        "required": [
+          "servers",
+          "counts"
+        ],
+        "title": "McpListOut"
+      },
+      "McpServerOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "local",
+              "user",
+              "plugin"
+            ],
+            "title": "Scope"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "stdio",
+              "http",
+              "sse"
+            ],
+            "title": "Transport"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "editable": {
+            "type": "boolean",
+            "title": "Editable"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "needs_login",
+              "missing_key",
+              "error",
+              "untested",
+              "off"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "default": ""
+          },
+          "checkedAt": {
+            "type": "string",
+            "title": "Checkedat",
+            "default": ""
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/McpKeyOut"
+            },
+            "type": "array",
+            "title": "Keys"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/McpToolOut"
+            },
+            "type": "array",
+            "title": "Tools"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "scope",
+          "source",
+          "transport",
+          "address",
+          "editable",
+          "enabled",
+          "status",
+          "keys",
+          "tools"
+        ],
+        "title": "McpServerOut"
+      },
+      "McpToolBody": {
+        "properties": {
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tool",
+          "allowed"
+        ],
+        "title": "McpToolBody"
+      },
+      "McpToolOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write"
+            ],
+            "title": "Kind"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed",
+            "description": "Whether the project's agents may call it without asking"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "allowed"
+        ],
+        "title": "McpToolOut"
       },
       "NotificationCounts": {
         "properties": {

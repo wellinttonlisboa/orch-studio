@@ -5,6 +5,7 @@ import type { CardDetail, CardSummary } from "../domain/card.ts";
 import type { Health } from "../domain/health.ts";
 import type { Knowledge } from "../domain/knowledge.ts";
 import { NO_KNOWLEDGE } from "../domain/knowledge.ts";
+import { NO_MCP, type McpCatalogItem, type McpList } from "../domain/mcp.ts";
 import type { Profile } from "../domain/profile.ts";
 import type { Project, ProjectSummary } from "../domain/project.ts";
 import type { AttentionResponse } from "../domain/attention.ts";
@@ -14,6 +15,8 @@ import {
   cardQueryOptions,
   healthQueryOptions,
   knowledgeQueryOptions,
+  mcpCatalogQueryOptions,
+  mcpQueryOptions,
   profileQueryOptions,
   projectsQueryOptions,
   sessionQueryOptions,
@@ -127,6 +130,16 @@ export function useCardDetail(pid: string, cardId: string): CardDetail | undefin
 export function useKnowledge(pid: string): Knowledge {
   const studio = useStudio();
   return useQuery(knowledgeQueryOptions(studio.api, pid)).data ?? NO_KNOWLEDGE;
+}
+
+export function useMcp(pid: string): McpList {
+  const studio = useStudio();
+  return useQuery(mcpQueryOptions(studio.api, pid)).data ?? NO_MCP;
+}
+
+export function useMcpCatalog(pid: string, enabled: boolean): McpCatalogItem[] | undefined {
+  const studio = useStudio();
+  return useQuery({ ...mcpCatalogQueryOptions(studio.api, pid), enabled }).data;
 }
 
 export function useLocked(): number {

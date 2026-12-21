@@ -554,6 +554,31 @@ Code também chama sozinho um modelo pequeno para tarefas auxiliares, então uma
 Nos planos Pro e Max esse custo é uma estimativa a preço de API, não o valor cobrado. No Orch Studio, os custos do card
 aparecem separados por modelo e mostram qual modelo cada fase usou.
 
+## Servidores MCP
+
+Os agentes do fluxo usam servidores MCP (GitHub, Jira, um banco, uma wiki) por conta própria, quando a tarefa pede.
+O desenvolvedor conecta o servidor e escolhe as ferramentas em **Conhecimento › MCP** no Orch Studio, ou no terminal:
+
+```bash
+orch mcp add --catalog github               # do catálogo: github, atlassian, linear, notion, sentry, postgres
+orch mcp add pg --command "npx -y @modelcontextprotocol/server-postgres" --arg '${ORCH_MCP_PG_URL}'
+orch mcp list                               # origem, situação, ferramentas liberadas
+orch mcp test github                        # sobe ou chama o servidor e lista as ferramentas
+orch mcp allow github --tool create_issue   # libera uma ferramenta que escreve (block desliga)
+orch mcp disable github                     # tira o servidor dos agentes deste projeto
+```
+
+- **Onde fica:** `.mcp.json` do projeto (vai para o git e vale para o time), ou o `~/.claude.json` do desenvolvedor
+  (só neste projeto ou em todos). Servidores de plugins aparecem só para leitura.
+- **Segredos:** só como referência a variável de ambiente (`${ORCH_MCP_GITHUB_TOKEN}`); um valor que parece token,
+  senha ou URL com senha é recusado. O doctor confere se a variável existe, sem ler o valor.
+- **O que os agentes podem chamar:** ferramentas de leitura ficam liberadas; as que escrevem só depois que você libera.
+  A escolha fica em `.orch/mcp.json` (versionado). Cada execução sem ninguém olhando recebe as ferramentas liberadas em
+  `--allowedTools` e as bloqueadas em `--disallowedTools`; um servidor desligado, com erro ou sem login fica de fora.
+- **Login (OAuth):** um servidor que pede login aparece como "Precisa de login"; entre uma vez com `/mcp` no Claude Code
+  e teste de novo.
+- Agentes listam e testam servidores, mas nunca adicionam, removem ou liberam ferramentas.
+
 ## Ferramenta de gestão
 
 O fluxo não depende de uma ferramenta: o card é só o identificador do card. Para ligar uma, ajuste `tracker` no

@@ -4,6 +4,7 @@ import { TerminalHub } from "./terminals.ts";
 import type { CardSummary } from "../domain/card.ts";
 import type { Project, ProjectSummary } from "../domain/project.ts";
 import type { KnowledgeAction } from "../domain/knowledge.ts";
+import type { McpAction, McpAddInput } from "../domain/mcp.ts";
 import {
   ApiError,
   type CardAction,
@@ -337,6 +338,36 @@ export class Studio {
       const knowledge = await this.api.knowledgeAction(pid, action, body);
       this.queryClient.setQueryData(queryKeys.knowledge(pid), knowledge);
       if (message) this.toast("ok", message, undefined, vars);
+      return true;
+    });
+    return !!done;
+  }
+
+  // ------------------------------------------------------------------------------------------- MCP
+  /** Adds a server and tests it; the returned list is the new state of the screen. Null when it failed. */
+  async mcpAdd(pid: string, input: McpAddInput): Promise<string | null> {
+    const done = await this.attempt("mcp:add", async () => {
+      const list = await this.api.mcpAdd(pid, input);
+      this.queryClient.setQueryData(queryKeys.mcp(pid), list);
+      void this.queryClient.invalidateQueries({ queryKey: queryKeys.mcpCatalog(pid) });
+      this.toast("ok", "ui.mcp.added", undefined, { name: input.name });
+      return input.name;
+    });
+    return done ?? null;
+  }
+
+  async mcpAct(
+    pid: string,
+    name: string,
+    action: McpAction,
+    body: Record<string, unknown> = {},
+    message?: string,
+  ): Promise<boolean> {
+    const done = await this.attempt(`mcp:${action}:${name}`, async () => {
+      const list = await this.api.mcpAction(pid, name, action, body);
+      this.queryClient.setQueryData(queryKeys.mcp(pid), list);
+      if (action === "remove") void this.queryClient.invalidateQueries({ queryKey: queryKeys.mcpCatalog(pid) });
+      if (message) this.toast("ok", message, undefined, { name });
       return true;
     });
     return !!done;

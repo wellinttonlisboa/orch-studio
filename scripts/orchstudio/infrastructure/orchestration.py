@@ -133,8 +133,10 @@ class CommandAgentRunner:
         allowed_tools: list[str] | None = None,
         live_dir: Path | None = None,
         model_ids: dict | None = None,
+        disallowed_tools: list[str] | None = None,
     ):
         self._command, self._timeout, self._env = command, timeout, env or {}
+        self._disallowed_tools = list(disallowed_tools or [])
         self._live_dir = live_dir
         self._max_turns = max_turns
         self._allowed_tools = list(allowed_tools or [])
@@ -178,6 +180,8 @@ class CommandAgentRunner:
                 argv += ["--max-turns", str(self._max_turns)]
             if self._allowed_tools and "--allowedTools" not in argv:
                 argv += ["--allowedTools", *self._allowed_tools]
+            if self._disallowed_tools and "--disallowedTools" not in argv:
+                argv += ["--disallowedTools", *self._disallowed_tools]
             if narration and "--append-system-prompt" not in argv:
                 argv += ["--append-system-prompt", narration]
             if request.resume and "--resume" not in argv:

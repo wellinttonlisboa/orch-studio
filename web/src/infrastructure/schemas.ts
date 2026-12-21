@@ -615,6 +615,52 @@ export const knowledge = z.object({
   log: z.string().catch(""),
 });
 
+const mcpTool = z.object({
+  name: z.string(),
+  description: z.string().catch(""),
+  kind: z.enum(["read", "write"]).catch("write"),
+  allowed: z.boolean().catch(false),
+});
+const mcpServer = z.object({
+  name: z.string(),
+  scope: z.enum(["project", "local", "user", "plugin"]).catch("project"),
+  source: z.string().catch(""),
+  transport: z.enum(["stdio", "http", "sse"]).catch("stdio"),
+  address: z.string().catch(""),
+  editable: z.boolean().catch(false),
+  enabled: z.boolean().catch(true),
+  status: z.enum(["ok", "needs_login", "missing_key", "error", "untested", "off"]).catch("untested"),
+  error: z.string().catch(""),
+  checkedAt: z.string().catch(""),
+  keys: z.array(z.object({ name: z.string().catch(""), var: z.string(), set: z.boolean().catch(false) })).catch([]),
+  tools: z.array(mcpTool).catch([]),
+});
+export const mcpList = z.object({
+  servers: z.array(mcpServer).catch([]),
+  counts: z
+    .object({ all: z.number(), you: z.number(), bad: z.number(), ok: z.number(), off: z.number() })
+    .catch({ all: 0, you: 0, bad: 0, ok: 0, off: 0 }),
+});
+export const mcpCatalog = z.object({
+  items: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        description: z.string().catch(""),
+        category: z.enum(["code", "tasks", "docs", "data", "monitoring"]).catch("code"),
+        transport: z.enum(["stdio", "http", "sse"]).catch("http"),
+        auth: z.enum(["oauth", "token", "url"]).catch("oauth"),
+        sensitive: z.boolean().catch(false),
+        address: z.string().catch(""),
+        vars: z.array(z.string()).catch([]),
+        added: z.boolean().catch(false),
+        status: z.string().catch(""),
+      }),
+    )
+    .catch([]),
+});
+
 const chatItem = z.record(z.string(), z.unknown()).transform((v) => v as Record<string, unknown>);
 const sessionBase = {
   id: z.string(),

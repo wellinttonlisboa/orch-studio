@@ -37,6 +37,7 @@ from ..infrastructure.live_feed import LiveFeed, last_action
 from ..infrastructure.live_feed import history as live_history
 from ..infrastructure.sessions import FileSessionStore
 from .container import Container
+from .mcp_api import mcp_action, mcp_catalog_view
 
 JOURNAL_LIST_PARAMS = ("project", "card", "actor")  # filters of the journal that take several values
 
@@ -613,6 +614,10 @@ class Studio:
                     "running": self.runs.running(pid, KNOWLEDGE),
                     "log": log.read_text(encoding="utf-8", errors="replace")[-4000:] if log.exists() else "",
                 }
+            if rest == ["mcp"]:
+                return self.container(pid).mcp().snapshot()
+            if rest == ["mcp", "catalog"]:
+                return mcp_catalog_view(self.container(pid).mcp())
             if rest == ["tracker"]:
                 c = self.container(pid)
                 kind = c.config.tracker.get("kind") or "none"
@@ -834,6 +839,8 @@ class Studio:
         c = self.container(pid)
         if len(rest) == 2 and rest[0] == "knowledge":
             return self._knowledge(pid, root, c, rest[1], body)
+        if rest and rest[0] == "mcp":
+            return mcp_action(c.mcp(), rest[1:], body)
         if rest == ["git", "message"]:
             return self._commit_message(pid, root, c, body)
         if len(rest) == 2 and rest[0] == "git":

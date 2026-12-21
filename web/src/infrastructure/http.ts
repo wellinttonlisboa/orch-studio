@@ -18,6 +18,7 @@ import {
 } from "./device-pairing-schemas.ts";
 import { okPushSchema, pushPreferencesSchema, vapidPublicSchema } from "./push-schemas.ts";
 import type { KnowledgeAction } from "../domain/knowledge.ts";
+import type { McpAction, McpAddInput } from "../domain/mcp.ts";
 import { journalOptionsSearch, journalSearch, type JournalQuery } from "../domain/terminal.ts";
 import type { NotificationFilter, NotificationGroup } from "../domain/notifications.ts";
 import type { CardListParams } from "../domain/kanban.ts";
@@ -436,6 +437,18 @@ export class HttpStudioApi implements StudioApi {
   }
   async knowledge(pid: string) {
     return this.request("GET", `${this.p(pid)}/knowledge`, schema.knowledge);
+  }
+  async mcp(pid: string) {
+    return this.request("GET", `${this.p(pid)}/mcp`, schema.mcpList);
+  }
+  async mcpCatalog(pid: string) {
+    return (await this.request("GET", `${this.p(pid)}/mcp/catalog`, schema.mcpCatalog)).items;
+  }
+  async mcpAdd(pid: string, input: McpAddInput) {
+    return this.request("POST", `${this.p(pid)}/mcp`, schema.mcpList, input);
+  }
+  async mcpAction(pid: string, name: string, action: McpAction, body: Record<string, unknown> = {}) {
+    return this.request("POST", `${this.p(pid)}/mcp/${encodeURIComponent(name)}/${action}`, schema.mcpList, body);
   }
   async knowledgeAction(pid: string, action: KnowledgeAction, body: Record<string, unknown> = {}) {
     return this.request("POST", `${this.p(pid)}/knowledge/${action}`, schema.knowledge, body);

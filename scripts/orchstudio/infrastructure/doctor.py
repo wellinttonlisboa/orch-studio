@@ -373,6 +373,7 @@ def repository_checks(container) -> list[Check]:
                 required=False,
             )
         )
+    checks.append(_mcp_check(container))
     return checks
 
 
@@ -420,3 +421,35 @@ FIXES = {
 
 def run_doctor(container) -> list[Check]:
     return machine_checks(container.vcs, container.env) + repository_checks(container)
+
+
+def _mcp_check(container) -> Check:
+    """The MCP servers the agents of this project use: a server that is on but cannot answer (a key not set, a login
+    missing, an error) is left out of every agent run until it is fixed. Never blocks orch."""
+    try:
+        registry = container.mcp()
+        servers = [s for s in registry.servers() if registry.policy(s.name).enabled]
+        problems = []
+        for server in servers:
+            status = registry.status(server)
+            if status == "missing_key":
+                problems.append(f"{server.name}: not set {', '.join(registry.missing_vars(server))}")
+            elif status == "needs_login":
+                problems.append(f"{server.name}: sign in with /mcp in Claude Code")
+            elif status == "error":
+                problems.append(f"{server.name}: {registry.last_test(server.name).get('error') or 'error'}")
+            elif status == "untested":
+                problems.append(f"{server.name}: not tested yet")
+    except (OSError, ValueError) as error:
+        return Check("mcp", "MCP servers", False, f"cannot read the MCP servers: {error}", required=False)
+    if not servers:
+        return Check("mcp", "MCP servers", True, "none in use by the agents", required=False, how="")
+    return Check(
+        "mcp",
+        "MCP servers",
+        not problems,
+        f"{len(servers)} in use, all answering" if not problems else "; ".join(problems),
+        "Knowledge › MCP in Orch Studio, or orch mcp test <name>",
+        required=False,
+        how="manual",
+    )

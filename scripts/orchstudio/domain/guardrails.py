@@ -23,6 +23,9 @@ ENGINE_FILES = {
     "docs/adr/*": "ADRs are accepted by a developer in Orch Studio; agents propose them with orch knowledge propose",
     ".claude/rules/*": "project rules and memories are accepted by a developer in Orch Studio; agents propose them with "
     "orch knowledge propose",
+    ".orch/mcp.json": "which MCP servers and tools the agents use is chosen by a developer in Orch Studio (Knowledge › "
+    "MCP) or with orch mcp",
+    ".mcp.json": "MCP servers of the project are added by a developer in Orch Studio (Knowledge › MCP) or with orch mcp",
     ".orch/context/principles.md": "the project's principles change only by a developer: edit, raise the version and say "
     "why in the commit; an agent records the question instead",
 }
@@ -44,6 +47,7 @@ DEVELOPERS_ONLY = {
     "description or a rewrite); put any detail in the artifact itself",
     "skills release": "only a developer releases a skill version, in their own terminal",
     "serve": "Orch Studio is the developer's app: they start orch serve in their own terminal",
+    "mcp": "MCP servers and the tools agents may call are a developer's choice, in Orch Studio or their own terminal",
     "mod": "orch mod is the door of the developer's Claude Code mod (orch-studio), not a command for agents: "
     "use orch next, orch lint and the other orch commands",
 }
@@ -217,6 +221,8 @@ def forbidden_command(command: str, permits=None, agent: bool = False) -> str | 
             return DEVELOPERS_ONLY["serve"]
         if args[:1] == ["mod"]:
             return DEVELOPERS_ONLY["mod"]
+        if args[:1] == ["mcp"] and len(args) > 1 and args[1] not in ("list", "test"):
+            return DEVELOPERS_ONLY["mcp"]
         decision = developer_decision(args)
         if decision and not (permits and decision[1] and permits(*decision)):
             return DEVELOPERS_ONLY[decision[0]]

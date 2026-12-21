@@ -357,16 +357,23 @@ class Container:
 
         return FileKnowledgeBase(self.config.root, self.clock)
 
+    def mcp(self):
+        from ..infrastructure.mcp import McpRegistry
+
+        return McpRegistry(self.config.root, dict(self.env), self.clock)
+
     def agent_runner(self):
         agent = self.config.orchestrator["agent"]
+        mcp_allowed, mcp_denied = self.mcp().agent_permissions()
         return CommandAgentRunner(
             list(agent["command"]),
             int(agent["timeout"]),
             dict(agent.get("env") or {}),
             agent.get("max_turns"),
-            list(agent.get("allowed_tools") or []),
+            [*(agent.get("allowed_tools") or []), *mcp_allowed],
             self.config.root / ".orch" / "cache" / "live",
             dict(agent.get("model_ids") or {}),
+            mcp_denied,
         )
 
     def notifier(self):
