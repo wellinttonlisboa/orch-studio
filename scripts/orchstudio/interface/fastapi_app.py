@@ -39,6 +39,8 @@ from .schemas_api import (
     McpPasteBody,
     McpPluginBody,
     McpPluginsOut,
+    McpRemoveBody,
+    McpSecretBody,
     McpToolBody,
     NotificationsReadBody,
     NotificationsResponse,
@@ -305,9 +307,11 @@ def create_app(studio: Studio) -> FastAPI:
         tags=["mcp"],
         summary="Remove one of the developer's MCP servers",
     )
-    async def api_machine_mcp_remove(name: str, request: Request):
+    async def api_machine_mcp_remove(name: str, request: Request, body: McpRemoveBody | None = None):
         path = f"/api/mcp/{quote(name, safe='')}/remove"
-        status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, path, (body or McpRemoveBody()).model_dump(), request_lang(studio))
+        )
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/mcp", response_model=McpListOut, tags=["mcp"], summary="MCP servers of a project")
@@ -360,9 +364,11 @@ def create_app(studio: Studio) -> FastAPI:
     @app.post(
         "/api/projects/{pid}/mcp/{name}/remove", response_model=McpListOut, tags=["mcp"], summary="Remove an MCP server"
     )
-    async def api_mcp_remove(pid: str, name: str, request: Request):
+    async def api_mcp_remove(pid: str, name: str, request: Request, body: McpRemoveBody | None = None):
         path = f"/api/projects/{pid}/mcp/{quote(name, safe='')}/remove"
-        status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, path, (body or McpRemoveBody()).model_dump(), request_lang(studio))
+        )
         return JSONResponse(content=data, status_code=status)
 
     # ---------------------------------------------------------------- MCP: registry search and sign-in, both scopes
@@ -419,6 +425,14 @@ def create_app(studio: Studio) -> FastAPI:
         async def plugin_action(action: Literal["install", "uninstall", "marketplace"], body: McpPluginBody,
                                 request: Request):  # fmt: skip
             path = f"{base(request)}/plugins/{action}"
+            status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.post(f"{prefix}/{{name}}/secret", response_model=McpListOut, tags=["mcp"],
+                  summary=f"Keep a key a server reads in the system keychain, then test it ({scope})",
+                  name=f"mcp_secret_{scope}")  # fmt: skip
+        async def secret(name: str, body: McpSecretBody, request: Request):
+            path = f"{base(request)}/{quote(name, safe='')}/secret"
             status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
             return JSONResponse(content=data, status_code=status)
 

@@ -20,9 +20,24 @@ NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 ENV_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-[^}]*)?\}")
 ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
+READ_NOUNS = (
+    "guide",
+    "guides",
+    "docs",
+    "documentation",
+    "help",
+    "info",
+    "instructions",
+    "readme",
+    "schema",
+    "examples",
+)
+WRITE_VERBS = ("create", "update", "delete", "remove", "set", "send", "post", "put", "patch", "write", "add", "deploy",
+               "run", "execute", "drop", "insert", "merge", "push", "publish", "close", "archive")  # fmt: skip
 READ_VERBS = (
     "get", "list", "search", "read", "fetch", "find", "query", "describe", "show", "view", "lookup", "count",
     "explain", "check", "status", "browse", "inspect", "retrieve", "info", "whoami", "resolve", "diff", "compare",
+    "ask",
 )  # fmt: skip
 
 
@@ -77,8 +92,12 @@ def tool_kind(name: str, annotations: dict | None = None) -> str:
     if hints.get("readOnlyHint") is False or hints.get("destructiveHint") is True:
         return "write"
     words = re.split(r"[_\-.\s]+|(?<=[a-z])(?=[A-Z])", name.strip())
-    first = next((w.lower() for w in words if w), "")
-    return "read" if first in READ_VERBS else "write"
+    lowered = [w.lower() for w in words if w]
+    first = lowered[0] if lowered else ""
+    if first in READ_VERBS:
+        return "read"
+    # A name that ends in what it hands back to read (…_guide, …_docs) only reads, whatever verb starts it.
+    return "read" if lowered and lowered[-1] in READ_NOUNS and first not in WRITE_VERBS else "write"
 
 
 def permission_name(server: str) -> str:

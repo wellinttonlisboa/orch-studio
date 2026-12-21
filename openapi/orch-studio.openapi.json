@@ -863,6 +863,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/McpRemoveBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1221,6 +1238,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/McpRemoveBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1594,6 +1628,58 @@
         }
       }
     },
+    "/api/mcp/{name}/secret": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Keep a key a server reads in the system keychain, then test it (machine)",
+        "operationId": "mcp_secret_machine_api_mcp__name__secret_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpSecretBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{pid}/mcp/registry": {
       "get": {
         "tags": [
@@ -1915,6 +2001,58 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/McpPluginBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/secret": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Keep a key a server reads in the system keychain, then test it (project)",
+        "operationId": "mcp_secret_project_api_projects__pid__mcp__name__secret_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpSecretBody"
               }
             }
           }
@@ -3616,6 +3754,12 @@
             "type": "boolean",
             "title": "Set",
             "description": "Whether the variable is set for orch serve (the value is never returned)"
+          },
+          "stored": {
+            "type": "boolean",
+            "title": "Stored",
+            "description": "Whether the value is kept in the system keychain",
+            "default": false
           }
         },
         "type": "object",
@@ -3735,6 +3879,12 @@
           "error": {
             "type": "string",
             "title": "Error",
+            "default": ""
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint",
+            "description": "What Claude Code said after a pasted address, while it still waits",
             "default": ""
           }
         },
@@ -3963,6 +4113,38 @@
           "items"
         ],
         "title": "McpPluginsOut"
+      },
+      "McpRemoveBody": {
+        "properties": {
+          "forget_secrets": {
+            "type": "boolean",
+            "title": "Forget Secrets",
+            "description": "Also delete its keys from the keychain if nothing else reads them",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "McpRemoveBody"
+      },
+      "McpSecretBody": {
+        "properties": {
+          "var": {
+            "type": "string",
+            "title": "Var",
+            "description": "The ${VARIABLE} the server reads"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "description": "Its value; kept in the system keychain, never in a file"
+          }
+        },
+        "type": "object",
+        "required": [
+          "var",
+          "value"
+        ],
+        "title": "McpSecretBody"
       },
       "McpServerOut": {
         "properties": {

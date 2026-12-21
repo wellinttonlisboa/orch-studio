@@ -12,7 +12,7 @@ official = true
 
 [[inputs]]
 id = "api_key"
-prompt = "Context7 API key (optional)"
+prompt = "Context7 API key"
 type = "secret"  # secret: kept in the system keychain
 required = false
 env = "ORCH_MCP_CONTEXT7_API_KEY"

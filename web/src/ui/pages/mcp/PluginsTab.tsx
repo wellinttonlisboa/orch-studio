@@ -15,6 +15,7 @@ import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { BrandIcon, DsIcon, hasBrand } from "../../../shared/ui/icons/index.ts";
 import { useStudio, useStudioState } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
+import { PLAIN } from "./AddMcpDialog.tsx";
 
 function PluginLogo({ plugin, size = 36 }: { plugin: McpPlugin; size?: 36 | 40 }) {
   return (
@@ -145,7 +146,7 @@ export function PluginInstallDialog({
                     <div className="truncate font-mono text-xs text-faint">{server.address}</div>
                   </div>
                   <StatusChip tone={server.remote ? "violet" : "neutral"}>
-                    {t(server.remote ? "ui.mcp.access.login" : "ui.mcp.local.program")}
+                    {t(server.remote ? "ui.mcp.access.maybe.login" : "ui.mcp.local.program")}
                   </StatusChip>
                 </DataTableRow>
               ))}
@@ -222,6 +223,7 @@ export function PluginsTab({ pid, onPick }: { pid: string | null; onPick: (plugi
       <div className="flex items-center gap-2">
         <input
           type="search"
+          {...PLAIN}
           className={inputClassName("px-3 text-[13px]")}
           aria-label={t("ui.mcp.plugin.search")}
           placeholder={t("ui.mcp.plugin.search")}
@@ -260,6 +262,7 @@ export function PluginsTab({ pid, onPick }: { pid: string | null; onPick: (plugi
             <input
               className={inputClassName("w-[240px] px-3 font-mono text-xs")}
               aria-label={t("ui.mcp.market.source")}
+              {...PLAIN}
               placeholder="owner/repo"
               value={source}
               onChange={(e) => setSource(e.target.value)}

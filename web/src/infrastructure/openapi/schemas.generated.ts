@@ -202,7 +202,14 @@ const CardListOut = z
     counts: CardListCounts,
   })
   .passthrough();
-const McpKeyOut = z.object({ name: z.string(), var: z.string(), set: z.boolean() }).passthrough();
+const McpKeyOut = z
+  .object({
+    name: z.string(),
+    var: z.string(),
+    set: z.boolean(),
+    stored: z.boolean().optional().default(false),
+  })
+  .passthrough();
 const McpToolOut = z
   .object({
     name: z.string(),
@@ -244,6 +251,7 @@ const McpLoginOut = z
     state: z.enum(["idle", "starting", "waiting", "checking", "done", "failed", "cancelled"]),
     link: z.string().optional().default(""),
     error: z.string().optional().default(""),
+    hint: z.string().optional().default(""),
   })
   .passthrough();
 const McpListOut = z
@@ -314,6 +322,11 @@ const McpCatalogOut = z
   })
   .passthrough();
 const McpIconsOut = z.object({ icons: z.record(z.string()) }).passthrough();
+const McpRemoveBody = z
+  .object({ forget_secrets: z.boolean().default(false) })
+  .partial()
+  .passthrough();
+const api_machine_mcp_remove_api_mcp__name__remove_post_Body = z.union([McpRemoveBody, z.null()]);
 const McpEnableBody = z.object({ enabled: z.boolean() }).passthrough();
 const McpToolBody = z.object({ tool: z.string(), allowed: z.boolean() }).passthrough();
 const McpLoginBody = z
@@ -357,6 +370,7 @@ const McpPluginBody = z
   })
   .partial()
   .passthrough();
+const McpSecretBody = z.object({ var: z.string(), value: z.string() }).passthrough();
 const LiveFeedOut = z
   .object({
     running: z.boolean().default(false),
@@ -481,6 +495,8 @@ export const schemas = {
   McpCatalogItemOut,
   McpCatalogOut,
   McpIconsOut,
+  McpRemoveBody,
+  api_machine_mcp_remove_api_mcp__name__remove_post_Body,
   McpEnableBody,
   McpToolBody,
   McpLoginBody,
@@ -490,6 +506,7 @@ export const schemas = {
   McpPluginOut,
   McpPluginsOut,
   McpPluginBody,
+  McpSecretBody,
   LiveFeedOut,
   PairingStartBody,
   PairingQrOut,
@@ -755,6 +772,37 @@ const endpoints = makeApi([
     alias: "api_machine_mcp_remove_api_mcp__name__remove_post",
     requestFormat: "json",
     parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: api_machine_mcp_remove_api_mcp__name__remove_post_Body,
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/:name/secret",
+    alias: "mcp_secret_machine_api_mcp__name__secret_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpSecretBody,
+      },
       {
         name: "name",
         type: "Path",
@@ -1284,9 +1332,40 @@ const endpoints = makeApi([
     requestFormat: "json",
     parameters: [
       {
+        name: "body",
+        type: "Body",
+        schema: api_machine_mcp_remove_api_mcp__name__remove_post_Body,
+      },
+      {
         name: "pid",
         type: "Path",
         schema: z.string(),
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/:name/secret",
+    alias: "mcp_secret_project_api_projects__pid__mcp__name__secret_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpSecretBody,
       },
       {
         name: "name",

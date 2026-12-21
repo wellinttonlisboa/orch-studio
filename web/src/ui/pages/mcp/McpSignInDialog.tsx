@@ -11,6 +11,7 @@ import { inputClassName } from "../../../shared/ui/ds/input.tsx";
 import { BrandIcon, DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
+import { PLAIN } from "./AddMcpDialog.tsx";
 
 type Step = "done" | "now" | "todo";
 const POLL_MS = 1500;
@@ -41,10 +42,12 @@ function StepLine({ state, title, sub, extra }: { state: Step; title: string; su
 export function McpSignInDialog({
   pid,
   server,
+  logo,
   onClose,
 }: {
   pid: string | null;
   server: McpServer;
+  logo?: { icon?: string; iconData?: string };
   onClose: () => void;
 }) {
   const studio = useStudio();
@@ -53,8 +56,14 @@ export function McpSignInDialog({
   const [address, setAddress] = useState("");
   const started = useRef(false);
 
-  const start = (mode: "browser" | "link") =>
-    void studio.mcpLogin(pid, server.name, "", { mode }).then((l) => l && setLogin(l));
+  const [asking, setAsking] = useState(false);
+  const start = (mode: "browser" | "link") => {
+    setAsking(true);
+    void studio
+      .mcpLogin(pid, server.name, "", { mode })
+      .then((l) => l && setLogin(l))
+      .finally(() => setAsking(false));
+  };
 
   useEffect(() => {
     if (started.current) return;
@@ -91,7 +100,14 @@ export function McpSignInDialog({
     <Dialog
       title={t("ui.mcp.signin.title", { name: server.name })}
       subtitle={server.address}
-      icon={<BrandIcon name={server.name} size={32} />}
+      icon={
+        <BrandIcon
+          name={server.name.split(":").at(-1) || server.name}
+          slug={logo?.icon}
+          image={logo?.iconData}
+          size={32}
+        />
+      }
       size={480}
       onClose={cancel}
       footer={
@@ -189,7 +205,7 @@ export function McpSignInDialog({
               <p className="m-0 text-[12.5px] text-muted">{t("ui.mcp.signin.other.sub")}</p>
               {login?.mode === "link" && link ? (
                 <>
-                  <DialogField label={t("ui.mcp.signin.link")}>
+                  <DialogField group label={t("ui.mcp.signin.link")}>
                     <div className="flex items-center gap-2">
                       <input
                         readOnly
@@ -205,9 +221,18 @@ export function McpSignInDialog({
                       />
                     </div>
                   </DialogField>
-                  <DialogField label={t("ui.mcp.signin.paste")} hint={t("ui.mcp.signin.paste.hint")}>
+                  <DialogField
+                    group
+                    label={t("ui.mcp.signin.paste")}
+                    hint={
+                      login?.hint === "again"
+                        ? t("ui.mcp.signin.paste.again")
+                        : login?.hint || t("ui.mcp.signin.paste.hint")
+                    }
+                  >
                     <div className="flex items-center gap-2">
                       <input
+                        {...PLAIN}
                         className={inputClassName("font-mono text-xs")}
                         aria-label={t("ui.mcp.signin.paste")}
                         value={address}
@@ -229,8 +254,14 @@ export function McpSignInDialog({
                   </DialogField>
                 </>
               ) : (
-                <Button variant="neutral" size={32} className="self-start" onClick={() => start("link")}>
-                  {t("ui.mcp.signin.get.link")}
+                <Button
+                  variant="neutral"
+                  size={32}
+                  className="self-start"
+                  disabled={asking || login?.mode === "link"}
+                  onClick={() => start("link")}
+                >
+                  {t(asking || login?.mode === "link" ? "ui.mcp.signin.getting.link" : "ui.mcp.signin.get.link")}
                 </Button>
               )}
             </>

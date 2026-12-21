@@ -126,6 +126,10 @@ def _stop(proc: subprocess.Popen) -> None:
 
 
 # ---------------------------------------------------------------------------------------------- sign-in jobs
+PASTE_PROMPT = re.compile(r"paste|redirect url|callback url", re.I)
+PASTE_AGAIN = "again"  # the hint when Claude Code asks for the address once more; the screen words it
+
+
 @dataclass
 class LoginJob:
     name: str
@@ -133,13 +137,16 @@ class LoginJob:
     state: str = "starting"  # starting | waiting | checking | done | failed | cancelled
     link: str = ""
     error: str = ""
+    hint: str = ""  # what Claude Code said after a pasted address, while it still waits
+    pasted_at: int = -1
     output: list[str] = field(default_factory=list)
     started: float = field(default_factory=time.time)
     proc: subprocess.Popen | None = None
     fd: int | None = None
 
     def view(self) -> dict:
-        return {"name": self.name, "mode": self.mode, "state": self.state, "link": self.link, "error": self.error}
+        return {"name": self.name, "mode": self.mode, "state": self.state, "link": self.link, "error": self.error,
+                "hint": self.hint}  # fmt: skip
 
 
 class LoginJobs:
@@ -193,6 +200,15 @@ class LoginJobs:
                     break
                 text = _clean(chunk)
                 job.output.append(text)
+                if job.pasted_at >= 0:
+                    after = [ln.strip() for ln in "".join(job.output[job.pasted_at :]).splitlines() if ln.strip()]
+                    said = [ln for ln in after if not ln.startswith("http")]
+                    # Claude Code asking for the address again means it did not take the one pasted.
+                    told = [ln for ln in said if not PASTE_PROMPT.search(ln)]
+                    if told:
+                        job.hint = told[-1][:200]
+                    elif said:
+                        job.hint = PASTE_AGAIN
                 if not job.link and (m := URL.search("".join(job.output))):
                     job.link = m.group(0).rstrip(".,)")
             code = job.proc.poll()
@@ -233,6 +249,7 @@ class LoginJobs:
         if not re.match(r"^https?://", address.strip()):
             raise FlowError("paste the whole address the other browser ended on (it starts with http)")
         line = address.strip() + "\n"
+        job.pasted_at, job.hint = len(job.output), ""
         if job.fd is not None:
             os.write(job.fd, line.encode())
         elif job.proc and job.proc.stdin:

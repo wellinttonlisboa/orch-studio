@@ -9,6 +9,7 @@ import {
   MCP_STATUS_TONE,
   addNeeds,
   matchesCatalog,
+  onlyOptional,
   suggestVar,
   type McpAddInput,
   type McpCatalogItem,
@@ -32,6 +33,9 @@ import { t } from "../../i18n/index.ts";
 import { PluginInstallDialog, PluginsTab } from "./PluginsTab.tsx";
 import type { McpPlugin } from "../../../domain/mcp.ts";
 
+/** Typed values stay as typed: no autocorrect, capitals or curly quotes (a Mac adds them). */
+export const PLAIN = { autoComplete: "off", autoCorrect: "off", autoCapitalize: "off", spellCheck: false } as const;
+
 type Mode = "catalog" | "plugins" | "registry" | "manual" | "json";
 type KeyRow = { name: string; var: string };
 export type AddedNext = "login" | "ready";
@@ -39,7 +43,9 @@ export type AddedNext = "login" | "ready";
 /** Reads what a README gives: {"mcpServers": {"name": {...}}} or one server object. */
 export function parseMcpJson(text: string): Partial<McpAddInput> | null {
   try {
-    const data = JSON.parse(text) as Record<string, unknown>;
+    // A Mac turns typed quotes into curly ones; a README pasted through a chat may bring them too.
+    const straight = text.replace(/[\u201c\u201d\u201e\u2033]/g, '"').replace(/[\u2018\u2019]/g, "'");
+    const data = JSON.parse(straight) as Record<string, unknown>;
     const servers = (data.mcpServers ?? data.servers) as Record<string, Record<string, unknown>> | undefined;
     const [name, entry] = servers ? (Object.entries(servers)[0] ?? ["", {}]) : ["", data];
     const e = entry as Record<string, unknown>;
@@ -64,8 +70,10 @@ function itemDescription(item: McpCatalogItem): string {
 
 function AccessChip({ item }: { item: McpCatalogItem }) {
   const need = addNeeds(item);
-  const label =
-    need === "login" ? "ui.mcp.access.login" : need === "values" ? "ui.mcp.access.key" : "ui.mcp.access.none";
+  const values = onlyOptional(item) ? "ui.mcp.access.optional.key" : "ui.mcp.access.key";
+  // The registry does not say whether a remote server signs in: a remote with nothing to fill in only may ask.
+  const login = item.source === "registry" ? "ui.mcp.access.maybe.login" : "ui.mcp.access.login";
+  const label = need === "login" ? login : need === "values" ? values : "ui.mcp.access.none";
   return <StatusChip tone={need === "login" ? "violet" : need === "values" ? "agent" : "ok"}>{t(label)}</StatusChip>;
 }
 
@@ -168,8 +176,7 @@ function ValuesForm({
             <input
               className={inputClassName("font-mono")}
               type={input.type === "secret" && !shown[input.id] ? "password" : "text"}
-              autoComplete="off"
-              spellCheck={false}
+              {...PLAIN}
               aria-label={input.prompt}
               value={values[input.id] ?? ""}
               onChange={(e) => onValues({ ...values, [input.id]: e.target.value })}
@@ -354,6 +361,10 @@ export function AddMcpDialog({
     setMode("manual");
   };
   const shown = (catalog ?? []).filter((item) => matchesCatalog(item, search, category));
+  // The official server of a service is in the catalog; the registry search ranks it among many others.
+  const recommendedMatches = registryQuery
+    ? (catalog ?? []).filter((item) => matchesCatalog(item, registryQuery, "all"))
+    : [];
 
   if (plugin)
     return (
@@ -399,6 +410,8 @@ export function AddMcpDialog({
       icon={<DsIcon name="plug" size={20} />}
       size={920}
       scrollFade
+      // One height for every tab: switching tabs or typing never moves the fields under the pointer.
+      className="h-[min(90vh,720px)]"
       onClose={onClose}
       footer={
         <>
@@ -451,6 +464,7 @@ export function AddMcpDialog({
         <>
           <input
             type="search"
+            {...PLAIN}
             className={inputClassName("px-3 text-[13px]")}
             aria-label={t("ui.mcp.catalog.search")}
             placeholder={t("ui.mcp.catalog.search")}
@@ -506,6 +520,7 @@ export function AddMcpDialog({
           >
             <input
               type="search"
+              {...PLAIN}
               className={inputClassName("px-3 text-[13px]")}
               aria-label={t("ui.mcp.registry.search")}
               placeholder={t("ui.mcp.registry.search")}
@@ -517,6 +532,21 @@ export function AddMcpDialog({
             </Button>
           </form>
           <span className="text-xs text-faint">{t("ui.mcp.registry.source")}</span>
+          {registryQuery && recommendedMatches.length > 0 && (
+            <>
+              <span className="text-xs font-semibold uppercase tracking-[.04em] text-faint">
+                {t("ui.mcp.registry.recommended")}
+              </span>
+              <div className="grid grid-cols-3 gap-2.5 max-lg:grid-cols-2 max-md:grid-cols-1">
+                {recommendedMatches.map((item) => (
+                  <CatalogCard key={item.id} item={item} busy={busy} onAdd={() => pick(item)} />
+                ))}
+              </div>
+              <span className="text-xs font-semibold uppercase tracking-[.04em] text-faint">
+                {t("ui.mcp.registry.results")}
+              </span>
+            </>
+          )}
           <RegistryResults pid={pid} query={registryQuery} busy={busy} onAdd={pick} />
         </>
       )}
@@ -526,7 +556,12 @@ export function AddMcpDialog({
             label={t("ui.mcp.name")}
             hint={name && !validName ? t("ui.mcp.name.rule") : t("ui.mcp.name.hint")}
           >
-            <input className={inputClassName("font-mono")} value={name} onChange={(e) => setName(e.target.value)} />
+            <input
+              {...PLAIN}
+              className={inputClassName("font-mono")}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </DialogField>
           <DialogField label={t("ui.mcp.connects")}>
             <SegGroup<McpTransport>
@@ -542,22 +577,29 @@ export function AddMcpDialog({
           </DialogField>
           {remote ? (
             <DialogField label={t("ui.mcp.url")} hint={t("ui.mcp.url.hint")}>
-              <input className={inputClassName("font-mono")} value={url} onChange={(e) => setUrl(e.target.value)} />
+              <input
+                {...PLAIN}
+                className={inputClassName("font-mono")}
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+              />
             </DialogField>
           ) : (
             <DialogField label={t("ui.mcp.command")} hint={t("ui.mcp.command.hint")}>
               <input
+                {...PLAIN}
                 className={inputClassName("font-mono")}
                 value={command}
                 onChange={(e) => setCommand(e.target.value)}
               />
             </DialogField>
           )}
-          <DialogField label={t("ui.mcp.keys")} hint={t("ui.mcp.keys.add.hint")}>
+          <DialogField group label={t("ui.mcp.keys")} hint={t("ui.mcp.keys.add.hint")}>
             <div className="flex flex-col gap-2">
               {keys.map((k, i) => (
                 <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
                   <input
+                    {...PLAIN}
                     className={inputClassName("font-mono")}
                     aria-label={t("ui.mcp.key.reads")}
                     value={k.name}
@@ -570,6 +612,7 @@ export function AddMcpDialog({
                     }
                   />
                   <input
+                    {...PLAIN}
                     className={inputClassName("font-mono")}
                     aria-label={t("ui.mcp.key.from")}
                     value={k.var}
@@ -606,6 +649,7 @@ export function AddMcpDialog({
         <DialogField label={t("ui.mcp.json")} hint={jsonError ? t("ui.mcp.json.invalid") : t("ui.mcp.json.hint")}>
           <textarea
             className={inputClassName("font-mono", { textarea: true })}
+            {...PLAIN}
             rows={8}
             value={json}
             onChange={(e) => setJson(e.target.value)}
