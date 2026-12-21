@@ -68,6 +68,7 @@ def _server(name: str, data: dict, scope: str, source: str) -> McpServer | None:
         {str(k): str(v) for k, v in (data.get("env") or {}).items()},
         {str(k): str(v) for k, v in (data.get("headers") or {}).items()},
         source,
+        str(data.get("headersHelper") or ""),
     )
 
 
@@ -80,14 +81,35 @@ def _entry(server: McpServer) -> dict:
     out = {"type": server.transport, "url": server.url}
     if server.headers:
         out["headers"] = dict(server.headers)
+    if server.headers_helper:
+        out["headersHelper"] = server.headers_helper
     return out
+
+
+def helper_command(url: str, env: dict | None = None) -> str:
+    """The headersHelper Claude Code runs to get Orch Studio's token for a server: `orch mcp token <url>`."""
+    import shlex
+    import shutil
+    import sys
+
+    env = env if env is not None else os.environ
+    orch = str(env.get("ORCH_BIN") or "")
+    if not orch:
+        found = shutil.which("orch", path=env.get("PATH"))
+        orch = "orch" if found else f"{shlex.quote(sys.executable)} -m orchstudio"
+    return f"{orch} mcp token {shlex.quote(url)}"
+
+
+def is_orch_helper(server: McpServer) -> bool:
+    return " mcp token " in f" {server.headers_helper} "
 
 
 class McpRegistry:
     POLICY = Path(".orch") / "mcp.json"
     CACHE = Path(".orch") / "cache" / "mcp"
 
-    def __init__(self, root: Path, env: dict | None = None, clock=None, secrets=None, claude=None, shared=None):
+    def __init__(self, root: Path, env: dict | None = None, clock=None, secrets=None, claude=None, shared=None,
+                 oauth=None):  # fmt: skip
         self._root = root
         self._env = dict(env if env is not None else os.environ)
         home = self._env.get("HOME") or str(Path.home())
@@ -99,6 +121,11 @@ class McpRegistry:
             shared  # where the developer's own servers (user, plugins) keep their last test, for every project
         )
         self._scopes: dict[str, str] = {}
+        self._oauth = oauth  # OAuthClient: Orch Studio's own sign-in (mcp_oauth)
+
+    @property
+    def oauth(self):
+        return self._oauth
 
     @property
     def root(self) -> Path:
@@ -238,24 +265,6 @@ class McpRegistry:
             self._trust_project_server(server.name, True)
         return self.server(server.name)
 
-    def add_registered(self, server: McpServer, client_id: str, client_secret: str, callback_port: int) -> McpServer:
-        """A server whose service signs in only apps the developer registered: Claude Code writes it and keeps the
-        client secret (claude mcp add --client-id --client-secret), so the sign-in that follows can use them."""
-        if not NAME.match(server.name):
-            raise FlowError("the name takes letters, digits, '-', '_' and '.' (up to 64)")
-        if server.scope not in ("project", "local", "user"):
-            raise FlowError("a server is added to the project (.mcp.json), to this project only for you, or to you")
-        if any(s.name == server.name for s in self.servers()):
-            raise FlowError(f"there is already an MCP server named {server.name}")
-        if not client_id.strip() or not client_secret.strip():
-            raise FlowError("the app's client id and client secret are required")
-        self._claude.add(server, client_id.strip(), client_secret.strip(), callback_port, self._root, self.env())
-        self.server(server.name)  # Claude Code wrote it where Orch Studio reads it
-        self._save_policy(server.name, McpPolicy())
-        if server.scope == "project":
-            self._trust_project_server(server.name, True)
-        return self.server(server.name)
-
     def _write_server(self, server: McpServer, remove: bool = False) -> None:
         if server.scope == "project":
             path = self.project_file
@@ -285,6 +294,12 @@ class McpRegistry:
         if not server.editable:
             raise FlowError(f"{name} comes from a plugin: remove the plugin in Claude Code")
         self._write_server(server, remove=True)
+        if (
+            self._oauth is not None
+            and server.transport != "stdio"
+            and not any(s.url == server.url for s in self.servers())
+        ):
+            self._oauth.sign_out(server.url)  # no other server reads that sign-in
         self._save_policy(name, None)
         self._cache_path(name).unlink(missing_ok=True)
         if server.scope == "project":
@@ -330,6 +345,18 @@ class McpRegistry:
         missing = self.missing_vars(server)
         if missing:
             result = {"status": "missing_key", "error": f"not set: {', '.join(missing)}", "tools": []}
+        elif self._signed_by_orch(server):
+            token = self._oauth.token(server.url)
+            if token:
+                headers = {**server.headers, "Authorization": f"Bearer {token}"}
+                probe = McpServer(server.name, server.scope, server.transport, url=server.url, headers=headers)
+                result = {**McpProbe(self.env(), self._root).probe(probe), "via": "orch"}
+            else:
+                result = {
+                    "status": "needs_login",
+                    "error": "sign in again: Orch Studio has no valid token",
+                    "tools": [],
+                }
         else:
             env = self.env()
             result = McpProbe(env, self._root).probe(server)
@@ -347,6 +374,41 @@ class McpRegistry:
         result["checkedAt"] = self._now()
         _write_json(self._cache_path(name), result)
         return result
+
+    # ------------------------------------------------------------------ Orch Studio's own sign-in
+    def _signed_by_orch(self, server: McpServer) -> bool:
+        if self._oauth is None or server.transport == "stdio":
+            return False
+        return is_orch_helper(server) or self._oauth.store.session(server.url) is not None
+
+    def use_orch_sign_in(self, name: str) -> McpServer:
+        """After Orch Studio signed in: Claude Code gets the token from `orch mcp token` on every connection."""
+        server = self.server(name)
+        if not server.editable:
+            return server  # a plugin's server stays as the plugin wrote it
+        if not is_orch_helper(server):
+            server.headers_helper = helper_command(server.url, self._env)
+            self._write_server(server)
+        return self.server(name)
+
+    def sign_out(self, name: str) -> None:
+        server = self.server(name)
+        if self._oauth is not None and server.transport != "stdio":
+            self._oauth.sign_out(server.url)
+        last = self.last_test(name)
+        if last:
+            _write_json(self._cache_path(name), {**last, "status": "needs_login", "error": "signed out"})
+
+    def auth_view(self, server: McpServer) -> dict | None:
+        if server.transport == "stdio":
+            return None
+        if self._oauth is not None:
+            found = self._oauth.view(server.url)
+            if found:
+                return found
+        if self.last_test(server.name).get("via") == "claude":
+            return {"by": "claude", "issuer": "", "expiresAt": 0, "signedInAt": 0, "renews": True}
+        return None
 
     # ------------------------------------------------------------------ what Orch Studio shows
     def view(self, server: McpServer) -> dict:
@@ -367,6 +429,7 @@ class McpRegistry:
             "checkedAt": str(last.get("checkedAt") or ""),
             "keys": [self._key(where, var) for where, var in refs],
             "login": server.transport != "stdio",
+            "auth": self.auth_view(server),
             "tools": [
                 {"name": t.name, "description": t.description, "kind": t.kind, "allowed": policy.allowed(t)}
                 for t in tools
@@ -413,11 +476,6 @@ class ClaudeCode:
         from .mcp_login import claude_tools
 
         return claude_tools(name, cwd, env)
-
-    def add(self, server: McpServer, client_id: str, secret: str, port: int, cwd: Path, env: dict) -> None:
-        from .mcp_login import claude_add_registered
-
-        claude_add_registered(server, client_id, secret, port, cwd, env)
 
 
 class McpProbe:

@@ -568,15 +568,17 @@ orch mcp list                               # origem, situação, ferramentas li
 orch mcp test github                        # sobe ou chama o servidor e lista as ferramentas
 orch mcp allow github --tool create_issue   # libera uma ferramenta que escreve (block desliga)
 orch mcp disable github                     # tira o servidor dos agentes deste projeto
+orch mcp login atlassian                    # login no navegador (--link: em outro computador)
+orch mcp logout atlassian                   # sai e revoga o acesso quando o serviço permite
 ```
 
 - **Onde fica:** `.mcp.json` do projeto (vai para o git e vale para o time), ou o `~/.claude.json` do desenvolvedor
   (só neste projeto ou em todos). Servidores de plugins aparecem só para leitura.
 - **Adicionar:** a tela segue o que o servidor pede. Sem nada, é um clique; com um valor (token, URL do banco), um
-  formulário curto; com login, o Orch Studio roda `claude mcp login` e você termina no navegador. O catálogo fica em
+  formulário curto; com login, você termina no navegador. O catálogo fica em
   `scripts/orchstudio/catalog/mcp/` (um arquivo por servidor) e a aba Registro MCP busca no registro oficial. Serviços
-  que só aceitam apps registrados por você (Asana) pedem o client ID e o secret do seu app, e o Claude Code guarda o
-  secret. A aba Plugins lista os plugins dos marketplaces que o seu Claude Code conhece e que trazem servidores MCP;
+  que só aceitam apps registrados por você (Asana) mostram o endereço de retorno do Orch para cadastrar no app e pedem
+  o client ID e o secret dele (o secret vai para o cofre). A aba Plugins lista os plugins dos marketplaces que o seu Claude Code conhece e que trazem servidores MCP;
   antes de instalar, mostra tudo o que vem junto (skills, comandos, agentes, hooks) e quem instala é o Claude Code.
 - **Segredos:** digitados uma vez e guardados no cofre do sistema (Keychain, Credential Manager ou Secret Service); a
   configuração do servidor só tem a referência (`${ORCH_MCP_GITHUB_TOKEN}`). Um valor que parece token, senha ou URL com
@@ -584,8 +586,13 @@ orch mcp disable github                     # tira o servidor dos agentes deste 
 - **O que os agentes podem chamar:** ferramentas de leitura ficam liberadas; as que escrevem só depois que você libera.
   A escolha fica em `.orch/mcp.json` (versionado). Cada execução sem ninguém olhando recebe as ferramentas liberadas em
   `--allowedTools` e as bloqueadas em `--disallowedTools`; um servidor desligado, com erro ou sem login fica de fora.
-- **Login (OAuth):** um servidor que pede login aparece como "Precisa de login" com o botão Entrar. O login fica com o
-  Claude Code (precisa da versão 2.1.186 ou mais nova); dá para entrar por outro computador com um link.
+- **Login (OAuth):** um servidor que pede login aparece como "Precisa de login" com o botão Entrar. O próprio Orch
+  Studio faz o login: registra-se no serviço como "Orch Studio" (ou usa o seu app), e o navegador volta para
+  `http://127.0.0.1:47318/api/mcp/oauth/callback` (a porta muda com `ORCH_OAUTH_PORT`). Os tokens ficam no cofre do
+  sistema e se renovam sozinhos; o Claude Code pede o token ao Orch a cada conexão (`headersHelper` com
+  `orch mcp token`), então funciona também num `claude` aberto à mão. Serviço que não aceita isso, ou quando você pede
+  ("Entrar pelo Claude Code"), entra pelo `claude mcp login` (versão 2.1.186 ou mais nova). Dá para entrar por outro
+  computador com um link, e o detalhe do servidor mostra quem entrou, até quando, e tem Sair.
 - Agentes listam e testam servidores, mas nunca adicionam, removem ou liberam ferramentas.
 
 ## Ferramenta de gestão

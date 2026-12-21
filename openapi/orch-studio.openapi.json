@@ -1680,6 +1680,48 @@
         }
       }
     },
+    "/api/mcp/{name}/signout": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Sign out of a server Orch Studio signed in to, revoking its token when the service can (machine)",
+        "operationId": "mcp_signout_machine_api_mcp__name__signout_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{pid}/mcp/registry": {
       "get": {
         "tags": [
@@ -2057,6 +2099,48 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/signout": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Sign out of a server Orch Studio signed in to, revoking its token when the service can (project)",
+        "operationId": "mcp_signout_project_api_projects__pid__mcp__name__signout_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3456,6 +3540,46 @@
         "type": "object",
         "title": "McpAddBody"
       },
+      "McpAuthOut": {
+        "properties": {
+          "by": {
+            "type": "string",
+            "enum": [
+              "orch",
+              "claude"
+            ],
+            "title": "By",
+            "description": "orch: Orch Studio's own sign-in; claude: Claude Code's"
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer",
+            "default": ""
+          },
+          "expiresAt": {
+            "type": "integer",
+            "title": "Expiresat",
+            "description": "Unix time the current access token ends (Orch sign-in)",
+            "default": 0
+          },
+          "signedInAt": {
+            "type": "integer",
+            "title": "Signedinat",
+            "default": 0
+          },
+          "renews": {
+            "type": "boolean",
+            "title": "Renews",
+            "description": "A refresh token renews the access by itself",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "by"
+        ],
+        "title": "McpAuthOut"
+      },
       "McpCatalogItemOut": {
         "properties": {
           "id": {
@@ -3549,11 +3673,11 @@
             "description": "The service signs in only an app the developer registered",
             "default": false
           },
-          "callbackPort": {
-            "type": "integer",
-            "title": "Callbackport",
-            "description": "Redirect port of that app: http://localhost:<port>/callback",
-            "default": 0
+          "redirect": {
+            "type": "string",
+            "title": "Redirect",
+            "description": "Orch Studio's sign-in return address, to register that app with",
+            "default": ""
           },
           "setupUrl": {
             "type": "string",
@@ -3836,8 +3960,18 @@
               "link"
             ],
             "title": "Mode",
-            "description": "browser: Claude Code opens the browser here; link: a link for another computer",
+            "description": "browser: the browser opens here; link: a link for another computer",
             "default": "browser"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "",
+              "claude"
+            ],
+            "title": "Via",
+            "description": "claude: sign in through Claude Code even when Orch Studio could sign in itself",
+            "default": ""
           }
         },
         "type": "object",
@@ -3873,7 +4007,7 @@
           "link": {
             "type": "string",
             "title": "Link",
-            "description": "Sign-in address Claude Code printed (open it on another computer)",
+            "description": "Sign-in address to open (on another computer, in link mode)",
             "default": ""
           },
           "error": {
@@ -3884,7 +4018,24 @@
           "hint": {
             "type": "string",
             "title": "Hint",
-            "description": "What Claude Code said after a pasted address, while it still waits",
+            "description": "What happened to a pasted address while the sign-in still waits",
+            "default": ""
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "",
+              "orch",
+              "claude"
+            ],
+            "title": "By",
+            "description": "Who runs this sign-in: Orch Studio or Claude Code",
+            "default": ""
+          },
+          "redirect": {
+            "type": "string",
+            "title": "Redirect",
+            "description": "Where the browser comes back to (Orch Studio's own sign-in)",
             "default": ""
           }
         },
@@ -4215,6 +4366,17 @@
             },
             "type": "array",
             "title": "Keys"
+          },
+          "auth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/McpAuthOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who signed in to this remote server, when someone did"
           },
           "tools": {
             "items": {

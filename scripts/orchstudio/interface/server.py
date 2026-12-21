@@ -219,8 +219,10 @@ class Studio:
         """The MCP servers of the developer, outside any project: ~/.claude.json and plugins. Tests are kept in
         ORCH_HOME; which servers and tools a project's agents use is chosen per project."""
         from ..infrastructure.mcp import McpRegistry
+        from ..infrastructure.mcp_oauth import OAuthClient, OAuthStore
 
-        return McpRegistry(self.home, dict(self.env), secrets=self.secrets)
+        oauth = OAuthClient(OAuthStore(self.home, self.env), self.env)
+        return McpRegistry(self.home, dict(self.env), secrets=self.secrets, oauth=oauth)
 
     def mcp_plugins(self):
         from ..infrastructure.mcp_plugins import PluginMarketplaces
