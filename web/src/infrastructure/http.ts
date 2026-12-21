@@ -451,6 +451,17 @@ export class HttpStudioApi implements StudioApi {
   async mcpAdd(pid: string | null, input: McpAddInput) {
     return this.request("POST", this.mcpBase(pid), schema.mcpList, input);
   }
+  async mcpPlugins(pid: string | null, q = "", all = false) {
+    const params = new URLSearchParams({ q, all: all ? "1" : "" });
+    return this.request("GET", `${this.mcpBase(pid)}/plugins?${params}`, schema.mcpPlugins);
+  }
+  async mcpPluginAction(
+    pid: string | null,
+    action: "install" | "uninstall" | "marketplace",
+    body: Record<string, unknown>,
+  ) {
+    return this.request("POST", `${this.mcpBase(pid)}/plugins/${action}`, schema.mcpList, body);
+  }
   async mcpCatalogIcons() {
     return (await this.request("GET", "/api/mcp/catalog/icons", schema.mcpIcons)).icons;
   }

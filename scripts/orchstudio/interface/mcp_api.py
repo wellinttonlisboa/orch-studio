@@ -149,6 +149,32 @@ def mcp_add(registry, body: dict, *, secrets=None, client=None, envs: tuple = ()
     return {**registry.snapshot(), "added": added.name, "next": step}
 
 
+def mcp_plugins_view(plugins, query: str = "", everything: bool = False) -> dict:
+    return plugins.view(query, only_mcp=not everything)
+
+
+def mcp_plugin_action(registry, plugins, action: str, body: dict, *, project: bool) -> dict:
+    """Install or remove a plugin, or add a marketplace, through Claude Code; then test the servers it brought."""
+    scope = str(body.get("scope") or "user")
+    if scope == "project" and not project:
+        raise FlowError("choose a project to install a plugin only there")
+    if action == "marketplace":
+        plugins.add_marketplace(str(body.get("source") or ""), registry.root)
+        return {**registry.snapshot(), **plugins.view()}
+    plugin = str(body.get("plugin") or "")
+    if action == "uninstall":
+        plugins.uninstall(plugin, scope, registry.root)
+        return registry.snapshot()
+    if action != "install":
+        raise NotFound(f"unknown plugin action {action}")
+    plugins.install(plugin, scope, registry.root)
+    prefix = f"plugin:{plugin.split('@', 1)[0]}:"
+    brought = [s.name for s in registry.servers() if s.name.startswith(prefix)]
+    states = {name: str(registry.test(name).get("status") or "") for name in brought}
+    waiting = [name for name, state in states.items() if state == "needs_login"]
+    return {**registry.snapshot(), "added": (waiting or brought or [None])[0], "next": "login" if waiting else "ready"}
+
+
 def mcp_login_view(key: str, name: str) -> dict:
     job = JOBS.get(key, name)
     return {"login": job.view() if job else {"name": name, "mode": "browser", "state": "idle", "link": "", "error": ""}}

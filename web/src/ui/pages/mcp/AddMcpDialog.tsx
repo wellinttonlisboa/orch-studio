@@ -29,8 +29,10 @@ import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { BrandIcon, DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useMcpCatalog, useStudio, useStudioState } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
+import { PluginInstallDialog, PluginsTab } from "./PluginsTab.tsx";
+import type { McpPlugin } from "../../../domain/mcp.ts";
 
-type Mode = "catalog" | "registry" | "manual" | "json";
+type Mode = "catalog" | "plugins" | "registry" | "manual" | "json";
 type KeyRow = { name: string; var: string };
 export type AddedNext = "login" | "ready";
 
@@ -284,6 +286,7 @@ export function AddMcpDialog({
   const [registryQuery, setRegistryQuery] = useState("");
   const [category, setCategory] = useState<McpCategory | "all">("all");
   const [asking, setAsking] = useState<McpCatalogItem | null>(null);
+  const [plugin, setPlugin] = useState<McpPlugin | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [name, setName] = useState("");
   const [scope, setScope] = useState<McpAddInput["scope"]>(pid ? "project" : "user");
@@ -352,6 +355,19 @@ export function AddMcpDialog({
   };
   const shown = (catalog ?? []).filter((item) => matchesCatalog(item, search, category));
 
+  if (plugin)
+    return (
+      <PluginInstallDialog
+        pid={pid}
+        plugin={plugin}
+        onBack={() => setPlugin(null)}
+        onInstalled={(name, next) => {
+          onClose();
+          if (name) onAdded(name, next);
+        }}
+      />
+    );
+
   if (asking)
     return (
       <Dialog
@@ -410,12 +426,13 @@ export function AddMcpDialog({
         onChange={setMode}
         items={[
           { k: "catalog", label: t("ui.mcp.mode.catalog"), count: catalog?.length },
+          { k: "plugins", label: t("ui.mcp.mode.plugins") },
           { k: "registry", label: t("ui.mcp.mode.registry") },
           { k: "manual", label: t("ui.mcp.mode.manual") },
           { k: "json", label: t("ui.mcp.mode.json") },
         ]}
       />
-      {pid ? (
+      {pid && mode !== "plugins" ? (
         <DialogField label={t("ui.mcp.where")} hint={t(`ui.mcp.where.${scope}.hint`)}>
           <SegGroup<McpAddInput["scope"]>
             fill
@@ -477,6 +494,7 @@ export function AddMcpDialog({
           </div>
         </>
       )}
+      {mode === "plugins" && <PluginsTab pid={pid} onPick={setPlugin} />}
       {mode === "registry" && (
         <>
           <form

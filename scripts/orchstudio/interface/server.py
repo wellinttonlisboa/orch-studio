@@ -37,7 +37,15 @@ from ..infrastructure.live_feed import LiveFeed, last_action
 from ..infrastructure.live_feed import history as live_history
 from ..infrastructure.sessions import FileSessionStore
 from .container import Container
-from .mcp_api import mcp_action, mcp_catalog_icons, mcp_catalog_view, mcp_login_view, mcp_registry_view
+from .mcp_api import (
+    mcp_action,
+    mcp_catalog_icons,
+    mcp_catalog_view,
+    mcp_login_view,
+    mcp_plugin_action,
+    mcp_plugins_view,
+    mcp_registry_view,
+)
 
 JOURNAL_LIST_PARAMS = ("project", "card", "actor")  # filters of the journal that take several values
 
@@ -213,6 +221,11 @@ class Studio:
         from ..infrastructure.mcp import McpRegistry
 
         return McpRegistry(self.home, dict(self.env), secrets=self.secrets)
+
+    def mcp_plugins(self):
+        from ..infrastructure.mcp_plugins import PluginMarketplaces
+
+        return PluginMarketplaces(Path(self.env.get("HOME") or Path.home()), dict(self.env))
 
     def mcp_registry_client(self):
         from ..infrastructure.mcp_catalog import McpRegistryClient
@@ -486,6 +499,8 @@ class Studio:
             return mcp_catalog_view(self.machine_mcp())
         if parts == ["mcp", "catalog", "icons"]:
             return mcp_catalog_icons(self.mcp_registry_client())
+        if parts == ["mcp", "plugins"]:
+            return mcp_plugins_view(self.mcp_plugins(), _q(query, "q"), _q(query, "all") == "1")
         if parts == ["mcp", "registry"]:
             return mcp_registry_view(
                 self.machine_mcp(), self.mcp_registry_client(), _q(query, "q"), _q(query, "cursor")
@@ -653,6 +668,8 @@ class Studio:
                 return self.container(pid).mcp().snapshot()
             if rest == ["mcp", "catalog"]:
                 return mcp_catalog_view(self.container(pid).mcp())
+            if rest == ["mcp", "plugins"]:
+                return mcp_plugins_view(self.mcp_plugins(), _q(query, "q"), _q(query, "all") == "1")
             if rest == ["mcp", "registry"]:
                 return mcp_registry_view(self.container(pid).mcp(), self.mcp_registry_client(), _q(query, "q"),
                                          _q(query, "cursor"))  # fmt: skip
@@ -682,6 +699,8 @@ class Studio:
 
     def post(self, path: str, body: dict) -> object:
         parts = [unquote(p) for p in path.strip("/").split("/")][1:]
+        if len(parts) == 3 and parts[:2] == ["mcp", "plugins"]:
+            return mcp_plugin_action(self.machine_mcp(), self.mcp_plugins(), parts[2], body, project=False)
         if parts and parts[0] == "mcp":
             return mcp_action(
                 self.machine_mcp(), parts[1:], {**body, "scope": "user"} if len(parts) == 1 else body,
@@ -884,6 +903,8 @@ class Studio:
         c = self.container(pid)
         if len(rest) == 2 and rest[0] == "knowledge":
             return self._knowledge(pid, root, c, rest[1], body)
+        if len(rest) == 3 and rest[:2] == ["mcp", "plugins"]:
+            return mcp_plugin_action(c.mcp(), self.mcp_plugins(), rest[2], body, project=True)
         if rest and rest[0] == "mcp":
             return mcp_action(c.mcp(), rest[1:], body, secrets=self.secrets, client=self.mcp_registry_client(),
                               envs=(self.env, c.env), key=pid)  # fmt: skip

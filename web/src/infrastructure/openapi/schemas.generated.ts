@@ -321,6 +321,42 @@ const McpLoginBody = z
   .partial()
   .passthrough();
 const McpPasteBody = z.object({ url: z.string() }).passthrough();
+const McpMarketplaceOut = z.object({ name: z.string(), source: z.string(), plugins: z.number().int() }).passthrough();
+const McpPluginServerOut = z.object({ name: z.string(), address: z.string(), remote: z.boolean() }).passthrough();
+const McpPluginOut = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    marketplace: z.string(),
+    description: z.string().optional().default(""),
+    version: z.string().optional().default(""),
+    author: z.string().optional().default(""),
+    category: z.string().optional().default(""),
+    iconData: z.string().optional().default(""),
+    installed: z.boolean(),
+    scope: z.string().optional().default(""),
+    known: z.boolean(),
+    mcp: z.array(McpPluginServerOut),
+    skills: z.array(z.string()),
+    commands: z.array(z.string()),
+    agents: z.array(z.string()),
+    hooks: z.array(z.string()),
+  })
+  .passthrough();
+const McpPluginsOut = z
+  .object({
+    marketplaces: z.array(McpMarketplaceOut),
+    items: z.array(McpPluginOut),
+  })
+  .passthrough();
+const McpPluginBody = z
+  .object({
+    plugin: z.string().default(""),
+    scope: z.enum(["user", "project"]).default("user"),
+    source: z.string().default(""),
+  })
+  .partial()
+  .passthrough();
 const LiveFeedOut = z
   .object({
     running: z.boolean().default(false),
@@ -449,6 +485,11 @@ export const schemas = {
   McpToolBody,
   McpLoginBody,
   McpPasteBody,
+  McpMarketplaceOut,
+  McpPluginServerOut,
+  McpPluginOut,
+  McpPluginsOut,
+  McpPluginBody,
   LiveFeedOut,
   PairingStartBody,
   PairingQrOut,
@@ -763,6 +804,58 @@ const endpoints = makeApi([
     alias: "api_mcp_catalog_icons_api_mcp_catalog_icons_get",
     requestFormat: "json",
     response: McpIconsOut,
+  },
+  {
+    method: "get",
+    path: "/api/mcp/plugins",
+    alias: "mcp_plugins_machine_api_mcp_plugins_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "q",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "all",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+    ],
+    response: McpPluginsOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/plugins/:action",
+    alias: "mcp_plugin_action_machine_api_mcp_plugins__action__post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpPluginBody,
+      },
+      {
+        name: "action",
+        type: "Path",
+        schema: z.enum(["install", "uninstall", "marketplace"]),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
   },
   {
     method: "get",
@@ -1280,6 +1373,58 @@ const endpoints = makeApi([
       },
     ],
     response: McpCatalogOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/mcp/plugins",
+    alias: "mcp_plugins_project_api_projects__pid__mcp_plugins_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "q",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "all",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+    ],
+    response: McpPluginsOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/plugins/:action",
+    alias: "mcp_plugin_action_project_api_projects__pid__mcp_plugins__action__post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpPluginBody,
+      },
+      {
+        name: "action",
+        type: "Path",
+        schema: z.enum(["install", "uninstall", "marketplace"]),
+      },
+    ],
+    response: McpListOut,
     errors: [
       {
         status: 422,

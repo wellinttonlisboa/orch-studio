@@ -239,6 +239,9 @@ class RegistryTest(unittest.TestCase):
         self.assertIsNotNone(forbidden_command("orch mcp add --catalog github", agent=True))
         self.assertIsNotNone(forbidden_command("security find-generic-password -s orch-studio -w", agent=True))
         self.assertIsNotNone(forbidden_command("secret-tool lookup service orch-studio", agent=True))
+        self.assertIsNotNone(forbidden_command("claude plugin install evil@market", agent=True))
+        self.assertIsNotNone(forbidden_command("claude mcp add x https://x", agent=True))
+        self.assertIsNone(forbidden_command("claude mcp list", agent=True))
         self.assertIsNotNone(forbidden_command("orch mcp allow github --tool create_issue", agent=True))
 
 
@@ -271,6 +274,20 @@ FAKE_CLAUDE = textwrap.dedent(
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data))
         sys.exit(0)
+    if args[:2] == ["plugin", "install"]:
+        import json, os
+        from pathlib import Path
+        plugins = Path(os.environ["HOME"]) / ".claude" / "plugins"
+        name, market = args[2].split("@")
+        known = json.loads((plugins / "known_marketplaces.json").read_text())
+        folder = Path(known[market]["installLocation"]) / "plugins" / name
+        path = plugins / "installed_plugins.json"
+        data = json.loads(path.read_text()) if path.exists() else {"version": 2, "plugins": {}}
+        data["plugins"][args[2]] = [{"scope": args[args.index("--scope") + 1], "installPath": str(folder)}]
+        path.write_text(json.dumps(data))
+        sys.exit(0)
+    if args[:3] == ["plugin", "marketplace", "add"]:
+        sys.exit(0 if "/" in args[3] else 2)
     if args[:2] == ["mcp", "get"]:
         print(args[2] + ": Status: ✔ Connected")
         sys.exit(0)
@@ -505,6 +522,56 @@ class McpApiTest(unittest.TestCase):
         self.assertIn('"clientId": "1209"', written)
         self.assertNotIn("shh-very-secret", written)
         self.assertEqual([], self.studio.secrets.names())
+
+    def make_marketplace(self):
+        plugins = self.tmp / "userhome" / ".claude" / "plugins"
+        market = plugins / "marketplaces" / "team"
+        tracker = market / "plugins" / "tracker"
+        (tracker / "skills" / "triage").mkdir(parents=True)
+        (tracker / "skills" / "triage" / "SKILL.md").write_text("---\nname: triage\n---\n")
+        (tracker / "hooks").mkdir()
+        (tracker / "hooks" / "hooks.json").write_text(json.dumps({"hooks": {"PreToolUse": []}}))
+        (tracker / "assets").mkdir()
+        (tracker / "assets" / "logo.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        (tracker / ".mcp.json").write_text(json.dumps({"mcpServers": {"tracker": {"command": sys.executable,
+                                                                                    "args": [str(self.script)]}}}))  # fmt: skip
+        (market / "plugins" / "notes").mkdir(parents=True)
+        (market / ".claude-plugin").mkdir(parents=True)
+        (market / ".claude-plugin" / "marketplace.json").write_text(json.dumps({"name": "team", "plugins": [
+            {"name": "tracker", "source": "./plugins/tracker", "description": "Issues", "version": "1.0.0"},
+            {"name": "notes", "source": "./plugins/notes", "description": "No MCP here"},
+            {"name": "remote", "source": {"source": "github", "repo": "acme/remote"}, "description": "Elsewhere"},
+        ]}))  # fmt: skip
+        (plugins / "known_marketplaces.json").write_text(json.dumps({"team": {
+            "source": {"source": "github", "repo": "acme/team"}, "installLocation": str(market)}}))  # fmt: skip
+
+    def test_plugins_of_the_marketplaces_bring_their_servers_through_claude_code(self):
+        self.make_marketplace()
+        view = self.client.get("/api/mcp/plugins", headers=self.headers).json()
+        self.assertEqual([{"name": "team", "source": "acme/team", "plugins": 3}], view["marketplaces"])
+        self.assertEqual(["tracker@team", "remote@team"], [i["id"] for i in view["items"]])
+        tracker = view["items"][0]
+        self.assertEqual(
+            (["triage"], ["PreToolUse"], False), (tracker["skills"], tracker["hooks"], tracker["installed"])
+        )
+        self.assertTrue(tracker["iconData"].startswith("data:image/svg+xml;base64,"))
+        self.assertFalse(view["items"][1]["known"])
+        everything = self.client.get("/api/mcp/plugins?all=1", headers=self.headers).json()
+        self.assertIn("notes@team", [i["id"] for i in everything["items"]])
+
+        project = self.client.post("/api/mcp/plugins/install", headers=self.headers,
+                                   json={"plugin": "tracker@team", "scope": "project"})  # fmt: skip
+        self.assertEqual(400, project.status_code)
+        done = self.client.post("/api/mcp/plugins/install", headers=self.headers, json={"plugin": "tracker@team"})
+        self.assertEqual(200, done.status_code, done.text)
+        self.assertEqual(("plugin:tracker:tracker", "ready"), (done.json()["added"], done.json()["next"]))
+        server = next(s for s in done.json()["servers"] if s["name"] == "plugin:tracker:tracker")
+        self.assertEqual(("plugin", "ok"), (server["scope"], server["status"]))
+        self.assertTrue(self.client.get("/api/mcp/plugins", headers=self.headers).json()["items"][0]["installed"])
+        bad = self.client.post("/api/mcp/plugins/marketplace", headers=self.headers, json={"source": "not a repo"})
+        self.assertEqual(400, bad.status_code)
+        added = self.client.post("/api/mcp/plugins/marketplace", headers=self.headers, json={"source": "acme/more"})
+        self.assertEqual(200, added.status_code, added.text)
 
     def test_a_sign_in_on_another_computer_goes_through_claude_code(self):
         self.client.post("/api/mcp", headers=self.headers,

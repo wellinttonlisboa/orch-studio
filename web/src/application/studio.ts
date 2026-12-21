@@ -358,6 +358,28 @@ export class Studio {
     return done ?? null;
   }
 
+  /** Installs a plugin or adds a marketplace through Claude Code; returns what comes next, null when it failed. */
+  async mcpPlugin(
+    pid: string | null,
+    action: "install" | "uninstall" | "marketplace",
+    body: Record<string, unknown>,
+  ): Promise<{ name: string | null; next: "login" | "ready" } | null> {
+    const done = await this.attempt(`mcp:plugin:${action}`, async () => {
+      const list = await this.api.mcpPluginAction(pid, action, body);
+      this.queryClient.setQueryData(queryKeys.mcp(pid), list);
+      void this.queryClient.invalidateQueries({ queryKey: [...queryKeys.mcpCatalog(pid), "plugins"] });
+      const label =
+        action === "install"
+          ? "ui.mcp.plugin.installed"
+          : action === "uninstall"
+            ? "ui.mcp.plugin.removed"
+            : "ui.mcp.market.added";
+      this.toast("ok", label, undefined, { name: String(body.plugin ?? body.source ?? "") });
+      return { name: list.added ?? null, next: list.next === "login" ? "login" : "ready" } as const;
+    });
+    return done ?? null;
+  }
+
   /** A sign-in through Claude Code: start it, finish it from another computer, cancel it or read its state. */
   async mcpLogin(
     pid: string | null,
