@@ -2100,6 +2100,18 @@ export const catalogEn = {
   "ui.session.2": "session",
   "ui.session.closed": "Session closed.",
   "ui.sessions": "Sessions",
+  "ui.sessions.compose.hint": "⌘↵ sends",
+  "ui.sessions.empty.subtitle": "The agent edits the files; you review the diff and commit.",
+  "ui.sessions.empty.title": "What should change?",
+  "ui.sessions.legend.changed.folder": "changed folder",
+  "ui.sessions.show.files": "Files",
+  "ui.sessions.step.ask.body": "The agent edits the files. What changed shows up in Git, with the diff.",
+  "ui.sessions.step.ask.title": "Ask",
+  "ui.sessions.step.browse.body": "Open any file, changed or not. Click line numbers to cite just a part.",
+  "ui.sessions.step.browse.title": "Browse",
+  "ui.sessions.step.commit.body":
+    "Keep talking until it's right, then commit from Git. The message starts with #SESSION-n.",
+  "ui.sessions.step.commit.title": "Adjust and commit",
   "ui.sessions.with.the.agent": "Sessions with the agent",
   "ui.set.up.for.orch": "Set up for orch",
   "ui.sets.how.much.documentation.the.card":

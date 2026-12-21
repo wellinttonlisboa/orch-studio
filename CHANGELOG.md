@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.33
+
+- Sessions (Files): merge main (home per-project setup, card staging, toolbar #127) with Option A; restore 44px Filters control below 1024px on tablet and phone while keeping 36px desktop file-toolbar controls. Shipped web bundle rebuilt.
+
 ## 2.16.32
 
 - macOS app startup: the web splash reveal delay is captured once per boot and does not increase after the splash is shown, so clearing the desktop boot handoff and advancing bootstrap no longer blanks the splash for 300 ms after the native overlay fades. The native splash step is monotonic (no backwards mirror onto step 0). Desktop `orch serve` still emits `splash-step: 1` after the studio engine finishes initializing; the shell loads the studio with `orch_desktop_boot=1` for the overlay handoff; step 0 paints before session bootstrap continues.
@@ -16,9 +20,24 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 
 - Card staging: two-column layout at desktop (validation left, 400px deploy sidebar); steps stack below 1101px. Deploy panel uses four-column metadata and one input row only from 1024px–1100px; below 1024, narrow layout (two-column metadata, full-width version, flag and pipeline paired). KPI pair row, status stripes, checklist criteria, inline guidance callout.
 
+## 2.16.26
+
+- Sessions (Files): Option A review follow-up — 36px desktop control heights for the file filter, Cite in chat and Open in editor; 44px touch targets on the tablet range (768–1023px) for Chat/Code tabs, Send, file filter and Filters. Diff view shows a single Open in editor in the file toolbar only. Merged main (card steps list+detail, New card dialog, Nova 2 strip). Shipped web bundle rebuilt.
+
 ## 2.16.23
 
 - Home: with at least one project, the main projects screen (KPIs, filters, list, side panel) always shows. First-run steps live inside each project card until that project has a card, instead of replacing the whole home. Adding a project stays on the list, scrolls to and highlights the new card, and shows a confirmation toast with the correct next step (the project board no longer opens automatically, including the former single-project shortcut).
+
+## 2.16.15
+
+- Sessions (Files): dock the chat panel flush in its column (no floating card), keep a 720px reading column for the welcome state, messages and composer, and preserve composer text when opening files. Tablet Code stays two columns with a file open; header actions use outline styling and 36/44px control heights.
+
+## 2.16.14
+
+- Sessions (Files): Option A layout — conversation centered at ~720px when no file is open; code and diff move to the center with chat on the right at 380px when a file opens; the desktop sessions column is gone in favor of the header session switcher, metadata, End session and New session.
+- Sessions explorer: status chips (M, A), folder change dots, footer legend, 36px rows on desktop and 44px on touch.
+- Sessions: unanalyzed projects show the amber Needs you banner with Analyze in the composer (field and Send disabled), matching the New card dialog; how-it-works steps use titled cards and shorter copy in en, pt-BR and es.
+- Sessions on phone and tablet: full-width session picker, Code tab with tablet two-column explorer plus diff; shipped web bundle rebuilt.
 
 ## 2.16.21
 
