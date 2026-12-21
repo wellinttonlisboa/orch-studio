@@ -102,7 +102,6 @@ export function CardHeader({
           </Button>
           <SegGroup<CardView>
             label={t("ui.card.view")}
-            tabs
             value={nav}
             onChange={(k) => {
               if (k === "etapas") navigate(href.card(pid, card.id));
@@ -115,12 +114,7 @@ export function CardHeader({
               {
                 k: "live",
                 label: t("ui.live.2"),
-                icon: (
-                  <span
-                    className={running ? "card-live-dot card-live-dot--pulse" : "card-live-dot"}
-                    style={{ background: running ? STATUS_TONE.agent.dot : "#52525b" }}
-                  />
-                ),
+                icon: <DsIcon name="pulse" size={16} className={running ? "text-agent" : "text-faint"} />,
                 bar: running ? STATUS_TONE.agent.dot : undefined,
               },
               { k: "review", label: t("ui.review"), icon: <DsIcon name="eye" size={16} /> },
