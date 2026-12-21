@@ -23,7 +23,6 @@ import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/da
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
 import { Kbd } from "../../../shared/ui/ds/kbd.tsx";
-import { inputClassName } from "../../../shared/ui/ds/input.tsx";
 import { LegendButton } from "../../../shared/ui/ds/legend-button.tsx";
 import { ControlBar } from "../../components/control-bar.tsx";
 import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
@@ -32,7 +31,6 @@ import { ProgressBar } from "../../../shared/ui/ds/progress-bar.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { StatusFilter } from "../../../shared/ui/ds/status-filter.tsx";
 import { Skeleton } from "../../../shared/ui/ds/skeleton.tsx";
-import { actionButtonClassName } from "../../../shared/ui/ds/action-button.tsx";
 import { avatarClassName } from "../../../shared/ui/ds/avatar.tsx";
 import { inlineChipClassName } from "../../../shared/ui/ds/inline-chip.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
@@ -55,7 +53,7 @@ import {
   useStudioState,
   useSummariesMap,
 } from "../../context.tsx";
-import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogAttachedField, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { ProjectCardMenu } from "../../overlays/project-card-menu.tsx";
 import { HealthDialog } from "../doctor/index.ts";
 import { Spark } from "../../components/spark.tsx";
@@ -1224,6 +1222,55 @@ function ProjectListRow({
   );
 }
 
+function folderPathCrumbs(absPath: string): { name: string; path: string }[] {
+  const normalized = absPath.replace(/\/$/, "") || "/";
+  if (normalized === "/") return [{ name: "/", path: "/" }];
+  const bits = normalized.split("/").filter(Boolean);
+  const out: { name: string; path: string }[] = [{ name: "/", path: "/" }];
+  let acc = "";
+  for (const bit of bits) {
+    acc += `/${bit}`;
+    out.push({ name: bit, path: acc });
+  }
+  return out;
+}
+
+function OpenProjectFolderRow({
+  name,
+  up,
+  chip,
+  selected,
+  onClick,
+}: {
+  name: string;
+  up?: boolean;
+  chip?: "git" | "orch";
+  selected?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex min-h-9 w-full appearance-none items-center gap-2 rounded-[10px] border-0 bg-transparent p-0 font-inherit text-left text-[13px] font-medium shadow-none transition-colors max-md:min-h-11",
+        selected ? selectedClassName : "text-text-2 hover:bg-raised",
+        up && !selected && "text-muted",
+      )}
+    >
+      <DsIcon
+        name={up ? "chevdown" : "folder"}
+        size={16}
+        className={cn("shrink-0", selected ? "text-white" : "text-muted", up && !selected && "rotate-180")}
+      />
+      <span className="min-w-0 flex-1 truncate">{name}</span>
+      {chip === "orch" && <span className={inlineChipClassName({ tone: "ok" })}>{t("ui.orch.2")}</span>}
+      {chip === "git" && <span className={inlineChipClassName()}>{t("ui.git.2")}</span>}
+      <DsIcon name="chev" size={16} className={cn("shrink-0", selected ? "text-white/80" : "text-faint")} />
+    </button>
+  );
+}
+
 function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (project: Project) => void }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
@@ -1252,80 +1299,105 @@ function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (proj
     onAdded(project);
   };
 
+  const footerHint = listing?.orch
+    ? t("ui.this.folder.already.uses.orch")
+    : listing?.git
+      ? t("ui.git.repository.without.orch.you.can.2")
+      : listing
+        ? t("ui.folder.without.git.start.project.runs")
+        : t("ui.pick.a.folder");
+
+  const crumbs = path ? folderPathCrumbs(path) : [];
+
   return (
     <Dialog
+      drawer
+      className="w-[min(560px,calc(100vw-2rem))]"
       title={t("ui.open.project")}
       subtitle={t("ui.pick.the.repository.folder.nothing.is")}
       icon={<DsIcon name="folder" size={20} />}
       onClose={onClose}
       footer={
-        <>
-          <span className="text-faint text-xs">
-            {listing?.orch
-              ? t("ui.this.folder.already.uses.orch")
-              : listing?.git
-                ? t("ui.git.repository.without.orch.you.can.2")
-                : listing
-                  ? t("ui.folder.without.git.start.project.runs")
-                  : t("ui.pick.a.folder")}
-          </span>
-          <button type="button" className={actionButtonClassName({ variant: "ghost" }, "ml-auto")} onClick={onClose}>
+        <DialogFooter hint={footerHint}>
+          <Button type="button" variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className={actionButtonClassName({ variant: "primary" })}
+            variant="primary"
+            size={36}
             disabled={!path || busy === "open"}
             onClick={() => open(path)}
           >
             {t("ui.open.this.folder")}
-          </button>
-        </>
+          </Button>
+        </DialogFooter>
       }
     >
-      <form
-        className="flex flex-wrap items-center gap-2.5 flex-nowrap"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void browse(path);
-        }}
-      >
-        <input
-          className={inputClassName("font-mono flex-1 text-[12.5px]")}
+      <div className="flex flex-col gap-2">
+        <DialogAttachedField
+          mono
           value={path}
-          onChange={(e) => setPath(e.target.value)}
-          aria-label={t("ui.folder.path")}
+          onChange={setPath}
+          onSubmit={() => void browse(path)}
+          actionLabel={t("ui.go")}
+          inputAriaLabel={t("ui.folder.path")}
+          actionAriaLabel={t("ui.go.to")}
         />
-        <button className={actionButtonClassName()} type="submit">
-          {t("ui.go")}
-        </button>
-      </form>
-      {error && <span className="text-bad-ink text-[12.5px]">{error}</span>}
-      <div className={cardListClassName("max-h-[360px] overflow-auto")}>
-        {listing?.parent && (
-          <button type="button" className="tree-row h-9" onClick={() => browse(listing.parent ?? undefined)}>
-            <DsIcon name="chevdown" size={16} className="rotate-180" />
-            ..
-          </button>
+        {crumbs.length > 0 && (
+          <nav aria-label={t("ui.folder.path")} className="flex flex-wrap items-center gap-1 text-[12.5px] text-muted">
+            {crumbs.map((c, i) => (
+              <span key={c.path} className="inline-flex items-center gap-1">
+                {i > 0 && <DsIcon name="chev" size={16} className="text-faint" />}
+                <button
+                  type="button"
+                  className={cn(
+                    "inline-flex h-9 min-h-9 appearance-none items-center border-0 bg-transparent p-0 px-1 font-inherit shadow-none max-md:min-h-11",
+                    i === crumbs.length - 1 ? "font-semibold text-text" : "text-muted hover:text-text",
+                  )}
+                  onClick={() => void browse(c.path)}
+                >
+                  {c.name}
+                </button>
+              </span>
+            ))}
+          </nav>
         )}
-        {listing?.folders.map((f) => (
-          <div key={f.path} className="flex flex-wrap items-center gap-2.5 flex-nowrap pr-2">
-            <button type="button" className="tree-row h-9 flex-1" onClick={() => browse(f.path)}>
-              <DsIcon name="folder" size={16} />
-              {f.name}
-              {f.orch && <span className={inlineChipClassName({ tone: "ok" }, "ml-2")}>{t("ui.orch.2")}</span>}
-              {!f.orch && f.git && <span className={inlineChipClassName(undefined, "ml-2")}>{t("ui.git.2")}</span>}
-            </button>
-            {f.git && (
-              <button type="button" className={actionButtonClassName({ size: "sm" })} onClick={() => open(f.path)}>
-                {t("ui.open")}
-              </button>
-            )}
-          </div>
-        ))}
-        {listing && !listing.folders.length && (
-          <div className="px-7 py-7 text-center text-[13px] text-faint">{t("ui.no.subfolders")}</div>
-        )}
+        {error && <span className="text-[12.5px] text-bad-ink">{error}</span>}
+        <ul
+          role="list"
+          aria-label={t("ui.folder.2")}
+          className={cn(
+            cardListClassName(
+              "m-0 flex max-h-[min(360px,50dvh)] list-none flex-col gap-0.5 overflow-auto p-1 max-md:max-h-[min(396px,42dvh)]",
+            ),
+          )}
+        >
+          {listing?.parent && (
+            <li role="listitem">
+              <OpenProjectFolderRow
+                name={t("ui.folder.above")}
+                up
+                onClick={() => void browse(listing.parent ?? undefined)}
+              />
+            </li>
+          )}
+          {listing?.folders.map((f) => (
+            <li key={f.path} role="listitem">
+              <OpenProjectFolderRow
+                name={f.name}
+                chip={f.orch ? "orch" : f.git ? "git" : undefined}
+                selected={f.path === path}
+                onClick={() => void browse(f.path)}
+              />
+            </li>
+          ))}
+          {listing && !listing.folders.length && (
+            <li role="listitem" className="px-3 py-7 text-center text-[13px] text-faint">
+              {t("ui.no.subfolders")}
+            </li>
+          )}
+        </ul>
       </div>
     </Dialog>
   );

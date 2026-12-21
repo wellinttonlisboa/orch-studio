@@ -5,7 +5,7 @@ import { daysBetween, endAfter, weekend, type SprintNumbers, type SprintReport }
 import { sprintDateRangeShort } from "../../../domain/sprints-page.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogField, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { Input } from "../../../shared/ui/primitives/input.tsx";
 import { useStudio } from "../../context.tsx";
@@ -66,7 +66,7 @@ export function SprintDialog({
       onClose={onClose}
       wide
       footer={
-        <>
+        <DialogFooter>
           <Button variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
           </Button>
@@ -83,7 +83,7 @@ export function SprintDialog({
                 : t("ui.save")
               : t("ui.create.2", { name: name.trim() || `Sprint ${next.id}` })}
           </Button>
-        </>
+        </DialogFooter>
       }
     >
       <div className="flex flex-col gap-3.5">
@@ -188,7 +188,7 @@ export function RemoveSprintDialog({
       icon={<DsIcon name="trash" size={20} />}
       onClose={onClose}
       footer={
-        <>
+        <DialogFooter>
           <Button variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
           </Button>
@@ -201,7 +201,7 @@ export function RemoveSprintDialog({
           >
             {t("ui.remove.sprint")}
           </Button>
-        </>
+        </DialogFooter>
       }
     >
       <p className="text-[13.5px] text-muted">{t("ui.the.sprint.is.removed.from.the")}</p>
@@ -253,7 +253,7 @@ export function CloseSprintDialog({
       onClose={onClose}
       wide
       footer={
-        <>
+        <DialogFooter>
           <Button variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
           </Button>
@@ -266,7 +266,7 @@ export function CloseSprintDialog({
           >
             {open.length ? t("ui.close.and.move.to.sprint", { n: open.length, id: to }) : t("ui.close.5")}
           </Button>
-        </>
+        </DialogFooter>
       }
     >
       <p className="text-[13.5px] text-muted">{t("ui.open.cards.move.to.another.sprint.2")}</p>

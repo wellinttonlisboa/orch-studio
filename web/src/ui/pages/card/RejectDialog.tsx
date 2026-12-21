@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CardDetail } from "../../../domain/card.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
@@ -33,14 +33,21 @@ export function RejectDialog({
       icon={<DsIcon name="undo" size={20} />}
       onClose={onClose}
       footer={
-        <>
-          <Button type="button" variant="ghost" className="mr-auto" onClick={onClose}>
+        <DialogFooter>
+          <Button type="button" variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
           </Button>
-          <Button type="button" variant="you" disabled={!reason.trim() || !target} onClick={send}>
+          <Button
+            type="button"
+            variant="primary"
+            size={36}
+            icon="undo"
+            disabled={!reason.trim() || !target}
+            onClick={send}
+          >
             {t("ui.send.back")}
           </Button>
-        </>
+        </DialogFooter>
       }
     >
       {targets.length > 1 && (

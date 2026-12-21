@@ -963,6 +963,7 @@ export const catalogEs = {
   "ui.focus.optional": "Foco (opcional)",
   "ui.folder": "Carpeta",
   "ui.folder.2": "Carpeta",
+  "ui.folder.above": "Carpeta superior",
   "ui.folder.not.found": "carpeta no encontrada",
   "ui.folder.not.found.2": "Carpeta no encontrada",
   "ui.folder.path": "Ruta de la carpeta",

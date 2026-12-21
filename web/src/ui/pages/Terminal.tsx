@@ -31,7 +31,7 @@ import type { OpenTerminal as OpenTerminalBody } from "../../application/termina
 import { useProjects, useStudio } from "../context.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
 import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
-import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { ClearFiltersButton } from "../../shared/ui/ds/clear-filters-button.tsx";
 import { EmptyState } from "../../shared/ui/ds/empty-state.tsx";
@@ -203,18 +203,14 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
           icon={<DsIcon name="term" />}
           onClose={() => setClosing(null)}
           footer={
-            <>
-              <button
-                className={actionButtonClassName({ variant: "ghost" }, "ml-auto")}
-                onClick={() => setClosing(null)}
-              >
+            <DialogFooter>
+              <Button type="button" variant="neutral" size={36} onClick={() => setClosing(null)}>
                 {t("ui.cancel")}
-              </button>
-              <button className={actionButtonClassName({ variant: "danger" })} onClick={() => void close(closing)}>
-                <DsIcon name="x" size={16} />
+              </Button>
+              <Button type="button" variant="destructive" size={36} icon="trash" onClick={() => void close(closing)}>
                 {t("ui.terminate.and.close")}
-              </button>
-            </>
+              </Button>
+            </DialogFooter>
           }
         >
           <p className="text-muted" style={{ margin: 0 }}>

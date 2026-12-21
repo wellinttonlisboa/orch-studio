@@ -951,6 +951,7 @@ export const catalogEn = {
   "ui.focus.optional": "Focus (optional)",
   "ui.folder": "Folder",
   "ui.folder.2": "Folder",
+  "ui.folder.above": "Parent folder",
   "ui.folder.not.found": "folder not found",
   "ui.folder.not.found.2": "Folder not found",
   "ui.folder.path": "Folder path",
