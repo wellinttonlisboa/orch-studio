@@ -54,7 +54,6 @@ def _entry(data: dict) -> CatalogEntry:
         inputs=tuple(inputs),
         oauth=str((data.get("auth") or {}).get("method") or "none") == "oauth",
         oauth_client=str((data.get("auth") or {}).get("client") or "dynamic") == "registered",
-        callback_port=int((data.get("auth") or {}).get("callback_port") or 0),
         setup_url=str((data.get("auth") or {}).get("setup_url") or ""),
         icon_url=str(data.get("icon_url") or ""),
         publisher=str(data.get("publisher") or ""),

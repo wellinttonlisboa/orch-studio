@@ -368,7 +368,14 @@ class Container:
         from ..infrastructure.workspace import config_home
 
         shared = config_home(dict(self.env)) / ".orch" / "cache" / "mcp"
-        return McpRegistry(self.config.root, dict(self.env), self.clock, self.secrets(), shared=shared)
+        return McpRegistry(self.config.root, dict(self.env), self.clock, self.secrets(), shared=shared,
+                           oauth=self.oauth())  # fmt: skip
+
+    def oauth(self):
+        from ..infrastructure.mcp_oauth import OAuthClient, OAuthStore
+        from ..infrastructure.workspace import config_home
+
+        return OAuthClient(OAuthStore(config_home(dict(self.env)), self.env), self.env)
 
     def agent_runner(self):
         agent = self.config.orchestrator["agent"]

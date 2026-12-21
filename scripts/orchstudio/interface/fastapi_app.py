@@ -436,6 +436,14 @@ def create_app(studio: Studio) -> FastAPI:
             status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
             return JSONResponse(content=data, status_code=status)
 
+        @app.post(f"{prefix}/{{name}}/signout", response_model=McpListOut, tags=["mcp"],
+                  summary=f"Sign out of a server Orch Studio signed in to, revoking its token when the service can "
+                          f"({scope})", name=f"mcp_signout_{scope}")  # fmt: skip
+        async def signout(name: str, request: Request):
+            path = f"{base(request)}/{quote(name, safe='')}/signout"
+            status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+            return JSONResponse(content=data, status_code=status)
+
     _mcp_extra("/api/mcp", "machine")
     _mcp_extra("/api/projects/{pid}/mcp", "project")
 

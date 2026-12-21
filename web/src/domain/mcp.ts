@@ -35,6 +35,16 @@ export interface McpServer {
   keys: McpKey[];
   tools: McpTool[];
   login: boolean; // a remote server: it can take a sign-in in the browser
+  auth?: McpAuth | null; // who signed in, when someone did
+}
+
+/** Who signed in to a remote server: Orch Studio itself (tokens in the keychain) or Claude Code. */
+export interface McpAuth {
+  by: "orch" | "claude";
+  issuer: string;
+  expiresAt: number; // unix seconds; 0 when unknown
+  signedInAt: number;
+  renews: boolean;
 }
 
 export interface McpCounts {
@@ -53,7 +63,9 @@ export interface McpLogin {
   state: McpLoginState;
   link: string;
   error: string;
-  hint?: string; // what Claude Code said after a pasted address, while it still waits
+  hint?: string; // what happened to a pasted address while the sign-in still waits
+  by?: "" | "orch" | "claude"; // who runs the sign-in
+  redirect?: string; // where the browser comes back to (Orch Studio's own sign-in)
 }
 
 export interface McpList {
@@ -93,7 +105,7 @@ export interface McpCatalogItem {
   address: string;
   oauth: boolean;
   oauthClient: boolean; // the service signs in only an app the developer registered (client id and secret)
-  callbackPort: number;
+  redirect: string; // Orch Studio's return address, to register the app with
   setupUrl: string;
   inputs: McpInput[];
   vars: string[];
@@ -149,7 +161,7 @@ export function matchesCatalog(item: McpCatalogItem, q: string, category: McpCat
   return [item.name, item.description, item.publisher, item.id].some((v) => v.toLowerCase().includes(text));
 }
 
-export type McpAction = "test" | "enable" | "tool" | "remove" | "secret";
+export type McpAction = "test" | "enable" | "tool" | "remove" | "secret" | "signout";
 
 export interface McpAddInput {
   name: string;

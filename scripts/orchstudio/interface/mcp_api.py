@@ -24,7 +24,7 @@ def _catalog_match(registry, entry: CatalogEntry) -> tuple[str, str]:
     return "", ""
 
 
-def _entry_view(registry, e: CatalogEntry, icon_data: str = "") -> dict:
+def _entry_view(registry, e: CatalogEntry, icon_data: str = "", redirect: str = "") -> dict:
     refs = e.server("x", "user").env_refs()
     name, status = _catalog_match(registry, e)
     return {
@@ -43,7 +43,7 @@ def _entry_view(registry, e: CatalogEntry, icon_data: str = "") -> dict:
         "address": e.address,
         "oauth": e.oauth,
         "oauthClient": e.oauth_client,
-        "callbackPort": e.callback_port,
+        "redirect": redirect if e.oauth_client else "",
         "setupUrl": e.setup_url,
         "inputs": [{"id": i.id, "prompt": i.prompt, "type": i.type, "required": i.required} for i in e.inputs],
         "vars": sorted({v for _, v in refs}),
@@ -53,7 +53,13 @@ def _entry_view(registry, e: CatalogEntry, icon_data: str = "") -> dict:
 
 
 def mcp_catalog_view(registry) -> dict:
+<<<<<<< HEAD
     return {"items": [_entry_view(registry, e) for e in load_catalog()]}
+=======
+    have = _have(registry)
+    redirect = registry.oauth.redirect if registry.oauth is not None else ""
+    return {"items": [_entry_view(e, have, redirect=redirect) for e in load_catalog()]}
+>>>>>>> c9cb7b6 (feat(mcp): Orch Studio signs in to MCP servers itself, as Orch Studio (2.17.0))
 
 
 def mcp_catalog_icons(client) -> dict:
@@ -150,8 +156,16 @@ def mcp_add(registry, body: dict, *, secrets=None, client=None, envs: tuple = ()
     elif entry.oauth_client:
         values = dict(body.get("values") or {})
         server = entry.server(str(body.get("name") or _name(entry)).strip(), scope)
-        added = registry.add_registered(server, str(values.get("client_id") or ""),
-                                        str(values.get("client_secret") or ""), entry.callback_port)  # fmt: skip
+        client_id, client_secret = (
+            str(values.get("client_id") or "").strip(),
+            str(values.get("client_secret") or "").strip(),
+        )
+        if not client_id or not client_secret:
+            raise FlowError("the app's client id and client secret are required")
+        if registry.oauth is None:
+            raise FlowError("no place to keep the app's secret here")
+        registry.oauth.store.set_app(server.url, client_id, client_secret)  # Orch signs in as this app
+        added = registry.add(server)
         result = registry.test(added.name) if body.get("test", True) else {}
         step = "ready" if result.get("status") == "ok" else "login"
         return {**registry.snapshot(), "added": added.name, "next": step}
@@ -196,9 +210,45 @@ def mcp_plugin_action(registry, plugins, action: str, body: dict, *, project: bo
     return {**registry.snapshot(), "added": (waiting or brought or [None])[0], "next": "login" if waiting else "ready"}
 
 
+def _login_job(key: str, name: str):
+    """The sign-in of this server that started last: Orch Studio's own, or Claude Code's."""
+    from ..infrastructure.mcp_oauth import JOBS as OAUTH
+
+    mine, claude = OAUTH.get(key, name), JOBS.get(key, name)
+    if mine and claude:
+        return mine if mine.started >= claude.started else claude
+    return mine or claude
+
+
 def mcp_login_view(key: str, name: str) -> dict:
-    job = JOBS.get(key, name)
-    return {"login": job.view() if job else {"name": name, "mode": "browser", "state": "idle", "link": "", "error": ""}}
+    job = _login_job(key, name)
+    idle = {"name": name, "mode": "browser", "state": "idle", "link": "", "error": "", "by": "", "redirect": ""}
+    view = job.view() if job else idle
+    view.setdefault("by", "claude")
+    view.setdefault("redirect", "")
+    return {"login": view}
+
+
+def _start_login(registry, key: str, name: str, mode: str, via: str) -> None:
+    """Orch Studio signs in itself when the service lets it; otherwise (or when asked) Claude Code does."""
+    from ..infrastructure.mcp_oauth import JOBS as OAUTH
+    from ..infrastructure.mcp_oauth import NoClient
+
+    server = registry.server(name)
+    if via != "claude" and registry.oauth is not None and server.transport != "stdio" and server.editable:
+
+        def done() -> None:
+            registry.use_orch_sign_in(name)
+            registry.test(name)
+
+        try:
+            OAUTH.start(key, name, server.url, registry.oauth, mode, on_done=done)
+            JOBS.cancel(key, name)
+            return
+        except NoClient:
+            pass  # the service takes no client from Orch Studio: Claude Code signs in
+    OAUTH.cancel(key, name)
+    JOBS.start(key, name, registry.root, registry.env(), mode, on_done=lambda: registry.test(name))
 
 
 def mcp_action(registry, rest: list[str], body: dict, *, secrets=None, client=None, envs: tuple = (),
@@ -207,13 +257,20 @@ def mcp_action(registry, rest: list[str], body: dict, *, secrets=None, client=No
         return mcp_add(registry, body, secrets=secrets, client=client, envs=envs)
     name, action, *sub = rest
     if action == "login":
+        from ..infrastructure.mcp_oauth import JOBS as OAUTH
+        from ..infrastructure.mcp_oauth import OAuthJob
+
         registry.server(name)  # 404s an unknown server before anything runs
         if not sub:
-            JOBS.start(key, name, registry.root, registry.env(), str(body.get("mode") or "browser"),
-                       on_done=lambda: registry.test(name))  # fmt: skip
+            _start_login(registry, key, name, str(body.get("mode") or "browser"), str(body.get("via") or ""))
         elif sub == ["paste"]:
-            JOBS.paste(key, name, str(body.get("url") or ""))
+            job = _login_job(key, name)
+            if isinstance(job, OAuthJob):
+                OAUTH.paste(key, name, str(body.get("url") or ""))
+            else:
+                JOBS.paste(key, name, str(body.get("url") or ""))
         elif sub == ["cancel"]:
+            OAUTH.cancel(key, name)
             JOBS.cancel(key, name)
         else:
             raise NotFound("no MCP login route")
@@ -239,6 +296,8 @@ def mcp_action(registry, rest: list[str], body: dict, *, secrets=None, client=No
         secrets.set(var, value)
         secrets.export(var, value, *envs, registry.environ)
         registry.test(name)
+    elif action == "signout":
+        registry.sign_out(name)
     elif action == "remove":
         refs = {v for _, v in registry.server(name).env_refs()}
         registry.remove(name)

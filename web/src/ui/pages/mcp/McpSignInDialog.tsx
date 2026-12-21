@@ -1,6 +1,7 @@
-// Signing in to an MCP server, through Claude Code: Orch Studio runs `claude mcp login`, the browser opens on the
-// service's page, and when the developer allows access the browser comes back to Claude Code by itself. Signing in on
-// another computer gives a link to open there and asks for the address that browser ended on.
+// Signing in to an MCP server. Orch Studio signs in itself when the service lets it (it registers as "Orch Studio",
+// and the browser comes back to Orch's own loopback address); otherwise, or when the developer asks, Claude Code does
+// (`claude mcp login`). Signing in on another computer gives a link to open there and asks for the address that
+// browser ended on.
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { McpLogin, McpServer } from "../../../domain/mcp.ts";
 import { Banner } from "../../../shared/ui/ds/banner.tsx";
@@ -57,10 +58,10 @@ export function McpSignInDialog({
   const started = useRef(false);
 
   const [asking, setAsking] = useState(false);
-  const start = (mode: "browser" | "link") => {
+  const start = (mode: "browser" | "link", via: "" | "claude" = "") => {
     setAsking(true);
     void studio
-      .mcpLogin(pid, server.name, "", { mode })
+      .mcpLogin(pid, server.name, "", via ? { mode, via } : { mode })
       .then((l) => l && setLogin(l))
       .finally(() => setAsking(false));
   };
@@ -95,6 +96,7 @@ export function McpSignInDialog({
     onClose();
   };
   const link = login?.link ?? "";
+  const orch = login?.by === "orch";
 
   return (
     <Dialog
@@ -119,6 +121,18 @@ export function McpSignInDialog({
             disabled={!link}
             onClick={() => void navigator.clipboard?.writeText(link)}
           />
+          {orch && !done && (
+            <>
+              <span className="text-xs text-faint">{t("ui.mcp.signin.trouble")}</span>
+              <button
+                type="button"
+                className="border-0 bg-transparent p-0 text-[12.5px] font-semibold text-[#a5b4fc] hover:underline"
+                onClick={() => start(login?.mode ?? "browser", "claude")}
+              >
+                {t("ui.mcp.signin.via.claude")}
+              </button>
+            </>
+          )}
           <span className="flex-1" />
           {done ? (
             <Button variant="primary" size={36} onClick={onClose}>
@@ -136,6 +150,7 @@ export function McpSignInDialog({
         <StepLine
           state={steps[0]}
           title={t("ui.mcp.signin.opened")}
+          sub={orch ? t("ui.mcp.signin.as.orch") : undefined}
           extra={
             steps[0] === "done" && !done ? (
               link ? (
@@ -162,7 +177,19 @@ export function McpSignInDialog({
           }
         />
         <StepLine state={steps[1]} title={t("ui.mcp.signin.allow")} sub={t("ui.mcp.signin.allow.sub")} />
-        <StepLine state={steps[2]} title={t("ui.mcp.signin.back")} sub={t("ui.mcp.signin.back.sub")} />
+        <StepLine
+          state={steps[2]}
+          title={t(orch ? "ui.mcp.signin.back.orch" : "ui.mcp.signin.back")}
+          sub={t(orch ? "ui.mcp.signin.back.orch.sub" : "ui.mcp.signin.back.sub")}
+        />
+        {orch && login?.redirect && !done && (
+          <div className="flex items-center gap-2 rounded-[10px] border border-line bg-panel-2 px-2.5 py-2 text-xs text-faint">
+            <DsIcon name="lock" size={16} />
+            <span className="min-w-0 flex-1">
+              {t("ui.mcp.signin.redirect")} <code className="break-all text-muted">{login.redirect}</code>
+            </span>
+          </div>
+        )}
       </div>
       {done && (
         <Banner

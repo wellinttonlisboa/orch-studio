@@ -644,6 +644,16 @@ const mcpServer = z.object({
     .catch([]),
   tools: z.array(mcpTool).catch([]),
   login: z.boolean().catch(false),
+  auth: z
+    .object({
+      by: z.enum(["orch", "claude"]),
+      issuer: z.string().catch(""),
+      expiresAt: z.number().catch(0),
+      signedInAt: z.number().catch(0),
+      renews: z.boolean().catch(false),
+    })
+    .nullish()
+    .catch(null),
 });
 const mcpLogin = z.object({
   name: z.string(),
@@ -652,6 +662,11 @@ const mcpLogin = z.object({
   link: z.string().catch(""),
   error: z.string().catch(""),
   hint: z.string().catch(""),
+  by: z.enum(["", "orch", "claude"]).catch(""),
+  redirect: z
+    .string()
+    .catch("")
+    .transform((v) => (v.startsWith("http://127.0.0.1:") ? v : "")),
 });
 export const mcpList = z.object({
   servers: z.array(mcpServer).catch([]),
@@ -723,7 +738,10 @@ export const mcpCatalog = z.object({
         address: z.string().catch(""),
         oauth: z.boolean().catch(false),
         oauthClient: z.boolean().catch(false),
-        callbackPort: z.number().catch(0),
+        redirect: z
+          .string()
+          .catch("")
+          .transform((v) => (v.startsWith("http://127.0.0.1:") ? v : "")),
         setupUrl: z
           .string()
           .catch("")

@@ -59,6 +59,7 @@ class McpServer:
     env: dict[str, str] = field(default_factory=dict)
     headers: dict[str, str] = field(default_factory=dict)
     source: str = ""  # the file it was read from
+    headers_helper: str = ""  # a command Claude Code runs on each connection for its headers (Orch's sign-in token)
 
     @property
     def editable(self) -> bool:
@@ -235,7 +236,6 @@ class CatalogEntry:
     inputs: tuple[CatalogInput, ...] = ()
     oauth: bool = False
     oauth_client: bool = False  # the service only signs in apps registered by the developer (client id and secret)
-    callback_port: int = 0  # the redirect port that app was registered with (http://localhost:<port>/callback)
     setup_url: str = ""  # where the developer registers that app
     icon_url: str = ""  # a picture of the service when Simple Icons has none
     publisher: str = ""

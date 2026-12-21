@@ -343,6 +343,14 @@ class McpToolOut(BaseModel):
     allowed: bool = Field(description="Whether the project's agents may call it without asking")
 
 
+class McpAuthOut(BaseModel):
+    by: Literal["orch", "claude"] = Field(description="orch: Orch Studio's own sign-in; claude: Claude Code's")
+    issuer: str = ""
+    expiresAt: int = Field(default=0, description="Unix time the current access token ends (Orch sign-in)")
+    signedInAt: int = 0
+    renews: bool = Field(default=False, description="A refresh token renews the access by itself")
+
+
 class McpServerOut(BaseModel):
     name: str
     scope: Literal["project", "local", "user", "plugin"]
@@ -355,6 +363,7 @@ class McpServerOut(BaseModel):
     error: str = ""
     checkedAt: str = ""
     keys: list[McpKeyOut]
+    auth: McpAuthOut | None = Field(default=None, description="Who signed in to this remote server, when someone did")
     tools: list[McpToolOut]
     login: bool = Field(default=False, description="Whether the server can take a sign-in (remote servers)")
 
@@ -371,9 +380,13 @@ class McpLoginOut(BaseModel):
     name: str
     mode: Literal["browser", "link"]
     state: Literal["idle", "starting", "waiting", "checking", "done", "failed", "cancelled"]
-    link: str = Field(default="", description="Sign-in address Claude Code printed (open it on another computer)")
+    link: str = Field(default="", description="Sign-in address to open (on another computer, in link mode)")
     error: str = ""
-    hint: str = Field(default="", description="What Claude Code said after a pasted address, while it still waits")
+    hint: str = Field(default="", description="What happened to a pasted address while the sign-in still waits")
+    by: Literal["", "orch", "claude"] = Field(
+        default="", description="Who runs this sign-in: Orch Studio or Claude Code"
+    )
+    redirect: str = Field(default="", description="Where the browser comes back to (Orch Studio's own sign-in)")
 
 
 class McpListOut(BaseModel):
@@ -407,7 +420,7 @@ class McpCatalogItemOut(BaseModel):
     address: str
     oauth: bool = Field(description="Whether the server asks for a sign-in in the browser")
     oauthClient: bool = Field(default=False, description="The service signs in only an app the developer registered")
-    callbackPort: int = Field(default=0, description="Redirect port of that app: http://localhost:<port>/callback")
+    redirect: str = Field(default="", description="Orch Studio's sign-in return address, to register that app with")
     setupUrl: str = Field(default="", description="Where the developer registers that app")
     inputs: list[McpInputOut] = Field(description="Values asked when adding; secrets go to the system keychain")
     vars: list[str]
@@ -514,7 +527,10 @@ class McpPluginBody(BaseModel):
 
 class McpLoginBody(BaseModel):
     mode: Literal["browser", "link"] = Field(
-        default="browser", description="browser: Claude Code opens the browser here; link: a link for another computer"
+        default="browser", description="browser: the browser opens here; link: a link for another computer"
+    )
+    via: Literal["", "claude"] = Field(
+        default="", description="claude: sign in through Claude Code even when Orch Studio could sign in itself"
     )
 
 

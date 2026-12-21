@@ -1,9 +1,10 @@
-"""Signing in to an MCP server through Claude Code, so the agents (claude -p) find the token where they look for it.
+"""Signing in to an MCP server through Claude Code: the fallback for a service that takes no client from Orch Studio
+(see mcp_oauth), or when the developer asks for it.
 
-Orch Studio never handles the OAuth token: it runs `claude mcp login <name>`, which opens the browser and receives the
-browser's return itself. For a sign-in on another computer it runs `claude mcp login <name> --no-browser`, shows the
-link Claude Code prints and types back the address the other browser ended on. The connection state and the tools come
-from Claude Code too (`claude mcp get`, and the init event of a `claude -p` run that stops right there).
+Orch Studio runs `claude mcp login <name>`, which opens the browser and receives the browser's return itself. For a
+sign-in on another computer it runs `claude mcp login <name> --no-browser`, shows the link Claude Code prints and types
+back the address the other browser ended on. The connection state and the tools come from Claude Code too
+(`claude mcp get`, and the init event of a `claude -p` run that stops right there).
 """
 
 from __future__ import annotations
@@ -57,22 +58,6 @@ def claude_status(name: str, cwd: Path, env: dict, timeout: float = 45) -> str:
     except (FlowError, OSError, subprocess.TimeoutExpired):
         return ""
     return parse_status(done.stdout + "\n" + done.stderr)
-
-
-def claude_add_registered(server, client_id: str, secret: str, port: int, cwd: Path, env: dict) -> None:
-    """claude mcp add with a pre-registered OAuth app; the secret goes through MCP_CLIENT_SECRET, never argv."""
-    argv = [claude_bin(env), "mcp", "add", "--transport", "http" if server.transport == "http" else "sse",
-            "--client-id", client_id, "--client-secret", "-s", server.scope]  # fmt: skip
-    if port:
-        argv += ["--callback-port", str(port)]
-    argv += [server.name, server.url]
-    try:
-        done = subprocess.run(argv, cwd=cwd, env={**env, "MCP_CLIENT_SECRET": secret}, stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, timeout=60)  # fmt: skip
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise FlowError(f"claude mcp add did not finish: {exc}") from exc
-    if done.returncode != 0:
-        raise FlowError(f"claude mcp add refused {server.name}: {_clean(done.stderr or done.stdout).strip()[:300]}")
 
 
 def claude_tools(name: str, cwd: Path, env: dict, timeout: float = 60) -> list[dict] | None:

@@ -469,6 +469,64 @@ function KeyRow({ pid, server, k }: { pid: string | null; server: McpServer; k: 
   );
 }
 
+/** Who signed in to a remote server, until when, and how the agent gets the token; sign in again or out. */
+function SignInBlock({
+  pid,
+  server,
+  auth,
+  onSignIn,
+}: {
+  pid: string | null;
+  server: McpServer;
+  auth: NonNullable<McpServer["auth"]>;
+  onSignIn?: () => void;
+}) {
+  const studio = useStudio();
+  const busy = useStudioState((s) => s.busy);
+  const orch = auth.by === "orch";
+  const until = auth.expiresAt ? new Date(auth.expiresAt * 1000).toLocaleTimeString([], { timeStyle: "short" }) : "";
+  const rows: [string, string][] = orch
+    ? [
+        [t("ui.mcp.auth.by"), t("ui.mcp.auth.by.orch", { issuer: auth.issuer.replace(/^https?:\/\//, "") })],
+        [t("ui.mcp.auth.access"), auth.renews ? t("ui.mcp.auth.renews", { until }) : t("ui.mcp.auth.until", { until })],
+        [t("ui.mcp.auth.kept"), t("ui.mcp.auth.kept.keychain")],
+        [t("ui.mcp.auth.agent"), t("ui.mcp.auth.agent.helper")],
+      ]
+    : [
+        [t("ui.mcp.auth.by"), t("ui.mcp.auth.by.claude")],
+        [t("ui.mcp.auth.kept"), t("ui.mcp.auth.kept.claude")],
+      ];
+  return (
+    <DialogField group label={t("ui.mcp.auth")} hint={orch ? t("ui.mcp.auth.signout.hint") : undefined}>
+      <div className="flex flex-col gap-2 rounded-[10px] border border-line bg-panel-2 p-3" data-testid="mcp-auth">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex gap-2.5 text-[12.5px]">
+            <span className="w-32 flex-none text-faint">{k}</span>
+            <span className="min-w-0 flex-1 text-text">{v}</span>
+          </div>
+        ))}
+        <div className="flex flex-wrap gap-2 pt-1">
+          {onSignIn && (
+            <Button size={32} icon="refresh" onClick={onSignIn}>
+              {t("ui.mcp.auth.again")}
+            </Button>
+          )}
+          {orch && (
+            <Button
+              variant="ghost"
+              size={32}
+              disabled={!!busy}
+              onClick={() => void studio.mcpAct(pid, server.name, "signout", {}, "ui.mcp.auth.signed.out")}
+            >
+              {t("ui.mcp.auth.signout")}
+            </Button>
+          )}
+        </div>
+      </div>
+    </DialogField>
+  );
+}
+
 export function McpServerDialog({
   pid,
   server,
@@ -602,6 +660,7 @@ export function McpServerDialog({
           </DataTable>
         </DialogField>
       )}
+      {server.auth && <SignInBlock pid={pid} server={server} auth={server.auth} onSignIn={onSignIn} />}
       <DialogField group label={t("ui.mcp.tools")} hint={t(pid ? "ui.mcp.tools.hint" : "ui.mcp.tools.machine.hint")}>
         <SegGroup<"all" | "read" | "write">
           label={t("ui.mcp.tools")}

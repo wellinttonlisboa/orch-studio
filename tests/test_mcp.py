@@ -264,19 +264,6 @@ FAKE_CLAUDE = textwrap.dedent(
             back = input("Paste the address your browser ended on: ")
             sys.exit(0 if back.startswith("http://localhost") else 3)
         sys.exit(0)
-    if args[:2] == ["mcp", "add"]:
-        import json, os
-        from pathlib import Path
-        opts = {args[i]: args[i + 1] for i in range(2, len(args) - 1) if args[i] in ("--client-id", "--callback-port", "-s", "--transport")}
-        name, url = args[-2], args[-1]
-        assert os.environ.get("MCP_CLIENT_SECRET") and "--client-secret" in args
-        path = Path(os.environ["HOME"]) / ".claude.json"
-        data = json.loads(path.read_text()) if path.exists() else {}
-        data.setdefault("mcpServers", {})[name] = {"type": "http", "url": url,
-            "oauth": {"clientId": opts["--client-id"], "callbackPort": int(opts["--callback-port"])}}
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data))
-        sys.exit(0)
     if args[:2] == ["plugin", "install"]:
         import json, os
         from pathlib import Path
@@ -328,7 +315,7 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(("github", False, ["token"]), (github.icon, github.oauth, [i.id for i in github.inputs]))
         self.assertTrue(next(e for e in entries if e.id == "atlassian").oauth)
         asana = next(e for e in entries if e.id == "asana")
-        self.assertEqual((True, True, 8080), (asana.oauth, asana.oauth_client, asana.callback_port))
+        self.assertEqual((True, True), (asana.oauth, asana.oauth_client))
         missing = [e.id for e in entries if not e.icon and not e.icon_url]
         self.assertEqual([], missing)
 
@@ -542,11 +529,13 @@ class McpApiTest(unittest.TestCase):
         seen = self.client.get(f"/api/projects/{pid}/mcp", headers=self.headers).json()["servers"]
         self.assertEqual([("tracker", "ok")], [(s["name"], s["status"]) for s in seen])
 
-    def test_a_service_with_a_registered_app_is_added_by_claude_code_with_its_secret(self):
-        catalog = self.client.get("/api/mcp/catalog", headers=self.headers).json()["items"]
-        asana = next(i for i in catalog if i["id"] == "asana")
-        self.assertEqual((True, 8080, "https://app.asana.com/0/my-apps"),
-                         (asana["oauthClient"], asana["callbackPort"], asana["setupUrl"]))  # fmt: skip
+    def test_a_service_with_a_registered_app_signs_in_as_that_app_through_orch(self):
+        data = self.client.get("/api/mcp/catalog", headers=self.headers).json()
+        asana = next(i for i in data["items"] if i["id"] == "asana")
+        self.assertEqual((True, "https://app.asana.com/0/my-apps"), (asana["oauthClient"], asana["setupUrl"]))
+        self.assertTrue(
+            asana["redirect"].startswith("http://127.0.0.1:") and asana["redirect"].endswith("/oauth/callback")
+        )
         added = self.client.post(
             "/api/mcp", headers=self.headers,
             json={"catalog": "asana", "values": {"client_id": "1209", "client_secret": "shh-very-secret"}, "test": False},
@@ -554,9 +543,12 @@ class McpApiTest(unittest.TestCase):
         self.assertEqual(200, added.status_code, added.text)
         self.assertEqual(("asana", "login"), (added.json()["added"], added.json()["next"]))
         written = (self.tmp / "userhome" / ".claude.json").read_text()
-        self.assertIn('"clientId": "1209"', written)
+        self.assertIn("https://mcp.asana.com/v2/mcp", written)
         self.assertNotIn("shh-very-secret", written)
-        self.assertEqual([], self.studio.secrets.names())
+        kept = (Path(self.studio.home) / "mcp-oauth.json").read_text()
+        self.assertIn('"client_id": "1209"', kept)
+        self.assertNotIn("shh-very-secret", kept)
+        self.assertEqual([], self.studio.secrets.names())  # the app's secret is not an environment value
 
     def make_marketplace(self):
         plugins = self.tmp / "userhome" / ".claude" / "plugins"

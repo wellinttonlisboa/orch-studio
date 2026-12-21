@@ -210,6 +210,15 @@ const McpKeyOut = z
     stored: z.boolean().optional().default(false),
   })
   .passthrough();
+const McpAuthOut = z
+  .object({
+    by: z.enum(["orch", "claude"]),
+    issuer: z.string().optional().default(""),
+    expiresAt: z.number().int().optional().default(0),
+    signedInAt: z.number().int().optional().default(0),
+    renews: z.boolean().optional().default(false),
+  })
+  .passthrough();
 const McpToolOut = z
   .object({
     name: z.string(),
@@ -231,6 +240,7 @@ const McpServerOut = z
     error: z.string().optional().default(""),
     checkedAt: z.string().optional().default(""),
     keys: z.array(McpKeyOut),
+    auth: z.union([McpAuthOut, z.null()]).optional(),
     tools: z.array(McpToolOut),
     login: z.boolean().optional().default(false),
   })
@@ -252,6 +262,8 @@ const McpLoginOut = z
     link: z.string().optional().default(""),
     error: z.string().optional().default(""),
     hint: z.string().optional().default(""),
+    by: z.enum(["", "orch", "claude"]).optional().default(""),
+    redirect: z.string().optional().default(""),
   })
   .passthrough();
 const McpListOut = z
@@ -307,7 +319,7 @@ const McpCatalogItemOut = z
     address: z.string(),
     oauth: z.boolean(),
     oauthClient: z.boolean().optional().default(false),
-    callbackPort: z.number().int().optional().default(0),
+    redirect: z.string().optional().default(""),
     setupUrl: z.string().optional().default(""),
     inputs: z.array(McpInputOut),
     vars: z.array(z.string()),
@@ -330,7 +342,10 @@ const api_machine_mcp_remove_api_mcp__name__remove_post_Body = z.union([McpRemov
 const McpEnableBody = z.object({ enabled: z.boolean() }).passthrough();
 const McpToolBody = z.object({ tool: z.string(), allowed: z.boolean() }).passthrough();
 const McpLoginBody = z
-  .object({ mode: z.enum(["browser", "link"]).default("browser") })
+  .object({
+    mode: z.enum(["browser", "link"]).default("browser"),
+    via: z.enum(["", "claude"]).default(""),
+  })
   .partial()
   .passthrough();
 const McpPasteBody = z.object({ url: z.string() }).passthrough();
@@ -484,6 +499,7 @@ export const schemas = {
   CardListCounts,
   CardListOut,
   McpKeyOut,
+  McpAuthOut,
   McpToolOut,
   McpServerOut,
   McpCountsOut,
@@ -803,6 +819,27 @@ const endpoints = makeApi([
         type: "Body",
         schema: McpSecretBody,
       },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/:name/signout",
+    alias: "mcp_signout_machine_api_mcp__name__signout_post",
+    requestFormat: "json",
+    parameters: [
       {
         name: "name",
         type: "Path",
@@ -1367,6 +1404,27 @@ const endpoints = makeApi([
         type: "Body",
         schema: McpSecretBody,
       },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/:name/signout",
+    alias: "mcp_signout_project_api_projects__pid__mcp__name__signout_post",
+    requestFormat: "json",
+    parameters: [
       {
         name: "name",
         type: "Path",

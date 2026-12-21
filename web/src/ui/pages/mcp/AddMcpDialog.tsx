@@ -144,7 +144,7 @@ function ValuesForm({
           tone="agent"
           icon="key"
           title={t("ui.mcp.app.title", { name: item.name })}
-          sub={t("ui.mcp.app.sub", { port: item.callbackPort || 8080 })}
+          sub={t("ui.mcp.app.sub", { name: item.name })}
           actions={
             item.setupUrl ? (
               <a
@@ -159,6 +159,24 @@ function ValuesForm({
             ) : undefined
           }
         />
+      )}
+      {item.oauthClient && item.redirect && (
+        <DialogField group label={t("ui.mcp.app.redirect", { name: item.name })} hint={t("ui.mcp.app.redirect.hint")}>
+          <div className="flex items-center gap-2">
+            <input
+              readOnly
+              className={inputClassName("font-mono text-xs")}
+              aria-label={t("ui.mcp.app.redirect", { name: item.name })}
+              value={item.redirect}
+            />
+            <IconButton
+              icon="copy"
+              size={32}
+              label={t("ui.mcp.app.redirect.copy")}
+              onClick={() => void navigator.clipboard?.writeText(item.redirect)}
+            />
+          </div>
+        </DialogField>
       )}
       {item.inputs.map((input) => (
         <DialogField

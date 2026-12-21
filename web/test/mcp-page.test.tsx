@@ -86,7 +86,7 @@ const item = (over: Partial<McpCatalogItem>): McpCatalogItem => ({
   address: "",
   oauth: false,
   oauthClient: false,
-  callbackPort: 0,
+  redirect: "",
   setupUrl: "",
   inputs: [],
   vars: [],
@@ -289,6 +289,24 @@ describe("MCP screen", () => {
     expect(login).toHaveBeenLastCalledWith(null, "github", "", { mode: "link" });
   });
 
+  it("signs in as Orch Studio, shows where the browser comes back, and falls back to Claude Code", async () => {
+    const login = vi.fn().mockResolvedValue({
+      name: "github",
+      mode: "browser",
+      state: "waiting",
+      link: "https://auth.example.com/x",
+      error: "",
+      by: "orch",
+      redirect: "http://127.0.0.1:47318/api/mcp/oauth/callback",
+    });
+    render(wrap(<McpSignInDialog pid={null} server={github} onClose={() => {}} />, undefined, undefined, login));
+    expect(await screen.findByText("In the browser the app shows as Orch Studio")).toBeTruthy();
+    expect(screen.getByText("Comes back to Orch Studio by itself")).toBeTruthy();
+    expect(screen.getByText("http://127.0.0.1:47318/api/mcp/oauth/callback")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sign in through Claude Code" }));
+    expect(login).toHaveBeenLastCalledWith(null, "github", "", { mode: "browser", via: "claude" });
+  });
+
   it("asks for the app a service signs in only, with where to create it", async () => {
     const asana = item({
       id: "asana",
@@ -297,7 +315,7 @@ describe("MCP screen", () => {
       category: "tasks",
       oauth: true,
       oauthClient: true,
-      callbackPort: 8080,
+      redirect: "http://127.0.0.1:47318/api/mcp/oauth/callback",
       setupUrl: "https://app.asana.com/0/my-apps",
       inputs: [
         { id: "client_id", prompt: "Client ID of your Asana MCP app", type: "string", required: true },
@@ -317,7 +335,29 @@ describe("MCP screen", () => {
         .getByRole("link", { name: /Create the app/ })
         .getAttribute("href"),
     ).toBe("https://app.asana.com/0/my-apps");
-    expect(within(dialog).getByText(/http:\/\/localhost:8080\/callback/)).toBeTruthy();
+    const back = within(dialog).getByRole("textbox", {
+      name: "Return address (paste it in Asana)",
+    }) as HTMLInputElement;
+    expect(back.value).toBe("http://127.0.0.1:47318/api/mcp/oauth/callback");
+    expect(within(dialog).getByRole("button", { name: "Copy the return address" })).toBeTruthy();
+  });
+
+  it("shows who signed in, how the agent gets the token, and signs out", async () => {
+    Object.assign(github, {
+      auth: { by: "orch", issuer: "https://auth.github.com", expiresAt: 0, signedInAt: 0, renews: true },
+    });
+    try {
+      const act = vi.fn().mockResolvedValue(true);
+      render(wrap(<McpPage project="demo" />, act));
+      fireEvent.click(within(await screen.findByTestId("mcp-desktop")).getByText("github"));
+      const block = await screen.findByTestId("mcp-auth");
+      expect(block.textContent).toContain("Orch Studio · auth.github.com");
+      expect(block.textContent).toContain("orch mcp token");
+      fireEvent.click(within(block).getByRole("button", { name: "Sign out" }));
+      await waitFor(() => expect(act).toHaveBeenCalledWith("demo", "github", "signout", {}, "ui.mcp.auth.signed.out"));
+    } finally {
+      Object.assign(github, { auth: null });
+    }
   });
 
   it("installs a plugin through Claude Code after showing what it brings, hooks first", async () => {
