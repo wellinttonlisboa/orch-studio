@@ -365,8 +365,10 @@ class Container:
 
     def mcp(self):
         from ..infrastructure.mcp import McpRegistry
+        from ..infrastructure.workspace import config_home
 
-        return McpRegistry(self.config.root, dict(self.env), self.clock, self.secrets())
+        shared = config_home(dict(self.env)) / ".orch" / "cache" / "mcp"
+        return McpRegistry(self.config.root, dict(self.env), self.clock, self.secrets(), shared=shared)
 
     def agent_runner(self):
         agent = self.config.orchestrator["agent"]

@@ -36,7 +36,7 @@ import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { FieldSelect } from "../../shared/ui/ds/form-controls.tsx";
 import { BrandIcon } from "../../shared/ui/icons/index.ts";
 import { useMcp, useMcpCatalog, useProjects, useStudio, useStudioState } from "../context.tsx";
-import { AddMcpDialog } from "./mcp/AddMcpDialog.tsx";
+import { AddMcpDialog, PLAIN } from "./mcp/AddMcpDialog.tsx";
 import { McpSignInDialog } from "./mcp/McpSignInDialog.tsx";
 
 export { parseMcpJson } from "./mcp/AddMcpDialog.tsx";
@@ -112,7 +112,9 @@ export function McpPage({ project }: { project: string | null }) {
   const [open, setOpen] = useState<string | null>(null);
   const [signing, setSigning] = useState<string | null>(null);
   const catalog = useMcpCatalog(pid, true);
-  const logos = useMemo(() => new Map((catalog ?? []).map((c) => [c.id, c])), [catalog]);
+  const byId = useMemo(() => new Map((catalog ?? []).map((c) => [c.id, c])), [catalog]);
+  // A plugin's server is named plugin:<plugin>:<server>; its logo is the server's own.
+  const logos = useMemo(() => ({ get: (name: string) => byId.get(name) ?? byId.get(shortName(name)) }), [byId]);
 
   const shown = useMemo(
     () =>
@@ -253,7 +255,12 @@ export function McpPage({ project }: { project: string | null }) {
                 className="flex w-full items-center gap-3 rounded-[10px] border border-line bg-panel p-3 text-left"
                 onClick={() => setOpen(s.name)}
               >
-                <BrandIcon name={s.name} slug={logos.get(s.name)?.icon} image={logos.get(s.name)?.iconData} size={32} />
+                <BrandIcon
+                  name={shortName(s.name)}
+                  slug={logos.get(s.name)?.icon}
+                  image={logos.get(s.name)?.iconData}
+                  size={32}
+                />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
@@ -300,7 +307,7 @@ export function McpPage({ project }: { project: string | null }) {
                       <DataTableRow key={s.name} className={pid ? ROW : ROW_MACHINE} onClick={() => setOpen(s.name)}>
                         <div className="flex min-w-0 items-center gap-2.5">
                           <BrandIcon
-                            name={s.name}
+                            name={shortName(s.name)}
                             slug={logos.get(s.name)?.icon}
                             image={logos.get(s.name)?.iconData}
                             size={32}
@@ -376,6 +383,7 @@ export function McpPage({ project }: { project: string | null }) {
         <McpServerDialog
           pid={pid}
           server={opened}
+          logo={logos.get(opened.name)}
           onClose={() => setOpen(null)}
           onSignIn={() => {
             setOpen(null);
@@ -383,20 +391,94 @@ export function McpPage({ project }: { project: string | null }) {
           }}
         />
       )}
-      {signingIn && <McpSignInDialog pid={pid} server={signingIn} onClose={() => setSigning(null)} />}
+      {signingIn && (
+        <McpSignInDialog
+          pid={pid}
+          server={signingIn}
+          logo={logos.get(signingIn.name)}
+          onClose={() => setSigning(null)}
+        />
+      )}
     </div>
   );
 }
 
+/** The name a server goes by without the plugin prefix: plugin:<plugin>:<server> → <server>. */
+function shortName(name: string): string {
+  return name.split(":").at(-1) || name;
+}
+
 // ------------------------------------------------------------------------------------------- one server
+/** One key a server reads: set, or a field to keep its value in the system keychain. A key kept there can be replaced
+ * (a wrong or renewed one); one that comes from the environment is changed where it is defined. */
+function KeyRow({ pid, server, k }: { pid: string | null; server: McpServer; k: McpServer["keys"][number] }) {
+  const studio = useStudio();
+  const [value, setValue] = useState("");
+  const [editing, setEditing] = useState(false);
+  const typing = !k.set || editing;
+  const save = () =>
+    void studio
+      .mcpAct(pid, server.name, "secret", { var: k.var, value: value.trim() }, "ui.mcp.key.saved")
+      .then((ok) => {
+        if (!ok) return;
+        setValue("");
+        setEditing(false);
+      });
+  return (
+    <DataTableRow className="grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto]">
+      <div className="min-w-0">
+        <div className="truncate font-mono text-[12.5px] text-muted">{k.name || "—"}</div>
+        <div className="truncate font-mono text-xs text-faint">${k.var}</div>
+      </div>
+      {typing ? (
+        <input
+          type="password"
+          {...PLAIN}
+          className={inputClassName("px-3 font-mono text-xs")}
+          aria-label={t("ui.mcp.key.value", { var: k.var })}
+          placeholder={t("ui.mcp.key.value.placeholder")}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && value.trim() && save()}
+        />
+      ) : (
+        <span className="text-xs text-faint">{t(k.stored ? "ui.mcp.key.in.keychain" : "ui.mcp.key.in.env")}</span>
+      )}
+      {typing ? (
+        <div className="flex items-center gap-1.5">
+          {editing && (
+            <Button size={32} onClick={() => (setEditing(false), setValue(""))}>
+              {t("ui.mcp.key.cancel")}
+            </Button>
+          )}
+          <Button variant="primary" size={32} disabled={!value.trim()} onClick={save}>
+            {t("ui.mcp.key.save")}
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-1.5">
+          <StatusChip tone="ok">{t("ui.mcp.key.set")}</StatusChip>
+          {k.stored && (
+            <Button size={32} onClick={() => setEditing(true)}>
+              {t("ui.mcp.key.replace")}
+            </Button>
+          )}
+        </div>
+      )}
+    </DataTableRow>
+  );
+}
+
 export function McpServerDialog({
   pid,
   server,
+  logo,
   onClose,
   onSignIn,
 }: {
   pid: string | null;
   server: McpServer;
+  logo?: { icon?: string; iconData?: string };
   onClose: () => void;
   onSignIn?: () => void;
 }) {
@@ -404,6 +486,9 @@ export function McpServerDialog({
   const busy = useStudioState((s) => s.busy);
   const [kind, setKind] = useState<"all" | "read" | "write">("all");
   const [confirm, setConfirm] = useState(false);
+  const [forget, setForget] = useState(true);
+  const stored = server.keys.filter((k) => k.stored).map((k) => k.var);
+  const plugin = server.scope === "plugin" ? (server.name.split(":")[1] ?? "") : "";
   const { total, writes, allowed } = toolSummary(server);
   const tools = server.tools.filter((tool) => kind === "all" || tool.kind === kind);
   const testing = busy === `mcp:test:${server.name}`;
@@ -421,7 +506,7 @@ export function McpServerDialog({
     <Dialog
       title={server.name}
       subtitle={server.address}
-      icon={<DsIcon name="plug" size={20} />}
+      icon={<BrandIcon name={shortName(server.name)} slug={logo?.icon} image={logo?.iconData} size={32} />}
       size={640}
       drawer
       scrollFade
@@ -431,6 +516,27 @@ export function McpServerDialog({
           <span className="flex-1 text-[12.5px] text-muted">
             {total ? t("ui.mcp.allowed.of", { a: allowed, n: total }) : t("ui.mcp.tools.unknown")}
           </span>
+          {confirm && stored.length > 0 && (
+            <label className="flex items-center gap-2 text-[12.5px] text-muted">
+              <input type="checkbox" checked={forget} onChange={(e) => setForget(e.target.checked)} />
+              {t("ui.mcp.remove.forget")}
+            </label>
+          )}
+          {plugin &&
+            (confirm ? (
+              <Button
+                variant="danger"
+                size={36}
+                disabled={!!busy}
+                onClick={() => void studio.mcpPlugin(pid, "uninstall", { plugin }).then((done) => done && onClose())}
+              >
+                {t("ui.mcp.plugin.uninstall.confirm", { plugin })}
+              </Button>
+            ) : (
+              <Button variant="ghost" size={36} onClick={() => setConfirm(true)}>
+                {t("ui.mcp.plugin.uninstall")}
+              </Button>
+            ))}
           {server.editable &&
             (confirm ? (
               <Button
@@ -438,7 +544,9 @@ export function McpServerDialog({
                 size={36}
                 disabled={!!busy}
                 onClick={() =>
-                  void studio.mcpAct(pid, server.name, "remove", {}, "ui.mcp.removed").then((ok) => ok && onClose())
+                  void studio
+                    .mcpAct(pid, server.name, "remove", { forget_secrets: forget }, "ui.mcp.removed")
+                    .then((ok) => ok && onClose())
                 }
               >
                 {t("ui.mcp.remove.confirm")}
@@ -486,19 +594,15 @@ export function McpServerDialog({
         />
       )}
       {server.keys.length > 0 && (
-        <DialogField label={t("ui.mcp.keys")} hint={t("ui.mcp.keys.hint")}>
+        <DialogField group label={t("ui.mcp.keys")} hint={t("ui.mcp.keys.hint")}>
           <DataTable>
             {server.keys.map((k) => (
-              <DataTableRow key={k.var} className="grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-                <span className="truncate font-mono text-[12.5px] text-muted">{k.name || "—"}</span>
-                <span className="truncate font-mono text-[12.5px] text-text">${k.var}</span>
-                <StatusChip tone={k.set ? "ok" : "bad"}>{t(k.set ? "ui.mcp.key.set" : "ui.mcp.key.unset")}</StatusChip>
-              </DataTableRow>
+              <KeyRow key={k.var} pid={pid} server={server} k={k} />
             ))}
           </DataTable>
         </DialogField>
       )}
-      <DialogField label={t("ui.mcp.tools")} hint={t(pid ? "ui.mcp.tools.hint" : "ui.mcp.tools.machine.hint")}>
+      <DialogField group label={t("ui.mcp.tools")} hint={t(pid ? "ui.mcp.tools.hint" : "ui.mcp.tools.machine.hint")}>
         <SegGroup<"all" | "read" | "write">
           label={t("ui.mcp.tools")}
           value={kind}

@@ -49,6 +49,9 @@ class Clock:
 
 class DomainTest(unittest.TestCase):
     def test_reading_tools_are_told_apart_from_the_ones_that_write(self):
+        self.assertEqual("read", tool_kind("migrate_pages_to_workers_guide"))
+        self.assertEqual("write", tool_kind("delete_docs"))
+        self.assertEqual("read", tool_kind("ask_wiki_question"))
         self.assertEqual("read", tool_kind("list_issues"))
         self.assertEqual("read", tool_kind("getPullRequest"))
         self.assertEqual("write", tool_kind("create_issue"))
@@ -111,7 +114,7 @@ class RegistryTest(unittest.TestCase):
         local = json.loads((self.root / ".claude/settings.local.json").read_text(encoding="utf-8"))
         self.assertEqual(["tracker"], local["enabledMcpjsonServers"])
         view = self.mcp.snapshot()["servers"][0]
-        self.assertEqual(("missing_key", [{"name": "FAKE_TOKEN", "var": "ORCH_MCP_FAKE_TOKEN", "set": False}]),
+        self.assertEqual(("missing_key", [{"name": "FAKE_TOKEN", "var": "ORCH_MCP_FAKE_TOKEN", "set": False, "stored": False}]),
                          (view["status"], view["keys"]))  # fmt: skip
         self.assertEqual("missing_key", self.mcp.test("tracker")["status"])
 
@@ -396,6 +399,8 @@ class ClaudeCodeTest(unittest.TestCase):
                 waiting = McpRegistry(root, env, Clock(), claude=FakeClaude("needs_login"))
                 waiting.add(server)
                 self.assertEqual("needs_login", waiting.test("docs")["status"])
+                empty = McpRegistry(root, env, Clock(), claude=FakeClaude("ok", []))
+                self.assertEqual("needs_login", empty.test("docs")["status"])  # Connected with no tools proves nothing
                 tools = [{"name": "search_docs", "description": "", "kind": "read"}]
                 signed = McpRegistry(root, env, Clock(), claude=FakeClaude("ok", tools))
                 self.assertEqual(
@@ -464,12 +469,42 @@ class McpApiTest(unittest.TestCase):
         self.assertEqual(200, added.status_code, added.text)
         self.assertEqual(("brave-search", "ready"), (added.json()["added"], added.json()["next"]))
         server = added.json()["servers"][0]
-        self.assertEqual([{"name": "BRAVE_API_KEY", "var": "ORCH_MCP_BRAVE_API_KEY", "set": True}], server["keys"])
+        self.assertEqual(
+            [{"name": "BRAVE_API_KEY", "var": "ORCH_MCP_BRAVE_API_KEY", "set": True, "stored": True}], server["keys"]
+        )
         written = (self.tmp / "userhome" / ".claude.json").read_text()
         self.assertIn("${ORCH_MCP_BRAVE_API_KEY}", written)
         self.assertNotIn("secret-value", written)
         self.assertEqual("BSA-secret-value-1234567890", self.studio.secrets.get("ORCH_MCP_BRAVE_API_KEY"))
         self.assertEqual("BSA-secret-value-1234567890", self.studio.env["ORCH_MCP_BRAVE_API_KEY"])
+
+    def test_an_optional_key_left_empty_is_left_out_and_a_missing_key_is_set_from_the_screen(self):
+        added = self.client.post("/api/mcp", headers=self.headers, json={"catalog": "context7", "test": False})
+        self.assertEqual(200, added.status_code, added.text)
+        server = next(s for s in added.json()["servers"] if s["name"] == "context7")
+        self.assertEqual([], server["keys"])
+        self.assertNotIn("CONTEXT7", (self.tmp / "userhome" / ".claude.json").read_text())
+
+        self.client.post("/api/mcp", headers=self.headers,
+                         json={"name": "keyed", "command": sys.executable, "args": [str(self.script)],
+                               "keys": [{"name": "FAKE_TOKEN", "var": "ORCH_MCP_KEYED_TOKEN"}], "test": False})  # fmt: skip
+        wrong = self.client.post("/api/mcp/keyed/secret", headers=self.headers, json={"var": "OTHER", "value": "x"})
+        self.assertEqual(400, wrong.status_code)
+        done = self.client.post("/api/mcp/keyed/secret", headers=self.headers,
+                                json={"var": "ORCH_MCP_KEYED_TOKEN", "value": "tok-123"})  # fmt: skip
+        self.assertEqual(200, done.status_code, done.text)
+        keyed = next(s for s in done.json()["servers"] if s["name"] == "keyed")
+        self.assertEqual(("ok", True, True), (keyed["status"], keyed["keys"][0]["set"], keyed["keys"][0]["stored"]))
+        self.client.post("/api/mcp/keyed/remove", headers=self.headers, json={"forget_secrets": True})
+        self.assertNotIn("ORCH_MCP_KEYED_TOKEN", self.studio.secrets.names())
+        os.environ.pop("ORCH_MCP_KEYED_TOKEN", None)
+
+    def test_the_developers_own_server_tested_once_shows_tested_in_every_project(self):
+        self.client.post("/api/mcp", headers=self.headers,
+                         json={"name": "tracker", "command": sys.executable, "args": [str(self.script)]})  # fmt: skip
+        pid = self.client.post("/api/projects", headers=self.headers, json={"path": str(self.repo.path)}).json()["id"]
+        seen = self.client.get(f"/api/projects/{pid}/mcp", headers=self.headers).json()["servers"]
+        self.assertEqual([("tracker", "ok")], [(s["name"], s["status"]) for s in seen])
 
     def test_a_service_with_a_registered_app_is_added_by_claude_code_with_its_secret(self):
         catalog = self.client.get("/api/mcp/catalog", headers=self.headers).json()["items"]

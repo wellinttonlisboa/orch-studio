@@ -87,7 +87,7 @@ class McpRegistry:
     POLICY = Path(".orch") / "mcp.json"
     CACHE = Path(".orch") / "cache" / "mcp"
 
-    def __init__(self, root: Path, env: dict | None = None, clock=None, secrets=None, claude=None):
+    def __init__(self, root: Path, env: dict | None = None, clock=None, secrets=None, claude=None, shared=None):
         self._root = root
         self._env = dict(env if env is not None else os.environ)
         home = self._env.get("HOME") or str(Path.home())
@@ -95,10 +95,18 @@ class McpRegistry:
         self._clock = clock
         self._secrets = secrets  # SecretStore: values the developer keeps in the system keychain
         self._claude = claude or ClaudeCode()
+        self._shared = (
+            shared  # where the developer's own servers (user, plugins) keep their last test, for every project
+        )
+        self._scopes: dict[str, str] = {}
 
     @property
     def root(self) -> Path:
         return self._root
+
+    @property
+    def environ(self) -> dict:
+        return self._env
 
     def env(self) -> dict:
         """The environment a server, Claude Code or an agent sees: orch serve's plus the keychain secrets."""
@@ -132,6 +140,7 @@ class McpRegistry:
                 out.setdefault(name, s)
         for s in self._plugin_servers():
             out.setdefault(s.name, s)
+        self._scopes = {name: s.scope for name, s in out.items()}
         return list(out.values())
 
     def _plugin_servers(self) -> list[McpServer]:
@@ -176,7 +185,11 @@ class McpRegistry:
         _write_json(path, {**data, "servers": dict(sorted(servers.items()))})
 
     def _cache_path(self, name: str) -> Path:
-        return self._root / self.CACHE / (re.sub(r"[^A-Za-z0-9_.-]", "_", name) + ".json")
+        if not self._scopes:
+            self.servers()
+        own = self._shared is not None and self._scopes.get(name) in ("user", "plugin")
+        folder = self._shared if own else self._root / self.CACHE
+        return folder / (re.sub(r"[^A-Za-z0-9_.-]", "_", name) + ".json")
 
     def last_test(self, name: str) -> dict:
         return _read_json(self._cache_path(name))
@@ -323,8 +336,11 @@ class McpRegistry:
             # The token of a sign-in, if any, is Claude Code's: ask it, and take the tools it loaded.
             remote = server.transport != "stdio"
             if result["status"] == "needs_login" and remote and self._claude.status(name, self._root, env) == "ok":
+                # Claude Code can say Connected for a moment around a sign-in it has not finished: only the tools it
+                # actually loaded prove the server answers.
                 tools = self._claude.tools(name, self._root, env)
-                result = {"status": "ok", "error": "", "via": "claude", "tools": tools or []}
+                if tools:
+                    result = {"status": "ok", "error": "", "via": "claude", "tools": tools}
         previous = self.last_test(name)
         if result["status"] != "ok" and previous.get("tools") and not result.get("tools"):
             result["tools"] = previous["tools"]  # keep what we knew, so the policy still shows the tools
@@ -349,13 +365,17 @@ class McpRegistry:
             "status": self.status(server),
             "error": str(last.get("error") or ""),
             "checkedAt": str(last.get("checkedAt") or ""),
-            "keys": [{"name": where, "var": var, "set": self.has_var(var)} for where, var in refs],
+            "keys": [self._key(where, var) for where, var in refs],
             "login": server.transport != "stdio",
             "tools": [
                 {"name": t.name, "description": t.description, "kind": t.kind, "allowed": policy.allowed(t)}
                 for t in tools
             ],
         }
+
+    def _key(self, where: str, var: str) -> dict:
+        stored = self._secrets is not None and var in self._secrets.names()
+        return {"name": where, "var": var, "set": self.has_var(var), "stored": stored}
 
     def snapshot(self) -> dict:
         servers = [self.view(s) for s in self.servers()]

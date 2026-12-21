@@ -133,9 +133,20 @@ export function Dialog({
   );
 }
 
-export function DialogField({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function DialogField({
+  label,
+  hint,
+  group,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  /** A field holding buttons or several controls: a labelled group, not a <label> that names (and clicks) them all. */
+  group?: boolean;
+  children: ReactNode;
+}) {
   const labelId = useId();
-  const asGroup = dialogChildIsSelector(children);
+  const asGroup = group || dialogChildIsSelector(children);
   const labelEl = (
     <span id={asGroup ? labelId : undefined} className="text-xs font-semibold tracking-wide text-faint uppercase">
       {label}

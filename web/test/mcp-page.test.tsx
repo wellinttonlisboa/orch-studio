@@ -204,6 +204,13 @@ describe("MCP domain", () => {
     expect(parsed).toMatchObject({ name: "db", transport: "stdio", command: "npx", args: ["-y", "pg"] });
     expect(parsed?.keys).toEqual([{ name: "DATABASE_URL", var: "" }]);
     expect(parseMcpJson("not json")).toBeNull();
+    expect(
+      parseMcpJson("{\u201cmcpServers\u201d: {\u201cdocs\u201d: {\u201curl\u201d: \u201chttps://x/mcp\u201d}}}"),
+    ).toMatchObject({
+      name: "docs",
+      transport: "http",
+      url: "https://x/mcp",
+    });
   });
 });
 
@@ -334,5 +341,57 @@ describe("MCP screen", () => {
         scope: "user",
       }),
     );
+  });
+
+  it("keeps a missing key in the keychain from the server details", async () => {
+    const act = vi.fn().mockResolvedValue(true);
+    render(wrap(<McpPage project="demo" />, act));
+    const desktop = await screen.findByTestId("mcp-desktop");
+    fireEvent.click(within(desktop).getByText("pg"));
+    const dialog = await screen.findByRole("dialog");
+    const field = within(dialog).getByLabelText("Value of ORCH_MCP_PG_URL") as HTMLInputElement;
+    expect(field.type).toBe("password");
+    fireEvent.change(field, { target: { value: "postgres://x" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(act).toHaveBeenCalledWith(
+        "demo",
+        "pg",
+        "secret",
+        { var: "ORCH_MCP_PG_URL", value: "postgres://x" },
+        "ui.mcp.key.saved",
+      ),
+    );
+  });
+
+  it("replaces a key kept in the keychain, but not one from the environment", async () => {
+    const key = github.keys[0];
+    Object.assign(key, { stored: true });
+    try {
+      const act = vi.fn().mockResolvedValue(true);
+      render(wrap(<McpPage project="demo" />, act));
+      const desktop = await screen.findByTestId("mcp-desktop");
+      fireEvent.click(within(desktop).getByText("github"));
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).queryByLabelText("Value of ORCH_MCP_GITHUB_TOKEN")).toBeNull();
+      fireEvent.click(within(dialog).getByRole("button", { name: "Replace" }));
+      fireEvent.change(within(dialog).getByLabelText("Value of ORCH_MCP_GITHUB_TOKEN"), { target: { value: "new" } });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+      await waitFor(() =>
+        expect(act).toHaveBeenCalledWith(
+          "demo",
+          "github",
+          "secret",
+          { var: "ORCH_MCP_GITHUB_TOKEN", value: "new" },
+          "ui.mcp.key.saved",
+        ),
+      );
+    } finally {
+      Object.assign(key, { stored: false });
+    }
+    cleanup();
+    render(wrap(<McpPage project="demo" />));
+    fireEvent.click(within(await screen.findByTestId("mcp-desktop")).getByText("github"));
+    expect(within(await screen.findByRole("dialog")).queryByRole("button", { name: "Replace" })).toBeNull();
   });
 });

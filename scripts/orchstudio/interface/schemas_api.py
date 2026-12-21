@@ -333,6 +333,7 @@ class McpKeyOut(BaseModel):
     name: str = Field(description="Variable or header the server reads (empty when used in the address or args)")
     var: str = Field(description="Environment variable the value comes from")
     set: bool = Field(description="Whether the variable is set for orch serve (the value is never returned)")
+    stored: bool = Field(default=False, description="Whether the value is kept in the system keychain")
 
 
 class McpToolOut(BaseModel):
@@ -372,6 +373,7 @@ class McpLoginOut(BaseModel):
     state: Literal["idle", "starting", "waiting", "checking", "done", "failed", "cancelled"]
     link: str = Field(default="", description="Sign-in address Claude Code printed (open it on another computer)")
     error: str = ""
+    hint: str = Field(default="", description="What Claude Code said after a pasted address, while it still waits")
 
 
 class McpListOut(BaseModel):
@@ -444,6 +446,17 @@ class McpAddBody(BaseModel):
 
 class McpEnableBody(BaseModel):
     enabled: bool
+
+
+class McpSecretBody(BaseModel):
+    var: str = Field(description="The ${VARIABLE} the server reads")
+    value: str = Field(description="Its value; kept in the system keychain, never in a file")
+
+
+class McpRemoveBody(BaseModel):
+    forget_secrets: bool = Field(
+        default=False, description="Also delete its keys from the keychain if nothing else reads them"
+    )
 
 
 class McpToolBody(BaseModel):

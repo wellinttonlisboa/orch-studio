@@ -18,6 +18,7 @@ export interface McpKey {
   name: string; // what the server reads (a variable or header); empty when used in the address or arguments
   var: string; // the environment variable it comes from
   set: boolean;
+  stored?: boolean; // kept in the system keychain
 }
 
 export interface McpServer {
@@ -52,6 +53,7 @@ export interface McpLogin {
   state: McpLoginState;
   link: string;
   error: string;
+  hint?: string; // what Claude Code said after a pasted address, while it still waits
 }
 
 export interface McpList {
@@ -130,6 +132,11 @@ export interface McpRegistryPage {
 }
 
 /** What adding needs: nothing (one click), values (a short form) or a sign-in after adding. */
+/** Every value it asks for is optional (a key that only raises a limit, say). */
+export function onlyOptional(item: McpCatalogItem): boolean {
+  return item.inputs.length > 0 && item.inputs.every((i) => !i.required);
+}
+
 export function addNeeds(item: McpCatalogItem): "values" | "login" | "nothing" {
   if (item.inputs.length) return "values";
   return item.oauth ? "login" : "nothing";
@@ -142,7 +149,7 @@ export function matchesCatalog(item: McpCatalogItem, q: string, category: McpCat
   return [item.name, item.description, item.publisher, item.id].some((v) => v.toLowerCase().includes(text));
 }
 
-export type McpAction = "test" | "enable" | "tool" | "remove";
+export type McpAction = "test" | "enable" | "tool" | "remove" | "secret";
 
 export interface McpAddInput {
   name: string;

@@ -99,14 +99,18 @@ def _entry_from_body(body: dict, client) -> CatalogEntry | None:
     return None
 
 
-def _apply_values(entry: CatalogEntry, values: dict, secrets, envs: tuple) -> dict[str, str]:
-    """Secrets go to the keychain (and the running environment); plain values come back to fill {{id}}."""
+def _apply_values(entry: CatalogEntry, values: dict, secrets, envs: tuple) -> tuple[dict[str, str], set[str]]:
+    """Secrets go to the keychain (and the running environment); plain values come back to fill {{id}}. An optional
+    secret left empty comes back too, so the config does not ask for a variable nobody will set."""
     plain: dict[str, str] = {}
+    skipped: set[str] = set()
     for item in entry.inputs:
         value = str(values.get(item.id) or "").strip()
         if not value:
             if item.required:
                 raise FlowError(f"{item.prompt}: required")
+            if item.type == "secret" and item.env:
+                skipped.add(item.env)
             continue
         if item.type == "secret":
             if secrets is None:
@@ -115,7 +119,20 @@ def _apply_values(entry: CatalogEntry, values: dict, secrets, envs: tuple) -> di
             secrets.export(item.env, value, *envs)
         else:
             plain[item.id] = value
-    return plain
+    return plain, skipped
+
+
+def _without(server: McpServer, skipped: set[str]) -> McpServer:
+    if not skipped:
+        return server
+
+    def uses(text: str) -> bool:
+        return any(f"${{{var}" in text for var in skipped)
+
+    server.env = {k: v for k, v in server.env.items() if not uses(v)}
+    server.headers = {k: v for k, v in server.headers.items() if not uses(v)}
+    server.args = [a for a in server.args if not uses(a)]
+    return server
 
 
 def mcp_add(registry, body: dict, *, secrets=None, client=None, envs: tuple = ()) -> dict:
@@ -133,8 +150,9 @@ def mcp_add(registry, body: dict, *, secrets=None, client=None, envs: tuple = ()
         step = "ready" if result.get("status") == "ok" else "login"
         return {**registry.snapshot(), "added": added.name, "next": step}
     else:
-        plain = _apply_values(entry, dict(body.get("values") or {}), secrets, envs)
-        server = entry.server(str(body.get("name") or _name(entry)).strip(), scope, plain)
+        plain, skipped = _apply_values(entry, dict(body.get("values") or {}), secrets, envs)
+        skipped = {v for v in skipped if not registry.has_var(v)}
+        server = _without(entry.server(str(body.get("name") or _name(entry)).strip(), scope, plain), skipped)
         needs_login = entry.oauth
     added = registry.add(server)
     result = registry.test(added.name) if body.get("test", True) else {}
@@ -157,7 +175,10 @@ def mcp_plugin_action(registry, plugins, action: str, body: dict, *, project: bo
         return {**registry.snapshot(), **plugins.view()}
     plugin = str(body.get("plugin") or "")
     if action == "uninstall":
-        plugins.uninstall(plugin, scope, registry.root)
+        installed = plugins.installed()
+        if "@" not in plugin:  # a server's plugin, named without its marketplace
+            plugin = next((k for k in installed if k.split("@", 1)[0] == plugin), plugin)
+        plugins.uninstall(plugin, installed.get(plugin) or scope, registry.root)
         return registry.snapshot()
     if action != "install":
         raise NotFound(f"unknown plugin action {action}")
@@ -199,8 +220,24 @@ def mcp_action(registry, rest: list[str], body: dict, *, secrets=None, client=No
         registry.set_enabled(name, bool(body.get("enabled", True)))
     elif action == "tool":
         registry.set_tool(name, str(body.get("tool") or ""), bool(body.get("allowed")))
+    elif action == "secret":
+        var = str(body.get("var") or "")
+        if var not in {v for _, v in registry.server(name).env_refs()}:
+            raise FlowError(f"{name} does not read {var}")
+        if secrets is None:
+            raise FlowError("no place to keep secrets here")
+        value = str(body.get("value") or "").strip()
+        secrets.set(var, value)
+        secrets.export(var, value, *envs, registry.environ)
+        registry.test(name)
     elif action == "remove":
+        refs = {v for _, v in registry.server(name).env_refs()}
         registry.remove(name)
+        if body.get("forget_secrets") and secrets is not None:
+            still = {v for s in registry.servers() for _, v in s.env_refs()}
+            for var in refs - still:
+                if var in secrets.names():
+                    secrets.delete(var)
     else:
         raise NotFound(f"unknown MCP action {action}")
     return registry.snapshot()

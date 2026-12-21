@@ -632,7 +632,16 @@ const mcpServer = z.object({
   status: z.enum(["ok", "needs_login", "missing_key", "error", "untested", "off"]).catch("untested"),
   error: z.string().catch(""),
   checkedAt: z.string().catch(""),
-  keys: z.array(z.object({ name: z.string().catch(""), var: z.string(), set: z.boolean().catch(false) })).catch([]),
+  keys: z
+    .array(
+      z.object({
+        name: z.string().catch(""),
+        var: z.string(),
+        set: z.boolean().catch(false),
+        stored: z.boolean().catch(false),
+      }),
+    )
+    .catch([]),
   tools: z.array(mcpTool).catch([]),
   login: z.boolean().catch(false),
 });
@@ -642,6 +651,7 @@ const mcpLogin = z.object({
   state: z.enum(["idle", "starting", "waiting", "checking", "done", "failed", "cancelled"]).catch("idle"),
   link: z.string().catch(""),
   error: z.string().catch(""),
+  hint: z.string().catch(""),
 });
 export const mcpList = z.object({
   servers: z.array(mcpServer).catch([]),
