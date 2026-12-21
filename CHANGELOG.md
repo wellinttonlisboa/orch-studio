@@ -12,6 +12,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 - The agents of the flow use the MCP servers on their own when they need them: headless runs get the allowed tools in `--allowedTools` and the blocked ones in `--disallowedTools`. Reading tools are allowed by default; a tool that writes is allowed only when a developer turns it on in the server's details. The choice is kept in `.orch/mcp.json` (versioned); turning a project server on or off also records it in `.claude/settings.local.json`, so a headless run starts it without asking.
 - `orch mcp list|test|add|remove|enable|disable|allow|block`, the API under `/api/mcp` (the developer's own servers) and `/api/projects/{pid}/mcp`, and a doctor check (a warning, never blocking) for servers in use that cannot answer. Agents may list and test servers but never add, remove or allow them (guardrails and hooks).
 
+## 2.16.36
+
+- Card header: the view switcher uses the standard framed 36px SegGroup (aligned with the branch button) and a pulse icon on Live instead of the custom live dot.
+- Studio shell: from tablet width (768px) the layout is a horizontal row so the 72px nav rail sits beside main content instead of stacked above it.
+
 ## 2.16.35
 
 - Component catalog (step 1): approved fundamentals in `styles.css` `@theme` (surface, border, meta, primary and selected gradients, needs-you, done, status, 10px control radius, 36/44px control heights, 20px checkbox, avatar and notification-badge sizes). Deferred catalog values (including `label` and tone-surface hex) live in `catalog-deferred-tokens.css` without emitting `text-label`, `bg-you-bg`, `text-error`, and similar utilities on unmigrated screens.
