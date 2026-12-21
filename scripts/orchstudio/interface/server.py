@@ -1749,6 +1749,8 @@ def serve(
     port = port or (DESKTOP_PORT if desktop else PORT)
     studio = Studio(port, base)
     studio.desktop = desktop
+    if desktop:
+        print("splash-step: 1", flush=True)
     opened = None
     if project and (project / ".orch").is_dir():
         opened = studio.projects.open(str(project))

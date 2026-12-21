@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { SplashMark } from "../../shared/ui/icons/splash-mark.tsx";
@@ -6,7 +6,7 @@ import { SplashRing } from "../../shared/ui/icons/splash-ring.tsx";
 import { cn } from "../../shared/lib/cn.ts";
 import { t, type I18nKey } from "../i18n/index.ts";
 import { RING_DESKTOP, RING_TOUCH, ringPercent } from "../splash/ring.ts";
-import { notifyDesktopHandoff } from "../splash/desktop-handoff.ts";
+import { isOrchDesktopShell, notifyDesktopHandoff } from "../splash/desktop-handoff.ts";
 import { SPLASH_REVEAL_DELAY_MS, SPLASH_SLOW_AFTER_MS, SPLASH_STEPS } from "../splash/steps.ts";
 import { useViewportTier } from "../shell/viewport.ts";
 
@@ -66,20 +66,42 @@ export function SplashScreen({
   const pct = tokenMode ? 0 : ringPercent(stepIndex, failed);
   const ringSize = touch ? RING_TOUCH : RING_DESKTOP;
 
+  const revealLatch = useRef(revealDelayMs <= 0);
   const [revealed, setRevealed] = useState(!booting || revealDelayMs <= 0);
+
   useEffect(() => {
-    if (!booting || revealDelayMs <= 0) {
+    revealLatch.current = revealDelayMs <= 0;
+    setRevealed(!booting || revealDelayMs <= 0);
+  }, [replayKey]);
+
+  useEffect(() => {
+    if (!booting) {
+      setRevealed(true);
+      return;
+    }
+    if (revealLatch.current) {
+      setRevealed(true);
+      return;
+    }
+    if (revealDelayMs <= 0) {
+      revealLatch.current = true;
       setRevealed(true);
       return;
     }
     setRevealed(false);
-    const id = setTimeout(() => setRevealed(true), revealDelayMs);
+    const id = setTimeout(() => {
+      revealLatch.current = true;
+      setRevealed(true);
+    }, revealDelayMs);
     return () => clearTimeout(id);
   }, [booting, revealDelayMs, replayKey]);
 
   useEffect(() => {
-    if (booting && revealed) notifyDesktopHandoff("splash-visible");
-  }, [booting, revealed]);
+    if (!booting || !revealed) return;
+    const desktop = isOrchDesktopShell();
+    // Fade the native overlay only once the web splash matches server startup (step ≥ 1).
+    if (!desktop || stepIndex >= 1) notifyDesktopHandoff("splash-visible");
+  }, [booting, revealed, stepIndex]);
 
   const [slow, setSlow] = useState(false);
   useEffect(() => {
