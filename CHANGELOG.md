@@ -4,6 +4,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.35
+
+- Component catalog (step 1): approved fundamentals in `styles.css` `@theme` (surface, border, meta, primary and selected gradients, needs-you, done, status, 10px control radius, 36/44px control heights, 20px checkbox, avatar and notification-badge sizes). Deferred catalog values (including `label` and tone-surface hex) live in `catalog-deferred-tokens.css` without emitting `text-label`, `bg-you-bg`, `text-error`, and similar utilities on unmigrated screens.
+- CI catalog guards run in Vitest as visible warnings on the current baseline; they turn into errors per directory as screens migrate (`CATALOG_MIGRATED_PREFIXES`, optional `CATALOG_GUARD_MODE=error` for the final pass). Selected-state utilities use `selected-from` / `selected-to` theme colors.
+
 ## 2.16.34
 
 - Dialogs and bottom sheets share one footer pattern: optional help on the left, Cancel (neutral outline) and the primary action aligned to the right on desktop; on phone, full-width stacked buttons with the primary on top. Destructive actions use a neutral outline with a red icon. Open project is redesigned (attached Go field, folder list, bottom sheet on narrow viewports). Git discard uses the in-app confirm dialog instead of the browser prompt. Open project folder rows and breadcrumbs reset native button chrome; card details keeps Copy branch and Reassign owner on phone; attention decision sheet buttons are 36px from tablet up.

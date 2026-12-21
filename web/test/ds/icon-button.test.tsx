@@ -8,7 +8,7 @@ afterEach(() => cleanup());
 describe("DS IconButton", () => {
   test("open tone uses the violet selected gradient", () => {
     render(<IconButton icon="bell" label="Notificações" open />);
-    expect(screen.getByRole("button")).toHaveClass("from-[#6c57ff]", "to-[#4e61ff]", "text-white");
+    expect(screen.getByRole("button")).toHaveClass("from-selected-from", "to-selected-to", "text-white");
     expect(screen.getByRole("button")).not.toHaveClass("bg-text");
   });
 
