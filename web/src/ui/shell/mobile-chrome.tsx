@@ -37,7 +37,7 @@ function backHref(route: Route): string {
   if (route.name === "home" && route.newCard) return href.home(route.pid);
   if (route.name === "settings") return route.section ? href.settings() : href.projects();
   if (route.name === "notifications") return href.projects();
-  if (route.name === "terminal") return href.projects();
+  if (route.name === "terminal" || route.name === "mcp") return href.projects();
   return href.projects();
 }
 
@@ -46,6 +46,7 @@ function routeTitle(route: Route): string | null {
   if (route.name === "notifications") return t("ui.notifications");
   if (route.name === "settings") return t("ui.settings");
   if (route.name === "terminal") return t("ui.terminal");
+  if (route.name === "mcp") return t("ui.mcp.title");
   if (route.name === "doctor") return t("ui.project.health");
   if (route.name === "knowledge") return t("ui.project.knowledge");
   if (route.name === "files") return t("ui.project.files");

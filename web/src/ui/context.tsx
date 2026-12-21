@@ -132,12 +132,12 @@ export function useKnowledge(pid: string): Knowledge {
   return useQuery(knowledgeQueryOptions(studio.api, pid)).data ?? NO_KNOWLEDGE;
 }
 
-export function useMcp(pid: string): McpList {
+export function useMcp(pid: string | null): McpList {
   const studio = useStudio();
   return useQuery(mcpQueryOptions(studio.api, pid)).data ?? NO_MCP;
 }
 
-export function useMcpCatalog(pid: string, enabled: boolean): McpCatalogItem[] | undefined {
+export function useMcpCatalog(pid: string | null, enabled: boolean): McpCatalogItem[] | undefined {
   const studio = useStudio();
   return useQuery({ ...mcpCatalogQueryOptions(studio.api, pid), enabled }).data;
 }

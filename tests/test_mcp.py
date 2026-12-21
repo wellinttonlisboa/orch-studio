@@ -239,6 +239,30 @@ class McpApiTest(unittest.TestCase):
     def tearDown(self):
         os.chdir(self.cwd)
 
+    def test_the_rail_screen_adds_the_developers_own_server_for_every_project(self):
+        empty = self.client.get("/api/mcp", headers=self.headers)
+        self.assertEqual((200, []), (empty.status_code, empty.json()["servers"]))
+        self.assertIn(
+            "github", {i["id"] for i in self.client.get("/api/mcp/catalog", headers=self.headers).json()["items"]}
+        )
+
+        added = self.client.post(
+            "/api/mcp",
+            headers=self.headers,
+            json={"name": "mine", "scope": "project", "command": sys.executable, "args": [str(self.script)]},
+        )
+        self.assertEqual(200, added.status_code, added.text)
+        server = added.json()["servers"][0]
+        self.assertEqual(("mine", "user", "ok"), (server["name"], server["scope"], server["status"]))
+        self.assertIn("mine", json.loads((self.tmp / "userhome" / ".claude.json").read_text())["mcpServers"])
+
+        pid = self.client.post("/api/projects", headers=self.headers, json={"path": str(self.repo.path)}).json()["id"]
+        seen = self.client.get(f"/api/projects/{pid}/mcp", headers=self.headers).json()["servers"]
+        self.assertEqual([("mine", "user")], [(s["name"], s["scope"]) for s in seen])
+
+        gone = self.client.post("/api/mcp/mine/remove", headers=self.headers, json={})
+        self.assertEqual([], gone.json()["servers"])
+
     def test_the_screen_adds_tests_and_allows_tools_through_the_api(self):
         pid = self.client.post("/api/projects", headers=self.headers, json={"path": str(self.repo.path)}).json()["id"]
         empty = self.client.get(f"/api/projects/{pid}/mcp", headers=self.headers)

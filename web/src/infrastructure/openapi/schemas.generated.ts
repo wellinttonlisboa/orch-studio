@@ -540,6 +540,83 @@ const endpoints = makeApi([
   },
   {
     method: "get",
+    path: "/api/mcp",
+    alias: "api_machine_mcp_api_mcp_get",
+    requestFormat: "json",
+    response: McpListOut,
+  },
+  {
+    method: "post",
+    path: "/api/mcp",
+    alias: "api_machine_mcp_add_api_mcp_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpAddBody,
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/:name/remove",
+    alias: "api_machine_mcp_remove_api_mcp__name__remove_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/:name/test",
+    alias: "api_machine_mcp_test_api_mcp__name__test_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/mcp/catalog",
+    alias: "api_machine_mcp_catalog_api_mcp_catalog_get",
+    requestFormat: "json",
+    response: McpCatalogOut,
+  },
+  {
+    method: "get",
     path: "/api/notifications",
     alias: "api_notifications_api_notifications_get",
     requestFormat: "json",

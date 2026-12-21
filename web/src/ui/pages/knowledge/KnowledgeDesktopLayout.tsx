@@ -13,7 +13,6 @@ import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { t } from "../../i18n/index.ts";
 import {
-  type KnowledgeTab,
   ADR_STATUS_LABEL,
   ADR_STATUS_TONE,
   KNOWLEDGE_TABS,
@@ -25,8 +24,7 @@ import {
 
 export type KnowledgeDesktopLayoutProps = {
   tab: KnowledgeKind;
-  onTab: (k: KnowledgeTab) => void;
-  mcpCount: number;
+  onTab: (k: KnowledgeKind) => void;
   k: Knowledge;
   busy: string | null;
   onStop: () => void;
@@ -38,37 +36,6 @@ export type KnowledgeDesktopLayoutProps = {
   onRemove: (kind: KnowledgeKind, id: string) => void;
   onStatus: (id: string, status: string) => void;
 };
-
-/** The Knowledge tabs on desktop: ADRs, rules, memories and MCP servers. */
-export function KnowledgeTabs({
-  tab,
-  onTab,
-  k,
-  mcpCount,
-}: {
-  tab: KnowledgeTab;
-  onTab: (k: KnowledgeTab) => void;
-  k: Knowledge;
-  mcpCount: number;
-}) {
-  return (
-    <SegGroup<KnowledgeTab>
-      label={t("ui.type")}
-      className="self-start"
-      value={tab}
-      onChange={onTab}
-      items={[
-        ...KNOWLEDGE_TABS.map((x) => ({
-          k: x.key as KnowledgeTab,
-          label: t(x.label),
-          icon: tabIcon(x.key),
-          count: listForKind(k, x.key).length,
-        })),
-        { k: "mcp" as const, label: t("ui.mcp.tab"), icon: <DsIcon name="plug" size={16} />, count: mcpCount },
-      ]}
-    />
-  );
-}
 
 function tabIcon(kind: KnowledgeKind) {
   if (kind === "rule") return <DsIcon name="checks" size={16} />;
@@ -260,7 +227,17 @@ export function KnowledgeDesktopLayout(props: KnowledgeDesktopLayoutProps) {
           sub={t("ui.suggestions.show.up.here.as.it")}
         />
       )}
-      <KnowledgeTabs tab={props.tab} onTab={props.onTab} k={props.k} mcpCount={props.mcpCount} />
+      <SegGroup
+        label={t("ui.type")}
+        value={props.tab}
+        onChange={props.onTab}
+        items={KNOWLEDGE_TABS.map((tab) => ({
+          k: tab.key,
+          label: t(tab.label),
+          icon: tabIcon(tab.key),
+          count: listForKind(props.k, tab.key).length,
+        }))}
+      />
       <Suggestions proposals={proposals} busy={props.busy} onAccept={props.onAccept} onDiscard={props.onDiscard} />
       <EntryTable {...props} />
       <p className="font-mono text-xs text-faint">{tabMeta(props.tab).where}</p>

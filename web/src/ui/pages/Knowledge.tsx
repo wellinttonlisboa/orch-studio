@@ -14,15 +14,11 @@ import { refineWizardBarClassName, refineWizardBarFillClassName } from "../../sh
 import { refLabelClassName } from "../../shared/ui/ds/block-rail.tsx";
 import { cardClassName } from "../../shared/ui/ds/surface.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
-import { useKnowledge, useMcp, useStudio, useStudioState } from "../context.tsx";
+import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { href, Link, navigate } from "../router/index.ts";
 import { KnowledgeDesktopLayout } from "./knowledge/KnowledgeDesktopLayout.tsx";
 import { KnowledgeMobileLayout } from "./knowledge/KnowledgeMobileLayout.tsx";
-import { KNOWLEDGE_TABS, knowledgeIsEmpty, parseTab, type KnowledgeTab } from "./knowledge/knowledge-shared.ts";
-import { KnowledgeTabs } from "./knowledge/KnowledgeDesktopLayout.tsx";
-import { McpPage } from "./knowledge/McpPage.tsx";
-import { SwipeTabs } from "../../shared/ui/primitives/swipe-tabs.tsx";
-import { mcpSwipeTab } from "./knowledge/KnowledgeMobileLayout.tsx";
+import { knowledgeIsEmpty, parseTab } from "./knowledge/knowledge-shared.ts";
 import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 const TABS: { key: KnowledgeKind; label: string; icon: DsIconName; what: string; where: string }[] = [
@@ -67,35 +63,11 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
     return () => window.clearInterval(timer);
   }, [k.running, pid, studio]);
 
-  const mcp = useMcp(pid);
-  const setTab = (kind: KnowledgeTab) => navigate(href.knowledge(pid, kind), true);
-
-  if (tab === "mcp") {
-    return (
-      <McpPage
-        pid={pid}
-        tabs={<KnowledgeTabs tab="mcp" onTab={setTab} k={k} mcpCount={mcp.counts.all} />}
-        mobileTabs={
-          <SwipeTabs
-            label={t("ui.knowledge")}
-            value="mcp"
-            onChange={(key) => setTab(key as KnowledgeTab)}
-            stretch
-            mobileShell
-            items={[
-              ...KNOWLEDGE_TABS.map((x) => ({ key: x.key, label: t(x.label), panel: <span /> })),
-              mcpSwipeTab(mcp.counts.all),
-            ]}
-          />
-        }
-      />
-    );
-  }
+  const setTab = (kind: KnowledgeKind) => navigate(href.knowledge(pid, kind), true);
 
   const shared = {
     tab: current,
     onTab: setTab,
-    mcpCount: mcp.counts.all,
     k,
     busy,
     onStop: () => void studio.knowledgeAct(pid, "stop"),
@@ -116,9 +88,6 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
         </Button>
         <Button variant="primary" size={36} className="mobile-touch" icon="plus" onClick={() => setCreating(current)}>
           {t("ui.new")}
-        </Button>
-        <Button variant="neutral" size={36} className="mobile-touch" icon="plug" onClick={() => setTab("mcp")}>
-          {t("ui.mcp.tab.servers", { n: mcp.counts.all })}
         </Button>
       </>
     );

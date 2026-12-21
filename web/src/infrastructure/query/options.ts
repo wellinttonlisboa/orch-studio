@@ -117,7 +117,7 @@ export function knowledgeQueryOptions(api: StudioApi, pid: string) {
   });
 }
 
-export function mcpQueryOptions(api: StudioApi, pid: string) {
+export function mcpQueryOptions(api: StudioApi, pid: string | null) {
   return queryOptions({
     queryKey: queryKeys.mcp(pid),
     queryFn: () => api.mcp(pid),
@@ -126,7 +126,7 @@ export function mcpQueryOptions(api: StudioApi, pid: string) {
   });
 }
 
-export function mcpCatalogQueryOptions(api: StudioApi, pid: string) {
+export function mcpCatalogQueryOptions(api: StudioApi, pid: string | null) {
   return queryOptions({
     queryKey: queryKeys.mcpCatalog(pid),
     queryFn: () => api.mcpCatalog(pid),

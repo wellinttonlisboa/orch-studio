@@ -449,7 +449,7 @@ def _mcp_check(container) -> Check:
         "MCP servers",
         not problems,
         f"{len(servers)} in use, all answering" if not problems else "; ".join(problems),
-        "Knowledge › MCP in Orch Studio, or orch mcp test <name>",
+        "MCP in Orch Studio (the rail), or orch mcp test <name>",
         required=False,
         how="manual",
     )

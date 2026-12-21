@@ -61,6 +61,7 @@ export function MoreMobilePage({ project }: { project: Project | null }) {
         <MoreRow icon="folder" label={t("ui.projects")} to={href.projects()} />
         <MoreRow icon="bell" label={t("ui.notifications")} to={href.notifications()} />
         <MoreRow icon="term" label={t("ui.terminal")} to={href.terminal()} />
+        <MoreRow icon="plug" label={t("ui.mcp.title")} to={href.mcp(pid)} />
         <MoreRow icon="gear" label={t("ui.settings")} to={href.settings()} />
       </Group>
     </div>

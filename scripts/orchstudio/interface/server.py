@@ -196,6 +196,13 @@ class Studio:
             )
         return out
 
+    def machine_mcp(self):
+        """The MCP servers of the developer, outside any project: ~/.claude.json and plugins. Tests are kept in
+        ORCH_HOME; which servers and tools a project's agents use is chosen per project."""
+        from ..infrastructure.mcp import McpRegistry
+
+        return McpRegistry(self.home, dict(self.env))
+
     def machine_container(self) -> Container:
         """A container with no project: the machine-wide data (sprints live in this terminal's database)."""
         base = self.home / "defaults"
@@ -457,6 +464,10 @@ class Studio:
                 "editor": self.env.get("ORCH_EDITOR", ""),
                 "webUi": web_ui_session_payload(),
             }
+        if parts == ["mcp"]:
+            return self.machine_mcp().snapshot()
+        if parts == ["mcp", "catalog"]:
+            return mcp_catalog_view(self.machine_mcp())
         if parts == ["devices"]:
             from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore, device_view
@@ -642,6 +653,8 @@ class Studio:
 
     def post(self, path: str, body: dict) -> object:
         parts = [unquote(p) for p in path.strip("/").split("/")][1:]
+        if parts and parts[0] == "mcp":
+            return mcp_action(self.machine_mcp(), parts[1:], {**body, "scope": "user"} if len(parts) == 1 else body)
         if parts == ["pairing", "start"]:
             from .device_auth import DeviceAuthStore, pairing_view
 

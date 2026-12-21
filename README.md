@@ -557,7 +557,9 @@ aparecem separados por modelo e mostram qual modelo cada fase usou.
 ## Servidores MCP
 
 Os agentes do fluxo usam servidores MCP (GitHub, Jira, um banco, uma wiki) por conta própria, quando a tarefa pede.
-O desenvolvedor conecta o servidor e escolhe as ferramentas em **Conhecimento › MCP** no Orch Studio, ou no terminal:
+O desenvolvedor conecta o servidor e escolhe as ferramentas no item **MCP** da barra lateral do Orch Studio (sempre
+visível, vale para o studio todo; no celular fica em Mais), ou no terminal. Sem projeto escolhido, a tela mostra os seus
+servidores (valem para todos os projetos); escolhendo um projeto, aparecem também os dele, o liga/desliga e as ferramentas:
 
 ```bash
 orch mcp add --catalog github               # do catálogo: github, atlassian, linear, notion, sentry, postgres

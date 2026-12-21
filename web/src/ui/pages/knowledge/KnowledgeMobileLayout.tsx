@@ -9,7 +9,6 @@ import { SwipeTabs } from "../../../shared/ui/primitives/swipe-tabs.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { t } from "../../i18n/index.ts";
 import {
-  type KnowledgeTab,
   ADR_STATUS_LABEL,
   ADR_STATUS_TONE,
   KNOWLEDGE_TABS,
@@ -22,8 +21,7 @@ import {
 
 export type KnowledgeMobileLayoutProps = {
   tab: KnowledgeKind;
-  onTab: (k: KnowledgeTab) => void;
-  mcpCount: number;
+  onTab: (k: KnowledgeKind) => void;
   k: Knowledge;
   busy: string | null;
   onStop: () => void;
@@ -169,39 +167,31 @@ export function KnowledgeMobileLayout(props: KnowledgeMobileLayoutProps) {
       <SwipeTabs
         label={t("ui.knowledge")}
         value={props.tab}
-        onChange={(key) => props.onTab(key as KnowledgeTab)}
+        onChange={(key) => props.onTab(key as KnowledgeKind)}
         stretch
         mobileShell
-        items={[
-          ...KNOWLEDGE_TABS.map((tab) => ({
-            key: tab.key,
-            label: t(tab.label),
-            count: listForKind(props.k, tab.key).length,
-            tone: pendingForKind(props.k, tab.key) > 0 ? ("you" as const) : undefined,
-            icon: tabIcon(tab.key),
-            panel: (() => {
-              const rows = listForKind(props.k, tab.key);
-              const meta = tabMeta(tab.key);
-              const icon = meta.icon === "check" ? "checks" : meta.icon === "brain" ? "bulb" : "scale";
-              return rows.length ? (
-                <div className="flex flex-col gap-2">
-                  {rows.map((e) => (
-                    <EntryCard key={e.id} entry={e} />
-                  ))}
-                </div>
-              ) : (
-                <EmptyState icon={icon} title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")} />
-              );
-            })(),
-          })),
-          mcpSwipeTab(props.mcpCount),
-        ]}
+        items={KNOWLEDGE_TABS.map((tab) => ({
+          key: tab.key,
+          label: t(tab.label),
+          count: listForKind(props.k, tab.key).length,
+          tone: pendingForKind(props.k, tab.key) > 0 ? ("you" as const) : undefined,
+          icon: tabIcon(tab.key),
+          panel: (() => {
+            const rows = listForKind(props.k, tab.key);
+            const meta = tabMeta(tab.key);
+            const icon = meta.icon === "check" ? "checks" : meta.icon === "brain" ? "bulb" : "scale";
+            return rows.length ? (
+              <div className="flex flex-col gap-2">
+                {rows.map((e) => (
+                  <EntryCard key={e.id} entry={e} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={icon} title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")} />
+            );
+          })(),
+        }))}
       />
     </div>
   );
-}
-
-/** The MCP tab in the swipe row: choosing it opens the MCP screen, so its panel is only a placeholder. */
-export function mcpSwipeTab(count: number) {
-  return { key: "mcp", label: t("ui.mcp.tab"), count, icon: <DsIcon name="plug" size={16} />, panel: <span /> };
 }

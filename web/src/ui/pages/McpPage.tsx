@@ -1,6 +1,7 @@
-// MCP servers of the project: where each one comes from, whether it answers, and which tools the agents may call.
-// The agents use a server on their own when they need it; here the developer connects it and chooses its tools.
-import { useMemo, useState, type ReactNode } from "react";
+// MCP servers of Orch Studio: the developer's own (every project) and those of a project, whether each one answers,
+// and which tools a project's agents may call. The agents use a server on their own when they need it; here the
+// developer connects it and, per project, turns it on and chooses its tools.
+import { useMemo, useState } from "react";
 import {
   MCP_NAME,
   MCP_SCOPES,
@@ -18,27 +19,30 @@ import {
   type McpScope,
   type McpServer,
   type McpTransport,
-} from "../../../domain/mcp.ts";
-import { Banner } from "../../../shared/ui/ds/banner.tsx";
-import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Count } from "../../../shared/ui/ds/count.tsx";
-import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
-import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
-import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
-import { FilterField } from "../../../shared/ui/ds/filter-field.tsx";
-import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
-import { inputClassName } from "../../../shared/ui/ds/input.tsx";
-import { ListToolbar } from "../../../shared/ui/ds/list-toolbar.tsx";
-import { PageHead } from "../../../shared/ui/ds/page-head.tsx";
-import { SegGroup } from "../../../shared/ui/ds/seg-group.tsx";
-import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
-import { StatusFilter } from "../../../shared/ui/ds/status-filter.tsx";
-import { Toggle } from "../../../shared/ui/ds/toggle.tsx";
-import { DsIcon } from "../../../shared/ui/icons/index.ts";
-import { useMcp, useMcpCatalog, useStudio, useStudioState } from "../../context.tsx";
-import { t } from "../../i18n/index.ts";
+} from "../../domain/mcp.ts";
+import { Banner } from "../../shared/ui/ds/banner.tsx";
+import { Button } from "../../shared/ui/ds/button.tsx";
+import { Count } from "../../shared/ui/ds/count.tsx";
+import { DataTable, DataTableHead, DataTableRow } from "../../shared/ui/ds/data-table.tsx";
+import { Dialog, DialogField } from "../../shared/ui/ds/dialog.tsx";
+import { EmptyState } from "../../shared/ui/ds/empty-state.tsx";
+import { FilterField } from "../../shared/ui/ds/filter-field.tsx";
+import { IconButton } from "../../shared/ui/ds/icon-button.tsx";
+import { inputClassName } from "../../shared/ui/ds/input.tsx";
+import { ListToolbar } from "../../shared/ui/ds/list-toolbar.tsx";
+import { PageHead } from "../../shared/ui/ds/page-head.tsx";
+import { SegGroup } from "../../shared/ui/ds/seg-group.tsx";
+import { StatusChip } from "../../shared/ui/ds/status-chip.tsx";
+import { StatusFilter } from "../../shared/ui/ds/status-filter.tsx";
+import { Toggle } from "../../shared/ui/ds/toggle.tsx";
+import { DsIcon } from "../../shared/ui/icons/index.ts";
+import { FieldSelect } from "../../shared/ui/ds/form-controls.tsx";
+import { useMcp, useMcpCatalog, useProjects, useStudio, useStudioState } from "../context.tsx";
+import { href, navigate } from "../router/index.ts";
+import { t } from "../i18n/index.ts";
 
 const ROW = "grid-cols-[minmax(0,2.2fr)_150px_150px_110px_minmax(150px,auto)]";
+const ROW_MACHINE = "grid-cols-[minmax(0,2.2fr)_150px_150px_minmax(150px,auto)]";
 
 function StatusOf({ server }: { server: McpServer }) {
   return <StatusChip tone={MCP_STATUS_TONE[server.status]}>{t(MCP_STATUS_LABEL[server.status])}</StatusChip>;
@@ -77,8 +81,10 @@ function RowAction({ server, onOpen, onTest }: { server: McpServer; onOpen: () =
   return null;
 }
 
-export function McpPage({ pid, tabs, mobileTabs }: { pid: string; tabs: ReactNode; mobileTabs: ReactNode }) {
+export function McpPage({ project }: { project: string | null }) {
   const studio = useStudio();
+  const projects = useProjects().filter((p) => p.initialized);
+  const pid = projects.some((p) => p.id === project) ? project : null;
   const list = useMcp(pid);
   const busy = useStudioState((s) => s.busy);
   const [query, setQuery] = useState("");
@@ -102,6 +108,24 @@ export function McpPage({ pid, tabs, mobileTabs }: { pid: string; tabs: ReactNod
   };
   const enable = (s: McpServer, on: boolean) => void studio.mcpAct(pid, s.name, "enable", { enabled: on });
 
+  const picker = (
+    <FieldSelect
+      aria-label={t("ui.mcp.project")}
+      className="w-auto min-w-[240px]"
+      value={pid ?? ""}
+      onChange={(e) => navigate(href.mcp(e.target.value || null), true)}
+    >
+      <option value="">{t("ui.mcp.project.none")}</option>
+      {projects.map((p) => (
+        <option key={p.id} value={p.id}>
+          {t("ui.mcp.project.one", { name: p.name })}
+        </option>
+      ))}
+    </FieldSelect>
+  );
+  const machineNote = pid ? null : (
+    <Banner tone="neutral" icon="info" title={t("ui.mcp.machine.title")} sub={t("ui.mcp.machine.sub")} />
+  );
   const actions = (
     <>
       <Button
@@ -132,6 +156,7 @@ export function McpPage({ pid, tabs, mobileTabs }: { pid: string; tabs: ReactNod
       label={t("ui.mcp.servers")}
       filters={
         <>
+          {picker}
           <FilterField
             value={query}
             onValue={setQuery}
@@ -192,9 +217,10 @@ export function McpPage({ pid, tabs, mobileTabs }: { pid: string; tabs: ReactNod
   return (
     <div className="flex min-w-0 flex-col">
       <div className="flex flex-col gap-3 px-4 pb-24 pt-3 lg:hidden" data-testid="mcp-mobile">
-        <h2 className="m-0 text-[18px] font-bold text-text">{t("ui.project.knowledge")}</h2>
-        {mobileTabs}
+        <h2 className="m-0 text-[18px] font-bold text-text">{t("ui.mcp.title")}</h2>
+        {picker}
         <div className="flex flex-wrap gap-2">{actions}</div>
+        {machineNote}
         {banner}
         {list.servers.length ? (
           <div className="flex flex-col gap-2">
@@ -221,10 +247,10 @@ export function McpPage({ pid, tabs, mobileTabs }: { pid: string; tabs: ReactNod
         )}
       </div>
       <div className="hidden min-w-0 flex-col gap-4 px-6 pb-[26px] pt-[22px] lg:flex" data-testid="mcp-desktop">
-        <PageHead title={t("ui.project.knowledge")} sub={t("ui.mcp.page.sub")}>
+        <PageHead title={t("ui.mcp.title")} sub={t("ui.mcp.page.sub")}>
           {actions}
         </PageHead>
-        {tabs}
+        {machineNote}
         {banner}
         {list.servers.length ? (
           <>
@@ -240,11 +266,15 @@ export function McpPage({ pid, tabs, mobileTabs }: { pid: string; tabs: ReactNod
                   </div>
                   <DataTable>
                     <DataTableHead
-                      className={ROW}
-                      columns={[t("ui.mcp.server"), t("ui.status"), t("ui.mcp.tools"), t("ui.mcp.on"), ""]}
+                      className={pid ? ROW : ROW_MACHINE}
+                      columns={
+                        pid
+                          ? [t("ui.mcp.server"), t("ui.status"), t("ui.mcp.tools"), t("ui.mcp.on"), ""]
+                          : [t("ui.mcp.server"), t("ui.status"), t("ui.mcp.tools"), ""]
+                      }
                     />
                     {g.servers.map((s) => (
-                      <DataTableRow key={s.name} className={ROW} onClick={() => setOpen(s.name)}>
+                      <DataTableRow key={s.name} className={pid ? ROW : ROW_MACHINE} onClick={() => setOpen(s.name)}>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
@@ -254,18 +284,20 @@ export function McpPage({ pid, tabs, mobileTabs }: { pid: string; tabs: ReactNod
                         </div>
                         <StatusOf server={s} />
                         <ToolsCell server={s} />
-                        <span
-                          role="presentation"
-                          onClick={(e) => e.stopPropagation()}
-                          onKeyDown={(e) => e.stopPropagation()}
-                        >
-                          <Toggle
-                            checked={s.enabled}
-                            label={t("ui.mcp.on.for", { name: s.name })}
-                            disabled={!!busy}
-                            onCheckedChange={(on) => enable(s, on)}
-                          />
-                        </span>
+                        {pid && (
+                          <span
+                            role="presentation"
+                            onClick={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => e.stopPropagation()}
+                          >
+                            <Toggle
+                              checked={s.enabled}
+                              label={t("ui.mcp.on.for", { name: s.name })}
+                              disabled={!!busy}
+                              onCheckedChange={(on) => enable(s, on)}
+                            />
+                          </span>
+                        )}
                         <span
                           role="presentation"
                           className="flex items-center justify-end gap-1"
@@ -291,7 +323,10 @@ export function McpPage({ pid, tabs, mobileTabs }: { pid: string; tabs: ReactNod
             )}
           </>
         ) : (
-          empty
+          <>
+            <ListToolbar label={t("ui.mcp.servers")} filters={picker} />
+            {empty}
+          </>
         )}
       </div>
       {adding && <AddMcpDialog pid={pid} onClose={() => setAdding(false)} onAdded={(name) => setOpen(name)} />}
@@ -301,7 +336,15 @@ export function McpPage({ pid, tabs, mobileTabs }: { pid: string; tabs: ReactNod
 }
 
 // ------------------------------------------------------------------------------------------- one server
-export function McpServerDialog({ pid, server, onClose }: { pid: string; server: McpServer; onClose: () => void }) {
+export function McpServerDialog({
+  pid,
+  server,
+  onClose,
+}: {
+  pid: string | null;
+  server: McpServer;
+  onClose: () => void;
+}) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
   const [kind, setKind] = useState<"all" | "read" | "write">("all");
@@ -393,7 +436,7 @@ export function McpServerDialog({ pid, server, onClose }: { pid: string; server:
           </DataTable>
         </DialogField>
       )}
-      <DialogField label={t("ui.mcp.tools")} hint={t("ui.mcp.tools.hint")}>
+      <DialogField label={t("ui.mcp.tools")} hint={t(pid ? "ui.mcp.tools.hint" : "ui.mcp.tools.machine.hint")}>
         <SegGroup<"all" | "read" | "write">
           label={t("ui.mcp.tools")}
           value={kind}
@@ -423,7 +466,7 @@ export function McpServerDialog({ pid, server, onClose }: { pid: string; server:
               <Toggle
                 checked={tool.allowed}
                 label={t("ui.mcp.allow.tool", { name: tool.name })}
-                disabled={!!busy}
+                disabled={!!busy || !pid}
                 onCheckedChange={(on) => void studio.mcpAct(pid, server.name, "tool", { tool: tool.name, allowed: on })}
               />
             </DataTableRow>
@@ -467,7 +510,7 @@ export function AddMcpDialog({
   onClose,
   onAdded,
 }: {
-  pid: string;
+  pid: string | null;
   onClose: () => void;
   onAdded: (name: string) => void;
 }) {
@@ -476,7 +519,7 @@ export function AddMcpDialog({
   const catalog = useMcpCatalog(pid, true);
   const [mode, setMode] = useState<Mode>("catalog");
   const [name, setName] = useState("");
-  const [scope, setScope] = useState<McpAddInput["scope"]>("project");
+  const [scope, setScope] = useState<McpAddInput["scope"]>(pid ? "project" : "user");
   const [transport, setTransport] = useState<McpTransport>("stdio");
   const [command, setCommand] = useState("");
   const [url, setUrl] = useState("");
@@ -571,19 +614,21 @@ export function AddMcpDialog({
           { k: "json", label: t("ui.mcp.mode.json") },
         ]}
       />
-      <DialogField label={t("ui.mcp.where")} hint={t(`ui.mcp.where.${scope}.hint`)}>
-        <SegGroup<McpAddInput["scope"]>
-          fill
-          label={t("ui.mcp.where")}
-          value={scope}
-          onChange={setScope}
-          items={[
-            { k: "project", label: t("ui.mcp.scope.project"), icon: <DsIcon name="folder" size={16} /> },
-            { k: "local", label: t("ui.mcp.scope.local"), icon: <DsIcon name="lock" size={16} /> },
-            { k: "user", label: t("ui.mcp.scope.user"), icon: <DsIcon name="user" size={16} /> },
-          ]}
-        />
-      </DialogField>
+      {pid ? (
+        <DialogField label={t("ui.mcp.where")} hint={t(`ui.mcp.where.${scope}.hint`)}>
+          <SegGroup<McpAddInput["scope"]>
+            fill
+            label={t("ui.mcp.where")}
+            value={scope}
+            onChange={setScope}
+            items={[
+              { k: "project", label: t("ui.mcp.scope.project"), icon: <DsIcon name="folder" size={16} /> },
+              { k: "local", label: t("ui.mcp.scope.local"), icon: <DsIcon name="lock" size={16} /> },
+              { k: "user", label: t("ui.mcp.scope.user"), icon: <DsIcon name="user" size={16} /> },
+            ]}
+          />
+        </DialogField>
+      ) : null}
       {mode === "catalog" &&
         (catalog === undefined ? (
           <span className="text-[12.5px] text-faint">{t("ui.loading")}</span>

@@ -265,7 +265,7 @@ def cmd_mcp(c: Container, a) -> int:
             print(_json.dumps(data, ensure_ascii=False, indent=2))
             return 0
         if not data["servers"]:
-            print("no MCP servers: add one with orch mcp add or in Orch Studio (Knowledge › MCP)")
+            print("no MCP servers: add one with orch mcp add or in Orch Studio (MCP, in the rail)")
         for s in data["servers"]:
             allowed = sum(1 for t in s["tools"] if t["allowed"])
             print(

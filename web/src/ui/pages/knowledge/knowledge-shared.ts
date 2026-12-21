@@ -49,9 +49,6 @@ export const ADR_STATUS_LABEL: Record<string, string> = {
   deprecated: "ui.deprecated",
 };
 
-/** The tabs of the Knowledge screen: the three kinds of knowledge, and the MCP servers the agents use. */
-export type KnowledgeTab = KnowledgeKind | "mcp";
-
 export function parseTab(tab: string | null): KnowledgeKind {
   return (KNOWLEDGE_TABS.find((x) => x.key === tab) ?? KNOWLEDGE_TABS[0])!.key;
 }

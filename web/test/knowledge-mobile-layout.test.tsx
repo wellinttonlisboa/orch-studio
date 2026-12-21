@@ -52,12 +52,7 @@ const knowledgePayload: Knowledge = {
 };
 
 vi.mock("../src/ui/shell/viewport.ts", () => ({ useViewportTier: () => "phone" as const }));
-const server = setupServer(
-  http.get("/api/projects/demo/knowledge", () => HttpResponse.json(knowledgePayload)),
-  http.get("/api/projects/demo/mcp", () =>
-    HttpResponse.json({ servers: [], counts: { all: 0, you: 0, bad: 0, ok: 0, off: 0 } }),
-  ),
-);
+const server = setupServer(http.get("/api/projects/demo/knowledge", () => HttpResponse.json(knowledgePayload)));
 
 function wrap(ui: ReactNode) {
   const api = new HttpStudioApi("");

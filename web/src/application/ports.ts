@@ -222,10 +222,11 @@ export interface StudioApi {
   live(pid: string, card: string): Promise<{ running: boolean; items: LiveItem[] }>;
   knowledge(pid: string): Promise<Knowledge>;
   knowledgeAction(pid: string, action: KnowledgeAction, body?: Record<string, unknown>): Promise<Knowledge>;
-  mcp(pid: string): Promise<McpList>;
-  mcpCatalog(pid: string): Promise<McpCatalogItem[]>;
-  mcpAdd(pid: string, input: McpAddInput): Promise<McpList>;
-  mcpAction(pid: string, name: string, action: McpAction, body?: Record<string, unknown>): Promise<McpList>;
+  /** pid null: the developer's own servers, outside any project. */
+  mcp(pid: string | null): Promise<McpList>;
+  mcpCatalog(pid: string | null): Promise<McpCatalogItem[]>;
+  mcpAdd(pid: string | null, input: McpAddInput): Promise<McpList>;
+  mcpAction(pid: string | null, name: string, action: McpAction, body?: Record<string, unknown>): Promise<McpList>;
 }
 
 export type CardAction =

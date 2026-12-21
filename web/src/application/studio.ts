@@ -345,7 +345,7 @@ export class Studio {
 
   // ------------------------------------------------------------------------------------------- MCP
   /** Adds a server and tests it; the returned list is the new state of the screen. Null when it failed. */
-  async mcpAdd(pid: string, input: McpAddInput): Promise<string | null> {
+  async mcpAdd(pid: string | null, input: McpAddInput): Promise<string | null> {
     const done = await this.attempt("mcp:add", async () => {
       const list = await this.api.mcpAdd(pid, input);
       this.queryClient.setQueryData(queryKeys.mcp(pid), list);
@@ -357,7 +357,7 @@ export class Studio {
   }
 
   async mcpAct(
-    pid: string,
+    pid: string | null,
     name: string,
     action: McpAction,
     body: Record<string, unknown> = {},

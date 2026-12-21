@@ -23,9 +23,9 @@ ENGINE_FILES = {
     "docs/adr/*": "ADRs are accepted by a developer in Orch Studio; agents propose them with orch knowledge propose",
     ".claude/rules/*": "project rules and memories are accepted by a developer in Orch Studio; agents propose them with "
     "orch knowledge propose",
-    ".orch/mcp.json": "which MCP servers and tools the agents use is chosen by a developer in Orch Studio (Knowledge › "
-    "MCP) or with orch mcp",
-    ".mcp.json": "MCP servers of the project are added by a developer in Orch Studio (Knowledge › MCP) or with orch mcp",
+    ".orch/mcp.json": "which MCP servers and tools the agents use is chosen by a developer in Orch Studio (MCP) or with "
+    "orch mcp",
+    ".mcp.json": "MCP servers of the project are added by a developer in Orch Studio (MCP) or with orch mcp",
     ".orch/context/principles.md": "the project's principles change only by a developer: edit, raise the version and say "
     "why in the commit; an agent records the question instead",
 }

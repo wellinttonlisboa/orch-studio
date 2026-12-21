@@ -8,13 +8,11 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import { queryKeys } from "../src/infrastructure/query/keys.ts";
 import type { Project } from "../src/domain/project.ts";
-import { NO_KNOWLEDGE } from "../src/domain/knowledge.ts";
 import { groupByScope, matchesFilter, needs, suggestVar, type McpList, type McpServer } from "../src/domain/mcp.ts";
 import { HttpStudioApi } from "../src/infrastructure/http.ts";
 import { StudioProvider } from "../src/ui/context.tsx";
 import type { Studio } from "../src/application/studio.ts";
-import { KnowledgePage } from "../src/ui/pages/Knowledge.tsx";
-import { parseMcpJson } from "../src/ui/pages/knowledge/McpPage.tsx";
+import { McpPage, parseMcpJson } from "../src/ui/pages/McpPage.tsx";
 import { setLang } from "../src/ui/i18n/index.ts";
 
 const project: Project = {
@@ -59,11 +57,13 @@ const pg: McpServer = {
   tools: [],
 };
 const payload: McpList = { servers: [github, pg], counts: { all: 2, you: 1, bad: 0, ok: 1, off: 0 } };
+const machine: McpList = { servers: [pg], counts: { all: 1, you: 1, bad: 0, ok: 0, off: 0 } };
 
 vi.mock("../src/ui/shell/viewport.ts", () => ({ useViewportTier: () => "desktop" as const }));
 const server = setupServer(
   http.get("/api/projects/demo/mcp", () => HttpResponse.json(payload)),
-  http.get("/api/projects/demo/knowledge", () => HttpResponse.json(NO_KNOWLEDGE)),
+  http.get("/api/mcp", () => HttpResponse.json(machine)),
+  http.get("/api/projects", () => HttpResponse.json([project])),
 );
 
 function wrap(ui: ReactNode, mcpAct = vi.fn().mockResolvedValue(true)) {
@@ -71,7 +71,8 @@ function wrap(ui: ReactNode, mcpAct = vi.fn().mockResolvedValue(true)) {
   const qc = createStudioQueryClient();
   qc.setDefaultOptions({ queries: { retry: false } });
   qc.setQueryData(queryKeys.mcp(project.id), payload);
-  qc.setQueryData(queryKeys.knowledge(project.id), NO_KNOWLEDGE);
+  qc.setQueryData(queryKeys.mcp(null), machine);
+  qc.setQueryData(queryKeys.projects, [project]);
   const studio = {
     api,
     queryClient: qc,
@@ -84,7 +85,6 @@ function wrap(ui: ReactNode, mcpAct = vi.fn().mockResolvedValue(true)) {
     },
     watch: () => () => {},
     toast: vi.fn(),
-    loadKnowledge: vi.fn(),
     mcpAct,
     mcpAdd: vi.fn().mockResolvedValue("x"),
   } as unknown as Studio;
@@ -121,20 +121,29 @@ describe("MCP domain", () => {
   });
 });
 
-describe("MCP tab", () => {
-  it("lists the servers by origin, flags the one that needs you and opens its tools", async () => {
+describe("MCP screen", () => {
+  it("lists a project's servers by origin, flags the one that needs you and opens its tools", async () => {
     const act = vi.fn().mockResolvedValue(true);
-    render(wrap(<KnowledgePage project={project} tab="mcp" />, act));
+    render(wrap(<McpPage project="demo" />, act));
     const desktop = await screen.findByTestId("mcp-desktop");
     await waitFor(() => expect(within(desktop).getByText("github")).toBeTruthy());
     expect(within(desktop).getByText("1 server needs you")).toBeTruthy();
     expect(within(desktop).getByText("ORCH_MCP_PG_URL")).toBeTruthy();
-    expect(within(desktop).getAllByRole("button", { name: /MCP/ })[0]).toBeTruthy();
+    expect(within(desktop).getByRole("switch", { name: "Use github in this project" })).toBeTruthy();
 
     fireEvent.click(within(desktop).getByText("github"));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("list_issues")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("switch", { name: "Allow create_issue for the agents" }));
     expect(act).toHaveBeenCalledWith("demo", "github", "tool", { tool: "create_issue", allowed: true });
+  });
+
+  it("without a project shows the developer's own servers, with no project switches", async () => {
+    render(wrap(<McpPage project={null} />));
+    const desktop = await screen.findByTestId("mcp-desktop");
+    await waitFor(() => expect(within(desktop).getByText("pg")).toBeTruthy());
+    expect(within(desktop).queryByText("github")).toBeNull();
+    expect(within(desktop).getByText("Your servers, for every project")).toBeTruthy();
+    expect(within(desktop).queryByRole("switch")).toBeNull();
   });
 });

@@ -2867,8 +2867,6 @@ export const catalogEs = {
   "ui.combo.no.results": "Sin resultados",
   "ui.combo.selected": "{n} seleccionado|{n} seleccionados",
   "ui.combo.clear.selection": "Limpiar selección",
-  "ui.mcp.tab": "MCP",
-  "ui.mcp.tab.servers": "Servidores MCP ({n})",
   "ui.mcp.page.sub":
     "Lo que vale para cada card y las herramientas que usan los agentes. Llaman a un servidor cuando lo necesitan; tú lo conectas y eliges sus herramientas.",
   "ui.mcp.servers": "Servidores MCP",
@@ -2972,4 +2970,13 @@ export const catalogEs = {
   "ui.mcp.catalog.notion": "Páginas y bases",
   "ui.mcp.catalog.sentry": "Errores y eventos de producción",
   "ui.mcp.catalog.postgres": "Consultas de solo lectura en una base",
+  "ui.mcp.title": "Servidores MCP",
+  "ui.mcp.rail.sub": "Herramientas que usan los agentes: GitHub, Jira, bases…",
+  "ui.mcp.project": "Proyecto",
+  "ui.mcp.project.none": "Solo mis servidores (todos los proyectos)",
+  "ui.mcp.project.one": "Proyecto: {name}",
+  "ui.mcp.machine.title": "Tus servidores, para todos los proyectos",
+  "ui.mcp.machine.sub":
+    "Elige un proyecto para ver también sus servidores, activarlos para sus agentes y elegir sus herramientas.",
+  "ui.mcp.tools.machine.hint": "Qué herramientas pueden llamar los agentes se elige por proyecto.",
 } as const;

@@ -438,17 +438,21 @@ export class HttpStudioApi implements StudioApi {
   async knowledge(pid: string) {
     return this.request("GET", `${this.p(pid)}/knowledge`, schema.knowledge);
   }
-  async mcp(pid: string) {
-    return this.request("GET", `${this.p(pid)}/mcp`, schema.mcpList);
+  /** MCP servers of a project, or the developer's own (all projects) when pid is null. */
+  private mcpBase(pid: string | null) {
+    return pid ? `${this.p(pid)}/mcp` : "/api/mcp";
   }
-  async mcpCatalog(pid: string) {
-    return (await this.request("GET", `${this.p(pid)}/mcp/catalog`, schema.mcpCatalog)).items;
+  async mcp(pid: string | null) {
+    return this.request("GET", this.mcpBase(pid), schema.mcpList);
   }
-  async mcpAdd(pid: string, input: McpAddInput) {
-    return this.request("POST", `${this.p(pid)}/mcp`, schema.mcpList, input);
+  async mcpCatalog(pid: string | null) {
+    return (await this.request("GET", `${this.mcpBase(pid)}/catalog`, schema.mcpCatalog)).items;
   }
-  async mcpAction(pid: string, name: string, action: McpAction, body: Record<string, unknown> = {}) {
-    return this.request("POST", `${this.p(pid)}/mcp/${encodeURIComponent(name)}/${action}`, schema.mcpList, body);
+  async mcpAdd(pid: string | null, input: McpAddInput) {
+    return this.request("POST", this.mcpBase(pid), schema.mcpList, input);
+  }
+  async mcpAction(pid: string | null, name: string, action: McpAction, body: Record<string, unknown> = {}) {
+    return this.request("POST", `${this.mcpBase(pid)}/${encodeURIComponent(name)}/${action}`, schema.mcpList, body);
   }
   async knowledgeAction(pid: string, action: KnowledgeAction, body: Record<string, unknown> = {}) {
     return this.request("POST", `${this.p(pid)}/knowledge/${action}`, schema.knowledge, body);
