@@ -4,7 +4,7 @@ import type { JournalOptions, JournalPage, JournalQuery, TerminalInfo } from "..
 import type { Profile } from "../domain/profile.ts";
 // What the application needs from the outside world. The infrastructure implements these.
 import type { Knowledge, KnowledgeAction } from "../domain/knowledge.ts";
-import type { McpAction, McpAddInput, McpCatalogItem, McpList } from "../domain/mcp.ts";
+import type { McpAction, McpAddInput, McpCatalogItem, McpList, McpRegistryPage } from "../domain/mcp.ts";
 import type { CardDetail, CardSummary, CardType } from "../domain/card.ts";
 import type { CardListPage, CardListParams } from "../domain/kanban.ts";
 import type { CardReview } from "../domain/review.ts";
@@ -227,6 +227,15 @@ export interface StudioApi {
   mcpCatalog(pid: string | null): Promise<McpCatalogItem[]>;
   mcpAdd(pid: string | null, input: McpAddInput): Promise<McpList>;
   mcpAction(pid: string | null, name: string, action: McpAction, body?: Record<string, unknown>): Promise<McpList>;
+  /** Search the official MCP registry (through orch serve, with icons it caches). */
+  mcpRegistry(pid: string | null, q: string, cursor?: string): Promise<McpRegistryPage>;
+  /** Sign-in through Claude Code: start (""), finish from another computer (paste), cancel, or read its state. */
+  mcpLogin(
+    pid: string | null,
+    name: string,
+    step: "" | "paste" | "cancel" | "state",
+    body?: Record<string, unknown>,
+  ): Promise<McpList>;
 }
 
 export type CardAction =

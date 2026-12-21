@@ -1,0 +1,26 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "postgres"
+name = "PostgreSQL"
+description = "Read-only queries on a PostgreSQL database, with its schema."
+category = "data"
+publisher = "Model Context Protocol"
+website = "https://github.com/modelcontextprotocol/servers-archived"
+icon = "postgresql"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[[inputs]]
+id = "url"
+prompt = "PostgreSQL connection URL"
+type = "secret"  # secret: kept in the system keychain
+required = true
+env = "ORCH_MCP_POSTGRES_URL"
+
+[server]
+transport = "stdio"
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-postgres", "${ORCH_MCP_POSTGRES_URL}"]
+
+[auth]
+method = "none"

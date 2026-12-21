@@ -87,12 +87,23 @@ class McpRegistry:
     POLICY = Path(".orch") / "mcp.json"
     CACHE = Path(".orch") / "cache" / "mcp"
 
-    def __init__(self, root: Path, env: dict | None = None, clock=None):
+    def __init__(self, root: Path, env: dict | None = None, clock=None, secrets=None, claude=None):
         self._root = root
         self._env = dict(env if env is not None else os.environ)
         home = self._env.get("HOME") or str(Path.home())
         self._home = Path(home)
         self._clock = clock
+        self._secrets = secrets  # SecretStore: values the developer keeps in the system keychain
+        self._claude = claude or ClaudeCode()
+
+    @property
+    def root(self) -> Path:
+        return self._root
+
+    def env(self) -> dict:
+        """The environment a server, Claude Code or an agent sees: orch serve's plus the keychain secrets."""
+        stored = self._secrets.values() if self._secrets is not None else {}
+        return {**stored, **{k: v for k, v in self._env.items() if v}}
 
     def _now(self) -> str:
         return self._clock.now() if self._clock else utc_now_iso()
@@ -177,8 +188,11 @@ class McpRegistry:
             if t.get("name")
         ]
 
+    def has_var(self, var: str) -> bool:
+        return bool(self._env.get(var)) or (self._secrets is not None and var in self._secrets.names())
+
     def missing_vars(self, server: McpServer) -> list[str]:
-        return [var for _, var in server.env_refs() if not self._env.get(var)]
+        return [var for _, var in server.env_refs() if not self.has_var(var)]
 
     def status(self, server: McpServer) -> str:
         if not self.policy(server.name).enabled:
@@ -286,7 +300,13 @@ class McpRegistry:
         if missing:
             result = {"status": "missing_key", "error": f"not set: {', '.join(missing)}", "tools": []}
         else:
-            result = McpProbe(self._env, self._root).probe(server)
+            env = self.env()
+            result = McpProbe(env, self._root).probe(server)
+            # The token of a sign-in, if any, is Claude Code's: ask it, and take the tools it loaded.
+            remote = server.transport != "stdio"
+            if result["status"] == "needs_login" and remote and self._claude.status(name, self._root, env) == "ok":
+                tools = self._claude.tools(name, self._root, env)
+                result = {"status": "ok", "error": "", "via": "claude", "tools": tools or []}
         previous = self.last_test(name)
         if result["status"] != "ok" and previous.get("tools") and not result.get("tools"):
             result["tools"] = previous["tools"]  # keep what we knew, so the policy still shows the tools
@@ -311,7 +331,8 @@ class McpRegistry:
             "status": self.status(server),
             "error": str(last.get("error") or ""),
             "checkedAt": str(last.get("checkedAt") or ""),
-            "keys": [{"name": where, "var": var, "set": bool(self._env.get(var))} for where, var in refs],
+            "keys": [{"name": where, "var": var, "set": self.has_var(var)} for where, var in refs],
+            "login": server.transport != "stdio",
             "tools": [
                 {"name": t.name, "description": t.description, "kind": t.kind, "allowed": policy.allowed(t)}
                 for t in tools
@@ -340,6 +361,20 @@ class McpRegistry:
             policy = policies.get(server.name) or McpPolicy()
             rows.append((server, policy, self.tools(server.name), self.status(server)))
         return agent_permissions(rows)
+
+
+class ClaudeCode:
+    """What Orch Studio asks Claude Code about a server (see mcp_login); a fake replaces it in tests."""
+
+    def status(self, name: str, cwd: Path, env: dict) -> str:
+        from .mcp_login import claude_status
+
+        return claude_status(name, cwd, env)
+
+    def tools(self, name: str, cwd: Path, env: dict) -> list[dict] | None:
+        from .mcp_login import claude_tools
+
+        return claude_tools(name, cwd, env)
 
 
 class McpProbe:
@@ -485,9 +520,7 @@ class McpProbe:
                     kind = response.headers.get("Content-Type", "")
             except urllib.error.HTTPError as error:
                 if error.code in (401, 403):
-                    raise _NeedsLogin(
-                        f"HTTP {error.code}: sign in with /mcp in Claude Code, or set its token"
-                    ) from None
+                    raise _NeedsLogin(f"HTTP {error.code}: the server asks you to sign in") from None
                 raise RuntimeError(f"HTTP {error.code} from {url}") from None
             if "id" not in message:
                 return {}

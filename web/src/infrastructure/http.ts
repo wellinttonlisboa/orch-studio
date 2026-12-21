@@ -451,6 +451,22 @@ export class HttpStudioApi implements StudioApi {
   async mcpAdd(pid: string | null, input: McpAddInput) {
     return this.request("POST", this.mcpBase(pid), schema.mcpList, input);
   }
+  async mcpRegistry(pid: string | null, q: string, cursor = "") {
+    const params = new URLSearchParams({ q, cursor });
+    const page = await this.request("GET", `${this.mcpBase(pid)}/registry?${params}`, schema.mcpCatalog);
+    return { items: page.items, next: page.next };
+  }
+  async mcpLogin(
+    pid: string | null,
+    name: string,
+    step: "" | "paste" | "cancel" | "state",
+    body: Record<string, unknown> = {},
+  ) {
+    const path = `${this.mcpBase(pid)}/${encodeURIComponent(name)}/login${step && step !== "state" ? `/${step}` : ""}`;
+    return step === "state"
+      ? this.request("GET", path, schema.mcpList)
+      : this.request("POST", path, schema.mcpList, body);
+  }
   async mcpAction(pid: string | null, name: string, action: McpAction, body: Record<string, unknown> = {}) {
     return this.request("POST", `${this.mcpBase(pid)}/${encodeURIComponent(name)}/${action}`, schema.mcpList, body);
   }

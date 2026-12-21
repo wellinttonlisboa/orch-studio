@@ -1,0 +1,18 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "cloudflare-docs"
+name = "Cloudflare Docs"
+description = "Search Cloudflare's documentation."
+category = "code"
+publisher = "Cloudflare"
+website = "https://developers.cloudflare.com"
+icon = "cloudflare"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[server]
+transport = "http"
+url = "https://docs.mcp.cloudflare.com/mcp"
+
+[auth]
+method = "none"

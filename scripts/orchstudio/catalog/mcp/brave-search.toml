@@ -1,0 +1,27 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "brave-search"
+name = "Brave Search"
+description = "Web search through the Brave Search API."
+category = "browser"
+publisher = "Brave"
+website = "https://brave.com/search/api"
+icon = "brave"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[[inputs]]
+id = "api_key"
+prompt = "Brave Search API key"
+type = "secret"  # secret: kept in the system keychain
+required = true
+env = "ORCH_MCP_BRAVE_API_KEY"
+
+[server]
+transport = "stdio"
+command = "npx"
+args = ["-y", "@brave/brave-search-mcp-server"]
+env = { BRAVE_API_KEY = "${ORCH_MCP_BRAVE_API_KEY}" }
+
+[auth]
+method = "none"

@@ -1,0 +1,18 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "vercel"
+name = "Vercel"
+description = "Projects, deployments and build logs of Vercel."
+category = "code"
+publisher = "Vercel"
+website = "https://vercel.com"
+icon = "vercel"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[server]
+transport = "http"
+url = "https://mcp.vercel.com"
+
+[auth]
+method = "oauth"

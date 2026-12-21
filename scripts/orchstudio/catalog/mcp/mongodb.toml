@@ -1,0 +1,27 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "mongodb"
+name = "MongoDB"
+description = "Collections, queries and indexes of a MongoDB database."
+category = "data"
+publisher = "MongoDB"
+website = "https://www.mongodb.com"
+icon = "mongodb"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[[inputs]]
+id = "url"
+prompt = "MongoDB connection string"
+type = "secret"  # secret: kept in the system keychain
+required = true
+env = "ORCH_MCP_MONGODB_URL"
+
+[server]
+transport = "stdio"
+command = "npx"
+args = ["-y", "mongodb-mcp-server", "--readOnly"]
+env = { MDB_MCP_CONNECTION_STRING = "${ORCH_MCP_MONGODB_URL}" }
+
+[auth]
+method = "none"

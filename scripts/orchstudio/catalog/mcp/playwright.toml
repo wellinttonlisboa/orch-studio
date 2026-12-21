@@ -1,0 +1,19 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "playwright"
+name = "Playwright"
+description = "Opens a browser, navigates and checks pages."
+category = "browser"
+publisher = "Microsoft"
+website = "https://playwright.dev"
+icon = ""  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[server]
+transport = "stdio"
+command = "npx"
+args = ["@playwright/mcp@latest"]
+
+[auth]
+method = "none"

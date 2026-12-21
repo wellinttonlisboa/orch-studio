@@ -8,11 +8,22 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import { queryKeys } from "../src/infrastructure/query/keys.ts";
 import type { Project } from "../src/domain/project.ts";
-import { groupByScope, matchesFilter, needs, suggestVar, type McpList, type McpServer } from "../src/domain/mcp.ts";
+import {
+  addNeeds,
+  groupByScope,
+  matchesCatalog,
+  matchesFilter,
+  needs,
+  suggestVar,
+  type McpCatalogItem,
+  type McpList,
+  type McpServer,
+} from "../src/domain/mcp.ts";
 import { HttpStudioApi } from "../src/infrastructure/http.ts";
 import { StudioProvider } from "../src/ui/context.tsx";
 import type { Studio } from "../src/application/studio.ts";
 import { McpPage, parseMcpJson } from "../src/ui/pages/McpPage.tsx";
+import { McpSignInDialog } from "../src/ui/pages/mcp/McpSignInDialog.tsx";
 import { setLang } from "../src/ui/i18n/index.ts";
 
 const project: Project = {
@@ -44,6 +55,7 @@ const github: McpServer = {
     { name: "list_issues", description: "Lists issues", kind: "read", allowed: true },
     { name: "create_issue", description: "Creates an issue", kind: "write", allowed: false },
   ],
+  login: true,
 };
 const pg: McpServer = {
   ...github,
@@ -58,21 +70,61 @@ const pg: McpServer = {
 };
 const payload: McpList = { servers: [github, pg], counts: { all: 2, you: 1, bad: 0, ok: 1, off: 0 } };
 const machine: McpList = { servers: [pg], counts: { all: 1, you: 1, bad: 0, ok: 0, off: 0 } };
+const item = (over: Partial<McpCatalogItem>): McpCatalogItem => ({
+  id: "x",
+  name: "X",
+  description: "",
+  category: "code",
+  publisher: "",
+  website: "",
+  icon: "",
+  iconData: "",
+  official: true,
+  source: "catalog",
+  version: "",
+  transport: "http",
+  address: "",
+  oauth: false,
+  inputs: [],
+  vars: [],
+  added: false,
+  status: "",
+  ...over,
+});
+const catalog = [
+  item({
+    id: "github",
+    name: "GitHub",
+    icon: "github",
+    inputs: [{ id: "token", prompt: "GitHub personal access token", type: "secret", required: true }],
+  }),
+  item({ id: "atlassian", name: "Atlassian", icon: "atlassian", category: "tasks", oauth: true }),
+  item({ id: "context7", name: "Context7", icon: "upstash", transport: "stdio" }),
+];
 
 vi.mock("../src/ui/shell/viewport.ts", () => ({ useViewportTier: () => "desktop" as const }));
 const server = setupServer(
   http.get("/api/projects/demo/mcp", () => HttpResponse.json(payload)),
   http.get("/api/mcp", () => HttpResponse.json(machine)),
   http.get("/api/projects", () => HttpResponse.json([project])),
+  http.get("/api/mcp/catalog", () => HttpResponse.json({ items: catalog })),
+  http.get("/api/projects/demo/mcp/catalog", () => HttpResponse.json({ items: catalog })),
 );
 
-function wrap(ui: ReactNode, mcpAct = vi.fn().mockResolvedValue(true)) {
+function wrap(
+  ui: ReactNode,
+  mcpAct = vi.fn().mockResolvedValue(true),
+  mcpAdd = vi.fn().mockResolvedValue({ name: "x", next: "ready" }),
+  mcpLogin = vi.fn().mockResolvedValue({ name: "atlassian", mode: "browser", state: "waiting", link: "", error: "" }),
+) {
   const api = new HttpStudioApi("");
   const qc = createStudioQueryClient();
   qc.setDefaultOptions({ queries: { retry: false } });
   qc.setQueryData(queryKeys.mcp(project.id), payload);
   qc.setQueryData(queryKeys.mcp(null), machine);
   qc.setQueryData(queryKeys.projects, [project]);
+  qc.setQueryData(queryKeys.mcpCatalog(project.id), catalog);
+  qc.setQueryData(queryKeys.mcpCatalog(null), catalog);
   const studio = {
     api,
     queryClient: qc,
@@ -86,7 +138,8 @@ function wrap(ui: ReactNode, mcpAct = vi.fn().mockResolvedValue(true)) {
     watch: () => () => {},
     toast: vi.fn(),
     mcpAct,
-    mcpAdd: vi.fn().mockResolvedValue("x"),
+    mcpAdd,
+    mcpLogin,
   } as unknown as Studio;
   return (
     <QueryClientProvider client={qc}>
@@ -109,6 +162,12 @@ describe("MCP domain", () => {
     expect(matchesFilter(github, "you")).toBe(false);
     expect(needs(pg)).toBe("ORCH_MCP_PG_URL");
     expect(suggestVar("github", "Authorization")).toBe("ORCH_MCP_GITHUB_TOKEN");
+  });
+
+  it("knows what adding a catalog server needs and filters the catalog", () => {
+    expect(catalog.map(addNeeds)).toEqual(["values", "login", "nothing"]);
+    expect(catalog.filter((c) => matchesCatalog(c, "jira", "all"))).toEqual([]);
+    expect(catalog.filter((c) => matchesCatalog(c, "", "tasks")).map((c) => c.id)).toEqual(["atlassian"]);
   });
 
   it("reads the mcpServers block a README gives", () => {
@@ -145,5 +204,54 @@ describe("MCP screen", () => {
     expect(within(desktop).queryByText("github")).toBeNull();
     expect(within(desktop).getByText("Your servers, for every project")).toBeTruthy();
     expect(within(desktop).queryByRole("switch")).toBeNull();
+  });
+
+  it("adds a server the way it asks: a form for its key, at once for the rest, and a sign-in after", async () => {
+    const add = vi.fn().mockResolvedValue({ name: "atlassian", next: "login" });
+    render(wrap(<McpPage project={null} />, undefined, add));
+    const desktop = await screen.findByTestId("mcp-desktop");
+    fireEvent.click(within(desktop).getAllByRole("button", { name: /Add MCP server/ })[0]);
+    let dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getAllByTestId("mcp-card").length).toBe(3);
+    expect(within(dialog).getByRole("img", { name: "GitHub" })).toBeTruthy();
+
+    const github = within(dialog).getAllByTestId("mcp-card")[0];
+    fireEvent.click(within(github).getByRole("button", { name: /^Add$/ }));
+    dialog = await screen.findByRole("dialog");
+    const token = within(dialog).getByLabelText("GitHub personal access token") as HTMLInputElement;
+    expect(token.type).toBe("password");
+    fireEvent.change(token, { target: { value: "ghp_x" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add and test" }));
+    await waitFor(() =>
+      expect(add).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ catalog: "github", values: { token: "ghp_x" } }),
+      ),
+    );
+
+    fireEvent.click(within(desktop).getAllByRole("button", { name: /Add MCP server/ })[0]);
+    dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(within(dialog).getAllByTestId("mcp-card")[1]).getByRole("button", { name: /^Add$/ }));
+    await waitFor(() => expect(add).toHaveBeenLastCalledWith(null, expect.objectContaining({ catalog: "atlassian" })));
+  });
+
+  it("signs in through Claude Code in three steps, with a link for another computer", async () => {
+    const login = vi.fn().mockResolvedValue({
+      name: "github",
+      mode: "browser",
+      state: "waiting",
+      link: "https://auth.example.com/x",
+      error: "",
+    });
+    render(wrap(<McpSignInDialog pid={null} server={github} onClose={() => {}} />, undefined, undefined, login));
+    const steps = await screen.findByTestId("mcp-signin");
+    await waitFor(() =>
+      expect(steps.querySelector('[data-step="now"]')?.textContent).toContain("Sign in and allow access"),
+    );
+    expect(login).toHaveBeenCalledWith(null, "github", "", { mode: "browser" });
+    expect(screen.getByRole("link", { name: /Open again/ }).getAttribute("href")).toBe("https://auth.example.com/x");
+    fireEvent.click(screen.getByRole("button", { name: /another computer/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Get a sign-in link" }));
+    expect(login).toHaveBeenLastCalledWith(null, "github", "", { mode: "link" });
   });
 });

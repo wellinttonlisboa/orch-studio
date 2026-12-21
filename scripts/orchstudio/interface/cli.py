@@ -276,6 +276,7 @@ def cmd_mcp(c: Container, a) -> int:
     if not a.target and a.action != "add":
         raise FlowError(f"orch mcp {a.action} <name>")
     if a.action == "add":
+        values = _mcp_ask_values(a.catalog) if a.catalog else {}
         body = {
             "name": a.target or "",
             "scope": a.scope,
@@ -286,8 +287,9 @@ def cmd_mcp(c: Container, a) -> int:
             "args": a.arg or [],
             "keys": [dict(zip(("name", "var"), k.split("=", 1), strict=False)) for k in a.key or [] if "=" in k],
             "test": not a.no_test,
+            "values": values,
         }
-        data = mcp_action(registry, [], body)
+        data = mcp_action(registry, [], body, secrets=c.secrets(), envs=(c.env,))
     elif a.action in ("enable", "disable"):
         data = mcp_action(registry, [a.target, "enable"], {"enabled": a.action == "enable"})
     elif a.action in ("allow", "block"):
@@ -307,7 +309,31 @@ def cmd_mcp(c: Container, a) -> int:
     allowed = sum(1 for t in server["tools"] if t["allowed"])
     detail = f" ({server['error']})" if server["error"] and server["status"] != "ok" else ""
     print(f"{server['name']}: {server['status']}{detail}; {allowed} of {len(server['tools'])} tools allowed")
+    if server["status"] == "needs_login":
+        print(
+            f"sign in: claude mcp login {server['name']}  (or Entrar in Orch Studio), then orch mcp test {server['name']}"
+        )
     return 0 if server["status"] in ("ok", "off") else 1
+
+
+def _mcp_ask_values(entry_id: str) -> dict:
+    """The values a catalog server declares, asked in the terminal (a secret is not echoed and goes to the keychain)."""
+    import getpass
+
+    from ..infrastructure.mcp_catalog import catalog_entry
+
+    entry = catalog_entry(entry_id)
+    if entry is None:
+        raise FlowError(f"{entry_id} is not in the catalog")
+    values = {}
+    for item in entry.inputs:
+        if not sys.stdin.isatty():
+            if item.required:
+                raise FlowError(f"{item.prompt}: run orch mcp add in a terminal to type it")
+            continue
+        label = f"{item.prompt}{'' if item.required else ' (Enter to skip)'}: "
+        values[item.id] = getpass.getpass(label) if item.type == "secret" else input(label)
+    return values
 
 
 def cmd_knowledge(c: Container, a) -> int:
