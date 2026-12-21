@@ -9,8 +9,13 @@ import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import * as schema from "../src/infrastructure/schemas.ts";
 import { SplashScreen } from "../src/ui/pages/SplashScreen.tsx";
 import { RING_DESKTOP, RING_TOUCH, ringClearance, ringPercent } from "../src/ui/splash/ring.ts";
-import { SPLASH_REVEAL_DELAY_MS, SPLASH_SLOW_AFTER_MS, SPLASH_STEPS } from "../src/ui/splash/steps.ts";
-import { formatBootstrapError, runSplashBootstrap } from "../src/ui/splash/run-bootstrap.ts";
+import {
+  splashRevealDelayMs,
+  SPLASH_REVEAL_DELAY_MS,
+  SPLASH_SLOW_AFTER_MS,
+  SPLASH_STEPS,
+} from "../src/ui/splash/steps.ts";
+import { formatBootstrapError, runSplashBootstrap, yieldForSplashStep } from "../src/ui/splash/run-bootstrap.ts";
 import { setLang } from "../src/ui/i18n/index.ts";
 
 const project = {
@@ -202,6 +207,35 @@ describe("SplashScreen timing", () => {
     expect(screen.getByText(/reading your profile/i)).toBeInTheDocument();
   });
 
+  it("stays visible after the desktop boot flag clears and the reveal delay would rise", () => {
+    window.__ORCH_DESKTOP__ = true;
+    window.__ORCH_DESKTOP_BOOT__ = true;
+    const view = render(
+      <SplashScreen mode="booting" stepIndex={1} version="" reducedMotion replayKey={1} revealDelayMs={0} />,
+    );
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    window.__ORCH_DESKTOP_BOOT__ = false;
+    view.rerender(
+      <SplashScreen mode="booting" stepIndex={2} version="" reducedMotion replayKey={1} revealDelayMs={300} />,
+    );
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(screen.getByText(/loading your projects/i)).toBeInTheDocument();
+    delete window.__ORCH_DESKTOP__;
+    delete window.__ORCH_DESKTOP_BOOT__;
+  });
+
+  it("shows boot progress immediately only during the native-overlay boot handoff", () => {
+    window.__ORCH_DESKTOP__ = true;
+    window.__ORCH_DESKTOP_BOOT__ = true;
+    expect(splashRevealDelayMs()).toBe(0);
+    render(<SplashScreen mode="booting" stepIndex={0} version="" reducedMotion replayKey={9} revealDelayMs={0} />);
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    window.__ORCH_DESKTOP_BOOT__ = false;
+    expect(splashRevealDelayMs()).toBe(SPLASH_REVEAL_DELAY_MS);
+    delete window.__ORCH_DESKTOP__;
+    delete window.__ORCH_DESKTOP_BOOT__;
+  });
+
   it("stays invisible for the first 300ms of a boot, then shows the progress", () => {
     render(<SplashScreen mode="booting" stepIndex={0} version="" reducedMotion replayKey={1} />);
     expect(SPLASH_REVEAL_DELAY_MS).toBe(300);
@@ -223,6 +257,28 @@ describe("SplashScreen timing", () => {
 });
 
 describe("runSplashBootstrap", () => {
+  it("reports step 0 before step 1 across a display frame", async () => {
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      queueMicrotask(() => cb(0));
+      return 1;
+    });
+    const parsedProjects = schema.project.array().parse([project]);
+    const api = {
+      session: vi.fn(async () => ({ version: "2.13.0", port: 4317, editor: "" })),
+      projects: vi.fn(async () => parsedProjects),
+      profile: vi.fn(async () => profile),
+      health: vi.fn(async () => ({ ok: true, checks: [], pending: [] })),
+    } as unknown as StudioApi;
+    const queryClient = createStudioQueryClient();
+    const steps: number[] = [];
+    const boot = runSplashBootstrap(api, queryClient, { pathname: "/", search: "" }, (p) => steps.push(p.stepIndex));
+    expect(steps).toEqual([0]);
+    await yieldForSplashStep();
+    expect(steps.slice(0, 2)).toEqual([0, 1]);
+    await boot;
+    vi.unstubAllGlobals();
+  });
+
   it("loads session, projects, and profile with Zod", async () => {
     const parsedProjects = schema.project.array().parse([project]);
     const api = {

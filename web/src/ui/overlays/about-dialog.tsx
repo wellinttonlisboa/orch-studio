@@ -14,7 +14,6 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
       icon={<DsIcon name="update" size={20} />}
       onClose={onClose}
       footer={<UpdateAboutActions about={about} onInstall={onClose} />}
-      footerClassName="justify-end"
     >
       <UpdateAboutBody about={about} />
     </Dialog>

@@ -2,6 +2,27 @@ import type { TreeNode } from "../../../domain/project.ts";
 import { cn } from "../../../shared/lib/cn.ts";
 import { selectedWithChildrenClassName } from "../../../shared/ui/ds/selected.ts";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { t } from "../../i18n/index.ts";
+
+/** Git status letters on an explorer row (M, A, MM, …). */
+export function FileStatusChip({ code, selected }: { code: string; selected?: boolean }) {
+  const label = code.replace(/\s/g, "").slice(0, 2) || code.trim();
+  if (!label) return null;
+  return (
+    <span
+      className={cn(
+        "inline-flex h-5 shrink-0 items-center rounded-md px-1.5 font-mono text-xs font-bold",
+        selected ? "bg-white/20 text-white" : "bg-you/15 text-you",
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
+function folderChanged(node: TreeNode): boolean {
+  return node.kind === "dir" && !!node.status;
+}
 
 export function ancestors(path: string): string[] {
   const parts = path.split("/");
@@ -30,24 +51,37 @@ export function FilesTreeNode({
   const pad = { paddingLeft: 8 + depth * 14 };
   const rowClass = (on: boolean) =>
     cn(
-      "flex h-[30px] w-full items-center gap-1.5 rounded-md border-0 bg-transparent px-2 text-left text-[12.5px] text-text-2",
+      "flex h-9 w-full items-center gap-2 rounded-[10px] border-0 bg-transparent px-2.5 text-left text-sm text-text-2",
       on ? selectedWithChildrenClassName : "hover:bg-panel-2",
     );
   if (node.kind === "file") {
+    const on = selected === node.path;
     return (
-      <button className={rowClass(selected === node.path)} style={pad} onClick={() => onPick(node.path)}>
-        <DsIcon name="file" size={16} />
+      <button type="button" className={rowClass(on)} style={pad} onClick={() => onPick(node.path)}>
+        <span className="w-4 shrink-0" aria-hidden />
+        <DsIcon name="file" size={16} className="shrink-0 text-muted" />
         <span className="min-w-0 truncate">{node.name}</span>
-        {node.status && <span className="ml-auto font-mono text-xs font-bold text-you">{node.status}</span>}
+        <span className="min-w-2 flex-1" />
+        {node.status && <FileStatusChip code={node.status} selected={on} />}
       </button>
     );
   }
   return (
     <>
-      <button className={rowClass(false)} style={pad} onClick={() => toggle(node.path)} aria-expanded={expanded}>
-        <DsIcon name={expanded ? "chevdown" : "chev"} size={16} />
-        {node.name}
-        {node.status && <span className="ml-auto text-xs text-you-ink">{node.status}</span>}
+      <button
+        type="button"
+        className={rowClass(false)}
+        style={pad}
+        onClick={() => toggle(node.path)}
+        aria-expanded={expanded}
+      >
+        <DsIcon name={expanded ? "chevdown" : "chev"} size={16} className="shrink-0 text-muted" />
+        <DsIcon name="folder" size={16} className="shrink-0 text-muted" />
+        <span className="min-w-0 truncate">{node.name}</span>
+        <span className="min-w-2 flex-1" />
+        {folderChanged(node) && (
+          <span className="size-2 shrink-0 rounded-full bg-you" aria-label={t("ui.sessions.legend.changed.folder")} />
+        )}
       </button>
       {expanded &&
         node.children.map((c) => (
@@ -95,8 +129,9 @@ export function FilesMobileTreeNode({
         onClick={() => onPick(node.path)}
       >
         <DsIcon name="file" size={16} />
-        <span className="truncate font-mono text-[12px]">{node.name}</span>
-        {node.status && <span className="ml-auto font-mono text-xs text-you">{node.status}</span>}
+        <span className="min-w-0 truncate font-mono text-[12px]">{node.name}</span>
+        <span className="min-w-2 flex-1" />
+        {node.status && <FileStatusChip code={node.status} selected={selected === node.path} />}
       </button>
     );
   }
@@ -110,8 +145,11 @@ export function FilesMobileTreeNode({
         onClick={() => toggle(node.path)}
       >
         <DsIcon name={isOpen ? "chevdown" : "chev"} size={16} />
-        <span className="truncate text-[12.5px] font-semibold text-text-2">{node.name}</span>
-        {node.status && <span className="ml-auto text-xs text-you">{node.status}</span>}
+        <span className="min-w-0 truncate text-[12.5px] font-semibold text-text-2">{node.name}</span>
+        <span className="min-w-2 flex-1" />
+        {folderChanged(node) && (
+          <span className="size-2 shrink-0 rounded-full bg-you" aria-label={t("ui.sessions.legend.changed.folder")} />
+        )}
       </button>
       {isOpen &&
         node.children.map((c) => (

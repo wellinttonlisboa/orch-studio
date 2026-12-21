@@ -5,6 +5,7 @@ import { subscribeDevicePush } from "../../pwa/push-client.ts";
 import { isAndroidChrome, isIphoneLike, pushEnvironmentUsable } from "../../pwa/push-support.ts";
 import { Banner } from "../../shared/ui/ds/banner.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
+import { DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { useStudio } from "../context.tsx";
@@ -78,15 +79,14 @@ export function EnablePushSheet({
 
   const footer =
     mode === "ask" ? (
-      <>
-        <Button type="button" variant="neutral" size={36} className="flex-1 md:flex-none" onClick={onNotNow}>
+      <DialogFooter>
+        <Button type="button" variant="neutral" size={36} onClick={onNotNow}>
           {t("ui.push.sheet.not_now")}
         </Button>
         <Button
           type="button"
           variant="primary"
           size={36}
-          className="flex-1 md:flex-none"
           icon="bell"
           disabled={busy || enable.isPending}
           onClick={() => {
@@ -96,33 +96,25 @@ export function EnablePushSheet({
         >
           {t("ui.push.sheet.enable")}
         </Button>
-      </>
+      </DialogFooter>
     ) : mode === "denied" ? (
-      <>
-        <Button type="button" variant="neutral" size={36} className="flex-1 md:flex-none" onClick={onClose}>
+      <DialogFooter>
+        <Button type="button" variant="neutral" size={36} onClick={onClose}>
           {t("ui.close")}
         </Button>
-        <Button
-          type="button"
-          variant="primary"
-          size={36}
-          className="flex-1 md:flex-none"
-          icon="refresh"
-          onClick={onRecheck}
-        >
+        <Button type="button" variant="primary" size={36} icon="refresh" onClick={onRecheck}>
           {t("ui.push.sheet.recheck")}
         </Button>
-      </>
+      </DialogFooter>
     ) : (
-      <>
-        <Button type="button" variant="neutral" size={36} className="flex-1 md:flex-none" onClick={onClose}>
+      <DialogFooter>
+        <Button type="button" variant="neutral" size={36} onClick={onClose}>
           {t("ui.pwa.install.got.it")}
         </Button>
         <Button
           type="button"
           variant="primary"
           size={36}
-          className="flex-1 md:flex-none"
           icon="home"
           onClick={() => {
             onClose();
@@ -131,7 +123,7 @@ export function EnablePushSheet({
         >
           {t("ui.push.sheet.install_help")}
         </Button>
-      </>
+      </DialogFooter>
     );
 
   return (

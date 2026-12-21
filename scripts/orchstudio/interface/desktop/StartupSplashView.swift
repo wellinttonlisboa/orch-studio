@@ -6,12 +6,18 @@ private enum SplashMetrics {
     static let markSize: CGFloat = 96
     static let ringStroke: CGFloat = 3
     static let stepCount = 5
-    /// Active step while orch serve is starting (same index as ui.splash.steps server step).
-    static let startupStepIndex = 1
+    /// Mirrors `SPLASH_STEPS` in web/src/ui/splash/steps.ts (title i18n keys only).
+    static let stepTitleKeys = [
+        "ui.splash.step.read.session.key",
+        "ui.splash.step.connect.orch.serve",
+        "ui.loading.your.projects",
+        "ui.splash.step.read.profile",
+        "ui.splash.step.check.doctor",
+    ]
 }
 
 private final class SplashRingView: NSView {
-    var percent: CGFloat = 40 {
+    var percent: CGFloat = 20 {
         didSet { needsDisplay = true }
     }
 
@@ -85,6 +91,7 @@ final class StartupSplashView: NSView {
     private let dotsStack = NSStackView()
     private var dotViews: [SplashDotView] = []
     private let versionLabel = NSTextField(labelWithString: "")
+    private(set) var stepIndex = 0
 
     override var isFlipped: Bool { true }
 
@@ -119,10 +126,8 @@ final class StartupSplashView: NSView {
         dotsStack.translatesAutoresizingMaskIntoConstraints = false
         dotsStack.orientation = .horizontal
         dotsStack.spacing = 6
-        for i in 0..<SplashMetrics.stepCount {
+        for _ in 0..<SplashMetrics.stepCount {
             let dot = SplashDotView()
-            dot.state = i < SplashMetrics.startupStepIndex ? .done
-                : i == SplashMetrics.startupStepIndex ? .active : .todo
             dotViews.append(dot)
             dotsStack.addArrangedSubview(dot)
         }
@@ -160,10 +165,6 @@ final class StartupSplashView: NSView {
         addSubview(center)
         addSubview(versionLabel)
 
-        let stepTitle = DesktopI18n.t("ui.splash.step.connect.orch.serve")
-        statusLabel.stringValue = stepTitle.hasSuffix("…") ? stepTitle : "\(stepTitle)…"
-        ringView.percent = CGFloat((SplashMetrics.startupStepIndex + 1) * 100 / SplashMetrics.stepCount)
-
         NSLayoutConstraint.activate([
             ringView.widthAnchor.constraint(equalToConstant: SplashMetrics.ringSize),
             ringView.heightAnchor.constraint(equalToConstant: SplashMetrics.ringSize),
@@ -179,8 +180,24 @@ final class StartupSplashView: NSView {
             versionLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
             versionLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -24),
         ])
+
+        applyStep(0)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
+
+    /// Updates dots, ring fill and status to match `web/src/ui/splash/steps.ts` (ring counts the active step as reached).
+    func applyStep(_ index: Int) {
+        let clamped = max(0, min(index, SplashMetrics.stepCount - 1))
+        guard clamped >= stepIndex else { return }
+        stepIndex = clamped
+        for (i, dot) in dotViews.enumerated() {
+            dot.state = i < clamped ? .done : i == clamped ? .active : .todo
+        }
+        let key = SplashMetrics.stepTitleKeys[clamped]
+        let stepTitle = DesktopI18n.t(key)
+        statusLabel.stringValue = stepTitle.hasSuffix("…") ? stepTitle : "\(stepTitle)…"
+        ringView.percent = CGFloat((clamped + 1) * 100 / SplashMetrics.stepCount)
+    }
 }
