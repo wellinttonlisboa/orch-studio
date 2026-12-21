@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { ProjectSummary } from "../../../domain/project.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogField, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { PeopleCombo, type Person } from "../../../shared/ui/ds/people-combo.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { useStudio } from "../../context.tsx";
@@ -44,14 +44,14 @@ export function ReassignOwnerDialog({
       icon={<DsIcon name="user" size={20} />}
       onClose={onClose}
       footer={
-        <>
-          <Button type="button" variant="ghost" className="mr-auto" onClick={onClose}>
+        <DialogFooter>
+          <Button type="button" variant="neutral" size={36} onClick={onClose}>
             {t("ui.cancel")}
           </Button>
-          <Button type="button" variant="primary" disabled={!email} onClick={send}>
+          <Button type="button" variant="primary" size={36} disabled={!email} onClick={send}>
             {t("ui.save")}
           </Button>
-        </>
+        </DialogFooter>
       }
     >
       <PeopleCombo

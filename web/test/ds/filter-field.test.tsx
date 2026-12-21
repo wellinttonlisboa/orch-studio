@@ -42,7 +42,7 @@ describe("FilterField", () => {
     expect(clear.className).toContain("bg-transparent");
     const all = screen.getByRole("radio", { name: "All" });
     expect(all.className).toContain("bg-transparent");
-    expect(screen.getByRole("radio", { name: "feature" }).className).toContain("from-[#6c57ff]");
+    expect(screen.getByRole("radio", { name: "feature" }).className).toContain("from-selected-from");
   });
 
   test("runs onClear when clear is enabled", async () => {

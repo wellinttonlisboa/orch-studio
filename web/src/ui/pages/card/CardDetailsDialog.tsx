@@ -2,7 +2,7 @@ import { locale, money, t } from "../../i18n/index.ts";
 import { PHASE_LABEL, cardDir, type CardDetail } from "../../../domain/card.ts";
 import type { ProjectSummary } from "../../../domain/project.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
-import { Dialog } from "../../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { TypeChip } from "../../../shared/ui/ds/type-chip.tsx";
 import { sizeWho } from "./SizeBadge.tsx";
 import { useState } from "react";
@@ -70,22 +70,29 @@ export function CardDetailsDialog({
         onClose={onClose}
         wide
         footer={
-          <>
-            <Button
-              type="button"
-              variant="neutral"
-              icon="copy"
-              onClick={() => navigator.clipboard?.writeText(branchName(card))}
-            >
-              {t("ui.copy.branch")}
-            </Button>
-            <Button type="button" variant="neutral" icon="user" onClick={() => setReassign(true)}>
-              {t("ui.reassign.owner")}
-            </Button>
-            <Button type="button" variant="ghost" className="ml-auto" onClick={onClose}>
+          <DialogFooter
+            showLeadingOnMobile
+            leading={
+              <>
+                <Button
+                  type="button"
+                  variant="neutral"
+                  size={36}
+                  icon="copy"
+                  onClick={() => navigator.clipboard?.writeText(branchName(card))}
+                >
+                  {t("ui.copy.branch")}
+                </Button>
+                <Button type="button" variant="neutral" size={36} icon="user" onClick={() => setReassign(true)}>
+                  {t("ui.reassign.owner")}
+                </Button>
+              </>
+            }
+          >
+            <Button type="button" variant="neutral" size={36} onClick={onClose}>
               {t("ui.close")}
             </Button>
-          </>
+          </DialogFooter>
         }
       >
         <div className="mb-2 flex items-center gap-2">

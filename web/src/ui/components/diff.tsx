@@ -91,8 +91,10 @@ export function FileDiff({
   findings,
   theme,
   plan = true,
+  showOpenInEditor = true,
 }: {
   plan?: boolean;
+  showOpenInEditor?: boolean;
   pid: string;
   file: ChangedFile;
   findings: Pick<ReviewFinding, "id" | "severity" | "status" | "text" | "file" | "line">[];
@@ -150,8 +152,9 @@ export function FileDiff({
           >
             {t("ui.copy.path")}
           </button>
-          {file.status !== "deleted" && (
+          {showOpenInEditor && file.status !== "deleted" && (
             <button
+              type="button"
               className={actionButtonClassName({ variant: "primary", size: "sm" })}
               onClick={() => studio.openInEditor(pid, file.path, firstChange)}
             >

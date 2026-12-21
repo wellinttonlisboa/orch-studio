@@ -1,5 +1,6 @@
 """Build hook: ships Orch Studio files (templates, context, configuration, skills, CI jobs) inside the package,
 so `orch init` can prepare a repository from an installed CLI. These folders stay the single source."""
+
 import sys
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from setuptools.command.build_py import build_py
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "scripts"))
-from orchstudio.infrastructure.project_files import iter_assets  # noqa: E402
+from orchstudio.infrastructure.project_files import iter_assets
 
 
 class BuildWithProjectFiles(build_py):

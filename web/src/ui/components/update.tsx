@@ -12,11 +12,9 @@ import { Banner } from "../../shared/ui/ds/banner.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { Checkbox } from "../../shared/ui/ds/checkbox.tsx";
 import { CodeLog } from "../../shared/ui/ds/code-log.tsx";
-import { Dialog } from "../../shared/ui/ds/dialog.tsx";
+import { Dialog, DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import {
   updateCardClassName,
-  updateFooterActionsClassName,
-  updateFooterHelperClassName,
   updateNotesItemClassName,
   updateNotesListClassName,
   updateProjectNameClassName,
@@ -108,10 +106,6 @@ function StepMark({ status }: { status: string }) {
   return null;
 }
 
-function Helper({ children }: { children: string }) {
-  return <span className={updateFooterHelperClassName()}>{children}</span>;
-}
-
 export function UpdateDialog({
   check,
   projects,
@@ -186,56 +180,47 @@ export function UpdateDialog({
     ? t("overlay.update.dlg.confirmSub", { from: check.current, to: target })
     : t("overlay.update.dlg.confirmSubNoTarget", { v: check.current });
   let footer = (
-    <>
-      <Helper>{t("overlay.update.dlg.helperConfirm")}</Helper>
-      <div className={updateFooterActionsClassName()}>
-        <Button variant="neutral" onClick={onClose}>
-          {t("ui.cancel")}
-        </Button>
-        <Button variant="primary" icon="update" onClick={start}>
-          {t("ui.update.now")}
-        </Button>
-      </div>
-    </>
+    <DialogFooter hint={t("overlay.update.dlg.helperConfirm")}>
+      <Button variant="neutral" size={36} onClick={onClose}>
+        {t("ui.cancel")}
+      </Button>
+      <Button variant="primary" size={36} icon="update" onClick={start}>
+        {t("ui.update.now")}
+      </Button>
+    </DialogFooter>
   );
   if (job?.state === "failed") {
     title = t("overlay.update.dlg.titleFailed");
     sub = t("overlay.update.dlg.subFailed", { v: check.current });
     footer = (
-      <>
-        <Helper>{t("ui.the.update.stopped.the.progress.shows")}</Helper>
-        <div className={updateFooterActionsClassName()}>
-          <Button variant="neutral" onClick={onClose}>
-            {t("ui.close")}
-          </Button>
-          <Button variant="primary" icon="refresh" onClick={start}>
-            {t("ui.try.again")}
-          </Button>
-        </div>
-      </>
+      <DialogFooter hint={t("ui.the.update.stopped.the.progress.shows")}>
+        <Button variant="neutral" size={36} onClick={onClose}>
+          {t("ui.close")}
+        </Button>
+        <Button variant="primary" size={36} icon="refresh" onClick={start}>
+          {t("ui.try.again")}
+        </Button>
+      </DialogFooter>
     );
   } else if (job?.state === "done") {
     title = t("overlay.update.dlg.titleDone");
     sub = t("overlay.update.dlg.subDone", { v: target ?? check.current });
     footer = (
-      <div className={updateFooterActionsClassName("ml-auto")}>
-        <Button variant="primary" onClick={onClose}>
+      <DialogFooter>
+        <Button variant="primary" size={36} onClick={onClose}>
           {t("overlay.update.dlg.continue")}
         </Button>
-      </div>
+      </DialogFooter>
     );
   } else if (job) {
     title = restarting ? t("overlay.update.dlg.titleRestart") : t("overlay.update.dlg.titleRunning");
     sub = restarting ? t("ui.coming.back.on.the.new.version") : t("ui.takes.less.than.a.minute.working");
     footer = (
-      <>
-        <Helper>{restarting ? t("overlay.update.dlg.helperRestart") : t("overlay.update.dlg.helperRunning")}</Helper>
-        <div className={updateFooterActionsClassName()}>
-          <Button variant="neutral" onClick={onClose}>
-            {t("ui.keep.using.the.studio")}
-          </Button>
-        </div>
-      </>
+      <DialogFooter hint={restarting ? t("overlay.update.dlg.helperRestart") : t("overlay.update.dlg.helperRunning")}>
+        <Button variant="neutral" size={36} onClick={onClose}>
+          {t("ui.keep.using.the.studio")}
+        </Button>
+      </DialogFooter>
     );
   }
 
@@ -370,11 +355,11 @@ export function UpdateDoneDialog({ version, onClose }: { version: string; onClos
       icon={<DsIcon name="update" size={20} />}
       onClose={onClose}
       footer={
-        <div className={updateFooterActionsClassName("ml-auto")}>
-          <Button variant="primary" onClick={onClose}>
+        <DialogFooter>
+          <Button variant="primary" size={36} onClick={onClose}>
             {t("overlay.update.dlg.continue")}
           </Button>
-        </div>
+        </DialogFooter>
       }
     >
       <Banner tone="ok" icon="check" className="min-h-0">
