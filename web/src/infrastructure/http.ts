@@ -451,6 +451,9 @@ export class HttpStudioApi implements StudioApi {
   async mcpAdd(pid: string | null, input: McpAddInput) {
     return this.request("POST", this.mcpBase(pid), schema.mcpList, input);
   }
+  async mcpCatalogIcons() {
+    return (await this.request("GET", "/api/mcp/catalog/icons", schema.mcpIcons)).icons;
+  }
   async mcpRegistry(pid: string | null, q: string, cursor = "") {
     const params = new URLSearchParams({ q, cursor });
     const page = await this.request("GET", `${this.mcpBase(pid)}/registry?${params}`, schema.mcpCatalog);

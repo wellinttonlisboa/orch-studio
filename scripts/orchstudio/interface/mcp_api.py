@@ -28,6 +28,9 @@ def _entry_view(e: CatalogEntry, have: dict[str, str], icon_data: str = "") -> d
         "transport": e.transport,
         "address": e.address,
         "oauth": e.oauth,
+        "oauthClient": e.oauth_client,
+        "callbackPort": e.callback_port,
+        "setupUrl": e.setup_url,
         "inputs": [{"id": i.id, "prompt": i.prompt, "type": i.type, "required": i.required} for i in e.inputs],
         "vars": sorted({v for _, v in refs}),
         "added": _name(e) in have,
@@ -46,6 +49,10 @@ def _have(registry) -> dict[str, str]:
 def mcp_catalog_view(registry) -> dict:
     have = _have(registry)
     return {"items": [_entry_view(e, have) for e in load_catalog()]}
+
+
+def mcp_catalog_icons(client) -> dict:
+    return {"icons": client.catalog_icons(load_catalog())}
 
 
 def mcp_registry_view(registry, client, query: str, cursor: str = "") -> dict:
@@ -117,6 +124,14 @@ def mcp_add(registry, body: dict, *, secrets=None, client=None, envs: tuple = ()
     if entry is None:
         server = _manual_server(body)
         needs_login = False
+    elif entry.oauth_client:
+        values = dict(body.get("values") or {})
+        server = entry.server(str(body.get("name") or _name(entry)).strip(), scope)
+        added = registry.add_registered(server, str(values.get("client_id") or ""),
+                                        str(values.get("client_secret") or ""), entry.callback_port)  # fmt: skip
+        result = registry.test(added.name) if body.get("test", True) else {}
+        step = "ready" if result.get("status") == "ok" else "login"
+        return {**registry.snapshot(), "added": added.name, "next": step}
     else:
         plain = _apply_values(entry, dict(body.get("values") or {}), secrets, envs)
         server = entry.server(str(body.get("name") or _name(entry)).strip(), scope, plain)

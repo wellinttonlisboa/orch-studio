@@ -9,6 +9,7 @@ publisher = "monday.com"
 website = "https://monday.com"
 icon = ""  # a Simple Icons slug; empty: a generic icon
 official = true
+icon_url = "https://monday.com/favicon.ico"
 
 [server]
 transport = "http"

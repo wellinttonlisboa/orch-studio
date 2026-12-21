@@ -23,7 +23,8 @@ from ..domain.mcp import CATEGORIES, INPUT_TYPES, TRANSPORTS, CatalogEntry, Cata
 REGISTRY = "https://registry.modelcontextprotocol.io/v0"
 SEARCH_TTL = 3600
 ICON_MAX = 96 * 1024
-ICON_TYPES = {"image/png", "image/svg+xml", "image/webp", "image/jpeg"}
+ICON_TYPES = {"image/png", "image/svg+xml", "image/webp", "image/jpeg", "image/x-icon", "image/vnd.microsoft.icon"}
+ICON_RETRY = 86400
 
 
 def _entry(data: dict) -> CatalogEntry:
@@ -52,6 +53,10 @@ def _entry(data: dict) -> CatalogEntry:
         headers=tuple((str(k), str(v)) for k, v in (server.get("headers") or {}).items()),
         inputs=tuple(inputs),
         oauth=str((data.get("auth") or {}).get("method") or "none") == "oauth",
+        oauth_client=str((data.get("auth") or {}).get("client") or "dynamic") == "registered",
+        callback_port=int((data.get("auth") or {}).get("callback_port") or 0),
+        setup_url=str((data.get("auth") or {}).get("setup_url") or ""),
+        icon_url=str(data.get("icon_url") or ""),
         publisher=str(data.get("publisher") or ""),
         website=str(data.get("website") or ""),
         icon=str(data.get("icon") or ""),
@@ -204,7 +209,9 @@ class McpRegistryClient:
     def icon(self, src: str) -> str:
         path = self._cache / "icons" / (hashlib.sha256(src.encode()).hexdigest()[:24])
         try:
-            return path.read_text(encoding="utf-8")
+            cached = path.read_text(encoding="utf-8")
+            if cached or self._now() - path.stat().st_mtime < ICON_RETRY:
+                return cached  # a picture, or a recent miss (tried again after a day)
         except OSError:
             pass
         data = ""
@@ -214,12 +221,26 @@ class McpRegistryClient:
                 kind = str(resp.headers.get_content_type() or "")
                 raw = resp.read(ICON_MAX + 1)
             if kind in ICON_TYPES and len(raw) <= ICON_MAX:
+                kind = "image/x-icon" if kind == "image/vnd.microsoft.icon" else kind
                 data = f"data:{kind};base64,{base64.b64encode(raw).decode()}"
         except (urllib.error.URLError, TimeoutError, ValueError, OSError):
             data = ""
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(data, encoding="utf-8")  # an empty file remembers a missing icon too
         return data
+
+    def catalog_icons(self, entries) -> dict[str, str]:
+        """Pictures of the catalog services Simple Icons does not have: the file's icon_url, else the site's favicon."""
+        wanted = {}
+        for e in entries:
+            if e.icon:
+                continue
+            site = urllib.parse.urlsplit(e.website)
+            src = e.icon_url or (f"https://{site.netloc}/favicon.ico" if site.scheme == "https" else "")
+            if src:
+                wanted[e.id] = src
+        found = self.icons(list(wanted.values()))
+        return {eid: found.get(src, "") for eid, src in wanted.items() if found.get(src)}
 
     def icons(self, sources: list[str]) -> dict[str, str]:
         sources = [s for s in dict.fromkeys(sources) if s.startswith("https://")]

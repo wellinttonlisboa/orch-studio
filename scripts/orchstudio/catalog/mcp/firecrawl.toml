@@ -9,6 +9,7 @@ publisher = "Firecrawl"
 website = "https://firecrawl.dev"
 icon = ""  # a Simple Icons slug; empty: a generic icon
 official = true
+icon_url = "https://www.firecrawl.dev/favicon.ico"
 
 [[inputs]]
 id = "api_key"

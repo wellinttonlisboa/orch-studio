@@ -37,7 +37,7 @@ from ..infrastructure.live_feed import LiveFeed, last_action
 from ..infrastructure.live_feed import history as live_history
 from ..infrastructure.sessions import FileSessionStore
 from .container import Container
-from .mcp_api import mcp_action, mcp_catalog_view, mcp_login_view, mcp_registry_view
+from .mcp_api import mcp_action, mcp_catalog_icons, mcp_catalog_view, mcp_login_view, mcp_registry_view
 
 JOURNAL_LIST_PARAMS = ("project", "card", "actor")  # filters of the journal that take several values
 
@@ -484,6 +484,8 @@ class Studio:
             return self.machine_mcp().snapshot()
         if parts == ["mcp", "catalog"]:
             return mcp_catalog_view(self.machine_mcp())
+        if parts == ["mcp", "catalog", "icons"]:
+            return mcp_catalog_icons(self.mcp_registry_client())
         if parts == ["mcp", "registry"]:
             return mcp_registry_view(
                 self.machine_mcp(), self.mcp_registry_client(), _q(query, "q"), _q(query, "cursor")

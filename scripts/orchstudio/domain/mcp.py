@@ -193,6 +193,10 @@ class CatalogEntry:
     headers: tuple[tuple[str, str], ...] = ()
     inputs: tuple[CatalogInput, ...] = ()
     oauth: bool = False
+    oauth_client: bool = False  # the service only signs in apps registered by the developer (client id and secret)
+    callback_port: int = 0  # the redirect port that app was registered with (http://localhost:<port>/callback)
+    setup_url: str = ""  # where the developer registers that app
+    icon_url: str = ""  # a picture of the service when Simple Icons has none
     publisher: str = ""
     website: str = ""
     icon: str = ""  # a Simple Icons slug (catalog) or an image URL (registry)

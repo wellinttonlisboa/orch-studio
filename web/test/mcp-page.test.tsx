@@ -85,6 +85,9 @@ const item = (over: Partial<McpCatalogItem>): McpCatalogItem => ({
   transport: "http",
   address: "",
   oauth: false,
+  oauthClient: false,
+  callbackPort: 0,
+  setupUrl: "",
   inputs: [],
   vars: [],
   added: false,
@@ -116,6 +119,7 @@ function wrap(
   mcpAct = vi.fn().mockResolvedValue(true),
   mcpAdd = vi.fn().mockResolvedValue({ name: "x", next: "ready" }),
   mcpLogin = vi.fn().mockResolvedValue({ name: "atlassian", mode: "browser", state: "waiting", link: "", error: "" }),
+  items: McpCatalogItem[] = catalog,
 ) {
   const api = new HttpStudioApi("");
   const qc = createStudioQueryClient();
@@ -123,8 +127,9 @@ function wrap(
   qc.setQueryData(queryKeys.mcp(project.id), payload);
   qc.setQueryData(queryKeys.mcp(null), machine);
   qc.setQueryData(queryKeys.projects, [project]);
-  qc.setQueryData(queryKeys.mcpCatalog(project.id), catalog);
-  qc.setQueryData(queryKeys.mcpCatalog(null), catalog);
+  qc.setQueryData(queryKeys.mcpCatalog(project.id), items);
+  qc.setQueryData(queryKeys.mcpCatalog(null), items);
+  qc.setQueryData(queryKeys.mcpIcons, {});
   const studio = {
     api,
     queryClient: qc,
@@ -253,5 +258,36 @@ describe("MCP screen", () => {
     fireEvent.click(screen.getByRole("button", { name: /another computer/ }));
     fireEvent.click(screen.getByRole("button", { name: "Get a sign-in link" }));
     expect(login).toHaveBeenLastCalledWith(null, "github", "", { mode: "link" });
+  });
+
+  it("asks for the app a service signs in only, with where to create it", async () => {
+    const asana = item({
+      id: "asana",
+      name: "Asana",
+      icon: "asana",
+      category: "tasks",
+      oauth: true,
+      oauthClient: true,
+      callbackPort: 8080,
+      setupUrl: "https://app.asana.com/0/my-apps",
+      inputs: [
+        { id: "client_id", prompt: "Client ID of your Asana MCP app", type: "string", required: true },
+        { id: "client_secret", prompt: "Client secret of your Asana MCP app", type: "secret", required: true },
+      ],
+    });
+    render(wrap(<McpPage project={null} />, undefined, undefined, undefined, [asana]));
+    const desktop = await screen.findByTestId("mcp-desktop");
+    fireEvent.click(within(desktop).getAllByRole("button", { name: /Add MCP server/ })[0]);
+    let dialog = await screen.findByRole("dialog");
+    const card = (await within(dialog).findAllByTestId("mcp-card")).find((c) => c.textContent?.includes("Asana"));
+    fireEvent.click(within(card as HTMLElement).getByRole("button", { name: /^Add$/ }));
+    dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Asana signs in only apps you register")).toBeTruthy();
+    expect(
+      within(dialog)
+        .getByRole("link", { name: /Create the app/ })
+        .getAttribute("href"),
+    ).toBe("https://app.asana.com/0/my-apps");
+    expect(within(dialog).getByText(/http:\/\/localhost:8080\/callback/)).toBeTruthy();
   });
 });

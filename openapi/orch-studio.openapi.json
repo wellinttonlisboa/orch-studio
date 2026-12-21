@@ -782,6 +782,27 @@
         }
       }
     },
+    "/api/mcp/catalog/icons": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Logos of catalog services",
+        "operationId": "api_mcp_catalog_icons_api_mcp_catalog_icons_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpIconsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mcp/{name}/test": {
       "post": {
         "tags": [
@@ -3164,6 +3185,24 @@
             "title": "Oauth",
             "description": "Whether the server asks for a sign-in in the browser"
           },
+          "oauthClient": {
+            "type": "boolean",
+            "title": "Oauthclient",
+            "description": "The service signs in only an app the developer registered",
+            "default": false
+          },
+          "callbackPort": {
+            "type": "integer",
+            "title": "Callbackport",
+            "description": "Redirect port of that app: http://localhost:<port>/callback",
+            "default": 0
+          },
+          "setupUrl": {
+            "type": "string",
+            "title": "Setupurl",
+            "description": "Where the developer registers that app",
+            "default": ""
+          },
           "inputs": {
             "items": {
               "$ref": "#/components/schemas/McpInputOut"
@@ -3271,6 +3310,23 @@
           "enabled"
         ],
         "title": "McpEnableBody"
+      },
+      "McpIconsOut": {
+        "properties": {
+          "icons": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Icons",
+            "description": "data: URI by catalog id, for services Simple Icons has no logo of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "icons"
+        ],
+        "title": "McpIconsOut"
       },
       "McpInputOut": {
         "properties": {
