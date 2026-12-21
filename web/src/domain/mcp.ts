@@ -99,6 +99,31 @@ export interface McpCatalogItem {
   status: string;
 }
 
+/** A Claude Code plugin that brings MCP servers (and maybe skills, commands, agents, hooks). */
+export interface McpPlugin {
+  id: string; // name@marketplace
+  name: string;
+  marketplace: string;
+  description: string;
+  version: string;
+  author: string;
+  category: string;
+  iconData: string;
+  installed: boolean;
+  scope: string;
+  known: boolean; // contents known before installing
+  mcp: { name: string; address: string; remote: boolean }[];
+  skills: string[];
+  commands: string[];
+  agents: string[];
+  hooks: string[];
+}
+
+export interface McpPlugins {
+  marketplaces: { name: string; source: string; plugins: number }[];
+  items: McpPlugin[];
+}
+
 export interface McpRegistryPage {
   items: McpCatalogItem[];
   next: string;

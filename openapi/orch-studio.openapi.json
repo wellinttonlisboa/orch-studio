@@ -1484,6 +1484,116 @@
         }
       }
     },
+    "/api/mcp/plugins": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Claude Code plugins that bring MCP servers (machine)",
+        "operationId": "mcp_plugins_machine_api_mcp_plugins_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "All"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpPluginsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/plugins/{action}": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Install or remove a plugin, or add a marketplace, through Claude Code (machine)",
+        "operationId": "mcp_plugin_action_machine_api_mcp_plugins__action__post",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "install",
+                "uninstall",
+                "marketplace"
+              ],
+              "type": "string",
+              "title": "Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpPluginBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{pid}/mcp/registry": {
       "get": {
         "tags": [
@@ -1699,6 +1809,116 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/plugins": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Claude Code plugins that bring MCP servers (project)",
+        "operationId": "mcp_plugins_project_api_projects__pid__mcp_plugins_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "All"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpPluginsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/plugins/{action}": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Install or remove a plugin, or add a marketplace, through Claude Code (project)",
+        "operationId": "mcp_plugin_action_project_api_projects__pid__mcp_plugins__action__post",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "install",
+                "uninstall",
+                "marketplace"
+              ],
+              "type": "string",
+              "title": "Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpPluginBody"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3526,6 +3746,29 @@
         ],
         "title": "McpLoginOut"
       },
+      "McpMarketplaceOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "plugins": {
+            "type": "integer",
+            "title": "Plugins"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "source",
+          "plugins"
+        ],
+        "title": "McpMarketplaceOut"
+      },
       "McpPasteBody": {
         "properties": {
           "url": {
@@ -3539,6 +3782,187 @@
           "url"
         ],
         "title": "McpPasteBody"
+      },
+      "McpPluginBody": {
+        "properties": {
+          "plugin": {
+            "type": "string",
+            "title": "Plugin",
+            "description": "name@marketplace",
+            "default": ""
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "user",
+              "project"
+            ],
+            "title": "Scope",
+            "default": "user"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "A marketplace to add: owner/repo or an https git address",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "McpPluginBody"
+      },
+      "McpPluginOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "name@marketplace, as claude plugin install takes it"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "marketplace": {
+            "type": "string",
+            "title": "Marketplace"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": ""
+          },
+          "author": {
+            "type": "string",
+            "title": "Author",
+            "default": ""
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "default": ""
+          },
+          "iconData": {
+            "type": "string",
+            "title": "Icondata",
+            "description": "data: URI of the logo the plugin ships",
+            "default": ""
+          },
+          "installed": {
+            "type": "boolean",
+            "title": "Installed"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+          },
+          "known": {
+            "type": "boolean",
+            "title": "Known",
+            "description": "Whether its contents are known before installing (a plugin inside the marketplace)"
+          },
+          "mcp": {
+            "items": {
+              "$ref": "#/components/schemas/McpPluginServerOut"
+            },
+            "type": "array",
+            "title": "Mcp"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "commands": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Commands"
+          },
+          "agents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Agents"
+          },
+          "hooks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hooks",
+            "description": "Events its hooks run on: they run commands on the developer's machine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "marketplace",
+          "installed",
+          "known",
+          "mcp",
+          "skills",
+          "commands",
+          "agents",
+          "hooks"
+        ],
+        "title": "McpPluginOut"
+      },
+      "McpPluginServerOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "remote": {
+            "type": "boolean",
+            "title": "Remote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "address",
+          "remote"
+        ],
+        "title": "McpPluginServerOut"
+      },
+      "McpPluginsOut": {
+        "properties": {
+          "marketplaces": {
+            "items": {
+              "$ref": "#/components/schemas/McpMarketplaceOut"
+            },
+            "type": "array",
+            "title": "Marketplaces"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/McpPluginOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "marketplaces",
+          "items"
+        ],
+        "title": "McpPluginsOut"
       },
       "McpServerOut": {
         "properties": {

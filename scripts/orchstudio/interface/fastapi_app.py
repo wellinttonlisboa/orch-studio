@@ -37,6 +37,8 @@ from .schemas_api import (
     McpListOut,
     McpLoginBody,
     McpPasteBody,
+    McpPluginBody,
+    McpPluginsOut,
     McpToolBody,
     NotificationsReadBody,
     NotificationsResponse,
@@ -402,6 +404,22 @@ def create_app(studio: Studio) -> FastAPI:
         async def login_cancel(name: str, request: Request):
             path = f"{base(request)}/{quote(name, safe='')}/login/cancel"
             status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.get(f"{prefix}/plugins", response_model=McpPluginsOut, tags=["mcp"],
+                 summary=f"Claude Code plugins that bring MCP servers ({scope})", name=f"mcp_plugins_{scope}")  # fmt: skip
+        async def plugins(request: Request, q: str = "", all: str = ""):
+            path = f"{base(request)}/plugins"
+            status, data = await off_loop(lambda: dispatch_get(studio, path, {"q": q, "all": all}))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.post(f"{prefix}/plugins/{{action}}", response_model=McpListOut, tags=["mcp"],
+                  summary=f"Install or remove a plugin, or add a marketplace, through Claude Code ({scope})",
+                  name=f"mcp_plugin_action_{scope}")  # fmt: skip
+        async def plugin_action(action: Literal["install", "uninstall", "marketplace"], body: McpPluginBody,
+                                request: Request):  # fmt: skip
+            path = f"{base(request)}/plugins/{action}"
+            status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
             return JSONResponse(content=data, status_code=status)
 
     _mcp_extra("/api/mcp", "machine")

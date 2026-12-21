@@ -111,6 +111,26 @@ const server = setupServer(
   http.get("/api/mcp", () => HttpResponse.json(machine)),
   http.get("/api/projects", () => HttpResponse.json([project])),
   http.get("/api/mcp/catalog", () => HttpResponse.json({ items: catalog })),
+  http.get("/api/mcp/plugins", () =>
+    HttpResponse.json({
+      marketplaces: [{ name: "claude-plugins-official", source: "anthropics/claude-plugins-official", plugins: 2 }],
+      items: [
+        {
+          id: "datadog@claude-plugins-official",
+          name: "datadog",
+          marketplace: "claude-plugins-official",
+          description: "Metrics, logs and monitors",
+          installed: false,
+          known: true,
+          mcp: [{ name: "datadog", address: "https://mcp.datadoghq.com/mcp", remote: true }],
+          skills: ["investigate"],
+          commands: [],
+          agents: [],
+          hooks: ["PreToolUse"],
+        },
+      ],
+    }),
+  ),
   http.get("/api/projects/demo/mcp/catalog", () => HttpResponse.json({ items: catalog })),
 );
 
@@ -120,6 +140,7 @@ function wrap(
   mcpAdd = vi.fn().mockResolvedValue({ name: "x", next: "ready" }),
   mcpLogin = vi.fn().mockResolvedValue({ name: "atlassian", mode: "browser", state: "waiting", link: "", error: "" }),
   items: McpCatalogItem[] = catalog,
+  mcpPlugin = vi.fn().mockResolvedValue({ name: "plugin:datadog:datadog", next: "login" }),
 ) {
   const api = new HttpStudioApi("");
   const qc = createStudioQueryClient();
@@ -145,6 +166,7 @@ function wrap(
     mcpAct,
     mcpAdd,
     mcpLogin,
+    mcpPlugin,
   } as unknown as Studio;
   return (
     <QueryClientProvider client={qc}>
@@ -289,5 +311,28 @@ describe("MCP screen", () => {
         .getAttribute("href"),
     ).toBe("https://app.asana.com/0/my-apps");
     expect(within(dialog).getByText(/http:\/\/localhost:8080\/callback/)).toBeTruthy();
+  });
+
+  it("installs a plugin through Claude Code after showing what it brings, hooks first", async () => {
+    const plugin = vi.fn().mockResolvedValue({ name: null, next: "ready" });
+    render(wrap(<McpPage project={null} />, undefined, undefined, undefined, catalog, plugin));
+    const desktop = await screen.findByTestId("mcp-desktop");
+    fireEvent.click(within(desktop).getAllByRole("button", { name: /Add MCP server/ })[0]);
+    let dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("radio", { name: /^Plugins/ }));
+    const card = await within(dialog).findByTestId("mcp-plugin");
+    expect(within(card).getByRole("img", { name: "Datadog" })).toBeTruthy();
+    expect(within(card).getByText("Hooks")).toBeTruthy();
+    fireEvent.click(within(card).getByRole("button", { name: /^Install$/ }));
+    dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("This plugin has hooks")).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: /Only this project/ })).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Install plugin" }));
+    await waitFor(() =>
+      expect(plugin).toHaveBeenCalledWith(null, "install", {
+        plugin: "datadog@claude-plugins-official",
+        scope: "user",
+      }),
+    );
   });
 });

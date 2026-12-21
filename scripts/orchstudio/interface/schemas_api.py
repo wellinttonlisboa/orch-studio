@@ -455,6 +455,50 @@ class McpIconsOut(BaseModel):
     icons: dict[str, str] = Field(description="data: URI by catalog id, for services Simple Icons has no logo of")
 
 
+class McpPluginServerOut(BaseModel):
+    name: str
+    address: str
+    remote: bool
+
+
+class McpPluginOut(BaseModel):
+    id: str = Field(description="name@marketplace, as claude plugin install takes it")
+    name: str
+    marketplace: str
+    description: str = ""
+    version: str = ""
+    author: str = ""
+    category: str = ""
+    iconData: str = Field(default="", description="data: URI of the logo the plugin ships")
+    installed: bool
+    scope: str = ""
+    known: bool = Field(
+        description="Whether its contents are known before installing (a plugin inside the marketplace)"
+    )
+    mcp: list[McpPluginServerOut]
+    skills: list[str]
+    commands: list[str]
+    agents: list[str]
+    hooks: list[str] = Field(description="Events its hooks run on: they run commands on the developer's machine")
+
+
+class McpMarketplaceOut(BaseModel):
+    name: str
+    source: str
+    plugins: int
+
+
+class McpPluginsOut(BaseModel):
+    marketplaces: list[McpMarketplaceOut]
+    items: list[McpPluginOut]
+
+
+class McpPluginBody(BaseModel):
+    plugin: str = Field(default="", description="name@marketplace")
+    scope: Literal["user", "project"] = "user"
+    source: str = Field(default="", description="A marketplace to add: owner/repo or an https git address")
+
+
 class McpLoginBody(BaseModel):
     mode: Literal["browser", "link"] = Field(
         default="browser", description="browser: Claude Code opens the browser here; link: a link for another computer"

@@ -576,7 +576,8 @@ orch mcp disable github                     # tira o servidor dos agentes deste 
   formulário curto; com login, o Orch Studio roda `claude mcp login` e você termina no navegador. O catálogo fica em
   `scripts/orchstudio/catalog/mcp/` (um arquivo por servidor) e a aba Registro MCP busca no registro oficial. Serviços
   que só aceitam apps registrados por você (Asana) pedem o client ID e o secret do seu app, e o Claude Code guarda o
-  secret.
+  secret. A aba Plugins lista os plugins dos marketplaces que o seu Claude Code conhece e que trazem servidores MCP;
+  antes de instalar, mostra tudo o que vem junto (skills, comandos, agentes, hooks) e quem instala é o Claude Code.
 - **Segredos:** digitados uma vez e guardados no cofre do sistema (Keychain, Credential Manager ou Secret Service); a
   configuração do servidor só tem a referência (`${ORCH_MCP_GITHUB_TOKEN}`). Um valor que parece token, senha ou URL com
   senha escrito no arquivo é recusado. Sem cofre, defina a variável de ambiente.

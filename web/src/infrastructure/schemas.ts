@@ -653,6 +653,38 @@ export const mcpList = z.object({
   login: mcpLogin.nullish().catch(null),
 });
 const ICON_DATA = /^data:image\/(png|svg\+xml|webp|jpeg|x-icon);base64,/;
+export const mcpPlugins = z.object({
+  marketplaces: z
+    .array(z.object({ name: z.string(), source: z.string().catch(""), plugins: z.number().catch(0) }))
+    .catch([]),
+  items: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        marketplace: z.string().catch(""),
+        description: z.string().catch(""),
+        version: z.string().catch(""),
+        author: z.string().catch(""),
+        category: z.string().catch(""),
+        iconData: z
+          .string()
+          .catch("")
+          .transform((v) => (ICON_DATA.test(v) ? v : "")),
+        installed: z.boolean().catch(false),
+        scope: z.string().catch(""),
+        known: z.boolean().catch(false),
+        mcp: z
+          .array(z.object({ name: z.string(), address: z.string().catch(""), remote: z.boolean().catch(false) }))
+          .catch([]),
+        skills: z.array(z.string()).catch([]),
+        commands: z.array(z.string()).catch([]),
+        agents: z.array(z.string()).catch([]),
+        hooks: z.array(z.string()).catch([]),
+      }),
+    )
+    .catch([]),
+});
 export const mcpIcons = z.object({
   icons: z
     .record(z.string(), z.string())
