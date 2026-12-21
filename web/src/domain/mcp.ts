@@ -90,6 +90,9 @@ export interface McpCatalogItem {
   transport: McpTransport;
   address: string;
   oauth: boolean;
+  oauthClient: boolean; // the service signs in only an app the developer registered (client id and secret)
+  callbackPort: number;
+  setupUrl: string;
   inputs: McpInput[];
   vars: string[];
   added: boolean;

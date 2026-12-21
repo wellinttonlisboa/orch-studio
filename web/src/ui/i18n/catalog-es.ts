@@ -3073,4 +3073,10 @@ export const catalogEs = {
   "ui.mcp.catalog.brave-search": "Búsqueda web con la API de Brave Search",
   "ui.mcp.catalog.firecrawl": "Extrae y recorre páginas en texto limpio",
   "ui.mcp.catalog.exa": "Búsqueda web y de código para agentes",
+  "ui.mcp.app.title": "{name} solo acepta apps que registras",
+  "ui.mcp.app.sub":
+    "Crea allí una app MCP con el redirect http://localhost:{port}/callback y pega aquí su client ID y su secret.",
+  "ui.mcp.app.open": "Crear la app",
+  "ui.mcp.app.secret.hint": "Claude Code lo guarda en el almacén del sistema; nunca va a un archivo del proyecto.",
+  "ui.mcp.catalog.asana": "Actividades, proyectos y objetivos",
 } as const;

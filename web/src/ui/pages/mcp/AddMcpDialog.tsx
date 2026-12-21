@@ -129,11 +129,38 @@ function ValuesForm({
           <div className="text-[12.5px] text-muted">{itemDescription(item)}</div>
         </div>
       </div>
+      {item.oauthClient && (
+        <Banner
+          tone="agent"
+          icon="key"
+          title={t("ui.mcp.app.title", { name: item.name })}
+          sub={t("ui.mcp.app.sub", { port: item.callbackPort || 8080 })}
+          actions={
+            item.setupUrl ? (
+              <a
+                href={item.setupUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-line-2 px-3 text-[13px] font-semibold text-text no-underline"
+              >
+                {t("ui.mcp.app.open")}
+                <DsIcon name="ext" size={16} />
+              </a>
+            ) : undefined
+          }
+        />
+      )}
       {item.inputs.map((input) => (
         <DialogField
           key={input.id}
           label={input.required ? input.prompt : t("ui.mcp.optional", { what: input.prompt })}
-          hint={input.type === "secret" ? t("ui.mcp.secret.hint") : undefined}
+          hint={
+            input.type !== "secret"
+              ? undefined
+              : item.oauthClient
+                ? t("ui.mcp.app.secret.hint")
+                : t("ui.mcp.secret.hint")
+          }
         >
           <div className="flex items-center gap-2">
             <input

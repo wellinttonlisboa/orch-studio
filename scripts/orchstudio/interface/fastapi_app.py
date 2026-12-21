@@ -33,6 +33,7 @@ from .schemas_api import (
     McpAddBody,
     McpCatalogOut,
     McpEnableBody,
+    McpIconsOut,
     McpListOut,
     McpLoginBody,
     McpPasteBody,
@@ -266,6 +267,11 @@ def create_app(studio: Studio) -> FastAPI:
     @app.get("/api/mcp/catalog", response_model=McpCatalogOut, tags=["mcp"], summary="Known MCP servers")
     async def api_machine_mcp_catalog(request: Request):
         status, data = await off_loop(lambda: dispatch_get(studio, "/api/mcp/catalog", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/mcp/catalog/icons", response_model=McpIconsOut, tags=["mcp"], summary="Logos of catalog services")
+    async def api_mcp_catalog_icons(request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/mcp/catalog/icons", {}))
         return JSONResponse(content=data, status_code=status)
 
     @app.post(

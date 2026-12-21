@@ -258,6 +258,19 @@ FAKE_CLAUDE = textwrap.dedent(
             back = input("Paste the address your browser ended on: ")
             sys.exit(0 if back.startswith("http://localhost") else 3)
         sys.exit(0)
+    if args[:2] == ["mcp", "add"]:
+        import json, os
+        from pathlib import Path
+        opts = {args[i]: args[i + 1] for i in range(2, len(args) - 1) if args[i] in ("--client-id", "--callback-port", "-s", "--transport")}
+        name, url = args[-2], args[-1]
+        assert os.environ.get("MCP_CLIENT_SECRET") and "--client-secret" in args
+        path = Path(os.environ["HOME"]) / ".claude.json"
+        data = json.loads(path.read_text()) if path.exists() else {}
+        data.setdefault("mcpServers", {})[name] = {"type": "http", "url": url,
+            "oauth": {"clientId": opts["--client-id"], "callbackPort": int(opts["--callback-port"])}}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data))
+        sys.exit(0)
     if args[:2] == ["mcp", "get"]:
         print(args[2] + ": Status: ✔ Connected")
         sys.exit(0)
@@ -288,12 +301,32 @@ class CatalogTest(unittest.TestCase):
             server = e.server(e.id, "user")
             refs = {v for _, v in server.env_refs()}
             for item in e.inputs:
-                if item.type == "secret":
+                if item.type == "secret" and not e.oauth_client:
                     self.assertIn(item.env, refs, e.id)
             self.assertEqual([], validate_secret_free({**server.env, **server.headers}), e.id)
         github = next(e for e in entries if e.id == "github")
         self.assertEqual(("github", False, ["token"]), (github.icon, github.oauth, [i.id for i in github.inputs]))
         self.assertTrue(next(e for e in entries if e.id == "atlassian").oauth)
+        asana = next(e for e in entries if e.id == "asana")
+        self.assertEqual((True, True, 8080), (asana.oauth, asana.oauth_client, asana.callback_port))
+        missing = [e.id for e in entries if not e.icon and not e.icon_url]
+        self.assertEqual([], missing)
+
+    def test_services_without_a_simple_icon_get_their_picture_once(self):
+        from orchstudio.infrastructure.mcp_catalog import McpRegistryClient, load_catalog
+
+        asked = []
+
+        class Client(McpRegistryClient):
+            def icon(self, src):
+                asked.append(src)
+                return "data:image/png;base64,AAAA" if "playwright" in src else ""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            icons = Client(Path(tmp)).catalog_icons(load_catalog())
+        self.assertEqual({"playwright": "data:image/png;base64,AAAA"}, icons)
+        self.assertIn("https://monday.com/favicon.ico", asked)
+        self.assertNotIn("github", " ".join(asked))
 
     def test_a_registry_server_becomes_something_orch_can_add(self):
         from orchstudio.infrastructure.mcp_catalog import registry_entry
@@ -456,6 +489,22 @@ class McpApiTest(unittest.TestCase):
         self.assertNotIn("secret-value", written)
         self.assertEqual("BSA-secret-value-1234567890", self.studio.secrets.get("ORCH_MCP_BRAVE_API_KEY"))
         self.assertEqual("BSA-secret-value-1234567890", self.studio.env["ORCH_MCP_BRAVE_API_KEY"])
+
+    def test_a_service_with_a_registered_app_is_added_by_claude_code_with_its_secret(self):
+        catalog = self.client.get("/api/mcp/catalog", headers=self.headers).json()["items"]
+        asana = next(i for i in catalog if i["id"] == "asana")
+        self.assertEqual((True, 8080, "https://app.asana.com/0/my-apps"),
+                         (asana["oauthClient"], asana["callbackPort"], asana["setupUrl"]))  # fmt: skip
+        added = self.client.post(
+            "/api/mcp", headers=self.headers,
+            json={"catalog": "asana", "values": {"client_id": "1209", "client_secret": "shh-very-secret"}, "test": False},
+        )  # fmt: skip
+        self.assertEqual(200, added.status_code, added.text)
+        self.assertEqual(("asana", "login"), (added.json()["added"], added.json()["next"]))
+        written = (self.tmp / "userhome" / ".claude.json").read_text()
+        self.assertIn('"clientId": "1209"', written)
+        self.assertNotIn("shh-very-secret", written)
+        self.assertEqual([], self.studio.secrets.names())
 
     def test_a_sign_in_on_another_computer_goes_through_claude_code(self):
         self.client.post("/api/mcp", headers=self.headers,

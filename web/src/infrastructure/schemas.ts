@@ -652,6 +652,13 @@ export const mcpList = z.object({
   next: z.enum(["login", "ready"]).nullish().catch(null),
   login: mcpLogin.nullish().catch(null),
 });
+const ICON_DATA = /^data:image\/(png|svg\+xml|webp|jpeg|x-icon);base64,/;
+export const mcpIcons = z.object({
+  icons: z
+    .record(z.string(), z.string())
+    .catch({})
+    .transform((m) => Object.fromEntries(Object.entries(m).filter(([, v]) => ICON_DATA.test(v)))),
+});
 export const mcpCatalog = z.object({
   items: z
     .array(
@@ -666,13 +673,19 @@ export const mcpCatalog = z.object({
         iconData: z
           .string()
           .catch("")
-          .transform((v) => (/^data:image\/(png|svg\+xml|webp|jpeg);base64,/.test(v) ? v : "")),
+          .transform((v) => (ICON_DATA.test(v) ? v : "")),
         official: z.boolean().catch(false),
         source: z.enum(["catalog", "registry"]).catch("catalog"),
         version: z.string().catch(""),
         transport: z.enum(["stdio", "http", "sse"]).catch("http"),
         address: z.string().catch(""),
         oauth: z.boolean().catch(false),
+        oauthClient: z.boolean().catch(false),
+        callbackPort: z.number().catch(0),
+        setupUrl: z
+          .string()
+          .catch("")
+          .transform((v) => (v.startsWith("https://") ? v : "")),
         inputs: z
           .array(
             z.object({

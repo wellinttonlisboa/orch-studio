@@ -59,6 +59,22 @@ def claude_status(name: str, cwd: Path, env: dict, timeout: float = 45) -> str:
     return parse_status(done.stdout + "\n" + done.stderr)
 
 
+def claude_add_registered(server, client_id: str, secret: str, port: int, cwd: Path, env: dict) -> None:
+    """claude mcp add with a pre-registered OAuth app; the secret goes through MCP_CLIENT_SECRET, never argv."""
+    argv = [claude_bin(env), "mcp", "add", "--transport", "http" if server.transport == "http" else "sse",
+            "--client-id", client_id, "--client-secret", "-s", server.scope]  # fmt: skip
+    if port:
+        argv += ["--callback-port", str(port)]
+    argv += [server.name, server.url]
+    try:
+        done = subprocess.run(argv, cwd=cwd, env={**env, "MCP_CLIENT_SECRET": secret}, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=60)  # fmt: skip
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise FlowError(f"claude mcp add did not finish: {exc}") from exc
+    if done.returncode != 0:
+        raise FlowError(f"claude mcp add refused {server.name}: {_clean(done.stderr or done.stdout).strip()[:300]}")
+
+
 def claude_tools(name: str, cwd: Path, env: dict, timeout: float = 60) -> list[dict] | None:
     """The tools Claude Code loaded from this server, read from the init event of a headless run that is stopped as
     soon as it says what it has (before the model answers)."""

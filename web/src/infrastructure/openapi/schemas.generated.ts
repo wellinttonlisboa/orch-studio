@@ -298,6 +298,9 @@ const McpCatalogItemOut = z
     transport: z.enum(["stdio", "http", "sse"]),
     address: z.string(),
     oauth: z.boolean(),
+    oauthClient: z.boolean().optional().default(false),
+    callbackPort: z.number().int().optional().default(0),
+    setupUrl: z.string().optional().default(""),
     inputs: z.array(McpInputOut),
     vars: z.array(z.string()),
     added: z.boolean(),
@@ -310,6 +313,7 @@ const McpCatalogOut = z
     next: z.string().optional().default(""),
   })
   .passthrough();
+const McpIconsOut = z.object({ icons: z.record(z.string()) }).passthrough();
 const McpEnableBody = z.object({ enabled: z.boolean() }).passthrough();
 const McpToolBody = z.object({ tool: z.string(), allowed: z.boolean() }).passthrough();
 const McpLoginBody = z
@@ -440,6 +444,7 @@ export const schemas = {
   McpInputOut,
   McpCatalogItemOut,
   McpCatalogOut,
+  McpIconsOut,
   McpEnableBody,
   McpToolBody,
   McpLoginBody,
@@ -751,6 +756,13 @@ const endpoints = makeApi([
     alias: "api_machine_mcp_catalog_api_mcp_catalog_get",
     requestFormat: "json",
     response: McpCatalogOut,
+  },
+  {
+    method: "get",
+    path: "/api/mcp/catalog/icons",
+    alias: "api_mcp_catalog_icons_api_mcp_catalog_icons_get",
+    requestFormat: "json",
+    response: McpIconsOut,
   },
   {
     method: "get",

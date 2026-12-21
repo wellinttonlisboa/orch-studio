@@ -9,6 +9,7 @@ publisher = "Exa"
 website = "https://exa.ai"
 icon = ""  # a Simple Icons slug; empty: a generic icon
 official = true
+icon_url = "https://exa.ai/favicon.ico"
 
 [server]
 transport = "http"

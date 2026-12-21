@@ -404,6 +404,9 @@ class McpCatalogItemOut(BaseModel):
     transport: Literal["stdio", "http", "sse"]
     address: str
     oauth: bool = Field(description="Whether the server asks for a sign-in in the browser")
+    oauthClient: bool = Field(default=False, description="The service signs in only an app the developer registered")
+    callbackPort: int = Field(default=0, description="Redirect port of that app: http://localhost:<port>/callback")
+    setupUrl: str = Field(default="", description="Where the developer registers that app")
     inputs: list[McpInputOut] = Field(description="Values asked when adding; secrets go to the system keychain")
     vars: list[str]
     added: bool
@@ -446,6 +449,10 @@ class McpEnableBody(BaseModel):
 class McpToolBody(BaseModel):
     tool: str
     allowed: bool
+
+
+class McpIconsOut(BaseModel):
+    icons: dict[str, str] = Field(description="data: URI by catalog id, for services Simple Icons has no logo of")
 
 
 class McpLoginBody(BaseModel):

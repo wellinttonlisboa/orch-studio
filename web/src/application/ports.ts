@@ -227,6 +227,8 @@ export interface StudioApi {
   mcpCatalog(pid: string | null): Promise<McpCatalogItem[]>;
   mcpAdd(pid: string | null, input: McpAddInput): Promise<McpList>;
   mcpAction(pid: string | null, name: string, action: McpAction, body?: Record<string, unknown>): Promise<McpList>;
+  /** Pictures of catalog services Simple Icons has no logo of (data: URIs, cached by orch serve), by catalog id. */
+  mcpCatalogIcons(): Promise<Record<string, string>>;
   /** Search the official MCP registry (through orch serve, with icons it caches). */
   mcpRegistry(pid: string | null, q: string, cursor?: string): Promise<McpRegistryPage>;
   /** Sign-in through Claude Code: start (""), finish from another computer (paste), cancel, or read its state. */

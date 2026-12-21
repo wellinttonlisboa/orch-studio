@@ -226,6 +226,24 @@ class McpRegistry:
             self._trust_project_server(server.name, True)
         return self.server(server.name)
 
+    def add_registered(self, server: McpServer, client_id: str, client_secret: str, callback_port: int) -> McpServer:
+        """A server whose service signs in only apps the developer registered: Claude Code writes it and keeps the
+        client secret (claude mcp add --client-id --client-secret), so the sign-in that follows can use them."""
+        if not NAME.match(server.name):
+            raise FlowError("the name takes letters, digits, '-', '_' and '.' (up to 64)")
+        if server.scope not in ("project", "local", "user"):
+            raise FlowError("a server is added to the project (.mcp.json), to this project only for you, or to you")
+        if any(s.name == server.name for s in self.servers()):
+            raise FlowError(f"there is already an MCP server named {server.name}")
+        if not client_id.strip() or not client_secret.strip():
+            raise FlowError("the app's client id and client secret are required")
+        self._claude.add(server, client_id.strip(), client_secret.strip(), callback_port, self._root, self.env())
+        self.server(server.name)  # Claude Code wrote it where Orch Studio reads it
+        self._save_policy(server.name, McpPolicy())
+        if server.scope == "project":
+            self._trust_project_server(server.name, True)
+        return self.server(server.name)
+
     def _write_server(self, server: McpServer, remove: bool = False) -> None:
         if server.scope == "project":
             path = self.project_file
@@ -376,6 +394,11 @@ class ClaudeCode:
         from .mcp_login import claude_tools
 
         return claude_tools(name, cwd, env)
+
+    def add(self, server: McpServer, client_id: str, secret: str, port: int, cwd: Path, env: dict) -> None:
+        from .mcp_login import claude_add_registered
+
+        claude_add_registered(server, client_id, secret, port, cwd, env)
 
 
 class McpProbe:

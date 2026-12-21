@@ -9,6 +9,7 @@ publisher = "Microsoft"
 website = "https://playwright.dev"
 icon = ""  # a Simple Icons slug; empty: a generic icon
 official = true
+icon_url = "https://playwright.dev/img/playwright-logo.svg"
 
 [server]
 transport = "stdio"

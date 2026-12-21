@@ -1,0 +1,35 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+# Asana signs in only apps the developer registers (client = "registered"): the screen asks for that app's client id
+# and secret, Claude Code keeps the secret, and the sign-in follows.
+
+id = "asana"
+name = "Asana"
+description = "Tasks, projects and goals of Asana."
+category = "tasks"
+publisher = "Asana"
+website = "https://asana.com"
+icon = "asana"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[[inputs]]
+id = "client_id"
+prompt = "Client ID of your Asana MCP app"
+type = "string"
+required = true
+
+[[inputs]]
+id = "client_secret"
+prompt = "Client secret of your Asana MCP app"
+type = "secret"  # kept by Claude Code (claude mcp add --client-secret)
+required = true
+
+[server]
+transport = "http"
+url = "https://mcp.asana.com/v2/mcp"
+
+[auth]
+method = "oauth"
+client = "registered"
+callback_port = 8080
+setup_url = "https://app.asana.com/0/my-apps"

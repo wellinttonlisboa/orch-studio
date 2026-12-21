@@ -112,7 +112,7 @@ export function McpPage({ project }: { project: string | null }) {
   const [open, setOpen] = useState<string | null>(null);
   const [signing, setSigning] = useState<string | null>(null);
   const catalog = useMcpCatalog(pid, true);
-  const slugs = useMemo(() => new Map((catalog ?? []).map((c) => [c.id, c.icon])), [catalog]);
+  const logos = useMemo(() => new Map((catalog ?? []).map((c) => [c.id, c])), [catalog]);
 
   const shown = useMemo(
     () =>
@@ -253,7 +253,7 @@ export function McpPage({ project }: { project: string | null }) {
                 className="flex w-full items-center gap-3 rounded-[10px] border border-line bg-panel p-3 text-left"
                 onClick={() => setOpen(s.name)}
               >
-                <BrandIcon name={s.name} slug={slugs.get(s.name) ?? ""} size={32} />
+                <BrandIcon name={s.name} slug={logos.get(s.name)?.icon} image={logos.get(s.name)?.iconData} size={32} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
@@ -299,7 +299,12 @@ export function McpPage({ project }: { project: string | null }) {
                     {g.servers.map((s) => (
                       <DataTableRow key={s.name} className={pid ? ROW : ROW_MACHINE} onClick={() => setOpen(s.name)}>
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <BrandIcon name={s.name} slug={slugs.get(s.name) ?? ""} size={32} />
+                          <BrandIcon
+                            name={s.name}
+                            slug={logos.get(s.name)?.icon}
+                            image={logos.get(s.name)?.iconData}
+                            size={32}
+                          />
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>

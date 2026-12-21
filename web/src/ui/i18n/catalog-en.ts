@@ -3044,4 +3044,10 @@ export const catalogEn = {
   "ui.mcp.catalog.brave-search": "Web search through the Brave Search API",
   "ui.mcp.catalog.firecrawl": "Scrapes and crawls pages into clean text",
   "ui.mcp.catalog.exa": "Web and code search for agents",
+  "ui.mcp.app.title": "{name} signs in only apps you register",
+  "ui.mcp.app.sub":
+    "Create an MCP app there with the redirect http://localhost:{port}/callback, then paste its client ID and secret here.",
+  "ui.mcp.app.open": "Create the app",
+  "ui.mcp.app.secret.hint": "Claude Code keeps it in the system keychain; it never goes into a project file.",
+  "ui.mcp.catalog.asana": "Tasks, projects and goals",
 } as const;
