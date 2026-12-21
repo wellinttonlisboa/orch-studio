@@ -1,0 +1,18 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "posthog"
+name = "PostHog"
+description = "Product analytics, feature flags and errors."
+category = "monitoring"
+publisher = "PostHog"
+website = "https://posthog.com"
+icon = "posthog"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[server]
+transport = "http"
+url = "https://mcp.posthog.com/mcp"
+
+[auth]
+method = "oauth"

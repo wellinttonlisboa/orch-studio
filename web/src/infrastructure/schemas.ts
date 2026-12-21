@@ -634,12 +634,23 @@ const mcpServer = z.object({
   checkedAt: z.string().catch(""),
   keys: z.array(z.object({ name: z.string().catch(""), var: z.string(), set: z.boolean().catch(false) })).catch([]),
   tools: z.array(mcpTool).catch([]),
+  login: z.boolean().catch(false),
+});
+const mcpLogin = z.object({
+  name: z.string(),
+  mode: z.enum(["browser", "link"]).catch("browser"),
+  state: z.enum(["idle", "starting", "waiting", "checking", "done", "failed", "cancelled"]).catch("idle"),
+  link: z.string().catch(""),
+  error: z.string().catch(""),
 });
 export const mcpList = z.object({
   servers: z.array(mcpServer).catch([]),
   counts: z
     .object({ all: z.number(), you: z.number(), bad: z.number(), ok: z.number(), off: z.number() })
     .catch({ all: 0, you: 0, bad: 0, ok: 0, off: 0 }),
+  added: z.string().nullish().catch(null),
+  next: z.enum(["login", "ready"]).nullish().catch(null),
+  login: mcpLogin.nullish().catch(null),
 });
 export const mcpCatalog = z.object({
   items: z
@@ -648,17 +659,37 @@ export const mcpCatalog = z.object({
         id: z.string(),
         name: z.string(),
         description: z.string().catch(""),
-        category: z.enum(["code", "tasks", "docs", "data", "monitoring"]).catch("code"),
+        category: z.enum(["code", "tasks", "docs", "data", "design", "monitoring", "browser", "other"]).catch("other"),
+        publisher: z.string().catch(""),
+        website: z.string().catch(""),
+        icon: z.string().catch(""),
+        iconData: z
+          .string()
+          .catch("")
+          .transform((v) => (/^data:image\/(png|svg\+xml|webp|jpeg);base64,/.test(v) ? v : "")),
+        official: z.boolean().catch(false),
+        source: z.enum(["catalog", "registry"]).catch("catalog"),
+        version: z.string().catch(""),
         transport: z.enum(["stdio", "http", "sse"]).catch("http"),
-        auth: z.enum(["oauth", "token", "url"]).catch("oauth"),
-        sensitive: z.boolean().catch(false),
         address: z.string().catch(""),
+        oauth: z.boolean().catch(false),
+        inputs: z
+          .array(
+            z.object({
+              id: z.string(),
+              prompt: z.string().catch(""),
+              type: z.enum(["secret", "string"]).catch("secret"),
+              required: z.boolean().catch(true),
+            }),
+          )
+          .catch([]),
         vars: z.array(z.string()).catch([]),
         added: z.boolean().catch(false),
         status: z.string().catch(""),
       }),
     )
     .catch([]),
+  next: z.string().catch(""),
 });
 
 const chatItem = z.record(z.string(), z.unknown()).transform((v) => v as Record<string, unknown>);

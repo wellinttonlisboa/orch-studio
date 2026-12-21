@@ -225,6 +225,7 @@ const McpServerOut = z
     checkedAt: z.string().optional().default(""),
     keys: z.array(McpKeyOut),
     tools: z.array(McpToolOut),
+    login: z.boolean().optional().default(false),
   })
   .passthrough();
 const McpCountsOut = z
@@ -236,11 +237,22 @@ const McpCountsOut = z
     off: z.number().int(),
   })
   .passthrough();
+const McpLoginOut = z
+  .object({
+    name: z.string(),
+    mode: z.enum(["browser", "link"]),
+    state: z.enum(["idle", "starting", "waiting", "checking", "done", "failed", "cancelled"]),
+    link: z.string().optional().default(""),
+    error: z.string().optional().default(""),
+  })
+  .passthrough();
 const McpListOut = z
   .object({
     servers: z.array(McpServerOut),
     counts: McpCountsOut,
     added: z.union([z.string(), z.null()]).optional(),
+    next: z.union([z.enum(["login", "ready"]), z.null()]).optional(),
+    login: z.union([McpLoginOut, z.null()]).optional(),
   })
   .passthrough();
 const McpKeyIn = z.object({ name: z.string(), var: z.string() }).passthrough();
@@ -249,6 +261,8 @@ const McpAddBody = z
     name: z.string().default(""),
     scope: z.enum(["project", "local", "user"]).default("project"),
     catalog: z.string().default(""),
+    registry: z.string().default(""),
+    values: z.record(z.string()),
     transport: z.enum(["stdio", "http", "sse"]).default("stdio"),
     command: z.string().default(""),
     args: z.array(z.string()),
@@ -260,24 +274,49 @@ const McpAddBody = z
   })
   .partial()
   .passthrough();
+const McpInputOut = z
+  .object({
+    id: z.string(),
+    prompt: z.string(),
+    type: z.enum(["secret", "string"]),
+    required: z.boolean(),
+  })
+  .passthrough();
 const McpCatalogItemOut = z
   .object({
     id: z.string(),
     name: z.string(),
     description: z.string(),
-    category: z.enum(["code", "tasks", "docs", "data", "monitoring"]),
+    category: z.enum(["code", "tasks", "docs", "data", "design", "monitoring", "browser", "other"]),
+    publisher: z.string().optional().default(""),
+    website: z.string().optional().default(""),
+    icon: z.string().optional().default(""),
+    iconData: z.string().optional().default(""),
+    official: z.boolean().optional().default(false),
+    source: z.enum(["catalog", "registry"]).optional().default("catalog"),
+    version: z.string().optional().default(""),
     transport: z.enum(["stdio", "http", "sse"]),
-    auth: z.enum(["oauth", "token", "url"]),
-    sensitive: z.boolean(),
     address: z.string(),
+    oauth: z.boolean(),
+    inputs: z.array(McpInputOut),
     vars: z.array(z.string()),
     added: z.boolean(),
     status: z.string().optional().default(""),
   })
   .passthrough();
-const McpCatalogOut = z.object({ items: z.array(McpCatalogItemOut) }).passthrough();
+const McpCatalogOut = z
+  .object({
+    items: z.array(McpCatalogItemOut),
+    next: z.string().optional().default(""),
+  })
+  .passthrough();
 const McpEnableBody = z.object({ enabled: z.boolean() }).passthrough();
 const McpToolBody = z.object({ tool: z.string(), allowed: z.boolean() }).passthrough();
+const McpLoginBody = z
+  .object({ mode: z.enum(["browser", "link"]).default("browser") })
+  .partial()
+  .passthrough();
+const McpPasteBody = z.object({ url: z.string() }).passthrough();
 const LiveFeedOut = z
   .object({
     running: z.boolean().default(false),
@@ -394,13 +433,17 @@ export const schemas = {
   McpToolOut,
   McpServerOut,
   McpCountsOut,
+  McpLoginOut,
   McpListOut,
   McpKeyIn,
   McpAddBody,
+  McpInputOut,
   McpCatalogItemOut,
   McpCatalogOut,
   McpEnableBody,
   McpToolBody,
+  McpLoginBody,
+  McpPasteBody,
   LiveFeedOut,
   PairingStartBody,
   PairingQrOut,
@@ -567,6 +610,100 @@ const endpoints = makeApi([
     ],
   },
   {
+    method: "get",
+    path: "/api/mcp/:name/login",
+    alias: "mcp_login_state_machine_api_mcp__name__login_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/:name/login",
+    alias: "mcp_login_machine_api_mcp__name__login_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpLoginBody,
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/:name/login/cancel",
+    alias: "mcp_login_cancel_machine_api_mcp__name__login_cancel_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/:name/login/paste",
+    alias: "mcp_login_paste_machine_api_mcp__name__login_paste_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: z.object({ url: z.string() }).passthrough(),
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
     method: "post",
     path: "/api/mcp/:name/remove",
     alias: "api_machine_mcp_remove_api_mcp__name__remove_post",
@@ -614,6 +751,32 @@ const endpoints = makeApi([
     alias: "api_machine_mcp_catalog_api_mcp_catalog_get",
     requestFormat: "json",
     response: McpCatalogOut,
+  },
+  {
+    method: "get",
+    path: "/api/mcp/registry",
+    alias: "mcp_registry_machine_api_mcp_registry_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "q",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "cursor",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+    ],
+    response: McpCatalogOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
   },
   {
     method: "get",
@@ -916,6 +1079,100 @@ const endpoints = makeApi([
     ],
   },
   {
+    method: "get",
+    path: "/api/projects/:pid/mcp/:name/login",
+    alias: "mcp_login_state_project_api_projects__pid__mcp__name__login_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/:name/login",
+    alias: "mcp_login_project_api_projects__pid__mcp__name__login_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpLoginBody,
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/:name/login/cancel",
+    alias: "mcp_login_cancel_project_api_projects__pid__mcp__name__login_cancel_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/:name/login/paste",
+    alias: "mcp_login_paste_project_api_projects__pid__mcp__name__login_paste_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: z.object({ url: z.string() }).passthrough(),
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
     method: "post",
     path: "/api/projects/:pid/mcp/:name/remove",
     alias: "api_mcp_remove_api_projects__pid__mcp__name__remove_post",
@@ -1008,6 +1265,32 @@ const endpoints = makeApi([
         name: "pid",
         type: "Path",
         schema: z.string(),
+      },
+    ],
+    response: McpCatalogOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/mcp/registry",
+    alias: "mcp_registry_project_api_projects__pid__mcp_registry_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "q",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "cursor",
+        type: "Query",
+        schema: z.string().optional().default(""),
       },
     ],
     response: McpCatalogOut,

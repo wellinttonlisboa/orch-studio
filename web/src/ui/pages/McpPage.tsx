@@ -11,10 +11,7 @@ import {
   matchesFilter,
   matchesQuery,
   needs,
-  suggestVar,
   toolSummary,
-  type McpAddInput,
-  type McpCatalogItem,
   type McpFilter,
   type McpScope,
   type McpServer,
@@ -37,7 +34,12 @@ import { StatusFilter } from "../../shared/ui/ds/status-filter.tsx";
 import { Toggle } from "../../shared/ui/ds/toggle.tsx";
 import { DsIcon } from "../../shared/ui/icons/index.ts";
 import { FieldSelect } from "../../shared/ui/ds/form-controls.tsx";
+import { BrandIcon } from "../../shared/ui/icons/index.ts";
 import { useMcp, useMcpCatalog, useProjects, useStudio, useStudioState } from "../context.tsx";
+import { AddMcpDialog } from "./mcp/AddMcpDialog.tsx";
+import { McpSignInDialog } from "./mcp/McpSignInDialog.tsx";
+
+export { parseMcpJson } from "./mcp/AddMcpDialog.tsx";
 import { href, navigate } from "../router/index.ts";
 import { t } from "../i18n/index.ts";
 
@@ -65,11 +67,27 @@ function ToolsCell({ server }: { server: McpServer }) {
 }
 
 /** The action a server needs from the developer, if any; otherwise nothing (the row opens the details). */
-function RowAction({ server, onOpen, onTest }: { server: McpServer; onOpen: () => void; onTest: () => void }) {
-  if (server.status === "missing_key" || server.status === "needs_login")
+function RowAction({
+  server,
+  onOpen,
+  onTest,
+  onSignIn,
+}: {
+  server: McpServer;
+  onOpen: () => void;
+  onTest: () => void;
+  onSignIn: () => void;
+}) {
+  if (server.status === "needs_login")
+    return (
+      <Button variant="you" size={32} onClick={onSignIn}>
+        {t("ui.mcp.sign.in")}
+      </Button>
+    );
+  if (server.status === "missing_key")
     return (
       <Button variant="you" size={32} onClick={onOpen}>
-        {t(server.status === "missing_key" ? "ui.mcp.fix" : "ui.mcp.sign.in")}
+        {t("ui.mcp.fix")}
       </Button>
     );
   if (server.status === "untested" || server.status === "error")
@@ -92,6 +110,9 @@ export function McpPage({ project }: { project: string | null }) {
   const [scope, setScope] = useState<McpScope | "all">("all");
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [signing, setSigning] = useState<string | null>(null);
+  const catalog = useMcpCatalog(pid, true);
+  const slugs = useMemo(() => new Map((catalog ?? []).map((c) => [c.id, c.icon])), [catalog]);
 
   const shown = useMemo(
     () =>
@@ -102,6 +123,7 @@ export function McpPage({ project }: { project: string | null }) {
   );
   const attention = list.servers.filter((s) => MCP_STATUS_TONE[s.status] === "you" || s.status === "error");
   const opened = list.servers.find((s) => s.name === open) ?? null;
+  const signingIn = list.servers.find((s) => s.name === signing) ?? null;
   const test = (name: string) => void studio.mcpAct(pid, name, "test");
   const testAll = () => {
     for (const s of list.servers) if (s.enabled) test(s.name);
@@ -231,6 +253,7 @@ export function McpPage({ project }: { project: string | null }) {
                 className="flex w-full items-center gap-3 rounded-[10px] border border-line bg-panel p-3 text-left"
                 onClick={() => setOpen(s.name)}
               >
+                <BrandIcon name={s.name} slug={slugs.get(s.name) ?? ""} size={32} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
@@ -275,12 +298,15 @@ export function McpPage({ project }: { project: string | null }) {
                     />
                     {g.servers.map((s) => (
                       <DataTableRow key={s.name} className={pid ? ROW : ROW_MACHINE} onClick={() => setOpen(s.name)}>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
-                            <TransportBadge transport={s.transport} />
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <BrandIcon name={s.name} slug={slugs.get(s.name) ?? ""} size={32} />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
+                              <TransportBadge transport={s.transport} />
+                            </div>
+                            <div className="truncate font-mono text-xs text-faint">{s.address}</div>
                           </div>
-                          <div className="truncate font-mono text-xs text-faint">{s.address}</div>
                         </div>
                         <StatusOf server={s} />
                         <ToolsCell server={s} />
@@ -304,7 +330,12 @@ export function McpPage({ project }: { project: string | null }) {
                           onClick={(e) => e.stopPropagation()}
                           onKeyDown={(e) => e.stopPropagation()}
                         >
-                          <RowAction server={s} onOpen={() => setOpen(s.name)} onTest={() => test(s.name)} />
+                          <RowAction
+                            server={s}
+                            onOpen={() => setOpen(s.name)}
+                            onTest={() => test(s.name)}
+                            onSignIn={() => setSigning(s.name)}
+                          />
                           <IconButton
                             icon="more"
                             label={t("ui.mcp.details")}
@@ -329,8 +360,25 @@ export function McpPage({ project }: { project: string | null }) {
           </>
         )}
       </div>
-      {adding && <AddMcpDialog pid={pid} onClose={() => setAdding(false)} onAdded={(name) => setOpen(name)} />}
-      {opened && <McpServerDialog pid={pid} server={opened} onClose={() => setOpen(null)} />}
+      {adding && (
+        <AddMcpDialog
+          pid={pid}
+          onClose={() => setAdding(false)}
+          onAdded={(name, next) => (next === "login" ? setSigning(name) : setOpen(name))}
+        />
+      )}
+      {opened && (
+        <McpServerDialog
+          pid={pid}
+          server={opened}
+          onClose={() => setOpen(null)}
+          onSignIn={() => {
+            setOpen(null);
+            setSigning(opened.name);
+          }}
+        />
+      )}
+      {signingIn && <McpSignInDialog pid={pid} server={signingIn} onClose={() => setSigning(null)} />}
     </div>
   );
 }
@@ -340,10 +388,12 @@ export function McpServerDialog({
   pid,
   server,
   onClose,
+  onSignIn,
 }: {
   pid: string | null;
   server: McpServer;
   onClose: () => void;
+  onSignIn?: () => void;
 }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
@@ -421,6 +471,13 @@ export function McpServerDialog({
           icon="alert"
           title={t(MCP_STATUS_LABEL[server.status])}
           sub={why}
+          actions={
+            server.status === "needs_login" && onSignIn ? (
+              <Button variant="you" size={32} onClick={onSignIn}>
+                {t("ui.mcp.sign.in")}
+              </Button>
+            ) : undefined
+          }
         />
       )}
       {server.keys.length > 0 && (
@@ -474,293 +531,6 @@ export function McpServerDialog({
         </DataTable>
       ) : (
         <EmptyState compact icon="plug" title={t("ui.mcp.no.tools")} text={t("ui.mcp.no.tools.text")} />
-      )}
-    </Dialog>
-  );
-}
-
-// ------------------------------------------------------------------------------------------- add
-type Mode = "catalog" | "manual" | "json";
-type KeyRow = { name: string; var: string };
-
-/** Reads what a README gives: {"mcpServers": {"name": {...}}} or one server object. */
-export function parseMcpJson(text: string): Partial<McpAddInput> | null {
-  try {
-    const data = JSON.parse(text) as Record<string, unknown>;
-    const servers = (data.mcpServers ?? data.servers) as Record<string, Record<string, unknown>> | undefined;
-    const [name, entry] = servers ? (Object.entries(servers)[0] ?? ["", {}]) : ["", data];
-    const e = entry as Record<string, unknown>;
-    const env = { ...((e.env as Record<string, string>) ?? {}), ...((e.headers as Record<string, string>) ?? {}) };
-    const url = typeof e.url === "string" ? e.url : "";
-    return {
-      name: name || "",
-      transport: url ? (e.type === "sse" ? "sse" : "http") : "stdio",
-      command: typeof e.command === "string" ? e.command : "",
-      args: Array.isArray(e.args) ? e.args.map(String) : [],
-      url,
-      keys: Object.keys(env).map((k) => ({ name: k, var: "" })),
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function AddMcpDialog({
-  pid,
-  onClose,
-  onAdded,
-}: {
-  pid: string | null;
-  onClose: () => void;
-  onAdded: (name: string) => void;
-}) {
-  const studio = useStudio();
-  const busy = useStudioState((s) => s.busy);
-  const catalog = useMcpCatalog(pid, true);
-  const [mode, setMode] = useState<Mode>("catalog");
-  const [name, setName] = useState("");
-  const [scope, setScope] = useState<McpAddInput["scope"]>(pid ? "project" : "user");
-  const [transport, setTransport] = useState<McpTransport>("stdio");
-  const [command, setCommand] = useState("");
-  const [url, setUrl] = useState("");
-  const [keys, setKeys] = useState<KeyRow[]>([]);
-  const [json, setJson] = useState("");
-  const [jsonError, setJsonError] = useState(false);
-
-  const add = async (input: McpAddInput) => {
-    const added = await studio.mcpAdd(pid, input);
-    if (added) {
-      onClose();
-      onAdded(added);
-    }
-  };
-  const fromCatalog = (item: McpCatalogItem) =>
-    void add({
-      name: item.id,
-      scope,
-      catalog: item.id,
-      transport: item.transport,
-      command: "",
-      args: [],
-      url: "",
-      keys: [],
-      test: true,
-    });
-  const remote = transport !== "stdio";
-  const validName = MCP_NAME.test(name.trim());
-  const ready = validName && (remote ? /^https?:\/\//.test(url.trim()) : !!command.trim());
-  const submit = () =>
-    void add({
-      name: name.trim(),
-      scope,
-      transport,
-      command: remote ? "" : command.trim(),
-      args: [],
-      url: remote ? url.trim() : "",
-      keys: keys.filter((k) => k.name.trim() && k.var.trim()),
-      test: true,
-    });
-  const useJson = () => {
-    const parsed = parseMcpJson(json);
-    if (!parsed) {
-      setJsonError(true);
-      return;
-    }
-    setJsonError(false);
-    setName(parsed.name ?? "");
-    setTransport(parsed.transport ?? "stdio");
-    setCommand([parsed.command ?? "", ...(parsed.args ?? [])].join(" ").trim());
-    setUrl(parsed.url ?? "");
-    setKeys((parsed.keys ?? []).map((k) => ({ name: k.name, var: suggestVar(parsed.name ?? "", k.name) })));
-    setMode("manual");
-  };
-
-  return (
-    <Dialog
-      title={t("ui.mcp.add")}
-      subtitle={t("ui.mcp.add.sub")}
-      icon={<DsIcon name="plug" size={20} />}
-      size={640}
-      drawer
-      scrollFade
-      onClose={onClose}
-      footer={
-        <>
-          <span className="flex-1 text-[12.5px] text-muted">{t("ui.mcp.add.foot")}</span>
-          <Button variant="ghost" size={36} onClick={onClose}>
-            {t("ui.cancel")}
-          </Button>
-          {mode === "manual" && (
-            <Button variant="primary" size={36} icon="plus" disabled={!ready || busy === "mcp:add"} onClick={submit}>
-              {t("ui.mcp.add.and.test")}
-            </Button>
-          )}
-          {mode === "json" && (
-            <Button variant="primary" size={36} disabled={!json.trim()} onClick={useJson}>
-              {t("ui.mcp.json.use")}
-            </Button>
-          )}
-        </>
-      }
-    >
-      <SegGroup<Mode>
-        fill
-        label={t("ui.mcp.how.to.add")}
-        value={mode}
-        onChange={setMode}
-        items={[
-          { k: "catalog", label: t("ui.mcp.mode.catalog") },
-          { k: "manual", label: t("ui.mcp.mode.manual") },
-          { k: "json", label: t("ui.mcp.mode.json") },
-        ]}
-      />
-      {pid ? (
-        <DialogField label={t("ui.mcp.where")} hint={t(`ui.mcp.where.${scope}.hint`)}>
-          <SegGroup<McpAddInput["scope"]>
-            fill
-            label={t("ui.mcp.where")}
-            value={scope}
-            onChange={setScope}
-            items={[
-              { k: "project", label: t("ui.mcp.scope.project"), icon: <DsIcon name="folder" size={16} /> },
-              { k: "local", label: t("ui.mcp.scope.local"), icon: <DsIcon name="lock" size={16} /> },
-              { k: "user", label: t("ui.mcp.scope.user"), icon: <DsIcon name="user" size={16} /> },
-            ]}
-          />
-        </DialogField>
-      ) : null}
-      {mode === "catalog" &&
-        (catalog === undefined ? (
-          <span className="text-[12.5px] text-faint">{t("ui.loading")}</span>
-        ) : (
-          <DataTable>
-            {catalog.map((item) => (
-              <DataTableRow key={item.id} className="grid-cols-[minmax(0,1fr)_140px_auto]">
-                <div className="min-w-0">
-                  <b className="text-[13.5px] text-text">{item.name}</b>
-                  <div className="truncate text-[12.5px] text-muted">{t(`ui.mcp.catalog.${item.id}`)}</div>
-                  {item.vars.length > 0 && (
-                    <div className="truncate font-mono text-xs text-faint">
-                      {item.vars.map((v) => `$${v}`).join(" ")}
-                    </div>
-                  )}
-                </div>
-                <span className="font-mono text-xs text-faint">
-                  {item.transport === "stdio" ? t("ui.mcp.transport.stdio") : t("ui.mcp.transport.http")} ·{" "}
-                  {t(`ui.mcp.auth.${item.auth}`)}
-                </span>
-                <span className="flex justify-end">
-                  {item.added ? (
-                    <StatusChip tone={MCP_STATUS_TONE[(item.status || "untested") as McpServer["status"]] ?? "neutral"}>
-                      {t("ui.mcp.added.chip")}
-                    </StatusChip>
-                  ) : (
-                    <Button
-                      variant="neutral"
-                      size={32}
-                      icon="plus"
-                      disabled={busy === "mcp:add"}
-                      onClick={() => fromCatalog(item)}
-                    >
-                      {t("ui.mcp.add.one")}
-                    </Button>
-                  )}
-                </span>
-              </DataTableRow>
-            ))}
-          </DataTable>
-        ))}
-      {mode === "manual" && (
-        <>
-          <DialogField
-            label={t("ui.mcp.name")}
-            hint={name && !validName ? t("ui.mcp.name.rule") : t("ui.mcp.name.hint")}
-          >
-            <input className={inputClassName("font-mono")} value={name} onChange={(e) => setName(e.target.value)} />
-          </DialogField>
-          <DialogField label={t("ui.mcp.connects")}>
-            <SegGroup<McpTransport>
-              fill
-              label={t("ui.mcp.connects")}
-              value={remote ? "http" : "stdio"}
-              onChange={setTransport}
-              items={[
-                { k: "stdio", label: t("ui.mcp.local.program"), icon: <DsIcon name="term" size={16} /> },
-                { k: "http", label: t("ui.mcp.remote.server"), icon: <DsIcon name="globe" size={16} /> },
-              ]}
-            />
-          </DialogField>
-          {remote ? (
-            <DialogField label={t("ui.mcp.url")} hint={t("ui.mcp.url.hint")}>
-              <input className={inputClassName("font-mono")} value={url} onChange={(e) => setUrl(e.target.value)} />
-            </DialogField>
-          ) : (
-            <DialogField label={t("ui.mcp.command")} hint={t("ui.mcp.command.hint")}>
-              <input
-                className={inputClassName("font-mono")}
-                value={command}
-                onChange={(e) => setCommand(e.target.value)}
-              />
-            </DialogField>
-          )}
-          <DialogField label={t("ui.mcp.keys")} hint={t("ui.mcp.keys.add.hint")}>
-            <div className="flex flex-col gap-2">
-              {keys.map((k, i) => (
-                <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
-                  <input
-                    className={inputClassName("font-mono")}
-                    aria-label={t("ui.mcp.key.reads")}
-                    value={k.name}
-                    onChange={(e) =>
-                      setKeys(
-                        keys.map((row, j) =>
-                          j === i ? { name: e.target.value, var: row.var || suggestVar(name, e.target.value) } : row,
-                        ),
-                      )
-                    }
-                  />
-                  <input
-                    className={inputClassName("font-mono")}
-                    aria-label={t("ui.mcp.key.from")}
-                    value={k.var}
-                    onChange={(e) => setKeys(keys.map((row, j) => (j === i ? { ...row, var: e.target.value } : row)))}
-                  />
-                  <IconButton
-                    icon="x"
-                    label={t("ui.remove.2")}
-                    size={32}
-                    onClick={() => setKeys(keys.filter((_, j) => j !== i))}
-                  />
-                </div>
-              ))}
-              <Button
-                variant="neutral"
-                size={32}
-                icon="plus"
-                className="self-start"
-                onClick={() =>
-                  setKeys([
-                    ...keys,
-                    { name: remote ? "Authorization" : "", var: remote ? suggestVar(name, "Authorization") : "" },
-                  ])
-                }
-              >
-                {t("ui.mcp.key.add")}
-              </Button>
-            </div>
-          </DialogField>
-          <Banner tone="ok" icon="eye" title={t("ui.mcp.read.only")} sub={t("ui.mcp.read.only.sub")} />
-        </>
-      )}
-      {mode === "json" && (
-        <DialogField label={t("ui.mcp.json")} hint={jsonError ? t("ui.mcp.json.invalid") : t("ui.mcp.json.hint")}>
-          <textarea
-            className={inputClassName("font-mono", { textarea: true })}
-            rows={8}
-            value={json}
-            onChange={(e) => setJson(e.target.value)}
-          />
-        </DialogField>
       )}
     </Dialog>
   );

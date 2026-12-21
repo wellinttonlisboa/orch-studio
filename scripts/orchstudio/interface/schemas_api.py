@@ -355,6 +355,7 @@ class McpServerOut(BaseModel):
     checkedAt: str = ""
     keys: list[McpKeyOut]
     tools: list[McpToolOut]
+    login: bool = Field(default=False, description="Whether the server can take a sign-in (remote servers)")
 
 
 class McpCountsOut(BaseModel):
@@ -365,21 +366,45 @@ class McpCountsOut(BaseModel):
     off: int
 
 
+class McpLoginOut(BaseModel):
+    name: str
+    mode: Literal["browser", "link"]
+    state: Literal["idle", "starting", "waiting", "checking", "done", "failed", "cancelled"]
+    link: str = Field(default="", description="Sign-in address Claude Code printed (open it on another computer)")
+    error: str = ""
+
+
 class McpListOut(BaseModel):
     servers: list[McpServerOut]
     counts: McpCountsOut
     added: str | None = None
+    next: Literal["login", "ready"] | None = Field(default=None, description="After adding: sign in, or ready")
+    login: McpLoginOut | None = None
+
+
+class McpInputOut(BaseModel):
+    id: str
+    prompt: str
+    type: Literal["secret", "string"]
+    required: bool
 
 
 class McpCatalogItemOut(BaseModel):
     id: str
     name: str
     description: str
-    category: Literal["code", "tasks", "docs", "data", "monitoring"]
+    category: Literal["code", "tasks", "docs", "data", "design", "monitoring", "browser", "other"]
+    publisher: str = ""
+    website: str = ""
+    icon: str = Field(default="", description="Simple Icons slug of the service (catalog entries)")
+    iconData: str = Field(default="", description="data: URI of the icon the MCP registry gives, cached by orch serve")
+    official: bool = False
+    source: Literal["catalog", "registry"] = "catalog"
+    version: str = ""
     transport: Literal["stdio", "http", "sse"]
-    auth: Literal["oauth", "token", "url"]
-    sensitive: bool
     address: str
+    oauth: bool = Field(description="Whether the server asks for a sign-in in the browser")
+    inputs: list[McpInputOut] = Field(description="Values asked when adding; secrets go to the system keychain")
     vars: list[str]
     added: bool
     status: str = ""
@@ -387,6 +412,7 @@ class McpCatalogItemOut(BaseModel):
 
 class McpCatalogOut(BaseModel):
     items: list[McpCatalogItemOut]
+    next: str = Field(default="", description="Cursor of the next page (registry search)")
 
 
 class McpKeyIn(BaseModel):
@@ -398,6 +424,11 @@ class McpAddBody(BaseModel):
     name: str = ""
     scope: Literal["project", "local", "user"] = "project"
     catalog: str = Field(default="", description="Catalog id; when set, the catalog entry fills the connection")
+    registry: str = Field(default="", description="Name in the MCP registry, e.g. io.github.owner/server")
+    values: dict[str, str] = Field(
+        default_factory=dict,
+        description="Values the entry asks for, by input id; secrets go to the system keychain, never to a file",
+    )
     transport: Literal["stdio", "http", "sse"] = "stdio"
     command: str = ""
     args: list[str] = Field(default_factory=list)
@@ -415,3 +446,13 @@ class McpEnableBody(BaseModel):
 class McpToolBody(BaseModel):
     tool: str
     allowed: bool
+
+
+class McpLoginBody(BaseModel):
+    mode: Literal["browser", "link"] = Field(
+        default="browser", description="browser: Claude Code opens the browser here; link: a link for another computer"
+    )
+
+
+class McpPasteBody(BaseModel):
+    url: str = Field(description="The whole address the other computer's browser ended on")

@@ -1,0 +1,18 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "gitlab"
+name = "GitLab"
+description = "Merge requests, pipelines, issues and work items of GitLab.com."
+category = "code"
+publisher = "GitLab"
+website = "https://gitlab.com"
+icon = "gitlab"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[server]
+transport = "http"
+url = "https://gitlab.com/api/v4/mcp"
+
+[auth]
+method = "oauth"

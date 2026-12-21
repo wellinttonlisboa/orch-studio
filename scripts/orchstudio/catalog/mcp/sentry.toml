@@ -1,0 +1,18 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "sentry"
+name = "Sentry"
+description = "Production errors and performance, with stack traces."
+category = "monitoring"
+publisher = "Sentry"
+website = "https://sentry.io"
+icon = "sentry"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[server]
+transport = "http"
+url = "https://mcp.sentry.dev/mcp"
+
+[auth]
+method = "oauth"

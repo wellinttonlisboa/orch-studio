@@ -1,64 +1,67 @@
-"""The MCP part of the Orch Studio API: what the screen sends, turned into registry calls."""
+"""The MCP part of the Orch Studio API: what the screen sends, turned into registry calls.
+
+Adding follows what the entry declares: nothing to ask, values to ask (secrets go to the system keychain, plain values
+into the config) or a sign-in through Claude Code."""
 
 from __future__ import annotations
 
 from ..application.errors import FlowError, NotFound
-from ..domain.mcp import CATALOG, ENV_NAME, TRANSPORTS, CatalogEntry, McpServer, catalog_entry
+from ..domain.mcp import ENV_NAME, TRANSPORTS, CatalogEntry, McpServer
+from ..infrastructure.mcp_catalog import catalog_entry, load_catalog
+from ..infrastructure.mcp_login import JOBS
+
+
+def _name(e: CatalogEntry) -> str:
+    return e.id.split("/")[-1].split(":")[-1].lower().replace(" ", "-")[:64]
 
 
 def _catalog_match(registry, entry: CatalogEntry) -> tuple[str, str]:
     """Server name and status when this catalog entry is already installed (by id or address)."""
-    address = entry.url or " ".join([entry.command, *entry.args]).strip()
+    address = entry.address
     for server in registry.servers():
-        if server.name == entry.id or server.address == address:
+        if server.name == entry.id or server.name == _name(entry) or server.address == address:
             return server.name, registry.status(server)
     return "", ""
 
 
+def _entry_view(registry, e: CatalogEntry, icon_data: str = "") -> dict:
+    refs = e.server("x", "user").env_refs()
+    name, status = _catalog_match(registry, e)
+    return {
+        "id": e.id,
+        "name": e.name,
+        "description": e.description,
+        "category": e.category,
+        "publisher": e.publisher,
+        "website": e.website,
+        "icon": e.icon if e.source == "catalog" else "",
+        "iconData": icon_data,
+        "official": e.official,
+        "source": e.source,
+        "version": e.version,
+        "transport": e.transport,
+        "address": e.address,
+        "oauth": e.oauth,
+        "inputs": [{"id": i.id, "prompt": i.prompt, "type": i.type, "required": i.required} for i in e.inputs],
+        "vars": sorted({v for _, v in refs}),
+        "added": bool(name),
+        "status": status,
+    }
+
+
 def mcp_catalog_view(registry) -> dict:
-    items = []
-    for e in CATALOG:
-        name, status = _catalog_match(registry, e)
-        items.append(
-            {
-                "id": e.id,
-                "name": e.name,
-                "description": e.description,
-                "category": e.category,
-                "transport": e.transport,
-                "auth": e.auth,
-                "sensitive": e.sensitive,
-                "address": e.url or " ".join([e.command, *e.args]),
-                "vars": sorted(
-                    {
-                        v
-                        for _, v in McpServer(
-                            "x",
-                            "project",
-                            e.transport,
-                            e.command,
-                            list(e.args),
-                            e.url,
-                            dict(e.env),
-                            dict(e.headers),
-                        ).env_refs()
-                    }
-                ),
-                "added": bool(name),
-                "status": status,
-            }
-        )
-    return {"items": items}
+    return {"items": [_entry_view(registry, e) for e in load_catalog()]}
 
 
-def _server_from_body(body: dict) -> McpServer:
+def mcp_registry_view(registry, client, query: str, cursor: str = "") -> dict:
+    if not query.strip():
+        return {"items": [], "next": ""}
+    found = client.search(query, cursor)
+    return {"items": [_entry_view(registry, e, icon) for e, icon in found["items"]], "next": found["next"]}
+
+
+def _manual_server(body: dict) -> McpServer:
     scope = str(body.get("scope") or "project")
-    entry = catalog_entry(str(body.get("catalog") or ""))
-    if entry is not None:
-        return McpServer(
-            str(body.get("name") or entry.id).strip(), scope, entry.transport, entry.command, list(entry.args),
-            entry.url, dict(entry.env), dict(entry.headers),
-        )  # fmt: skip
     transport = str(body.get("transport") or "stdio")
     if transport not in TRANSPORTS:
         raise FlowError(f"transport must be one of: {', '.join(TRANSPORTS)}")
@@ -82,15 +85,79 @@ def _server_from_body(body: dict) -> McpServer:
     )  # fmt: skip
 
 
-def mcp_action(registry, rest: list[str], body: dict) -> dict:
+def _entry_from_body(body: dict, client) -> CatalogEntry | None:
+    if body.get("catalog"):
+        entry = catalog_entry(str(body["catalog"]))
+        if entry is None:
+            raise FlowError(f"{body['catalog']} is not in the catalog")
+        return entry
+    if body.get("registry"):
+        if client is None:
+            raise FlowError("the MCP registry is not available here")
+        return client.entry(str(body["registry"]))
+    return None
+
+
+def _apply_values(entry: CatalogEntry, values: dict, secrets, envs: tuple) -> dict[str, str]:
+    """Secrets go to the keychain (and the running environment); plain values come back to fill {{id}}."""
+    plain: dict[str, str] = {}
+    for item in entry.inputs:
+        value = str(values.get(item.id) or "").strip()
+        if not value:
+            if item.required:
+                raise FlowError(f"{item.prompt}: required")
+            continue
+        if item.type == "secret":
+            if secrets is None:
+                raise FlowError("no place to keep secrets here")
+            secrets.set(item.env, value)
+            secrets.export(item.env, value, *envs)
+        else:
+            plain[item.id] = value
+    return plain
+
+
+def mcp_add(registry, body: dict, *, secrets=None, client=None, envs: tuple = ()) -> dict:
+    entry = _entry_from_body(body, client)
+    scope = str(body.get("scope") or "project")
+    if entry is None:
+        server = _manual_server(body)
+        needs_login = False
+    else:
+        plain = _apply_values(entry, dict(body.get("values") or {}), secrets, envs)
+        server = entry.server(str(body.get("name") or _name(entry)).strip(), scope, plain)
+        needs_login = entry.oauth
+    added = registry.add(server)
+    result = registry.test(added.name) if body.get("test", True) else {}
+    status = str(result.get("status") or "")
+    step = "login" if status == "needs_login" or (needs_login and status != "ok") else "ready"
+    return {**registry.snapshot(), "added": added.name, "next": step}
+
+
+def mcp_login_view(key: str, name: str) -> dict:
+    job = JOBS.get(key, name)
+    return {"login": job.view() if job else {"name": name, "mode": "browser", "state": "idle", "link": "", "error": ""}}
+
+
+def mcp_action(registry, rest: list[str], body: dict, *, secrets=None, client=None, envs: tuple = (),
+               key: str = "") -> dict:  # fmt: skip
     if not rest:
-        server = registry.add(_server_from_body(body))
-        if body.get("test"):
-            registry.test(server.name)
-        return {**registry.snapshot(), "added": server.name}
-    if len(rest) != 2:
+        return mcp_add(registry, body, secrets=secrets, client=client, envs=envs)
+    name, action, *sub = rest
+    if action == "login":
+        registry.server(name)  # 404s an unknown server before anything runs
+        if not sub:
+            JOBS.start(key, name, registry.root, registry.env(), str(body.get("mode") or "browser"),
+                       on_done=lambda: registry.test(name))  # fmt: skip
+        elif sub == ["paste"]:
+            JOBS.paste(key, name, str(body.get("url") or ""))
+        elif sub == ["cancel"]:
+            JOBS.cancel(key, name)
+        else:
+            raise NotFound("no MCP login route")
+        return {**registry.snapshot(), **mcp_login_view(key, name)}
+    if sub:
         raise NotFound("no MCP route")
-    name, action = rest
     if action == "test":
         registry.test(name)
     elif action == "enable":

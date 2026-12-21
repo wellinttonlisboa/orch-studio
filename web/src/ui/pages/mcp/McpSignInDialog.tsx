@@ -1,0 +1,242 @@
+// Signing in to an MCP server, through Claude Code: Orch Studio runs `claude mcp login`, the browser opens on the
+// service's page, and when the developer allows access the browser comes back to Claude Code by itself. Signing in on
+// another computer gives a link to open there and asks for the address that browser ended on.
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { McpLogin, McpServer } from "../../../domain/mcp.ts";
+import { Banner } from "../../../shared/ui/ds/banner.tsx";
+import { Button } from "../../../shared/ui/ds/button.tsx";
+import { Dialog, DialogField } from "../../../shared/ui/ds/dialog.tsx";
+import { IconButton } from "../../../shared/ui/ds/icon-button.tsx";
+import { inputClassName } from "../../../shared/ui/ds/input.tsx";
+import { BrandIcon, DsIcon } from "../../../shared/ui/icons/index.ts";
+import { useStudio } from "../../context.tsx";
+import { t } from "../../i18n/index.ts";
+
+type Step = "done" | "now" | "todo";
+const POLL_MS = 1500;
+
+function StepLine({ state, title, sub, extra }: { state: Step; title: string; sub?: string; extra?: ReactNode }) {
+  return (
+    <div className="flex items-start gap-2.5" data-step={state}>
+      <span className="grid w-5 flex-none place-items-center pt-0.5">
+        {state === "done" ? (
+          <DsIcon name="check" size={16} className="text-ok-ink" />
+        ) : state === "now" ? (
+          <DsIcon name="spinner" size={16} className="animate-spin text-[#a5b4fc] motion-reduce:animate-none" />
+        ) : (
+          <span className="size-2 rounded-full bg-line-2" />
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className={state === "now" ? "text-[13.5px] font-semibold text-text" : "text-[13.5px] text-muted"}>
+          {title}
+        </div>
+        {sub && <div className="text-xs text-faint">{sub}</div>}
+      </div>
+      {extra}
+    </div>
+  );
+}
+
+export function McpSignInDialog({
+  pid,
+  server,
+  onClose,
+}: {
+  pid: string | null;
+  server: McpServer;
+  onClose: () => void;
+}) {
+  const studio = useStudio();
+  const [login, setLogin] = useState<McpLogin | null>(null);
+  const [other, setOther] = useState(false);
+  const [address, setAddress] = useState("");
+  const started = useRef(false);
+
+  const start = (mode: "browser" | "link") =>
+    void studio.mcpLogin(pid, server.name, "", { mode }).then((l) => l && setLogin(l));
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    start("browser");
+  }, []);
+
+  const live = !!login && ["starting", "waiting", "checking"].includes(login.state);
+  useEffect(() => {
+    if (!live) return;
+    const timer = window.setInterval(
+      () => void studio.mcpLogin(pid, server.name, "state").then((l) => l && setLogin(l)),
+      POLL_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, [live, pid, server.name, studio]);
+
+  const state = login?.state ?? "starting";
+  const done = state === "done";
+  const steps: [Step, Step, Step] = done
+    ? ["done", "done", "done"]
+    : state === "checking"
+      ? ["done", "done", "now"]
+      : state === "waiting"
+        ? ["done", "now", "todo"]
+        : ["now", "todo", "todo"];
+  const cancel = () => {
+    if (live) void studio.mcpLogin(pid, server.name, "cancel");
+    onClose();
+  };
+  const link = login?.link ?? "";
+
+  return (
+    <Dialog
+      title={t("ui.mcp.signin.title", { name: server.name })}
+      subtitle={server.address}
+      icon={<BrandIcon name={server.name} size={32} />}
+      size={480}
+      onClose={cancel}
+      footer={
+        <>
+          <IconButton
+            icon="copy"
+            size={32}
+            label={t("ui.mcp.signin.copy")}
+            disabled={!link}
+            onClick={() => void navigator.clipboard?.writeText(link)}
+          />
+          <span className="flex-1" />
+          {done ? (
+            <Button variant="primary" size={36} onClick={onClose}>
+              {t("ui.mcp.signin.ready")}
+            </Button>
+          ) : (
+            <Button variant="ghost" size={36} onClick={cancel}>
+              {t("ui.cancel")}
+            </Button>
+          )}
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3.5" data-testid="mcp-signin">
+        <StepLine
+          state={steps[0]}
+          title={t("ui.mcp.signin.opened")}
+          extra={
+            steps[0] === "done" && !done ? (
+              link ? (
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[12.5px] text-muted no-underline hover:text-text"
+                >
+                  {t("ui.mcp.signin.open.again")}
+                  <DsIcon name="ext" size={16} />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[12.5px] text-muted hover:text-text"
+                  onClick={() => start("browser")}
+                >
+                  {t("ui.mcp.signin.open.again")}
+                  <DsIcon name="ext" size={16} />
+                </button>
+              )
+            ) : null
+          }
+        />
+        <StepLine state={steps[1]} title={t("ui.mcp.signin.allow")} sub={t("ui.mcp.signin.allow.sub")} />
+        <StepLine state={steps[2]} title={t("ui.mcp.signin.back")} sub={t("ui.mcp.signin.back.sub")} />
+      </div>
+      {done && (
+        <Banner
+          tone="ok"
+          icon="check"
+          title={t("ui.mcp.signin.done")}
+          sub={
+            server.tools.length
+              ? t("ui.mcp.signin.done.tools", { n: server.tools.length })
+              : t("ui.mcp.signin.done.sub")
+          }
+        />
+      )}
+      {(state === "failed" || state === "cancelled") && (
+        <Banner
+          tone="bad"
+          icon="alert"
+          title={t(state === "failed" ? "ui.mcp.signin.failed" : "ui.mcp.signin.cancelled")}
+          sub={login?.error || t("ui.mcp.signin.failed.sub")}
+          actions={
+            <Button variant="neutral" size={32} icon="refresh" onClick={() => start(login?.mode ?? "browser")}>
+              {t("ui.mcp.signin.retry")}
+            </Button>
+          }
+        />
+      )}
+      {!done && (
+        <div className="flex flex-col gap-2 border-t border-line pt-3">
+          <button
+            type="button"
+            aria-expanded={other}
+            className="inline-flex items-center gap-1.5 self-start border-0 bg-transparent p-0 text-[13px] font-semibold text-text"
+            onClick={() => setOther(!other)}
+          >
+            <DsIcon name={other ? "chevdown" : "chev"} size={16} />
+            {t("ui.mcp.signin.other")}
+          </button>
+          {other && (
+            <>
+              <p className="m-0 text-[12.5px] text-muted">{t("ui.mcp.signin.other.sub")}</p>
+              {login?.mode === "link" && link ? (
+                <>
+                  <DialogField label={t("ui.mcp.signin.link")}>
+                    <div className="flex items-center gap-2">
+                      <input
+                        readOnly
+                        className={inputClassName("font-mono text-xs")}
+                        value={link}
+                        aria-label={t("ui.mcp.signin.link")}
+                      />
+                      <IconButton
+                        icon="copy"
+                        size={32}
+                        label={t("ui.mcp.signin.copy")}
+                        onClick={() => void navigator.clipboard?.writeText(link)}
+                      />
+                    </div>
+                  </DialogField>
+                  <DialogField label={t("ui.mcp.signin.paste")} hint={t("ui.mcp.signin.paste.hint")}>
+                    <div className="flex items-center gap-2">
+                      <input
+                        className={inputClassName("font-mono text-xs")}
+                        aria-label={t("ui.mcp.signin.paste")}
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                      />
+                      <Button
+                        variant="primary"
+                        size={36}
+                        disabled={!/^https?:\/\//.test(address.trim())}
+                        onClick={() =>
+                          void studio
+                            .mcpLogin(pid, server.name, "paste", { url: address.trim() })
+                            .then((l) => l && setLogin(l))
+                        }
+                      >
+                        {t("ui.mcp.signin.finish")}
+                      </Button>
+                    </div>
+                  </DialogField>
+                </>
+              ) : (
+                <Button variant="neutral" size={32} className="self-start" onClick={() => start("link")}>
+                  {t("ui.mcp.signin.get.link")}
+                </Button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </Dialog>
+  );
+}

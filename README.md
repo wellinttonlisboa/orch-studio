@@ -572,13 +572,17 @@ orch mcp disable github                     # tira o servidor dos agentes deste 
 
 - **Onde fica:** `.mcp.json` do projeto (vai para o git e vale para o time), ou o `~/.claude.json` do desenvolvedor
   (só neste projeto ou em todos). Servidores de plugins aparecem só para leitura.
-- **Segredos:** só como referência a variável de ambiente (`${ORCH_MCP_GITHUB_TOKEN}`); um valor que parece token,
-  senha ou URL com senha é recusado. O doctor confere se a variável existe, sem ler o valor.
+- **Adicionar:** a tela segue o que o servidor pede. Sem nada, é um clique; com um valor (token, URL do banco), um
+  formulário curto; com login, o Orch Studio roda `claude mcp login` e você termina no navegador. O catálogo fica em
+  `scripts/orchstudio/catalog/mcp/` (um arquivo por servidor) e a aba Registro MCP busca no registro oficial.
+- **Segredos:** digitados uma vez e guardados no cofre do sistema (Keychain, Credential Manager ou Secret Service); a
+  configuração do servidor só tem a referência (`${ORCH_MCP_GITHUB_TOKEN}`). Um valor que parece token, senha ou URL com
+  senha escrito no arquivo é recusado. Sem cofre, defina a variável de ambiente.
 - **O que os agentes podem chamar:** ferramentas de leitura ficam liberadas; as que escrevem só depois que você libera.
   A escolha fica em `.orch/mcp.json` (versionado). Cada execução sem ninguém olhando recebe as ferramentas liberadas em
   `--allowedTools` e as bloqueadas em `--disallowedTools`; um servidor desligado, com erro ou sem login fica de fora.
-- **Login (OAuth):** um servidor que pede login aparece como "Precisa de login"; entre uma vez com `/mcp` no Claude Code
-  e teste de novo.
+- **Login (OAuth):** um servidor que pede login aparece como "Precisa de login" com o botão Entrar. O login fica com o
+  Claude Code (precisa da versão 2.1.186 ou mais nova); dá para entrar por outro computador com um link.
 - Agentes listam e testam servidores, mas nunca adicionam, removem ou liberam ferramentas.
 
 ## Ferramenta de gestão

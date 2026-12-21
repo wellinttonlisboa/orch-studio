@@ -1224,6 +1224,484 @@
         }
       }
     },
+    "/api/mcp/registry": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Search the official MCP registry (machine)",
+        "operationId": "mcp_registry_machine_api_mcp_registry_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpCatalogOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/{name}/login": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "State of a sign-in (machine)",
+        "operationId": "mcp_login_state_machine_api_mcp__name__login_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Sign in through Claude Code (machine)",
+        "operationId": "mcp_login_machine_api_mcp__name__login_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpLoginBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/{name}/login/paste": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Finish a sign-in made on another computer (machine)",
+        "operationId": "mcp_login_paste_machine_api_mcp__name__login_paste_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpPasteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/{name}/login/cancel": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Cancel a sign-in (machine)",
+        "operationId": "mcp_login_cancel_machine_api_mcp__name__login_cancel_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/registry": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Search the official MCP registry (project)",
+        "operationId": "mcp_registry_project_api_projects__pid__mcp_registry_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpCatalogOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/login": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "State of a sign-in (project)",
+        "operationId": "mcp_login_state_project_api_projects__pid__mcp__name__login_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Sign in through Claude Code (project)",
+        "operationId": "mcp_login_project_api_projects__pid__mcp__name__login_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpLoginBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/login/paste": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Finish a sign-in made on another computer (project)",
+        "operationId": "mcp_login_paste_project_api_projects__pid__mcp__name__login_paste_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpPasteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/login/cancel": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Cancel a sign-in (project)",
+        "operationId": "mcp_login_cancel_project_api_projects__pid__mcp__name__login_cancel_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{pid}/cards/{card}/live": {
       "get": {
         "tags": [
@@ -2525,6 +3003,20 @@
             "description": "Catalog id; when set, the catalog entry fills the connection",
             "default": ""
           },
+          "registry": {
+            "type": "string",
+            "title": "Registry",
+            "description": "Name in the MCP registry, e.g. io.github.owner/server",
+            "default": ""
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Values",
+            "description": "Values the entry asks for, by input id; secrets go to the system keychain, never to a file"
+          },
           "transport": {
             "type": "string",
             "enum": [
@@ -2606,9 +3098,53 @@
               "tasks",
               "docs",
               "data",
-              "monitoring"
+              "design",
+              "monitoring",
+              "browser",
+              "other"
             ],
             "title": "Category"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher",
+            "default": ""
+          },
+          "website": {
+            "type": "string",
+            "title": "Website",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Simple Icons slug of the service (catalog entries)",
+            "default": ""
+          },
+          "iconData": {
+            "type": "string",
+            "title": "Icondata",
+            "description": "data: URI of the icon the MCP registry gives, cached by orch serve",
+            "default": ""
+          },
+          "official": {
+            "type": "boolean",
+            "title": "Official",
+            "default": false
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "catalog",
+              "registry"
+            ],
+            "title": "Source",
+            "default": "catalog"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": ""
           },
           "transport": {
             "type": "string",
@@ -2619,22 +3155,22 @@
             ],
             "title": "Transport"
           },
-          "auth": {
-            "type": "string",
-            "enum": [
-              "oauth",
-              "token",
-              "url"
-            ],
-            "title": "Auth"
-          },
-          "sensitive": {
-            "type": "boolean",
-            "title": "Sensitive"
-          },
           "address": {
             "type": "string",
             "title": "Address"
+          },
+          "oauth": {
+            "type": "boolean",
+            "title": "Oauth",
+            "description": "Whether the server asks for a sign-in in the browser"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/McpInputOut"
+            },
+            "type": "array",
+            "title": "Inputs",
+            "description": "Values asked when adding; secrets go to the system keychain"
           },
           "vars": {
             "items": {
@@ -2660,9 +3196,9 @@
           "description",
           "category",
           "transport",
-          "auth",
-          "sensitive",
           "address",
+          "oauth",
+          "inputs",
           "vars",
           "added"
         ],
@@ -2676,6 +3212,12 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "next": {
+            "type": "string",
+            "title": "Next",
+            "description": "Cursor of the next page (registry search)",
+            "default": ""
           }
         },
         "type": "object",
@@ -2729,6 +3271,38 @@
           "enabled"
         ],
         "title": "McpEnableBody"
+      },
+      "McpInputOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "secret",
+              "string"
+            ],
+            "title": "Type"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "prompt",
+          "type",
+          "required"
+        ],
+        "title": "McpInputOut"
       },
       "McpKeyIn": {
         "properties": {
@@ -2798,6 +3372,32 @@
               }
             ],
             "title": "Added"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "login",
+                  "ready"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next",
+            "description": "After adding: sign in, or ready"
+          },
+          "login": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/McpLoginOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2806,6 +3406,83 @@
           "counts"
         ],
         "title": "McpListOut"
+      },
+      "McpLoginBody": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "link"
+            ],
+            "title": "Mode",
+            "description": "browser: Claude Code opens the browser here; link: a link for another computer",
+            "default": "browser"
+          }
+        },
+        "type": "object",
+        "title": "McpLoginBody"
+      },
+      "McpLoginOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "link"
+            ],
+            "title": "Mode"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "starting",
+              "waiting",
+              "checking",
+              "done",
+              "failed",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link",
+            "description": "Sign-in address Claude Code printed (open it on another computer)",
+            "default": ""
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "mode",
+          "state"
+        ],
+        "title": "McpLoginOut"
+      },
+      "McpPasteBody": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "The whole address the other computer's browser ended on"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "McpPasteBody"
       },
       "McpServerOut": {
         "properties": {
@@ -2883,6 +3560,12 @@
             },
             "type": "array",
             "title": "Tools"
+          },
+          "login": {
+            "type": "boolean",
+            "title": "Login",
+            "description": "Whether the server can take a sign-in (remote servers)",
+            "default": false
           }
         },
         "type": "object",
