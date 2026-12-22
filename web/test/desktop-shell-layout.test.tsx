@@ -1,7 +1,10 @@
 /** @vitest-environment jsdom */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  shellContentClassName,
   shellRailNavClassName,
   shellStatusBarClassName,
   shellTopbarClassName,
@@ -62,8 +65,16 @@ describe("desktop shell layout (lg+)", () => {
     expect(root).toContain("flex-col");
     expect(root).not.toContain("max-lg:flex-col");
     expect(root).toContain("overflow-hidden");
+    expect(root).toContain("max-h-dvh");
     expect(shellStatusBarClassName()).toContain("w-full");
     expect(shellTopbarClassName()).toContain("border-b");
+  });
+
+  it("locks document scroll and leaves overflow-y on the content column only", () => {
+    const css = readFileSync(resolve(__dirname, "../src/ui/styles.css"), "utf-8");
+    expect(css).toMatch(/#root\s*\{[^}]*overflow:\s*hidden/s);
+    expect(shellContentClassName()).toContain("overflow-y-auto");
+    expect(shellContentClassName()).toContain("min-h-0");
   });
 
   it("exposes approved chrome class names (full-width top bar, 52px flush rail, flat status bar)", () => {

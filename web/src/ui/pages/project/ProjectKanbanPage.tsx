@@ -180,8 +180,10 @@ export function ProjectKanbanPage({
       if (!map.has(id)) map.set(id, { id, name: d.name || d.user });
     }
     for (const c of board) {
-      const id = c.facts.createdBy.toLowerCase();
-      if (id && !map.has(id)) map.set(id, { id, name: c.facts.createdBy });
+      const id = (c.owner || (c.facts.createdBy.includes("@") ? c.facts.createdBy : "")).toLowerCase();
+      if (!id) continue;
+      const name = c.ownerName || c.facts.createdBy || id;
+      if (!map.has(id)) map.set(id, { id, name });
     }
     return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, locale()));
   }, [board, profile?.name, profileEmail, summary?.developers]);

@@ -70,8 +70,13 @@ def column_of(card: dict, group: str) -> str:
 
 
 def owner_of(card: dict) -> str:
+    """Git e-mail of who owns the card (lowercase). Prefers summary.owner; facts.createdBy may be a display name."""
+    top = str(card.get("owner") or "").strip().lower()
+    if top:
+        return top
     facts = card.get("facts") or {}
-    return str(facts.get("createdBy") or "").strip().lower()
+    by = str(facts.get("createdBy") or "").strip().lower()
+    return by if "@" in by else ""
 
 
 def _words(raw: str, param: str, allowed: tuple[str, ...] | None = None) -> tuple[str, ...]:

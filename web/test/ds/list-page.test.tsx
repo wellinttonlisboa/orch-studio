@@ -35,10 +35,10 @@ describe("ListToolbar", () => {
   test("puts filters on the left and the view menu on the right of one row", () => {
     render(<ListToolbar label="List" filters={<span>filters</span>} view={<span>view</span>} />);
     const bar = screen.getByRole("group", { name: "List" });
-    expect(bar.className).toContain("md:flex-nowrap");
+    expect(bar.className).toContain("md:grid-cols-[minmax(0,1fr)_auto]");
     expect(bar.querySelector("[data-list-toolbar-filters]")!.className).toContain("overflow-x-auto");
     expect(within(bar).getByText("filters").parentElement!.className).not.toContain("ml-auto");
-    expect(within(bar).getByText("view").parentElement!.className).toContain("ml-auto");
+    expect(within(bar).getByText("view").parentElement!.className).toContain("justify-end");
   });
 });
 

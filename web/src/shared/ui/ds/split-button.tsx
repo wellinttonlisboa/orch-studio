@@ -43,7 +43,10 @@ export function SplitButton({
           disabled={disabled}
           onClick={onClick}
           title={hint}
-          className={cn("mobile-touch !rounded-r-none", block && "min-w-0 flex-1 justify-center")}
+          className={cn(
+            "h-9 min-h-9 max-lg:mobile-touch max-lg:min-h-11 !rounded-r-none",
+            block && "min-w-0 flex-1 justify-center",
+          )}
         >
           {label}
         </Button>
@@ -53,7 +56,7 @@ export function SplitButton({
             size={36}
             disabled={disabled}
             aria-label={menuLabel}
-            className="mobile-touch w-9 shrink-0 !rounded-l-none !border-l !border-white/25 !px-0 disabled:!border-line"
+            className="h-9 min-h-9 w-9 shrink-0 max-lg:mobile-touch max-lg:min-h-11 !rounded-l-none !border-l !border-white/25 !px-0 disabled:!border-line"
           >
             <DsIcon name="chevdown" size={20} />
           </Button>

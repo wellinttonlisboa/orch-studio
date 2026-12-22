@@ -111,6 +111,8 @@ class StudioQueries:
             situation = "you"
         else:
             situation = "ready"  # the engine can go on: orch run
+        events = self._events.read(card)
+        owner = self._owner_email(entry, events)
         return {
             "id": card,
             "dir": self._dir(card),
@@ -157,8 +159,15 @@ class StudioQueries:
             },
             "runningBy": status.running_by,
             "updatedAt": self._updated(card),
-            "facts": self._facts(card, task, status),
+            "owner": owner,
+            "facts": self._facts(card, task, status, events),
         }
+
+    @staticmethod
+    def _owner_email(entry, events: list[dict]) -> str:
+        from ...infrastructure.card_owner import owner_from_events, read_entry_owner
+
+        return read_entry_owner(entry) or owner_from_events(events)
 
     def _dir(self, card: str) -> str:
         """The card's folder relative to the repository (specs/<card>), for links to files and the editor."""
@@ -168,14 +177,15 @@ class StudioQueries:
         except Exception:
             return f"specs/{card}"
 
-    def _facts(self, card: str, task, status) -> dict:
+    def _facts(self, card: str, task, status, events: list[dict]) -> dict:
         """The numbers a board tile and its details show, so the board needs no second request per card."""
         steps = list(task.steps().values())
         current = next((s for s in steps if not s.done), None)
         specs, latest = task.test_case_specs(), task.latest_run_results()
         questions = self._questions.execute(card, include_answered=True)
-        events = self._events.read(card)
         entry = task.entry
+        owner_email = self._owner_email(entry, events)
+        legacy_created_by = next((str(e.get("actor")) for e in events if e.get("actor")), "")
         try:
             r = self._rollout.status(card)
             validation = {
@@ -205,7 +215,7 @@ class StudioQueries:
             "activities": len(status.activities),
             "models": models,
             "createdAt": str(entry.get("created_at") or "") if entry else (events[0].get("ts") if events else ""),
-            "createdBy": next((str(e.get("actor")) for e in events if e.get("actor")), ""),
+            "createdBy": owner_email or legacy_created_by,
             "sprint": card_sprint(events),
             "validation": validation,
             "homolog": homolog,

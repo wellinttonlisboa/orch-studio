@@ -209,12 +209,12 @@ export function StudioApp() {
           onSettings={(section) => openSettings(section)}
         />
       </div>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
-        <div className="hidden lg:contents">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex-row">
+        <div className="hidden min-h-0 shrink-0 self-stretch lg:flex" data-testid="desktop-shell-rail-slot">
           <Rail route={route} />
         </div>
         <TabletNavRail route={route} />
-        <div className={cn(shellMainClassName(), "flex flex-col max-lg:max-h-dvh")}>
+        <div className={cn(shellMainClassName(), "max-lg:max-h-dvh")}>
           <div className="max-md:hidden lg:hidden">
             <TopBar
               route={route}

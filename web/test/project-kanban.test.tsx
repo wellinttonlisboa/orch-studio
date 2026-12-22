@@ -292,7 +292,7 @@ describe("Cards toolbar", () => {
     expect(within(filters).getByRole("radiogroup", { name: "Dono dos cards", hidden: true })).toBeTruthy();
     expect(within(view).getByRole("button", { name: "Agrupar: Por estado", hidden: true })).toBeTruthy();
     expect(within(view).getByRole("radiogroup", { name: "Visualização", hidden: true })).toBeTruthy();
-    expect(view.className).toContain("ml-auto");
+    expect(view.className).toContain("justify-end");
   });
 
   it("fills the status badges by meaning and leaves an empty one as an outline", async () => {
@@ -362,6 +362,40 @@ describe("Cards toolbar", () => {
     expect(within(chips).getByRole("radio", { name: /Inativo/, hidden: true })).toBeTruthy();
   });
 
+  it("does not let status chips sit under the group menu between 1200px and 1440px", async () => {
+    mockViewportWidth(1320);
+    localStorage.setItem("orch:kanban-owner", "all");
+    const { bar } = await renderDesktop();
+    const filters = bar.firstElementChild as HTMLElement;
+    const view = bar.lastElementChild as HTMLElement;
+    const chips = within(filters).getByRole("radiogroup", { name: "Filtrar por situação", hidden: true });
+    const shipped = within(chips).getByRole("radio", { name: /Entregue/, hidden: true });
+    const group = within(view).getByRole("button", { name: "Agrupar: Por estado", hidden: true });
+    const chipBox = shipped.getBoundingClientRect();
+    const groupBox = group.getBoundingClientRect();
+    expect(chipBox.right).toBeLessThanOrEqual(groupBox.left + 1);
+  });
+
+  it('counts "Meus cards" when owner email is on the card but createdBy is a display name', async () => {
+    boardPayload = [
+      fixture({
+        id: "44",
+        title: "Melhorar o projeto",
+        owner: "dev@test",
+        ownerName: "Wellintton",
+        facts: { ...NO_FACTS, createdBy: "Wellintton Lisboa" },
+      }),
+    ];
+    localStorage.setItem("orch:kanban-owner", "mine");
+    const { bar } = await renderDesktop();
+    const ownerSeg = within(bar).getByRole("radiogroup", { name: "Dono dos cards", hidden: true });
+    await waitFor(() =>
+      expect(
+        within(within(ownerSeg).getByRole("radio", { name: /Meus cards/, hidden: true })).getByText("1").textContent,
+      ).toBe("1"),
+    );
+  });
+
   it("clears every filter from the Filters popover", async () => {
     localStorage.setItem("orch:kanban-owner", "all");
     const user = userEvent.setup();
@@ -398,11 +432,13 @@ describe("Cards toolbar", () => {
   });
 
   it("styles the header buttons: neutral Open in editor and a joined primary New", async () => {
+    mockViewportWidth(1440);
     const { desktop } = await renderDesktop();
     const page = desktop.parentElement as HTMLElement;
     const editor = await within(page).findByRole("button", { name: "Abrir no editor", hidden: true });
     expect(editor.className).toContain("border-line-2");
     expect(editor.className).not.toContain("bg-transparent");
+    const commit = within(page).getByRole("button", { name: /Commitar/i, hidden: true });
     const chevron = within(page).getByRole("button", { name: "Escolher o que criar", hidden: true });
     const main = within(page).getByRole("button", { name: "Novo", hidden: true });
     expect(main.className).toContain("from-violet");
@@ -410,6 +446,13 @@ describe("Cards toolbar", () => {
     expect(chevron.parentElement).toBe(main.parentElement);
     expect(main.className).toContain("!rounded-r-none");
     expect(chevron.className).toContain("!rounded-l-none");
+    const bareClass = (cls: string, name: string) => cls.split(/\s+/).includes(name);
+    for (const btn of [editor, commit, main, chevron]) {
+      expect(btn.className).toContain("h-9");
+      expect(btn.className).toContain("min-h-9");
+      expect(bareClass(btn.className, "mobile-touch")).toBe(false);
+      expect(bareClass(btn.className, "min-h-11")).toBe(false);
+    }
   });
 });
 

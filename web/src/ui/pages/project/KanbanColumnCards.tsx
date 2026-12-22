@@ -87,7 +87,7 @@ export function KanbanColumnCards({
           pid={pid}
           card={c}
           fresh={c.id === created}
-          ownerLabel={developerName(c.facts.createdBy)}
+          ownerLabel={developerName(c.owner || c.facts.createdBy)}
         />
       ))}
       {list.hasMore && (

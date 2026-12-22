@@ -15,9 +15,19 @@ export function kanbanKind(card: CardSummary): KanbanKind {
   return "idle";
 }
 
+/** Git e-mail of the card owner; summary.owner is authoritative when facts.createdBy is a display name. */
+export function cardOwnerEmail(card: CardSummary): string {
+  const top = (card.owner ?? "").trim().toLowerCase();
+  if (top) return top;
+  const by = card.facts.createdBy.trim().toLowerCase();
+  return by.includes("@") ? by : "";
+}
+
 export function kanbanIsMine(card: CardSummary, profileEmail: string): boolean {
   const mine = profileEmail.trim().toLowerCase();
   if (!mine) return false;
+  const owner = cardOwnerEmail(card);
+  if (owner) return owner === mine;
   return card.facts.createdBy.trim().toLowerCase() === mine;
 }
 
