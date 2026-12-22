@@ -509,6 +509,9 @@ export class HttpStudioApi implements StudioApi {
   ragAddSource(pid: string, body: Record<string, unknown>) {
     return this.request("POST", `${this.p(pid)}/rag/sources`, schema.ragStatus, body);
   }
+  ragUploadDocument(pid: string, body: Record<string, unknown>) {
+    return this.request("POST", `${this.p(pid)}/rag/documents`, schema.ragStatus, body);
+  }
   ragExpose(pid: string) {
     return this.request("GET", `${this.p(pid)}/rag/expose`, schema.ragExpose);
   }

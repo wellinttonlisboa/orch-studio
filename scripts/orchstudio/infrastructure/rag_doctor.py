@@ -7,9 +7,11 @@ from pathlib import Path
 from ..application.errors import FlowError
 from ..domain.health import Check
 from ..domain.rag import scan_sensitive_text
+from ..domain.timeutil import utc_now_iso
 from .mcp import McpRegistry
 from .mcp_server import RAG_MCP_TOOLS, RagMcpHandler, self_test
 from .rag import RagService
+from .rag_adapters import SCHEDULE_SECONDS
 from .rag_scaffold import deliverable_doctor_checks, find_deliverable_roots
 
 
@@ -126,6 +128,67 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
             required=False,
         )
     )
+
+    from datetime import datetime
+
+    overdue: list[str] = []
+    for source in enabled:
+        extra = source.extra or {}
+        schedule = str(extra.get("schedule") or "manual")
+        if schedule == "manual" or schedule == "on_commit":
+            continue
+        last_err = str(extra.get("lastError") or "")
+        last_at = str(extra.get("lastRunAt") or "")
+        if last_err:
+            overdue.append(f"{source.id}: last run failed")
+            continue
+        interval = SCHEDULE_SECONDS.get(schedule, 0)
+        if not interval or not last_at:
+            overdue.append(f"{source.id}: never synced ({schedule})")
+            continue
+        try:
+            then = datetime.fromisoformat(last_at.replace("Z", "+00:00"))
+            now = datetime.fromisoformat(utc_now_iso().replace("Z", "+00:00"))
+            if (now - then).total_seconds() > interval * 1.5:
+                overdue.append(f"{source.id}: overdue ({schedule})")
+        except ValueError:
+            overdue.append(f"{source.id}: invalid lastRunAt")
+    sql_sources = [s for s in enabled if s.kind == "sql"]
+    sql_detail: list[str] = []
+    sql_ok = True
+    for src in sql_sources:
+        env_name = str((src.extra or {}).get("dsnEnv") or "")
+        if not env_name:
+            sql_ok = False
+            sql_detail.append(f"{src.id}: missing dsnEnv")
+            continue
+        import os
+
+        if not os.environ.get(env_name):
+            sql_ok = False
+            sql_detail.append(f"{src.id}: env {env_name} not set")
+    if sql_sources:
+        checks.append(
+            Check(
+                "rag-sql-env",
+                "RAG SQL sources",
+                sql_ok,
+                "; ".join(sql_detail) if sql_detail else f"{len(sql_sources)} SQL source(s) configured",
+                "set the DSN environment variable named in .orch/rag.json (never store secrets in the manifest)",
+                required=False,
+            )
+        )
+    if overdue:
+        checks.append(
+            Check(
+                "rag-schedule",
+                "RAG source schedules",
+                False,
+                "; ".join(overdue[:6]),
+                "orch rag sync",
+                required=False,
+            )
+        )
 
     mcp_sources = [s for s in enabled if s.kind == "mcp"]
     if mcp_sources:

@@ -348,6 +348,14 @@ const RagSourceSummaryOut = z
     name: z.string(),
     enabled: z.boolean().optional().default(true),
     path: z.string().optional().default(""),
+    schedule: z.string().optional().default("manual"),
+    url: z.string().optional().default(""),
+    dsnEnv: z.string().optional().default(""),
+    query: z.string().optional().default(""),
+    branch: z.string().optional().default(""),
+    accessList: z.array(z.string()).optional(),
+    lastRunAt: z.string().optional().default(""),
+    lastError: z.string().optional().default(""),
     files: z.number().int().optional().default(0),
     chunks: z.number().int().optional().default(0),
     lastRun: z.object({}).partial().passthrough().optional(),
@@ -413,12 +421,40 @@ const RagSourceIn = z
     name: z.string().default(""),
     path: z.string().default(""),
     enabled: z.boolean().default(true),
+    schedule: z.string().default("manual"),
+    url: z.string().default(""),
+    dsnEnv: z.string().default(""),
+    query: z.string().default(""),
+    branch: z.string().default(""),
     mcpServer: z.string().default(""),
     mcp: z.string().default(""),
     tools: z.union([z.array(z.string()), z.string()]),
     toolArgs: z.object({}).partial().passthrough(),
     accessList: z.union([z.array(z.string()), z.string()]),
     access: z.union([z.array(z.string()), z.string()]),
+  })
+  .partial()
+  .passthrough();
+const RagDocumentBody = z
+  .object({
+    filename: z.string().default("document.txt"),
+    text: z.string().default(""),
+    content: z.string().default(""),
+    source_id: z.string().default(""),
+    sourceId: z.string().default(""),
+    accessList: z.union([z.array(z.string()), z.string()]),
+    access: z.union([z.array(z.string()), z.string()]),
+  })
+  .partial()
+  .passthrough();
+const RagIngestBody = z
+  .object({
+    source_id: z.string().default(""),
+    sourceId: z.string().default(""),
+    upsert: z.array(z.object({}).partial().passthrough()),
+    documents: z.array(z.object({}).partial().passthrough()),
+    delete: z.array(z.unknown()),
+    deletes: z.array(z.unknown()),
   })
   .partial()
   .passthrough();
@@ -696,6 +732,8 @@ export const schemas = {
   RagSearchHitOut,
   RagSearchOut,
   RagSourceIn,
+  RagDocumentBody,
+  RagIngestBody,
   RagGapOut,
   RagGapsOut,
   RagGapBody,
@@ -1830,6 +1868,32 @@ const endpoints = makeApi([
     ],
   },
   {
+    method: "post",
+    path: "/api/projects/:pid/rag/documents",
+    alias: "api_rag_documents_api_projects__pid__rag_documents_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: RagDocumentBody,
+      },
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagStatusOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
     method: "get",
     path: "/api/projects/:pid/rag/expose",
     alias: "api_rag_expose_get_api_projects__pid__rag_expose_get",
@@ -1929,6 +1993,32 @@ const endpoints = makeApi([
     alias: "api_rag_index_api_projects__pid__rag_index_post",
     requestFormat: "json",
     parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagStatusOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/rag/ingest",
+    alias: "api_rag_ingest_api_projects__pid__rag_ingest_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: RagIngestBody,
+      },
       {
         name: "pid",
         type: "Path",

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { KnowledgePageTab, RagGap, RagSearchHit, RagStatus } from "../../../domain/rag.ts";
+import type { KnowledgePageTab, RagGap, RagSearchHit, RagSourceKind, RagStatus } from "../../../domain/rag.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { cardClassName } from "../../../shared/ui/ds/surface.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
@@ -136,89 +136,236 @@ function RagMain({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: string
   );
 }
 
+const SOURCE_KINDS: RagSourceKind[] = ["folder", "upload", "git", "web", "sql", "webhook", "mcp"];
+const SCHEDULES = ["manual", "every_15m", "hourly", "daily", "on_commit"] as const;
+
 function RagSources({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: string | null }) {
   const studio = useStudio();
   const mcp = useMcp(pid);
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<"folder" | "mcp">("folder");
+  const [kind, setKind] = useState<RagSourceKind>("folder");
+  const [schedule, setSchedule] = useState<(typeof SCHEDULES)[number]>("manual");
   const [path, setPath] = useState("docs");
+  const [url, setUrl] = useState("https://");
+  const [dsnEnv, setDsnEnv] = useState("");
+  const [sqlQuery, setSqlQuery] = useState("SELECT 1");
+  const [branch, setBranch] = useState("");
   const [name, setName] = useState("");
   const [mcpServer, setMcpServer] = useState("");
   const [toolPick, setToolPick] = useState<Record<string, boolean>>({});
   const [accessTags, setAccessTags] = useState("");
+  const [uploadName, setUploadName] = useState("note.md");
+  const [uploadText, setUploadText] = useState("");
 
   const okServers = mcp.servers.filter((s) => s.status === "ok" && s.tools.some((tl) => tl.kind === "read"));
   const readTools = okServers.find((s) => s.name === mcpServer)?.tools.filter((tl) => tl.kind === "read") ?? [];
 
+  const accessList = accessTags
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+
   const add = () => {
+    const base = {
+      kind,
+      name: name || path || url || mcpServer || kind,
+      schedule,
+      accessList,
+    };
     const body =
-      mode === "mcp"
+      kind === "mcp"
         ? {
-            kind: "mcp",
-            name: name || mcpServer,
+            ...base,
             mcpServer,
             tools: Object.entries(toolPick)
               .filter(([, on]) => on)
               .map(([n]) => n),
-            accessList: accessTags
-              .split(",")
-              .map((x) => x.trim())
-              .filter(Boolean),
           }
-        : { kind: "folder", path, name: name || path };
+        : kind === "web"
+          ? { ...base, url }
+          : kind === "sql"
+            ? { ...base, dsnEnv, query: sqlQuery }
+            : kind === "git"
+              ? { ...base, path, branch: branch.trim() || undefined }
+              : kind === "webhook"
+                ? { ...base, id: name || "webhook" }
+                : kind === "upload"
+                  ? { ...base, id: name || "uploads" }
+                  : { ...base, path };
     void studio.ragAddSource(pid, body).then((ok) => {
       if (ok) setOpen(false);
     });
   };
 
-  const canAdd = mode === "folder" ? path.trim().length > 0 : mcpServer && Object.values(toolPick).some(Boolean);
+  const uploadDoc = () => {
+    void studio.ragUploadDocument(pid, {
+      filename: uploadName,
+      text: uploadText,
+      accessList,
+    });
+  };
+
+  const canAdd =
+    kind === "folder"
+      ? path.trim().length > 0
+      : kind === "web"
+        ? url.trim().length > 8
+        : kind === "sql"
+          ? dsnEnv.trim().length > 0 && sqlQuery.trim().length > 0
+          : kind === "mcp"
+            ? mcpServer.length > 0 && Object.values(toolPick).some(Boolean)
+            : kind === "webhook" || kind === "upload" || kind === "git";
+
+  const openDialog = (next: RagSourceKind) => {
+    setKind(next);
+    if (next === "mcp" && okServers[0]) setMcpServer(okServers[0].name);
+    setOpen(true);
+  };
 
   return (
     <div className="flex flex-col gap-3" data-testid="rag-sources">
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="primary" size={36} icon="plus" disabled={!!busy} onClick={() => setOpen(true)}>
-          {t("rag.sources.add")}
-        </Button>
+      <section className={cardClassName({ pad: true })} data-testid="rag-source-catalog">
+        <h3 className="m-0 text-sm font-bold text-text">{t("rag.sources.catalog.title")}</h3>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {SOURCE_KINDS.map((k) => (
+            <Button
+              key={k}
+              variant="neutral"
+              size={32}
+              disabled={!!busy || (k === "mcp" && !okServers.length)}
+              data-testid={`rag-source-kind-${k}`}
+              onClick={() => openDialog(k)}
+            >
+              {t(`rag.sources.kind.${k}`)}
+            </Button>
+          ))}
+        </div>
+      </section>
+      <section className={cardClassName({ pad: true })} data-testid="rag-upload-form">
+        <h3 className="m-0 text-sm font-bold text-text">{t("rag.sources.upload.title")}</h3>
+        <label className="mt-2 flex flex-col gap-1">
+          <span className="text-xs font-semibold text-muted">{t("rag.sources.upload.filename")}</span>
+          <input className={inputClassName()} value={uploadName} onChange={(e) => setUploadName(e.target.value)} />
+        </label>
+        <label className="mt-2 flex flex-col gap-1">
+          <span className="text-xs font-semibold text-muted">{t("rag.sources.upload.content")}</span>
+          <textarea
+            className={inputClassName()}
+            rows={4}
+            value={uploadText}
+            onChange={(e) => setUploadText(e.target.value)}
+          />
+        </label>
         <Button
-          variant="neutral"
+          className="mt-3"
+          variant="primary"
           size={36}
-          icon="plug"
-          disabled={!!busy || !okServers.length}
-          onClick={() => {
-            setMode("mcp");
-            setMcpServer(okServers[0]?.name ?? "");
-            setOpen(true);
-          }}
+          disabled={!!busy || !uploadText.trim()}
+          onClick={uploadDoc}
         >
-          {t("rag.sources.add.mcp")}
+          {t("rag.sources.upload.action")}
         </Button>
-      </div>
+      </section>
       <DataTable>
         <DataTableHead
-          className="grid-cols-[minmax(0,1fr)_100px_80px_80px_120px]"
+          className="grid-cols-[minmax(0,1fr)_88px_100px_88px_64px_64px_100px]"
           columns={[
             t("rag.sources.name"),
             t("rag.sources.kind"),
+            t("rag.sources.schedule"),
+            t("rag.sources.lastRun"),
             t("rag.sources.files"),
             t("rag.sources.chunks"),
             t("rag.sources.status"),
           ]}
         />
         {rag.sources.map((s) => (
-          <DataTableRow key={s.id} className="grid-cols-[minmax(0,1fr)_100px_80px_80px_120px]">
+          <DataTableRow key={s.id} className="grid-cols-[minmax(0,1fr)_88px_100px_88px_64px_64px_100px]">
             <span className="truncate font-semibold">{s.name}</span>
-            <span className="text-xs text-muted">{s.kind}</span>
+            <span className="text-xs text-muted">{t(`rag.sources.kind.${s.kind}` as "rag.sources.kind.folder")}</span>
+            <span className="text-xs text-muted">
+              {t(`rag.sources.schedule.${s.schedule || "manual"}` as "rag.sources.schedule.manual")}
+            </span>
+            <span className="truncate text-xs text-faint">{s.lastRunAt || "—"}</span>
             <span>{s.files}</span>
             <span>{s.chunks}</span>
-            <StatusChip tone={s.enabled ? "ok" : "neutral"}>
-              {s.enabled ? t("rag.sources.enabled") : t("rag.sources.disabled")}
+            <StatusChip tone={s.lastError ? "bad" : s.enabled ? "ok" : "neutral"}>
+              {s.lastError
+                ? t("rag.sources.status.error")
+                : s.enabled
+                  ? t("rag.sources.enabled")
+                  : t("rag.sources.disabled")}
             </StatusChip>
           </DataTableRow>
         ))}
       </DataTable>
       {open ? (
-        <Dialog title={mode === "mcp" ? t("rag.sources.add.mcp") : t("rag.sources.add")} onClose={() => setOpen(false)}>
-          {mode === "mcp" ? (
+        <Dialog title={t("rag.sources.add")} onClose={() => setOpen(false)}>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-semibold text-muted">{t("rag.sources.kind")}</span>
+            <FieldSelect value={kind} onChange={(e) => setKind(e.target.value as RagSourceKind)}>
+              {SOURCE_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`rag.sources.kind.${k}`)}
+                </option>
+              ))}
+            </FieldSelect>
+          </label>
+          <label className="mt-3 flex flex-col gap-1">
+            <span className="text-xs font-semibold text-muted">{t("rag.sources.schedule")}</span>
+            <FieldSelect value={schedule} onChange={(e) => setSchedule(e.target.value as (typeof SCHEDULES)[number])}>
+              {SCHEDULES.map((s) => (
+                <option key={s} value={s}>
+                  {t(`rag.sources.schedule.${s}`)}
+                </option>
+              ))}
+            </FieldSelect>
+          </label>
+          <label className="mt-3 flex flex-col gap-1">
+            <span className="text-xs font-semibold text-muted">{t("rag.sources.name")}</span>
+            <input className={inputClassName()} value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          {kind === "folder" || kind === "git" ? (
+            <label className="mt-3 flex flex-col gap-1">
+              <span className="text-xs font-semibold text-muted">{t("rag.sources.path")}</span>
+              <input className={inputClassName()} value={path} onChange={(e) => setPath(e.target.value)} />
+            </label>
+          ) : null}
+          {kind === "git" ? (
+            <label className="mt-3 flex flex-col gap-1">
+              <span className="text-xs font-semibold text-muted">{t("rag.sources.branch")}</span>
+              <input className={inputClassName()} value={branch} onChange={(e) => setBranch(e.target.value)} />
+            </label>
+          ) : null}
+          {kind === "web" ? (
+            <label className="mt-3 flex flex-col gap-1">
+              <span className="text-xs font-semibold text-muted">{t("rag.sources.url")}</span>
+              <input className={inputClassName()} value={url} onChange={(e) => setUrl(e.target.value)} />
+            </label>
+          ) : null}
+          {kind === "sql" ? (
+            <>
+              <label className="mt-3 flex flex-col gap-1">
+                <span className="text-xs font-semibold text-muted">{t("rag.sources.dsnEnv")}</span>
+                <input
+                  className={inputClassName()}
+                  value={dsnEnv}
+                  placeholder={t("rag.sources.dsnEnv.placeholder")}
+                  onChange={(e) => setDsnEnv(e.target.value)}
+                />
+              </label>
+              <label className="mt-3 flex flex-col gap-1">
+                <span className="text-xs font-semibold text-muted">{t("rag.sources.query")}</span>
+                <textarea
+                  className={inputClassName()}
+                  rows={3}
+                  value={sqlQuery}
+                  onChange={(e) => setSqlQuery(e.target.value)}
+                />
+              </label>
+            </>
+          ) : null}
+          {kind === "mcp" ? (
             <>
               <label className="flex flex-col gap-1">
                 <span className="text-xs font-semibold text-muted">{t("rag.sources.mcp.server")}</span>
@@ -253,28 +400,17 @@ function RagSources({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: str
                   ))}
                 </ul>
               </fieldset>
-              <label className="mt-3 flex flex-col gap-1">
-                <span className="text-xs font-semibold text-muted">{t("rag.sources.mcp.access")}</span>
-                <input
-                  className={inputClassName()}
-                  value={accessTags}
-                  placeholder={t("rag.sources.mcp.access.placeholder")}
-                  onChange={(e) => setAccessTags(e.target.value)}
-                />
-              </label>
             </>
-          ) : (
-            <>
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-semibold text-muted">{t("rag.sources.path")}</span>
-                <input className={inputClassName()} value={path} onChange={(e) => setPath(e.target.value)} />
-              </label>
-              <label className="mt-3 flex flex-col gap-1">
-                <span className="text-xs font-semibold text-muted">{t("rag.sources.name")}</span>
-                <input className={inputClassName()} value={name} onChange={(e) => setName(e.target.value)} />
-              </label>
-            </>
-          )}
+          ) : null}
+          <label className="mt-3 flex flex-col gap-1">
+            <span className="text-xs font-semibold text-muted">{t("rag.sources.mcp.access")}</span>
+            <input
+              className={inputClassName()}
+              value={accessTags}
+              placeholder={t("rag.sources.mcp.access.placeholder")}
+              onChange={(e) => setAccessTags(e.target.value)}
+            />
+          </label>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>
               {t("ui.cancel")}

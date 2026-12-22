@@ -61,6 +61,7 @@ function wrap(ui: ReactNode) {
     ragSync: vi.fn(),
     ragIndex: vi.fn(),
     ragAddSource: vi.fn(),
+    ragUploadDocument: vi.fn(),
     ragResolveGap: vi.fn(),
     watch: vi.fn(),
   } as unknown as Studio;
@@ -86,9 +87,12 @@ describe("knowledge RAG tabs", () => {
     expect(screen.getByTestId("rag-doctor")).toBeTruthy();
   });
 
-  it("lists read-only MCP tools when adding an MCP source", () => {
+  it("shows multi-source catalog and MCP tools in the add dialog", () => {
     render(wrap(<RagKnowledgePanel pid="demo" tab="sources" rag={ragSample} />));
-    fireEvent.click(screen.getByText(/Add MCP source/i));
+    expect(screen.getByTestId("rag-source-catalog")).toBeTruthy();
+    expect(screen.getByTestId("rag-source-kind-web")).toBeTruthy();
+    expect(screen.getByTestId("rag-upload-form")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("rag-source-kind-mcp"));
     expect(screen.getByTestId("rag-mcp-tools")).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: /get_doc/i })).toBeTruthy();
   });

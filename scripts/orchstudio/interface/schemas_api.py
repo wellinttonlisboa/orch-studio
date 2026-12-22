@@ -544,6 +544,14 @@ class RagSourceSummaryOut(BaseModel):
     name: str
     enabled: bool = True
     path: str = ""
+    schedule: str = "manual"
+    url: str = ""
+    dsnEnv: str = ""
+    query: str = ""
+    branch: str = ""
+    accessList: list[str] = Field(default_factory=list)
+    lastRunAt: str = ""
+    lastError: str = ""
     files: int = 0
     chunks: int = 0
     lastRun: dict[str, Any] = Field(default_factory=dict)
@@ -607,12 +615,36 @@ class RagSourceIn(BaseModel):
     name: str = ""
     path: str = ""
     enabled: bool = True
+    schedule: str = "manual"
+    url: str = ""
+    dsnEnv: str = ""
+    query: str = ""
+    branch: str = ""
     mcpServer: str = ""
     mcp: str = ""
     tools: list[str] | str = Field(default_factory=list)
     toolArgs: dict[str, Any] = Field(default_factory=dict)
     accessList: list[str] | str = Field(default_factory=list)
     access: list[str] | str = Field(default_factory=list)
+
+
+class RagDocumentBody(BaseModel):
+    filename: str = "document.txt"
+    text: str = ""
+    content: str = ""
+    source_id: str = ""
+    sourceId: str = ""
+    accessList: list[str] | str = Field(default_factory=list)
+    access: list[str] | str = Field(default_factory=list)
+
+
+class RagIngestBody(BaseModel):
+    source_id: str = ""
+    sourceId: str = ""
+    upsert: list[dict[str, Any]] = Field(default_factory=list)
+    documents: list[dict[str, Any]] = Field(default_factory=list)
+    delete: list[Any] = Field(default_factory=list)
+    deletes: list[Any] = Field(default_factory=list)
 
 
 class RagExposeConfigOut(BaseModel):

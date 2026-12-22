@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING
 
 from ..application.errors import FlowError, NotFound
 from ..domain.rag import (
+    MAX_RAG_UPLOAD_BYTES,
+    SCHEDULES,
     SEARCH_MODES,
     RagChunk,
     RagConfig,
@@ -26,7 +28,13 @@ from ..domain.rag import (
     path_ignored,
     scan_sensitive_text,
 )
-from .mcp import McpProbe
+from .rag_adapters import (
+    FOLDER_EXTENSIONS,
+    RagAdapterContext,
+    WebhookAdapter,
+    adapter_for,
+    save_webhook_items,
+)
 
 if TYPE_CHECKING:
     from .mcp import McpRegistry
@@ -188,11 +196,32 @@ class RagIndex:
                 raise FlowError("folder source must stay inside the project")
             if base.is_dir():
                 for p in sorted(base.rglob("*")):
-                    if p.is_file() and p.suffix.lower() in {".md", ".txt", ".mdx"}:
+                    if p.is_file() and p.suffix.lower() in FOLDER_EXTENSIONS:
                         rel = p.relative_to(self.root).as_posix()
                         if not path_ignored(rel, patterns):
                             out.append((rel, p))
         return out
+
+    def _adapter_ctx(self, patterns: list[str], mcp_registry: McpRegistry | None) -> RagAdapterContext:
+        return RagAdapterContext(self.root, patterns, mcp_registry)
+
+    def _global_content_hashes(self, file_meta: dict) -> set[str]:
+        return {str(v.get("hash")) for v in file_meta.values() if v.get("hash")}
+
+    def _touch_source_meta(self, source_id: str, *, ok: bool, error: str = "") -> None:
+        cfg = self.load_config()
+        updated: list[RagSource] = []
+        now = utc_now_iso()
+        for s in cfg.sources:
+            if s.id == source_id:
+                extra = dict(s.extra or {})
+                extra["lastRunAt"] = now
+                extra["lastError"] = "" if ok else (error or "ingestion failed")
+                updated.append(RagSource(s.id, s.kind, s.name, s.enabled, s.path, extra))
+            else:
+                updated.append(s)
+        cfg.sources = updated
+        self.save_config(cfg)
 
     def _kind_for_path(self, rel: str) -> str:
         if rel.startswith("docs/adr/"):
@@ -232,85 +261,29 @@ class RagIndex:
             out.append(name)
         return out
 
-    def _ingest_mcp_source(self, source: RagSource, *, registry: McpRegistry | None, full: bool) -> RagIngestionRun:
-        if registry is None:
-            raise FlowError("MCP registry required for mcp sources")
-        extra = source.extra or {}
-        server_name = str(extra.get("mcpServer") or source.path or source.name)
-        tools = [str(t) for t in extra.get("tools") or []]
-        tool_args = dict(extra.get("toolArgs") or {})
-        access_list = [str(a) for a in extra.get("accessList") or []]
-        tools = self._validate_mcp_tools(registry, server_name, tools)
-        server = registry.server(server_name)
-        probe = McpProbe(registry.env(), registry.root)
-        started = utc_now_iso()
-        errors: list[str] = []
-        new_chunks: list[dict] = []
-        index = self._load_index()
-        old_chunks = index.get("chunks", [])
-        kept = [c for c in old_chunks if c.get("source_id") != source.id]
-        file_meta: dict = index.setdefault("files", {})
-        for rel in [k for k, v in list(file_meta.items()) if v.get("source_id") == source.id]:
-            file_meta.pop(rel, None)
-
-        for tool in tools:
-            rel = f"mcp://{server_name}/{tool}"
-            try:
-                payload = probe.call_tool(server, tool, dict(tool_args.get(tool) or tool_args.get("*") or {}))
-                text = self._mcp_tool_text(payload)
-            except Exception as error:
-                errors.append(f"{rel}: {error}")
-                continue
-            findings = scan_sensitive_text(rel, text)
-            if findings:
-                errors.append(f"{rel}: blocked sensitive patterns")
-                continue
-            digest = file_sha256(text)
-            file_meta[rel] = {"hash": digest, "source_id": source.id, "updated_at": started}
-            for body, line_start, line_end in chunk_text(text):
-                cid = chunk_id_for(source.id, rel, line_start, line_end)
-                ch = RagChunk(
-                    cid,
-                    source.id,
-                    rel,
-                    body,
-                    line_start,
-                    line_end,
-                    tool,
-                    "mcp",
-                    digest,
-                    list(access_list),
-                )
-                new_chunks.append(ch.to_dict())
-
-        index["chunks"] = kept + new_chunks
-        index["updated_at"] = utc_now_iso()
-        self._save_index(index)
-        run = RagIngestionRun(
-            str(uuid.uuid4())[:12],
-            source.id,
-            started,
-            utc_now_iso(),
-            len(tools),
-            len(new_chunks),
-            0,
-            0,
-            errors,
-            ok=not errors,
-        )
-        runs = self._load_runs()
-        runs.append(run.to_dict())
-        self._save_runs(runs[-200:])
-        return run
+    def _chunks_for_text(
+        self,
+        source: RagSource,
+        rel: str,
+        text: str,
+        digest: str,
+        *,
+        kind: str,
+        title: str,
+        access_list: list[str],
+    ) -> list[dict]:
+        out: list[dict] = []
+        for body, line_start, line_end in chunk_text(text):
+            cid = chunk_id_for(source.id, rel, line_start, line_end)
+            ch = RagChunk(cid, source.id, rel, body, line_start, line_end, title, kind, digest, access_list)
+            out.append(ch.to_dict())
+        return out
 
     def ingest_source(
         self, source: RagSource, *, full: bool = False, mcp_registry: McpRegistry | None = None
     ) -> RagIngestionRun:
-        if source.kind == "mcp":
-            return self._ingest_mcp_source(source, registry=mcp_registry, full=full)
         cfg = self.load_config()
         patterns = list(cfg.exclusions) + self.ignore_patterns()
-        files = self._collect_files(source, patterns)
         index = self._load_index()
         file_meta: dict = index.setdefault("files", {})
         old_chunks = index.get("chunks", [])
@@ -319,62 +292,185 @@ class RagIndex:
         errors: list[str] = []
         started = utc_now_iso()
         new_chunks: list[dict] = []
-        seen_hashes: set[str] = set()
-        live_paths = {rel for rel, _ in files}
+        global_hashes = self._global_content_hashes(file_meta)
+        access_list = [str(a) for a in (source.extra or {}).get("accessList") or []]
 
-        for rel, path in files:
-            try:
-                text = path.read_text(encoding="utf-8", errors="replace")
-            except OSError as error:
-                errors.append(f"{rel}: {error}")
-                continue
-            digest = file_sha256(text)
-            prev = file_meta.get(rel)
-            if not full and prev and prev.get("hash") == digest and prev.get("source_id") == source.id:
-                skipped += 1
-                new_chunks.extend([c for c in old_chunks if c.get("path") == rel and c.get("source_id") == source.id])
-                continue
-            findings = scan_sensitive_text(rel, text)
-            if findings:
-                blocked += 1
-                file_meta.pop(rel, None)
-                continue
-            if digest in seen_hashes:
-                skipped += 1
-                continue
-            seen_hashes.add(digest)
-            kind = self._kind_for_path(rel)
-            title = self._title_for_path(rel, text)
-            for body, line_start, line_end in chunk_text(text):
-                cid = chunk_id_for(source.id, rel, line_start, line_end)
-                ch = RagChunk(cid, source.id, rel, body, line_start, line_end, title, kind, digest, [])
-                new_chunks.append(ch.to_dict())
-            file_meta[rel] = {"hash": digest, "source_id": source.id, "updated_at": started}
-
-        for rel in [k for k, v in list(file_meta.items()) if v.get("source_id") == source.id]:
-            if rel not in live_paths:
-                file_meta.pop(rel, None)
+        if source.kind == "internal":
+            files = self._collect_files(source, patterns)
+            live_paths = {rel for rel, _ in files}
+            local_hashes: set[str] = set()
+            for rel, path in files:
+                try:
+                    text = path.read_text(encoding="utf-8", errors="replace")
+                except OSError as error:
+                    errors.append(f"{rel}: {error}")
+                    continue
+                digest = file_sha256(text)
+                prev = file_meta.get(rel)
+                if not full and prev and prev.get("hash") == digest and prev.get("source_id") == source.id:
+                    skipped += 1
+                    new_chunks.extend(
+                        [c for c in old_chunks if c.get("path") == rel and c.get("source_id") == source.id]
+                    )
+                    continue
+                if scan_sensitive_text(rel, text):
+                    blocked += 1
+                    file_meta.pop(rel, None)
+                    continue
+                if digest in local_hashes or (digest in global_hashes and prev is None):
+                    skipped += 1
+                    continue
+                local_hashes.add(digest)
+                kind = self._kind_for_path(rel)
+                title = self._title_for_path(rel, text)
+                new_chunks.extend(
+                    self._chunks_for_text(source, rel, text, digest, kind=kind, title=title, access_list=[])
+                )
+                file_meta[rel] = {"hash": digest, "source_id": source.id, "updated_at": started}
+            for rel in [k for k, v in list(file_meta.items()) if v.get("source_id") == source.id]:
+                if rel not in live_paths:
+                    file_meta.pop(rel, None)
+            file_count = len(files)
+        else:
+            if source.kind == "mcp" and mcp_registry is not None:
+                server_name = str((source.extra or {}).get("mcpServer") or source.path or source.name)
+                tools = [str(t) for t in (source.extra or {}).get("tools") or []]
+                self._validate_mcp_tools(mcp_registry, server_name, tools)
+            ctx = self._adapter_ctx(patterns, mcp_registry)
+            adapter = adapter_for(source, ctx)
+            known = {
+                rel: str(meta.get("hash") or "")
+                for rel, meta in file_meta.items()
+                if meta.get("source_id") == source.id
+            }
+            if full:
+                todo = [item for item in adapter.list_items() if not item.deleted]
+            else:
+                todo = adapter.detect_changes(known)
+            live_ids = {item.item_id for item in adapter.list_items() if not item.deleted}
+            file_count = len(live_ids)
+            local_hashes: set[str] = set()
+            for item in todo:
+                rel = item.path or item.item_id
+                if item.deleted:
+                    file_meta.pop(item.item_id, None)
+                    continue
+                try:
+                    text = adapter.fetch_content(item.item_id)
+                except Exception as error:
+                    errors.append(f"{rel}: {error}")
+                    continue
+                digest = item.content_hash or file_sha256(text)
+                prev = file_meta.get(item.item_id)
+                if not full and prev and prev.get("hash") == digest:
+                    skipped += 1
+                    new_chunks.extend(
+                        [c for c in old_chunks if c.get("path") == item.item_id and c.get("source_id") == source.id]
+                    )
+                    continue
+                if scan_sensitive_text(rel, text):
+                    blocked += 1
+                    file_meta.pop(item.item_id, None)
+                    continue
+                if digest in local_hashes or (digest in global_hashes and prev is None):
+                    skipped += 1
+                    continue
+                local_hashes.add(digest)
+                kind = "mcp" if source.kind == "mcp" else self._kind_for_path(rel)
+                title = self._title_for_path(rel, text) if source.kind != "mcp" else rel.split("/")[-1]
+                new_chunks.extend(
+                    self._chunks_for_text(source, rel, text, digest, kind=kind, title=title, access_list=access_list)
+                )
+                file_meta[item.item_id] = {"hash": digest, "source_id": source.id, "updated_at": started}
+            for rel in [k for k, v in list(file_meta.items()) if v.get("source_id") == source.id]:
+                if rel not in live_ids:
+                    file_meta.pop(rel, None)
 
         index["chunks"] = kept + new_chunks
         index["updated_at"] = utc_now_iso()
         self._save_index(index)
-
+        ok = not errors
+        self._touch_source_meta(source.id, ok=ok, error="; ".join(errors[:3]))
         run = RagIngestionRun(
             str(uuid.uuid4())[:12],
             source.id,
             started,
             utc_now_iso(),
-            len(files),
+            file_count,
             len(new_chunks),
             skipped,
             blocked,
             errors,
-            ok=not errors,
+            ok=ok,
         )
         runs = self._load_runs()
         runs.append(run.to_dict())
         self._save_runs(runs[-200:])
         return run
+
+    def save_upload_document(
+        self,
+        filename: str,
+        text: str,
+        *,
+        source_id: str | None = None,
+        access_list: list[str] | None = None,
+        mcp_registry: McpRegistry | None = None,
+    ) -> RagIngestionRun:
+        name = Path(filename).name
+        if not name or name != filename or ".." in name:
+            raise FlowError("invalid filename")
+        if len(text.encode("utf-8")) > MAX_RAG_UPLOAD_BYTES:
+            raise FlowError(f"document exceeds {MAX_RAG_UPLOAD_BYTES} bytes")
+        if scan_sensitive_text(name, text):
+            raise FlowError("document blocked by sensitive-data gate")
+        sid = source_id or "uploads"
+        cfg = self.load_config()
+        src = next((s for s in cfg.sources if s.id == sid), None)
+        if src is None:
+            src = RagSource(sid, "upload", "Uploads", True, sid, {"accessList": access_list or []})
+            cfg.sources.append(src)
+            self.save_config(cfg)
+        dest = self._adapter_ctx([], mcp_registry).uploads_dir(sid) / name
+        dest.write_text(text, encoding="utf-8")
+        return self.ingest_source(src, full=False, mcp_registry=mcp_registry)
+
+    def apply_webhook_ingest(
+        self, source_id: str, body: dict, *, mcp_registry: McpRegistry | None = None
+    ) -> RagIngestionRun:
+        cfg = self.load_config()
+        src = next((s for s in cfg.sources if s.id == source_id and s.kind == "webhook"), None)
+        if src is None:
+            raise NotFound(f"webhook source {source_id}")
+        ctx = self._adapter_ctx(list(cfg.exclusions) + self.ignore_patterns(), mcp_registry)
+        adapter = WebhookAdapter(src, ctx)
+        manifest_path = ctx.webhook_store(source_id) / "items.json"
+        manifest = {}
+        if manifest_path.is_file():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for doc in body.get("delete") or body.get("deletes") or []:
+            doc_id = str(doc.get("id") or doc)
+            if doc_id in manifest:
+                manifest[doc_id] = {**manifest[doc_id], "deleted": True}
+        for doc in body.get("upsert") or body.get("documents") or []:
+            doc_id = str(doc.get("id") or doc.get("path") or "")
+            if not doc_id:
+                continue
+            text = str(doc.get("text") or doc.get("content") or "")
+            if scan_sensitive_text(doc_id, text):
+                raise FlowError(f"sensitive data blocked for {doc_id}")
+            digest = file_sha256(text)
+            prev = manifest.get(doc_id, {})
+            if prev.get("hash") == digest and not prev.get("deleted"):
+                continue
+            manifest[doc_id] = {
+                "path": str(doc.get("path") or doc_id),
+                "text": text,
+                "hash": digest,
+                "deleted": False,
+            }
+        save_webhook_items(manifest_path, manifest)
+        return self.ingest_source(src, full=False, mcp_registry=mcp_registry)
 
     def _ingest_safe(self, source: RagSource, *, full: bool, mcp_registry: McpRegistry | None) -> RagIngestionRun:
         try:
@@ -464,38 +560,77 @@ class RagIndex:
                 return gaps[i]
         raise NotFound(f"gap {gap_id}")
 
+    def _parse_access(self, body: dict) -> list[str]:
+        access_raw = body.get("accessList") or body.get("access") or []
+        if isinstance(access_raw, str):
+            access_raw = [t.strip() for t in access_raw.split(",") if t.strip()]
+        return [str(a) for a in access_raw]
+
     def add_source(self, body: dict, mcp_registry: McpRegistry | None = None) -> RagSource:
         cfg = self.load_config()
         sid = str(body.get("id") or body.get("name") or "").strip().lower().replace(" ", "-")[:64]
         if not sid:
             raise FlowError("source id or name required")
         kind = str(body.get("kind") or "folder")
+        if kind not in [k for k in ("folder", "upload", "git", "web", "sql", "webhook", "mcp", "internal")]:
+            raise FlowError(f"unsupported source kind {kind}")
         name = str(body.get("name") or sid)
         path = str(body.get("path") or "")
-        extra: dict = {}
+        schedule = str(body.get("schedule") or "manual")
+        if schedule not in SCHEDULES:
+            schedule = "manual"
+        extra: dict = {
+            "schedule": schedule,
+            "accessList": self._parse_access(body),
+            "lastRunAt": "",
+            "lastError": "",
+        }
         if kind == "mcp":
             mcp_name = str(body.get("mcpServer") or body.get("mcp") or name)
             tools_raw = body.get("tools") or []
             if isinstance(tools_raw, str):
                 tools_raw = [t.strip() for t in tools_raw.split(",") if t.strip()]
-            access_raw = body.get("accessList") or body.get("access") or []
-            if isinstance(access_raw, str):
-                access_raw = [t.strip() for t in access_raw.split(",") if t.strip()]
             tools = [str(t) for t in tools_raw]
             if mcp_registry is not None:
                 self._validate_mcp_tools(mcp_registry, mcp_name, tools)
-            extra = {
-                "mcpServer": mcp_name,
-                "tools": tools,
-                "toolArgs": dict(body.get("toolArgs") or {}),
-                "accessList": [str(a) for a in access_raw],
-            }
+            extra.update(
+                {
+                    "mcpServer": mcp_name,
+                    "tools": tools,
+                    "toolArgs": dict(body.get("toolArgs") or {}),
+                }
+            )
             path = mcp_name
             name = name or mcp_name
+        elif kind == "web":
+            url = str(body.get("url") or path)
+            if not url:
+                raise FlowError("web source requires url")
+            extra["url"] = url
+            path = url
+        elif kind == "sql":
+            dsn_env = str(body.get("dsnEnv") or body.get("dsn_env") or "")
+            query = str(body.get("query") or "")
+            if not dsn_env or not query:
+                raise FlowError("sql source requires dsnEnv and query")
+            from .rag_adapters import assert_read_only_sql
+
+            assert_read_only_sql(query)
+            extra["dsnEnv"] = dsn_env
+            extra["query"] = query
+        elif kind == "git":
+            branch = str(body.get("branch") or "")
+            if branch:
+                extra["branch"] = branch
+        elif kind == "webhook":
+            path = sid
         src = RagSource(sid, kind, name, bool(body.get("enabled", True)), path, extra)
         cfg.sources = [s for s in cfg.sources if s.id != sid] + [src]
         self.save_config(cfg)
-        self.ingest_source(src, full=True, mcp_registry=mcp_registry)
+        try:
+            self.ingest_source(src, full=True, mcp_registry=mcp_registry)
+        except Exception as error:
+            self._touch_source_meta(sid, ok=False, error=str(error))
         return src
 
     def status(self) -> dict:
@@ -512,13 +647,10 @@ class RagIndex:
             src_chunks = sum(1 for c in chunks if c.get("source_id") == s.id)
             src_files = sum(1 for _m in files.values() if _m.get("source_id") == s.id)
             last = next((r for r in reversed(runs) if r.get("source_id") == s.id), {})
+            pub = s.public_dict()
             sources_summary.append(
                 {
-                    "id": s.id,
-                    "kind": s.kind,
-                    "name": s.name,
-                    "enabled": s.enabled,
-                    "path": s.path,
+                    **pub,
                     "files": src_files,
                     "chunks": src_chunks,
                     "lastRun": last,
@@ -541,7 +673,7 @@ class RagIndex:
         return [g.to_dict() for g in self._load_gaps()]
 
     def snapshot_sources(self) -> list[dict]:
-        return [s.to_dict() for s in self.load_config().sources]
+        return [s.public_dict() for s in self.load_config().sources]
 
     def indexed_paths(self) -> list[str]:
         return sorted({c.path for c in self.chunks()})

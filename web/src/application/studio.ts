@@ -383,6 +383,15 @@ export class Studio {
     }));
   }
 
+  async ragUploadDocument(pid: string, body: Record<string, unknown>): Promise<boolean> {
+    return !!(await this.attempt("rag:upload", async () => {
+      const rag = await this.api.ragUploadDocument(pid, body);
+      this.queryClient.setQueryData(queryKeys.rag(pid), rag);
+      this.toast("ok", "rag.toast.uploaded");
+      return true;
+    }));
+  }
+
   ragExpose(pid: string) {
     return this.attempt("rag:expose", () => this.api.ragExpose(pid));
   }

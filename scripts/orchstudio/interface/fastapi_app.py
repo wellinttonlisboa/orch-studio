@@ -54,10 +54,12 @@ from .schemas_api import (
     PushSubscribeBody,
     PushUnsubscribeBody,
     RagDoctorOut,
+    RagDocumentBody,
     RagExposeBody,
     RagExposeOut,
     RagGapBody,
     RagGapsOut,
+    RagIngestBody,
     RagScaffoldBody,
     RagScaffoldOut,
     RagSearchOut,
@@ -420,6 +422,30 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_rag_sources_add(pid: str, body: RagSourceIn, request: Request):
         status, data = await off_loop(
             lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/sources", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/documents",
+        response_model=RagStatusOut,
+        tags=["rag"],
+        summary="Upload a document into the RAG index",
+    )
+    async def api_rag_documents(pid: str, body: RagDocumentBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/documents", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/ingest",
+        response_model=RagStatusOut,
+        tags=["rag"],
+        summary="Webhook change notification for a RAG source",
+    )
+    async def api_rag_ingest(pid: str, body: RagIngestBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/ingest", body.model_dump(), request_lang(studio))
         )
         return JSONResponse(content=data, status_code=status)
 

@@ -532,14 +532,25 @@ def cmd_rag(c: Container, a) -> int:
         if sub == "list":
             data = rag_sources_view(root)
         elif sub == "add":
-            body = {"kind": a.kind or "folder", "name": a.name or "", "path": a.path or "", "id": a.id or ""}
+            body = {
+                "kind": a.kind or "folder",
+                "name": a.name or "",
+                "path": a.path or "",
+                "id": a.id or "",
+                "schedule": getattr(a, "schedule", None) or "manual",
+                "url": getattr(a, "url", None) or "",
+                "dsnEnv": getattr(a, "dsn_env", None) or "",
+                "query": getattr(a, "query", None) or "",
+                "branch": getattr(a, "branch", None) or "",
+                "accessList": getattr(a, "access", None) or "",
+            }
             if getattr(a, "mcp", None):
                 body = {
+                    **body,
                     "kind": "mcp",
                     "name": a.name or a.mcp,
                     "mcpServer": a.mcp,
                     "tools": getattr(a, "tools", None) or "",
-                    "accessList": getattr(a, "access", None) or "",
                 }
             data = rag_add_source_view(root, body, c.mcp())
         else:
@@ -1827,9 +1838,23 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.set_defaults(expose_mcp=None)
     s.add_argument("--reranker", action="store_true", help="create/scaffold: enable reranker hook")
-    s.add_argument("--kind", default="folder", help="source add: source kind")
+    s.add_argument(
+        "--kind",
+        default="folder",
+        help="source add: folder|upload|git|web|sql|webhook|mcp",
+    )
+    s.add_argument(
+        "--schedule",
+        choices=["manual", "every_15m", "hourly", "daily", "on_commit"],
+        default="manual",
+        help="source add: sync schedule metadata",
+    )
     s.add_argument("--name", help="source add: display name")
     s.add_argument("--path", help="source add: folder relative to the repository")
+    s.add_argument("--url", help="source add: web source URL")
+    s.add_argument("--dsn-env", dest="dsn_env", help="source add: SQL DSN environment variable name")
+    s.add_argument("--query", help="source add: read-only SQL SELECT")
+    s.add_argument("--branch", help="source add: git branch to read")
     s.add_argument("--id", help="source add: stable id")
     s.add_argument("--mcp", help="source add: connected MCP server name")
     s.add_argument("--tools", help="source add: comma-separated read-only MCP tool names")

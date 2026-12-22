@@ -1006,6 +1006,22 @@
         }
       ]
     },
+    "rag": {
+      "version": "0.1.0",
+      "sha256": "02d79f8895cf0662a37b713681108369ee7c8cb9430babd5d209014703d533fc",
+      "history": [
+        {
+          "version": "0.1.0",
+          "sha256": "02d79f8895cf0662a37b713681108369ee7c8cb9430babd5d209014703d533fc",
+          "released_at": "2026-12-22T16:08:15Z",
+          "released_by": "Cursor Agent",
+          "bump": "initial",
+          "note": "Phase 4: propose RAG sources and rag.ignore exclusions",
+          "commit": "1c10345",
+          "previous": null
+        }
+      ]
+    },
     "release": {
       "version": "1.4.2",
       "sha256": "c724fc4c9d97994115737e92194ccf64a5f28392d822e19b1506b9007a97b693",

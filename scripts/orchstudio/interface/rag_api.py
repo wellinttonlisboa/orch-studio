@@ -178,6 +178,36 @@ def rag_scaffold_view(root: Path, body: dict, container=None) -> dict:
     }
 
 
+def rag_document_upload_view(root: Path, body: dict, mcp_registry=None) -> dict:
+    svc = _svc(root)
+    svc.ensure_config()
+    filename = str(body.get("filename") or body.get("name") or "document.txt")
+    text = str(body.get("text") or body.get("content") or "")
+    if not text.strip():
+        raise FlowError("text required")
+    source_id = str(body.get("source_id") or body.get("sourceId") or "")
+    access_raw = body.get("accessList") or body.get("access") or []
+    if isinstance(access_raw, str):
+        access_raw = [a.strip() for a in access_raw.split(",") if a.strip()]
+    run = svc.index.save_upload_document(
+        filename,
+        text,
+        source_id=source_id or None,
+        access_list=[str(a) for a in access_raw],
+        mcp_registry=mcp_registry,
+    )
+    return {"run": run.to_dict(), **svc.index.status()}
+
+
+def rag_ingest_webhook_view(root: Path, body: dict, mcp_registry=None) -> dict:
+    svc = _svc(root)
+    source_id = str(body.get("source_id") or body.get("sourceId") or "")
+    if not source_id:
+        raise FlowError("source_id required")
+    run = svc.index.apply_webhook_ingest(source_id, body, mcp_registry=mcp_registry)
+    return {"run": run.to_dict(), **svc.index.status()}
+
+
 def rag_expose_post_view(
     root: Path, body: dict, secrets_store=None, mcp_registry=None, env: dict | None = None
 ) -> dict:

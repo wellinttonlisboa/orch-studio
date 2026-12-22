@@ -16,6 +16,8 @@ from pathlib import Path
 
 SEARCH_MODES = ("local", "hybrid")
 SOURCE_TYPES = ("internal", "folder", "upload", "git", "web", "sql", "webhook", "mcp")
+SCHEDULES = ("manual", "every_15m", "hourly", "daily", "on_commit")
+MAX_RAG_UPLOAD_BYTES = 2 * 1024 * 1024
 
 _TOKEN = re.compile(r"[a-z0-9]+", re.I)
 _SENSITIVE: list[tuple[str, re.Pattern[str], str]] = [
@@ -40,6 +42,26 @@ class RagSource:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+    def public_dict(self) -> dict:
+        """Flatten common extra fields for API responses."""
+        extra = self.extra or {}
+        return {
+            "id": self.id,
+            "kind": self.kind,
+            "name": self.name,
+            "enabled": self.enabled,
+            "path": self.path,
+            "schedule": str(extra.get("schedule") or "manual"),
+            "url": str(extra.get("url") or ""),
+            "dsnEnv": str(extra.get("dsnEnv") or extra.get("dsn_env") or ""),
+            "query": str(extra.get("query") or ""),
+            "branch": str(extra.get("branch") or ""),
+            "accessList": list(extra.get("accessList") or []),
+            "lastRunAt": str(extra.get("lastRunAt") or ""),
+            "lastError": str(extra.get("lastError") or ""),
+            "extra": dict(extra),
+        }
 
 
 @dataclass

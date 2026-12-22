@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.18.0"
+    "version": "2.19.0"
   },
   "paths": {
     "/api/session": {
@@ -1531,6 +1531,110 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RagSourceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagStatusOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/rag/documents": {
+      "post": {
+        "tags": [
+          "rag"
+        ],
+        "summary": "Upload a document into the RAG index",
+        "operationId": "api_rag_documents_api_projects__pid__rag_documents_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RagDocumentBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagStatusOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/rag/ingest": {
+      "post": {
+        "tags": [
+          "rag"
+        ],
+        "summary": "Webhook change notification for a RAG source",
+        "operationId": "api_rag_ingest_api_projects__pid__rag_ingest_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RagIngestBody"
               }
             }
           }
@@ -5616,6 +5720,65 @@
         ],
         "title": "RagDoctorOut"
       },
+      "RagDocumentBody": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename",
+            "default": "document.txt"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "default": ""
+          },
+          "content": {
+            "type": "string",
+            "title": "Content",
+            "default": ""
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id",
+            "default": ""
+          },
+          "sourceId": {
+            "type": "string",
+            "title": "Sourceid",
+            "default": ""
+          },
+          "accessList": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Accesslist"
+          },
+          "access": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Access"
+          }
+        },
+        "type": "object",
+        "title": "RagDocumentBody"
+      },
       "RagExposeBody": {
         "properties": {
           "enabled": {
@@ -5885,6 +6048,48 @@
         ],
         "title": "RagGapsOut"
       },
+      "RagIngestBody": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id",
+            "default": ""
+          },
+          "sourceId": {
+            "type": "string",
+            "title": "Sourceid",
+            "default": ""
+          },
+          "upsert": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Upsert"
+          },
+          "documents": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "delete": {
+            "items": {},
+            "type": "array",
+            "title": "Delete"
+          },
+          "deletes": {
+            "items": {},
+            "type": "array",
+            "title": "Deletes"
+          }
+        },
+        "type": "object",
+        "title": "RagIngestBody"
+      },
       "RagScaffoldBody": {
         "properties": {
           "target": {
@@ -6146,6 +6351,31 @@
             "title": "Enabled",
             "default": true
           },
+          "schedule": {
+            "type": "string",
+            "title": "Schedule",
+            "default": "manual"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "default": ""
+          },
+          "dsnEnv": {
+            "type": "string",
+            "title": "Dsnenv",
+            "default": ""
+          },
+          "query": {
+            "type": "string",
+            "title": "Query",
+            "default": ""
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch",
+            "default": ""
+          },
           "mcpServer": {
             "type": "string",
             "title": "Mcpserver",
@@ -6229,6 +6459,48 @@
           "path": {
             "type": "string",
             "title": "Path",
+            "default": ""
+          },
+          "schedule": {
+            "type": "string",
+            "title": "Schedule",
+            "default": "manual"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "default": ""
+          },
+          "dsnEnv": {
+            "type": "string",
+            "title": "Dsnenv",
+            "default": ""
+          },
+          "query": {
+            "type": "string",
+            "title": "Query",
+            "default": ""
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch",
+            "default": ""
+          },
+          "accessList": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accesslist"
+          },
+          "lastRunAt": {
+            "type": "string",
+            "title": "Lastrunat",
+            "default": ""
+          },
+          "lastError": {
+            "type": "string",
+            "title": "Lasterror",
             "default": ""
           },
           "files": {

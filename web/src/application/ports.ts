@@ -229,6 +229,7 @@ export interface StudioApi {
   ragGaps(pid: string): Promise<import("../domain/rag.ts").RagGap[]>;
   ragGapAction(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagGap[]>;
   ragAddSource(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagStatus>;
+  ragUploadDocument(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagStatus>;
   ragScaffold(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagScaffoldResult>;
   ragExpose(pid: string): Promise<import("../domain/rag.ts").RagExposeView>;
   ragExposeUpdate(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagExposeView>;

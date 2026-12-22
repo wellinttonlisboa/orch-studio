@@ -49,11 +49,13 @@ from .mcp_api import (
 from .rag_api import (
     rag_add_source_view,
     rag_doctor_route_view,
+    rag_document_upload_view,
     rag_expose_get_view,
     rag_expose_post_view,
     rag_gap_action_view,
     rag_gaps_view,
     rag_index_view,
+    rag_ingest_webhook_view,
     rag_scaffold_view,
     rag_search_view,
     rag_sources_view,
@@ -933,6 +935,10 @@ class Studio:
             return rag_index_view(root, self.container(pid).mcp())
         if rest == ["rag", "sync"]:
             return rag_sync_view(root, self.container(pid).mcp())
+        if rest == ["rag", "documents"]:
+            return rag_document_upload_view(root, body, self.container(pid).mcp())
+        if rest == ["rag", "ingest"]:
+            return rag_ingest_webhook_view(root, body, self.container(pid).mcp())
         if rest == ["rag", "sources"]:
             return rag_add_source_view(root, body, self.container(pid).mcp())
         if rest == ["rag", "expose"]:

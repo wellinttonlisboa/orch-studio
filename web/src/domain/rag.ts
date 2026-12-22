@@ -1,11 +1,21 @@
 export type RagSearchMode = "local" | "hybrid";
 
+export type RagSourceKind = "folder" | "upload" | "git" | "web" | "sql" | "webhook" | "mcp";
+
 export interface RagSourceSummary {
   id: string;
   kind: string;
   name: string;
   enabled: boolean;
   path: string;
+  schedule?: string;
+  url?: string;
+  dsnEnv?: string;
+  query?: string;
+  branch?: string;
+  accessList?: string[];
+  lastRunAt?: string;
+  lastError?: string;
   files: number;
   chunks: number;
   lastRun: Record<string, unknown>;
