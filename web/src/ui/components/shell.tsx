@@ -173,7 +173,7 @@ function TerminalRailButton({ on }: { on: boolean }) {
         label={t("ui.terminal")}
         sub={open ? t("ui.open.shells.and.claude.code", { n: open }) : t("ui.shells.and.claude.code.in.tabs")}
       />
-      {running > 0 && <span className={countBadgeClassName("status")}>{running}</span>}
+      {running > 0 && <span className={countBadgeClassName("needs")}>{running}</span>}
     </Link>
   );
 }

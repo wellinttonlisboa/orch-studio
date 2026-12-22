@@ -93,13 +93,13 @@ describe("ViewMenu", () => {
 
 describe("count pill", () => {
   test("fills by tone and is outline only at zero", () => {
-    expect(countPillClassName("needs", 2)).toContain("bg-[#f5c46a]");
+    expect(countPillClassName("needs", 2)).toContain("bg-you");
     expect(countPillClassName("error", 1)).toContain("bg-[#fca5a5]");
     expect(countPillClassName("done", 4)).toContain("bg-[#86efac]");
     expect(countPillClassName("status", 5)).toContain("bg-[#93c5fd]");
     const zero = countPillClassName("needs", 0);
     expect(zero).toContain("bg-transparent");
-    expect(zero).not.toContain("bg-[#f5c46a]");
+    expect(zero).not.toContain("bg-you");
   });
 
   test("SegGroup renders a toned count as a filled pill", () => {

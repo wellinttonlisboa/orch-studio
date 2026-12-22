@@ -302,7 +302,7 @@ describe("Cards toolbar", () => {
     const badge = (name: RegExp) =>
       within(within(chips).getByRole("radio", { name, hidden: true })).getByText(/^\d+$/, { ignore: "" });
     await waitFor(() => expect(badge(/Precisa de você/).textContent).toBe("1"));
-    expect(badge(/Precisa de você/).className).toContain("bg-[#f5c46a]");
+    expect(badge(/Precisa de você/).className).toContain("bg-you");
     expect(badge(/Entregue/).className).toContain("bg-[#86efac]");
     expect(badge(/Com erro/).textContent).toBe("0");
     expect(badge(/Com erro/).className).toContain("bg-transparent");

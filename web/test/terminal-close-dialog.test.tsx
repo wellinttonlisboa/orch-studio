@@ -31,7 +31,8 @@ describe("CloseTerminalConfirmDialog", () => {
     for (const cls of destructiveButtonClassName.split(" ")) {
       expect(terminate.className.split(" ")).toContain(cls);
     }
-    expect(terminate.className).toContain("hover:border-[#3a4468]");
+    expect(terminate.className).toContain("hover:border-bad/70");
+    expect(terminate.className).toContain("bg-bad/15");
     expect(terminate.querySelector("svg")).not.toBeNull();
   });
 });
