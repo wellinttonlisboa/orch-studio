@@ -4,6 +4,12 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.19.3
+
+- **Fix — Project Kanban “My cards”:** Cards list `scope.mine` and board ownership now match the developer’s git e-mail (`summary.owner` / create-event `user`) instead of the display name stored in `facts.createdBy` / `actor`, so a card you just created counts under My cards immediately and after reload.
+- **Fix — Project header actions:** Open in editor, Commit, and the + New split control share the same 36px height on desktop (touch sizing only below `lg`).
+- **Fix — Cards filter toolbar:** Toolbar layout uses a two-column grid so status pills scroll in their lane without sliding under the Group / view controls on desktop widths.
+
 ## 2.19.2
 
 - **Fix — Project analysis (Doctor & onboarding):** `POST /api/projects/:id/init/analyze` is idempotent while `__init__` is already running; Claude missing, unprepared project, and git identity errors return structured i18n codes instead of `api.error.generic`. Analyze stays disabled with live `init.running` state in the Health modal.

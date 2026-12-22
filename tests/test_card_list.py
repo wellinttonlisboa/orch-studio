@@ -12,8 +12,22 @@ from orchstudio.application.errors import CodedError
 ME = "me@example.com"
 
 
-def card(cid, situation="ready", type="feature", owner=ME, title=None, phase="specify", gate=None, cost=0, updated=""):
-    return {
+def card(
+    cid,
+    situation="ready",
+    type="feature",
+    owner=ME,
+    title=None,
+    phase="specify",
+    gate=None,
+    cost=0,
+    updated="",
+    *,
+    created_by=None,
+    summary_owner=None,
+):
+    created = created_by if created_by is not None else owner
+    row = {
         "id": cid,
         "title": title or f"Card {cid}",
         "type": type,
@@ -22,8 +36,11 @@ def card(cid, situation="ready", type="feature", owner=ME, title=None, phase="sp
         "gate": gate,
         "cost": cost,
         "updatedAt": updated,
-        "facts": {"createdBy": owner},
+        "facts": {"createdBy": created},
     }
+    if summary_owner is not None:
+        row["owner"] = summary_owner
+    return row
 
 
 GATE = {"name": "spec", "choice": "approve"}
@@ -80,6 +97,21 @@ class CardListTest(unittest.TestCase):
         self.assertEqual(ids(run(scope="mine")), ["1", "3", "5", "6"])
         page = list_cards(BOARD, parse_card_list_query({"scope": "mine"}, ""))
         self.assertEqual(page["items"], [])
+
+    def test_scope_mine_uses_summary_owner_when_created_by_is_a_display_name(self):
+        board = [
+            card(
+                "9",
+                owner=ME,
+                created_by="Wellintton Lisboa",
+                summary_owner=ME,
+                situation="ready",
+            ),
+            card("10", owner="ana@example.com", created_by="Ana Dev", summary_owner="ana@example.com"),
+        ]
+        page = list_cards(board, parse_card_list_query({}, ME))
+        self.assertEqual(page["counts"]["scope"], {"mine": 1, "all": 2})
+        self.assertEqual(ids(list_cards(board, parse_card_list_query({"scope": "mine"}, ME))), ["9"])
 
     def test_the_count_of_a_filter_ignores_that_filter_only(self):
         page = run(status="bad", scope="mine", type="bug")

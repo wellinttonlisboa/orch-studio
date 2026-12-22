@@ -73,6 +73,8 @@ describe("SplitButton", () => {
     expect(main.className).toContain("!rounded-r-none");
     expect(chevron.className).toContain("!rounded-l-none");
     expect(chevron.className).toContain("!border-white/25");
+    expect(main.className).toContain("h-9");
+    expect(main.className).toContain("max-lg:min-h-11");
   });
 
   test("goes flat as one control when disabled", () => {

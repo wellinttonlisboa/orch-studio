@@ -15,7 +15,12 @@ export function fakeCardList(board: CardSummary[], request: Request, me = "dev@t
   const column = url.searchParams.get("column") ?? "";
   const page = Number(url.searchParams.get("page") ?? 1);
   const pageSize = Number(url.searchParams.get("pageSize") ?? 30);
-  const owner = (c: CardSummary) => c.facts.createdBy.toLowerCase();
+  const owner = (c: CardSummary) => {
+    const top = (c.owner ?? "").trim().toLowerCase();
+    if (top) return top;
+    const by = c.facts.createdBy.trim().toLowerCase();
+    return by.includes("@") ? by : "";
+  };
   const columnOf = (c: CardSummary) => {
     if (group === "type") return c.type;
     if (c.situation === "done") return "done";

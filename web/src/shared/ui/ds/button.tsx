@@ -59,7 +59,12 @@ export function Button({
     <PrimitiveButton
       variant={mapVariant(variant)}
       size={mapSize(size)}
-      className={cn(dsButtonVariants({ variant, size: size === 32 ? "32" : "36" }), className)}
+      className={cn(
+        dsButtonVariants({ variant, size: size === 32 ? "32" : "36" }),
+        (size === 36 || size === undefined || size === "md") && "min-h-9 max-lg:min-h-11",
+        size === 32 || size === "sm" ? "min-h-8" : null,
+        className,
+      )}
       {...props}
     >
       {icon && <DsIcon name={icon} size={iconSize} />}
