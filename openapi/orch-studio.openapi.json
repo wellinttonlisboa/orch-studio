@@ -1785,6 +1785,58 @@
         }
       }
     },
+    "/api/projects/{pid}/rag/scaffold": {
+      "post": {
+        "tags": [
+          "rag"
+        ],
+        "summary": "Scaffold a deliverable RAG service project",
+        "operationId": "api_rag_scaffold_api_projects__pid__rag_scaffold_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RagScaffoldBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagScaffoldOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mcp/registry": {
       "get": {
         "tags": [
@@ -5832,6 +5884,166 @@
           "gaps"
         ],
         "title": "RagGapsOut"
+      },
+      "RagScaffoldBody": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "title": "Target",
+            "default": "rag-service"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "python",
+              "java"
+            ],
+            "title": "Lang",
+            "default": "python"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "plain",
+              "framework"
+            ],
+            "title": "Engine",
+            "default": "plain"
+          },
+          "embeddings": {
+            "type": "string",
+            "enum": [
+              "voyage",
+              "openai",
+              "ollama"
+            ],
+            "title": "Embeddings",
+            "default": "voyage"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "exposeMcp": {
+            "type": "boolean",
+            "title": "Exposemcp",
+            "default": true
+          },
+          "reranker": {
+            "type": "boolean",
+            "title": "Reranker",
+            "default": false
+          },
+          "createCard": {
+            "type": "boolean",
+            "title": "Createcard",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "RagScaffoldBody"
+      },
+      "RagScaffoldDoctorOut": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/RagCheckOut"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "checks"
+        ],
+        "title": "RagScaffoldDoctorOut"
+      },
+      "RagScaffoldOut": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "targetPath": {
+            "type": "string",
+            "title": "Targetpath"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "lang": {
+            "type": "string",
+            "title": "Lang"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "embeddings": {
+            "type": "string",
+            "title": "Embeddings"
+          },
+          "exposeMcp": {
+            "type": "boolean",
+            "title": "Exposemcp"
+          },
+          "reranker": {
+            "type": "boolean",
+            "title": "Reranker"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "snippets": {
+            "$ref": "#/components/schemas/RagExposeSnippetsOut"
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/RagScaffoldDoctorOut"
+          },
+          "cardId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cardid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "targetPath",
+          "files",
+          "lang",
+          "engine",
+          "embeddings",
+          "exposeMcp",
+          "reranker",
+          "sources",
+          "snippets",
+          "doctor"
+        ],
+        "title": "RagScaffoldOut"
       },
       "RagSearchHitOut": {
         "properties": {

@@ -58,6 +58,8 @@ from .schemas_api import (
     RagExposeOut,
     RagGapBody,
     RagGapsOut,
+    RagScaffoldBody,
+    RagScaffoldOut,
     RagSearchOut,
     RagSourceIn,
     RagStatusOut,
@@ -459,6 +461,18 @@ def create_app(studio: Studio) -> FastAPI:
     async def api_rag_expose_post(pid: str, body: RagExposeBody, request: Request):
         status, data = await off_loop(
             lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/expose", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/scaffold",
+        response_model=RagScaffoldOut,
+        tags=["rag"],
+        summary="Scaffold a deliverable RAG service project",
+    )
+    async def api_rag_scaffold(pid: str, body: RagScaffoldBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/scaffold", body.model_dump(), request_lang(studio))
         )
         return JSONResponse(content=data, status_code=status)
 

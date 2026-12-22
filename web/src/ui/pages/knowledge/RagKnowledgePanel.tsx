@@ -10,6 +10,7 @@ import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { t } from "../../i18n/index.ts";
 import { FieldSelect } from "../../../shared/ui/ds/form-controls.tsx";
 import { useMcp, useStudio, useStudioState } from "../../context.tsx";
+import { CreateRagDialog } from "./CreateRagDialog.tsx";
 
 function bytesLabel(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -58,8 +59,10 @@ function Metrics({ rag, mode }: { rag: RagStatus; mode: string }) {
 
 function RagMain({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: string | null }) {
   const studio = useStudio();
+  const mcp = useMcp(pid);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<RagSearchHit[]>([]);
+  const [createOpen, setCreateOpen] = useState(false);
   const mode = rag.searchMode === "hybrid" ? t("rag.mode.hybrid") : t("rag.mode.local");
 
   const search = async () => {
@@ -69,6 +72,14 @@ function RagMain({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: string
 
   return (
     <div className="flex flex-col gap-4">
+      <section className={cardClassName({ pad: true })} data-testid="rag-deliver-card">
+        <h3 className="m-0 text-sm font-bold text-text">{t("rag.create.deliver.title")}</h3>
+        <p className="mt-1 text-[13px] text-muted">{t("rag.create.deliver.sub")}</p>
+        <Button variant="primary" size={36} icon="rocket" className="mt-3" onClick={() => setCreateOpen(true)}>
+          {t("rag.create.deliver.action")}
+        </Button>
+      </section>
+      {createOpen ? <CreateRagDialog pid={pid} mcpServers={mcp.servers} onClose={() => setCreateOpen(false)} /> : null}
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-[min(100%,320px)] flex-1 flex-col gap-1">
           <span className="text-xs font-semibold text-muted">{t("rag.search.label")}</span>

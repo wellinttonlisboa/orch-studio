@@ -485,6 +485,36 @@ const RagExposeBody = z
   })
   .partial()
   .passthrough();
+const RagScaffoldBody = z
+  .object({
+    target: z.string().default("rag-service"),
+    lang: z.enum(["python", "java"]).default("python"),
+    engine: z.enum(["plain", "framework"]).default("plain"),
+    embeddings: z.enum(["voyage", "openai", "ollama"]).default("voyage"),
+    sources: z.array(z.string()),
+    exposeMcp: z.boolean().default(true),
+    reranker: z.boolean().default(false),
+    createCard: z.boolean().default(false),
+  })
+  .partial()
+  .passthrough();
+const RagScaffoldDoctorOut = z.object({ ok: z.boolean(), checks: z.array(RagCheckOut) }).passthrough();
+const RagScaffoldOut = z
+  .object({
+    target: z.string(),
+    targetPath: z.string(),
+    files: z.array(z.string()),
+    lang: z.string(),
+    engine: z.string(),
+    embeddings: z.string(),
+    exposeMcp: z.boolean(),
+    reranker: z.boolean(),
+    sources: z.array(z.string()),
+    snippets: RagExposeSnippetsOut,
+    doctor: RagScaffoldDoctorOut,
+    cardId: z.union([z.string(), z.null()]).optional(),
+  })
+  .passthrough();
 const McpLoginBody = z
   .object({
     mode: z.enum(["browser", "link"]).default("browser"),
@@ -673,6 +703,9 @@ export const schemas = {
   RagExposeSnippetsOut,
   RagExposeOut,
   RagExposeBody,
+  RagScaffoldBody,
+  RagScaffoldDoctorOut,
+  RagScaffoldOut,
   McpLoginBody,
   McpPasteBody,
   McpMarketplaceOut,
@@ -1903,6 +1936,32 @@ const endpoints = makeApi([
       },
     ],
     response: RagStatusOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/rag/scaffold",
+    alias: "api_rag_scaffold_api_projects__pid__rag_scaffold_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: RagScaffoldBody,
+      },
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagScaffoldOut,
     errors: [
       {
         status: 422,

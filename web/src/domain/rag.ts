@@ -104,3 +104,18 @@ export interface RagExposeView {
   doctorCheck: RagCheck | null;
   rotatedToken?: string;
 }
+
+export interface RagScaffoldResult {
+  target: string;
+  targetPath: string;
+  files: string[];
+  lang: string;
+  engine: string;
+  embeddings: string;
+  exposeMcp: boolean;
+  reranker: boolean;
+  sources: string[];
+  snippets: RagExposeSnippets;
+  doctor: RagDoctor;
+  cardId: string | null;
+}

@@ -363,7 +363,11 @@ def _readme(opts: RagScaffoldOptions) -> str:
         run_api = "uvicorn api.main:app --reload --port ${RAG_HTTP_PORT:-8080}"
         tests = "pytest tests/"
     else:
-        run_api = "mvn -q spring-boot:run" if opts.engine == "framework" else "mvn -q exec:java -Dexec.mainClass=com.ragservice.api.ApiMain"
+        run_api = (
+            "mvn -q spring-boot:run"
+            if opts.engine == "framework"
+            else "mvn -q exec:java -Dexec.mainClass=com.ragservice.api.ApiMain"
+        )
         tests = "mvn -q test"
     return f"""# RAG service ({opts.combo_key()})
 
@@ -560,19 +564,19 @@ def _python_framework(opts: RagScaffoldOptions) -> dict[str, str]:
 
 def _python_pyproject(opts: RagScaffoldOptions, *, framework: bool) -> str:
     deps = [
-        'fastapi==0.115.6',
-        'uvicorn[standard]==0.32.1',
-        'psycopg[binary]==3.2.3',
-        'pgvector==0.3.6',
-        'httpx==0.28.1',
-        'mcp==1.1.0',
-        'pytest==8.3.4',
+        "fastapi==0.115.6",
+        "uvicorn[standard]==0.32.1",
+        "psycopg[binary]==3.2.3",
+        "pgvector==0.3.6",
+        "httpx==0.28.1",
+        "mcp==1.1.0",
+        "pytest==8.3.4",
     ]
     if framework:
         deps.extend(
             [
-                'llama-index-core==0.12.5',
-                'llama-index-vector-stores-postgres==0.3.0',
+                "llama-index-core==0.12.5",
+                "llama-index-vector-stores-postgres==0.3.0",
             ]
         )
     lines = [
@@ -597,7 +601,7 @@ def _python_pyproject(opts: RagScaffoldOptions, *, framework: bool) -> str:
 
 
 def _python_db_module() -> str:
-    return '''\
+    return """\
 from __future__ import annotations
 
 import os
@@ -608,7 +612,7 @@ import psycopg
 def connect():
     dsn = os.environ.get("DATABASE_URL", "postgresql://rag:rag@127.0.0.1:5432/rag")
     return psycopg.connect(dsn)
-'''
+"""
 
 
 def _python_plain_search() -> str:
@@ -655,7 +659,7 @@ def hybrid_search(conn, question: str, user: str, *, limit: int = 8) -> list[dic
 
 
 def _python_plain_api_main(opts: RagScaffoldOptions) -> str:
-    return '''\
+    return """\
 from __future__ import annotations
 
 import os
@@ -712,11 +716,11 @@ def documents(body: DocumentBody) -> dict[str, Any]:
 @app.post("/ingest")
 def ingest_webhook(body: IngestHookBody) -> dict[str, str]:
     return {"accepted": body.event, "source": body.source}
-'''
+"""
 
 
 def _python_framework_api_main(opts: RagScaffoldOptions) -> str:
-    return '''\
+    return """\
 from __future__ import annotations
 
 from typing import Any
@@ -770,7 +774,7 @@ def documents(body: DocumentBody) -> dict[str, Any]:
 @app.post("/ingest")
 def ingest_webhook(body: IngestHookBody) -> dict[str, str]:
     return {"accepted": body.event, "source": body.source}
-'''
+"""
 
 
 def _python_llamaindex_bridge() -> str:
@@ -831,7 +835,7 @@ def maybe_rerank(hits: list[dict]) -> list[dict]:
 
 
 def _python_test_permissions() -> str:
-    return '''\
+    return """\
 def test_access_list_allows_matching_user():
     chunks = [
         {"access_list": ["alice"], "text": "secret"},
@@ -855,16 +859,16 @@ def test_access_list_blocks_other_users():
         if not c["access_list"] or user in c["access_list"]
     ]
     assert visible == []
-'''
+"""
 
 
 def _python_test_citations() -> str:
-    return '''\
+    return """\
 def test_citation_format():
     citation = f"{'docs/readme.md'}:{1}-{5}"
     assert ":" in citation
     assert "-" in citation.split(":", 1)[1]
-'''
+"""
 
 
 def _python_mcp(opts: RagScaffoldOptions) -> dict[str, str]:

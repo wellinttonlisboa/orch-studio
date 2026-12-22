@@ -54,6 +54,7 @@ from .rag_api import (
     rag_gap_action_view,
     rag_gaps_view,
     rag_index_view,
+    rag_scaffold_view,
     rag_search_view,
     rag_sources_view,
     rag_status_view,
@@ -944,6 +945,8 @@ class Studio:
             )
         if rest == ["rag", "gaps"]:
             return rag_gap_action_view(root, body)
+        if rest == ["rag", "scaffold"]:
+            return rag_scaffold_view(root, body, container=c)
         if len(rest) == 2 and rest[0] == "knowledge":
             return self._knowledge(pid, root, c, rest[1], body)
         if len(rest) == 3 and rest[:2] == ["mcp", "plugins"]:

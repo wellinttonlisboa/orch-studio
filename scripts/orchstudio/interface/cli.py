@@ -475,6 +475,7 @@ def cmd_rag(c: Container, a) -> int:
         rag_add_source_view,
         rag_gaps_view,
         rag_index_view,
+        rag_scaffold_view,
         rag_search_view,
         rag_sources_view,
         rag_status_view,
@@ -498,6 +499,34 @@ def cmd_rag(c: Container, a) -> int:
         data = rag_doctor_view(root, mcp)
     elif a.action == "gaps":
         data = rag_gaps_view(root)
+    elif a.action in ("create", "scaffold"):
+        target = a.target or ("rag-service" if a.action == "create" else "")
+        if not target:
+            raise FlowError("orch rag scaffold --target <dir>")
+        sources = list(a.sources or []) or ["folder"]
+        expose = True if a.expose_mcp is None else bool(a.expose_mcp)
+        body = {
+            "target": target,
+            "lang": a.lang or "python",
+            "engine": a.engine or "plain",
+            "embeddings": a.embeddings or "voyage",
+            "sources": sources,
+            "expose_mcp": expose,
+            "reranker": bool(getattr(a, "reranker", False)),
+        }
+        data = rag_scaffold_view(root, body)
+        if a.json:
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+        print(f"Scaffolded RAG deliverable at {data['targetPath']} ({len(data.get('files', []))} files)")
+        print(f"  lang={data['lang']} engine={data['engine']} embeddings={data['embeddings']}")
+        print("  API: POST /ask, POST /documents, POST /ingest, GET /health")
+        if data.get("exposeMcp"):
+            print("  MCP: search_documents, ask (see README.md and snippets in JSON via --json)")
+        doc = data.get("doctor") or {}
+        print(f"  doctor: {'ok' if doc.get('ok') else 'issues'} ({len(doc.get('checks', []))} checks)")
+        print("Next: cd into the folder, copy .env.example to .env, run docker compose up -d, then ingest.")
+        return 0 if doc.get("ok", True) else 1
     elif a.action == "source":
         sub = (a.subaction or "list").strip().lower()
         if sub == "list":
@@ -1777,13 +1806,27 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.add_argument(
         "action",
-        choices=["status", "index", "sync", "search", "doctor", "gaps", "source"],
+        choices=["status", "index", "sync", "search", "doctor", "gaps", "source", "create", "scaffold"],
     )
     s.add_argument(
         "subaction",
         nargs="?",
         help="search: query text; source: list or add",
     )
+    s.add_argument("--lang", choices=["python", "java"], help="create/scaffold: language")
+    s.add_argument("--engine", choices=["plain", "framework"], help="create/scaffold: engine")
+    s.add_argument("--embeddings", choices=["voyage", "openai", "ollama"], help="create/scaffold: embeddings")
+    s.add_argument("--target", help="create/scaffold: destination folder (required for scaffold)")
+    s.add_argument("--source", action="append", dest="sources", help="create/scaffold: source kind (repeatable)")
+    expose_grp = s.add_mutually_exclusive_group()
+    expose_grp.add_argument(
+        "--expose-mcp", dest="expose_mcp", action="store_true", help="create/scaffold: include MCP server"
+    )
+    expose_grp.add_argument(
+        "--no-expose-mcp", dest="expose_mcp", action="store_false", help="create/scaffold: omit MCP server"
+    )
+    s.set_defaults(expose_mcp=None)
+    s.add_argument("--reranker", action="store_true", help="create/scaffold: enable reranker hook")
     s.add_argument("--kind", default="folder", help="source add: source kind")
     s.add_argument("--name", help="source add: display name")
     s.add_argument("--path", help="source add: folder relative to the repository")

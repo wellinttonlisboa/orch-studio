@@ -10,9 +10,9 @@ import hashlib
 import math
 import re
 from collections import Counter
-from pathlib import Path
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 
 SEARCH_MODES = ("local", "hybrid")
 SOURCE_TYPES = ("internal", "folder", "upload", "git", "web", "sql", "webhook", "mcp")
@@ -408,8 +408,11 @@ def normalize_scaffold_embeddings(value: str) -> str:
 
 def resolve_scaffold_target(project_root: Path, target: str) -> Path:
     """Resolve a relative target directory; reject traversal outside project_root."""
-    rel = (target or "rag-service").strip().replace("\\", "/").lstrip("./")
-    if not rel or rel.startswith("/") or ".." in rel.split("/"):
+    rel = (target or "rag-service").strip().replace("\\", "/")
+    while rel.startswith("./"):
+        rel = rel[2:]
+    rel = rel.removeprefix("/")
+    if not rel or ".." in rel.split("/"):
         raise ValueError("target must be a relative path inside the project")
     root = Path(project_root).resolve()
     dest = (root / rel).resolve()

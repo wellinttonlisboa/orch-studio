@@ -669,3 +669,34 @@ class RagGapBody(BaseModel):
     reason: str = ""
     status: str = "resolved"
     note: str = ""
+
+
+class RagScaffoldBody(BaseModel):
+    target: str = "rag-service"
+    lang: Literal["python", "java"] = "python"
+    engine: Literal["plain", "framework"] = "plain"
+    embeddings: Literal["voyage", "openai", "ollama"] = "voyage"
+    sources: list[str] = Field(default_factory=lambda: ["folder"])
+    exposeMcp: bool = True
+    reranker: bool = False
+    createCard: bool = False
+
+
+class RagScaffoldDoctorOut(BaseModel):
+    ok: bool
+    checks: list[RagCheckOut]
+
+
+class RagScaffoldOut(BaseModel):
+    target: str
+    targetPath: str
+    files: list[str]
+    lang: str
+    engine: str
+    embeddings: str
+    exposeMcp: bool
+    reranker: bool
+    sources: list[str]
+    snippets: RagExposeSnippetsOut
+    doctor: RagScaffoldDoctorOut
+    cardId: str | None = None

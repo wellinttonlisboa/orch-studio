@@ -1290,6 +1290,26 @@ export const ragExpose = z.object({
   rotatedToken: z.string().catch(""),
 });
 
+export const ragScaffold = z.object({
+  target: z.string(),
+  targetPath: z.string(),
+  files: z.array(z.string()).catch([]),
+  lang: z.string(),
+  engine: z.string(),
+  embeddings: z.string(),
+  exposeMcp: z.boolean().catch(true),
+  reranker: z.boolean().catch(false),
+  sources: z.array(z.string()).catch([]),
+  snippets: z.object({
+    claudeDesktopStdio: z.record(z.string(), z.unknown()).catch({}),
+    claudeDesktopHttp: z.record(z.string(), z.unknown()).catch({}),
+    claudeCodeStdio: z.record(z.string(), z.unknown()).catch({}),
+    claudeCodeHttp: z.record(z.string(), z.unknown()).catch({}),
+  }),
+  doctor: ragDoctor,
+  cardId: z.string().nullable().catch(null),
+});
+
 export const anything = z.unknown();
 
 export const sessionInfo = z

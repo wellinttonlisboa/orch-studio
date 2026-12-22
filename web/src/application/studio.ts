@@ -398,6 +398,10 @@ export class Studio {
     }));
   }
 
+  ragScaffold(pid: string, body: Record<string, unknown>) {
+    return this.attempt("rag:scaffold", () => this.api.ragScaffold(pid, body));
+  }
+
   // ------------------------------------------------------------------------------------------- MCP
   /** Adds a server and tests it. Returns its name and what comes next (a sign-in, or ready); null when it failed. */
   async mcpAdd(pid: string | null, input: McpAddInput): Promise<{ name: string; next: "login" | "ready" } | null> {

@@ -5,9 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..application.errors import FlowError
+from ..domain.rag import RagScaffoldOptions
 from ..infrastructure.mcp_server import build_snippets
 from ..infrastructure.rag import RagService
 from ..infrastructure.rag_doctor import rag_doctor_view
+from ..infrastructure.rag_scaffold import (
+    deliverable_doctor_checks,
+    deliverable_mcp_snippets,
+    scaffold_rag_project,
+)
 
 
 def _svc(root: Path) -> RagService:
@@ -101,6 +107,74 @@ def rag_expose_get_view(root: Path, mcp_registry=None, env: dict | None = None) 
         "tokenSet": token_set,
         "snippets": snippets.to_dict(),
         "doctorCheck": doctor_check,
+    }
+
+
+def _parse_scaffold_body(body: dict) -> RagScaffoldOptions:
+    sources_raw = body.get("sources") or body.get("source") or ["folder"]
+    if isinstance(sources_raw, str):
+        sources = [s.strip() for s in sources_raw.split(",") if s.strip()]
+    else:
+        sources = [str(s).strip() for s in sources_raw if str(s).strip()]
+    if not sources:
+        sources = ["folder"]
+    expose = body.get("expose_mcp")
+    if expose is None:
+        expose = body.get("exposeMcp", True)
+    return RagScaffoldOptions(
+        lang=str(body.get("lang") or "python"),
+        engine=str(body.get("engine") or "plain"),
+        embeddings=str(body.get("embeddings") or "voyage"),
+        sources=sources,
+        expose_mcp=bool(expose),
+        reranker=bool(body.get("reranker", False)),
+        target=str(body.get("target") or "rag-service"),
+    )
+
+
+def rag_scaffold_view(root: Path, body: dict, container=None) -> dict:
+    opts = _parse_scaffold_body(body)
+    result = scaffold_rag_project(root, opts)
+    deliverable_root = (root / result.target_path).resolve()
+    doctor_checks = deliverable_doctor_checks(deliverable_root)
+    if result.expose_mcp:
+        snippets = deliverable_mcp_snippets(result.lang, result.target)
+    else:
+        snippets = {
+            "claudeDesktopStdio": {},
+            "claudeDesktopHttp": {},
+            "claudeCodeStdio": {},
+            "claudeCodeHttp": {},
+        }
+
+    card_id: str | None = None
+    create_card = bool(body.get("create_card") or body.get("createCard"))
+    if create_card and container is not None:
+        import time
+
+        from ..application.errors import FlowError
+
+        card = f"RAG-{int(time.time())}"
+        title = f"Deliver RAG ({result.lang}/{result.engine}/{result.embeddings})"
+        description = (
+            f"Standalone RAG deliverable generated at `{result.target_path}` "
+            f"({len(result.files)} files). Embeddings: {result.embeddings}. "
+            f"MCP exposed: {result.expose_mcp}."
+        )
+        try:
+            container.create_task().execute(card, title, "feature", description=description)
+            card_id = card
+        except FlowError:
+            card_id = None
+
+    return {
+        **result.to_dict(),
+        "snippets": snippets,
+        "doctor": {
+            "ok": all(c.ok for c in doctor_checks),
+            "checks": [c.to_dict() for c in doctor_checks],
+        },
+        "cardId": card_id,
     }
 
 

@@ -10,6 +10,7 @@ from ..domain.rag import scan_sensitive_text
 from .mcp import McpRegistry
 from .mcp_server import RAG_MCP_TOOLS, RagMcpHandler, self_test
 from .rag import RagService
+from .rag_scaffold import deliverable_doctor_checks, find_deliverable_roots
 
 
 def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Check]:
@@ -198,6 +199,24 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
                 required=False,
             )
         )
+
+    for deliverable in find_deliverable_roots(root):
+        try:
+            rel = deliverable.relative_to(root)
+            label = str(rel).replace("\\", "/")
+        except ValueError:
+            label = deliverable.name
+        for dc in deliverable_doctor_checks(deliverable):
+            checks.append(
+                Check(
+                    f"rag-deliverable:{label}:{dc.key}",
+                    f"RAG deliverable {label}: {dc.name}",
+                    dc.ok,
+                    dc.detail,
+                    dc.fix,
+                    required=False,
+                )
+            )
     return checks
 
 
