@@ -85,7 +85,7 @@ class RagAdaptersTest(unittest.TestCase):
 
     def test_upload_and_webhook_endpoints(self):
         svc = RagService(self.root)
-        svc.ensure_config()
+        svc.enable_internal()
         svc.index.add_source({"kind": "webhook", "id": "hook1", "name": "Hook"}, mcp_registry=None)
         run = svc.index.save_upload_document("note.md", "# Upload\n\nuploaded corpus phrase\n")
         self.assertTrue(run.ok)
@@ -103,7 +103,7 @@ class RagAdaptersTest(unittest.TestCase):
         (self.root / "docs").mkdir()
         (self.root / "docs" / "ok.md").write_text("isolation ok phrase\n", encoding="utf-8")
         svc = RagService(self.root)
-        svc.ensure_config()
+        svc.enable_internal()
         svc.index.add_source({"kind": "folder", "path": "docs", "name": "docs"})
         svc.index.add_source(
             {
@@ -121,7 +121,7 @@ class RagAdaptersTest(unittest.TestCase):
 
     def test_schedule_doctor_warns_overdue(self):
         svc = RagService(self.root)
-        svc.ensure_config()
+        svc.enable_internal()
         cfg = svc.index.load_config()
         cfg.sources = [
             RagSource(
@@ -194,6 +194,7 @@ class RagAdapterApiTest(unittest.TestCase):
 
     def test_documents_and_ingest_routes(self):
         pid = self.client.post("/api/projects", headers=self.headers, json={"path": str(self.repo.path)}).json()["id"]
+        self.client.post(f"/api/projects/{pid}/rag/enable", headers=self.headers, json={})
         added = self.client.post(
             f"/api/projects/{pid}/rag/sources",
             headers=self.headers,

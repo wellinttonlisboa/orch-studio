@@ -10,6 +10,8 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 - **Phase 2 — MCP expose & MCP-as-source:** `orch mcp serve`, RAG expose API/snippets, read-only MCP tool ingestion into the index.
 - **Phase 3 — Deliverable generator:** `orch rag scaffold` / Create RAG UI for Python/Java deliverables across template combinations.
 - **Phase 4 — Source adapters & sync:** unified adapters for folder, upload, git, web, SQL, webhook, and MCP sources; `orch rag sync` with per-source schedules, incremental hashing, sensitive-data gate, upload (`POST /rag/documents`) and webhook ingest (`POST /rag/ingest`); propose-only `rag` skill; multi-source catalog in Knowledge → Sources.
+- **UX — Deliverable RAG in New Project:** the five-step deliverable wizard lives in **New project → Deliverable RAG** (parent folder picker + scaffold); `POST /api/rag/scaffold` with optional `registerProject`; project-scoped `POST …/rag/scaffold` remains an alias.
+- **UX — Opt-in internal RAG:** per-project `enabled` in `.orch/rag.json` (default off); `orch rag enable|disable`, `POST …/rag/enable|disable`; status/read paths avoid creating `.orch/cache/rag/` when disabled; Doctor skips disabled projects; Knowledge → RAG opt-in empty state; MCP **Expose this RAG** prompts to enable first.
 
 ## 2.18.0
 

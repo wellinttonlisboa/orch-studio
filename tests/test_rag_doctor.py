@@ -15,6 +15,7 @@ class RagDoctorTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / ".orch").mkdir()
+            RagService(root).enable_internal()
             checks = rag_doctor(root)
             keys = {c.key for c in checks}
             self.assertIn("rag-index", keys)
@@ -25,7 +26,9 @@ class RagDoctorTest(unittest.TestCase):
             (root / ".orch").mkdir()
             (root / "docs").mkdir()
             (root / "docs" / "readme.md").write_text("# Hi\n\nIndexed text about orch.\n", encoding="utf-8")
-            RagService(root).index_all()
+            svc = RagService(root)
+            svc.enable_internal()
+            svc.index_all()
             checks = rag_doctor(root)
             index = next(c for c in checks if c.key == "rag-index")
             self.assertTrue(index.ok)

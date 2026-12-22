@@ -411,6 +411,28 @@ export class Studio {
     return this.attempt("rag:scaffold", () => this.api.ragScaffold(pid, body));
   }
 
+  ragScaffoldGlobal(body: Record<string, unknown>) {
+    return this.attempt("rag:scaffold", () => this.api.ragScaffoldGlobal(body));
+  }
+
+  async ragEnable(pid: string): Promise<boolean> {
+    return !!(await this.attempt("rag:enable", async () => {
+      const rag = await this.api.ragEnable(pid);
+      this.queryClient.setQueryData(queryKeys.rag(pid), rag);
+      this.toast("ok", "rag.toast.enabled");
+      return true;
+    }));
+  }
+
+  async ragDisable(pid: string): Promise<boolean> {
+    return !!(await this.attempt("rag:disable", async () => {
+      const rag = await this.api.ragDisable(pid);
+      this.queryClient.setQueryData(queryKeys.rag(pid), rag);
+      this.toast("ok", "rag.toast.disabled");
+      return true;
+    }));
+  }
+
   // ------------------------------------------------------------------------------------------- MCP
   /** Adds a server and tests it. Returns its name and what comes next (a sign-in, or ready); null when it failed. */
   async mcpAdd(pid: string | null, input: McpAddInput): Promise<{ name: string; next: "login" | "ready" } | null> {

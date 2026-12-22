@@ -48,12 +48,15 @@ from .mcp_api import (
 )
 from .rag_api import (
     rag_add_source_view,
+    rag_disable_view,
     rag_doctor_route_view,
     rag_document_upload_view,
+    rag_enable_view,
     rag_expose_get_view,
     rag_expose_post_view,
     rag_gap_action_view,
     rag_gaps_view,
+    rag_global_scaffold_view,
     rag_index_view,
     rag_ingest_webhook_view,
     rag_scaffold_view,
@@ -824,6 +827,8 @@ class Studio:
                 if current:
                     store.revoke_device(current)
             return {"ok": True}
+        if parts == ["rag", "scaffold"]:
+            return rag_global_scaffold_view(body, self)
         if parts == ["projects"]:
             me = self._me()
             return self.project_view(
@@ -951,6 +956,10 @@ class Studio:
             )
         if rest == ["rag", "gaps"]:
             return rag_gap_action_view(root, body)
+        if rest == ["rag", "enable"]:
+            return rag_enable_view(root, self.container(pid).mcp())
+        if rest == ["rag", "disable"]:
+            return rag_disable_view(root, self.container(pid).mcp())
         if rest == ["rag", "scaffold"]:
             return rag_scaffold_view(root, body, container=c)
         if len(rest) == 2 and rest[0] == "knowledge":

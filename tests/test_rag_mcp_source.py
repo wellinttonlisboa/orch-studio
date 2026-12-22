@@ -75,7 +75,7 @@ class RagMcpSourceTest(unittest.TestCase):
         self.registry.add(McpServer("docs", "project", "stdio", sys.executable, [str(self.script)]))
         self.registry.test("docs")
         svc = RagService(self.root)
-        svc.ensure_config()
+        svc.enable_internal()
         with self.assertRaises(FlowError):
             svc.index.add_source(
                 {"kind": "mcp", "name": "docs", "mcpServer": "docs", "tools": ["delete_doc"]},
@@ -123,7 +123,7 @@ class RagMcpSourceTest(unittest.TestCase):
         self.registry.add(McpServer("flaky", "project", "stdio", sys.executable, [str(flaky_path)]))
         self.registry.test("flaky")
         svc = RagService(self.root)
-        svc.ensure_config()
+        svc.enable_internal()
         svc.index.add_source({"kind": "folder", "path": "docs", "name": "docs"}, mcp_registry=self.registry)
         svc.index.add_source(
             {"kind": "mcp", "name": "flaky-mcp", "mcpServer": "flaky", "tools": ["get_doc"]},
@@ -136,6 +136,7 @@ class RagMcpSourceTest(unittest.TestCase):
 
     def test_expose_api_and_doctor(self):
         svc = RagService(self.root)
+        svc.enable_internal()
         svc.index_all()
         os.environ["ORCH_SECRETS_BACKEND"] = "memory"
         secrets = self.registry._secrets
@@ -179,6 +180,7 @@ class RagMcpApiTest(unittest.TestCase):
 
     def test_rag_expose_routes(self):
         pid = self.client.post("/api/projects", headers=self.headers, json={"path": str(self.repo.path)}).json()["id"]
+        self.client.post(f"/api/projects/{pid}/rag/enable", headers=self.headers, json={})
         self.client.post(f"/api/projects/{pid}/rag/index", headers=self.headers, json={})
         expose = self.client.get(f"/api/projects/{pid}/rag/expose", headers=self.headers)
         self.assertEqual(200, expose.status_code)

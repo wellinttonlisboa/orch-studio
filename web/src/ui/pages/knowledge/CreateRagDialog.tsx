@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { RagScaffoldResult } from "../../../domain/rag.ts";
 import type { McpServer } from "../../../domain/mcp.ts";
+import type { Project } from "../../../domain/project.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { cardClassName } from "../../../shared/ui/ds/surface.tsx";
 import { Dialog, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
@@ -84,14 +85,25 @@ function SnippetPreview({ snippets }: { snippets: Record<string, unknown> }) {
   );
 }
 
+export type CreateRagTarget =
+  | { variant: "project"; pid: string }
+  | {
+      variant: "global";
+      parentPath: string;
+      registerProject?: boolean;
+      onRegistered?: (project: Project) => void;
+    };
+
 export function CreateRagDialog({
-  pid,
-  mcpServers,
+  target,
+  mcpServers = [],
   onClose,
+  embedded = false,
 }: {
-  pid: string;
-  mcpServers: McpServer[];
+  target: CreateRagTarget;
+  mcpServers?: McpServer[];
   onClose: () => void;
+  embedded?: boolean;
 }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
@@ -131,189 +143,199 @@ export function CreateRagDialog({
   };
 
   const submit = () => {
-    void studio
-      .ragScaffold(pid, {
-        target: form.target.trim() || "rag-service",
-        lang: form.lang,
-        engine: form.engine,
-        embeddings: form.embeddings,
-        sources: form.sources,
-        exposeMcp: form.exposeMcp,
-        reranker: form.reranker,
-        createCard: form.createCard,
-      })
-      .then((data) => {
-        if (data) {
-          setResult(data);
-          setStep(4);
+    const body = {
+      target: form.target.trim() || "rag-service",
+      lang: form.lang,
+      engine: form.engine,
+      embeddings: form.embeddings,
+      sources: form.sources,
+      exposeMcp: form.exposeMcp,
+      reranker: form.reranker,
+      createCard: target.variant === "project" ? form.createCard : false,
+    };
+    const run =
+      target.variant === "project"
+        ? studio.ragScaffold(target.pid, body)
+        : studio.ragScaffoldGlobal({
+            ...body,
+            parentPath: target.parentPath,
+            registerProject: target.registerProject ?? true,
+          });
+    void run.then((data) => {
+      if (data) {
+        setResult(data);
+        setStep(4);
+        if (target.variant === "global" && data.project && target.onRegistered) {
+          target.onRegistered(data.project as unknown as Project);
         }
-      });
+      }
+    });
   };
 
   const stepKey = STEPS[step] as Step;
 
-  return (
-    <Dialog title={t("rag.create.title")} onClose={onClose} wide>
-      <div className="flex flex-col gap-4">
-        <StepNav step={step} onJump={setStep} />
-        {stepKey === "create" ? (
-          <section className="grid gap-3 sm:grid-cols-2" data-testid="create-rag-step-create">
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-semibold text-muted">{t("rag.create.lang")}</span>
-              <FieldSelect
-                value={form.lang}
-                onChange={(e) => setForm((f) => ({ ...f, lang: e.target.value as CreateRagForm["lang"] }))}
-              >
-                <option value="python">{t("rag.create.lang.python")}</option>
-                <option value="java">{t("rag.create.lang.java")}</option>
-              </FieldSelect>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-semibold text-muted">{t("rag.create.engine")}</span>
-              <FieldSelect
-                value={form.engine}
-                onChange={(e) => setForm((f) => ({ ...f, engine: e.target.value as CreateRagForm["engine"] }))}
-              >
-                <option value="plain">{t("rag.create.engine.plain")}</option>
-                <option value="framework">{engineFrameworkLabel(form.lang)}</option>
-              </FieldSelect>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-semibold text-muted">{t("rag.create.embeddings")}</span>
-              <FieldSelect
-                value={form.embeddings}
-                onChange={(e) => setForm((f) => ({ ...f, embeddings: e.target.value as CreateRagForm["embeddings"] }))}
-              >
-                <option value="voyage">{t("rag.create.embeddings.voyage")}</option>
-                <option value="openai">{t("rag.create.embeddings.openai")}</option>
-                <option value="ollama">{t("rag.create.embeddings.ollama")}</option>
-              </FieldSelect>
-            </label>
-            <label className="flex flex-col gap-1 sm:col-span-2">
-              <span className="text-xs font-semibold text-muted">{t("rag.create.target")}</span>
-              <input
-                className={inputClassName()}
-                value={form.target}
-                onChange={(e) => setForm((f) => ({ ...f, target: e.target.value }))}
-              />
-            </label>
-            <div className="flex items-center gap-2 sm:col-span-2">
-              <Toggle
-                checked={form.reranker}
-                onCheckedChange={(on) => setForm((f) => ({ ...f, reranker: on }))}
-                label={t("rag.create.reranker")}
-              />
-              <span className="text-[13px] text-text">{t("rag.create.reranker")}</span>
-            </div>
-          </section>
-        ) : null}
-
-        {stepKey === "sources" ? (
-          <section data-testid="create-rag-step-sources">
-            <p className="m-0 text-[13px] text-muted">{t("rag.create.sources.hint")}</p>
-            <ul className="mt-3 space-y-2">
-              {SOURCE_OPTIONS.map((id) => (
-                <li key={id}>
-                  <label className="flex items-center gap-2 text-[13px] text-text">
-                    <input type="checkbox" checked={form.sources.includes(id)} onChange={() => toggleSource(id)} />
-                    <span>{t(`rag.create.sources.${id}`)}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-            <Button
-              variant="neutral"
-              size={32}
-              className="mt-3"
-              disabled={!mcpServers.length}
-              onClick={includeMcpFromProject}
+  const inner = (
+    <div className="flex flex-col gap-4">
+      <StepNav step={step} onJump={setStep} />
+      {stepKey === "create" ? (
+        <section className="grid gap-3 sm:grid-cols-2" data-testid="create-rag-step-create">
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-semibold text-muted">{t("rag.create.lang")}</span>
+            <FieldSelect
+              value={form.lang}
+              onChange={(e) => setForm((f) => ({ ...f, lang: e.target.value as CreateRagForm["lang"] }))}
             >
-              {t("rag.create.sources.includeMcp")}
-            </Button>
-          </section>
-        ) : null}
+              <option value="python">{t("rag.create.lang.python")}</option>
+              <option value="java">{t("rag.create.lang.java")}</option>
+            </FieldSelect>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-semibold text-muted">{t("rag.create.engine")}</span>
+            <FieldSelect
+              value={form.engine}
+              onChange={(e) => setForm((f) => ({ ...f, engine: e.target.value as CreateRagForm["engine"] }))}
+            >
+              <option value="plain">{t("rag.create.engine.plain")}</option>
+              <option value="framework">{engineFrameworkLabel(form.lang)}</option>
+            </FieldSelect>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-semibold text-muted">{t("rag.create.embeddings")}</span>
+            <FieldSelect
+              value={form.embeddings}
+              onChange={(e) => setForm((f) => ({ ...f, embeddings: e.target.value as CreateRagForm["embeddings"] }))}
+            >
+              <option value="voyage">{t("rag.create.embeddings.voyage")}</option>
+              <option value="openai">{t("rag.create.embeddings.openai")}</option>
+              <option value="ollama">{t("rag.create.embeddings.ollama")}</option>
+            </FieldSelect>
+          </label>
+          <label className="flex flex-col gap-1 sm:col-span-2">
+            <span className="text-xs font-semibold text-muted">{t("rag.create.target")}</span>
+            <input
+              className={inputClassName()}
+              value={form.target}
+              onChange={(e) => setForm((f) => ({ ...f, target: e.target.value }))}
+            />
+          </label>
+          <div className="flex items-center gap-2 sm:col-span-2">
+            <Toggle
+              checked={form.reranker}
+              onCheckedChange={(on) => setForm((f) => ({ ...f, reranker: on }))}
+              label={t("rag.create.reranker")}
+            />
+            <span className="text-[13px] text-text">{t("rag.create.reranker")}</span>
+          </div>
+        </section>
+      ) : null}
 
-        {stepKey === "ingest" ? (
-          <section className={cardClassName({ pad: true })} data-testid="create-rag-step-ingest">
-            <p className="m-0 text-[13px] text-text">{t("rag.create.ingest.summary")}</p>
-            <ul className="mt-2 list-disc pl-5 text-[13px] text-muted">
-              <li>{t("rag.create.ingest.hash")}</li>
-              <li>{t("rag.create.ingest.sensitive")}</li>
-              <li>{t("rag.create.ingest.ignore")}</li>
-            </ul>
-            <p className="mt-3 text-xs text-faint">
-              {t("rag.create.ingest.selected", { sources: form.sources.join(", ") })}
-            </p>
-          </section>
-        ) : null}
-
-        {stepKey === "expose" ? (
-          <section data-testid="create-rag-step-expose">
-            <span className="flex items-center gap-2">
-              <Toggle
-                checked={form.exposeMcp}
-                onCheckedChange={(on) => setForm((f) => ({ ...f, exposeMcp: on }))}
-                label={t("rag.create.expose.enable")}
-              />
-              <span className="text-[13px] text-text">{t("rag.create.expose.enable")}</span>
-            </span>
-            {form.exposeMcp ? (
-              <>
-                <label className="mt-3 flex flex-col gap-1">
-                  <span className="text-xs font-semibold text-muted">{t("rag.create.expose.tokenEnv")}</span>
-                  <input
-                    className={inputClassName()}
-                    value={form.tokenEnv}
-                    onChange={(e) => setForm((f) => ({ ...f, tokenEnv: e.target.value }))}
-                  />
+      {stepKey === "sources" ? (
+        <section data-testid="create-rag-step-sources">
+          <p className="m-0 text-[13px] text-muted">{t("rag.create.sources.hint")}</p>
+          <ul className="mt-3 space-y-2">
+            {SOURCE_OPTIONS.map((id) => (
+              <li key={id}>
+                <label className="flex items-center gap-2 text-[13px] text-text">
+                  <input type="checkbox" checked={form.sources.includes(id)} onChange={() => toggleSource(id)} />
+                  <span>{t(`rag.create.sources.${id}`)}</span>
                 </label>
-                <p className="mt-2 text-xs text-muted">{t("rag.create.expose.preview")}</p>
-                <SnippetPreview snippets={snippetsPreview} />
-              </>
-            ) : null}
-          </section>
-        ) : null}
+              </li>
+            ))}
+          </ul>
+          <Button
+            variant="neutral"
+            size={32}
+            className="mt-3"
+            disabled={!mcpServers.length}
+            onClick={includeMcpFromProject}
+          >
+            {t("rag.create.sources.includeMcp")}
+          </Button>
+        </section>
+      ) : null}
 
-        {stepKey === "delivery" ? (
-          <section data-testid="create-rag-step-delivery">
-            <p className="m-0 text-[13px] text-muted">{t("rag.create.delivery.summary")}</p>
-            <dl className="mt-3 grid gap-2 text-[13px] sm:grid-cols-2">
-              <div>
-                <dt className="text-faint">{t("rag.create.lang")}</dt>
-                <dd className="font-semibold text-text">{form.lang}</dd>
+      {stepKey === "ingest" ? (
+        <section className={cardClassName({ pad: true })} data-testid="create-rag-step-ingest">
+          <p className="m-0 text-[13px] text-text">{t("rag.create.ingest.summary")}</p>
+          <ul className="mt-2 list-disc pl-5 text-[13px] text-muted">
+            <li>{t("rag.create.ingest.hash")}</li>
+            <li>{t("rag.create.ingest.sensitive")}</li>
+            <li>{t("rag.create.ingest.ignore")}</li>
+          </ul>
+          <p className="mt-3 text-xs text-faint">
+            {t("rag.create.ingest.selected", { sources: form.sources.join(", ") })}
+          </p>
+        </section>
+      ) : null}
+
+      {stepKey === "expose" ? (
+        <section data-testid="create-rag-step-expose">
+          <span className="flex items-center gap-2">
+            <Toggle
+              checked={form.exposeMcp}
+              onCheckedChange={(on) => setForm((f) => ({ ...f, exposeMcp: on }))}
+              label={t("rag.create.expose.enable")}
+            />
+            <span className="text-[13px] text-text">{t("rag.create.expose.enable")}</span>
+          </span>
+          {form.exposeMcp ? (
+            <>
+              <label className="mt-3 flex flex-col gap-1">
+                <span className="text-xs font-semibold text-muted">{t("rag.create.expose.tokenEnv")}</span>
+                <input
+                  className={inputClassName()}
+                  value={form.tokenEnv}
+                  onChange={(e) => setForm((f) => ({ ...f, tokenEnv: e.target.value }))}
+                />
+              </label>
+              <p className="mt-2 text-xs text-muted">{t("rag.create.expose.preview")}</p>
+              <SnippetPreview snippets={snippetsPreview} />
+            </>
+          ) : null}
+        </section>
+      ) : null}
+
+      {stepKey === "delivery" ? (
+        <section data-testid="create-rag-step-delivery">
+          <p className="m-0 text-[13px] text-muted">{t("rag.create.delivery.summary")}</p>
+          <dl className="mt-3 grid gap-2 text-[13px] sm:grid-cols-2">
+            <div>
+              <dt className="text-faint">{t("rag.create.lang")}</dt>
+              <dd className="font-semibold text-text">{form.lang}</dd>
+            </div>
+            <div>
+              <dt className="text-faint">{t("rag.create.engine")}</dt>
+              <dd className="font-semibold text-text">{form.engine}</dd>
+            </div>
+            <div>
+              <dt className="text-faint">{t("rag.create.embeddings")}</dt>
+              <dd className="font-semibold text-text">{form.embeddings}</dd>
+            </div>
+            <div>
+              <dt className="text-faint">{t("rag.create.target")}</dt>
+              <dd className="font-mono text-text">{form.target}</dd>
+            </div>
+          </dl>
+          {result ? (
+            <div className="mt-4 flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusChip tone={result.doctor.ok ? "ok" : "bad"}>
+                  {result.doctor.ok ? t("rag.doctor.ok") : t("rag.doctor.issue")}
+                </StatusChip>
+                <span className="text-[13px] text-muted">
+                  {t("rag.create.delivery.generated", { count: result.files.length })}
+                </span>
               </div>
-              <div>
-                <dt className="text-faint">{t("rag.create.engine")}</dt>
-                <dd className="font-semibold text-text">{form.engine}</dd>
-              </div>
-              <div>
-                <dt className="text-faint">{t("rag.create.embeddings")}</dt>
-                <dd className="font-semibold text-text">{form.embeddings}</dd>
-              </div>
-              <div>
-                <dt className="text-faint">{t("rag.create.target")}</dt>
-                <dd className="font-mono text-text">{form.target}</dd>
-              </div>
-            </dl>
-            {result ? (
-              <div className="mt-4 flex flex-col gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusChip tone={result.doctor.ok ? "ok" : "bad"}>
-                    {result.doctor.ok ? t("rag.doctor.ok") : t("rag.doctor.issue")}
-                  </StatusChip>
-                  <span className="text-[13px] text-muted">
-                    {t("rag.create.delivery.generated", { count: result.files.length })}
-                  </span>
-                </div>
-                <pre className="m-0 max-h-36 overflow-auto rounded-lg border border-line bg-canvas p-2 font-mono text-[10px] text-faint">
-                  {result.files.slice(0, 40).join("\n")}
-                  {result.files.length > 40 ? `\n… +${result.files.length - 40}` : ""}
-                </pre>
-                {result.cardId ? (
-                  <p className="text-xs text-you-ink">{t("rag.create.delivery.card", { id: result.cardId })}</p>
-                ) : null}
-              </div>
-            ) : null}
+              <pre className="m-0 max-h-36 overflow-auto rounded-lg border border-line bg-canvas p-2 font-mono text-[10px] text-faint">
+                {result.files.slice(0, 40).join("\n")}
+                {result.files.length > 40 ? `\n… +${result.files.length - 40}` : ""}
+              </pre>
+              {result.cardId ? (
+                <p className="text-xs text-you-ink">{t("rag.create.delivery.card", { id: result.cardId })}</p>
+              ) : null}
+            </div>
+          ) : null}
+          {target.variant === "project" ? (
             <label className="mt-3 flex items-center gap-2">
               <input
                 type="checkbox"
@@ -322,29 +344,36 @@ export function CreateRagDialog({
               />
               <span className="text-[13px] text-text">{t("rag.create.delivery.createCard")}</span>
             </label>
-          </section>
-        ) : null}
-
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
-            {t("ui.cancel")}
-          </Button>
-          {step > 0 ? (
-            <Button variant="neutral" onClick={() => setStep((s) => Math.max(0, s - 1))}>
-              {t("rag.create.back")}
-            </Button>
           ) : null}
-          {step < STEPS.length - 1 ? (
-            <Button variant="primary" onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}>
-              {t("rag.create.next")}
-            </Button>
-          ) : (
-            <Button variant="primary" disabled={!!busy || !!result} data-testid="create-rag-generate" onClick={submit}>
-              {t("rag.create.generate")}
-            </Button>
-          )}
-        </DialogFooter>
-      </div>
+        </section>
+      ) : null}
+
+      <DialogFooter>
+        <Button variant="ghost" onClick={onClose}>
+          {t("ui.cancel")}
+        </Button>
+        {step > 0 ? (
+          <Button variant="neutral" onClick={() => setStep((s) => Math.max(0, s - 1))}>
+            {t("rag.create.back")}
+          </Button>
+        ) : null}
+        {step < STEPS.length - 1 ? (
+          <Button variant="primary" onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}>
+            {t("rag.create.next")}
+          </Button>
+        ) : (
+          <Button variant="primary" disabled={!!busy || !!result} data-testid="create-rag-generate" onClick={submit}>
+            {t("rag.create.generate")}
+          </Button>
+        )}
+      </DialogFooter>
+    </div>
+  );
+
+  if (embedded) return inner;
+  return (
+    <Dialog title={t("rag.create.title")} onClose={onClose} wide>
+      {inner as ReactNode}
     </Dialog>
   );
 }

@@ -1220,6 +1220,7 @@ const ragDoctor = z.object({
   pending: z.number().catch(0),
 });
 export const ragStatus = z.object({
+  enabled: z.boolean().catch(false),
   searchMode: z.enum(["local", "hybrid"]).catch("local"),
   embeddingsProvider: z.string().catch(""),
   rerankerEnabled: z.boolean().catch(false),
@@ -1276,6 +1277,7 @@ const ragExposeConfig = z.object({
 });
 
 export const ragExpose = z.object({
+  internalRagEnabled: z.boolean().catch(true),
   expose: ragExposeConfig,
   tokenEnv: z.string().catch(""),
   tokenStored: z.boolean().catch(false),
@@ -1293,6 +1295,8 @@ export const ragExpose = z.object({
 export const ragScaffold = z.object({
   target: z.string(),
   targetPath: z.string(),
+  deliverablePath: z.string().catch(""),
+  project: z.record(z.string(), z.unknown()).nullable().catch(null),
   files: z.array(z.string()).catch([]),
   lang: z.string(),
   engine: z.string(),

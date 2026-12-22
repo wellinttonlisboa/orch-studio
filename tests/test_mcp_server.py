@@ -37,6 +37,7 @@ class McpServerTest(unittest.TestCase):
         kb = FileKnowledgeBase(self.root)
         kb.create("adr", "Wallet", "Balances are stored in centavos for precision.", context="c", consequences="c")
         self.svc = RagService(self.root)
+        self.svc.enable_internal()
         self.svc.index_all()
 
     def tearDown(self):

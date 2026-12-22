@@ -37,6 +37,7 @@ export interface RagDoctor {
 }
 
 export interface RagStatus {
+  enabled: boolean;
   searchMode: RagSearchMode;
   embeddingsProvider: string;
   rerankerEnabled: boolean;
@@ -74,6 +75,7 @@ export interface RagGap {
 }
 
 export const NO_RAG: RagStatus = {
+  enabled: false,
   searchMode: "local",
   embeddingsProvider: "",
   rerankerEnabled: false,
@@ -106,6 +108,7 @@ export interface RagExposeSnippets {
 }
 
 export interface RagExposeView {
+  internalRagEnabled?: boolean;
   expose: RagExposeConfig;
   tokenEnv: string;
   tokenStored: boolean;
@@ -118,6 +121,8 @@ export interface RagExposeView {
 export interface RagScaffoldResult {
   target: string;
   targetPath: string;
+  deliverablePath?: string;
+  project?: Record<string, unknown> | null;
   files: string[];
   lang: string;
   engine: string;

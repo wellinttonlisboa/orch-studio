@@ -49,6 +49,21 @@ export function McpExposePanel({ pid }: { pid: string }) {
   }, [pid]);
 
   if (!view) return null;
+  if (view.internalRagEnabled === false) {
+    return (
+      <div className="flex flex-col gap-4" data-testid="mcp-expose-panel">
+        <Banner
+          tone="neutral"
+          icon="info"
+          title={t("mcp.expose.rag.disabled.title")}
+          sub={t("mcp.expose.rag.disabled.sub")}
+        />
+        <Button variant="primary" size={36} disabled={!!busy} onClick={() => void studio.ragEnable(pid).then(load)}>
+          {t("mcp.expose.rag.disabled.enable")}
+        </Button>
+      </div>
+    );
+  }
   const expose = view.expose;
   const doctor = view.doctorCheck;
 

@@ -231,6 +231,9 @@ export interface StudioApi {
   ragAddSource(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagStatus>;
   ragUploadDocument(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagStatus>;
   ragScaffold(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagScaffoldResult>;
+  ragScaffoldGlobal(body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagScaffoldResult>;
+  ragEnable(pid: string): Promise<import("../domain/rag.ts").RagStatus>;
+  ragDisable(pid: string): Promise<import("../domain/rag.ts").RagStatus>;
   ragExpose(pid: string): Promise<import("../domain/rag.ts").RagExposeView>;
   ragExposeUpdate(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagExposeView>;
   /** pid null: the developer's own servers, outside any project. */

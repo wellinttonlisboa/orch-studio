@@ -67,7 +67,7 @@ class RagIndexTest(unittest.TestCase):
 
     def test_index_and_search_project_docs(self):
         svc = RagService(self.root)
-        svc.ensure_config()
+        svc.enable_internal()
         runs = svc.index_all()
         self.assertTrue(runs)
         hits = svc.index.search("Postgres", limit=5)
@@ -81,6 +81,7 @@ class RagIndexTest(unittest.TestCase):
 
     def test_sync_skips_unchanged_files(self):
         svc = RagService(self.root)
+        svc.enable_internal()
         svc.index_all()
         first = svc.sync_all()[0]
         self.assertGreaterEqual(first.skipped, 0)

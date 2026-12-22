@@ -383,6 +383,7 @@ const RagDoctorOut = z
   .passthrough();
 const RagStatusOut = z
   .object({
+    enabled: z.boolean().default(false),
     searchMode: z.enum(["local", "hybrid"]).default("local"),
     embeddingsProvider: z.string().default(""),
     rerankerEnabled: z.boolean().default(false),
@@ -399,6 +400,49 @@ const RagStatusOut = z
     added: z.union([z.object({}).partial().passthrough(), z.null()]),
   })
   .partial()
+  .passthrough();
+const RagGlobalScaffoldBody = z
+  .object({
+    parentPath: z.string().default(""),
+    registerProject: z.boolean().default(false),
+    target: z.string().default("rag-service"),
+    lang: z.enum(["python", "java"]).default("python"),
+    engine: z.enum(["plain", "framework"]).default("plain"),
+    embeddings: z.enum(["voyage", "openai", "ollama"]).default("voyage"),
+    sources: z.array(z.string()),
+    exposeMcp: z.boolean().default(true),
+    reranker: z.boolean().default(false),
+    createCard: z.boolean().default(false),
+  })
+  .partial()
+  .passthrough();
+const RagExposeSnippetsOut = z
+  .object({
+    claudeDesktopStdio: z.object({}).partial().passthrough(),
+    claudeDesktopHttp: z.object({}).partial().passthrough(),
+    claudeCodeStdio: z.object({}).partial().passthrough(),
+    claudeCodeHttp: z.object({}).partial().passthrough(),
+  })
+  .partial()
+  .passthrough();
+const RagScaffoldDoctorOut = z.object({ ok: z.boolean(), checks: z.array(RagCheckOut) }).passthrough();
+const RagScaffoldOut = z
+  .object({
+    target: z.string(),
+    targetPath: z.string(),
+    deliverablePath: z.string().optional().default(""),
+    files: z.array(z.string()),
+    lang: z.string(),
+    engine: z.string(),
+    embeddings: z.string(),
+    exposeMcp: z.boolean(),
+    reranker: z.boolean(),
+    sources: z.array(z.string()),
+    snippets: RagExposeSnippetsOut,
+    doctor: RagScaffoldDoctorOut,
+    cardId: z.union([z.string(), z.null()]).optional(),
+    project: z.union([z.object({}).partial().passthrough(), z.null()]).optional(),
+  })
   .passthrough();
 const RagSearchHitOut = z
   .object({
@@ -490,17 +534,9 @@ const RagExposeConfigOut = z
   })
   .partial()
   .passthrough();
-const RagExposeSnippetsOut = z
-  .object({
-    claudeDesktopStdio: z.object({}).partial().passthrough(),
-    claudeDesktopHttp: z.object({}).partial().passthrough(),
-    claudeCodeStdio: z.object({}).partial().passthrough(),
-    claudeCodeHttp: z.object({}).partial().passthrough(),
-  })
-  .partial()
-  .passthrough();
 const RagExposeOut = z
   .object({
+    internalRagEnabled: z.boolean().optional().default(true),
     expose: RagExposeConfigOut,
     tokenEnv: z.string().optional().default(""),
     tokenStored: z.boolean().optional().default(false),
@@ -533,23 +569,6 @@ const RagScaffoldBody = z
     createCard: z.boolean().default(false),
   })
   .partial()
-  .passthrough();
-const RagScaffoldDoctorOut = z.object({ ok: z.boolean(), checks: z.array(RagCheckOut) }).passthrough();
-const RagScaffoldOut = z
-  .object({
-    target: z.string(),
-    targetPath: z.string(),
-    files: z.array(z.string()),
-    lang: z.string(),
-    engine: z.string(),
-    embeddings: z.string(),
-    exposeMcp: z.boolean(),
-    reranker: z.boolean(),
-    sources: z.array(z.string()),
-    snippets: RagExposeSnippetsOut,
-    doctor: RagScaffoldDoctorOut,
-    cardId: z.union([z.string(), z.null()]).optional(),
-  })
   .passthrough();
 const McpLoginBody = z
   .object({
@@ -729,6 +748,10 @@ export const schemas = {
   RagCheckOut,
   RagDoctorOut,
   RagStatusOut,
+  RagGlobalScaffoldBody,
+  RagExposeSnippetsOut,
+  RagScaffoldDoctorOut,
+  RagScaffoldOut,
   RagSearchHitOut,
   RagSearchOut,
   RagSourceIn,
@@ -738,12 +761,9 @@ export const schemas = {
   RagGapsOut,
   RagGapBody,
   RagExposeConfigOut,
-  RagExposeSnippetsOut,
   RagExposeOut,
   RagExposeBody,
   RagScaffoldBody,
-  RagScaffoldDoctorOut,
-  RagScaffoldOut,
   McpLoginBody,
   McpPasteBody,
   McpMarketplaceOut,
@@ -1847,6 +1867,27 @@ const endpoints = makeApi([
     ],
   },
   {
+    method: "post",
+    path: "/api/projects/:pid/rag/disable",
+    alias: "api_rag_disable_api_projects__pid__rag_disable_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagStatusOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
     method: "get",
     path: "/api/projects/:pid/rag/doctor",
     alias: "api_rag_doctor_api_projects__pid__rag_doctor_get",
@@ -1878,6 +1919,27 @@ const endpoints = makeApi([
         type: "Body",
         schema: RagDocumentBody,
       },
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagStatusOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/rag/enable",
+    alias: "api_rag_enable_api_projects__pid__rag_enable_post",
+    requestFormat: "json",
+    parameters: [
       {
         name: "pid",
         type: "Path",
@@ -2288,6 +2350,27 @@ const endpoints = makeApi([
     alias: "api_push_vapid_public_api_push_vapid_public_get",
     requestFormat: "json",
     response: VapidPublicOut,
+  },
+  {
+    method: "post",
+    path: "/api/rag/scaffold",
+    alias: "api_rag_global_scaffold_api_rag_scaffold_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: RagGlobalScaffoldBody,
+      },
+    ],
+    response: RagScaffoldOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
   },
   {
     method: "get",

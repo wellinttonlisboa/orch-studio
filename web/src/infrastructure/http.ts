@@ -521,6 +521,15 @@ export class HttpStudioApi implements StudioApi {
   ragScaffold(pid: string, body: Record<string, unknown>) {
     return this.request("POST", `${this.p(pid)}/rag/scaffold`, schema.ragScaffold, body);
   }
+  ragScaffoldGlobal(body: Record<string, unknown>) {
+    return this.request("POST", "/api/rag/scaffold", schema.ragScaffold, body);
+  }
+  ragEnable(pid: string) {
+    return this.request("POST", `${this.p(pid)}/rag/enable`, schema.ragStatus, {});
+  }
+  ragDisable(pid: string) {
+    return this.request("POST", `${this.p(pid)}/rag/disable`, schema.ragStatus, {});
+  }
   async live(pid: string, card: string) {
     return this.request("GET", `${this.p(pid)}/cards/${encodeURIComponent(card)}/live`, schema.liveFeed) as Promise<{
       running: boolean;

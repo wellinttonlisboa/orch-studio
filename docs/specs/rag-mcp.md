@@ -94,8 +94,14 @@ flowchart LR
 
 - `orch rag create` / `orch rag scaffold` — scaffold standalone repos from **4 templates** (e.g. Python FastAPI, Node, Java Spring, minimal CLI — exact names in implementation).
 - **3 embedding adapters** in templates: OpenAI, Voyage, local/Ollama-compatible (config-driven).
-- **5-step dialog** in UI (name, template, embeddings, sources stub, confirm) — can start CLI-only with UI in same phase.
+- **5-step dialog** in the **New project** flow (**Open repository** vs **Deliverable RAG**): pick a parent folder, run the wizard, optionally **register** the generated directory as an Orch Studio project. Top-level **`POST /api/rag/scaffold`** (`parentPath`, `registerProject`); **`POST /api/projects/{pid}/rag/scaffold`** remains for in-repo scaffolding.
 - Generated projects include optional **MCP server** entrypoint (Phase 2 contract).
+
+### Phase 1 UX — Opt-in internal RAG (2.19.0)
+
+- Internal RAG is **per-project** and **disabled by default** (`enabled` in `.orch/rag.json`).
+- While disabled: no cache directory creation from status/reads; **Doctor** treats the project as clean/skipped.
+- **`orch rag enable` / `disable`** and **`POST …/rag/enable|disable`**; Knowledge → **RAG** shows an opt-in panel; **MCP → Expose this RAG** requires enable first.
 
 ### Phase 4 — First-release source adapters & `orch rag sync`
 

@@ -162,6 +162,7 @@ class RagExposeConfig:
 
 @dataclass
 class RagConfig:
+    enabled: bool = False
     search_mode: str = "local"
     embeddings_provider: str = ""
     reranker_enabled: bool = False
@@ -171,6 +172,7 @@ class RagConfig:
 
     def to_dict(self) -> dict:
         return {
+            "enabled": self.enabled,
             "searchMode": self.search_mode,
             "embeddingsProvider": self.embeddings_provider,
             "rerankerEnabled": self.reranker_enabled,

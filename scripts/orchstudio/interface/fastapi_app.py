@@ -59,6 +59,7 @@ from .schemas_api import (
     RagExposeOut,
     RagGapBody,
     RagGapsOut,
+    RagGlobalScaffoldBody,
     RagIngestBody,
     RagScaffoldBody,
     RagScaffoldOut,
@@ -386,6 +387,31 @@ def create_app(studio: Studio) -> FastAPI:
     @app.get("/api/projects/{pid}/rag", response_model=RagStatusOut, tags=["rag"], summary="RAG index status")
     async def api_rag_status(pid: str, request: Request):
         status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/enable", response_model=RagStatusOut, tags=["rag"], summary="Enable internal RAG"
+    )
+    async def api_rag_enable(pid: str, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/enable", {}, request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/disable", response_model=RagStatusOut, tags=["rag"], summary="Disable internal RAG"
+    )
+    async def api_rag_disable(pid: str, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/disable", {}, request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/rag/scaffold", response_model=RagScaffoldOut, tags=["rag"], summary="Scaffold a deliverable RAG project")
+    async def api_rag_global_scaffold(body: RagGlobalScaffoldBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, "/api/rag/scaffold", body.model_dump(), request_lang(studio))
+        )
         return JSONResponse(content=data, status_code=status)
 
     @app.post("/api/projects/{pid}/rag/index", response_model=RagStatusOut, tags=["rag"], summary="Full RAG reindex")

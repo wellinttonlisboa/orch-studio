@@ -1321,6 +1321,131 @@
         }
       }
     },
+    "/api/projects/{pid}/rag/enable": {
+      "post": {
+        "tags": [
+          "rag"
+        ],
+        "summary": "Enable internal RAG",
+        "operationId": "api_rag_enable_api_projects__pid__rag_enable_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagStatusOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/rag/disable": {
+      "post": {
+        "tags": [
+          "rag"
+        ],
+        "summary": "Disable internal RAG",
+        "operationId": "api_rag_disable_api_projects__pid__rag_disable_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagStatusOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rag/scaffold": {
+      "post": {
+        "tags": [
+          "rag"
+        ],
+        "summary": "Scaffold a deliverable RAG project",
+        "operationId": "api_rag_global_scaffold_api_rag_scaffold_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RagGlobalScaffoldBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagScaffoldOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{pid}/rag/index": {
       "post": {
         "tags": [
@@ -5886,6 +6011,11 @@
       },
       "RagExposeOut": {
         "properties": {
+          "internalRagEnabled": {
+            "type": "boolean",
+            "title": "Internalragenabled",
+            "default": true
+          },
           "expose": {
             "$ref": "#/components/schemas/RagExposeConfigOut"
           },
@@ -6048,6 +6178,77 @@
         ],
         "title": "RagGapsOut"
       },
+      "RagGlobalScaffoldBody": {
+        "properties": {
+          "parentPath": {
+            "type": "string",
+            "title": "Parentpath",
+            "default": ""
+          },
+          "registerProject": {
+            "type": "boolean",
+            "title": "Registerproject",
+            "default": false
+          },
+          "target": {
+            "type": "string",
+            "title": "Target",
+            "default": "rag-service"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "python",
+              "java"
+            ],
+            "title": "Lang",
+            "default": "python"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "plain",
+              "framework"
+            ],
+            "title": "Engine",
+            "default": "plain"
+          },
+          "embeddings": {
+            "type": "string",
+            "enum": [
+              "voyage",
+              "openai",
+              "ollama"
+            ],
+            "title": "Embeddings",
+            "default": "voyage"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "exposeMcp": {
+            "type": "boolean",
+            "title": "Exposemcp",
+            "default": true
+          },
+          "reranker": {
+            "type": "boolean",
+            "title": "Reranker",
+            "default": false
+          },
+          "createCard": {
+            "type": "boolean",
+            "title": "Createcard",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "RagGlobalScaffoldBody"
+      },
       "RagIngestBody": {
         "properties": {
           "source_id": {
@@ -6182,6 +6383,11 @@
             "type": "string",
             "title": "Targetpath"
           },
+          "deliverablePath": {
+            "type": "string",
+            "title": "Deliverablepath",
+            "default": ""
+          },
           "files": {
             "items": {
               "type": "string"
@@ -6232,6 +6438,18 @@
               }
             ],
             "title": "Cardid"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
           }
         },
         "type": "object",
@@ -6529,6 +6747,11 @@
       },
       "RagStatusOut": {
         "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
           "searchMode": {
             "type": "string",
             "enum": [

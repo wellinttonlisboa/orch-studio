@@ -20,13 +20,34 @@ def _svc(root: Path) -> RagService:
     return RagService(root)
 
 
-def rag_status_view(root: Path, mcp_registry=None) -> dict:
+def _attach_rag_status(root: Path, mcp_registry=None, extra: dict | None = None) -> dict:
     svc = _svc(root)
-    svc.ensure_config()
     status = svc.index.status()
-    status["doctor"] = rag_doctor_view(root, mcp_registry)
-    status["indexedPaths"] = svc.index.indexed_paths()[:200]
+    if status.get("enabled"):
+        status["doctor"] = rag_doctor_view(root, mcp_registry)
+        status["indexedPaths"] = svc.index.indexed_paths()[:200]
+    else:
+        status["doctor"] = None
+        status["indexedPaths"] = []
+    if extra:
+        status.update(extra)
     return status
+
+
+def rag_status_view(root: Path, mcp_registry=None) -> dict:
+    return _attach_rag_status(root, mcp_registry)
+
+
+def rag_enable_view(root: Path, mcp_registry=None) -> dict:
+    svc = _svc(root)
+    svc.enable_internal()
+    return _attach_rag_status(root, mcp_registry)
+
+
+def rag_disable_view(root: Path, mcp_registry=None) -> dict:
+    svc = _svc(root)
+    svc.disable_internal()
+    return _attach_rag_status(root, mcp_registry)
 
 
 def rag_search_view(root: Path, query: str, limit: int = 10) -> dict:
@@ -41,34 +62,38 @@ def rag_search_view(root: Path, query: str, limit: int = 10) -> dict:
 def rag_index_view(root: Path, mcp_registry=None) -> dict:
     svc = _svc(root)
     runs = svc.index_all(mcp_registry)
-    return {"runs": [r.to_dict() for r in runs], **svc.index.status()}
+    return _attach_rag_status(root, mcp_registry, {"runs": [r.to_dict() for r in runs]})
 
 
 def rag_sync_view(root: Path, mcp_registry=None) -> dict:
     svc = _svc(root)
     runs = svc.sync_all(mcp_registry)
-    return {"runs": [r.to_dict() for r in runs], **svc.index.status()}
+    return _attach_rag_status(root, mcp_registry, {"runs": [r.to_dict() for r in runs]})
 
 
 def rag_sources_view(root: Path) -> dict:
     svc = _svc(root)
-    svc.ensure_config()
-    return {"sources": svc.index.snapshot_sources(), **svc.index.status()}
+    cfg = svc.ensure_config()
+    sources = svc.index.snapshot_sources() if cfg.enabled else []
+    return _attach_rag_status(root, None, {"sources": sources})
 
 
 def rag_add_source_view(root: Path, body: dict, mcp_registry=None) -> dict:
     svc = _svc(root)
     src = svc.index.add_source(body, mcp_registry=mcp_registry)
-    return {"added": src.to_dict(), **svc.index.status()}
+    return _attach_rag_status(root, mcp_registry, {"added": src.public_dict()})
 
 
 def rag_gaps_view(root: Path) -> dict:
     svc = _svc(root)
+    if not svc.ensure_config().enabled:
+        return {"gaps": []}
     return {"gaps": svc.index.snapshot_gaps()}
 
 
 def rag_gap_action_view(root: Path, body: dict) -> dict:
     svc = _svc(root)
+    svc.index._require_enabled()
     if body.get("query"):
         gap = svc.index.record_gap(str(body["query"]), str(body.get("reason") or "manual"))
         return {"gap": gap.to_dict(), "gaps": svc.index.snapshot_gaps()}
@@ -81,12 +106,30 @@ def rag_gap_action_view(root: Path, body: dict) -> dict:
 
 
 def rag_doctor_route_view(root: Path, mcp_registry=None) -> dict:
+    svc = _svc(root)
+    if not svc.ensure_config().enabled:
+        return {"ok": True, "checks": [], "pending": 0}
     return rag_doctor_view(root, mcp_registry)
 
 
 def rag_expose_get_view(root: Path, mcp_registry=None, env: dict | None = None) -> dict:
     svc = _svc(root)
     cfg = svc.ensure_config()
+    if not cfg.enabled:
+        return {
+            "internalRagEnabled": False,
+            "expose": cfg.expose.to_dict(),
+            "tokenEnv": cfg.expose.token_env,
+            "tokenStored": False,
+            "tokenSet": False,
+            "snippets": {
+                "claudeDesktopStdio": {},
+                "claudeDesktopHttp": {},
+                "claudeCodeStdio": {},
+                "claudeCodeHttp": {},
+            },
+            "doctorCheck": None,
+        }
     expose = cfg.expose
     secrets = mcp_registry._secrets if mcp_registry is not None else None
     token_stored = False
@@ -101,6 +144,7 @@ def rag_expose_get_view(root: Path, mcp_registry=None, env: dict | None = None) 
             doctor_check = ch
             break
     return {
+        "internalRagEnabled": True,
         "expose": expose.to_dict(),
         "tokenEnv": expose.token_env,
         "tokenStored": token_stored,
@@ -132,7 +176,7 @@ def _parse_scaffold_body(body: dict) -> RagScaffoldOptions:
     )
 
 
-def rag_scaffold_view(root: Path, body: dict, container=None) -> dict:
+def _scaffold_response(root: Path, body: dict, *, container=None, register_project=None) -> dict:
     opts = _parse_scaffold_body(body)
     result = scaffold_rag_project(root, opts)
     deliverable_root = (root / result.target_path).resolve()
@@ -167,7 +211,7 @@ def rag_scaffold_view(root: Path, body: dict, container=None) -> dict:
         except FlowError:
             card_id = None
 
-    return {
+    payload = {
         **result.to_dict(),
         "snippets": snippets,
         "doctor": {
@@ -175,12 +219,39 @@ def rag_scaffold_view(root: Path, body: dict, container=None) -> dict:
             "checks": [c.to_dict() for c in doctor_checks],
         },
         "cardId": card_id,
+        "deliverablePath": str(deliverable_root),
     }
+    if register_project is not None:
+        payload["project"] = register_project
+    return payload
+
+
+def rag_scaffold_view(root: Path, body: dict, container=None) -> dict:
+    return _scaffold_response(root, body, container=container)
+
+
+def rag_global_scaffold_view(body: dict, studio) -> dict:
+    parent_raw = str(body.get("parentPath") or body.get("projectRoot") or body.get("parent") or "").strip()
+    if not parent_raw:
+        raise FlowError("parentPath required")
+    parent = Path(parent_raw).expanduser().resolve()
+    if not parent.is_dir():
+        raise FlowError("parentPath must be an existing directory")
+    payload = _scaffold_response(parent, body)
+    register = bool(body.get("registerProject") or body.get("register_project"))
+    if register:
+        me = studio._me()
+        dest = str(payload.get("deliverablePath") or payload.get("targetPath") or "")
+        if dest:
+            payload["project"] = studio.project_view(
+                studio.projects.open(dest, me.get("email", ""), me.get("name", ""))
+            )
+    return payload
 
 
 def rag_document_upload_view(root: Path, body: dict, mcp_registry=None) -> dict:
     svc = _svc(root)
-    svc.ensure_config()
+    svc.index._require_enabled()
     filename = str(body.get("filename") or body.get("name") or "document.txt")
     text = str(body.get("text") or body.get("content") or "")
     if not text.strip():
@@ -212,7 +283,8 @@ def rag_expose_post_view(
     root: Path, body: dict, secrets_store=None, mcp_registry=None, env: dict | None = None
 ) -> dict:
     svc = _svc(root)
-    svc.ensure_config()
+    if not svc.ensure_config().enabled:
+        raise FlowError("internal RAG is disabled; run orch rag enable")
     expose, one_time = svc.index.update_expose(body, secrets_store)
     view = rag_expose_get_view(root, mcp_registry, env)
     if one_time:

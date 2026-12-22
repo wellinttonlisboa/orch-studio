@@ -16,6 +16,7 @@ import { isKnowledgeKind, parseTab } from "../src/ui/pages/knowledge/knowledge-s
 
 const ragSample: RagStatus = {
   ...NO_RAG,
+  enabled: true,
   chunks: 3,
   files: 2,
   updatedAt: "2026-12-22T12:00:00Z",

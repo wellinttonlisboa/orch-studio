@@ -576,6 +576,7 @@ class RagDoctorOut(BaseModel):
 
 
 class RagStatusOut(BaseModel):
+    enabled: bool = False
     searchMode: Literal["local", "hybrid"] = "local"
     embeddingsProvider: str = ""
     rerankerEnabled: bool = False
@@ -663,6 +664,7 @@ class RagExposeSnippetsOut(BaseModel):
 
 
 class RagExposeOut(BaseModel):
+    internalRagEnabled: bool = True
     expose: RagExposeConfigOut
     tokenEnv: str = ""
     tokenStored: bool = False
@@ -703,6 +705,19 @@ class RagGapBody(BaseModel):
     note: str = ""
 
 
+class RagGlobalScaffoldBody(BaseModel):
+    parentPath: str = ""
+    registerProject: bool = False
+    target: str = "rag-service"
+    lang: Literal["python", "java"] = "python"
+    engine: Literal["plain", "framework"] = "plain"
+    embeddings: Literal["voyage", "openai", "ollama"] = "voyage"
+    sources: list[str] = Field(default_factory=lambda: ["folder"])
+    exposeMcp: bool = True
+    reranker: bool = False
+    createCard: bool = False
+
+
 class RagScaffoldBody(BaseModel):
     target: str = "rag-service"
     lang: Literal["python", "java"] = "python"
@@ -722,6 +737,7 @@ class RagScaffoldDoctorOut(BaseModel):
 class RagScaffoldOut(BaseModel):
     target: str
     targetPath: str
+    deliverablePath: str = ""
     files: list[str]
     lang: str
     engine: str
@@ -732,3 +748,4 @@ class RagScaffoldOut(BaseModel):
     snippets: RagExposeSnippetsOut
     doctor: RagScaffoldDoctorOut
     cardId: str | None = None
+    project: dict[str, Any] | None = None

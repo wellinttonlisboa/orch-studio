@@ -19,9 +19,12 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
     if not (root / ".orch").is_dir():
         return []
     svc = RagService(root)
-    svc.ensure_config()
     idx = svc.index
+    if not idx.config_path.is_file():
+        return []
     cfg = idx.load_config()
+    if not cfg.enabled:
+        return []
     data = idx._load_index()
     files_meta = data.get("files", {})
     chunks = data.get("chunks", [])

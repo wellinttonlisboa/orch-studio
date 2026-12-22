@@ -71,14 +71,16 @@ class RagIndex:
             return []
         return load_ignore_patterns(self.ignore_path.read_text(encoding="utf-8").splitlines())
 
+    def default_sources(self) -> list[RagSource]:
+        return [RagSource(sid, kind, name, True, path) for sid, kind, name, path in DEFAULT_INTERNAL_SOURCES]
+
     def load_config(self) -> RagConfig:
         if not self.config_path.is_file():
-            sources = [RagSource(sid, kind, name, True, path) for sid, kind, name, path in DEFAULT_INTERNAL_SOURCES]
-            return RagConfig(sources=sources, exclusions=self.ignore_patterns())
+            return RagConfig(enabled=False, sources=self.default_sources(), exclusions=self.ignore_patterns())
         data = json.loads(self.config_path.read_text(encoding="utf-8"))
         sources = [RagSource(**s) for s in data.get("sources", [])]
         if not sources:
-            sources = [RagSource(sid, kind, name, True, path) for sid, kind, name, path in DEFAULT_INTERNAL_SOURCES]
+            sources = self.default_sources()
         mode = str(data.get("searchMode") or "local")
         if mode not in SEARCH_MODES:
             mode = "local"
@@ -94,6 +96,7 @@ class RagIndex:
                 default_token_env(self.root),
             )
         return RagConfig(
+            enabled=bool(data.get("enabled")),
             search_mode=mode,
             embeddings_provider=str(data.get("embeddingsProvider") or ""),
             reranker_enabled=bool(data.get("rerankerEnabled")),
@@ -101,6 +104,23 @@ class RagIndex:
             exclusions=data.get("exclusions") or self.ignore_patterns(),
             expose=expose,
         )
+
+    def _require_enabled(self) -> RagConfig:
+        cfg = self.load_config()
+        if not cfg.enabled:
+            raise FlowError("internal RAG is disabled; run orch rag enable")
+        return cfg
+
+    def set_internal_enabled(self, enabled: bool) -> RagConfig:
+        cfg = self.load_config()
+        if enabled:
+            if not cfg.sources:
+                cfg.sources = self.default_sources()
+            cfg.enabled = True
+        else:
+            cfg.enabled = False
+        self.save_config(cfg)
+        return cfg
 
     def save_config(self, cfg: RagConfig) -> None:
         self.orch.mkdir(parents=True, exist_ok=True)
@@ -282,6 +302,7 @@ class RagIndex:
     def ingest_source(
         self, source: RagSource, *, full: bool = False, mcp_registry: McpRegistry | None = None
     ) -> RagIngestionRun:
+        self._require_enabled()
         cfg = self.load_config()
         patterns = list(cfg.exclusions) + self.ignore_patterns()
         index = self._load_index()
@@ -495,11 +516,11 @@ class RagIndex:
             return run
 
     def index_all(self, mcp_registry: McpRegistry | None = None) -> list[RagIngestionRun]:
-        cfg = self.load_config()
+        cfg = self._require_enabled()
         return [self._ingest_safe(s, full=True, mcp_registry=mcp_registry) for s in cfg.sources if s.enabled]
 
     def sync_all(self, mcp_registry: McpRegistry | None = None) -> list[RagIngestionRun]:
-        cfg = self.load_config()
+        cfg = self._require_enabled()
         return [self._ingest_safe(s, full=False, mcp_registry=mcp_registry) for s in cfg.sources if s.enabled]
 
     def update_expose(self, patch: dict, secrets_store=None) -> tuple[RagExposeConfig, str | None]:
@@ -534,6 +555,7 @@ class RagIndex:
         return expose, one_time_token
 
     def search(self, query: str, *, limit: int = 10, access: set[str] | None = None) -> list[RagSearchHit]:
+        self._require_enabled()
         cfg = self.load_config()
         if cfg.search_mode not in SEARCH_MODES:
             cfg.search_mode = "local"
@@ -567,6 +589,7 @@ class RagIndex:
         return [str(a) for a in access_raw]
 
     def add_source(self, body: dict, mcp_registry: McpRegistry | None = None) -> RagSource:
+        self._require_enabled()
         cfg = self.load_config()
         sid = str(body.get("id") or body.get("name") or "").strip().lower().replace(" ", "-")[:64]
         if not sid:
@@ -635,6 +658,20 @@ class RagIndex:
 
     def status(self) -> dict:
         cfg = self.load_config()
+        if not cfg.enabled:
+            return {
+                "enabled": False,
+                "searchMode": cfg.search_mode,
+                "embeddingsProvider": cfg.embeddings_provider,
+                "rerankerEnabled": cfg.reranker_enabled,
+                "files": 0,
+                "chunks": 0,
+                "indexBytes": 0,
+                "updatedAt": "",
+                "sources": [],
+                "openGaps": 0,
+                "lastRun": {},
+            }
         data = self._load_index()
         chunks = data.get("chunks", [])
         files = data.get("files", {})
@@ -657,6 +694,7 @@ class RagIndex:
                 }
             )
         return {
+            "enabled": True,
             "searchMode": cfg.search_mode,
             "embeddingsProvider": cfg.embeddings_provider,
             "rerankerEnabled": cfg.reranker_enabled,
@@ -684,10 +722,13 @@ class RagService:
         self.index = RagIndex(root)
 
     def ensure_config(self) -> RagConfig:
-        cfg = self.index.load_config()
-        if not self.index.config_path.is_file():
-            self.index.save_config(cfg)
-        return cfg
+        return self.index.load_config()
+
+    def enable_internal(self) -> RagConfig:
+        return self.index.set_internal_enabled(True)
+
+    def disable_internal(self) -> RagConfig:
+        return self.index.set_internal_enabled(False)
 
     def index_all(self, mcp_registry=None) -> list[RagIngestionRun]:
         return self.index.index_all(mcp_registry)

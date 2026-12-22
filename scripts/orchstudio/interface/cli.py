@@ -473,6 +473,8 @@ def cmd_rag(c: Container, a) -> int:
     from ..infrastructure.rag_doctor import rag_doctor_view
     from .rag_api import (
         rag_add_source_view,
+        rag_disable_view,
+        rag_enable_view,
         rag_gaps_view,
         rag_index_view,
         rag_scaffold_view,
@@ -486,6 +488,10 @@ def cmd_rag(c: Container, a) -> int:
     mcp = c.mcp()
     if a.action == "status":
         data = rag_status_view(root, mcp)
+    elif a.action == "enable":
+        data = rag_enable_view(root, mcp)
+    elif a.action == "disable":
+        data = rag_disable_view(root, mcp)
     elif a.action == "index":
         data = rag_index_view(root, mcp)
     elif a.action == "sync":
@@ -568,6 +574,17 @@ def cmd_rag(c: Container, a) -> int:
             )
             print(f"  {hit['text']}")
         return 0
+    if a.action in ("status", "enable", "disable"):
+        en = data.get("enabled")
+        if en is not None:
+            print(f"internal RAG: {'enabled' if en else 'disabled'}")
+        if a.action == "status":
+            print(
+                f"chunks={data.get('chunks', 0)} files={data.get('files', 0)} "
+                f"sources={len(data.get('sources') or [])} openGaps={data.get('openGaps', 0)}"
+            )
+        if not a.json:
+            return 0
     if a.action == "doctor":
         for ch in data.get("checks", []):
             mark = "ok" if ch["ok"] else "x"
@@ -1817,7 +1834,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.add_argument(
         "action",
-        choices=["status", "index", "sync", "search", "doctor", "gaps", "source", "create", "scaffold"],
+        choices=["status", "enable", "disable", "index", "sync", "search", "doctor", "gaps", "source", "create", "scaffold"],
     )
     s.add_argument(
         "subaction",

@@ -15,6 +15,7 @@ import type { McpList } from "../src/domain/mcp.ts";
 
 const ragSample: RagStatus = {
   ...NO_RAG,
+  enabled: true,
   doctor: { ok: true, checks: [], pending: 0 },
 };
 
@@ -75,7 +76,7 @@ describe("CreateRagDialog", () => {
       watch: vi.fn(),
     } as unknown as Studio;
 
-    render(wrap(<CreateRagDialog pid="demo" mcpServers={[]} onClose={() => {}} />, studio));
+    render(wrap(<CreateRagDialog target={{ variant: "project", pid: "demo" }} onClose={() => {}} />, studio));
 
     expect(screen.getByTestId("create-rag-step-create")).toBeTruthy();
     fireEvent.click(screen.getByText(/Next/i));
@@ -98,7 +99,8 @@ describe("CreateRagDialog", () => {
     );
   });
 
-  it("opens dialog from deliver card on RAG tab", () => {
+  it("shows opt-in when internal RAG is disabled", () => {
+    const ragEnable = vi.fn().mockResolvedValue(true);
     const studio = {
       api: { ragGaps: vi.fn().mockResolvedValue([]) },
       queryClient: createStudioQueryClient(),
@@ -107,7 +109,7 @@ describe("CreateRagDialog", () => {
         subscribe: () => () => {},
       },
       toast: vi.fn(),
-      ragScaffold: vi.fn(),
+      ragEnable,
       ragSearch: vi.fn(),
       ragSync: vi.fn(),
       ragIndex: vi.fn(),
@@ -116,9 +118,7 @@ describe("CreateRagDialog", () => {
       watch: vi.fn(),
     } as unknown as Studio;
 
-    render(wrap(<RagKnowledgePanel pid="demo" tab="rag" rag={ragSample} />, studio));
-    expect(screen.getByTestId("rag-deliver-card")).toBeTruthy();
-    fireEvent.click(screen.getByTestId("rag-deliver-card").querySelector("button")!);
-    expect(screen.getByTestId("create-rag-steps")).toBeTruthy();
+    render(wrap(<RagKnowledgePanel pid="demo" tab="rag" rag={NO_RAG} />, studio));
+    expect(screen.getByTestId("rag-optin")).toBeTruthy();
   });
 });

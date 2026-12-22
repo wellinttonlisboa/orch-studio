@@ -42,6 +42,7 @@ import { DsIcon, type DsIconName } from "../../../shared/ui/icons/index.ts";
 import { OrchMark } from "../../../shared/ui/icons/index.ts";
 import { useQueries } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { CreateRagDialog } from "../knowledge/CreateRagDialog.tsx";
 import { summaryQueryOptions } from "../../../infrastructure/query/options.ts";
 import {
   useAttention,
@@ -1271,9 +1272,12 @@ function OpenProjectFolderRow({
   );
 }
 
+type OpenProjectMode = "standard" | "deliverable";
+
 function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (project: Project) => void }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
+  const [mode, setMode] = useState<OpenProjectMode>("standard");
   const [listing, setListing] = useState<FolderListing | null>(null);
   const [path, setPath] = useState("");
   const [error, setError] = useState("");
@@ -1314,26 +1318,50 @@ function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (proj
       drawer
       className="w-[min(560px,calc(100vw-2rem))]"
       title={t("ui.open.project")}
-      subtitle={t("ui.pick.the.repository.folder.nothing.is")}
+      subtitle={
+        mode === "deliverable" ? t("ui.open.project.deliverable.sub") : t("ui.pick.the.repository.folder.nothing.is")
+      }
       icon={<DsIcon name="folder" size={20} />}
       onClose={onClose}
       footer={
-        <DialogFooter hint={footerHint}>
-          <Button type="button" variant="neutral" size={36} onClick={onClose}>
-            {t("ui.cancel")}
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            size={36}
-            disabled={!path || busy === "open"}
-            onClick={() => open(path)}
-          >
-            {t("ui.open.this.folder")}
-          </Button>
-        </DialogFooter>
+        mode === "standard" ? (
+          <DialogFooter hint={footerHint}>
+            <Button type="button" variant="neutral" size={36} onClick={onClose}>
+              {t("ui.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size={36}
+              disabled={!path || busy === "open"}
+              onClick={() => open(path)}
+            >
+              {t("ui.open.this.folder")}
+            </Button>
+          </DialogFooter>
+        ) : (
+          <DialogFooter hint={t("ui.open.project.deliverable.footer")}>
+            <Button type="button" variant="neutral" size={36} onClick={onClose}>
+              {t("ui.cancel")}
+            </Button>
+          </DialogFooter>
+        )
       }
     >
+      <div className="mb-3">
+        <SegGroup
+          value={mode}
+          onChange={setMode}
+          label={t("ui.open.project.mode.label")}
+          items={[
+            { k: "standard", label: t("ui.open.project.mode.standard") },
+            { k: "deliverable", label: t("ui.open.project.mode.deliverable") },
+          ]}
+        />
+      </div>
+      {mode === "deliverable" && !path ? (
+        <p className="m-0 mb-2 text-[13px] text-muted">{t("ui.open.project.deliverable.pickParent")}</p>
+      ) : null}
       <div className="flex flex-col gap-2">
         <DialogAttachedField
           mono
@@ -1398,6 +1426,21 @@ function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (proj
             </li>
           )}
         </ul>
+        {mode === "deliverable" && path ? (
+          <CreateRagDialog
+            embedded
+            target={{
+              variant: "global",
+              parentPath: path,
+              registerProject: true,
+              onRegistered: (project) => {
+                onClose();
+                onAdded(project);
+              },
+            }}
+            onClose={onClose}
+          />
+        ) : null}
       </div>
     </Dialog>
   );
