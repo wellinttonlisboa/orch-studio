@@ -53,23 +53,51 @@ function engineFrameworkLabel(lang: CreateRagForm["lang"]): string {
   return lang === "python" ? t("rag.create.engine.framework.llamaindex") : t("rag.create.engine.framework.springai");
 }
 
-function StepNav({ step, onJump }: { step: number; onJump: (i: number) => void }) {
+function StepProgressBar({ step, onJump }: { step: number; onJump: (i: number) => void }) {
+  const total = STEPS.length;
+  const stepKey = STEPS[step] as Step;
+  const nextKey = step < total - 1 ? STEPS[step + 1] : null;
   return (
-    <ol className="m-0 flex flex-wrap gap-2 p-0 list-none" data-testid="create-rag-steps">
-      {STEPS.map((key, i) => (
-        <li key={key}>
-          <button
-            type="button"
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-              i === step ? "border-accent bg-accent-soft text-accent-ink" : "border-line text-muted"
-            }`}
-            onClick={() => onJump(i)}
-          >
-            {t(`rag.create.step.${key}`)}
-          </button>
-        </li>
-      ))}
-    </ol>
+    <header className="flex flex-col gap-2.5" data-testid="create-rag-step-progress">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="m-0 text-xs font-semibold text-accent">
+            {t("rag.create.progress.stepOf", { current: step + 1, total })}
+          </p>
+          <h3 className="m-0 text-[15px] font-semibold text-text">{t(`rag.create.step.${stepKey}`)}</h3>
+        </div>
+        <p className="m-0 max-w-[48%] text-right text-xs text-muted">
+          {nextKey
+            ? t("rag.create.progress.next", { title: t(`rag.create.step.${nextKey}`) })
+            : t("rag.create.progress.final")}
+        </p>
+      </div>
+      <ol className="m-0 grid list-none grid-cols-5 gap-1.5 p-0" aria-label={t("rag.create.progress.aria")}>
+        {STEPS.map((key, i) => {
+          const done = i < step;
+          const active = i === step;
+          const canJump = done;
+          return (
+            <li key={key}>
+              <button
+                type="button"
+                disabled={!canJump}
+                title={t(`rag.create.step.${key}`)}
+                aria-current={active ? "step" : undefined}
+                className={`h-1 w-full rounded-full border-0 p-0 transition-colors ${
+                  active
+                    ? "bg-accent"
+                    : done
+                      ? "bg-accent-soft cursor-pointer hover:bg-accent/60"
+                      : "cursor-default bg-raised"
+                }`}
+                onClick={() => canJump && onJump(i)}
+              />
+            </li>
+          );
+        })}
+      </ol>
+    </header>
   );
 }
 
@@ -188,7 +216,11 @@ export function CreateRagDialog({
         </Button>
       ) : null}
       {step < STEPS.length - 1 ? (
-        <Button variant="primary" onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}>
+        <Button
+          variant="primary"
+          data-testid="create-rag-next"
+          onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
+        >
           {t("rag.create.next")}
         </Button>
       ) : (
@@ -201,7 +233,7 @@ export function CreateRagDialog({
 
   const stepBody = (
     <>
-      <StepNav step={step} onJump={setStep} />
+      <StepProgressBar step={step} onJump={setStep} />
       {stepKey === "create" ? (
         <section className="grid gap-3 sm:grid-cols-2" data-testid="create-rag-step-create">
           <label className="flex flex-col gap-1">

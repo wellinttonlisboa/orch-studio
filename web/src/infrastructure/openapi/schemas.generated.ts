@@ -407,7 +407,7 @@ const RagStatusOut = z
 const RagGlobalScaffoldBody = z
   .object({
     parentPath: z.string().default(""),
-    registerProject: z.boolean().default(false),
+    registerProject: z.boolean().default(true),
     target: z.string().default("rag-service"),
     lang: z.enum(["python", "java"]).default("python"),
     engine: z.enum(["plain", "framework"]).default("plain"),

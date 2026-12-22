@@ -1,7 +1,8 @@
 import type { InitStatus } from "../../../application/ports.ts";
-import { workBlock, type Health } from "../../../domain/health.ts";
+import { queryKeys } from "../../../infrastructure/query/keys.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useProjectHealth, useStudio } from "../../context.tsx";
 import { t } from "../../i18n/index.ts";
@@ -20,30 +21,13 @@ const INSTALL_CMD = "curl -fsSL https://claude.ai/install.sh | bash";
 
 type StepState = "done" | "now" | "bad" | "next";
 
-function setupStep(status: InitStatus | null, health: Health | undefined): number {
-  if (!status?.claude) return 0;
-  if (status.running || status.needed) return 1;
-  if (workBlock(health)?.key === "context") return 1;
-  const pending = health?.pending.length ?? 0;
-  if (pending > 0) return 2;
-  return 4;
-}
+import { needsProjectSetup, projectSetupStep } from "./project-setup-step.ts";
 
-export function needsProjectSetup(
-  status: InitStatus | null,
-  health: Health | undefined,
-  blocked: string | null,
-): boolean {
-  if (!status?.prepared) return true;
-  if (!status.claude || status.running || status.needed) return true;
-  if (workBlock(health)?.key === "context") return true;
-  if (blocked) return true;
-  if ((health?.pending.length ?? 0) > 0) return true;
-  return false;
-}
+export { needsProjectSetup, projectSetupStep } from "./project-setup-step.ts";
 
 export function ProjectSetupPanel({ pid }: { pid: string }) {
   const studio = useStudio();
+  const queryClient = useQueryClient();
   const health = useProjectHealth(pid);
   const blocked = useWorkBlock(pid);
   const [status, setStatus] = useState<InitStatus | null>(null);
@@ -80,16 +64,19 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
     if (wasRunning.current && !status.running) {
       if (status.needed) studio.toast("error", t("ui.the.project.analysis.ended.without.filling"));
       else studio.toast("ok", t("ui.project.analysis.done"));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.health(pid) });
     }
     wasRunning.current = status.running;
-  }, [status, studio]);
+  }, [pid, queryClient, status, studio]);
 
   if (!needsProjectSetup(status, health, blocked)) return null;
 
   const act = async (call: () => Promise<InitStatus>) => {
     setBusy(true);
     try {
-      setStatus(await call());
+      const next = await call();
+      setStatus(next);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.health(pid) });
     } catch (e) {
       studio.toast("error", e instanceof Error ? e.message : String(e));
     } finally {
@@ -97,7 +84,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
     }
   };
 
-  const now = setupStep(status, health);
+  const now = projectSetupStep(status, health);
   const semclaude = status !== null && !status.agent && !status.claude;
   const title =
     now >= 4

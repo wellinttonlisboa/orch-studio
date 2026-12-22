@@ -152,6 +152,32 @@ class RagScaffoldTest(unittest.TestCase):
         )
         self.assertTrue((self.repo.path / "cli-rag-scaffold" / "pom.xml").is_file())
 
+    def test_global_scaffold_registers_project_by_default(self):
+        env = self.env
+        port = free_port()
+        studio = Studio(port, env)
+        client = TestClient(create_app(studio))
+        headers = {"X-Orch-Token": studio.token, "Host": f"127.0.0.1:{port}"}
+        before = client.get("/api/projects", headers=headers)
+        self.assertEqual(before.status_code, 200)
+        count_before = len(before.json())
+        res = client.post(
+            "/api/rag/scaffold",
+            headers=headers,
+            json={
+                "parentPath": str(self.repo.path),
+                "target": "registered-rag",
+                "lang": "python",
+                "engine": "plain",
+                "embeddings": "voyage",
+            },
+        )
+        self.assertEqual(res.status_code, 200, res.text)
+        body = res.json()
+        self.assertIn("project", body)
+        after = client.get("/api/projects", headers=headers)
+        self.assertEqual(len(after.json()), count_before + 1)
+
     def test_api_scaffold_route(self):
         env = self.env
         port = free_port()

@@ -1320,6 +1320,8 @@ class Studio:
         empty = [b for b in self.container(pid).agents.empty_blocks()] if prepared else []
         has_code = prepared and not FileProjectScanner(root).scan().empty
         log = root / ".orch" / "cache" / "runs" / f"{INIT}.log"
+        running = self.runs.running(pid, INIT)
+        analyzed = bool(prepared and log.is_file() and log.stat().st_size > 0 and not running)
         command = (
             (self.container(pid).config.orchestrator["agent"]["command"] or ["claude"])[0] if prepared else "claude"
         )
@@ -1328,8 +1330,9 @@ class Studio:
             "claude": (root / "CLAUDE.md").exists() and (root / ".claude").is_dir(),
             "empty": empty,
             "needed": bool(has_code and any(b in self.ANALYZED for b in empty)),
+            "analyzed": analyzed,
             "agent": bool(shutil.which(command)),
-            "running": self.runs.running(pid, INIT),
+            "running": running,
             "log": log.read_text(encoding="utf-8", errors="replace")[-3000:] if log.exists() else "",
         }
 
