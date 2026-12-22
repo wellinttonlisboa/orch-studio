@@ -18,6 +18,8 @@ export interface InitStatus {
   claude: boolean;
   empty: string[];
   needed: boolean;
+  /** True after the init skill has finished at least one analysis run. */
+  analyzed: boolean;
   agent: boolean;
   running: boolean;
   log: string;

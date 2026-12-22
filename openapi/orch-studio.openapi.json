@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.19.0"
+    "version": "2.19.1"
   },
   "paths": {
     "/api/session": {
@@ -6203,7 +6203,7 @@
           "registerProject": {
             "type": "boolean",
             "title": "Registerproject",
-            "default": false
+            "default": true
           },
           "target": {
             "type": "string",

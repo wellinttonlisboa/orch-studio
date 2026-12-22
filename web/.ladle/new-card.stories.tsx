@@ -95,6 +95,7 @@ function mockStudio(mode: Mode): Studio {
       claude: true,
       empty: [],
       needed: true,
+      analyzed: false,
       agent: false,
       running: true,
       log: "",

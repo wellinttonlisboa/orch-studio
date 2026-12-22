@@ -710,7 +710,7 @@ class RagGapBody(BaseModel):
 
 class RagGlobalScaffoldBody(BaseModel):
     parentPath: str = ""
-    registerProject: bool = False
+    registerProject: bool = True
     target: str = "rag-service"
     lang: Literal["python", "java"] = "python"
     engine: Literal["plain", "framework"] = "plain"

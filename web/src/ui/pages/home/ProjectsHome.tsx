@@ -912,7 +912,7 @@ function ProjectCard({
     <article
       data-project-card={p.id}
       data-setup={inSetup ? "1" : undefined}
-      className={`home-card flex flex-col gap-3.5 overflow-hidden rounded-2xl border bg-panel px-5 py-[18px] pl-[22px] transition-[border-color,transform] ${
+      className={`home-card flex h-full flex-col gap-3.5 overflow-hidden rounded-2xl border bg-panel px-5 py-[18px] pl-[22px] transition-[border-color,transform] ${
         target ? "cursor-pointer hover:-translate-y-px hover:border-[#4a5688]" : ""
       } ${borderClass}`}
       style={{ boxShadow: highlighted ? undefined : `inset 3px 0 0 ${STRIP_COLOR[strip]}` }}
@@ -968,90 +968,100 @@ function ProjectCard({
         <ProjectPeople project={p} />
       </div>
 
-      {inSetup ? (
-        <div className="flex flex-1 flex-col gap-3" onClick={(e) => e.stopPropagation()}>
-          {s?.sprint ? (
-            <div className="min-h-[44px]">
-              <div className="mb-1.5 flex justify-between text-xs font-semibold tracking-wide text-faint uppercase">
-                <span>{t("ui.sprint.3", { id: s.sprint.id })}</span>
-                <span className="tabular-nums">
-                  {t("ui.sprint.day.of", { id: s.sprint.id, d: s.sprint.day, n: s.sprint.workingDays })}
-                </span>
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        {inSetup ? (
+          <div className="flex flex-1 flex-col gap-3" onClick={(e) => e.stopPropagation()}>
+            {s?.sprint ? (
+              <div className="min-h-[44px]">
+                <div className="mb-1.5 flex justify-between text-xs font-semibold tracking-wide text-faint uppercase">
+                  <span>{t("ui.sprint.3", { id: s.sprint.id })}</span>
+                  <span className="tabular-nums">
+                    {t("ui.sprint.day.of", { id: s.sprint.id, d: s.sprint.day, n: s.sprint.workingDays })}
+                  </span>
+                </div>
+                <ProgressBar
+                  pct={(s.sprint.day / s.sprint.workingDays) * 100}
+                  tone="neutral"
+                  label={t("ui.sprint.3", { id: s.sprint.id })}
+                />
               </div>
-              <ProgressBar
-                pct={(s.sprint.day / s.sprint.workingDays) * 100}
-                tone="neutral"
-                label={t("ui.sprint.3", { id: s.sprint.id })}
+            ) : (
+              <div className="flex min-h-[44px] flex-1 items-center rounded-[10px] border border-dashed border-line-2 px-2.5 text-xs font-semibold tracking-wide text-faint uppercase">
+                {t("ui.no.active.sprint.create.next")}
+              </div>
+            )}
+            <ProjectSetupBox done={setupDone} />
+            <div className="mt-auto pt-0.5" onClick={(e) => e.stopPropagation()}>
+              <ProjectSetupActions project={p} done={setupDone} />
+            </div>
+          </div>
+        ) : strip === "start" ? (
+          <div className="flex flex-1 flex-col gap-3">
+            <div className="flex flex-1 flex-col gap-3">
+              <span className="text-xs text-faint">{p.path}</span>
+              <p className="m-0 flex-1 text-[13px] text-muted">
+                {p.git ? t("ui.start.creates.orch.the.agents.and") : t("ui.the.folder.has.no.git.yet.2")}
+              </p>
+            </div>
+            <div className="mt-auto pt-0.5" onClick={(e) => e.stopPropagation()}>
+              <StartButton project={p} className={setupActionClass()} />
+            </div>
+          </div>
+        ) : strip === "gone" ? (
+          <p className="m-0 flex-1 text-[13px] text-muted">{t("ui.the.folder.is.no.longer.at")}</p>
+        ) : (
+          <>
+            {s?.sprint ? (
+              <div className="min-h-[44px]">
+                <div className="mb-1.5 flex justify-between text-xs font-semibold tracking-wide text-faint uppercase">
+                  <span>{t("ui.sprint.3", { id: s.sprint.id })}</span>
+                  <span className="tabular-nums">{t("ui.day.of", { d: s.sprint.day, n: s.sprint.workingDays })}</span>
+                </div>
+                <ProgressBar
+                  pct={(s.sprint.day / s.sprint.workingDays) * 100}
+                  tone="neutral"
+                  label={t("ui.sprint.3", { id: s.sprint.id })}
+                />
+              </div>
+            ) : (
+              <div className="flex min-h-[44px] items-center rounded-[10px] border border-dashed border-line-2 px-2.5 text-xs font-semibold tracking-wide text-faint uppercase">
+                {t("ui.no.active.sprint.create.next")}
+              </div>
+            )}
+            <div className="grid flex-1 grid-cols-[auto_auto_minmax(0,1fr)] gap-x-3.5 content-start">
+              <Metric
+                label={t(WORD.inProgress)}
+                value={String(s?.open ?? "–")}
+                extra={s ? <Spark values={s.openByDay} color="var(--faint)" width={56} height={32} /> : undefined}
+              />
+              <Metric
+                label={t(WORD.you)}
+                value={String(s?.waiting ?? "–")}
+                valueClass={s?.waiting ? "text-you-ink" : undefined}
+                foot={s && s.agents > 0 ? t("ui.with.agents.2", { n: s.agents }) : undefined}
+              />
+              <Metric
+                label={t("ui.7.days", { what: t(WORD.cost) })}
+                value={s ? money(s.cost) : "–"}
+                valueSize="text-lg"
+                extra={s ? <Spark values={s.costByDay} color="var(--faint)" width={44} height={32} /> : undefined}
+                foot={
+                  change === null
+                    ? s?.cost
+                      ? t("ui.cost.no_comparison_baseline")
+                      : s
+                        ? t("ui.cost.no_ai_usage")
+                        : undefined
+                    : t("ui.cost.change.vs_previous_week", { delta: `${change > 0 ? "+" : ""}${change}` })
+                }
               />
             </div>
-          ) : null}
-          <ProjectSetupBox done={setupDone} />
-          <ProjectSetupActions project={p} done={setupDone} />
-        </div>
-      ) : strip === "start" ? (
-        <div className="flex flex-1 flex-col gap-3">
-          <span className="text-xs text-faint">{p.path}</span>
-          <p className="m-0 text-[13px] text-muted">
-            {p.git ? t("ui.start.creates.orch.the.agents.and") : t("ui.the.folder.has.no.git.yet.2")}
-          </p>
-          <div onClick={(e) => e.stopPropagation()}>
-            <StartButton project={p} className={setupActionClass()} />
-          </div>
-        </div>
-      ) : strip === "gone" ? (
-        <p className="m-0 text-[13px] text-muted">{t("ui.the.folder.is.no.longer.at")}</p>
-      ) : (
-        <>
-          {s?.sprint ? (
-            <div className="min-h-[44px]">
-              <div className="mb-1.5 flex justify-between text-xs font-semibold tracking-wide text-faint uppercase">
-                <span>{t("ui.sprint.3", { id: s.sprint.id })}</span>
-                <span className="tabular-nums">{t("ui.day.of", { d: s.sprint.day, n: s.sprint.workingDays })}</span>
-              </div>
-              <ProgressBar
-                pct={(s.sprint.day / s.sprint.workingDays) * 100}
-                tone="neutral"
-                label={t("ui.sprint.3", { id: s.sprint.id })}
-              />
+            <div className="mt-auto flex flex-wrap gap-2 pt-0.5" onClick={(e) => e.stopPropagation()}>
+              <CardCta project={p} summary={s} strip={strip} attention={attention} />
             </div>
-          ) : (
-            <div className="flex min-h-[44px] items-center rounded-[10px] border border-dashed border-line-2 px-2.5 text-xs font-semibold tracking-wide text-faint uppercase">
-              {t("ui.no.active.sprint.create.next")}
-            </div>
-          )}
-          <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-3.5">
-            <Metric
-              label={t(WORD.inProgress)}
-              value={String(s?.open ?? "–")}
-              extra={s ? <Spark values={s.openByDay} color="var(--faint)" width={56} height={32} /> : undefined}
-            />
-            <Metric
-              label={t(WORD.you)}
-              value={String(s?.waiting ?? "–")}
-              valueClass={s?.waiting ? "text-you-ink" : undefined}
-              foot={s && s.agents > 0 ? t("ui.with.agents.2", { n: s.agents }) : undefined}
-            />
-            <Metric
-              label={t("ui.7.days", { what: t(WORD.cost) })}
-              value={s ? money(s.cost) : "–"}
-              valueSize="text-lg"
-              extra={s ? <Spark values={s.costByDay} color="var(--faint)" width={44} height={32} /> : undefined}
-              foot={
-                change === null
-                  ? s?.cost
-                    ? t("ui.cost.no_comparison_baseline")
-                    : s
-                      ? t("ui.cost.no_ai_usage")
-                      : undefined
-                  : t("ui.cost.change.vs_previous_week", { delta: `${change > 0 ? "+" : ""}${change}` })
-              }
-            />
-          </div>
-          <div className="mt-auto flex flex-wrap gap-2 pt-0.5" onClick={(e) => e.stopPropagation()}>
-            <CardCta project={p} summary={s} strip={strip} attention={attention} />
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </div>
 
       {doctor && health && <HealthDialog project={p} health={health} onClose={() => setDoctor(false)} />}
     </article>
@@ -1341,13 +1351,7 @@ function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (proj
               {t("ui.open.this.folder")}
             </Button>
           </DialogFooter>
-        ) : (
-          <DialogFooter hint={t("ui.open.project.deliverable.footer")}>
-            <Button type="button" variant="neutral" size={36} onClick={onClose}>
-              {t("ui.cancel")}
-            </Button>
-          </DialogFooter>
-        )
+        ) : undefined
       }
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

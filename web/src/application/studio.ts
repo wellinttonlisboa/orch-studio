@@ -412,7 +412,13 @@ export class Studio {
   }
 
   ragScaffoldGlobal(body: Record<string, unknown>) {
-    return this.attempt("rag:scaffold", () => this.api.ragScaffoldGlobal(body));
+    return this.attempt("rag:scaffold", async () => {
+      const result = await this.api.ragScaffoldGlobal(body);
+      if (result.project) {
+        await this.loadProjects();
+      }
+      return result;
+    });
   }
 
   async ragEnable(pid: string): Promise<boolean> {

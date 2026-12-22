@@ -238,7 +238,10 @@ def rag_global_scaffold_view(body: dict, studio) -> dict:
     if not parent.is_dir():
         raise FlowError("parentPath must be an existing directory")
     payload = _scaffold_response(parent, body)
-    register = bool(body.get("registerProject") or body.get("register_project"))
+    if "registerProject" in body or "register_project" in body:
+        register = bool(body.get("registerProject") or body.get("register_project"))
+    else:
+        register = True
     if register:
         me = studio._me()
         dest = str(payload.get("deliverablePath") or payload.get("targetPath") or "")

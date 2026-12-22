@@ -71,14 +71,15 @@ describe("CreateRagDialog", () => {
 
     render(wrap(<CreateRagDialog target={{ variant: "project", pid: "demo" }} onClose={() => {}} />, studio));
 
+    expect(screen.getByTestId("create-rag-step-progress")).toBeTruthy();
     expect(screen.getByTestId("create-rag-step-create")).toBeTruthy();
-    fireEvent.click(screen.getByText(/Next/i));
+    fireEvent.click(screen.getByTestId("create-rag-next"));
     expect(screen.getByTestId("create-rag-step-sources")).toBeTruthy();
-    fireEvent.click(screen.getByText(/Next/i));
+    fireEvent.click(screen.getByTestId("create-rag-next"));
     expect(screen.getByTestId("create-rag-step-ingest")).toBeTruthy();
-    fireEvent.click(screen.getByText(/Next/i));
+    fireEvent.click(screen.getByTestId("create-rag-next"));
     expect(screen.getByTestId("create-rag-step-expose")).toBeTruthy();
-    fireEvent.click(screen.getByText(/Next/i));
+    fireEvent.click(screen.getByTestId("create-rag-next"));
     expect(screen.getByTestId("create-rag-step-delivery")).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("create-rag-generate"));
@@ -90,6 +91,62 @@ describe("CreateRagDialog", () => {
         exposeMcp: true,
       }),
     );
+  });
+
+  it("refreshes projects list after global scaffold registers a project", async () => {
+    const loadProjects = vi.fn().mockResolvedValue(undefined);
+    const registered = {
+      id: "rag-new",
+      name: "rag-service",
+      path: "/tmp/rag-service",
+      exists: true,
+      initialized: true,
+      git: true,
+      branch: "main",
+      files_outdated: 0,
+      owner: "",
+      owner_name: "",
+    };
+    const studio = {
+      api: { ragGaps: vi.fn().mockResolvedValue([]) },
+      queryClient: createStudioQueryClient(),
+      store: {
+        get: () => ({ busy: null, locked: 0, live: {}, connected: true, toasts: [] }),
+        subscribe: () => () => {},
+      },
+      toast: vi.fn(),
+      loadProjects,
+      ragScaffoldGlobal: vi.fn().mockImplementation(async () => {
+        await loadProjects();
+        return { ...scaffoldResult, project: registered };
+      }),
+      ragScaffold: vi.fn(),
+      ragSearch: vi.fn(),
+      ragSync: vi.fn(),
+      ragIndex: vi.fn(),
+      ragAddSource: vi.fn(),
+      ragResolveGap: vi.fn(),
+      watch: vi.fn(),
+    } as unknown as Studio;
+
+    render(
+      wrap(
+        <CreateRagDialog
+          target={{
+            variant: "global",
+            parentPath: "/tmp",
+            registerProject: true,
+            onRegistered: () => {},
+          }}
+          onClose={() => {}}
+        />,
+        studio,
+      ),
+    );
+
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByTestId("create-rag-next"));
+    fireEvent.click(screen.getByTestId("create-rag-generate"));
+    await vi.waitFor(() => expect(loadProjects).toHaveBeenCalled());
   });
 
   it("shows opt-in when internal RAG is disabled", () => {

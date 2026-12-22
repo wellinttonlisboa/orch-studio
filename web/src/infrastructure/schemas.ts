@@ -297,6 +297,7 @@ export const initStatus = z.object({
   claude: z.boolean().catch(false),
   empty: list(z.string()),
   needed: z.boolean().catch(false),
+  analyzed: z.boolean().catch(false),
   agent: z.boolean().catch(false),
   running: z.boolean().catch(false),
   log: text,

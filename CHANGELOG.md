@@ -4,6 +4,14 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.19.1
+
+- **UX — Deliverable RAG wizard:** grey step pills replaced with a segmented progress bar, step header (`Step X / 5`), and next-step hint; completed segments are clickable.
+- **UX — Open project → Deliverable RAG:** a single sticky footer (Cancel, Back, Next/Generate) with no duplicate Cancel in the outer dialog.
+- **UX — Home project grid:** project cards share uniform height with footers aligned at the bottom.
+- **Fix — Deliverable RAG registration:** `POST /api/rag/scaffold` defaults `registerProject` to true; the projects list refreshes as soon as a scaffolded project is registered.
+- **Fix — Prepare project onboarding:** after **Analyze the project** finishes, the stepper advances to **Check health** (`analyzed` flag on init status; health cache invalidated when analysis completes).
+
 ## 2.19.0
 
 - **Phase 1 — Internal RAG:** per-project index under `.orch/cache/rag/`, CLI `orch rag`, Knowledge tabs (RAG, Sources, Gaps), gaps model, and Doctor RAG checks.
