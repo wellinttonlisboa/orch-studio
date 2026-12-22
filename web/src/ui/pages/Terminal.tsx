@@ -27,6 +27,7 @@ import {
   type TerminalInfo,
 } from "../../domain/terminal.ts";
 import type { CardSummary } from "../../domain/card.ts";
+import { cn } from "../../shared/lib/cn.ts";
 import type { OpenTerminal as OpenTerminalBody } from "../../application/terminals.ts";
 import { useProjects, useStudio } from "../context.tsx";
 import { actionButtonClassName } from "../../shared/ui/ds/action-button.tsx";
@@ -34,8 +35,9 @@ import { inlineChipClassName } from "../../shared/ui/ds/inline-chip.tsx";
 import { Dialog, DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
 import { ClearFiltersButton } from "../../shared/ui/ds/clear-filters-button.tsx";
+import { Count } from "../../shared/ui/ds/count.tsx";
 import { EmptyState } from "../../shared/ui/ds/empty-state.tsx";
-import { FilterChip } from "../../shared/ui/ds/filter-chip.tsx";
+import { IconButton } from "../../shared/ui/ds/icon-button.tsx";
 import { MultiCombobox, type ComboOption } from "../../shared/ui/ds/multi-combobox.tsx";
 import { SegGroup } from "../../shared/ui/ds/seg-group.tsx";
 import { SortMenu } from "../../shared/ui/ds/sort-menu.tsx";
@@ -53,12 +55,12 @@ import {
   jdTitleClassName,
   journalBackClassName,
   journalBodyClassName,
-  journalChipsClassName,
   journalDetailClassName,
   journalFootClassName,
   journalMainClassName,
   journalPanelClassName,
   journalPanelFieldClassName,
+  journalPanelHeadClassName,
   journalResultClassName,
   journalRootClassName,
   journalRowClassName,
@@ -81,7 +83,18 @@ import { Sheet } from "../../shared/ui/primitives/sheet.tsx";
 import { href, Link, navigate } from "../router/index.ts";
 import { TerminalDesktopLayout } from "./terminal/TerminalDesktopLayout.tsx";
 import { TerminalMobileLayout } from "./terminal/TerminalMobileLayout.tsx";
+import { useViewportTier } from "../shell/viewport.ts";
 import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
+
+const JOURNAL_FILTERS_PANEL_KEY = "orch.journal.filters-panel";
+
+function readJournalFiltersPanelOpen(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(JOURNAL_FILTERS_PANEL_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
 
 /** Redraws when the terminals change (new output, opened, closed), at most once a frame. */
 export function useTerminals() {
@@ -677,7 +690,11 @@ export function JournalView({
   const [loadingMore, setLoadingMore] = useState(false);
   const [options, setOptions] = useState<JournalOptions>({ projects: [], cards: [] });
   const [picked, setPicked] = useState<string | null>(null);
+  const [filtersSheetOpen, setFiltersSheetOpen] = useState(false);
+  const [filtersAsideOpen, setFiltersAsideOpen] = useState(readJournalFiltersPanelOpen);
   const morePages = useRef(false);
+  const tier = useViewportTier();
+  const narrow = tier !== "desktop";
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text), 250);
@@ -768,6 +785,31 @@ export function JournalView({
     setActor("all");
   };
   const active = activeJournalFilters({ projects, cards, actor: actor === "all" ? null : actor, q: search });
+  const filtersEnabled = !hideToolbar || mobileDetail;
+  const filtersVisible = narrow ? filtersSheetOpen : filtersAsideOpen;
+  const setFiltersVisible = (open: boolean) => {
+    if (narrow) setFiltersSheetOpen(open);
+    else {
+      setFiltersAsideOpen(open);
+      try {
+        globalThis.localStorage?.setItem(JOURNAL_FILTERS_PANEL_KEY, open ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+    }
+  };
+  const toggleFilters = () => setFiltersVisible(!filtersVisible);
+  const cardsScopeNote =
+    projects.length === 1
+      ? t("ui.journal.cards.scope.one")
+      : projects.length > 1
+        ? t("ui.journal.cards.scope.many", { count: projects.length })
+        : undefined;
+  const filtersToggleLabel = filtersVisible
+    ? t("ui.journal.hide.filters")
+    : active > 0
+      ? t("ui.filters.active", { n: active })
+      : t("ui.journal.show.filters");
 
   const projectName = (id: string) =>
     id ? options.projects.find((p) => p.id === id)?.name || id : t("ui.home.folder");
@@ -815,26 +857,101 @@ export function JournalView({
     );
   };
   const detailRow = picked ? rows.find((r) => r.id === picked) : null;
-  const clear = <ClearFiltersButton count={active} onClear={clearFilters} />;
+  const emptyClear = <ClearFiltersButton count={active} onClear={clearFilters} />;
+
+  const renderFilterFields = (showTitle: boolean) => (
+    <div className="flex flex-col gap-4">
+      {(showTitle || active > 0) && (
+        <div className={cn(journalPanelHeadClassName(), !showTitle && active > 0 && "justify-end")}>
+          {showTitle ? <span className="text-xs font-semibold text-muted">{t("ui.filters")}</span> : <span />}
+          {active > 0 && (
+            <IconButton
+              icon="refresh"
+              size={32}
+              label={t("ui.journal.reset.filters")}
+              title={t("ui.journal.reset.filters")}
+              onClick={clearFilters}
+            />
+          )}
+        </div>
+      )}
+      <label className={journalSearchClassName()}>
+        <DsIcon name="search" size={16} />
+        <input
+          type="search"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={t("ui.journal.search.command")}
+          aria-label={t("ui.journal.search.command")}
+        />
+      </label>
+      <div className={journalPanelFieldClassName()}>
+        <span>{t("ui.projects")}</span>
+        <MultiCombobox
+          block
+          icon="folder"
+          label={t("ui.projects")}
+          placeholder={t("ui.all.projects")}
+          searchPlaceholder={t("ui.journal.search.project")}
+          options={projectOptions}
+          selected={projects}
+          onChange={chooseProjects}
+          recentKey="journal.projects"
+          onOpenChange={(open) => open && loadOptions()}
+        />
+      </div>
+      <div className={journalPanelFieldClassName()}>
+        <span>{t("ui.cards")}</span>
+        <MultiCombobox
+          block
+          icon="card"
+          label={t("ui.cards")}
+          placeholder={t("ui.all.cards")}
+          searchPlaceholder={t("ui.journal.search.card")}
+          options={cardOptions}
+          selected={cards}
+          onChange={setCards}
+          recentKey="journal.cards"
+          note={cardsScopeNote}
+          onOpenChange={(open) => open && loadOptions()}
+        />
+      </div>
+      <div className={journalPanelFieldClassName()}>
+        <span>{t("ui.who")}</span>
+        <SegGroup<ActorFilter>
+          label={t("ui.who")}
+          value={actor}
+          onChange={setActor}
+          items={ACTORS.map((k) => ({ k, label: actorLabel(k) }))}
+        />
+      </div>
+    </div>
+  );
+
+  const showToolbar = !hideToolbar || mobileDetail;
 
   return (
     <>
       <div className={journalRootClassName()}>
-        {!hideToolbar && (
+        {showToolbar && (
           <div className={journalToolbarClassName()}>
-            <button
-              type="button"
-              className={journalBackClassName()}
-              onClick={onClose}
-              data-hint={t("ui.back.to.the.terminals")}
-              data-hint-sub="Esc"
-            >
-              <DsIcon name="chevleft" size={16} />
-              {t("ui.terminals.2")}
-            </button>
-            <span className="text-faint">/</span>
+            {!hideToolbar && (
+              <>
+                <button
+                  type="button"
+                  className={journalBackClassName()}
+                  onClick={onClose}
+                  data-hint={t("ui.back.to.the.terminals")}
+                  data-hint-sub="Esc"
+                >
+                  <DsIcon name="chevleft" size={16} />
+                  {t("ui.terminals.2")}
+                </button>
+                <span className="text-faint">/</span>
+              </>
+            )}
             <b>{t("ui.journal")}</b>
-            {term && (
+            {!hideToolbar && term && (
               <span className={journalTermChipClassName(inlineChipClassName())}>
                 {`term-${term}`}
                 <button
@@ -848,107 +965,37 @@ export function JournalView({
               </span>
             )}
             <span className="ml-auto" />
+            {filtersEnabled && (
+              <span className="relative inline-flex">
+                <BarButton icon="filter" label={filtersToggleLabel} on={filtersVisible} onClick={toggleFilters} />
+                {!filtersVisible && active > 0 && (
+                  <span className="pointer-events-none absolute -right-1 -top-1">
+                    <Count n={active} filled className="min-w-4 px-1 text-[10px] leading-4" />
+                  </span>
+                )}
+              </span>
+            )}
             <SortMenu<JournalSort>
               label={t("ui.journal.sort", { label: sortLabel(sort) })}
               value={sort}
               options={JOURNAL_SORTS.map((k) => ({ k, label: sortLabel(k) }))}
               onChange={setSort}
             />
-            <span className={termSepClassName()} />
-            <BarButton icon="x" label={t("ui.close.the.journal")} onClick={onClose} />
+            {!hideToolbar && (
+              <>
+                <span className={termSepClassName()} />
+                <BarButton icon="x" label={t("ui.close.the.journal")} onClick={onClose} />
+              </>
+            )}
           </div>
         )}
         <div className={journalBodyClassName()}>
-          {!hideToolbar && (
+          {filtersEnabled && !narrow && filtersAsideOpen && (
             <aside className={journalPanelClassName()} aria-label={t("ui.filters")}>
-              <label className={journalSearchClassName()}>
-                <DsIcon name="search" size={16} />
-                <input
-                  type="search"
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  placeholder={t("ui.journal.search.command")}
-                  aria-label={t("ui.journal.search.command")}
-                />
-              </label>
-              <div className={journalPanelFieldClassName()}>
-                <span>{t("ui.projects")}</span>
-                <MultiCombobox
-                  block
-                  icon="folder"
-                  label={t("ui.projects")}
-                  placeholder={t("ui.all.projects")}
-                  searchPlaceholder={t("ui.journal.search.project")}
-                  options={projectOptions}
-                  selected={projects}
-                  onChange={chooseProjects}
-                  recentKey="journal.projects"
-                  onOpenChange={(open) => open && loadOptions()}
-                />
-              </div>
-              <div className={journalPanelFieldClassName()}>
-                <span>{t("ui.cards")}</span>
-                <MultiCombobox
-                  block
-                  icon="card"
-                  label={t("ui.cards")}
-                  placeholder={t("ui.all.cards")}
-                  searchPlaceholder={t("ui.journal.search.card")}
-                  options={cardOptions}
-                  selected={cards}
-                  onChange={setCards}
-                  recentKey="journal.cards"
-                  note={projects.length ? t("ui.journal.cards.scope") : undefined}
-                  onOpenChange={(open) => open && loadOptions()}
-                />
-              </div>
-              <div className={journalPanelFieldClassName()}>
-                <span>{t("ui.who")}</span>
-                <SegGroup<ActorFilter>
-                  label={t("ui.who")}
-                  value={actor}
-                  onChange={setActor}
-                  items={ACTORS.map((k) => ({ k, label: actorLabel(k) }))}
-                />
-              </div>
-              {active > 0 && <div className="mt-auto pt-2">{clear}</div>}
+              {renderFilterFields(true)}
             </aside>
           )}
           <div className={journalMainClassName()}>
-            {active > 0 && (
-              <div className={journalChipsClassName()} aria-label={t("ui.journal.active.filters")}>
-                {search.trim() && (
-                  <FilterChip
-                    label={t("ui.journal.chip.search", { q: search.trim() })}
-                    onRemove={() => {
-                      setText("");
-                      setSearch("");
-                    }}
-                  />
-                )}
-                {projects.map((p) => (
-                  <FilterChip
-                    key={`p:${p}`}
-                    label={t("ui.journal.chip.project", { name: projectName(p) })}
-                    onRemove={() => chooseProjects(projects.filter((x) => x !== p))}
-                  />
-                ))}
-                {cards.map((c) => (
-                  <FilterChip
-                    key={`c:${c}`}
-                    label={t("ui.journal.chip.card", { name: cardLabel(c) })}
-                    onRemove={() => setCards(cards.filter((x) => x !== c))}
-                  />
-                ))}
-                {actor !== "all" && (
-                  <FilterChip
-                    label={t("ui.journal.chip.who", { name: actorLabel(actor) })}
-                    onRemove={() => setActor("all")}
-                  />
-                )}
-                {clear}
-              </div>
-            )}
             <div className={journalTableClassName()} role="table" aria-label={t("ui.journal")}>
               <div className={journalRowHeadClassName()} role="row">
                 <span role="columnheader">{t("ui.when")}</span>
@@ -971,7 +1018,7 @@ export function JournalView({
                       title={t("ui.journal.empty.filtered.title")}
                       text={t("ui.journal.empty.filtered.text")}
                     >
-                      {clear}
+                      {emptyClear}
                     </EmptyState>
                   ) : (
                     <EmptyState
@@ -1063,6 +1110,11 @@ export function JournalView({
           ) : null}
         </div>
       </div>
+      {filtersEnabled && narrow && (
+        <Sheet open={filtersSheetOpen} onOpenChange={setFiltersSheetOpen} title={t("ui.filters")} fullScreen>
+          {renderFilterFields(false)}
+        </Sheet>
+      )}
       {mobileDetail && detailRow ? (
         <Sheet
           open

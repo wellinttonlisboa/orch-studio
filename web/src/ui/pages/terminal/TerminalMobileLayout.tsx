@@ -214,7 +214,6 @@ export function TerminalMobileLayout(props: TerminalMobileLayoutProps) {
             }}
             onNew={(b) => open(b)}
             mobileDetail
-            hideToolbar
           />
         </div>
       ),
