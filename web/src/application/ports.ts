@@ -222,6 +222,13 @@ export interface StudioApi {
   live(pid: string, card: string): Promise<{ running: boolean; items: LiveItem[] }>;
   knowledge(pid: string): Promise<Knowledge>;
   knowledgeAction(pid: string, action: KnowledgeAction, body?: Record<string, unknown>): Promise<Knowledge>;
+  rag(pid: string): Promise<import("../domain/rag.ts").RagStatus>;
+  ragIndex(pid: string): Promise<import("../domain/rag.ts").RagStatus>;
+  ragSync(pid: string): Promise<import("../domain/rag.ts").RagStatus>;
+  ragSearch(pid: string, q: string, limit?: number): Promise<import("../domain/rag.ts").RagSearchHit[]>;
+  ragGaps(pid: string): Promise<import("../domain/rag.ts").RagGap[]>;
+  ragGapAction(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagGap[]>;
+  ragAddSource(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagStatus>;
   /** pid null: the developer's own servers, outside any project. */
   mcp(pid: string | null): Promise<McpList>;
   mcpCatalog(pid: string | null): Promise<McpCatalogItem[]>;

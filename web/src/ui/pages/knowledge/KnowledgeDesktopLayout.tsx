@@ -1,4 +1,5 @@
 import type { Knowledge, KnowledgeEntry, KnowledgeKind } from "../../../domain/knowledge.ts";
+import type { KnowledgePageTab } from "../../../domain/rag.ts";
 import { RichText } from "../../components/blocks.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
@@ -16,15 +17,20 @@ import {
   ADR_STATUS_LABEL,
   ADR_STATUS_TONE,
   KNOWLEDGE_TABS,
+  RAG_TABS,
+  isKnowledgeKind,
   kindShort,
   listForKind,
   scopeLabel,
   tabMeta,
 } from "./knowledge-shared.ts";
+import { RagKnowledgePanel } from "./RagKnowledgePanel.tsx";
+import { useRag } from "../../context.tsx";
 
 export type KnowledgeDesktopLayoutProps = {
-  tab: KnowledgeKind;
-  onTab: (k: KnowledgeKind) => void;
+  pid: string;
+  tab: KnowledgePageTab;
+  onTab: (k: KnowledgePageTab) => void;
   k: Knowledge;
   busy: string | null;
   onStop: () => void;
@@ -92,7 +98,7 @@ function Suggestions({
   );
 }
 
-function EntryTable(props: KnowledgeDesktopLayoutProps) {
+function EntryTable(props: KnowledgeDesktopLayoutProps & { tab: KnowledgeKind }) {
   const list = listForKind(props.k, props.tab);
   if (!list.length) {
     return (
@@ -196,7 +202,22 @@ function EntryTable(props: KnowledgeDesktopLayoutProps) {
 }
 
 export function KnowledgeDesktopLayout(props: KnowledgeDesktopLayoutProps) {
-  const proposals = props.k.proposals.filter((p) => p.kind === props.tab);
+  const rag = useRag(props.pid);
+  const proposals = isKnowledgeKind(props.tab) ? props.k.proposals.filter((p) => p.kind === props.tab) : [];
+  const segItems = [
+    ...KNOWLEDGE_TABS.map((tab) => ({
+      k: tab.key,
+      label: t(tab.label),
+      icon: tabIcon(tab.key),
+      count: listForKind(props.k, tab.key).length,
+    })),
+    ...RAG_TABS.map((tab) => ({
+      k: tab.key,
+      label: t(tab.label),
+      icon: <DsIcon name={tab.icon} size={16} />,
+      count: tab.key === "gaps" ? rag.openGaps : tab.key === "rag" ? rag.chunks : rag.sources.length,
+    })),
+  ];
   return (
     <div className="hidden min-w-0 flex-col gap-4 px-6 pb-[26px] pt-[22px] lg:flex" data-testid="knowledge-desktop">
       <PageHead title={t("ui.project.knowledge")} sub={t("ui.what.holds.for.every.card.in")}>
@@ -227,20 +248,16 @@ export function KnowledgeDesktopLayout(props: KnowledgeDesktopLayoutProps) {
           sub={t("ui.suggestions.show.up.here.as.it")}
         />
       )}
-      <SegGroup
-        label={t("ui.type")}
-        value={props.tab}
-        onChange={props.onTab}
-        items={KNOWLEDGE_TABS.map((tab) => ({
-          k: tab.key,
-          label: t(tab.label),
-          icon: tabIcon(tab.key),
-          count: listForKind(props.k, tab.key).length,
-        }))}
-      />
-      <Suggestions proposals={proposals} busy={props.busy} onAccept={props.onAccept} onDiscard={props.onDiscard} />
-      <EntryTable {...props} />
-      <p className="font-mono text-xs text-faint">{tabMeta(props.tab).where}</p>
+      <SegGroup label={t("ui.type")} value={props.tab} onChange={props.onTab} items={segItems} />
+      {isKnowledgeKind(props.tab) ? (
+        <>
+          <Suggestions proposals={proposals} busy={props.busy} onAccept={props.onAccept} onDiscard={props.onDiscard} />
+          <EntryTable {...props} tab={props.tab} />
+          <p className="font-mono text-xs text-faint">{tabMeta(props.tab).where}</p>
+        </>
+      ) : (
+        <RagKnowledgePanel pid={props.pid} tab={props.tab} rag={rag} />
+      )}
     </div>
   );
 }

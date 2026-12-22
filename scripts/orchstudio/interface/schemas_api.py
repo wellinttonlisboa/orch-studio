@@ -536,3 +536,96 @@ class McpLoginBody(BaseModel):
 
 class McpPasteBody(BaseModel):
     url: str = Field(description="The whole address the other computer's browser ended on")
+
+
+class RagSourceSummaryOut(BaseModel):
+    id: str
+    kind: str
+    name: str
+    enabled: bool = True
+    path: str = ""
+    files: int = 0
+    chunks: int = 0
+    lastRun: dict[str, Any] = Field(default_factory=dict)
+
+
+class RagCheckOut(BaseModel):
+    key: str
+    name: str
+    ok: bool
+    detail: str
+    fix: str = ""
+    required: bool = False
+    scope: str = "repo"
+    how: str = "manual"
+    fixed: str = ""
+
+
+class RagDoctorOut(BaseModel):
+    ok: bool
+    checks: list[RagCheckOut]
+    pending: int = 0
+
+
+class RagStatusOut(BaseModel):
+    searchMode: Literal["local", "hybrid"] = "local"
+    embeddingsProvider: str = ""
+    rerankerEnabled: bool = False
+    files: int = 0
+    chunks: int = 0
+    indexBytes: int = 0
+    updatedAt: str = ""
+    sources: list[RagSourceSummaryOut] = Field(default_factory=list)
+    openGaps: int = 0
+    lastRun: dict[str, Any] = Field(default_factory=dict)
+    doctor: RagDoctorOut | None = None
+    indexedPaths: list[str] = Field(default_factory=list)
+    runs: list[dict[str, Any]] = Field(default_factory=list)
+    added: dict[str, Any] | None = None
+
+
+class RagSearchHitOut(BaseModel):
+    text: str
+    score: float
+    source_id: str
+    path: str
+    line_start: int
+    line_end: int
+    title: str
+    kind: str
+    chunk_id: str = ""
+
+
+class RagSearchOut(BaseModel):
+    query: str
+    hits: list[RagSearchHitOut]
+
+
+class RagSourceIn(BaseModel):
+    id: str = ""
+    kind: str = "folder"
+    name: str = ""
+    path: str = ""
+    enabled: bool = True
+
+
+class RagGapOut(BaseModel):
+    id: str
+    query: str
+    reason: str
+    status: str
+    created_at: str
+    resolved_at: str = ""
+    note: str = ""
+
+
+class RagGapsOut(BaseModel):
+    gaps: list[RagGapOut]
+
+
+class RagGapBody(BaseModel):
+    id: str = ""
+    query: str = ""
+    reason: str = ""
+    status: str = "resolved"
+    note: str = ""

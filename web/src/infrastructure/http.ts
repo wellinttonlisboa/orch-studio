@@ -487,6 +487,28 @@ export class HttpStudioApi implements StudioApi {
   async knowledgeAction(pid: string, action: KnowledgeAction, body: Record<string, unknown> = {}) {
     return this.request("POST", `${this.p(pid)}/knowledge/${action}`, schema.knowledge, body);
   }
+  rag(pid: string) {
+    return this.request("GET", `${this.p(pid)}/rag`, schema.ragStatus);
+  }
+  ragIndex(pid: string) {
+    return this.request("POST", `${this.p(pid)}/rag/index`, schema.ragStatus, {});
+  }
+  ragSync(pid: string) {
+    return this.request("POST", `${this.p(pid)}/rag/sync`, schema.ragStatus, {});
+  }
+  async ragSearch(pid: string, q: string, limit = 10) {
+    const params = new URLSearchParams({ q, limit: String(limit) });
+    return (await this.request("GET", `${this.p(pid)}/rag/search?${params}`, schema.ragSearch)).hits;
+  }
+  async ragGaps(pid: string) {
+    return (await this.request("GET", `${this.p(pid)}/rag/gaps`, schema.ragGaps)).gaps;
+  }
+  async ragGapAction(pid: string, body: Record<string, unknown>) {
+    return (await this.request("POST", `${this.p(pid)}/rag/gaps`, schema.ragGaps, body)).gaps;
+  }
+  ragAddSource(pid: string, body: Record<string, unknown>) {
+    return this.request("POST", `${this.p(pid)}/rag/sources`, schema.ragStatus, body);
+  }
   async live(pid: string, card: string) {
     return this.request("GET", `${this.p(pid)}/cards/${encodeURIComponent(card)}/live`, schema.liveFeed) as Promise<{
       running: boolean;

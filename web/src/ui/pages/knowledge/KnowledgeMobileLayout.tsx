@@ -1,4 +1,5 @@
 import type { Knowledge, KnowledgeEntry, KnowledgeKind } from "../../../domain/knowledge.ts";
+import type { KnowledgePageTab } from "../../../domain/rag.ts";
 import { RichText } from "../../components/blocks.tsx";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { Count } from "../../../shared/ui/ds/count.tsx";
@@ -12,16 +13,21 @@ import {
   ADR_STATUS_LABEL,
   ADR_STATUS_TONE,
   KNOWLEDGE_TABS,
+  RAG_TABS,
+  isKnowledgeKind,
   kindShort,
   listForKind,
   pendingForKind,
   scopeLabel,
   tabMeta,
 } from "./knowledge-shared.ts";
+import { RagKnowledgePanel } from "./RagKnowledgePanel.tsx";
+import { useRag } from "../../context.tsx";
 
 export type KnowledgeMobileLayoutProps = {
-  tab: KnowledgeKind;
-  onTab: (k: KnowledgeKind) => void;
+  pid: string;
+  tab: KnowledgePageTab;
+  onTab: (k: KnowledgePageTab) => void;
   k: Knowledge;
   busy: string | null;
   onStop: () => void;
@@ -82,7 +88,8 @@ function tabIcon(kind: KnowledgeKind) {
 }
 
 export function KnowledgeMobileLayout(props: KnowledgeMobileLayoutProps) {
-  const proposals = props.k.proposals.filter((p) => p.kind === props.tab);
+  const rag = useRag(props.pid);
+  const proposals = isKnowledgeKind(props.tab) ? props.k.proposals.filter((p) => p.kind === props.tab) : [];
   return (
     <div className="flex flex-col gap-3 px-4 pb-24 pt-3 lg:hidden" data-testid="knowledge-mobile">
       <h2 className="m-0 text-[18px] font-bold text-text">{t("ui.project.knowledge")}</h2>
@@ -167,30 +174,39 @@ export function KnowledgeMobileLayout(props: KnowledgeMobileLayoutProps) {
       <SwipeTabs
         label={t("ui.knowledge")}
         value={props.tab}
-        onChange={(key) => props.onTab(key as KnowledgeKind)}
+        onChange={(key) => props.onTab(key as KnowledgePageTab)}
         stretch
         mobileShell
-        items={KNOWLEDGE_TABS.map((tab) => ({
-          key: tab.key,
-          label: t(tab.label),
-          count: listForKind(props.k, tab.key).length,
-          tone: pendingForKind(props.k, tab.key) > 0 ? ("you" as const) : undefined,
-          icon: tabIcon(tab.key),
-          panel: (() => {
-            const rows = listForKind(props.k, tab.key);
-            const meta = tabMeta(tab.key);
-            const icon = meta.icon === "check" ? "checks" : meta.icon === "brain" ? "bulb" : "scale";
-            return rows.length ? (
-              <div className="flex flex-col gap-2">
-                {rows.map((e) => (
-                  <EntryCard key={e.id} entry={e} />
-                ))}
-              </div>
-            ) : (
-              <EmptyState icon={icon} title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")} />
-            );
-          })(),
-        }))}
+        items={[
+          ...KNOWLEDGE_TABS.map((tab) => ({
+            key: tab.key,
+            label: t(tab.label),
+            count: listForKind(props.k, tab.key).length,
+            tone: pendingForKind(props.k, tab.key) > 0 ? ("you" as const) : undefined,
+            icon: tabIcon(tab.key),
+            panel: (() => {
+              const rows = listForKind(props.k, tab.key);
+              const meta = tabMeta(tab.key);
+              const icon = meta.icon === "check" ? "checks" : meta.icon === "brain" ? "bulb" : "scale";
+              return rows.length ? (
+                <div className="flex flex-col gap-2">
+                  {rows.map((e) => (
+                    <EntryCard key={e.id} entry={e} />
+                  ))}
+                </div>
+              ) : (
+                <EmptyState icon={icon} title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")} />
+              );
+            })(),
+          })),
+          ...RAG_TABS.map((tab) => ({
+            key: tab.key,
+            label: t(tab.label),
+            count: tab.key === "gaps" ? rag.openGaps : tab.key === "rag" ? rag.chunks : rag.sources.length,
+            icon: <DsIcon name={tab.icon} size={16} />,
+            panel: <RagKnowledgePanel pid={props.pid} tab={tab.key} rag={rag} />,
+          })),
+        ]}
       />
     </div>
   );

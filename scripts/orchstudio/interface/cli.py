@@ -456,6 +456,71 @@ def cmd_knowledge(c: Container, a) -> int:
     return 0
 
 
+def cmd_rag(c: Container, a) -> int:
+    """Project RAG index: status, index, sync, search, doctor, gaps, sources."""
+    from ..infrastructure.rag_doctor import rag_doctor_view
+    from .rag_api import (
+        rag_add_source_view,
+        rag_gaps_view,
+        rag_index_view,
+        rag_search_view,
+        rag_sources_view,
+        rag_status_view,
+        rag_sync_view,
+    )
+
+    root = c.config.root
+    if a.action == "status":
+        data = rag_status_view(root)
+    elif a.action == "index":
+        data = rag_index_view(root)
+    elif a.action == "sync":
+        data = rag_sync_view(root)
+    elif a.action == "search":
+        q = (a.subaction or "").strip()
+        if not q:
+            raise FlowError("orch rag search <query>")
+        data = rag_search_view(root, q, int(a.limit or 10))
+    elif a.action == "doctor":
+        data = rag_doctor_view(root)
+    elif a.action == "gaps":
+        data = rag_gaps_view(root)
+    elif a.action == "source":
+        sub = (a.subaction or "list").strip().lower()
+        if sub == "list":
+            data = rag_sources_view(root)
+        elif sub == "add":
+            body = {"kind": a.kind or "folder", "name": a.name or "", "path": a.path or "", "id": a.id or ""}
+            data = rag_add_source_view(root, body)
+        else:
+            raise FlowError("orch rag source list | orch rag source add --path <folder>")
+    else:
+        raise FlowError(f"unknown rag action {a.action}")
+    if a.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0
+    if a.action == "search":
+        for hit in data.get("hits", []):
+            print(
+                f"{hit['score']:.3f}  {hit['path']}:{hit['line_start']}-{hit['line_end']}  "
+                f"{hit.get('title') or hit['kind']}"
+            )
+            print(f"  {hit['text']}")
+        return 0
+    if a.action == "doctor":
+        for ch in data.get("checks", []):
+            mark = "ok" if ch["ok"] else "x"
+            print(f"  {mark}  {ch['name']:<22} {ch['detail']}")
+        return 0 if data.get("ok") else 1
+    if a.action == "gaps":
+        for g in data.get("gaps", []):
+            if g.get("status") == "open":
+                print(f"{g['id']}  {g['query']}  ({g.get('reason') or ''})")
+        return 0
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+    return 0
+
+
 def _generate_knowledge(c: Container, focus: str) -> int:
     runner = c.agent_runner()
     details = f", com foco em: {focus}" if focus else ""
@@ -1679,6 +1744,27 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--link", action="store_true", help="login: sign in on another computer (prints a link)")
     s.add_argument("--no-test", action="store_true", help="add: do not test the connection")
     s.add_argument("--json", action="store_true")
+    s = add(
+        "rag",
+        cmd_rag,
+        "project RAG: status, index, sync, search, doctor, gaps, source list, source add",
+    )
+    s.add_argument(
+        "action",
+        choices=["status", "index", "sync", "search", "doctor", "gaps", "source"],
+    )
+    s.add_argument(
+        "subaction",
+        nargs="?",
+        help="search: query text; source: list or add",
+    )
+    s.add_argument("--kind", default="folder", help="source add: source kind")
+    s.add_argument("--name", help="source add: display name")
+    s.add_argument("--path", help="source add: folder relative to the repository")
+    s.add_argument("--id", help="source add: stable id")
+    s.add_argument("--limit", type=int, default=10, help="search: max hits")
+    s.add_argument("--json", action="store_true")
+
     s = add("knowledge", cmd_knowledge, "ADRs, rules and memories of the project: list, propose, accept, generate")
     s.add_argument("action", choices=["list", "propose", "accept", "discard", "add", "remove", "status", "generate"])
     s.add_argument("target", nargs="?", help="proposal id (adr/slug), ADR id, rule slug or MEMORY-n")

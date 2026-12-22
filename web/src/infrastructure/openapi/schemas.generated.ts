@@ -341,6 +341,103 @@ const McpRemoveBody = z
 const api_machine_mcp_remove_api_mcp__name__remove_post_Body = z.union([McpRemoveBody, z.null()]);
 const McpEnableBody = z.object({ enabled: z.boolean() }).passthrough();
 const McpToolBody = z.object({ tool: z.string(), allowed: z.boolean() }).passthrough();
+const RagSourceSummaryOut = z
+  .object({
+    id: z.string(),
+    kind: z.string(),
+    name: z.string(),
+    enabled: z.boolean().optional().default(true),
+    path: z.string().optional().default(""),
+    files: z.number().int().optional().default(0),
+    chunks: z.number().int().optional().default(0),
+    lastRun: z.object({}).partial().passthrough().optional(),
+  })
+  .passthrough();
+const RagCheckOut = z
+  .object({
+    key: z.string(),
+    name: z.string(),
+    ok: z.boolean(),
+    detail: z.string(),
+    fix: z.string().optional().default(""),
+    required: z.boolean().optional().default(false),
+    scope: z.string().optional().default("repo"),
+    how: z.string().optional().default("manual"),
+    fixed: z.string().optional().default(""),
+  })
+  .passthrough();
+const RagDoctorOut = z
+  .object({
+    ok: z.boolean(),
+    checks: z.array(RagCheckOut),
+    pending: z.number().int().optional().default(0),
+  })
+  .passthrough();
+const RagStatusOut = z
+  .object({
+    searchMode: z.enum(["local", "hybrid"]).default("local"),
+    embeddingsProvider: z.string().default(""),
+    rerankerEnabled: z.boolean().default(false),
+    files: z.number().int().default(0),
+    chunks: z.number().int().default(0),
+    indexBytes: z.number().int().default(0),
+    updatedAt: z.string().default(""),
+    sources: z.array(RagSourceSummaryOut),
+    openGaps: z.number().int().default(0),
+    lastRun: z.object({}).partial().passthrough(),
+    doctor: z.union([RagDoctorOut, z.null()]),
+    indexedPaths: z.array(z.string()),
+    runs: z.array(z.object({}).partial().passthrough()),
+    added: z.union([z.object({}).partial().passthrough(), z.null()]),
+  })
+  .partial()
+  .passthrough();
+const RagSearchHitOut = z
+  .object({
+    text: z.string(),
+    score: z.number(),
+    source_id: z.string(),
+    path: z.string(),
+    line_start: z.number().int(),
+    line_end: z.number().int(),
+    title: z.string(),
+    kind: z.string(),
+    chunk_id: z.string().optional().default(""),
+  })
+  .passthrough();
+const RagSearchOut = z.object({ query: z.string(), hits: z.array(RagSearchHitOut) }).passthrough();
+const RagSourceIn = z
+  .object({
+    id: z.string().default(""),
+    kind: z.string().default("folder"),
+    name: z.string().default(""),
+    path: z.string().default(""),
+    enabled: z.boolean().default(true),
+  })
+  .partial()
+  .passthrough();
+const RagGapOut = z
+  .object({
+    id: z.string(),
+    query: z.string(),
+    reason: z.string(),
+    status: z.string(),
+    created_at: z.string(),
+    resolved_at: z.string().optional().default(""),
+    note: z.string().optional().default(""),
+  })
+  .passthrough();
+const RagGapsOut = z.object({ gaps: z.array(RagGapOut) }).passthrough();
+const RagGapBody = z
+  .object({
+    id: z.string().default(""),
+    query: z.string().default(""),
+    reason: z.string().default(""),
+    status: z.string().default("resolved"),
+    note: z.string().default(""),
+  })
+  .partial()
+  .passthrough();
 const McpLoginBody = z
   .object({
     mode: z.enum(["browser", "link"]).default("browser"),
@@ -515,6 +612,16 @@ export const schemas = {
   api_machine_mcp_remove_api_mcp__name__remove_post_Body,
   McpEnableBody,
   McpToolBody,
+  RagSourceSummaryOut,
+  RagCheckOut,
+  RagDoctorOut,
+  RagStatusOut,
+  RagSearchHitOut,
+  RagSearchOut,
+  RagSourceIn,
+  RagGapOut,
+  RagGapsOut,
+  RagGapBody,
   McpLoginBody,
   McpPasteBody,
   McpMarketplaceOut,
@@ -1588,6 +1695,215 @@ const endpoints = makeApi([
       },
     ],
     response: McpCatalogOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/rag",
+    alias: "api_rag_status_api_projects__pid__rag_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagStatusOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/rag/doctor",
+    alias: "api_rag_doctor_api_projects__pid__rag_doctor_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagDoctorOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/rag/gaps",
+    alias: "api_rag_gaps_api_projects__pid__rag_gaps_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagGapsOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/rag/gaps",
+    alias: "api_rag_gaps_post_api_projects__pid__rag_gaps_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: RagGapBody,
+      },
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagGapsOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/rag/index",
+    alias: "api_rag_index_api_projects__pid__rag_index_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagStatusOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/rag/search",
+    alias: "api_rag_search_api_projects__pid__rag_search_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+      {
+        name: "q",
+        type: "Query",
+        schema: z.string().optional().default(""),
+      },
+      {
+        name: "limit",
+        type: "Query",
+        schema: z.number().int().optional().default(10),
+      },
+    ],
+    response: RagSearchOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/rag/sources",
+    alias: "api_rag_sources_api_projects__pid__rag_sources_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagStatusOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/rag/sources",
+    alias: "api_rag_sources_add_api_projects__pid__rag_sources_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: RagSourceIn,
+      },
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagStatusOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/rag/sync",
+    alias: "api_rag_sync_api_projects__pid__rag_sync_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagStatusOut,
     errors: [
       {
         status: 422,

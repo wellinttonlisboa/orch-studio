@@ -1,0 +1,77 @@
+"""Typed views for project RAG API routes."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from ..application.errors import FlowError
+from ..infrastructure.rag import RagService
+from ..infrastructure.rag_doctor import rag_doctor_view
+
+
+def _svc(root: Path) -> RagService:
+    return RagService(root)
+
+
+def rag_status_view(root: Path) -> dict:
+    svc = _svc(root)
+    svc.ensure_config()
+    status = svc.index.status()
+    status["doctor"] = rag_doctor_view(root)
+    status["indexedPaths"] = svc.index.indexed_paths()[:200]
+    return status
+
+
+def rag_search_view(root: Path, query: str, limit: int = 10) -> dict:
+    q = (query or "").strip()
+    if not q:
+        raise FlowError("query required")
+    svc = _svc(root)
+    hits = svc.index.search(q, limit=max(1, min(limit, 50)))
+    return {"query": q, "hits": [h.to_dict() for h in hits]}
+
+
+def rag_index_view(root: Path) -> dict:
+    svc = _svc(root)
+    runs = svc.index_all()
+    return {"runs": [r.to_dict() for r in runs], **svc.index.status()}
+
+
+def rag_sync_view(root: Path) -> dict:
+    svc = _svc(root)
+    runs = svc.sync_all()
+    return {"runs": [r.to_dict() for r in runs], **svc.index.status()}
+
+
+def rag_sources_view(root: Path) -> dict:
+    svc = _svc(root)
+    svc.ensure_config()
+    return {"sources": svc.index.snapshot_sources(), **svc.index.status()}
+
+
+def rag_add_source_view(root: Path, body: dict) -> dict:
+    svc = _svc(root)
+    src = svc.index.add_source(body)
+    return {"added": src.to_dict(), **svc.index.status()}
+
+
+def rag_gaps_view(root: Path) -> dict:
+    svc = _svc(root)
+    return {"gaps": svc.index.snapshot_gaps()}
+
+
+def rag_gap_action_view(root: Path, body: dict) -> dict:
+    svc = _svc(root)
+    if body.get("query"):
+        gap = svc.index.record_gap(str(body["query"]), str(body.get("reason") or "manual"))
+        return {"gap": gap.to_dict(), "gaps": svc.index.snapshot_gaps()}
+    gap_id = str(body.get("id") or "")
+    if not gap_id:
+        raise FlowError("id or query required")
+    status = str(body.get("status") or "resolved")
+    gap = svc.index.resolve_gap(gap_id, status=status, note=str(body.get("note") or ""))
+    return {"gap": gap.to_dict(), "gaps": svc.index.snapshot_gaps()}
+
+
+def rag_doctor_route_view(root: Path) -> dict:
+    return rag_doctor_view(root)

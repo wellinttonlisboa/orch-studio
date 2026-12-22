@@ -1,7 +1,18 @@
 import type { KnowledgeEntry, KnowledgeKind } from "../../../domain/knowledge.ts";
+import type { KnowledgePageTab } from "../../../domain/rag.ts";
 import type { StatusTone } from "../../../shared/ui/ds/tones.ts";
 import { t } from "../../i18n/index.ts";
 import type { DsIconName } from "../../../shared/ui/icons/index.ts";
+
+export const RAG_TABS: {
+  key: Extract<KnowledgePageTab, "rag" | "sources" | "gaps">;
+  label: string;
+  icon: DsIconName;
+}[] = [
+  { key: "rag", label: "rag.tab.rag", icon: "search" },
+  { key: "sources", label: "rag.tab.sources", icon: "folder" },
+  { key: "gaps", label: "rag.tab.gaps", icon: "chat" },
+];
 
 export const KNOWLEDGE_TABS: {
   key: KnowledgeKind;
@@ -49,8 +60,13 @@ export const ADR_STATUS_LABEL: Record<string, string> = {
   deprecated: "ui.deprecated",
 };
 
-export function parseTab(tab: string | null): KnowledgeKind {
+export function parseTab(tab: string | null): KnowledgePageTab {
+  if (tab === "rag" || tab === "sources" || tab === "gaps") return tab;
   return (KNOWLEDGE_TABS.find((x) => x.key === tab) ?? KNOWLEDGE_TABS[0])!.key;
+}
+
+export function isKnowledgeKind(tab: KnowledgePageTab): tab is KnowledgeKind {
+  return tab === "adr" || tab === "rule" || tab === "memory";
 }
 
 export function tabMeta(kind: KnowledgeKind) {

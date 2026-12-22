@@ -24,6 +24,7 @@ import {
   cardQueryOptions,
   healthQueryOptions,
   knowledgeQueryOptions,
+  ragQueryOptions,
   liveQueryOptions,
   profileQueryOptions,
   projectsQueryOptions,
@@ -341,6 +342,52 @@ export class Studio {
       return true;
     });
     return !!done;
+  }
+
+  async loadRag(pid: string): Promise<void> {
+    try {
+      await this.queryClient.fetchQuery(ragQueryOptions(this.api, pid));
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async ragIndex(pid: string): Promise<boolean> {
+    return !!(await this.attempt("rag:index", async () => {
+      const rag = await this.api.ragIndex(pid);
+      this.queryClient.setQueryData(queryKeys.rag(pid), rag);
+      this.toast("ok", "rag.toast.reindexed");
+      return true;
+    }));
+  }
+
+  async ragSync(pid: string): Promise<boolean> {
+    return !!(await this.attempt("rag:sync", async () => {
+      const rag = await this.api.ragSync(pid);
+      this.queryClient.setQueryData(queryKeys.rag(pid), rag);
+      this.toast("ok", "rag.toast.synced");
+      return true;
+    }));
+  }
+
+  ragSearch(pid: string, q: string) {
+    return this.attempt("rag:search", () => this.api.ragSearch(pid, q.trim(), 12));
+  }
+
+  async ragAddSource(pid: string, body: Record<string, unknown>): Promise<boolean> {
+    return !!(await this.attempt("rag:source", async () => {
+      const rag = await this.api.ragAddSource(pid, body);
+      this.queryClient.setQueryData(queryKeys.rag(pid), rag);
+      this.toast("ok", "rag.toast.source_added");
+      return true;
+    }));
+  }
+
+  async ragResolveGap(pid: string, id: string): Promise<boolean> {
+    return !!(await this.attempt("rag:gap", async () => {
+      await this.api.ragGapAction(pid, { id, status: "resolved" });
+      return true;
+    }));
   }
 
   // ------------------------------------------------------------------------------------------- MCP

@@ -53,6 +53,12 @@ from .schemas_api import (
     PushPreferencesOut,
     PushSubscribeBody,
     PushUnsubscribeBody,
+    RagDoctorOut,
+    RagGapBody,
+    RagGapsOut,
+    RagSearchOut,
+    RagSourceIn,
+    RagStatusOut,
     RelocateBody,
     SessionOut,
     VapidPublicOut,
@@ -369,6 +375,67 @@ def create_app(studio: Studio) -> FastAPI:
         status, data = await off_loop(
             lambda: dispatch_post(studio, path, (body or McpRemoveBody()).model_dump(), request_lang(studio))
         )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/rag", response_model=RagStatusOut, tags=["rag"], summary="RAG index status")
+    async def api_rag_status(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/projects/{pid}/rag/index", response_model=RagStatusOut, tags=["rag"], summary="Full RAG reindex")
+    async def api_rag_index(pid: str, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/index", {}, request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/projects/{pid}/rag/sync", response_model=RagStatusOut, tags=["rag"], summary="Incremental RAG sync")
+    async def api_rag_sync(pid: str, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/sync", {}, request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/projects/{pid}/rag/search", response_model=RagSearchOut, tags=["rag"], summary="Search the RAG index"
+    )
+    async def api_rag_search(pid: str, request: Request, q: str = "", limit: int = 10):
+        status, data = await off_loop(
+            lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/search", {"q": q, "limit": str(limit)})
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/projects/{pid}/rag/sources", response_model=RagStatusOut, tags=["rag"], summary="Configured RAG sources"
+    )
+    async def api_rag_sources(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/sources", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/projects/{pid}/rag/sources", response_model=RagStatusOut, tags=["rag"], summary="Add a RAG source")
+    async def api_rag_sources_add(pid: str, body: RagSourceIn, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/sources", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/rag/gaps", response_model=RagGapsOut, tags=["rag"], summary="RAG gaps")
+    async def api_rag_gaps(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/gaps", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/gaps", response_model=RagGapsOut, tags=["rag"], summary="Record or resolve a gap"
+    )
+    async def api_rag_gaps_post(pid: str, body: RagGapBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/gaps", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/rag/doctor", response_model=RagDoctorOut, tags=["rag"], summary="RAG doctor checks")
+    async def api_rag_doctor(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/doctor", {}))
         return JSONResponse(content=data, status_code=status)
 
     # ---------------------------------------------------------------- MCP: registry search and sign-in, both scopes
