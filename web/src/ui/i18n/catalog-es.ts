@@ -2969,6 +2969,8 @@ export const catalogEs = {
   "ui.mcp.connects": "Cómo se conecta",
   "ui.mcp.local.program": "Programa local",
   "ui.mcp.remote.server": "Servidor remoto",
+  "ui.mcp.transport.stdio": "stdio",
+  "ui.mcp.transport.http": "HTTP",
   "ui.mcp.url": "Dirección",
   "ui.mcp.url.hint": "La dirección https de la documentación del servidor.",
   "ui.mcp.command": "Comando",

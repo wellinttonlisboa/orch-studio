@@ -254,15 +254,14 @@ def _analyze_project(c: Container) -> None:
 
 def cmd_mcp(c: Container, a) -> int:
     """MCP servers the agents of this project use: list, test, add, remove, enable, disable, allow, block."""
-    import json as _json
-
+    from ..domain.guardrails import DEVELOPERS_ONLY
     from .mcp_api import mcp_action
 
     registry = c.mcp()
     if a.action == "list":
         data = registry.snapshot()
         if a.json:
-            print(_json.dumps(data, ensure_ascii=False, indent=2))
+            print(json.dumps(data, ensure_ascii=False, indent=2))
             return 0
         if not data["servers"]:
             print("no MCP servers: add one with orch mcp add or in Orch Studio (MCP, in the rail)")
@@ -273,6 +272,8 @@ def cmd_mcp(c: Container, a) -> int:
                 f"{allowed}/{len(s['tools'])} tools  {s['address']}"
             )
         return 0
+    if c.env.get("ORCH_AGENT") and a.action not in ("list", "test"):
+        raise FlowError(DEVELOPERS_ONLY["mcp"])
     if not a.target and a.action != "add":
         raise FlowError(f"orch mcp {a.action} <name>")
     if a.action == "add":
@@ -297,7 +298,7 @@ def cmd_mcp(c: Container, a) -> int:
     else:
         data = mcp_action(registry, [a.target, a.action], {})
     if a.json:
-        print(_json.dumps(data, ensure_ascii=False, indent=2))
+        print(json.dumps(data, ensure_ascii=False, indent=2))
         return 0
     name = data.get("added") or a.target
     server = next((s for s in data["servers"] if s["name"] == name), None)
@@ -2019,6 +2020,8 @@ def _refresh_index(c: Container, args) -> None:
     if args.command_name in READ_ONLY or getattr(args, "dry_run", False) or c.env.get("ORCH_NO_INDEX"):
         return
     if args.command_name == "mod" and args.action not in ("approve", "answer", "grant", "git"):
+        return
+    if args.command_name == "mcp" and args.action == "list":
         return
     if not c.config.orch_dir.is_dir():
         return

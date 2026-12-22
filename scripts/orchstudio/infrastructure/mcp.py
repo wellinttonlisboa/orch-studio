@@ -28,6 +28,7 @@ from ..domain.mcp import (
     McpServer,
     McpTool,
     agent_permissions,
+    secret_value_fields,
     tool_kind,
     validate_secret_free,
 )
@@ -199,7 +200,7 @@ class McpRegistry:
             raise FlowError("a local server needs the command that starts it")
         if server.transport != "stdio" and not re.match(r"^https?://", server.url):
             raise FlowError("a remote server needs its http(s) address")
-        plain = validate_secret_free({**server.env, **server.headers})
+        plain = validate_secret_free(secret_value_fields(server))
         if plain:
             raise FlowError(
                 f"{', '.join(plain)}: write ${{ORCH_MCP_...}} and keep the value in an environment variable; "
@@ -461,7 +462,13 @@ class McpProbe:
                 if not cursor or rid > 20:
                     return tools
         finally:
-            proc.kill()
+            try:
+                if proc.stdin:
+                    proc.stdin.close()
+                proc.kill()
+                proc.communicate(timeout=1)
+            except (OSError, subprocess.TimeoutExpired, ValueError):
+                pass
 
     # -- http
     def _http(self, server: McpServer) -> list[dict]:

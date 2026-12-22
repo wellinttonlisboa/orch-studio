@@ -83,7 +83,10 @@ class DomainTest(unittest.TestCase):
             ]
         )
         self.assertEqual(["mcp__github__list_issues"], allowed)
-        self.assertEqual(["mcp__github__create_issue", "mcp__pg"], denied)
+        self.assertCountEqual(
+            ["mcp__github__create_issue", "mcp__pg", "mcp__down__list_issues", "mcp__down__create_issue"],
+            denied,
+        )
 
 
 class RegistryTest(unittest.TestCase):
@@ -156,6 +159,16 @@ class RegistryTest(unittest.TestCase):
             self.mcp.add(self.fake(env={"API_TOKEN": "abcdefghijklmnopqrstuvwxyz0123456789"}))
         self.assertFalse((self.root / ".mcp.json").exists())
         with self.assertRaises(FlowError):
+            self.mcp.add(
+                McpServer(
+                    "pg",
+                    "project",
+                    "stdio",
+                    "npx",
+                    ["-y", "@modelcontextprotocol/server-postgres", "postgres://app:secret@db/app"],
+                )
+            )
+        with self.assertRaises(FlowError):
             self.mcp.add(McpServer("x", "project", "http", url="ftp://nope"))
 
     def test_servers_of_the_developer_and_of_plugins_are_read_where_claude_code_keeps_them(self):
@@ -194,6 +207,29 @@ class RegistryTest(unittest.TestCase):
         argv = runner.argv(AgentRequest(card="1", skill="plan", prompt="go", cwd=self.root))
         self.assertEqual(["Read", "mcp__tracker__list_issues"], argv[argv.index("--allowedTools") + 1 :][:2])
         self.assertEqual("mcp__tracker__create_issue", argv[argv.index("--disallowedTools") + 1])
+
+    def test_the_catalog_marks_an_entry_added_when_the_address_matches_a_custom_name(self):
+        from orchstudio.interface.mcp_api import mcp_catalog_view
+
+        self.mcp.add(
+            McpServer(
+                "my-github",
+                "project",
+                "http",
+                url="https://api.githubcopilot.com/mcp/",
+                headers={"Authorization": "Bearer ${ORCH_MCP_GITHUB_TOKEN}"},
+            )
+        )
+        github = next(i for i in mcp_catalog_view(self.mcp)["items"] if i["id"] == "github")
+        self.assertTrue(github["added"])
+
+    def test_allow_and_block_need_a_tool_name(self):
+        from orchstudio.interface.mcp_api import mcp_action
+
+        self.mcp.add(self.fake())
+        self.mcp.test("tracker")
+        with self.assertRaises(FlowError):
+            mcp_action(self.mcp, ["tracker", "tool"], {"tool": "", "allowed": True})
 
     def test_agents_list_and_test_but_never_change_the_servers(self):
         self.assertIsNotNone(engine_file(".mcp.json"))

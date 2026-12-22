@@ -134,13 +134,36 @@ def agent_permissions(servers: list[tuple[McpServer, McpPolicy, list[McpTool], s
         if not policy.enabled:
             denied.append(permission_name(server.name))
             continue
+        if status != "ok":
+            for tool in tools:
+                denied.append(tool_permission(server.name, tool.name))
+            continue
         for tool in tools:
             if policy.allowed(tool):
-                if status == "ok":
-                    allowed.append(tool_permission(server.name, tool.name))
+                allowed.append(tool_permission(server.name, tool.name))
             else:
                 denied.append(tool_permission(server.name, tool.name))
     return allowed, denied
+
+
+def secret_value_fields(server: McpServer) -> dict[str, str]:
+    """Every string that may hold a secret before persistence: env, headers, url, and stdio args."""
+    values = {**server.env, **server.headers}
+    if server.url:
+        values["url"] = server.url
+    for index, arg in enumerate(server.args):
+        values[f"arg:{index}"] = str(arg)
+    return values
+
+
+def _only_env_refs(text: str) -> bool:
+    """True when the string is empty or only ${VAR} references (optional Bearer prefix)."""
+    stripped = text.strip()
+    if not stripped:
+        return True
+    without_refs = ENV_REF.sub("", stripped)
+    without_refs = re.sub(r"(?i)^Bearer\s+", "", without_refs).strip()
+    return not without_refs
 
 
 def validate_secret_free(values: dict[str, str]) -> list[str]:
@@ -149,7 +172,7 @@ def validate_secret_free(values: dict[str, str]) -> list[str]:
     bad = []
     for key, value in values.items():
         text = str(value)
-        if ENV_REF.fullmatch(text.strip()) or not text.strip():
+        if _only_env_refs(text):
             continue
         secret_key = re.search(r"(token|secret|password|passwd|pwd|key|auth|credential|cookie|session)", key, re.I)
         url_with_password = re.search(r"://[^/\s:@]+:[^/\s@]+@", text)

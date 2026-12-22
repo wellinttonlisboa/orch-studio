@@ -2956,6 +2956,8 @@ export const catalogPt = {
   "ui.mcp.connects": "Como conecta",
   "ui.mcp.local.program": "Programa local",
   "ui.mcp.remote.server": "Servidor remoto",
+  "ui.mcp.transport.stdio": "stdio",
+  "ui.mcp.transport.http": "HTTP",
   "ui.mcp.url": "Endereço",
   "ui.mcp.url.hint": "O endereço https da documentação do servidor.",
   "ui.mcp.command": "Comando",

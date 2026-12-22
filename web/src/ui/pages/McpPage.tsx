@@ -51,7 +51,7 @@ function StatusOf({ server }: { server: McpServer }) {
 function TransportBadge({ transport }: { transport: McpTransport }) {
   return (
     <span className="inline-flex h-5 items-center rounded-md border border-line-2 px-[7px] font-mono text-xs text-muted">
-      {transport === "stdio" ? "stdio" : "HTTP"}
+      {transport === "stdio" ? t("ui.mcp.transport.stdio") : t("ui.mcp.transport.http")}
     </span>
   );
 }
@@ -646,7 +646,8 @@ export function AddMcpDialog({
                   )}
                 </div>
                 <span className="font-mono text-xs text-faint">
-                  {item.transport === "stdio" ? "stdio" : "HTTP"} · {t(`ui.mcp.auth.${item.auth}`)}
+                  {item.transport === "stdio" ? t("ui.mcp.transport.stdio") : t("ui.mcp.transport.http")} ·{" "}
+                  {t(`ui.mcp.auth.${item.auth}`)}
                 </span>
                 <span className="flex justify-end">
                   {item.added ? (
