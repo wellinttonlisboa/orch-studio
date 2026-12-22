@@ -16,7 +16,7 @@ export function shellRailBtnClassName(on?: boolean, className?: string) {
     "transition-[background,color] duration-150",
     "hover:bg-[#ffffff0d] hover:text-text",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b7bff88]",
-    on && [selectedClassName, "shadow-none"],
+    on && [selectedClassName, "shadow-none", "on"],
     className,
   );
 }
