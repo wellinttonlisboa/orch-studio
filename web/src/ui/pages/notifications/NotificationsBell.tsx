@@ -103,14 +103,11 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
         onClick={() => (open ? close() : setOpen(true))}
       />
       {badge.count > 0 && !badge.dotOnly ? (
-        <span className={countBadgeClassName(badge.tone, cn("right-0 top-0", open && "shadow-[0_0_0_2px_#f7f8fc]"))}>
+        <span className={countBadgeClassName(badge.tone, cn("right-0 top-0", open && "border-white/90"))}>
           {badgeCountLabel(badge.count)}
         </span>
       ) : badge.dotOnly ? (
-        <span
-          className={countBadgeDotClassName(badge.tone, open ? "shadow-[0_0_0_2px_#f7f8fc]" : undefined)}
-          aria-hidden
-        />
+        <span className={countBadgeDotClassName(badge.tone, open ? "border-white/90" : undefined)} aria-hidden />
       ) : null}
       {open ? (
         <div className="notif-popover" role="dialog" aria-label={t("ui.notifications")}>

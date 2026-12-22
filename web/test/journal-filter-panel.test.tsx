@@ -178,6 +178,20 @@ describe("Journal filter panel", () => {
     expect(await screen.findByText("Showing cards from 2 selected projects")).toBeInTheDocument();
   });
 
+  it("aligns the table header row with the detail drawer header when a row is selected", async () => {
+    const user = userEvent.setup();
+    view();
+    await user.click(await screen.findByText("echo 1"));
+    const tableHead = document.querySelector(".journal-table-head-row");
+    const detailHead = document.querySelector(".journal-detail-head");
+    expect(tableHead).not.toBeNull();
+    expect(detailHead).not.toBeNull();
+    for (const token of ["min-h-10", "box-border", "border-b", "border-line"]) {
+      expect(tableHead!.className).toContain(token);
+      expect(detailHead!.className).toContain(token);
+    }
+  });
+
   it("loads the next page from the server and keeps the footer apart from the rows", async () => {
     const user = userEvent.setup();
     view();

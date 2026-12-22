@@ -56,9 +56,11 @@ const COUNT_BADGE_BORDER: Record<CountBadgeTone, string> = {
  */
 export function countBadgeClassName(tone: CountBadgeTone, className?: string) {
   return cn(
-    "pointer-events-none absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1",
-    "text-[12px] font-bold leading-4 tabular-nums text-[#070a16] shadow-[0_0_0_2px_var(--color-rail)]",
+    "pointer-events-none absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full border-2 border-solid px-1",
+    "text-[12px] font-bold leading-4 tabular-nums text-[#070a16]",
     COUNT_BADGE_FILL[tone],
+    COUNT_BADGE_BORDER[tone],
+    "[a[aria-current=page]_&]:border-white/90",
     className,
   );
 }
@@ -83,8 +85,10 @@ export function countPillClassName(tone: CountBadgeTone, n: number | string, cla
 /** The same badge without a count: a status dot (unread notifications, an available update). */
 export function countBadgeDotClassName(tone: CountBadgeTone, className?: string) {
   return cn(
-    "pointer-events-none absolute right-1.5 top-1.5 size-2 rounded-full shadow-[0_0_0_2px_var(--color-rail)]",
+    "pointer-events-none absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-solid",
     COUNT_BADGE_FILL[tone],
+    COUNT_BADGE_BORDER[tone],
+    "[a[aria-current=page]_&]:border-white/90",
     className,
   );
 }
