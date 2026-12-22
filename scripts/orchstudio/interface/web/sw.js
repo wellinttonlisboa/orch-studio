@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-globals */
 /** App-shell service worker. Shell URLs and cache id are injected at build time. */
-const CACHE_ID = "orch-studio-shell-afdd26ac66238df9";
+const CACHE_ID = "orch-studio-shell-6c585bd6a0f1a428";
 const SHELL_URLS = ["/index.html","/assets/app.js","/assets/app.css","/icon.svg","/icon-192.png","/icon-512.png","/icon-maskable-512.png","/apple-touch-icon.png","/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

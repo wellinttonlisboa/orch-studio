@@ -12,6 +12,16 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 - The agents of the flow use the MCP servers on their own when they need them: headless runs get the allowed tools in `--allowedTools` and the blocked ones in `--disallowedTools`. Reading tools are allowed by default; a tool that writes is allowed only when a developer turns it on in the server's details. The choice is kept in `.orch/mcp.json` (versioned); turning a project server on or off also records it in `.claude/settings.local.json`, so a headless run starts it without asking.
 - `orch mcp list|test|add|remove|enable|disable|allow|block`, the API under `/api/mcp` (the developer's own servers) and `/api/projects/{pid}/mcp`, and a doctor check (a warning, never blocking) for servers in use that cannot answer. Agents may list and test servers but never add, remove or allow them (guardrails and hooks).
 
+## 2.16.40
+
+- Journal (desktop): table header row and Detail drawer header share the same height shell so their bottom borders line up across the split.
+- Shell nav: terminal running-count badge drops the dark rail ring; border matches the fill, with a light ring on the active Terminals rail item.
+- Close terminal confirmation: Cancel and Terminate and close use standard DS neutral and destructive buttons (hover, focus, and padding).
+
+## 2.16.39
+
+- MultiCombobox (Journal Projects and Cards): footer clear action is an icon-only reset button (refresh), matching the Journal filter panel reset, with accessible name and tooltip from i18n.
+
 ## 2.16.38
 
 - Journal: collapsible filter sidebar on desktop with one icon-only reset in the panel header; filter chip row and duplicate clear buttons removed. Toolbar filter toggle shows an active count when the sidebar is collapsed; on narrow viewports filters open in a bottom sheet. Cards combobox shows a scoped caption when projects are selected.
