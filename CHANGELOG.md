@@ -4,6 +4,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.41
+
+- Shell nav: count badges are borderless 18px circles (widening for two or more digits); the Terminals running-count badge uses dark amber (`bg-you`).
+- Destructive buttons: shared primitive and action button use tinted bad styling so Terminate and close is clearly distinct from Cancel.
+
 ## 2.16.40
 
 - Journal (desktop): table header row and Detail drawer header share the same height shell so their bottom borders line up across the split.

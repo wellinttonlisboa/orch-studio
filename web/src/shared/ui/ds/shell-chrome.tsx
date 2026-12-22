@@ -37,30 +37,27 @@ export type CountBadgeTone = "status" | "needs" | "error" | "done";
 
 const COUNT_BADGE_FILL: Record<CountBadgeTone, string> = {
   status: "bg-[#93c5fd]",
-  needs: "bg-[#f5c46a]",
+  needs: "bg-you",
   error: "bg-[#fca5a5]",
   done: "bg-[#86efac]",
 };
 
 const COUNT_BADGE_BORDER: Record<CountBadgeTone, string> = {
   status: "border-[#93c5fd]",
-  needs: "border-[#f5c46a]",
+  needs: "border-you",
   error: "border-[#fca5a5]",
   done: "border-[#86efac]",
 };
 
 /**
- * The one count badge of the rail and the top bar: a solid pill (at least 16px, 12px bold dark text) filled by
- * meaning, blue #93c5fd for status counts, amber #f5c46a for "needs you", red #fca5a5 for errors and green #86efac
- * for done, with a thin ring in the rail colour.
+ * Count badge on the nav rail and top bar: borderless filled circle (18×18px for one digit, widens for 2+).
+ * Blue for status counts, dark amber (`bg-you`) for "needs you", red for errors, green for done.
  */
 export function countBadgeClassName(tone: CountBadgeTone, className?: string) {
   return cn(
-    "pointer-events-none absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full border-2 border-solid px-1",
-    "text-[12px] font-bold leading-4 tabular-nums text-[#070a16]",
+    "pointer-events-none absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-0 px-1",
+    "text-[11px] font-bold leading-none tabular-nums text-[#070a16]",
     COUNT_BADGE_FILL[tone],
-    COUNT_BADGE_BORDER[tone],
-    "[a[aria-current=page]_&]:border-white/90",
     className,
   );
 }
@@ -85,10 +82,8 @@ export function countPillClassName(tone: CountBadgeTone, n: number | string, cla
 /** The same badge without a count: a status dot (unread notifications, an available update). */
 export function countBadgeDotClassName(tone: CountBadgeTone, className?: string) {
   return cn(
-    "pointer-events-none absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-solid",
+    "pointer-events-none absolute right-1.5 top-1.5 size-2 rounded-full border-0",
     COUNT_BADGE_FILL[tone],
-    COUNT_BADGE_BORDER[tone],
-    "[a[aria-current=page]_&]:border-white/90",
     className,
   );
 }
