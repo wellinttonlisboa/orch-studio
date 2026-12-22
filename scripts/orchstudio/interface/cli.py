@@ -252,6 +252,65 @@ def _analyze_project(c: Container) -> None:
         )
 
 
+def cmd_mcp(c: Container, a) -> int:
+    """MCP servers the agents of this project use: list, test, add, remove, enable, disable, allow, block."""
+    from ..domain.guardrails import DEVELOPERS_ONLY
+    from .mcp_api import mcp_action
+
+    registry = c.mcp()
+    if a.action == "list":
+        data = registry.snapshot()
+        if a.json:
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+        if not data["servers"]:
+            print("no MCP servers: add one with orch mcp add or in Orch Studio (MCP, in the rail)")
+        for s in data["servers"]:
+            allowed = sum(1 for t in s["tools"] if t["allowed"])
+            print(
+                f"{s['name']:<28} {s['scope']:<8} {s['transport']:<6} {s['status']:<12} "
+                f"{allowed}/{len(s['tools'])} tools  {s['address']}"
+            )
+        return 0
+    if c.env.get("ORCH_AGENT") and a.action not in ("list", "test"):
+        raise FlowError(DEVELOPERS_ONLY["mcp"])
+    if not a.target and a.action != "add":
+        raise FlowError(f"orch mcp {a.action} <name>")
+    if a.action == "add":
+        body = {
+            "name": a.target or "",
+            "scope": a.scope,
+            "catalog": a.catalog or "",
+            "transport": "http" if a.url else "stdio",
+            "url": a.url or "",
+            "command": a.command or "",
+            "args": a.arg or [],
+            "keys": [dict(zip(("name", "var"), k.split("=", 1), strict=False)) for k in a.key or [] if "=" in k],
+            "test": not a.no_test,
+        }
+        data = mcp_action(registry, [], body)
+    elif a.action in ("enable", "disable"):
+        data = mcp_action(registry, [a.target, "enable"], {"enabled": a.action == "enable"})
+    elif a.action in ("allow", "block"):
+        if not a.tool:
+            raise FlowError(f"orch mcp {a.action} <name> --tool <tool>")
+        data = mcp_action(registry, [a.target, "tool"], {"tool": a.tool, "allowed": a.action == "allow"})
+    else:
+        data = mcp_action(registry, [a.target, a.action], {})
+    if a.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0
+    name = data.get("added") or a.target
+    server = next((s for s in data["servers"] if s["name"] == name), None)
+    if a.action == "remove" or server is None:
+        print(f"{a.target}: removed")
+        return 0
+    allowed = sum(1 for t in server["tools"] if t["allowed"])
+    detail = f" ({server['error']})" if server["error"] and server["status"] != "ok" else ""
+    print(f"{server['name']}: {server['status']}{detail}; {allowed} of {len(server['tools'])} tools allowed")
+    return 0 if server["status"] in ("ok", "off") else 1
+
+
 def cmd_knowledge(c: Container, a) -> int:
     """ADRs, rules and memories of the project (docs/adr/, .claude/rules/). Agents only propose; developers decide."""
     kb = c.knowledge()
@@ -1514,6 +1573,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="with --claude: do not run the init skill to read the code and fill AGENTS.md",
     )
 
+    s = add("mcp", cmd_mcp, "MCP servers the agents use: list, test, add, remove, enable, disable, allow, block")
+    s.add_argument("action", choices=["list", "test", "add", "remove", "enable", "disable", "allow", "block"])
+    s.add_argument("target", nargs="?", help="server name")
+    s.add_argument(
+        "--scope",
+        choices=["project", "local", "user"],
+        default="project",
+        help="add: project (.mcp.json, shared), local (only you, this project) or user (only you)",
+    )
+    s.add_argument("--catalog", help="add: a known server (github, atlassian, linear, notion, sentry, postgres)")
+    s.add_argument("--url", help="add: address of a remote server")
+    s.add_argument("--command", help="add: command that starts a local server")
+    s.add_argument("--arg", action="append", help="add: argument of the command (repeat)")
+    s.add_argument(
+        "--key",
+        action="append",
+        help="add: NAME=ORCH_MCP_VAR, a value the server reads from an environment variable (repeat)",
+    )
+    s.add_argument("--tool", help="allow/block: the tool")
+    s.add_argument("--no-test", action="store_true", help="add: do not test the connection")
+    s.add_argument("--json", action="store_true")
     s = add("knowledge", cmd_knowledge, "ADRs, rules and memories of the project: list, propose, accept, generate")
     s.add_argument("action", choices=["list", "propose", "accept", "discard", "add", "remove", "status", "generate"])
     s.add_argument("target", nargs="?", help="proposal id (adr/slug), ADR id, rule slug or MEMORY-n")
@@ -1940,6 +2020,8 @@ def _refresh_index(c: Container, args) -> None:
     if args.command_name in READ_ONLY or getattr(args, "dry_run", False) or c.env.get("ORCH_NO_INDEX"):
         return
     if args.command_name == "mod" and args.action not in ("approve", "answer", "grant", "git"):
+        return
+    if args.command_name == "mcp" and args.action == "list":
         return
     if not c.config.orch_dir.is_dir():
         return

@@ -81,7 +81,7 @@ export function Rail({ route }: { route: Route }) {
     /* per tab only */
   }
   const last =
-    route.name === "terminal"
+    route.name === "terminal" || route.name === "mcp"
       ? (() => {
           try {
             return sessionStorage.getItem(LAST_PROJECT);
@@ -146,6 +146,7 @@ export function Rail({ route }: { route: Route }) {
       {pid && <NewRailButton pid={pid} on={route.name === "home" && route.newCard} />}
       <span className={shellRailSepClassName()} aria-hidden="true" />
       <TerminalRailButton on={route.name === "terminal"} />
+      {item(href.mcp(pid), t("ui.mcp.title"), "plug", route.name === "mcp", t("ui.mcp.rail.sub"))}
       <div className={shellRailSpacerClassName()} />
       <UpdateRailPopover />
     </nav>

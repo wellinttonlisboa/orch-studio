@@ -1,5 +1,6 @@
 import { HintLayer } from "./components/hint.tsx";
 import { TerminalPage } from "./pages/Terminal.tsx";
+import { McpPage } from "./pages/McpPage.tsx";
 import { t } from "./i18n/index.ts";
 import { useEffect, type ReactNode } from "react";
 import { ToastStack } from "./components/toast-stack.tsx";
@@ -146,6 +147,7 @@ export function StudioApp() {
       <ProjectsPage />
     );
   } else if (route.name === "terminal") page = <TerminalPage journal={route.journal} term={route.term} />;
+  else if (route.name === "mcp") page = <McpPage project={route.project} />;
   else if (route.name === "sprints" && !route.pid)
     // Sprints are global: the page opens with no project selected.
     page = route.sprint ? <SprintDetailPage project={null} id={route.sprint} /> : <SprintsListPage project={null} />;

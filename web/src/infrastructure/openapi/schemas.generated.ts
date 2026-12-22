@@ -202,6 +202,82 @@ const CardListOut = z
     counts: CardListCounts,
   })
   .passthrough();
+const McpKeyOut = z.object({ name: z.string(), var: z.string(), set: z.boolean() }).passthrough();
+const McpToolOut = z
+  .object({
+    name: z.string(),
+    description: z.string().optional().default(""),
+    kind: z.enum(["read", "write"]),
+    allowed: z.boolean(),
+  })
+  .passthrough();
+const McpServerOut = z
+  .object({
+    name: z.string(),
+    scope: z.enum(["project", "local", "user", "plugin"]),
+    source: z.string(),
+    transport: z.enum(["stdio", "http", "sse"]),
+    address: z.string(),
+    editable: z.boolean(),
+    enabled: z.boolean(),
+    status: z.enum(["ok", "needs_login", "missing_key", "error", "untested", "off"]),
+    error: z.string().optional().default(""),
+    checkedAt: z.string().optional().default(""),
+    keys: z.array(McpKeyOut),
+    tools: z.array(McpToolOut),
+  })
+  .passthrough();
+const McpCountsOut = z
+  .object({
+    all: z.number().int(),
+    you: z.number().int(),
+    bad: z.number().int(),
+    ok: z.number().int(),
+    off: z.number().int(),
+  })
+  .passthrough();
+const McpListOut = z
+  .object({
+    servers: z.array(McpServerOut),
+    counts: McpCountsOut,
+    added: z.union([z.string(), z.null()]).optional(),
+  })
+  .passthrough();
+const McpKeyIn = z.object({ name: z.string(), var: z.string() }).passthrough();
+const McpAddBody = z
+  .object({
+    name: z.string().default(""),
+    scope: z.enum(["project", "local", "user"]).default("project"),
+    catalog: z.string().default(""),
+    transport: z.enum(["stdio", "http", "sse"]).default("stdio"),
+    command: z.string().default(""),
+    args: z.array(z.string()),
+    url: z.string().default(""),
+    env: z.record(z.string()),
+    headers: z.record(z.string()),
+    keys: z.array(McpKeyIn),
+    test: z.boolean().default(true),
+  })
+  .partial()
+  .passthrough();
+const McpCatalogItemOut = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string(),
+    category: z.enum(["code", "tasks", "docs", "data", "monitoring"]),
+    transport: z.enum(["stdio", "http", "sse"]),
+    auth: z.enum(["oauth", "token", "url"]),
+    sensitive: z.boolean(),
+    address: z.string(),
+    vars: z.array(z.string()),
+    added: z.boolean(),
+    status: z.string().optional().default(""),
+  })
+  .passthrough();
+const McpCatalogOut = z.object({ items: z.array(McpCatalogItemOut) }).passthrough();
+const McpEnableBody = z.object({ enabled: z.boolean() }).passthrough();
+const McpToolBody = z.object({ tool: z.string(), allowed: z.boolean() }).passthrough();
 const LiveFeedOut = z
   .object({
     running: z.boolean().default(false),
@@ -314,6 +390,17 @@ export const schemas = {
   CardListPeerCounts,
   CardListCounts,
   CardListOut,
+  McpKeyOut,
+  McpToolOut,
+  McpServerOut,
+  McpCountsOut,
+  McpListOut,
+  McpKeyIn,
+  McpAddBody,
+  McpCatalogItemOut,
+  McpCatalogOut,
+  McpEnableBody,
+  McpToolBody,
   LiveFeedOut,
   PairingStartBody,
   PairingQrOut,
@@ -450,6 +537,83 @@ const endpoints = makeApi([
       .object({ ok: z.boolean().default(true) })
       .partial()
       .passthrough(),
+  },
+  {
+    method: "get",
+    path: "/api/mcp",
+    alias: "api_machine_mcp_api_mcp_get",
+    requestFormat: "json",
+    response: McpListOut,
+  },
+  {
+    method: "post",
+    path: "/api/mcp",
+    alias: "api_machine_mcp_add_api_mcp_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpAddBody,
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/:name/remove",
+    alias: "api_machine_mcp_remove_api_mcp__name__remove_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/mcp/:name/test",
+    alias: "api_machine_mcp_test_api_mcp__name__test_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/mcp/catalog",
+    alias: "api_machine_mcp_catalog_api_mcp_catalog_get",
+    requestFormat: "json",
+    response: McpCatalogOut,
   },
   {
     method: "get",
@@ -665,6 +829,188 @@ const endpoints = makeApi([
       },
     ],
     response: LocateResponse,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/mcp",
+    alias: "api_mcp_api_projects__pid__mcp_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp",
+    alias: "api_mcp_add_api_projects__pid__mcp_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpAddBody,
+      },
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/:name/enable",
+    alias: "api_mcp_enable_api_projects__pid__mcp__name__enable_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: z.object({ enabled: z.boolean() }).passthrough(),
+      },
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/:name/remove",
+    alias: "api_mcp_remove_api_projects__pid__mcp__name__remove_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/:name/test",
+    alias: "api_mcp_test_api_projects__pid__mcp__name__test_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/mcp/:name/tool",
+    alias: "api_mcp_tool_api_projects__pid__mcp__name__tool_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: McpToolBody,
+      },
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+      {
+        name: "name",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpListOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/mcp/catalog",
+    alias: "api_mcp_catalog_api_projects__pid__mcp_catalog_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: McpCatalogOut,
     errors: [
       {
         status: 422,

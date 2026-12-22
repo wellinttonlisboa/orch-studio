@@ -8,6 +8,7 @@ import re
 import time
 from http import HTTPStatus
 from typing import Annotated, Literal
+from urllib.parse import quote
 
 from fastapi import FastAPI, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
@@ -29,6 +30,11 @@ from .schemas_api import (
     JournalPageOut,
     LiveFeedOut,
     LocateResponse,
+    McpAddBody,
+    McpCatalogOut,
+    McpEnableBody,
+    McpListOut,
+    McpToolBody,
     NotificationsReadBody,
     NotificationsResponse,
     OkResponse,
@@ -249,6 +255,105 @@ def create_app(studio: Studio) -> FastAPI:
         }
         status_code, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/cards", params))
         return JSONResponse(content=data, status_code=status_code)
+
+    @app.get("/api/mcp", response_model=McpListOut, tags=["mcp"], summary="The developer's own MCP servers")
+    async def api_machine_mcp(request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/mcp", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/mcp/catalog", response_model=McpCatalogOut, tags=["mcp"], summary="Known MCP servers")
+    async def api_machine_mcp_catalog(request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/mcp/catalog", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/mcp",
+        response_model=McpListOut,
+        tags=["mcp"],
+        summary="Add an MCP server for the developer (all projects)",
+    )
+    async def api_machine_mcp_add(body: McpAddBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, "/api/mcp", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/mcp/{name}/test",
+        response_model=McpListOut,
+        tags=["mcp"],
+        summary="Test one of the developer's MCP servers",
+    )
+    async def api_machine_mcp_test(name: str, request: Request):
+        path = f"/api/mcp/{quote(name, safe='')}/test"
+        status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/mcp/{name}/remove",
+        response_model=McpListOut,
+        tags=["mcp"],
+        summary="Remove one of the developer's MCP servers",
+    )
+    async def api_machine_mcp_remove(name: str, request: Request):
+        path = f"/api/mcp/{quote(name, safe='')}/remove"
+        status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/mcp", response_model=McpListOut, tags=["mcp"], summary="MCP servers of a project")
+    async def api_mcp(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/mcp", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/mcp/catalog", response_model=McpCatalogOut, tags=["mcp"], summary="Known MCP servers")
+    async def api_mcp_catalog(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/mcp/catalog", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/projects/{pid}/mcp", response_model=McpListOut, tags=["mcp"], summary="Add an MCP server")
+    async def api_mcp_add(pid: str, body: McpAddBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/mcp", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/mcp/{name}/test", response_model=McpListOut, tags=["mcp"], summary="Test an MCP server"
+    )
+    async def api_mcp_test(pid: str, name: str, request: Request):
+        path = f"/api/projects/{pid}/mcp/{quote(name, safe='')}/test"
+        status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/mcp/{name}/enable",
+        response_model=McpListOut,
+        tags=["mcp"],
+        summary="Turn an MCP server on or off for the project's agents",
+    )
+    async def api_mcp_enable(pid: str, name: str, body: McpEnableBody, request: Request):
+        path = f"/api/projects/{pid}/mcp/{quote(name, safe='')}/enable"
+        status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/mcp/{name}/tool",
+        response_model=McpListOut,
+        tags=["mcp"],
+        summary="Allow or block one tool for the project's agents",
+    )
+    async def api_mcp_tool(pid: str, name: str, body: McpToolBody, request: Request):
+        path = f"/api/projects/{pid}/mcp/{quote(name, safe='')}/tool"
+        status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/mcp/{name}/remove", response_model=McpListOut, tags=["mcp"], summary="Remove an MCP server"
+    )
+    async def api_mcp_remove(pid: str, name: str, request: Request):
+        path = f"/api/projects/{pid}/mcp/{quote(name, safe='')}/remove"
+        status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+        return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/cards/{card}/live", response_model=LiveFeedOut, tags=["cards"])
     async def api_card_live(pid: str, card: str, request: Request):

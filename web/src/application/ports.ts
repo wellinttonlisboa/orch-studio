@@ -4,6 +4,7 @@ import type { JournalOptions, JournalPage, JournalQuery, TerminalInfo } from "..
 import type { Profile } from "../domain/profile.ts";
 // What the application needs from the outside world. The infrastructure implements these.
 import type { Knowledge, KnowledgeAction } from "../domain/knowledge.ts";
+import type { McpAction, McpAddInput, McpCatalogItem, McpList } from "../domain/mcp.ts";
 import type { CardDetail, CardSummary, CardType } from "../domain/card.ts";
 import type { CardListPage, CardListParams } from "../domain/kanban.ts";
 import type { CardReview } from "../domain/review.ts";
@@ -221,6 +222,11 @@ export interface StudioApi {
   live(pid: string, card: string): Promise<{ running: boolean; items: LiveItem[] }>;
   knowledge(pid: string): Promise<Knowledge>;
   knowledgeAction(pid: string, action: KnowledgeAction, body?: Record<string, unknown>): Promise<Knowledge>;
+  /** pid null: the developer's own servers, outside any project. */
+  mcp(pid: string | null): Promise<McpList>;
+  mcpCatalog(pid: string | null): Promise<McpCatalogItem[]>;
+  mcpAdd(pid: string | null, input: McpAddInput): Promise<McpList>;
+  mcpAction(pid: string | null, name: string, action: McpAction, body?: Record<string, unknown>): Promise<McpList>;
 }
 
 export type CardAction =

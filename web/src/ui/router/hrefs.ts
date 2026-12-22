@@ -19,6 +19,7 @@ export const href = {
     `/p/${encodeURIComponent(pid)}/sessions${session ? `/${encodeURIComponent(session)}` : ""}`,
   knowledge: (pid: string, tab?: string) => `/p/${encodeURIComponent(pid)}/knowledge${tab ? `?tab=${tab}` : ""}`,
   home: (pid: string) => `/p/${encodeURIComponent(pid)}`,
+  mcp: (pid?: string | null) => `/mcp${pid ? `?project=${encodeURIComponent(pid)}` : ""}`,
   terminal: (at: { journal?: boolean; term?: string } = {}) => {
     const q = new URLSearchParams();
     if (at.journal) q.set("view", "journal");
@@ -89,6 +90,7 @@ export function parseRoute(pathname: string, search: string): Route {
     }
     return { name: "home", pid, newCard: parts[2] === "new", sprint: parts[2] === "new" ? query.get("sprint") : null };
   }
+  if (parts[0] === "mcp") return { name: "mcp", project: query.get("project") };
   if (parts[0] === "terminal")
     return { name: "terminal", journal: query.get("view") === "journal", term: query.get("term") };
   if (parts.length === 0) return { name: "projects" };

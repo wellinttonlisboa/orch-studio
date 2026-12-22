@@ -17,6 +17,7 @@ const shellRoutes = [
   createRoute({ getParentRoute: () => rootRoute, path: "/attention", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/more", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/terminal", component: app }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/mcp", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/sprints", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/sprints/$sprintId", component: app }),
   createRoute({ getParentRoute: () => rootRoute, path: "/p/$pid", component: app }),

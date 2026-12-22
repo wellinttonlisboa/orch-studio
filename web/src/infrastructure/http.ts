@@ -18,6 +18,7 @@ import {
 } from "./device-pairing-schemas.ts";
 import { okPushSchema, pushPreferencesSchema, vapidPublicSchema } from "./push-schemas.ts";
 import type { KnowledgeAction } from "../domain/knowledge.ts";
+import type { McpAction, McpAddInput } from "../domain/mcp.ts";
 import { journalOptionsSearch, journalSearch, type JournalQuery } from "../domain/terminal.ts";
 import type { NotificationFilter, NotificationGroup } from "../domain/notifications.ts";
 import type { CardListParams } from "../domain/kanban.ts";
@@ -436,6 +437,22 @@ export class HttpStudioApi implements StudioApi {
   }
   async knowledge(pid: string) {
     return this.request("GET", `${this.p(pid)}/knowledge`, schema.knowledge);
+  }
+  /** MCP servers of a project, or the developer's own (all projects) when pid is null. */
+  private mcpBase(pid: string | null) {
+    return pid ? `${this.p(pid)}/mcp` : "/api/mcp";
+  }
+  async mcp(pid: string | null) {
+    return this.request("GET", this.mcpBase(pid), schema.mcpList);
+  }
+  async mcpCatalog(pid: string | null) {
+    return (await this.request("GET", `${this.mcpBase(pid)}/catalog`, schema.mcpCatalog)).items;
+  }
+  async mcpAdd(pid: string | null, input: McpAddInput) {
+    return this.request("POST", this.mcpBase(pid), schema.mcpList, input);
+  }
+  async mcpAction(pid: string | null, name: string, action: McpAction, body: Record<string, unknown> = {}) {
+    return this.request("POST", `${this.mcpBase(pid)}/${encodeURIComponent(name)}/${action}`, schema.mcpList, body);
   }
   async knowledgeAction(pid: string, action: KnowledgeAction, body: Record<string, unknown> = {}) {
     return this.request("POST", `${this.p(pid)}/knowledge/${action}`, schema.knowledge, body);

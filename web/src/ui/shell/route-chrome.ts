@@ -10,6 +10,7 @@ export function isMobileDetailRoute(route: Route): boolean {
     case "live":
     case "doctor":
     case "terminal":
+    case "mcp":
     case "notifications":
     case "settings":
     case "connection-error":

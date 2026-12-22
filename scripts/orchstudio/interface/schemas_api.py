@@ -327,3 +327,91 @@ class JournalCardOption(BaseModel):
 class JournalOptionsOut(BaseModel):
     projects: list[JournalProjectOption]
     cards: list[JournalCardOption]
+
+
+class McpKeyOut(BaseModel):
+    name: str = Field(description="Variable or header the server reads (empty when used in the address or args)")
+    var: str = Field(description="Environment variable the value comes from")
+    set: bool = Field(description="Whether the variable is set for orch serve (the value is never returned)")
+
+
+class McpToolOut(BaseModel):
+    name: str
+    description: str = ""
+    kind: Literal["read", "write"]
+    allowed: bool = Field(description="Whether the project's agents may call it without asking")
+
+
+class McpServerOut(BaseModel):
+    name: str
+    scope: Literal["project", "local", "user", "plugin"]
+    source: str
+    transport: Literal["stdio", "http", "sse"]
+    address: str
+    editable: bool
+    enabled: bool
+    status: Literal["ok", "needs_login", "missing_key", "error", "untested", "off"]
+    error: str = ""
+    checkedAt: str = ""
+    keys: list[McpKeyOut]
+    tools: list[McpToolOut]
+
+
+class McpCountsOut(BaseModel):
+    all: int
+    you: int
+    bad: int
+    ok: int
+    off: int
+
+
+class McpListOut(BaseModel):
+    servers: list[McpServerOut]
+    counts: McpCountsOut
+    added: str | None = None
+
+
+class McpCatalogItemOut(BaseModel):
+    id: str
+    name: str
+    description: str
+    category: Literal["code", "tasks", "docs", "data", "monitoring"]
+    transport: Literal["stdio", "http", "sse"]
+    auth: Literal["oauth", "token", "url"]
+    sensitive: bool
+    address: str
+    vars: list[str]
+    added: bool
+    status: str = ""
+
+
+class McpCatalogOut(BaseModel):
+    items: list[McpCatalogItemOut]
+
+
+class McpKeyIn(BaseModel):
+    name: str = Field(description="Variable or header the server reads, e.g. DATABASE_URL or Authorization")
+    var: str = Field(description="Environment variable that holds the value, e.g. ORCH_MCP_PG_URL")
+
+
+class McpAddBody(BaseModel):
+    name: str = ""
+    scope: Literal["project", "local", "user"] = "project"
+    catalog: str = Field(default="", description="Catalog id; when set, the catalog entry fills the connection")
+    transport: Literal["stdio", "http", "sse"] = "stdio"
+    command: str = ""
+    args: list[str] = Field(default_factory=list)
+    url: str = ""
+    env: dict[str, str] = Field(default_factory=dict, description="Plain settings; secrets go in keys")
+    headers: dict[str, str] = Field(default_factory=dict, description="Plain headers; secrets go in keys")
+    keys: list[McpKeyIn] = Field(default_factory=list)
+    test: bool = Field(default=True, description="Test the connection right after adding")
+
+
+class McpEnableBody(BaseModel):
+    enabled: bool
+
+
+class McpToolBody(BaseModel):
+    tool: str
+    allowed: bool
