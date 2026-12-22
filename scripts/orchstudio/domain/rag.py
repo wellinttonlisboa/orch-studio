@@ -10,6 +10,7 @@ import hashlib
 import math
 import re
 from collections import Counter
+from pathlib import Path
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 
@@ -326,3 +327,94 @@ def filter_chunks_by_access(chunks: Iterable[RagChunk], access: set[str] | None)
 
 def gap_worthy(hits: list[RagSearchHit], *, min_score: float = 0.35) -> bool:
     return not hits or hits[0].score < min_score
+
+
+RAG_SCAFFOLD_LANGS = ("python", "java")
+RAG_SCAFFOLD_ENGINES = ("plain", "framework")
+RAG_SCAFFOLD_EMBEDDINGS = ("voyage", "openai", "ollama")
+RAG_DELIVERABLE_MANIFEST = "orch-rag.json"
+RAG_DELIVERABLE_REQUIRED_PATHS = (
+    "docker-compose.yml",
+    "migrations/001_init.sql",
+    "ingest",
+    "api",
+    "tests",
+    ".env.example",
+    "README.md",
+    RAG_DELIVERABLE_MANIFEST,
+)
+
+
+@dataclass(frozen=True)
+class RagScaffoldOptions:
+    lang: str  # python | java
+    engine: str  # plain | framework
+    embeddings: str  # voyage | openai | ollama
+    sources: list[str] = field(default_factory=lambda: ["folder"])
+    expose_mcp: bool = True
+    reranker: bool = False
+    target: str = "rag-service"
+
+    def combo_key(self) -> str:
+        return f"{self.lang}-{self.engine}-{self.embeddings}"
+
+
+@dataclass
+class RagScaffoldResult:
+    target: str
+    target_path: str
+    files: list[str]
+    lang: str
+    engine: str
+    embeddings: str
+    expose_mcp: bool
+    reranker: bool
+    sources: list[str]
+
+    def to_dict(self) -> dict:
+        return {
+            "target": self.target,
+            "targetPath": self.target_path,
+            "files": list(self.files),
+            "lang": self.lang,
+            "engine": self.engine,
+            "embeddings": self.embeddings,
+            "exposeMcp": self.expose_mcp,
+            "reranker": self.reranker,
+            "sources": list(self.sources),
+        }
+
+
+def normalize_scaffold_lang(value: str) -> str:
+    lang = (value or "").strip().lower()
+    if lang not in RAG_SCAFFOLD_LANGS:
+        raise ValueError(f"lang must be one of {', '.join(RAG_SCAFFOLD_LANGS)}")
+    return lang
+
+
+def normalize_scaffold_engine(value: str) -> str:
+    engine = (value or "").strip().lower()
+    if engine not in RAG_SCAFFOLD_ENGINES:
+        raise ValueError(f"engine must be one of {', '.join(RAG_SCAFFOLD_ENGINES)}")
+    return engine
+
+
+def normalize_scaffold_embeddings(value: str) -> str:
+    emb = (value or "").strip().lower()
+    if emb not in RAG_SCAFFOLD_EMBEDDINGS:
+        raise ValueError(f"embeddings must be one of {', '.join(RAG_SCAFFOLD_EMBEDDINGS)}")
+    return emb
+
+
+def resolve_scaffold_target(project_root: Path, target: str) -> Path:
+    """Resolve a relative target directory; reject traversal outside project_root."""
+    rel = (target or "rag-service").strip().replace("\\", "/").lstrip("./")
+    if not rel or rel.startswith("/") or ".." in rel.split("/"):
+        raise ValueError("target must be a relative path inside the project")
+    root = Path(project_root).resolve()
+    dest = (root / rel).resolve()
+    try:
+        dest.relative_to(root)
+    except ValueError as error:
+        raise ValueError("target must stay inside the project root") from error
+    return dest
