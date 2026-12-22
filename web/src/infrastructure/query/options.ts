@@ -46,11 +46,21 @@ export function modelsQueryOptions(api: StudioApi, pid: string | null) {
   });
 }
 
-export function healthQueryOptions(api: StudioApi, pid: string) {
+export function healthQueryOptions(api: StudioApi, pid: string, enabled = true) {
   return queryOptions({
     queryKey: queryKeys.health(pid),
     queryFn: () => api.health(pid),
     staleTime: 5_000,
+    enabled: enabled && !!pid,
+  });
+}
+
+export function initStatusQueryOptions(api: StudioApi, pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.initStatus(pid),
+    queryFn: () => api.initStatus(pid),
+    staleTime: 5_000,
+    refetchInterval: (q) => (q.state.data?.running ? 2_000 : false),
   });
 }
 

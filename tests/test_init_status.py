@@ -64,13 +64,32 @@ class InitStatusTest(unittest.TestCase):
         with urllib.request.urlopen(req) as res:
             return res.status, json.loads(res.read().decode())
 
-    def test_analyzed_true_when_init_log_exists(self):
+    def test_analyzed_follows_needed_not_the_run_log(self):
         pid = self.call("POST", "/api/projects", {"path": str(self.repo.path)})[1]["id"]
         log = self.repo.path / ".orch" / "cache" / "runs" / f"{INIT}.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         log.write_text("init skill finished\n")
         status = self.call("GET", f"/api/projects/{pid}/init")[1]
-        self.assertTrue(status["analyzed"])
+        self.assertEqual(status["analyzed"], not status["needed"])
+
+    def test_analyzed_false_when_context_still_needed(self):
+        agents = self.repo.path / "AGENTS.md"
+        agents.write_text("# Agents\n\n## Project\n\nstub\n", encoding="utf-8")
+        pid = self.call("POST", "/api/projects", {"path": str(self.repo.path)})[1]["id"]
+        status = self.call("GET", f"/api/projects/{pid}/init")[1]
+        if status["needed"]:
+            self.assertFalse(status["analyzed"])
+
+    def test_analyze_idempotent_while_running(self):
+        from unittest import mock
+
+        pid = self.call("POST", "/api/projects", {"path": str(self.repo.path)})[1]["id"]
+        self.studio.runs._procs[(pid, INIT)] = type("P", (), {"poll": lambda self: None})()
+        with mock.patch("shutil.which", return_value="/usr/bin/claude"):
+            status, body = self.call("POST", f"/api/projects/{pid}/init/analyze", {})
+        self.assertEqual(status, 200)
+        self.assertTrue(body.get("alreadyRunning"))
+        self.studio.runs._procs.clear()
 
 
 if __name__ == "__main__":

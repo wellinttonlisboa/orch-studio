@@ -21,6 +21,8 @@ export interface ProjectSummary {
   lastActivityAt: string;
   live: { card: string; text: string } | null;
   doctorPending: number;
+  /** True when AGENTS.md still lacks project/architecture/conventions and the repo has code. */
+  contextNeeded: boolean;
 }
 
 /** Faixa lateral na home (proposta Mockup). */
@@ -96,6 +98,7 @@ export function projectSetupDone(
   if (!p.exists) return null;
   if ((s?.cards ?? 0) > 0) return null;
   if (!p.git || !p.initialized) return 1;
+  if (s?.contextNeeded || (s?.doctorPending ?? 0) > 0) return 2;
   return s?.sprint ? 3 : 2;
 }
 

@@ -509,8 +509,11 @@ class PrepareProjectTest(unittest.TestCase):
         # without Claude Code the studio says so instead of starting a run that cannot work
         self.assertFalse(out["agent"])
         self.assertFalse(out["running"])
-        with mock.patch("shutil.which", return_value=None), self.assertRaises(FlowError):
+        from orchstudio.application.errors import CodedError
+
+        with mock.patch("shutil.which", return_value=None), self.assertRaises(CodedError) as ctx:
             self.studio._analyze(project.id, self.root)
+        self.assertEqual(ctx.exception.code, "project.init.claude_not_installed")
 
 
 class LiveTodoTest(unittest.TestCase):

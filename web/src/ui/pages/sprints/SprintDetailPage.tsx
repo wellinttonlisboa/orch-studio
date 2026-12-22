@@ -27,6 +27,8 @@ import { cn } from "../../../shared/lib/cn.ts";
 import { pageClassName } from "../../../shared/ui/ds/layout.tsx";
 import { useWorkBlock } from "../../components/new-menu.tsx";
 import { useStudio } from "../../context.tsx";
+import { ApiError } from "../../../application/ports.ts";
+import { resolveApiError } from "../../i18n/resolve-api-message.ts";
 import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { BurndownChart } from "./BurndownChart.tsx";
@@ -53,7 +55,12 @@ export function SprintDetailPage({ project, id }: { project: Project | null; id:
   };
 
   if (q.isError) {
-    const msg = q.error instanceof Error ? q.error.message : String(q.error);
+    const msg =
+      q.error instanceof ApiError
+        ? resolveApiError(q.error)
+        : q.error instanceof Error
+          ? q.error.message
+          : String(q.error);
     return (
       <div className={cn(pageClassName("gap-4"), "sprints-stack")}>
         <EmptyState icon="alert" title={t("ui.could.not.load.sprint")} text={msg}>

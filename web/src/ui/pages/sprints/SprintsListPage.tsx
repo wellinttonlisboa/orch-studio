@@ -25,6 +25,8 @@ import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { cn } from "../../../shared/lib/cn.ts";
 import { grid4ClassName, pageClassName } from "../../../shared/ui/ds/layout.tsx";
 import { useStudio } from "../../context.tsx";
+import { ApiError } from "../../../application/ports.ts";
+import { resolveApiError } from "../../i18n/resolve-api-message.ts";
 import { money, t } from "../../i18n/index.ts";
 import { href, navigate } from "../../router/index.ts";
 import { SprintsCurrentHero } from "./SprintsCurrentHero.tsx";
@@ -54,7 +56,12 @@ export function SprintsListPage({ project }: { project: Project | null }) {
   };
 
   if (q.isError) {
-    const msg = q.error instanceof Error ? q.error.message : String(q.error);
+    const msg =
+      q.error instanceof ApiError
+        ? resolveApiError(q.error)
+        : q.error instanceof Error
+          ? q.error.message
+          : String(q.error);
     return (
       <div className={sprintsPageClass()}>
         <EmptyState icon="alert" title={t("ui.could.not.load.sprints")} text={msg}>

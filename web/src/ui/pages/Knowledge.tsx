@@ -83,42 +83,6 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
     onStatus: (id: string, status: string) => void studio.knowledgeAct(pid, "status", { id, status }),
   };
 
-  if (knowledgeIsEmpty(k)) {
-    const emptyActions = (
-      <>
-        <Button variant="neutral" size={36} className="mobile-touch" icon="sparkle" onClick={() => setGenerating(true)}>
-          {t("ui.generate.with.the.agent")}
-        </Button>
-        <Button
-          variant="primary"
-          size={36}
-          className="mobile-touch"
-          icon="plus"
-          onClick={() => setCreating(knowledgeTab)}
-        >
-          {t("ui.new")}
-        </Button>
-      </>
-    );
-    return (
-      <div className="flex min-w-0 flex-col">
-        <div className="flex flex-col gap-3 px-4 pb-24 pt-3 lg:hidden" data-testid="knowledge-mobile">
-          <h2 className="m-0 text-[18px] font-bold text-text">{t("ui.project.knowledge")}</h2>
-          <EmptyState icon="book" title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")}>
-            {emptyActions}
-          </EmptyState>
-        </div>
-        <div className="hidden min-w-0 flex-col gap-4 px-6 pb-[26px] pt-[22px] lg:flex" data-testid="knowledge-desktop">
-          <EmptyState icon="book" title={t("ui.nothing.here.yet")} text={t("ui.write.the.first.one.in.new")}>
-            {emptyActions}
-          </EmptyState>
-        </div>
-        {creating && <NewEntryDialog pid={pid} kind={creating} onClose={() => setCreating(null)} />}
-        {generating && <GenerateDialog pid={pid} onClose={() => setGenerating(false)} />}
-      </div>
-    );
-  }
-
   return (
     <div className="flex min-w-0 flex-col">
       <KnowledgeMobileLayout {...shared} />
@@ -263,7 +227,7 @@ function AdrInterview({
     {
       key: "title",
       ask: "ui.what.is.the.decision.about",
-      hint: 'Curto e claro: "ui.money.is.always.a.long.in".',
+      hint: "ui.adr.title.example.hint",
       rows: 1,
       required: true,
     },

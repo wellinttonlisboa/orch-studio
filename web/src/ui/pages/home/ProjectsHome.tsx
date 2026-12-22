@@ -888,7 +888,7 @@ function ProjectCard({
   setupDone: ProjectSetupDone | null;
   highlighted: boolean;
 }) {
-  const health = useProjectHealth(p.id);
+  const health = useProjectHealth(p.id, p.initialized && p.exists);
   const [doctor, setDoctor] = useState(false);
   const [c1, c2] = hue(p.name);
   const doctorPending = health?.pending.length ?? 0;
@@ -1147,7 +1147,7 @@ function ProjectListRow({
   setupDone: ProjectSetupDone | null;
   highlighted: boolean;
 }) {
-  const health = useProjectHealth(p.id);
+  const health = useProjectHealth(p.id, p.initialized && p.exists);
   const doctorPending = health?.pending.length ?? 0;
   const [c1, c2] = hue(p.name);
   const inSetup = setupDone !== null;
@@ -1366,11 +1366,29 @@ function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (proj
             ]}
           />
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4">
-          {mode === "deliverable" && !path ? (
-            <p className="m-0 mb-2 text-[13px] text-muted">{t("ui.open.project.deliverable.pickParent")}</p>
-          ) : null}
-          <div className="flex flex-col gap-2">
+        {mode === "deliverable" && path ? (
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pb-4">
+            <CreateRagDialog
+              embedded
+              pinFooter
+              target={{
+                variant: "global",
+                parentPath: path,
+                registerProject: true,
+                onRegistered: (project) => {
+                  onClose();
+                  onAdded(project);
+                },
+              }}
+              onClose={onClose}
+            />
+          </div>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4">
+            {mode === "deliverable" && !path ? (
+              <p className="m-0 mb-2 text-[13px] text-muted">{t("ui.open.project.deliverable.pickParent")}</p>
+            ) : null}
+            <div className="flex flex-col gap-2">
             <DialogAttachedField
               mono
               value={path}
@@ -1437,24 +1455,9 @@ function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (proj
                 </li>
               )}
             </ul>
-            {mode === "deliverable" && path ? (
-              <CreateRagDialog
-                embedded
-                pinFooter
-                target={{
-                  variant: "global",
-                  parentPath: path,
-                  registerProject: true,
-                  onRegistered: (project) => {
-                    onClose();
-                    onAdded(project);
-                  },
-                }}
-                onClose={onClose}
-              />
-            ) : null}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </Dialog>
   );

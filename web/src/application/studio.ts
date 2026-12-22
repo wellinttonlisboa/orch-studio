@@ -97,7 +97,7 @@ export class Studio {
       await this.loadProjects();
       this.toast(
         "ok",
-        status.running ? "Projeto preparado; o Claude está lendo o código" : "Projeto preparado para o orch",
+        status.running ? "ui.project.prepared.claude.is.reading.the" : "ui.project.prepared",
       );
       return true;
     }));
@@ -124,7 +124,7 @@ export class Studio {
   async openInEditor(pid: string, path?: string, line?: number): Promise<void> {
     await this.attempt("editor", async () => {
       const editor = await this.api.openInEditor(pid, path, line);
-      this.toast("info", "Aberto no {editor}", undefined, { editor });
+      this.toast("info", "ui.opened.in", undefined, { editor });
     });
   }
 
@@ -190,7 +190,12 @@ export class Studio {
     return this.attempt("create", async () => {
       const created = await this.api.createCard(pid, card);
       await this.loadBoard(pid);
-      this.toast("ok", card.start ? "{id} criado; o refinamento começou" : "{id} criado", undefined, { id: card.id });
+      this.toast(
+        "ok",
+        card.start ? "ui.created.refinement.started" : "ui.card.created",
+        undefined,
+        { id: card.id },
+      );
       return created;
     });
   }
@@ -222,19 +227,33 @@ export class Studio {
 
   /** The developer commits what the build left for a task (or a fix round); the agents go on if asked. */
   commit(pid: string, card: string, message: string, andRun: boolean) {
-    return this.act(pid, card, "commit", { message }, andRun, andRun ? "Commitado; os agentes continuam" : "Commitado");
+    return this.act(
+      pid,
+      card,
+      "commit",
+      { message },
+      andRun,
+      andRun ? "ui.committed.the.agents.go.on" : "ui.committed",
+    );
   }
 
   approve(pid: string, card: string, targets: string[], andRun: boolean) {
-    return this.act(pid, card, "approve", { targets }, andRun, andRun ? "Aprovado; os agentes continuam" : "Aprovado");
+    return this.act(
+      pid,
+      card,
+      "approve",
+      { targets },
+      andRun,
+      andRun ? "ui.approved.agents.carry.on" : "ui.approved",
+    );
   }
 
   reject(pid: string, card: string, target: string, reason: string, andRun: boolean) {
-    return this.act(pid, card, "reject", { target, reason }, andRun, "Devolvido com o seu motivo");
+    return this.act(pid, card, "reject", { target, reason }, andRun, "ui.returned.with.your.reason");
   }
 
   reassignOwner(pid: string, card: string, email: string, reason = "") {
-    return this.act(pid, card, "reassign-owner", { email, reason }, false, "Dono do card atualizado");
+    return this.act(pid, card, "reassign-owner", { email, reason }, false, "ui.card.owner.updated");
   }
 
   verdict(pid: string, card: string, verdict: string, reason: string) {
@@ -250,7 +269,7 @@ export class Studio {
       decision,
       { findings: [finding], reason },
       decision === "fix",
-      decision === "fix" ? "{finding} vai para o build" : "{finding} aceito",
+      decision === "fix" ? "ui.finding.sent.to.build" : "ui.finding.accepted.without.a.fix",
       { finding },
     );
   }
@@ -262,7 +281,7 @@ export class Studio {
       "deploy",
       { ...deploy },
       deploy.env === "production",
-      deploy.env === "homolog" ? "Publicado em homologação: {version}" : "Publicado em produção: {version}",
+      deploy.env === "homolog" ? "ui.deployed.to.staging" : "ui.deployed.to.production",
       { version: deploy.version },
     );
   }
@@ -274,14 +293,14 @@ export class Studio {
       "validate",
       { items, ok, evidence, note },
       false,
-      ok ? "{n} item(ns) validado(s)" : "Falha registrada",
+      ok ? "ui.item.validated.items.validated" : "ui.failure.recorded",
       { n: items.length },
     );
   }
 
   /** Starts the agents; the model of each step follows Settings › Models. */
   run(pid: string, card: string) {
-    return this.act(pid, card, "run", {}, false, "Os agentes começaram");
+    return this.act(pid, card, "run", {}, false, "ui.agents.started");
   }
 
   async changeModels(pid: string | null, change: Record<string, unknown>) {
@@ -293,23 +312,23 @@ export class Studio {
   async checkModels(pid: string | null) {
     return this.attempt("models-check", async () => {
       const view = await this.api.checkModels(pid);
-      this.toast("ok", "Modelos testados");
+      this.toast("ok", "ui.models.tested");
       return view;
     });
   }
 
   cancel(pid: string, card: string) {
-    return this.act(pid, card, "cancel", {}, false, "Agentes parados");
+    return this.act(pid, card, "cancel", {}, false, "ui.agents.stopped");
   }
 
   /** After a block (failures, a limit), a developer looked: the failure count resets and the agents start again. */
   retry(pid: string, card: string) {
-    return this.act(pid, card, "retry", {}, false, "Os agentes começaram de novo");
+    return this.act(pid, card, "retry", {}, false, "ui.the.agents.started.again");
   }
 
   /** Takes an answer back so the question can be answered again. */
   reopen(pid: string, card: string, question: string, artifact: string) {
-    return this.act(pid, card, "reopen", { question, artifact }, false, "{id} aberta de novo", { id: question });
+    return this.act(pid, card, "reopen", { question, artifact }, false, "ui.question.reopened", { id: question });
   }
 
   // ------------------------------------------------------------------------------------------- feedback
@@ -543,7 +562,7 @@ export class Studio {
     return this.attempt(fix ? `health-fix:${(only ?? []).join(",")}` : "health-check", async () => {
       const health = await this.api.checkHealth(pid, { fix, only, accept });
       this.queryClient.setQueryData(queryKeys.health(pid), health);
-      if (health.ok) this.toast("ok", "Nenhuma pendência: o orch voltou a rodar");
+      if (health.ok) this.toast("ok", "ui.nothing.pending.orch.runs.again");
       return health;
     });
   }
@@ -560,7 +579,7 @@ export class Studio {
     return this.attempt("profile", async () => {
       const profile = await this.api.changeProfile(body);
       this.queryClient.setQueryData(queryKeys.profile(null), profile);
-      this.toast("ok", "Perfil salvo");
+      this.toast("ok", "ui.profile.saved");
       return profile;
     });
   }

@@ -1164,11 +1164,14 @@ class Studio:
 
     def _analyze(self, pid: str, root: Path) -> dict:
         if not (root / ".orch").is_dir():
-            raise FlowError("prepare the project for orch first")
-        if not self.init_status(pid, root)["agent"]:
-            raise FlowError("Claude Code is not installed: the init skill needs it to read the code")
+            raise CodedError("project.not_prepared")
+        status = self.init_status(pid, root)
+        if not status["agent"]:
+            raise CodedError("project.init.claude_not_installed")
+        if self.runs.running(pid, INIT):
+            return {**status, "ok": True, "alreadyRunning": True}
         self.runs.start(pid, root, INIT, self.run_env(), ["init", "--claude", "--no-input"])
-        return self.init_status(pid, root)
+        return {**self.init_status(pid, root), "ok": True, "alreadyRunning": False}
 
     def summary(self, pid: str) -> dict:
         """The numbers of the project's card on the Projects screen. The stack is read once in 10 minutes."""
@@ -1321,7 +1324,8 @@ class Studio:
         has_code = prepared and not FileProjectScanner(root).scan().empty
         log = root / ".orch" / "cache" / "runs" / f"{INIT}.log"
         running = self.runs.running(pid, INIT)
-        analyzed = bool(prepared and log.is_file() and log.stat().st_size > 0 and not running)
+        needed = bool(has_code and any(b in self.ANALYZED for b in empty))
+        analyzed = bool(prepared and not running and not needed)
         command = (
             (self.container(pid).config.orchestrator["agent"]["command"] or ["claude"])[0] if prepared else "claude"
         )
@@ -1329,7 +1333,7 @@ class Studio:
             "prepared": prepared,
             "claude": (root / "CLAUDE.md").exists() and (root / ".claude").is_dir(),
             "empty": empty,
-            "needed": bool(has_code and any(b in self.ANALYZED for b in empty)),
+            "needed": needed,
             "analyzed": analyzed,
             "agent": bool(shutil.which(command)),
             "running": running,

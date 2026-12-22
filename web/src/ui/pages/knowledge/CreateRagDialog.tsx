@@ -9,7 +9,7 @@ import { FieldSelect } from "../../../shared/ui/ds/form-controls.tsx";
 import { inputClassName } from "../../../shared/ui/ds/input.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { Toggle } from "../../../shared/ui/ds/toggle.tsx";
-import { t } from "../../i18n/index.ts";
+import { t, type I18nKey } from "../../i18n/index.ts";
 import { useStudio, useStudioState } from "../../context.tsx";
 
 const SOURCE_OPTIONS = [
@@ -51,6 +51,22 @@ export const defaultCreateRagForm = (): CreateRagForm => ({
 
 function engineFrameworkLabel(lang: CreateRagForm["lang"]): string {
   return lang === "python" ? t("rag.create.engine.framework.llamaindex") : t("rag.create.engine.framework.springai");
+}
+
+function sourceLabel(id: string): string {
+  return t(`rag.create.sources.${id}` as I18nKey);
+}
+
+function formLangLabel(lang: CreateRagForm["lang"]): string {
+  return lang === "python" ? t("rag.create.lang.python") : t("rag.create.lang.java");
+}
+
+function formEngineLabel(form: CreateRagForm): string {
+  return form.engine === "plain" ? t("rag.create.engine.plain") : engineFrameworkLabel(form.lang);
+}
+
+function formEmbeddingsLabel(id: CreateRagForm["embeddings"]): string {
+  return t(`rag.create.embeddings.${id}` as I18nKey);
 }
 
 function StepProgressBar({ step, onJump }: { step: number; onJump: (i: number) => void }) {
@@ -289,9 +305,9 @@ export function CreateRagDialog({
       {stepKey === "sources" ? (
         <section data-testid="create-rag-step-sources">
           <p className="m-0 text-[13px] text-muted">{t("rag.create.sources.hint")}</p>
-          <ul className="mt-3 space-y-2">
+          <ul className="m-0 mt-3 list-none space-y-2 p-0">
             {SOURCE_OPTIONS.map((id) => (
-              <li key={id}>
+              <li key={id} className="list-none">
                 <label className="flex items-center gap-2 text-[13px] text-text">
                   <input type="checkbox" checked={form.sources.includes(id)} onChange={() => toggleSource(id)} />
                   <span>{t(`rag.create.sources.${id}`)}</span>
@@ -320,7 +336,7 @@ export function CreateRagDialog({
             <li>{t("rag.create.ingest.ignore")}</li>
           </ul>
           <p className="mt-3 text-xs text-faint">
-            {t("rag.create.ingest.selected", { sources: form.sources.join(", ") })}
+            {t("rag.create.ingest.selected", { sources: form.sources.map(sourceLabel).join(", ") })}
           </p>
         </section>
       ) : null}
@@ -358,15 +374,15 @@ export function CreateRagDialog({
           <dl className="mt-3 grid gap-2 text-[13px] sm:grid-cols-2">
             <div>
               <dt className="text-faint">{t("rag.create.lang")}</dt>
-              <dd className="font-semibold text-text">{form.lang}</dd>
+              <dd className="font-semibold text-text">{formLangLabel(form.lang)}</dd>
             </div>
             <div>
               <dt className="text-faint">{t("rag.create.engine")}</dt>
-              <dd className="font-semibold text-text">{form.engine}</dd>
+              <dd className="font-semibold text-text">{formEngineLabel(form)}</dd>
             </div>
             <div>
               <dt className="text-faint">{t("rag.create.embeddings")}</dt>
-              <dd className="font-semibold text-text">{form.embeddings}</dd>
+              <dd className="font-semibold text-text">{formEmbeddingsLabel(form.embeddings)}</dd>
             </div>
             <div>
               <dt className="text-faint">{t("rag.create.target")}</dt>

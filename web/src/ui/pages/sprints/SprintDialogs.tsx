@@ -9,7 +9,14 @@ import { Dialog, DialogField, DialogFooter } from "../../../shared/ui/ds/dialog.
 import { DsIcon } from "../../../shared/ui/icons/index.ts";
 import { Input } from "../../../shared/ui/primitives/input.tsx";
 import { useStudio } from "../../context.tsx";
+import { ApiError } from "../../../application/ports.ts";
+import { resolveApiError } from "../../i18n/resolve-api-message.ts";
 import { t } from "../../i18n/index.ts";
+
+function mutationErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) return resolveApiError(error);
+  return error instanceof Error ? error.message : String(error);
+}
 
 export function SprintDialog({
   pid,
@@ -152,7 +159,7 @@ export function SprintDialog({
         </DialogField>
         {mutation.isError && (
           <div className="text-sm text-bad-ink">
-            {mutation.error instanceof Error ? mutation.error.message : String(mutation.error)}
+            {mutationErrorMessage(mutation.error)}
           </div>
         )}
       </div>
@@ -207,7 +214,7 @@ export function RemoveSprintDialog({
       <p className="text-[13.5px] text-muted">{t("ui.the.sprint.is.removed.from.the")}</p>
       {mutation.isError && (
         <div className="mt-2 text-sm text-bad-ink">
-          {mutation.error instanceof Error ? mutation.error.message : String(mutation.error)}
+          {mutationErrorMessage(mutation.error)}
         </div>
       )}
     </Dialog>
@@ -290,7 +297,7 @@ export function CloseSprintDialog({
       )}
       {mutation.isError && (
         <div className="text-sm text-bad-ink">
-          {mutation.error instanceof Error ? mutation.error.message : String(mutation.error)}
+          {mutationErrorMessage(mutation.error)}
         </div>
       )}
     </Dialog>

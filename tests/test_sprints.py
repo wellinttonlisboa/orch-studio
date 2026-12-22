@@ -132,6 +132,28 @@ class SprintCliTest(CliTestCase):
         self.assertEqual(["Ana Dev"], [p["name"] for p in s["developers"]])
 
 
+class SprintReportSkipTest(unittest.TestCase):
+    def test_report_skips_projects_without_orch(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import MagicMock
+
+        sys.path.insert(0, str(STUDIO_ROOT / "scripts"))
+        from orchstudio.interface.sprint_report import report
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bare = Path(tmp) / "bare-repo"
+            bare.mkdir()
+            studio = MagicMock()
+            studio.projects.all.return_value = [MagicMock(id="bare", path=str(bare), name="bare")]
+            c = MagicMock()
+            c.clock.now.return_value = "2026-01-15"
+            c.sprints.return_value.calendar.return_value.current.return_value = None
+            c.sprints.return_value.calendar.return_value.sprints = []
+            report(c, studio=studio)
+            studio.container.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
 

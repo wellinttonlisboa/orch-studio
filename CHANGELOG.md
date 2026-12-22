@@ -4,6 +4,16 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.19.2
+
+- **Fix — Project analysis (Doctor & onboarding):** `POST /api/projects/:id/init/analyze` is idempotent while `__init__` is already running; Claude missing, unprepared project, and git identity errors return structured i18n codes instead of `api.error.generic`. Analyze stays disabled with live `init.running` state in the Health modal.
+- **Fix — Onboarding stage 2:** Stage 2 no longer shows DONE when AGENTS.md context is still `needed`; home setup progress respects `contextNeeded` on project summary.
+- **Fix — Sprints:** machine-wide sprint report skips projects without `.orch/`; sprint screens resolve API errors through i18n.
+- **Fix — Knowledge:** tab bar (Knowledge, RAG, Sources, Gaps) stays visible on empty projects.
+- **Fix — Deliverable RAG:** git identity validated before registering a scaffolded project; wizard summaries use translated labels; Open Project deliverable mode keeps the footer pinned with a scrollable body.
+- **Fix — Home:** health is not fetched for projects that are not orch-initialized.
+- **i18n:** Portuguese leaks removed from studio toasts, Doctor status chips, and standard Doctor check names (en, pt-BR, es).
+
 ## 2.19.1
 
 - **UX — Deliverable RAG wizard:** grey step pills replaced with a segmented progress bar, step header (`Step X / 5`), and next-step hint; completed segments are clickable.

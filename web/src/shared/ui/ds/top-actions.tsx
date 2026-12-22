@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Health } from "../../../domain/health.ts";
 import { t } from "../../../ui/i18n/index.ts";
-import { healthTone } from "../../../domain/health.ts";
+import { healthTone, workBlock } from "../../../domain/health.ts";
 import type { Profile } from "../../../domain/profile.ts";
 import { initials as profileInitials } from "../../../domain/profile.ts";
 import { DsIcon } from "../icons/index.ts";
@@ -36,7 +36,8 @@ type DocUi = "ok" | "warn" | "bad";
 function mapDoc(health: Health | null | undefined): { ui: DocUi; count: number; title: string; color: string } {
   const tone = healthTone(health);
   if (tone === "bad") {
-    const n = health?.pending.length ?? 1;
+    const pending = health?.pending.length ?? 0;
+    const n = pending > 0 ? pending : workBlock(health) ? 1 : 1;
     return { ui: "bad", count: n, title: t("overlay.doctor.status.pending", { n }), color: "#f87171" };
   }
   if (tone === "warn") {

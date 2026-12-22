@@ -301,6 +301,8 @@ export const initStatus = z.object({
   agent: z.boolean().catch(false),
   running: z.boolean().catch(false),
   log: text,
+  ok: z.boolean().optional(),
+  alreadyRunning: z.boolean().optional(),
 });
 
 export const project = z
@@ -1068,6 +1070,7 @@ export const projectSummary = z.object({
     .optional()
     .transform((v) => v ?? null),
   doctorPending: count,
+  contextNeeded: z.boolean().catch(false),
 });
 
 export const attentionItem = z.object({

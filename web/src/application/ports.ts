@@ -18,11 +18,13 @@ export interface InitStatus {
   claude: boolean;
   empty: string[];
   needed: boolean;
-  /** True after the init skill has finished at least one analysis run. */
+  /** True when project context is filled (no longer needed) and analysis is not running. */
   analyzed: boolean;
   agent: boolean;
   running: boolean;
   log: string;
+  ok?: boolean;
+  alreadyRunning?: boolean;
 }
 import type { AttentionResponse } from "../domain/attention.ts";
 import type { CommandPaletteSearchItem } from "../domain/command-palette.ts";
