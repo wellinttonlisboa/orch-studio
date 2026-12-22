@@ -357,13 +357,29 @@ class Container:
 
         return FileKnowledgeBase(self.config.root, self.clock)
 
+    def secrets(self):
+        from ..infrastructure.secrets import SecretStore
+        from ..infrastructure.workspace import config_home
+
+        return SecretStore(config_home(dict(self.env)), self.env)
+
     def mcp(self):
         from ..infrastructure.mcp import McpRegistry
+        from ..infrastructure.workspace import config_home
 
-        return McpRegistry(self.config.root, dict(self.env), self.clock)
+        shared = config_home(dict(self.env)) / ".orch" / "cache" / "mcp"
+        return McpRegistry(self.config.root, dict(self.env), self.clock, self.secrets(), shared=shared,
+                           oauth=self.oauth())  # fmt: skip
+
+    def oauth(self):
+        from ..infrastructure.mcp_oauth import OAuthClient, OAuthStore
+        from ..infrastructure.workspace import config_home
+
+        return OAuthClient(OAuthStore(config_home(dict(self.env)), self.env), self.env)
 
     def agent_runner(self):
         agent = self.config.orchestrator["agent"]
+        self.secrets().load_into(self.env)  # the MCP servers' ${ORCH_MCP_...} come from the keychain
         mcp_allowed, mcp_denied = self.mcp().agent_permissions()
         return CommandAgentRunner(
             list(agent["command"]),

@@ -1,0 +1,26 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "github"
+name = "GitHub"
+description = "Issues, pull requests, code and Actions through GitHub's official server."
+category = "code"
+publisher = "GitHub"
+website = "https://github.com"
+icon = "github"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[[inputs]]
+id = "token"
+prompt = "GitHub personal access token"
+type = "secret"  # secret: kept in the system keychain
+required = true
+env = "ORCH_MCP_GITHUB_TOKEN"
+
+[server]
+transport = "http"
+url = "https://api.githubcopilot.com/mcp/"
+headers = { Authorization = "Bearer ${ORCH_MCP_GITHUB_TOKEN}" }
+
+[auth]
+method = "none"

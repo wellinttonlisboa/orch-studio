@@ -1,0 +1,18 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "supabase"
+name = "Supabase"
+description = "Tables, SQL, branches and logs of Supabase projects."
+category = "data"
+publisher = "Supabase"
+website = "https://supabase.com"
+icon = "supabase"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[server]
+transport = "http"
+url = "https://mcp.supabase.com/mcp"
+
+[auth]
+method = "oauth"

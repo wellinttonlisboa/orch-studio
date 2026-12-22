@@ -333,6 +333,7 @@ class McpKeyOut(BaseModel):
     name: str = Field(description="Variable or header the server reads (empty when used in the address or args)")
     var: str = Field(description="Environment variable the value comes from")
     set: bool = Field(description="Whether the variable is set for orch serve (the value is never returned)")
+    stored: bool = Field(default=False, description="Whether the value is kept in the system keychain")
 
 
 class McpToolOut(BaseModel):
@@ -340,6 +341,14 @@ class McpToolOut(BaseModel):
     description: str = ""
     kind: Literal["read", "write"]
     allowed: bool = Field(description="Whether the project's agents may call it without asking")
+
+
+class McpAuthOut(BaseModel):
+    by: Literal["orch", "claude"] = Field(description="orch: Orch Studio's own sign-in; claude: Claude Code's")
+    issuer: str = ""
+    expiresAt: int = Field(default=0, description="Unix time the current access token ends (Orch sign-in)")
+    signedInAt: int = 0
+    renews: bool = Field(default=False, description="A refresh token renews the access by itself")
 
 
 class McpServerOut(BaseModel):
@@ -354,7 +363,9 @@ class McpServerOut(BaseModel):
     error: str = ""
     checkedAt: str = ""
     keys: list[McpKeyOut]
+    auth: McpAuthOut | None = Field(default=None, description="Who signed in to this remote server, when someone did")
     tools: list[McpToolOut]
+    login: bool = Field(default=False, description="Whether the server can take a sign-in (remote servers)")
 
 
 class McpCountsOut(BaseModel):
@@ -365,21 +376,53 @@ class McpCountsOut(BaseModel):
     off: int
 
 
+class McpLoginOut(BaseModel):
+    name: str
+    mode: Literal["browser", "link"]
+    state: Literal["idle", "starting", "waiting", "checking", "done", "failed", "cancelled"]
+    link: str = Field(default="", description="Sign-in address to open (on another computer, in link mode)")
+    error: str = ""
+    hint: str = Field(default="", description="What happened to a pasted address while the sign-in still waits")
+    by: Literal["", "orch", "claude"] = Field(
+        default="", description="Who runs this sign-in: Orch Studio or Claude Code"
+    )
+    redirect: str = Field(default="", description="Where the browser comes back to (Orch Studio's own sign-in)")
+
+
 class McpListOut(BaseModel):
     servers: list[McpServerOut]
     counts: McpCountsOut
     added: str | None = None
+    next: Literal["login", "ready"] | None = Field(default=None, description="After adding: sign in, or ready")
+    login: McpLoginOut | None = None
+
+
+class McpInputOut(BaseModel):
+    id: str
+    prompt: str
+    type: Literal["secret", "string"]
+    required: bool
 
 
 class McpCatalogItemOut(BaseModel):
     id: str
     name: str
     description: str
-    category: Literal["code", "tasks", "docs", "data", "monitoring"]
+    category: Literal["code", "tasks", "docs", "data", "design", "monitoring", "browser", "other"]
+    publisher: str = ""
+    website: str = ""
+    icon: str = Field(default="", description="Simple Icons slug of the service (catalog entries)")
+    iconData: str = Field(default="", description="data: URI of the icon the MCP registry gives, cached by orch serve")
+    official: bool = False
+    source: Literal["catalog", "registry"] = "catalog"
+    version: str = ""
     transport: Literal["stdio", "http", "sse"]
-    auth: Literal["oauth", "token", "url"]
-    sensitive: bool
     address: str
+    oauth: bool = Field(description="Whether the server asks for a sign-in in the browser")
+    oauthClient: bool = Field(default=False, description="The service signs in only an app the developer registered")
+    redirect: str = Field(default="", description="Orch Studio's sign-in return address, to register that app with")
+    setupUrl: str = Field(default="", description="Where the developer registers that app")
+    inputs: list[McpInputOut] = Field(description="Values asked when adding; secrets go to the system keychain")
     vars: list[str]
     added: bool
     status: str = ""
@@ -387,6 +430,7 @@ class McpCatalogItemOut(BaseModel):
 
 class McpCatalogOut(BaseModel):
     items: list[McpCatalogItemOut]
+    next: str = Field(default="", description="Cursor of the next page (registry search)")
 
 
 class McpKeyIn(BaseModel):
@@ -398,6 +442,11 @@ class McpAddBody(BaseModel):
     name: str = ""
     scope: Literal["project", "local", "user"] = "project"
     catalog: str = Field(default="", description="Catalog id; when set, the catalog entry fills the connection")
+    registry: str = Field(default="", description="Name in the MCP registry, e.g. io.github.owner/server")
+    values: dict[str, str] = Field(
+        default_factory=dict,
+        description="Values the entry asks for, by input id; secrets go to the system keychain, never to a file",
+    )
     transport: Literal["stdio", "http", "sse"] = "stdio"
     command: str = ""
     args: list[str] = Field(default_factory=list)
@@ -412,6 +461,78 @@ class McpEnableBody(BaseModel):
     enabled: bool
 
 
+class McpSecretBody(BaseModel):
+    var: str = Field(description="The ${VARIABLE} the server reads")
+    value: str = Field(description="Its value; kept in the system keychain, never in a file")
+
+
+class McpRemoveBody(BaseModel):
+    forget_secrets: bool = Field(
+        default=False, description="Also delete its keys from the keychain if nothing else reads them"
+    )
+
+
 class McpToolBody(BaseModel):
     tool: str
     allowed: bool
+
+
+class McpIconsOut(BaseModel):
+    icons: dict[str, str] = Field(description="data: URI by catalog id, for services Simple Icons has no logo of")
+
+
+class McpPluginServerOut(BaseModel):
+    name: str
+    address: str
+    remote: bool
+
+
+class McpPluginOut(BaseModel):
+    id: str = Field(description="name@marketplace, as claude plugin install takes it")
+    name: str
+    marketplace: str
+    description: str = ""
+    version: str = ""
+    author: str = ""
+    category: str = ""
+    iconData: str = Field(default="", description="data: URI of the logo the plugin ships")
+    installed: bool
+    scope: str = ""
+    known: bool = Field(
+        description="Whether its contents are known before installing (a plugin inside the marketplace)"
+    )
+    mcp: list[McpPluginServerOut]
+    skills: list[str]
+    commands: list[str]
+    agents: list[str]
+    hooks: list[str] = Field(description="Events its hooks run on: they run commands on the developer's machine")
+
+
+class McpMarketplaceOut(BaseModel):
+    name: str
+    source: str
+    plugins: int
+
+
+class McpPluginsOut(BaseModel):
+    marketplaces: list[McpMarketplaceOut]
+    items: list[McpPluginOut]
+
+
+class McpPluginBody(BaseModel):
+    plugin: str = Field(default="", description="name@marketplace")
+    scope: Literal["user", "project"] = "user"
+    source: str = Field(default="", description="A marketplace to add: owner/repo or an https git address")
+
+
+class McpLoginBody(BaseModel):
+    mode: Literal["browser", "link"] = Field(
+        default="browser", description="browser: the browser opens here; link: a link for another computer"
+    )
+    via: Literal["", "claude"] = Field(
+        default="", description="claude: sign in through Claude Code even when Orch Studio could sign in itself"
+    )
+
+
+class McpPasteBody(BaseModel):
+    url: str = Field(description="The whole address the other computer's browser ended on")

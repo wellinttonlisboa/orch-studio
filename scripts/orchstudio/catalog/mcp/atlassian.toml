@@ -1,0 +1,18 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "atlassian"
+name = "Atlassian"
+description = "Jira and Confluence: issues, sprints and pages."
+category = "tasks"
+publisher = "Atlassian"
+website = "https://www.atlassian.com"
+icon = "atlassian"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[server]
+transport = "http"
+url = "https://mcp.atlassian.com/v2/mcp"
+
+[auth]
+method = "oauth"

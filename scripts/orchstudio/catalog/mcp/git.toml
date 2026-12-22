@@ -1,0 +1,19 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "git"
+name = "Git"
+description = "Log, diff, blame and branches of the local repository."
+category = "code"
+publisher = "Model Context Protocol"
+website = "https://github.com/modelcontextprotocol/servers"
+icon = "git"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[server]
+transport = "stdio"
+command = "uvx"
+args = ["mcp-server-git"]
+
+[auth]
+method = "none"

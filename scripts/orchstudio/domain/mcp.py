@@ -20,9 +20,24 @@ NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 ENV_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-[^}]*)?\}")
 ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
+READ_NOUNS = (
+    "guide",
+    "guides",
+    "docs",
+    "documentation",
+    "help",
+    "info",
+    "instructions",
+    "readme",
+    "schema",
+    "examples",
+)
+WRITE_VERBS = ("create", "update", "delete", "remove", "set", "send", "post", "put", "patch", "write", "add", "deploy",
+               "run", "execute", "drop", "insert", "merge", "push", "publish", "close", "archive")  # fmt: skip
 READ_VERBS = (
     "get", "list", "search", "read", "fetch", "find", "query", "describe", "show", "view", "lookup", "count",
     "explain", "check", "status", "browse", "inspect", "retrieve", "info", "whoami", "resolve", "diff", "compare",
+    "ask",
 )  # fmt: skip
 
 
@@ -44,6 +59,7 @@ class McpServer:
     env: dict[str, str] = field(default_factory=dict)
     headers: dict[str, str] = field(default_factory=dict)
     source: str = ""  # the file it was read from
+    headers_helper: str = ""  # a command Claude Code runs on each connection for its headers (Orch's sign-in token)
 
     @property
     def editable(self) -> bool:
@@ -77,8 +93,12 @@ def tool_kind(name: str, annotations: dict | None = None) -> str:
     if hints.get("readOnlyHint") is False or hints.get("destructiveHint") is True:
         return "write"
     words = re.split(r"[_\-.\s]+|(?<=[a-z])(?=[A-Z])", name.strip())
-    first = next((w.lower() for w in words if w), "")
-    return "read" if first in READ_VERBS else "write"
+    lowered = [w.lower() for w in words if w]
+    first = lowered[0] if lowered else ""
+    if first in READ_VERBS:
+        return "read"
+    # A name that ends in what it hands back to read (…_guide, …_docs) only reads, whatever verb starts it.
+    return "read" if lowered and lowered[-1] in READ_NOUNS and first not in WRITE_VERBS else "write"
 
 
 def permission_name(server: str) -> str:
@@ -183,37 +203,60 @@ def validate_secret_free(values: dict[str, str]) -> list[str]:
     return bad
 
 
+CATEGORIES = ("code", "tasks", "docs", "data", "design", "monitoring", "browser", "other")
+INPUT_TYPES = ("secret", "string")
+
+
+@dataclass(frozen=True)
+class CatalogInput:
+    """A value the server needs from the developer when it is added. A secret goes to the system keychain under `env`
+    and the server reads ${env}; a plain string is written where the server config says {{id}}."""
+
+    id: str
+    prompt: str
+    type: str = "secret"
+    required: bool = True
+    env: str = ""
+
+
 @dataclass(frozen=True)
 class CatalogEntry:
+    """A server Orch Studio recommends (catalog/mcp/<id>.toml) or one found in the MCP registry."""
+
     id: str
     name: str
     description: str
-    category: str  # code | tasks | docs | data | monitoring
+    category: str
     transport: str
     url: str = ""
     command: str = ""
     args: tuple[str, ...] = ()
-    env: tuple[tuple[str, str], ...] = ()  # (variable the server reads, ORCH_MCP_* it comes from)
+    env: tuple[tuple[str, str], ...] = ()
     headers: tuple[tuple[str, str], ...] = ()
-    auth: str = "oauth"  # oauth | token | url
-    sensitive: bool = False
+    inputs: tuple[CatalogInput, ...] = ()
+    oauth: bool = False
+    oauth_client: bool = False  # the service only signs in apps registered by the developer (client id and secret)
+    setup_url: str = ""  # where the developer registers that app
+    icon_url: str = ""  # a picture of the service when Simple Icons has none
+    publisher: str = ""
+    website: str = ""
+    icon: str = ""  # a Simple Icons slug (catalog) or an image URL (registry)
+    official: bool = False
+    source: str = "catalog"  # catalog | registry
+    version: str = ""
 
+    @property
+    def address(self) -> str:
+        return self.url or " ".join([self.command, *self.args])
 
-CATALOG: tuple[CatalogEntry, ...] = (
-    CatalogEntry("github", "GitHub", "Issues, pull requests and code", "code", "http",
-                 url="https://api.githubcopilot.com/mcp/",
-                 headers=(("Authorization", "Bearer ${ORCH_MCP_GITHUB_TOKEN}"),), auth="token"),
-    CatalogEntry("atlassian", "Atlassian", "Jira and Confluence", "tasks", "http",
-                 url="https://mcp.atlassian.com/v2/mcp"),
-    CatalogEntry("linear", "Linear", "Issues and projects", "tasks", "http", url="https://mcp.linear.app/mcp"),
-    CatalogEntry("notion", "Notion", "Pages and databases", "docs", "http", url="https://mcp.notion.com/mcp"),
-    CatalogEntry("sentry", "Sentry", "Errors and production events", "monitoring", "http",
-                 url="https://mcp.sentry.dev/mcp"),
-    CatalogEntry("postgres", "Postgres", "Read-only queries on a database", "data", "stdio", command="npx",
-                 args=("-y", "@modelcontextprotocol/server-postgres", "${ORCH_MCP_POSTGRES_URL}"), auth="url",
-                 sensitive=True),
-)  # fmt: skip
+    def server(self, name: str, scope: str, values: dict[str, str] | None = None) -> McpServer:
+        """The server config this entry writes; {{id}} placeholders take the plain string inputs."""
+        values = values or {}
 
+        def fill(text: str) -> str:
+            return re.sub(r"\{\{([a-z0-9_]+)\}\}", lambda m: values.get(m.group(1), ""), text)
 
-def catalog_entry(entry_id: str) -> CatalogEntry | None:
-    return next((e for e in CATALOG if e.id == entry_id), None)
+        return McpServer(
+            name, scope, self.transport, fill(self.command), [fill(a) for a in self.args], fill(self.url),
+            {k: fill(v) for k, v in self.env}, {k: fill(v) for k, v in self.headers},
+        )  # fmt: skip

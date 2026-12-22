@@ -1,0 +1,19 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "monday"
+name = "monday.com"
+description = "Boards, items and docs of monday.com."
+category = "tasks"
+publisher = "monday.com"
+website = "https://monday.com"
+icon = ""  # a Simple Icons slug; empty: a generic icon
+official = true
+icon_url = "https://monday.com/favicon.ico"
+
+[server]
+transport = "http"
+url = "https://mcp.monday.com/mcp"
+
+[auth]
+method = "oauth"

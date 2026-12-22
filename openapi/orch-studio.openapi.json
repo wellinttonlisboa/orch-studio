@@ -3,7 +3,7 @@
   "info": {
     "title": "Orch Studio",
     "description": "API JSON do orch serve (Orch Studio). Autenticação: header X-Orch-Token.",
-    "version": "2.17.1"
+    "version": "2.18.0"
   },
   "paths": {
     "/api/session": {
@@ -782,6 +782,27 @@
         }
       }
     },
+    "/api/mcp/catalog/icons": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Logos of catalog services",
+        "operationId": "api_mcp_catalog_icons_api_mcp_catalog_icons_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpIconsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mcp/{name}/test": {
       "post": {
         "tags": [
@@ -842,6 +863,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/McpRemoveBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1190,6 +1228,909 @@
               "title": "Pid"
             }
           },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/McpRemoveBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/registry": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Search the official MCP registry (machine)",
+        "operationId": "mcp_registry_machine_api_mcp_registry_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpCatalogOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/{name}/login": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "State of a sign-in (machine)",
+        "operationId": "mcp_login_state_machine_api_mcp__name__login_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Sign in through Claude Code (machine)",
+        "operationId": "mcp_login_machine_api_mcp__name__login_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpLoginBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/{name}/login/paste": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Finish a sign-in made on another computer (machine)",
+        "operationId": "mcp_login_paste_machine_api_mcp__name__login_paste_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpPasteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/{name}/login/cancel": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Cancel a sign-in (machine)",
+        "operationId": "mcp_login_cancel_machine_api_mcp__name__login_cancel_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/plugins": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Claude Code plugins that bring MCP servers (machine)",
+        "operationId": "mcp_plugins_machine_api_mcp_plugins_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "All"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpPluginsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/plugins/{action}": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Install or remove a plugin, or add a marketplace, through Claude Code (machine)",
+        "operationId": "mcp_plugin_action_machine_api_mcp_plugins__action__post",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "install",
+                "uninstall",
+                "marketplace"
+              ],
+              "type": "string",
+              "title": "Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpPluginBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/{name}/secret": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Keep a key a server reads in the system keychain, then test it (machine)",
+        "operationId": "mcp_secret_machine_api_mcp__name__secret_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpSecretBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/{name}/signout": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Sign out of a server Orch Studio signed in to, revoking its token when the service can (machine)",
+        "operationId": "mcp_signout_machine_api_mcp__name__signout_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/registry": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Search the official MCP registry (project)",
+        "operationId": "mcp_registry_project_api_projects__pid__mcp_registry_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpCatalogOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/login": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "State of a sign-in (project)",
+        "operationId": "mcp_login_state_project_api_projects__pid__mcp__name__login_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Sign in through Claude Code (project)",
+        "operationId": "mcp_login_project_api_projects__pid__mcp__name__login_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpLoginBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/login/paste": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Finish a sign-in made on another computer (project)",
+        "operationId": "mcp_login_paste_project_api_projects__pid__mcp__name__login_paste_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpPasteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/login/cancel": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Cancel a sign-in (project)",
+        "operationId": "mcp_login_cancel_project_api_projects__pid__mcp__name__login_cancel_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/plugins": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Claude Code plugins that bring MCP servers (project)",
+        "operationId": "mcp_plugins_project_api_projects__pid__mcp_plugins_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "All"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpPluginsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/plugins/{action}": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Install or remove a plugin, or add a marketplace, through Claude Code (project)",
+        "operationId": "mcp_plugin_action_project_api_projects__pid__mcp_plugins__action__post",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "install",
+                "uninstall",
+                "marketplace"
+              ],
+              "type": "string",
+              "title": "Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpPluginBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/secret": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Keep a key a server reads in the system keychain, then test it (project)",
+        "operationId": "mcp_secret_project_api_projects__pid__mcp__name__secret_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpSecretBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{pid}/mcp/{name}/signout": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Sign out of a server Orch Studio signed in to, revoking its token when the service can (project)",
+        "operationId": "mcp_signout_project_api_projects__pid__mcp__name__signout_post",
+        "parameters": [
           {
             "name": "name",
             "in": "path",
@@ -2525,6 +3466,20 @@
             "description": "Catalog id; when set, the catalog entry fills the connection",
             "default": ""
           },
+          "registry": {
+            "type": "string",
+            "title": "Registry",
+            "description": "Name in the MCP registry, e.g. io.github.owner/server",
+            "default": ""
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Values",
+            "description": "Values the entry asks for, by input id; secrets go to the system keychain, never to a file"
+          },
           "transport": {
             "type": "string",
             "enum": [
@@ -2585,6 +3540,46 @@
         "type": "object",
         "title": "McpAddBody"
       },
+      "McpAuthOut": {
+        "properties": {
+          "by": {
+            "type": "string",
+            "enum": [
+              "orch",
+              "claude"
+            ],
+            "title": "By",
+            "description": "orch: Orch Studio's own sign-in; claude: Claude Code's"
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer",
+            "default": ""
+          },
+          "expiresAt": {
+            "type": "integer",
+            "title": "Expiresat",
+            "description": "Unix time the current access token ends (Orch sign-in)",
+            "default": 0
+          },
+          "signedInAt": {
+            "type": "integer",
+            "title": "Signedinat",
+            "default": 0
+          },
+          "renews": {
+            "type": "boolean",
+            "title": "Renews",
+            "description": "A refresh token renews the access by itself",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "by"
+        ],
+        "title": "McpAuthOut"
+      },
       "McpCatalogItemOut": {
         "properties": {
           "id": {
@@ -2606,9 +3601,53 @@
               "tasks",
               "docs",
               "data",
-              "monitoring"
+              "design",
+              "monitoring",
+              "browser",
+              "other"
             ],
             "title": "Category"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher",
+            "default": ""
+          },
+          "website": {
+            "type": "string",
+            "title": "Website",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Simple Icons slug of the service (catalog entries)",
+            "default": ""
+          },
+          "iconData": {
+            "type": "string",
+            "title": "Icondata",
+            "description": "data: URI of the icon the MCP registry gives, cached by orch serve",
+            "default": ""
+          },
+          "official": {
+            "type": "boolean",
+            "title": "Official",
+            "default": false
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "catalog",
+              "registry"
+            ],
+            "title": "Source",
+            "default": "catalog"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": ""
           },
           "transport": {
             "type": "string",
@@ -2619,22 +3658,40 @@
             ],
             "title": "Transport"
           },
-          "auth": {
-            "type": "string",
-            "enum": [
-              "oauth",
-              "token",
-              "url"
-            ],
-            "title": "Auth"
-          },
-          "sensitive": {
-            "type": "boolean",
-            "title": "Sensitive"
-          },
           "address": {
             "type": "string",
             "title": "Address"
+          },
+          "oauth": {
+            "type": "boolean",
+            "title": "Oauth",
+            "description": "Whether the server asks for a sign-in in the browser"
+          },
+          "oauthClient": {
+            "type": "boolean",
+            "title": "Oauthclient",
+            "description": "The service signs in only an app the developer registered",
+            "default": false
+          },
+          "redirect": {
+            "type": "string",
+            "title": "Redirect",
+            "description": "Orch Studio's sign-in return address, to register that app with",
+            "default": ""
+          },
+          "setupUrl": {
+            "type": "string",
+            "title": "Setupurl",
+            "description": "Where the developer registers that app",
+            "default": ""
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/McpInputOut"
+            },
+            "type": "array",
+            "title": "Inputs",
+            "description": "Values asked when adding; secrets go to the system keychain"
           },
           "vars": {
             "items": {
@@ -2660,9 +3717,9 @@
           "description",
           "category",
           "transport",
-          "auth",
-          "sensitive",
           "address",
+          "oauth",
+          "inputs",
           "vars",
           "added"
         ],
@@ -2676,6 +3733,12 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "next": {
+            "type": "string",
+            "title": "Next",
+            "description": "Cursor of the next page (registry search)",
+            "default": ""
           }
         },
         "type": "object",
@@ -2730,6 +3793,55 @@
         ],
         "title": "McpEnableBody"
       },
+      "McpIconsOut": {
+        "properties": {
+          "icons": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Icons",
+            "description": "data: URI by catalog id, for services Simple Icons has no logo of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "icons"
+        ],
+        "title": "McpIconsOut"
+      },
+      "McpInputOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "secret",
+              "string"
+            ],
+            "title": "Type"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "prompt",
+          "type",
+          "required"
+        ],
+        "title": "McpInputOut"
+      },
       "McpKeyIn": {
         "properties": {
           "name": {
@@ -2766,6 +3878,12 @@
             "type": "boolean",
             "title": "Set",
             "description": "Whether the variable is set for orch serve (the value is never returned)"
+          },
+          "stored": {
+            "type": "boolean",
+            "title": "Stored",
+            "description": "Whether the value is kept in the system keychain",
+            "default": false
           }
         },
         "type": "object",
@@ -2798,6 +3916,32 @@
               }
             ],
             "title": "Added"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "login",
+                  "ready"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next",
+            "description": "After adding: sign in, or ready"
+          },
+          "login": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/McpLoginOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2806,6 +3950,352 @@
           "counts"
         ],
         "title": "McpListOut"
+      },
+      "McpLoginBody": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "link"
+            ],
+            "title": "Mode",
+            "description": "browser: the browser opens here; link: a link for another computer",
+            "default": "browser"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "",
+              "claude"
+            ],
+            "title": "Via",
+            "description": "claude: sign in through Claude Code even when Orch Studio could sign in itself",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "McpLoginBody"
+      },
+      "McpLoginOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "link"
+            ],
+            "title": "Mode"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "starting",
+              "waiting",
+              "checking",
+              "done",
+              "failed",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link",
+            "description": "Sign-in address to open (on another computer, in link mode)",
+            "default": ""
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "default": ""
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint",
+            "description": "What happened to a pasted address while the sign-in still waits",
+            "default": ""
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "",
+              "orch",
+              "claude"
+            ],
+            "title": "By",
+            "description": "Who runs this sign-in: Orch Studio or Claude Code",
+            "default": ""
+          },
+          "redirect": {
+            "type": "string",
+            "title": "Redirect",
+            "description": "Where the browser comes back to (Orch Studio's own sign-in)",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "mode",
+          "state"
+        ],
+        "title": "McpLoginOut"
+      },
+      "McpMarketplaceOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "plugins": {
+            "type": "integer",
+            "title": "Plugins"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "source",
+          "plugins"
+        ],
+        "title": "McpMarketplaceOut"
+      },
+      "McpPasteBody": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "The whole address the other computer's browser ended on"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "McpPasteBody"
+      },
+      "McpPluginBody": {
+        "properties": {
+          "plugin": {
+            "type": "string",
+            "title": "Plugin",
+            "description": "name@marketplace",
+            "default": ""
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "user",
+              "project"
+            ],
+            "title": "Scope",
+            "default": "user"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "A marketplace to add: owner/repo or an https git address",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "McpPluginBody"
+      },
+      "McpPluginOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "name@marketplace, as claude plugin install takes it"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "marketplace": {
+            "type": "string",
+            "title": "Marketplace"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": ""
+          },
+          "author": {
+            "type": "string",
+            "title": "Author",
+            "default": ""
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "default": ""
+          },
+          "iconData": {
+            "type": "string",
+            "title": "Icondata",
+            "description": "data: URI of the logo the plugin ships",
+            "default": ""
+          },
+          "installed": {
+            "type": "boolean",
+            "title": "Installed"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+          },
+          "known": {
+            "type": "boolean",
+            "title": "Known",
+            "description": "Whether its contents are known before installing (a plugin inside the marketplace)"
+          },
+          "mcp": {
+            "items": {
+              "$ref": "#/components/schemas/McpPluginServerOut"
+            },
+            "type": "array",
+            "title": "Mcp"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "commands": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Commands"
+          },
+          "agents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Agents"
+          },
+          "hooks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hooks",
+            "description": "Events its hooks run on: they run commands on the developer's machine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "marketplace",
+          "installed",
+          "known",
+          "mcp",
+          "skills",
+          "commands",
+          "agents",
+          "hooks"
+        ],
+        "title": "McpPluginOut"
+      },
+      "McpPluginServerOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "remote": {
+            "type": "boolean",
+            "title": "Remote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "address",
+          "remote"
+        ],
+        "title": "McpPluginServerOut"
+      },
+      "McpPluginsOut": {
+        "properties": {
+          "marketplaces": {
+            "items": {
+              "$ref": "#/components/schemas/McpMarketplaceOut"
+            },
+            "type": "array",
+            "title": "Marketplaces"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/McpPluginOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "marketplaces",
+          "items"
+        ],
+        "title": "McpPluginsOut"
+      },
+      "McpRemoveBody": {
+        "properties": {
+          "forget_secrets": {
+            "type": "boolean",
+            "title": "Forget Secrets",
+            "description": "Also delete its keys from the keychain if nothing else reads them",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "McpRemoveBody"
+      },
+      "McpSecretBody": {
+        "properties": {
+          "var": {
+            "type": "string",
+            "title": "Var",
+            "description": "The ${VARIABLE} the server reads"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "description": "Its value; kept in the system keychain, never in a file"
+          }
+        },
+        "type": "object",
+        "required": [
+          "var",
+          "value"
+        ],
+        "title": "McpSecretBody"
       },
       "McpServerOut": {
         "properties": {
@@ -2877,12 +4367,29 @@
             "type": "array",
             "title": "Keys"
           },
+          "auth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/McpAuthOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who signed in to this remote server, when someone did"
+          },
           "tools": {
             "items": {
               "$ref": "#/components/schemas/McpToolOut"
             },
             "type": "array",
             "title": "Tools"
+          },
+          "login": {
+            "type": "boolean",
+            "title": "Login",
+            "description": "Whether the server can take a sign-in (remote servers)",
+            "default": false
           }
         },
         "type": "object",

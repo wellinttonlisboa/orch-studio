@@ -37,7 +37,15 @@ from ..infrastructure.live_feed import LiveFeed, last_action
 from ..infrastructure.live_feed import history as live_history
 from ..infrastructure.sessions import FileSessionStore
 from .container import Container
-from .mcp_api import mcp_action, mcp_catalog_view
+from .mcp_api import (
+    mcp_action,
+    mcp_catalog_icons,
+    mcp_catalog_view,
+    mcp_login_view,
+    mcp_plugin_action,
+    mcp_plugins_view,
+    mcp_registry_view,
+)
 
 JOURNAL_LIST_PARAMS = ("project", "card", "actor")  # filters of the journal that take several values
 
@@ -110,6 +118,14 @@ class Runs:
         return True
 
 
+def _q(query: dict, key: str) -> str:
+    """One value of the query string (a repeated key keeps the first)."""
+    value = query.get(key)
+    if isinstance(value, list):
+        value = value[0] if value else ""
+    return str(value or "")[:200]
+
+
 class Studio:
     def __init__(self, port: int, env: dict | None = None):
         base = dict(env if env is not None else os.environ)
@@ -124,8 +140,11 @@ class Studio:
         run_migrations(self.home / "orch.db")
         self.projects = workspace.ProjectRegistry(self.home, self.env)
         self.runs = Runs()
+        from ..infrastructure.secrets import SecretStore
         from ..infrastructure.terminals import Terminals
 
+        self.secrets = SecretStore(self.home, self.env)
+        self.secrets.load_into(self.env)  # MCP secrets from the keychain, for terminals, agents and Claude Code
         self.terminals = Terminals(self.env, journal=self._journal_command)
         self.updater = updates.Updater(self.home, self.env, self.restart, self.runs.any)
         from .request_context import RequestLocal
@@ -200,8 +219,20 @@ class Studio:
         """The MCP servers of the developer, outside any project: ~/.claude.json and plugins. Tests are kept in
         ORCH_HOME; which servers and tools a project's agents use is chosen per project."""
         from ..infrastructure.mcp import McpRegistry
+        from ..infrastructure.mcp_oauth import OAuthClient, OAuthStore
 
-        return McpRegistry(self.home, dict(self.env))
+        oauth = OAuthClient(OAuthStore(self.home, self.env), self.env)
+        return McpRegistry(self.home, dict(self.env), secrets=self.secrets, oauth=oauth)
+
+    def mcp_plugins(self):
+        from ..infrastructure.mcp_plugins import PluginMarketplaces
+
+        return PluginMarketplaces(Path(self.env.get("HOME") or Path.home()), dict(self.env))
+
+    def mcp_registry_client(self):
+        from ..infrastructure.mcp_catalog import McpRegistryClient
+
+        return McpRegistryClient(self.home)
 
     def machine_container(self) -> Container:
         """A container with no project: the machine-wide data (sprints live in this terminal's database)."""
@@ -468,6 +499,16 @@ class Studio:
             return self.machine_mcp().snapshot()
         if parts == ["mcp", "catalog"]:
             return mcp_catalog_view(self.machine_mcp())
+        if parts == ["mcp", "catalog", "icons"]:
+            return mcp_catalog_icons(self.mcp_registry_client())
+        if parts == ["mcp", "plugins"]:
+            return mcp_plugins_view(self.mcp_plugins(), _q(query, "q"), _q(query, "all") == "1")
+        if parts == ["mcp", "registry"]:
+            return mcp_registry_view(
+                self.machine_mcp(), self.mcp_registry_client(), _q(query, "q"), _q(query, "cursor")
+            )
+        if len(parts) == 3 and parts[0] == "mcp" and parts[2] == "login":
+            return {**self.machine_mcp().snapshot(), **mcp_login_view("machine", parts[1])}
         if parts == ["devices"]:
             from .api_auth import cookie_value
             from .device_auth import DeviceAuthStore, device_view
@@ -629,6 +670,13 @@ class Studio:
                 return self.container(pid).mcp().snapshot()
             if rest == ["mcp", "catalog"]:
                 return mcp_catalog_view(self.container(pid).mcp())
+            if rest == ["mcp", "plugins"]:
+                return mcp_plugins_view(self.mcp_plugins(), _q(query, "q"), _q(query, "all") == "1")
+            if rest == ["mcp", "registry"]:
+                return mcp_registry_view(self.container(pid).mcp(), self.mcp_registry_client(), _q(query, "q"),
+                                         _q(query, "cursor"))  # fmt: skip
+            if len(rest) == 3 and rest[0] == "mcp" and rest[2] == "login":
+                return {**self.container(pid).mcp().snapshot(), **mcp_login_view(pid, rest[1])}
             if rest == ["tracker"]:
                 c = self.container(pid)
                 kind = c.config.tracker.get("kind") or "none"
@@ -653,8 +701,13 @@ class Studio:
 
     def post(self, path: str, body: dict) -> object:
         parts = [unquote(p) for p in path.strip("/").split("/")][1:]
+        if len(parts) == 3 and parts[:2] == ["mcp", "plugins"]:
+            return mcp_plugin_action(self.machine_mcp(), self.mcp_plugins(), parts[2], body, project=False)
         if parts and parts[0] == "mcp":
-            return mcp_action(self.machine_mcp(), parts[1:], {**body, "scope": "user"} if len(parts) == 1 else body)
+            return mcp_action(
+                self.machine_mcp(), parts[1:], {**body, "scope": "user"} if len(parts) == 1 else body,
+                secrets=self.secrets, client=self.mcp_registry_client(), envs=(self.env,), key="machine",
+            )  # fmt: skip
         if parts == ["pairing", "start"]:
             from .device_auth import DeviceAuthStore, pairing_view
 
@@ -852,8 +905,11 @@ class Studio:
         c = self.container(pid)
         if len(rest) == 2 and rest[0] == "knowledge":
             return self._knowledge(pid, root, c, rest[1], body)
+        if len(rest) == 3 and rest[:2] == ["mcp", "plugins"]:
+            return mcp_plugin_action(c.mcp(), self.mcp_plugins(), rest[2], body, project=True)
         if rest and rest[0] == "mcp":
-            return mcp_action(c.mcp(), rest[1:], body)
+            return mcp_action(c.mcp(), rest[1:], body, secrets=self.secrets, client=self.mcp_registry_client(),
+                              envs=(self.env, c.env), key=pid)  # fmt: skip
         if rest == ["git", "message"]:
             return self._commit_message(pid, root, c, body)
         if len(rest) == 2 and rest[0] == "git":

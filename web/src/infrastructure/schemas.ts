@@ -632,14 +632,89 @@ const mcpServer = z.object({
   status: z.enum(["ok", "needs_login", "missing_key", "error", "untested", "off"]).catch("untested"),
   error: z.string().catch(""),
   checkedAt: z.string().catch(""),
-  keys: z.array(z.object({ name: z.string().catch(""), var: z.string(), set: z.boolean().catch(false) })).catch([]),
+  keys: z
+    .array(
+      z.object({
+        name: z.string().catch(""),
+        var: z.string(),
+        set: z.boolean().catch(false),
+        stored: z.boolean().catch(false),
+      }),
+    )
+    .catch([]),
   tools: z.array(mcpTool).catch([]),
+  login: z.boolean().catch(false),
+  auth: z
+    .object({
+      by: z.enum(["orch", "claude"]),
+      issuer: z.string().catch(""),
+      expiresAt: z.number().catch(0),
+      signedInAt: z.number().catch(0),
+      renews: z.boolean().catch(false),
+    })
+    .nullish()
+    .catch(null),
+});
+const mcpLogin = z.object({
+  name: z.string(),
+  mode: z.enum(["browser", "link"]).catch("browser"),
+  state: z.enum(["idle", "starting", "waiting", "checking", "done", "failed", "cancelled"]).catch("idle"),
+  link: z.string().catch(""),
+  error: z.string().catch(""),
+  hint: z.string().catch(""),
+  by: z.enum(["", "orch", "claude"]).catch(""),
+  redirect: z
+    .string()
+    .catch("")
+    .transform((v) => (v.startsWith("http://127.0.0.1:") ? v : "")),
 });
 export const mcpList = z.object({
   servers: z.array(mcpServer).catch([]),
   counts: z
     .object({ all: z.number(), you: z.number(), bad: z.number(), ok: z.number(), off: z.number() })
     .catch({ all: 0, you: 0, bad: 0, ok: 0, off: 0 }),
+  added: z.string().nullish().catch(null),
+  next: z.enum(["login", "ready"]).nullish().catch(null),
+  login: mcpLogin.nullish().catch(null),
+});
+const ICON_DATA = /^data:image\/(png|svg\+xml|webp|jpeg|x-icon);base64,/;
+export const mcpPlugins = z.object({
+  marketplaces: z
+    .array(z.object({ name: z.string(), source: z.string().catch(""), plugins: z.number().catch(0) }))
+    .catch([]),
+  items: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        marketplace: z.string().catch(""),
+        description: z.string().catch(""),
+        version: z.string().catch(""),
+        author: z.string().catch(""),
+        category: z.string().catch(""),
+        iconData: z
+          .string()
+          .catch("")
+          .transform((v) => (ICON_DATA.test(v) ? v : "")),
+        installed: z.boolean().catch(false),
+        scope: z.string().catch(""),
+        known: z.boolean().catch(false),
+        mcp: z
+          .array(z.object({ name: z.string(), address: z.string().catch(""), remote: z.boolean().catch(false) }))
+          .catch([]),
+        skills: z.array(z.string()).catch([]),
+        commands: z.array(z.string()).catch([]),
+        agents: z.array(z.string()).catch([]),
+        hooks: z.array(z.string()).catch([]),
+      }),
+    )
+    .catch([]),
+});
+export const mcpIcons = z.object({
+  icons: z
+    .record(z.string(), z.string())
+    .catch({})
+    .transform((m) => Object.fromEntries(Object.entries(m).filter(([, v]) => ICON_DATA.test(v)))),
 });
 export const mcpCatalog = z.object({
   items: z
@@ -648,17 +723,46 @@ export const mcpCatalog = z.object({
         id: z.string(),
         name: z.string(),
         description: z.string().catch(""),
-        category: z.enum(["code", "tasks", "docs", "data", "monitoring"]).catch("code"),
+        category: z.enum(["code", "tasks", "docs", "data", "design", "monitoring", "browser", "other"]).catch("other"),
+        publisher: z.string().catch(""),
+        website: z.string().catch(""),
+        icon: z.string().catch(""),
+        iconData: z
+          .string()
+          .catch("")
+          .transform((v) => (ICON_DATA.test(v) ? v : "")),
+        official: z.boolean().catch(false),
+        source: z.enum(["catalog", "registry"]).catch("catalog"),
+        version: z.string().catch(""),
         transport: z.enum(["stdio", "http", "sse"]).catch("http"),
-        auth: z.enum(["oauth", "token", "url"]).catch("oauth"),
-        sensitive: z.boolean().catch(false),
         address: z.string().catch(""),
+        oauth: z.boolean().catch(false),
+        oauthClient: z.boolean().catch(false),
+        redirect: z
+          .string()
+          .catch("")
+          .transform((v) => (v.startsWith("http://127.0.0.1:") ? v : "")),
+        setupUrl: z
+          .string()
+          .catch("")
+          .transform((v) => (v.startsWith("https://") ? v : "")),
+        inputs: z
+          .array(
+            z.object({
+              id: z.string(),
+              prompt: z.string().catch(""),
+              type: z.enum(["secret", "string"]).catch("secret"),
+              required: z.boolean().catch(true),
+            }),
+          )
+          .catch([]),
         vars: z.array(z.string()).catch([]),
         added: z.boolean().catch(false),
         status: z.string().catch(""),
       }),
     )
     .catch([]),
+  next: z.string().catch(""),
 });
 
 const chatItem = z.record(z.string(), z.unknown()).transform((v) => v as Record<string, unknown>);

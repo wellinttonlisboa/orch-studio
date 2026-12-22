@@ -205,6 +205,15 @@ def developer_decision(args: list[str]) -> tuple[str, str | None, list[str], str
     return None
 
 
+PLUGIN_CHANGE = re.compile(
+    r"\bclaude\s+(plugin|mcp)\s+(install|uninstall|enable|disable|add|add-json|remove|marketplace|login)\b", re.I
+)
+KEYCHAIN_READ = re.compile(
+    r"(security\s+(find|dump)-\S*(password|keychain)|secret-tool\s+(lookup|search)|cmdkey\s|Get-StoredCredential)",
+    re.I,
+)
+
+
 def forbidden_command(command: str, permits=None, agent: bool = False) -> str | None:
     """Why the command is refused, or None.
 
@@ -212,6 +221,10 @@ def forbidden_command(command: str, permits=None, agent: bool = False) -> str | 
     domain/grants.py); without it every decision that belongs to a developer is refused."""
     if GRANTS_DIR.search(command or ""):
         return ENGINE_FILES[".orch/grants/*"]
+    if agent and PLUGIN_CHANGE.search(command or ""):  # a plugin can bring hooks: only a developer installs one
+        return DEVELOPERS_ONLY["mcp"]
+    if agent and KEYCHAIN_READ.search(command or ""):  # the MCP secrets reach the servers, never an agent's eyes
+        return DEVELOPERS_ONLY["mcp"]
     if agent and GIT_WRITE.search(command or ""):  # an agent of the flow; in their own chat the developer decides
         return DEVELOPERS_ONLY["commit"]
     for args in _orch_invocations(command):

@@ -69,6 +69,7 @@ def _server(name: str, data: dict, scope: str, source: str) -> McpServer | None:
         {str(k): str(v) for k, v in (data.get("env") or {}).items()},
         {str(k): str(v) for k, v in (data.get("headers") or {}).items()},
         source,
+        str(data.get("headersHelper") or ""),
     )
 
 
@@ -81,19 +82,64 @@ def _entry(server: McpServer) -> dict:
     out = {"type": server.transport, "url": server.url}
     if server.headers:
         out["headers"] = dict(server.headers)
+    if server.headers_helper:
+        out["headersHelper"] = server.headers_helper
     return out
+
+
+def helper_command(url: str, env: dict | None = None) -> str:
+    """The headersHelper Claude Code runs to get Orch Studio's token for a server: `orch mcp token <url>`."""
+    import shlex
+    import shutil
+    import sys
+
+    env = env if env is not None else os.environ
+    orch = str(env.get("ORCH_BIN") or "")
+    if not orch:
+        found = shutil.which("orch", path=env.get("PATH"))
+        orch = "orch" if found else f"{shlex.quote(sys.executable)} -m orchstudio"
+    return f"{orch} mcp token {shlex.quote(url)}"
+
+
+def is_orch_helper(server: McpServer) -> bool:
+    return " mcp token " in f" {server.headers_helper} "
 
 
 class McpRegistry:
     POLICY = Path(".orch") / "mcp.json"
     CACHE = Path(".orch") / "cache" / "mcp"
 
-    def __init__(self, root: Path, env: dict | None = None, clock=None):
+    def __init__(self, root: Path, env: dict | None = None, clock=None, secrets=None, claude=None, shared=None,
+                 oauth=None):  # fmt: skip
         self._root = root
         self._env = dict(env if env is not None else os.environ)
         home = self._env.get("HOME") or str(Path.home())
         self._home = Path(home)
         self._clock = clock
+        self._secrets = secrets  # SecretStore: values the developer keeps in the system keychain
+        self._claude = claude or ClaudeCode()
+        self._shared = (
+            shared  # where the developer's own servers (user, plugins) keep their last test, for every project
+        )
+        self._scopes: dict[str, str] = {}
+        self._oauth = oauth  # OAuthClient: Orch Studio's own sign-in (mcp_oauth)
+
+    @property
+    def oauth(self):
+        return self._oauth
+
+    @property
+    def root(self) -> Path:
+        return self._root
+
+    @property
+    def environ(self) -> dict:
+        return self._env
+
+    def env(self) -> dict:
+        """The environment a server, Claude Code or an agent sees: orch serve's plus the keychain secrets."""
+        stored = self._secrets.values() if self._secrets is not None else {}
+        return {**stored, **{k: v for k, v in self._env.items() if v}}
 
     def _now(self) -> str:
         return self._clock.now() if self._clock else utc_now_iso()
@@ -122,6 +168,7 @@ class McpRegistry:
                 out.setdefault(name, s)
         for s in self._plugin_servers():
             out.setdefault(s.name, s)
+        self._scopes = {name: s.scope for name, s in out.items()}
         return list(out.values())
 
     def _plugin_servers(self) -> list[McpServer]:
@@ -166,7 +213,11 @@ class McpRegistry:
         _write_json(path, {**data, "servers": dict(sorted(servers.items()))})
 
     def _cache_path(self, name: str) -> Path:
-        return self._root / self.CACHE / (re.sub(r"[^A-Za-z0-9_.-]", "_", name) + ".json")
+        if not self._scopes:
+            self.servers()
+        own = self._shared is not None and self._scopes.get(name) in ("user", "plugin")
+        folder = self._shared if own else self._root / self.CACHE
+        return folder / (re.sub(r"[^A-Za-z0-9_.-]", "_", name) + ".json")
 
     def last_test(self, name: str) -> dict:
         return _read_json(self._cache_path(name))
@@ -178,8 +229,11 @@ class McpRegistry:
             if t.get("name")
         ]
 
+    def has_var(self, var: str) -> bool:
+        return bool(self._env.get(var)) or (self._secrets is not None and var in self._secrets.names())
+
     def missing_vars(self, server: McpServer) -> list[str]:
-        return [var for _, var in server.env_refs() if not self._env.get(var)]
+        return [var for _, var in server.env_refs() if not self.has_var(var)]
 
     def status(self, server: McpServer) -> str:
         if not self.policy(server.name).enabled:
@@ -241,6 +295,12 @@ class McpRegistry:
         if not server.editable:
             raise FlowError(f"{name} comes from a plugin: remove the plugin in Claude Code")
         self._write_server(server, remove=True)
+        if (
+            self._oauth is not None
+            and server.transport != "stdio"
+            and not any(s.url == server.url for s in self.servers())
+        ):
+            self._oauth.sign_out(server.url)  # no other server reads that sign-in
         self._save_policy(name, None)
         self._cache_path(name).unlink(missing_ok=True)
         if server.scope == "project":
@@ -286,14 +346,70 @@ class McpRegistry:
         missing = self.missing_vars(server)
         if missing:
             result = {"status": "missing_key", "error": f"not set: {', '.join(missing)}", "tools": []}
+        elif self._signed_by_orch(server):
+            token = self._oauth.token(server.url)
+            if token:
+                headers = {**server.headers, "Authorization": f"Bearer {token}"}
+                probe = McpServer(server.name, server.scope, server.transport, url=server.url, headers=headers)
+                result = {**McpProbe(self.env(), self._root).probe(probe), "via": "orch"}
+            else:
+                result = {
+                    "status": "needs_login",
+                    "error": "sign in again: Orch Studio has no valid token",
+                    "tools": [],
+                }
         else:
-            result = McpProbe(self._env, self._root).probe(server)
+            env = self.env()
+            result = McpProbe(env, self._root).probe(server)
+            # The token of a sign-in, if any, is Claude Code's: ask it, and take the tools it loaded.
+            remote = server.transport != "stdio"
+            if result["status"] == "needs_login" and remote and self._claude.status(name, self._root, env) == "ok":
+                # Claude Code can say Connected for a moment around a sign-in it has not finished: only the tools it
+                # actually loaded prove the server answers.
+                tools = self._claude.tools(name, self._root, env)
+                if tools:
+                    result = {"status": "ok", "error": "", "via": "claude", "tools": tools}
         previous = self.last_test(name)
         if result["status"] != "ok" and previous.get("tools") and not result.get("tools"):
             result["tools"] = previous["tools"]  # keep what we knew, so the policy still shows the tools
         result["checkedAt"] = self._now()
         _write_json(self._cache_path(name), result)
         return result
+
+    # ------------------------------------------------------------------ Orch Studio's own sign-in
+    def _signed_by_orch(self, server: McpServer) -> bool:
+        if self._oauth is None or server.transport == "stdio":
+            return False
+        return is_orch_helper(server) or self._oauth.store.session(server.url) is not None
+
+    def use_orch_sign_in(self, name: str) -> McpServer:
+        """After Orch Studio signed in: Claude Code gets the token from `orch mcp token` on every connection."""
+        server = self.server(name)
+        if not server.editable:
+            return server  # a plugin's server stays as the plugin wrote it
+        if not is_orch_helper(server):
+            server.headers_helper = helper_command(server.url, self._env)
+            self._write_server(server)
+        return self.server(name)
+
+    def sign_out(self, name: str) -> None:
+        server = self.server(name)
+        if self._oauth is not None and server.transport != "stdio":
+            self._oauth.sign_out(server.url)
+        last = self.last_test(name)
+        if last:
+            _write_json(self._cache_path(name), {**last, "status": "needs_login", "error": "signed out"})
+
+    def auth_view(self, server: McpServer) -> dict | None:
+        if server.transport == "stdio":
+            return None
+        if self._oauth is not None:
+            found = self._oauth.view(server.url)
+            if found:
+                return found
+        if self.last_test(server.name).get("via") == "claude":
+            return {"by": "claude", "issuer": "", "expiresAt": 0, "signedInAt": 0, "renews": True}
+        return None
 
     # ------------------------------------------------------------------ what Orch Studio shows
     def view(self, server: McpServer) -> dict:
@@ -312,12 +428,18 @@ class McpRegistry:
             "status": self.status(server),
             "error": str(last.get("error") or ""),
             "checkedAt": str(last.get("checkedAt") or ""),
-            "keys": [{"name": where, "var": var, "set": bool(self._env.get(var))} for where, var in refs],
+            "keys": [self._key(where, var) for where, var in refs],
+            "login": server.transport != "stdio",
+            "auth": self.auth_view(server),
             "tools": [
                 {"name": t.name, "description": t.description, "kind": t.kind, "allowed": policy.allowed(t)}
                 for t in tools
             ],
         }
+
+    def _key(self, where: str, var: str) -> dict:
+        stored = self._secrets is not None and var in self._secrets.names()
+        return {"name": where, "var": var, "set": self.has_var(var), "stored": stored}
 
     def snapshot(self) -> dict:
         servers = [self.view(s) for s in self.servers()]
@@ -341,6 +463,20 @@ class McpRegistry:
             policy = policies.get(server.name) or McpPolicy()
             rows.append((server, policy, self.tools(server.name), self.status(server)))
         return agent_permissions(rows)
+
+
+class ClaudeCode:
+    """What Orch Studio asks Claude Code about a server (see mcp_login); a fake replaces it in tests."""
+
+    def status(self, name: str, cwd: Path, env: dict) -> str:
+        from .mcp_login import claude_status
+
+        return claude_status(name, cwd, env)
+
+    def tools(self, name: str, cwd: Path, env: dict) -> list[dict] | None:
+        from .mcp_login import claude_tools
+
+        return claude_tools(name, cwd, env)
 
 
 class McpProbe:
@@ -492,9 +628,7 @@ class McpProbe:
                     kind = response.headers.get("Content-Type", "")
             except urllib.error.HTTPError as error:
                 if error.code in (401, 403):
-                    raise _NeedsLogin(
-                        f"HTTP {error.code}: sign in with /mcp in Claude Code, or set its token"
-                    ) from None
+                    raise _NeedsLogin(f"HTTP {error.code}: the server asks you to sign in") from None
                 raise RuntimeError(f"HTTP {error.code} from {url}") from None
             if "id" not in message:
                 return {}

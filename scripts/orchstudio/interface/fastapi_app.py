@@ -33,7 +33,14 @@ from .schemas_api import (
     McpAddBody,
     McpCatalogOut,
     McpEnableBody,
+    McpIconsOut,
     McpListOut,
+    McpLoginBody,
+    McpPasteBody,
+    McpPluginBody,
+    McpPluginsOut,
+    McpRemoveBody,
+    McpSecretBody,
     McpToolBody,
     NotificationsReadBody,
     NotificationsResponse,
@@ -266,6 +273,11 @@ def create_app(studio: Studio) -> FastAPI:
         status, data = await off_loop(lambda: dispatch_get(studio, "/api/mcp/catalog", {}))
         return JSONResponse(content=data, status_code=status)
 
+    @app.get("/api/mcp/catalog/icons", response_model=McpIconsOut, tags=["mcp"], summary="Logos of catalog services")
+    async def api_mcp_catalog_icons(request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, "/api/mcp/catalog/icons", {}))
+        return JSONResponse(content=data, status_code=status)
+
     @app.post(
         "/api/mcp",
         response_model=McpListOut,
@@ -295,9 +307,11 @@ def create_app(studio: Studio) -> FastAPI:
         tags=["mcp"],
         summary="Remove one of the developer's MCP servers",
     )
-    async def api_machine_mcp_remove(name: str, request: Request):
+    async def api_machine_mcp_remove(name: str, request: Request, body: McpRemoveBody | None = None):
         path = f"/api/mcp/{quote(name, safe='')}/remove"
-        status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, path, (body or McpRemoveBody()).model_dump(), request_lang(studio))
+        )
         return JSONResponse(content=data, status_code=status)
 
     @app.get("/api/projects/{pid}/mcp", response_model=McpListOut, tags=["mcp"], summary="MCP servers of a project")
@@ -350,10 +364,88 @@ def create_app(studio: Studio) -> FastAPI:
     @app.post(
         "/api/projects/{pid}/mcp/{name}/remove", response_model=McpListOut, tags=["mcp"], summary="Remove an MCP server"
     )
-    async def api_mcp_remove(pid: str, name: str, request: Request):
+    async def api_mcp_remove(pid: str, name: str, request: Request, body: McpRemoveBody | None = None):
         path = f"/api/projects/{pid}/mcp/{quote(name, safe='')}/remove"
-        status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, path, (body or McpRemoveBody()).model_dump(), request_lang(studio))
+        )
         return JSONResponse(content=data, status_code=status)
+
+    # ---------------------------------------------------------------- MCP: registry search and sign-in, both scopes
+    def _mcp_extra(prefix: str, scope: str) -> None:
+        def base(request: Request) -> str:
+            return prefix.replace("{pid}", str(request.path_params.get("pid") or ""))
+
+        @app.get(f"{prefix}/registry", response_model=McpCatalogOut, tags=["mcp"],
+                 summary=f"Search the official MCP registry ({scope})", name=f"mcp_registry_{scope}")  # fmt: skip
+        async def registry(request: Request, q: str = "", cursor: str = ""):
+            status, data = await off_loop(
+                lambda: dispatch_get(studio, f"{base(request)}/registry", {"q": q, "cursor": cursor})
+            )
+            return JSONResponse(content=data, status_code=status)
+
+        @app.get(f"{prefix}/{{name}}/login", response_model=McpListOut, tags=["mcp"],
+                 summary=f"State of a sign-in ({scope})", name=f"mcp_login_state_{scope}")  # fmt: skip
+        async def login_state(name: str, request: Request):
+            path = f"{base(request)}/{quote(name, safe='')}/login"
+            status, data = await off_loop(lambda: dispatch_get(studio, path, {}))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.post(f"{prefix}/{{name}}/login", response_model=McpListOut, tags=["mcp"],
+                  summary=f"Sign in through Claude Code ({scope})", name=f"mcp_login_{scope}")  # fmt: skip
+        async def login(name: str, body: McpLoginBody, request: Request):
+            path = f"{base(request)}/{quote(name, safe='')}/login"
+            status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.post(f"{prefix}/{{name}}/login/paste", response_model=McpListOut, tags=["mcp"],
+                  summary=f"Finish a sign-in made on another computer ({scope})", name=f"mcp_login_paste_{scope}")  # fmt: skip
+        async def login_paste(name: str, body: McpPasteBody, request: Request):
+            path = f"{base(request)}/{quote(name, safe='')}/login/paste"
+            status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.post(f"{prefix}/{{name}}/login/cancel", response_model=McpListOut, tags=["mcp"],
+                  summary=f"Cancel a sign-in ({scope})", name=f"mcp_login_cancel_{scope}")  # fmt: skip
+        async def login_cancel(name: str, request: Request):
+            path = f"{base(request)}/{quote(name, safe='')}/login/cancel"
+            status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.get(f"{prefix}/plugins", response_model=McpPluginsOut, tags=["mcp"],
+                 summary=f"Claude Code plugins that bring MCP servers ({scope})", name=f"mcp_plugins_{scope}")  # fmt: skip
+        async def plugins(request: Request, q: str = "", all: str = ""):
+            path = f"{base(request)}/plugins"
+            status, data = await off_loop(lambda: dispatch_get(studio, path, {"q": q, "all": all}))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.post(f"{prefix}/plugins/{{action}}", response_model=McpListOut, tags=["mcp"],
+                  summary=f"Install or remove a plugin, or add a marketplace, through Claude Code ({scope})",
+                  name=f"mcp_plugin_action_{scope}")  # fmt: skip
+        async def plugin_action(action: Literal["install", "uninstall", "marketplace"], body: McpPluginBody,
+                                request: Request):  # fmt: skip
+            path = f"{base(request)}/plugins/{action}"
+            status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.post(f"{prefix}/{{name}}/secret", response_model=McpListOut, tags=["mcp"],
+                  summary=f"Keep a key a server reads in the system keychain, then test it ({scope})",
+                  name=f"mcp_secret_{scope}")  # fmt: skip
+        async def secret(name: str, body: McpSecretBody, request: Request):
+            path = f"{base(request)}/{quote(name, safe='')}/secret"
+            status, data = await off_loop(lambda: dispatch_post(studio, path, body.model_dump(), request_lang(studio)))
+            return JSONResponse(content=data, status_code=status)
+
+        @app.post(f"{prefix}/{{name}}/signout", response_model=McpListOut, tags=["mcp"],
+                  summary=f"Sign out of a server Orch Studio signed in to, revoking its token when the service can "
+                          f"({scope})", name=f"mcp_signout_{scope}")  # fmt: skip
+        async def signout(name: str, request: Request):
+            path = f"{base(request)}/{quote(name, safe='')}/signout"
+            status, data = await off_loop(lambda: dispatch_post(studio, path, {}, request_lang(studio)))
+            return JSONResponse(content=data, status_code=status)
+
+    _mcp_extra("/api/mcp", "machine")
+    _mcp_extra("/api/projects/{pid}/mcp", "project")
 
     @app.get("/api/projects/{pid}/cards/{card}/live", response_model=LiveFeedOut, tags=["cards"])
     async def api_card_live(pid: str, card: str, request: Request):

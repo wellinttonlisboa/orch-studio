@@ -4,7 +4,7 @@ import { TerminalHub } from "./terminals.ts";
 import type { CardSummary } from "../domain/card.ts";
 import type { Project, ProjectSummary } from "../domain/project.ts";
 import type { KnowledgeAction } from "../domain/knowledge.ts";
-import type { McpAction, McpAddInput } from "../domain/mcp.ts";
+import type { McpAction, McpAddInput, McpLogin } from "../domain/mcp.ts";
 import {
   ApiError,
   type CardAction,
@@ -344,16 +344,57 @@ export class Studio {
   }
 
   // ------------------------------------------------------------------------------------------- MCP
-  /** Adds a server and tests it; the returned list is the new state of the screen. Null when it failed. */
-  async mcpAdd(pid: string | null, input: McpAddInput): Promise<string | null> {
+  /** Adds a server and tests it. Returns its name and what comes next (a sign-in, or ready); null when it failed. */
+  async mcpAdd(pid: string | null, input: McpAddInput): Promise<{ name: string; next: "login" | "ready" } | null> {
     const done = await this.attempt("mcp:add", async () => {
       const list = await this.api.mcpAdd(pid, input);
       this.queryClient.setQueryData(queryKeys.mcp(pid), list);
       void this.queryClient.invalidateQueries({ queryKey: queryKeys.mcpCatalog(pid) });
-      this.toast("ok", "ui.mcp.added", undefined, { name: input.name });
-      return input.name;
+      const name = list.added || input.name;
+      const next = list.next === "login" ? "login" : "ready";
+      this.toast("ok", next === "login" ? "ui.mcp.added.login" : "ui.mcp.added", undefined, { name });
+      return { name, next } as const;
     });
     return done ?? null;
+  }
+
+  /** Installs a plugin or adds a marketplace through Claude Code; returns what comes next, null when it failed. */
+  async mcpPlugin(
+    pid: string | null,
+    action: "install" | "uninstall" | "marketplace",
+    body: Record<string, unknown>,
+  ): Promise<{ name: string | null; next: "login" | "ready" } | null> {
+    const done = await this.attempt(`mcp:plugin:${action}`, async () => {
+      const list = await this.api.mcpPluginAction(pid, action, body);
+      this.queryClient.setQueryData(queryKeys.mcp(pid), list);
+      void this.queryClient.invalidateQueries({ queryKey: [...queryKeys.mcpCatalog(pid), "plugins"] });
+      const label =
+        action === "install"
+          ? "ui.mcp.plugin.installed"
+          : action === "uninstall"
+            ? "ui.mcp.plugin.removed"
+            : "ui.mcp.market.added";
+      this.toast("ok", label, undefined, { name: String(body.plugin ?? body.source ?? "") });
+      return { name: list.added ?? null, next: list.next === "login" ? "login" : "ready" } as const;
+    });
+    return done ?? null;
+  }
+
+  /** A sign-in through Claude Code: start it, finish it from another computer, cancel it or read its state. */
+  async mcpLogin(
+    pid: string | null,
+    name: string,
+    step: "" | "paste" | "cancel" | "state",
+    body: Record<string, unknown> = {},
+  ): Promise<McpLogin | null> {
+    try {
+      const list = await this.api.mcpLogin(pid, name, step, body);
+      this.queryClient.setQueryData(queryKeys.mcp(pid), list);
+      return list.login ?? null;
+    } catch (error) {
+      this.toast("error", error instanceof Error ? error.message : String(error));
+      return null;
+    }
   }
 
   async mcpAct(

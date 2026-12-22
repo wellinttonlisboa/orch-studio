@@ -4,6 +4,14 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.18.0
+
+- Adding MCP servers follows what each entry declares: one click when nothing is needed, a short form for values (tokens, URLs), OAuth sign-in when required. The shipped catalog is one TOML per service (26 entries with logos via Simple Icons, publisher icons, or cached favicons), plus registry search on registry.modelcontextprotocol.io through orch serve.
+- Secrets are typed once into the system keychain; configs only reference `${ORCH_MCP_…}`. orch serve exports them to terminals and agents; agents cannot read the keychain.
+- Orch Studio signs in to remote MCP servers itself (RFC 9728/8414, dynamic client registration or the developer's registered app, PKCE, loopback callback on orch serve). Tokens stay in the keychain; Claude Code loads them via `orch mcp token` and `headersHelper`. Registered-app services (e.g. Asana) show the redirect URI and store client credentials securely. Server details show sign-in state, renewal, Sign in again, and Sign out; `orch mcp login` and `orch mcp logout` mirror the UI.
+- Claude Code plugins are a third source: a Plugins tab lists marketplace plugins (MCP-focused by default), warns about hooks, installs through Claude Code, and tests brought-in servers. Marketplaces can be added from the UI.
+- UX and reliability polish from dogfooding: set or rotate keys from server details, optional secrets omitted from config, stable add-dialog layout, registry matches catalog first, clearer sign-in flows, plugin removal confirmation, improved read-tool heuristics, and fail-closed agent tool lists unless the last test status is `ok`.
+
 ## 2.17.1
 
 - Shell nav: restore the vertical violet active indicator on selected rail icons (lost when shell chrome moved off legacy CSS).

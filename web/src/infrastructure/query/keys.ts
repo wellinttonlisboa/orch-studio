@@ -18,6 +18,7 @@ export const queryKeys = {
   knowledge: (pid: string) => ["orch", "knowledge", pid] as const,
   mcp: (pid: string | null) => ["orch", "mcp", pid] as const,
   mcpCatalog: (pid: string | null) => ["orch", "mcp", pid, "catalog"] as const,
+  mcpIcons: ["orch", "mcp", "icons"] as const,
   sprints: (pid: string | null) => ["orch", "sprints", pid] as const,
   sprintReport: (pid: string | null) => ["orch", "sprint-report", pid] as const,
   sprintDetail: (pid: string | null, id: string) => ["orch", "sprint", pid, id] as const,

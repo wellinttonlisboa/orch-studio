@@ -1,0 +1,27 @@
+# One MCP server Orch Studio recommends. The add screen follows what this file declares:
+# nothing to ask, values to ask ([[inputs]]) or a sign-in in the browser ([auth] method = "oauth").
+
+id = "context7"
+name = "Context7"
+description = "Current, version-specific docs and code examples of libraries."
+category = "code"
+publisher = "Upstash"
+website = "https://context7.com"
+icon = "upstash"  # a Simple Icons slug; empty: a generic icon
+official = true
+
+[[inputs]]
+id = "api_key"
+prompt = "Context7 API key"
+type = "secret"  # secret: kept in the system keychain
+required = false
+env = "ORCH_MCP_CONTEXT7_API_KEY"
+
+[server]
+transport = "stdio"
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
+env = { CONTEXT7_API_KEY = "${ORCH_MCP_CONTEXT7_API_KEY}" }
+
+[auth]
+method = "none"

@@ -252,12 +252,68 @@ def _analyze_project(c: Container) -> None:
         )
 
 
+def _mcp_login(registry, a) -> int:
+    """Sign in to a server from the terminal: Orch Studio's own sign-in, or Claude Code's when the service takes no
+    client from Orch. --link prints the link for another computer and asks for the address its browser ended on."""
+    import time as _time
+
+    from .mcp_api import mcp_action, mcp_login_view
+
+    if not a.target:
+        raise FlowError("orch mcp login <name>")
+    mode = "link" if a.link else "browser"
+    mcp_action(registry, [a.target, "login"], {"mode": mode}, key="cli")
+    shown, asked = False, False
+    while True:
+        job = mcp_login_view("cli", a.target)["login"]
+        if job["link"] and not shown:
+            via = "Orch Studio" if job.get("by") == "orch" else "Claude Code"
+            print(f"sign in to {a.target} ({via}): {job['link']}")
+            shown = True
+        if job["state"] == "waiting" and mode == "link" and shown and not asked:
+            address = input("address the browser ended on: ").strip()
+            mcp_action(registry, [a.target, "login", "paste"], {"url": address}, key="cli")
+            asked = True
+            continue
+        if job["state"] == "done":
+            server = registry.server(a.target)
+            print(f"{a.target}: signed in; {registry.status(server)}")
+            return 0
+        if job["state"] in ("failed", "cancelled"):
+            raise FlowError(f"{a.target}: {job['error'] or job['state']}")
+        _time.sleep(1)
+
+
+def mcp_token_main(args: list[str], env: dict | None = None) -> int:
+    """`orch mcp token <url>`: the headersHelper Claude Code runs on each connection. Prints the Authorization header
+    with Orch Studio's token (renewed when it is about to end), or fails when the developer has to sign in again."""
+    import json as _json
+    import os as _os
+
+    from ..infrastructure.mcp_oauth import OAuthClient, OAuthStore
+    from ..infrastructure.workspace import config_home
+
+    env = dict(env if env is not None else _os.environ)
+    url = (args[0] if args else env.get("CLAUDE_CODE_MCP_SERVER_URL", "")).strip()
+    if not url:
+        print("orch mcp token <server url>", file=sys.stderr)
+        return 2
+    token = OAuthClient(OAuthStore(config_home(env), env), env).token(url)
+    if not token:
+        print(f"{url}: sign in again in Orch Studio (orch mcp login <name>)", file=sys.stderr)
+        return 1
+    print(_json.dumps({"Authorization": f"Bearer {token}"}))
+    return 0
+
+
 def cmd_mcp(c: Container, a) -> int:
     """MCP servers the agents of this project use: list, test, add, remove, enable, disable, allow, block."""
     from ..domain.guardrails import DEVELOPERS_ONLY
     from .mcp_api import mcp_action
 
     registry = c.mcp()
+    if a.action == "login":
+        return _mcp_login(registry, a)
     if a.action == "list":
         data = registry.snapshot()
         if a.json:
@@ -277,6 +333,7 @@ def cmd_mcp(c: Container, a) -> int:
     if not a.target and a.action != "add":
         raise FlowError(f"orch mcp {a.action} <name>")
     if a.action == "add":
+        values = _mcp_ask_values(a.catalog) if a.catalog else {}
         body = {
             "name": a.target or "",
             "scope": a.scope,
@@ -287,10 +344,13 @@ def cmd_mcp(c: Container, a) -> int:
             "args": a.arg or [],
             "keys": [dict(zip(("name", "var"), k.split("=", 1), strict=False)) for k in a.key or [] if "=" in k],
             "test": not a.no_test,
+            "values": values,
         }
-        data = mcp_action(registry, [], body)
+        data = mcp_action(registry, [], body, secrets=c.secrets(), envs=(c.env,))
     elif a.action in ("enable", "disable"):
         data = mcp_action(registry, [a.target, "enable"], {"enabled": a.action == "enable"})
+    elif a.action == "logout":
+        data = mcp_action(registry, [a.target, "signout"], {})
     elif a.action in ("allow", "block"):
         if not a.tool:
             raise FlowError(f"orch mcp {a.action} <name> --tool <tool>")
@@ -308,7 +368,29 @@ def cmd_mcp(c: Container, a) -> int:
     allowed = sum(1 for t in server["tools"] if t["allowed"])
     detail = f" ({server['error']})" if server["error"] and server["status"] != "ok" else ""
     print(f"{server['name']}: {server['status']}{detail}; {allowed} of {len(server['tools'])} tools allowed")
+    if server["status"] == "needs_login":
+        print(f"sign in: orch mcp login {server['name']}  (or Sign in in Orch Studio)")
     return 0 if server["status"] in ("ok", "off") else 1
+
+
+def _mcp_ask_values(entry_id: str) -> dict:
+    """The values a catalog server declares, asked in the terminal (a secret is not echoed and goes to the keychain)."""
+    import getpass
+
+    from ..infrastructure.mcp_catalog import catalog_entry
+
+    entry = catalog_entry(entry_id)
+    if entry is None:
+        raise FlowError(f"{entry_id} is not in the catalog")
+    values = {}
+    for item in entry.inputs:
+        if not sys.stdin.isatty():
+            if item.required:
+                raise FlowError(f"{item.prompt}: run orch mcp add in a terminal to type it")
+            continue
+        label = f"{item.prompt}{'' if item.required else ' (Enter to skip)'}: "
+        values[item.id] = getpass.getpass(label) if item.type == "secret" else input(label)
+    return values
 
 
 def cmd_knowledge(c: Container, a) -> int:
@@ -1573,8 +1655,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="with --claude: do not run the init skill to read the code and fill AGENTS.md",
     )
 
-    s = add("mcp", cmd_mcp, "MCP servers the agents use: list, test, add, remove, enable, disable, allow, block")
-    s.add_argument("action", choices=["list", "test", "add", "remove", "enable", "disable", "allow", "block"])
+    s = add("mcp", cmd_mcp, "MCP servers the agents use: list, test, add, remove, enable, disable, allow, block, "
+            "login, logout, token")  # fmt: skip
+    s.add_argument("action", choices=["list", "test", "add", "remove", "enable", "disable", "allow", "block", "login",
+                                      "logout", "token"])  # fmt: skip
     s.add_argument("target", nargs="?", help="server name")
     s.add_argument(
         "--scope",
@@ -1592,6 +1676,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="add: NAME=ORCH_MCP_VAR, a value the server reads from an environment variable (repeat)",
     )
     s.add_argument("--tool", help="allow/block: the tool")
+    s.add_argument("--link", action="store_true", help="login: sign in on another computer (prints a link)")
     s.add_argument("--no-test", action="store_true", help="add: do not test the connection")
     s.add_argument("--json", action="store_true")
     s = add("knowledge", cmd_knowledge, "ADRs, rules and memories of the project: list, propose, accept, generate")
@@ -2038,6 +2123,8 @@ def _refresh_index(c: Container, args) -> None:
 
 def main(argv: list[str] | None = None, container: Container | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:2] == ["mcp", "token"]:  # Claude Code's headersHelper: fast, outside any repository, no questions
+        return mcp_token_main(argv[2:])
     args = build_parser().parse_args(argv)
     try:
         c = container or Container()

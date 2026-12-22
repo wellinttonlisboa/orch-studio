@@ -18,6 +18,7 @@ export interface McpKey {
   name: string; // what the server reads (a variable or header); empty when used in the address or arguments
   var: string; // the environment variable it comes from
   set: boolean;
+  stored?: boolean; // kept in the system keychain
 }
 
 export interface McpServer {
@@ -33,6 +34,17 @@ export interface McpServer {
   checkedAt: string;
   keys: McpKey[];
   tools: McpTool[];
+  login: boolean; // a remote server: it can take a sign-in in the browser
+  auth?: McpAuth | null; // who signed in, when someone did
+}
+
+/** Who signed in to a remote server: Orch Studio itself (tokens in the keychain) or Claude Code. */
+export interface McpAuth {
+  by: "orch" | "claude";
+  issuer: string;
+  expiresAt: number; // unix seconds; 0 when unknown
+  signedInAt: number;
+  renews: boolean;
 }
 
 export interface McpCounts {
@@ -43,35 +55,120 @@ export interface McpCounts {
   off: number;
 }
 
+export type McpLoginState = "idle" | "starting" | "waiting" | "checking" | "done" | "failed" | "cancelled";
+
+export interface McpLogin {
+  name: string;
+  mode: "browser" | "link";
+  state: McpLoginState;
+  link: string;
+  error: string;
+  hint?: string; // what happened to a pasted address while the sign-in still waits
+  by?: "" | "orch" | "claude"; // who runs the sign-in
+  redirect?: string; // where the browser comes back to (Orch Studio's own sign-in)
+}
+
 export interface McpList {
   servers: McpServer[];
   counts: McpCounts;
+  added?: string | null;
+  next?: "login" | "ready" | null;
+  login?: McpLogin | null;
 }
 
 export const NO_MCP: McpList = { servers: [], counts: { all: 0, you: 0, bad: 0, ok: 0, off: 0 } };
 
-export type McpCategory = "code" | "tasks" | "docs" | "data" | "monitoring";
+export type McpCategory = "code" | "tasks" | "docs" | "data" | "design" | "monitoring" | "browser" | "other";
+export const MCP_CATEGORIES: McpCategory[] = ["code", "tasks", "docs", "data", "design", "monitoring", "browser"];
 
+export interface McpInput {
+  id: string;
+  prompt: string;
+  type: "secret" | "string";
+  required: boolean;
+}
+
+/** A server to add: one Orch Studio recommends, or one found in the official MCP registry. */
 export interface McpCatalogItem {
   id: string;
   name: string;
   description: string;
   category: McpCategory;
+  publisher: string;
+  website: string;
+  icon: string; // Simple Icons slug
+  iconData: string; // data: URI from the registry, cached by orch serve
+  official: boolean;
+  source: "catalog" | "registry";
+  version: string;
   transport: McpTransport;
-  auth: "oauth" | "token" | "url";
-  sensitive: boolean;
   address: string;
+  oauth: boolean;
+  oauthClient: boolean; // the service signs in only an app the developer registered (client id and secret)
+  redirect: string; // Orch Studio's return address, to register the app with
+  setupUrl: string;
+  inputs: McpInput[];
   vars: string[];
   added: boolean;
   status: string;
 }
 
-export type McpAction = "test" | "enable" | "tool" | "remove";
+/** A Claude Code plugin that brings MCP servers (and maybe skills, commands, agents, hooks). */
+export interface McpPlugin {
+  id: string; // name@marketplace
+  name: string;
+  marketplace: string;
+  description: string;
+  version: string;
+  author: string;
+  category: string;
+  iconData: string;
+  installed: boolean;
+  scope: string;
+  known: boolean; // contents known before installing
+  mcp: { name: string; address: string; remote: boolean }[];
+  skills: string[];
+  commands: string[];
+  agents: string[];
+  hooks: string[];
+}
+
+export interface McpPlugins {
+  marketplaces: { name: string; source: string; plugins: number }[];
+  items: McpPlugin[];
+}
+
+export interface McpRegistryPage {
+  items: McpCatalogItem[];
+  next: string;
+}
+
+/** What adding needs: nothing (one click), values (a short form) or a sign-in after adding. */
+/** Every value it asks for is optional (a key that only raises a limit, say). */
+export function onlyOptional(item: McpCatalogItem): boolean {
+  return item.inputs.length > 0 && item.inputs.every((i) => !i.required);
+}
+
+export function addNeeds(item: McpCatalogItem): "values" | "login" | "nothing" {
+  if (item.inputs.length) return "values";
+  return item.oauth ? "login" : "nothing";
+}
+
+export function matchesCatalog(item: McpCatalogItem, q: string, category: McpCategory | "all"): boolean {
+  if (category !== "all" && item.category !== category) return false;
+  const text = q.trim().toLowerCase();
+  if (!text) return true;
+  return [item.name, item.description, item.publisher, item.id].some((v) => v.toLowerCase().includes(text));
+}
+
+export type McpAction = "test" | "enable" | "tool" | "remove" | "secret" | "signout";
 
 export interface McpAddInput {
   name: string;
   scope: "project" | "local" | "user";
   catalog?: string;
+  registry?: string;
+  values?: Record<string, string>;
   transport: McpTransport;
   command: string;
   args: string[];

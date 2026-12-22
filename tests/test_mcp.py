@@ -49,6 +49,9 @@ class Clock:
 
 class DomainTest(unittest.TestCase):
     def test_reading_tools_are_told_apart_from_the_ones_that_write(self):
+        self.assertEqual("read", tool_kind("migrate_pages_to_workers_guide"))
+        self.assertEqual("write", tool_kind("delete_docs"))
+        self.assertEqual("read", tool_kind("ask_wiki_question"))
         self.assertEqual("read", tool_kind("list_issues"))
         self.assertEqual("read", tool_kind("getPullRequest"))
         self.assertEqual("write", tool_kind("create_issue"))
@@ -114,7 +117,7 @@ class RegistryTest(unittest.TestCase):
         local = json.loads((self.root / ".claude/settings.local.json").read_text(encoding="utf-8"))
         self.assertEqual(["tracker"], local["enabledMcpjsonServers"])
         view = self.mcp.snapshot()["servers"][0]
-        self.assertEqual(("missing_key", [{"name": "FAKE_TOKEN", "var": "ORCH_MCP_FAKE_TOKEN", "set": False}]),
+        self.assertEqual(("missing_key", [{"name": "FAKE_TOKEN", "var": "ORCH_MCP_FAKE_TOKEN", "set": False, "stored": False}]),
                          (view["status"], view["keys"]))  # fmt: skip
         self.assertEqual("missing_key", self.mcp.test("tracker")["status"])
 
@@ -237,6 +240,11 @@ class RegistryTest(unittest.TestCase):
         self.assertIsNone(forbidden_command("orch mcp list", agent=True))
         self.assertIsNone(forbidden_command("orch mcp test github", agent=True))
         self.assertIsNotNone(forbidden_command("orch mcp add --catalog github", agent=True))
+        self.assertIsNotNone(forbidden_command("security find-generic-password -s orch-studio -w", agent=True))
+        self.assertIsNotNone(forbidden_command("secret-tool lookup service orch-studio", agent=True))
+        self.assertIsNotNone(forbidden_command("claude plugin install evil@market", agent=True))
+        self.assertIsNotNone(forbidden_command("claude mcp add x https://x", agent=True))
+        self.assertIsNone(forbidden_command("claude mcp list", agent=True))
         self.assertIsNotNone(forbidden_command("orch mcp allow github --tool create_issue", agent=True))
 
 
@@ -244,6 +252,186 @@ def free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
+
+
+FAKE_CLAUDE = textwrap.dedent(
+    """
+    import sys
+    args = sys.argv[1:]
+    if args[:2] == ["mcp", "login"]:
+        print("Open this address to sign in: https://auth.example.com/authorize?client=orch", flush=True)
+        if "--no-browser" in args:
+            back = input("Paste the address your browser ended on: ")
+            sys.exit(0 if back.startswith("http://localhost") else 3)
+        sys.exit(0)
+    if args[:2] == ["plugin", "install"]:
+        import json, os
+        from pathlib import Path
+        plugins = Path(os.environ["HOME"]) / ".claude" / "plugins"
+        name, market = args[2].split("@")
+        known = json.loads((plugins / "known_marketplaces.json").read_text())
+        folder = Path(known[market]["installLocation"]) / "plugins" / name
+        path = plugins / "installed_plugins.json"
+        data = json.loads(path.read_text()) if path.exists() else {"version": 2, "plugins": {}}
+        data["plugins"][args[2]] = [{"scope": args[args.index("--scope") + 1], "installPath": str(folder)}]
+        path.write_text(json.dumps(data))
+        sys.exit(0)
+    if args[:3] == ["plugin", "marketplace", "add"]:
+        sys.exit(0 if "/" in args[3] else 2)
+    if args[:2] == ["mcp", "get"]:
+        print(args[2] + ": Status: ✔ Connected")
+        sys.exit(0)
+    sys.exit(1)
+    """
+)
+
+
+class FakeClaude:
+    def __init__(self, status="ok", tools=None):
+        self._status, self._tools = status, tools or []
+
+    def status(self, name, cwd, env):
+        return self._status
+
+    def tools(self, name, cwd, env):
+        return self._tools
+
+
+class CatalogTest(unittest.TestCase):
+    def test_every_catalog_server_loads_and_its_secrets_are_only_references(self):
+        from orchstudio.infrastructure.mcp_catalog import load_catalog
+
+        entries = load_catalog()
+        self.assertGreaterEqual(len(entries), 20)
+        self.assertEqual(len(entries), len({e.id for e in entries}))
+        for e in entries:
+            server = e.server(e.id, "user")
+            refs = {v for _, v in server.env_refs()}
+            for item in e.inputs:
+                if item.type == "secret" and not e.oauth_client:
+                    self.assertIn(item.env, refs, e.id)
+            self.assertEqual([], validate_secret_free({**server.env, **server.headers}), e.id)
+        github = next(e for e in entries if e.id == "github")
+        self.assertEqual(("github", False, ["token"]), (github.icon, github.oauth, [i.id for i in github.inputs]))
+        self.assertTrue(next(e for e in entries if e.id == "atlassian").oauth)
+        asana = next(e for e in entries if e.id == "asana")
+        self.assertEqual((True, True), (asana.oauth, asana.oauth_client))
+        missing = [e.id for e in entries if not e.icon and not e.icon_url]
+        self.assertEqual([], missing)
+
+    def test_services_without_a_simple_icon_get_their_picture_once(self):
+        from orchstudio.infrastructure.mcp_catalog import McpRegistryClient, load_catalog
+
+        asked = []
+
+        class Client(McpRegistryClient):
+            def icon(self, src):
+                asked.append(src)
+                return "data:image/png;base64,AAAA" if "playwright" in src else ""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            icons = Client(Path(tmp)).catalog_icons(load_catalog())
+        self.assertEqual({"playwright": "data:image/png;base64,AAAA"}, icons)
+        self.assertIn("https://monday.com/favicon.ico", asked)
+        self.assertNotIn("github", " ".join(asked))
+
+    def test_a_registry_server_becomes_something_orch_can_add(self):
+        from orchstudio.infrastructure.mcp_catalog import registry_entry
+
+        remote = registry_entry({"server": {
+            "name": "io.example/tracker", "title": "Tracker", "version": "1.2.0",
+            "icons": [{"src": "https://example.com/icon.svg"}],
+            "remotes": [{"type": "streamable-http", "url": "https://mcp.example.com/mcp",
+                         "headers": [{"name": "Authorization", "isSecret": True, "isRequired": True}]}],
+        }})  # fmt: skip
+        self.assertEqual(("http", "https://mcp.example.com/mcp", False), (remote.transport, remote.url, remote.oauth))
+        self.assertEqual({"Authorization": "Bearer ${ORCH_MCP_TRACKER_AUTHORIZATION}"}, dict(remote.headers))
+        self.assertEqual("https://example.com/icon.svg", remote.icon)
+        signin = registry_entry(
+            {
+                "server": {
+                    "name": "io.example/docs",
+                    "remotes": [{"type": "streamable-http", "url": "https://docs.example/mcp"}],
+                }
+            }
+        )
+        self.assertTrue(signin.oauth)
+        package = registry_entry({"server": {"name": "io.example/db", "packages": [{
+            "registryType": "npm", "identifier": "@example/db-mcp", "version": "2.0.0",
+            "transport": {"type": "stdio"},
+            "environmentVariables": [{"name": "DB_URL", "isSecret": True, "isRequired": True},
+                                     {"name": "MODE", "default": "read"}],
+        }]}})  # fmt: skip
+        self.assertEqual(("npx", ("-y", "@example/db-mcp@2.0.0")), (package.command, package.args))
+        self.assertEqual({"DB_URL": "${ORCH_MCP_DB_DB_URL}", "MODE": "read"}, dict(package.env))
+        self.assertIsNone(
+            registry_entry({"server": {"name": "io.example/none", "packages": [{"registryType": "nuget"}]}})
+        )
+
+
+class SecretStoreTest(unittest.TestCase):
+    def test_values_go_to_the_keychain_and_only_names_to_the_disk(self):
+        from orchstudio.infrastructure.secrets import SecretStore
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = SecretStore(Path(tmp), {"ORCH_SECRETS_BACKEND": "memory"})
+            store.set("ORCH_MCP_TEST_TOKEN", "ghp_supersecretvalue123")
+            self.assertEqual(["ORCH_MCP_TEST_TOKEN"], store.names())
+            self.assertEqual("ghp_supersecretvalue123", store.get("ORCH_MCP_TEST_TOKEN"))
+            self.assertNotIn("supersecret", (Path(tmp) / "secrets.json").read_text())
+            with self.assertRaises(FlowError):
+                store.set("lower-case", "x")
+            store.delete("ORCH_MCP_TEST_TOKEN")
+            self.assertEqual(([], ""), (store.names(), store.get("ORCH_MCP_TEST_TOKEN")))
+            none = SecretStore(Path(tmp), {"ORCH_SECRETS_BACKEND": "none"})
+            with self.assertRaises(FlowError):
+                none.set("ORCH_MCP_X", "v")
+
+
+class ClaudeCodeTest(unittest.TestCase):
+    def test_the_state_claude_code_reports_is_read_in_orch_words(self):
+        from orchstudio.infrastructure.mcp_login import parse_status
+
+        self.assertEqual("ok", parse_status("github: https://x - ✔ Connected"))
+        self.assertEqual("needs_login", parse_status("atlassian: https://x - ! Needs authentication"))
+        self.assertEqual("error", parse_status("pg: npx - ✘ Failed to connect"))
+        self.assertEqual("", parse_status("nothing useful"))
+
+    def test_a_signed_in_server_is_ok_with_the_tools_claude_code_loaded(self):
+        import http.server
+        import threading
+
+        class Unauthorized(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.send_response(401)
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        httpd = http.server.HTTPServer(("127.0.0.1", 0), Unauthorized)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root, home = Path(tmp) / "repo", Path(tmp) / "home"
+                root.mkdir()
+                home.mkdir()
+                url = f"http://127.0.0.1:{httpd.server_address[1]}/mcp"
+                env = {"HOME": str(home), "PATH": os.environ.get("PATH", "")}
+                server = McpServer("docs", "project", "http", url=url)
+                waiting = McpRegistry(root, env, Clock(), claude=FakeClaude("needs_login"))
+                waiting.add(server)
+                self.assertEqual("needs_login", waiting.test("docs")["status"])
+                empty = McpRegistry(root, env, Clock(), claude=FakeClaude("ok", []))
+                self.assertEqual("needs_login", empty.test("docs")["status"])  # Connected with no tools proves nothing
+                tools = [{"name": "search_docs", "description": "", "kind": "read"}]
+                signed = McpRegistry(root, env, Clock(), claude=FakeClaude("ok", tools))
+                self.assertEqual(
+                    ("ok", "claude", tools), tuple(signed.test("docs")[k] for k in ("status", "via", "tools"))
+                )
+                self.assertTrue(signed.view(signed.server("docs"))["login"])
+        finally:
+            httpd.shutdown()
 
 
 class McpApiTest(unittest.TestCase):
@@ -261,7 +449,11 @@ class McpApiTest(unittest.TestCase):
         self.repo.git("add", "-A")
         self.repo.git("commit", "-qm", "init")
         open_sprint(self.repo.path, home=self.tmp / "home")
-        self.env = {**self.repo.env, "ORCH_HOME": str(self.tmp / "home"), "HOME": str(self.tmp / "userhome")}
+        self.claude = self.tmp / "fake_claude.py"
+        self.claude.write_text(f"#!{sys.executable}\n" + FAKE_CLAUDE, encoding="utf-8")
+        self.claude.chmod(0o755)
+        self.env = {**self.repo.env, "ORCH_HOME": str(self.tmp / "home"), "HOME": str(self.tmp / "userhome"),
+                    "ORCH_SECRETS_BACKEND": "memory", "ORCH_CLAUDE_BIN": str(self.claude)}  # fmt: skip
         port = free_port()
         self.studio = Studio(port, self.env)
         self.client = TestClient(create_app(self.studio))
@@ -274,6 +466,162 @@ class McpApiTest(unittest.TestCase):
 
     def tearDown(self):
         os.chdir(self.cwd)
+        os.environ.pop("ORCH_MCP_BRAVE_API_KEY", None)
+
+    def wait_login(self, path, states):
+        import time
+
+        for _ in range(100):
+            login = self.client.get(path, headers=self.headers).json()["login"]
+            if login["state"] in states:
+                return login
+            time.sleep(0.1)
+        self.fail(f"sign-in stuck in {login}")
+
+    def test_a_catalog_server_keeps_its_key_in_the_keychain_and_the_config_only_names_it(self):
+        catalog = self.client.get("/api/mcp/catalog", headers=self.headers).json()["items"]
+        brave = next(i for i in catalog if i["id"] == "brave-search")
+        self.assertEqual(([{"id": "api_key", "prompt": "Brave Search API key", "type": "secret", "required": True}],
+                          "brave", False), (brave["inputs"], brave["icon"], brave["oauth"]))  # fmt: skip
+        missing = self.client.post("/api/mcp", headers=self.headers, json={"catalog": "brave-search", "test": False})
+        self.assertEqual(400, missing.status_code, missing.text)
+        added = self.client.post(
+            "/api/mcp", headers=self.headers,
+            json={"catalog": "brave-search", "values": {"api_key": "BSA-secret-value-1234567890"}, "test": False},
+        )  # fmt: skip
+        self.assertEqual(200, added.status_code, added.text)
+        self.assertEqual(("brave-search", "ready"), (added.json()["added"], added.json()["next"]))
+        server = added.json()["servers"][0]
+        self.assertEqual(
+            [{"name": "BRAVE_API_KEY", "var": "ORCH_MCP_BRAVE_API_KEY", "set": True, "stored": True}], server["keys"]
+        )
+        written = (self.tmp / "userhome" / ".claude.json").read_text()
+        self.assertIn("${ORCH_MCP_BRAVE_API_KEY}", written)
+        self.assertNotIn("secret-value", written)
+        self.assertEqual("BSA-secret-value-1234567890", self.studio.secrets.get("ORCH_MCP_BRAVE_API_KEY"))
+        self.assertEqual("BSA-secret-value-1234567890", self.studio.env["ORCH_MCP_BRAVE_API_KEY"])
+
+    def test_an_optional_key_left_empty_is_left_out_and_a_missing_key_is_set_from_the_screen(self):
+        added = self.client.post("/api/mcp", headers=self.headers, json={"catalog": "context7", "test": False})
+        self.assertEqual(200, added.status_code, added.text)
+        server = next(s for s in added.json()["servers"] if s["name"] == "context7")
+        self.assertEqual([], server["keys"])
+        self.assertNotIn("CONTEXT7", (self.tmp / "userhome" / ".claude.json").read_text())
+
+        self.client.post("/api/mcp", headers=self.headers,
+                         json={"name": "keyed", "command": sys.executable, "args": [str(self.script)],
+                               "keys": [{"name": "FAKE_TOKEN", "var": "ORCH_MCP_KEYED_TOKEN"}], "test": False})  # fmt: skip
+        wrong = self.client.post("/api/mcp/keyed/secret", headers=self.headers, json={"var": "OTHER", "value": "x"})
+        self.assertEqual(400, wrong.status_code)
+        done = self.client.post("/api/mcp/keyed/secret", headers=self.headers,
+                                json={"var": "ORCH_MCP_KEYED_TOKEN", "value": "tok-123"})  # fmt: skip
+        self.assertEqual(200, done.status_code, done.text)
+        keyed = next(s for s in done.json()["servers"] if s["name"] == "keyed")
+        self.assertEqual(("ok", True, True), (keyed["status"], keyed["keys"][0]["set"], keyed["keys"][0]["stored"]))
+        self.client.post("/api/mcp/keyed/remove", headers=self.headers, json={"forget_secrets": True})
+        self.assertNotIn("ORCH_MCP_KEYED_TOKEN", self.studio.secrets.names())
+        os.environ.pop("ORCH_MCP_KEYED_TOKEN", None)
+
+    def test_the_developers_own_server_tested_once_shows_tested_in_every_project(self):
+        self.client.post("/api/mcp", headers=self.headers,
+                         json={"name": "tracker", "command": sys.executable, "args": [str(self.script)]})  # fmt: skip
+        pid = self.client.post("/api/projects", headers=self.headers, json={"path": str(self.repo.path)}).json()["id"]
+        seen = self.client.get(f"/api/projects/{pid}/mcp", headers=self.headers).json()["servers"]
+        self.assertEqual([("tracker", "ok")], [(s["name"], s["status"]) for s in seen])
+
+    def test_a_service_with_a_registered_app_signs_in_as_that_app_through_orch(self):
+        data = self.client.get("/api/mcp/catalog", headers=self.headers).json()
+        asana = next(i for i in data["items"] if i["id"] == "asana")
+        self.assertEqual((True, "https://app.asana.com/0/my-apps"), (asana["oauthClient"], asana["setupUrl"]))
+        self.assertTrue(
+            asana["redirect"].startswith("http://127.0.0.1:") and asana["redirect"].endswith("/oauth/callback")
+        )
+        added = self.client.post(
+            "/api/mcp", headers=self.headers,
+            json={"catalog": "asana", "values": {"client_id": "1209", "client_secret": "shh-very-secret"}, "test": False},
+        )  # fmt: skip
+        self.assertEqual(200, added.status_code, added.text)
+        self.assertEqual(("asana", "login"), (added.json()["added"], added.json()["next"]))
+        written = (self.tmp / "userhome" / ".claude.json").read_text()
+        self.assertIn("https://mcp.asana.com/v2/mcp", written)
+        self.assertNotIn("shh-very-secret", written)
+        kept = (Path(self.studio.home) / "mcp-oauth.json").read_text()
+        self.assertIn('"client_id": "1209"', kept)
+        self.assertNotIn("shh-very-secret", kept)
+        self.assertEqual([], self.studio.secrets.names())  # the app's secret is not an environment value
+
+    def make_marketplace(self):
+        plugins = self.tmp / "userhome" / ".claude" / "plugins"
+        market = plugins / "marketplaces" / "team"
+        tracker = market / "plugins" / "tracker"
+        (tracker / "skills" / "triage").mkdir(parents=True)
+        (tracker / "skills" / "triage" / "SKILL.md").write_text("---\nname: triage\n---\n")
+        (tracker / "hooks").mkdir()
+        (tracker / "hooks" / "hooks.json").write_text(json.dumps({"hooks": {"PreToolUse": []}}))
+        (tracker / "assets").mkdir()
+        (tracker / "assets" / "logo.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        (tracker / ".mcp.json").write_text(json.dumps({"mcpServers": {"tracker": {"command": sys.executable,
+                                                                                    "args": [str(self.script)]}}}))  # fmt: skip
+        (market / "plugins" / "notes").mkdir(parents=True)
+        (market / ".claude-plugin").mkdir(parents=True)
+        (market / ".claude-plugin" / "marketplace.json").write_text(json.dumps({"name": "team", "plugins": [
+            {"name": "tracker", "source": "./plugins/tracker", "description": "Issues", "version": "1.0.0"},
+            {"name": "notes", "source": "./plugins/notes", "description": "No MCP here"},
+            {"name": "remote", "source": {"source": "github", "repo": "acme/remote"}, "description": "Elsewhere"},
+        ]}))  # fmt: skip
+        (plugins / "known_marketplaces.json").write_text(json.dumps({"team": {
+            "source": {"source": "github", "repo": "acme/team"}, "installLocation": str(market)}}))  # fmt: skip
+
+    def test_plugins_of_the_marketplaces_bring_their_servers_through_claude_code(self):
+        self.make_marketplace()
+        view = self.client.get("/api/mcp/plugins", headers=self.headers).json()
+        self.assertEqual([{"name": "team", "source": "acme/team", "plugins": 3}], view["marketplaces"])
+        self.assertEqual(["tracker@team", "remote@team"], [i["id"] for i in view["items"]])
+        tracker = view["items"][0]
+        self.assertEqual(
+            (["triage"], ["PreToolUse"], False), (tracker["skills"], tracker["hooks"], tracker["installed"])
+        )
+        self.assertTrue(tracker["iconData"].startswith("data:image/svg+xml;base64,"))
+        self.assertFalse(view["items"][1]["known"])
+        everything = self.client.get("/api/mcp/plugins?all=1", headers=self.headers).json()
+        self.assertIn("notes@team", [i["id"] for i in everything["items"]])
+
+        project = self.client.post("/api/mcp/plugins/install", headers=self.headers,
+                                   json={"plugin": "tracker@team", "scope": "project"})  # fmt: skip
+        self.assertEqual(400, project.status_code)
+        done = self.client.post("/api/mcp/plugins/install", headers=self.headers, json={"plugin": "tracker@team"})
+        self.assertEqual(200, done.status_code, done.text)
+        self.assertEqual(("plugin:tracker:tracker", "ready"), (done.json()["added"], done.json()["next"]))
+        server = next(s for s in done.json()["servers"] if s["name"] == "plugin:tracker:tracker")
+        self.assertEqual(("plugin", "ok"), (server["scope"], server["status"]))
+        self.assertTrue(self.client.get("/api/mcp/plugins", headers=self.headers).json()["items"][0]["installed"])
+        bad = self.client.post("/api/mcp/plugins/marketplace", headers=self.headers, json={"source": "not a repo"})
+        self.assertEqual(400, bad.status_code)
+        added = self.client.post("/api/mcp/plugins/marketplace", headers=self.headers, json={"source": "acme/more"})
+        self.assertEqual(200, added.status_code, added.text)
+
+    def test_a_sign_in_on_another_computer_goes_through_claude_code(self):
+        self.client.post("/api/mcp", headers=self.headers,
+                         json={"name": "tracker", "command": sys.executable, "args": [str(self.script)], "test": False})  # fmt: skip
+        started = self.client.post("/api/mcp/tracker/login", headers=self.headers, json={"mode": "link"})
+        self.assertEqual(200, started.status_code, started.text)
+        waiting = self.wait_login("/api/mcp/tracker/login", ("waiting",))
+        for _ in range(50):
+            if waiting["link"]:
+                break
+            import time
+
+            time.sleep(0.1)
+            waiting = self.client.get("/api/mcp/tracker/login", headers=self.headers).json()["login"]
+        self.assertEqual("https://auth.example.com/authorize?client=orch", waiting["link"], waiting)
+        bad = self.client.post("/api/mcp/tracker/login/paste", headers=self.headers, json={"url": "not an address"})
+        self.assertEqual(400, bad.status_code)
+        self.client.post("/api/mcp/tracker/login/paste", headers=self.headers,
+                         json={"url": "http://localhost:4123/callback?code=abc"})  # fmt: skip
+        done = self.wait_login("/api/mcp/tracker/login", ("done", "failed"))
+        self.assertEqual("done", done["state"], done)
+        servers = self.client.get("/api/mcp", headers=self.headers).json()["servers"]
+        self.assertEqual("ok", servers[0]["status"])
 
     def test_the_rail_screen_adds_the_developers_own_server_for_every_project(self):
         empty = self.client.get("/api/mcp", headers=self.headers)

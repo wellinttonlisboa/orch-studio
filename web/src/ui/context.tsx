@@ -1,5 +1,5 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import type { Studio, StudioState } from "../application/studio.ts";
 import type { CardDetail, CardSummary } from "../domain/card.ts";
 import type { Health } from "../domain/health.ts";
@@ -137,9 +137,30 @@ export function useMcp(pid: string | null): McpList {
   return useQuery(mcpQueryOptions(studio.api, pid)).data ?? NO_MCP;
 }
 
+/** Logos the catalog lacks, fetched once by orch serve; empty until they arrive (or offline). */
+const NO_ICONS: Record<string, string> = {};
+
+export function useMcpIcons(enabled: boolean): Record<string, string> {
+  const studio = useStudio();
+  return (
+    useQuery({
+      queryKey: queryKeys.mcpIcons,
+      queryFn: () => studio.api.mcpCatalogIcons(),
+      enabled,
+      staleTime: Number.POSITIVE_INFINITY,
+      retry: false,
+    }).data ?? NO_ICONS
+  );
+}
+
 export function useMcpCatalog(pid: string | null, enabled: boolean): McpCatalogItem[] | undefined {
   const studio = useStudio();
-  return useQuery({ ...mcpCatalogQueryOptions(studio.api, pid), enabled }).data;
+  const items = useQuery({ ...mcpCatalogQueryOptions(studio.api, pid), enabled }).data;
+  const icons = useMcpIcons(enabled && !!items?.some((i) => !i.icon));
+  return useMemo(
+    () => items?.map((i) => (!i.iconData && icons[i.id] ? { ...i, iconData: icons[i.id] ?? "" } : i)),
+    [items, icons],
+  );
 }
 
 export function useLocked(): number {
