@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from orchstudio.application.errors import CodedError
 from orchstudio.infrastructure.local_db import LocalDatabase
 from orchstudio.infrastructure.migrations import (
     LEGACY_OWNER_FALLBACK,
@@ -16,7 +17,7 @@ from orchstudio.infrastructure.migrations import (
     list_migration_files,
     run_migrations,
 )
-from orchstudio.infrastructure.workspace import MISSING_GIT_IDENTITY_MESSAGE, ProjectRegistry
+from orchstudio.infrastructure.workspace import ProjectRegistry
 
 
 class MigrationRunnerTest(unittest.TestCase):
@@ -223,11 +224,10 @@ class ProjectRegistryDbTest(unittest.TestCase):
             mock.patch("orchstudio.infrastructure.migrations._global_git_identity", return_value=("", "")),
             mock.patch("orchstudio.infrastructure.migrations._identity_from_home", return_value=("", "")),
             mock.patch("orchstudio.infrastructure.migrations._profile_fallback", return_value=("", "")),
-            self.assertRaises(ValueError) as ctx,
+            self.assertRaises(CodedError) as ctx,
         ):
             reg.open(str(folder), "", "")
-        self.assertIn("Git", str(ctx.exception))
-        self.assertEqual(MISSING_GIT_IDENTITY_MESSAGE, str(ctx.exception))
+        self.assertEqual("project.git_identity_missing", ctx.exception.code)
 
     def test_claim_assigns_owner_to_legacy_json_import(self):
         folder = self.tmp / "legacy"

@@ -42,13 +42,13 @@ describe("projectSetupStep", () => {
     expect(projectSetupStep(baseStatus(), contextHealth)).toBe(1);
   });
 
-  it("advances to check health after analysis completed even if blocks still needed", () => {
+  it("stays on analyze while context is still needed even if a run log exists", () => {
     const status = { ...baseStatus(), analyzed: true, needed: true };
-    expect(projectSetupStep(status, contextHealth)).toBe(2);
+    expect(projectSetupStep(status, contextHealth)).toBe(1);
   });
 
-  it("advances to check health when health was not loaded yet", () => {
-    const status = { ...baseStatus(), analyzed: true, needed: true };
-    expect(projectSetupStep(status, undefined)).toBe(2);
+  it("advances to doctor after context is filled", () => {
+    const status = { ...baseStatus(), analyzed: true, needed: false };
+    expect(projectSetupStep(status, contextHealth)).toBe(2);
   });
 });

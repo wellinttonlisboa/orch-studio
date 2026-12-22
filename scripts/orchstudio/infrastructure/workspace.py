@@ -12,15 +12,11 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from ..application.errors import CodedError
 from ..domain.identity import developer_id
 from .project_files import STUDIO_SOURCE_MESSAGE, is_studio_source
 
 MAX_FILE_BYTES = 1_000_000
-
-MISSING_GIT_IDENTITY_MESSAGE = (
-    "Não foi possível abrir o projeto: configure o e-mail do Git nesta máquina "
-    '(git config --global user.email "voce@empresa.com") e tente de novo.'
-)
 MAX_TREE = 8000
 
 
@@ -153,13 +149,13 @@ class ProjectRegistry:
                 owner = developer_id(email)
                 owner_name = owner_name or git_name
             if not owner:
-                raise ValueError(MISSING_GIT_IDENTITY_MESSAGE)
+                raise CodedError("project.git_identity_missing")
         project = Project(project_id(root), root.name, str(root), time.time(), owner, owner_name)
         try:
             self._db.restore_or_insert_open_project(asdict(project), preserve_owner=True)
         except sqlite3.Error as exc:
             if "owner" in str(exc).lower():
-                raise ValueError(MISSING_GIT_IDENTITY_MESSAGE) from exc
+                raise CodedError("project.git_identity_missing") from exc
             raise
         return project
 

@@ -291,7 +291,9 @@ def repository_checks(container) -> list[Check]:
     current = sprints.current()
     broken = sprints.invalid()
     if broken:
-        checks.append(Check("sprint", "sprint", False, "; ".join(broken), "corrija os sprints (orch sprint …)"))
+        checks.append(
+            Check("sprint", "sprint", False, "; ".join(broken), "fix sprints (orch sprint add / orch sprint edit …)")
+        )
     elif current:
         checks.append(Check("sprint", "sprint", True, f"{current.id} ({current.start} → {current.end})", how=""))
     else:

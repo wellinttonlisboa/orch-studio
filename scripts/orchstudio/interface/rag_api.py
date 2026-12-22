@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ..application.errors import FlowError
+from ..application.errors import CodedError, FlowError
 from ..domain.rag import RagScaffoldOptions
 from ..infrastructure.mcp_server import build_snippets
 from ..infrastructure.rag import RagService
@@ -246,9 +246,13 @@ def rag_global_scaffold_view(body: dict, studio) -> dict:
         me = studio._me()
         dest = str(payload.get("deliverablePath") or payload.get("targetPath") or "")
         if dest:
-            payload["project"] = studio.project_view(
-                studio.projects.open(dest, me.get("email", ""), me.get("name", ""))
-            )
+            try:
+                opened = studio.projects.open(dest, me.get("email", ""), me.get("name", ""))
+            except CodedError:
+                raise
+            except ValueError as error:
+                raise FlowError(str(error)) from error
+            payload["project"] = studio.project_view(opened)
     return payload
 
 

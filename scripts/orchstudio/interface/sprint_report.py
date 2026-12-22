@@ -7,6 +7,7 @@ Everything is read from the cards (their events and the board summary): nothing 
 from __future__ import annotations
 
 import datetime as dt
+from pathlib import Path
 
 from ..application.use_cases.developers import today
 from ..domain.sprints import card_sprint
@@ -194,6 +195,8 @@ def report(c, sprint_id: str | None = None, *, studio=None) -> dict:
 
     if studio is not None:
         for project in studio.projects.all():
+            if not (Path(project.path) / ".orch").is_dir():
+                continue
             load_project(studio.container(project.id), project.id, project.name or project.id)
     else:
         load_project(c, "", "")

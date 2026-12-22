@@ -84,9 +84,9 @@ export function useEnsureProfile(pid: string | null): void {
   useQuery(profileQueryOptions(studio.api, pid));
 }
 
-export function useProjectHealth(pid: string | undefined): Health | undefined {
+export function useProjectHealth(pid: string | undefined, enabled = true): Health | undefined {
   const studio = useStudio();
-  const q = useQuery({ ...healthQueryOptions(studio.api, pid ?? ""), enabled: !!pid });
+  const q = useQuery(healthQueryOptions(studio.api, pid ?? "", enabled && !!pid));
   return q.data;
 }
 

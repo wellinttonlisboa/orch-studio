@@ -2112,7 +2112,7 @@ html[data-theme="light"] .color-scheme-dark {
 }
 
 .doctor-checks-grid {
-  grid-template-columns: 30px 170px minmax(0, 1fr) 150px 170px;
+  grid-template-columns: 30px 170px minmax(0, 1fr) minmax(150px, 180px) 170px;
   align-items: center;
 }
 

@@ -72,6 +72,19 @@ def summary(c, stack: bool = True) -> dict:
     except Exception:
         doctor_pending = 0
 
+    context_needed = False
+    root = c.config.root
+    if (root / ".orch").is_dir():
+        try:
+            from ..infrastructure.project_scanner import FileProjectScanner
+
+            empty = [b for b in c.agents.empty_blocks()]
+            analyzed_blocks = ("project", "architecture", "conventions")
+            has_code = not FileProjectScanner(root).scan().empty
+            context_needed = bool(has_code and any(b in analyzed_blocks for b in empty))
+        except Exception:
+            context_needed = False
+
     waiting = [x for x in cards if x["situation"] == "you"]
     agents = [x for x in cards if x["situation"] == "agent"]
     blocked_n = sum(1 for s in board if s.get("situation") == "blocked")
@@ -101,5 +114,6 @@ def summary(c, stack: bool = True) -> dict:
         "lastActivityAt": last_activity,
         "live": live,
         "doctorPending": doctor_pending,
+        "contextNeeded": context_needed,
     }
     return out

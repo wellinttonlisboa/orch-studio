@@ -126,7 +126,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
       detail: status?.running
         ? t("ui.the.init.skill.is.reading.the")
         : t("ui.fills.agents.md.architecture.conventions.so"),
-      cta: status?.running ? t("ui.see.what.it.is.reading") : t("ui.analyze.the.project"),
+      cta: t("ui.analyze.the.project"),
       done: t("ui.agents.md.and.context.ready"),
       next: t("ui.read.the.code"),
     },
@@ -179,8 +179,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
   const onStepPrimary = (i: number) => {
     if (i === 0) return void act(() => studio.api.prepareProject(pid));
     if (i === 1) {
-      if (status?.running) setShowLog(true);
-      else void act(() => studio.api.analyzeProject(pid));
+      if (!status?.running) void act(() => studio.api.analyzeProject(pid));
       return;
     }
     if (i === 2) navigate(href.doctor(pid));
@@ -207,7 +206,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
         {steps.map((st, i) => {
           const state: StepState = semclaude && i === 0 ? "bad" : i < now ? "done" : i === now ? "now" : "next";
           const primaryDisabled =
-            busy || (i === 0 && false) || (i === 1 && !status?.running && (!status?.agent || !status?.claude));
+            busy || (i === 0 && false) || (i === 1 && (status?.running || !status?.agent || !status?.claude));
           return (
             <li
               key={st.title}
