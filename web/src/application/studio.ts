@@ -383,6 +383,14 @@ export class Studio {
     }));
   }
 
+  ragExpose(pid: string) {
+    return this.attempt("rag:expose", () => this.api.ragExpose(pid));
+  }
+
+  ragExposeUpdate(pid: string, body: Record<string, unknown>) {
+    return this.attempt("rag:expose", () => this.api.ragExposeUpdate(pid, body));
+  }
+
   async ragResolveGap(pid: string, id: string): Promise<boolean> {
     return !!(await this.attempt("rag:gap", async () => {
       await this.api.ragGapAction(pid, { id, status: "resolved" });

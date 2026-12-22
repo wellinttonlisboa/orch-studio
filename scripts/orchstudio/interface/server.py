@@ -49,6 +49,8 @@ from .mcp_api import (
 from .rag_api import (
     rag_add_source_view,
     rag_doctor_route_view,
+    rag_expose_get_view,
+    rag_expose_post_view,
     rag_gap_action_view,
     rag_gaps_view,
     rag_index_view,
@@ -678,7 +680,7 @@ class Studio:
                     "log": log.read_text(encoding="utf-8", errors="replace")[-4000:] if log.exists() else "",
                 }
             if rest == ["rag"]:
-                return rag_status_view(root)
+                return rag_status_view(root, self.container(pid).mcp())
             if rest == ["rag", "search"]:
                 return rag_search_view(root, _q(query, "q"), int(query.get("limit") or 10))
             if rest == ["rag", "sources"]:
@@ -686,7 +688,9 @@ class Studio:
             if rest == ["rag", "gaps"]:
                 return rag_gaps_view(root)
             if rest == ["rag", "doctor"]:
-                return rag_doctor_route_view(root)
+                return rag_doctor_route_view(root, self.container(pid).mcp())
+            if rest == ["rag", "expose"]:
+                return rag_expose_get_view(root, self.container(pid).mcp(), self.env)
             if rest == ["mcp"]:
                 return self.container(pid).mcp().snapshot()
             if rest == ["mcp", "catalog"]:
@@ -925,11 +929,19 @@ class Studio:
             return self.init_status(pid, root)
         c = self.container(pid)
         if rest == ["rag", "index"]:
-            return rag_index_view(root)
+            return rag_index_view(root, self.container(pid).mcp())
         if rest == ["rag", "sync"]:
-            return rag_sync_view(root)
+            return rag_sync_view(root, self.container(pid).mcp())
         if rest == ["rag", "sources"]:
-            return rag_add_source_view(root, body)
+            return rag_add_source_view(root, body, self.container(pid).mcp())
+        if rest == ["rag", "expose"]:
+            return rag_expose_post_view(
+                root,
+                body,
+                self.secrets,
+                self.container(pid).mcp(),
+                self.env,
+            )
         if rest == ["rag", "gaps"]:
             return rag_gap_action_view(root, body)
         if len(rest) == 2 and rest[0] == "knowledge":

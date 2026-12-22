@@ -229,6 +229,8 @@ export interface StudioApi {
   ragGaps(pid: string): Promise<import("../domain/rag.ts").RagGap[]>;
   ragGapAction(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagGap[]>;
   ragAddSource(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagStatus>;
+  ragExpose(pid: string): Promise<import("../domain/rag.ts").RagExposeView>;
+  ragExposeUpdate(pid: string, body: Record<string, unknown>): Promise<import("../domain/rag.ts").RagExposeView>;
   /** pid null: the developer's own servers, outside any project. */
   mcp(pid: string | null): Promise<McpList>;
   mcpCatalog(pid: string | null): Promise<McpCatalogItem[]>;

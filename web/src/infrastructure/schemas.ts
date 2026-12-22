@@ -1267,6 +1267,29 @@ export const ragGaps = z.object({
     .catch([]),
 });
 
+const ragExposeConfig = z.object({
+  enabled: z.boolean().catch(false),
+  transport: z.enum(["stdio", "http"]).catch("stdio"),
+  host: z.string().catch("127.0.0.1"),
+  port: z.number().catch(8765),
+  tokenEnv: z.string().catch(""),
+});
+
+export const ragExpose = z.object({
+  expose: ragExposeConfig,
+  tokenEnv: z.string().catch(""),
+  tokenStored: z.boolean().catch(false),
+  tokenSet: z.boolean().catch(false),
+  snippets: z.object({
+    claudeDesktopStdio: z.record(z.string(), z.unknown()).catch({}),
+    claudeDesktopHttp: z.record(z.string(), z.unknown()).catch({}),
+    claudeCodeStdio: z.record(z.string(), z.unknown()).catch({}),
+    claudeCodeHttp: z.record(z.string(), z.unknown()).catch({}),
+  }),
+  doctorCheck: ragCheck.nullable().catch(null),
+  rotatedToken: z.string().catch(""),
+});
+
 export const anything = z.unknown();
 
 export const sessionInfo = z

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..application.errors import FlowError
+from ..infrastructure.mcp_server import build_snippets
 from ..infrastructure.rag import RagService
 from ..infrastructure.rag_doctor import rag_doctor_view
 
@@ -13,11 +14,11 @@ def _svc(root: Path) -> RagService:
     return RagService(root)
 
 
-def rag_status_view(root: Path) -> dict:
+def rag_status_view(root: Path, mcp_registry=None) -> dict:
     svc = _svc(root)
     svc.ensure_config()
     status = svc.index.status()
-    status["doctor"] = rag_doctor_view(root)
+    status["doctor"] = rag_doctor_view(root, mcp_registry)
     status["indexedPaths"] = svc.index.indexed_paths()[:200]
     return status
 
@@ -31,15 +32,15 @@ def rag_search_view(root: Path, query: str, limit: int = 10) -> dict:
     return {"query": q, "hits": [h.to_dict() for h in hits]}
 
 
-def rag_index_view(root: Path) -> dict:
+def rag_index_view(root: Path, mcp_registry=None) -> dict:
     svc = _svc(root)
-    runs = svc.index_all()
+    runs = svc.index_all(mcp_registry)
     return {"runs": [r.to_dict() for r in runs], **svc.index.status()}
 
 
-def rag_sync_view(root: Path) -> dict:
+def rag_sync_view(root: Path, mcp_registry=None) -> dict:
     svc = _svc(root)
-    runs = svc.sync_all()
+    runs = svc.sync_all(mcp_registry)
     return {"runs": [r.to_dict() for r in runs], **svc.index.status()}
 
 
@@ -49,9 +50,9 @@ def rag_sources_view(root: Path) -> dict:
     return {"sources": svc.index.snapshot_sources(), **svc.index.status()}
 
 
-def rag_add_source_view(root: Path, body: dict) -> dict:
+def rag_add_source_view(root: Path, body: dict, mcp_registry=None) -> dict:
     svc = _svc(root)
-    src = svc.index.add_source(body)
+    src = svc.index.add_source(body, mcp_registry=mcp_registry)
     return {"added": src.to_dict(), **svc.index.status()}
 
 
@@ -73,5 +74,43 @@ def rag_gap_action_view(root: Path, body: dict) -> dict:
     return {"gap": gap.to_dict(), "gaps": svc.index.snapshot_gaps()}
 
 
-def rag_doctor_route_view(root: Path) -> dict:
-    return rag_doctor_view(root)
+def rag_doctor_route_view(root: Path, mcp_registry=None) -> dict:
+    return rag_doctor_view(root, mcp_registry)
+
+
+def rag_expose_get_view(root: Path, mcp_registry=None, env: dict | None = None) -> dict:
+    svc = _svc(root)
+    cfg = svc.ensure_config()
+    expose = cfg.expose
+    secrets = mcp_registry._secrets if mcp_registry is not None else None
+    token_stored = False
+    token_set = False
+    if expose.token_env and mcp_registry is not None:
+        token_stored = secrets is not None and expose.token_env in (secrets.names() if secrets else [])
+        token_set = mcp_registry.has_var(expose.token_env)
+    snippets = build_snippets(root, expose, env if env is not None else (mcp_registry.environ if mcp_registry else {}))
+    doctor_check = None
+    for ch in rag_doctor_view(root, mcp_registry).get("checks", []):
+        if ch.get("key") == "rag-mcp-expose":
+            doctor_check = ch
+            break
+    return {
+        "expose": expose.to_dict(),
+        "tokenEnv": expose.token_env,
+        "tokenStored": token_stored,
+        "tokenSet": token_set,
+        "snippets": snippets.to_dict(),
+        "doctorCheck": doctor_check,
+    }
+
+
+def rag_expose_post_view(
+    root: Path, body: dict, secrets_store=None, mcp_registry=None, env: dict | None = None
+) -> dict:
+    svc = _svc(root)
+    svc.ensure_config()
+    expose, one_time = svc.index.update_expose(body, secrets_store)
+    view = rag_expose_get_view(root, mcp_registry, env)
+    if one_time:
+        view["rotatedToken"] = one_time
+    return view

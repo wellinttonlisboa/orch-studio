@@ -662,6 +662,162 @@ class McpProbe:
             if not cursor or rid > 20:
                 return tools
 
+    def call_tool(self, server: McpServer, tool: str, arguments: dict | None = None) -> object:
+        """Invoke tools/call over stdio or HTTP (for RAG MCP sources and tests)."""
+        arguments = arguments or {}
+        if server.transport == "stdio":
+            return self._call_stdio(server, tool, arguments)
+        return self._call_http(server, tool, arguments)
+
+    def _call_stdio(self, server: McpServer, tool: str, arguments: dict) -> object:
+        env = {**os.environ, **self._env, **{k: self._expand(v) for k, v in server.env.items()}}
+        argv = [self._expand(server.command), *[self._expand(a) for a in server.args]]
+        proc = subprocess.Popen(
+            argv,
+            cwd=self._cwd,
+            env=env,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+        lines: list[str] = []
+        errors: list[str] = []
+        ready = threading.Condition()
+
+        def pump(stream, sink):
+            for line in stream:
+                with ready:
+                    sink.append(line)
+                    ready.notify_all()
+
+        threading.Thread(target=pump, args=(proc.stdout, lines), daemon=True).start()
+        threading.Thread(target=pump, args=(proc.stderr, errors), daemon=True).start()
+        deadline = time.monotonic() + STDIO_TIMEOUT
+
+        def send(message: dict) -> None:
+            assert proc.stdin is not None
+            proc.stdin.write(json.dumps(message) + "\n")
+            proc.stdin.flush()
+
+        def wait(rid: int) -> dict:
+            seen = 0
+            with ready:
+                while True:
+                    for line in lines[seen:]:
+                        seen += 1
+                        try:
+                            msg = json.loads(line)
+                        except ValueError:
+                            continue
+                        if isinstance(msg, dict) and msg.get("id") == rid:
+                            if msg.get("error"):
+                                raise RuntimeError(str(msg["error"].get("message") or msg["error"]))
+                            return msg.get("result") or {}
+                    if proc.poll() is not None and seen >= len(lines):
+                        tail = "".join(errors[-5:]).strip()
+                        raise RuntimeError(f"the server stopped (exit {proc.returncode}){': ' + tail if tail else ''}")
+                    left = deadline - time.monotonic()
+                    if left <= 0:
+                        raise TimeoutError(f"no answer in {STDIO_TIMEOUT}s")
+                    ready.wait(min(left, 0.5))
+
+        try:
+            send(self._initialize(1))
+            wait(1)
+            send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+            send(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {"name": tool, "arguments": arguments},
+                }
+            )
+            result = wait(2)
+            return _tool_call_content(result)
+        finally:
+            try:
+                if proc.stdin:
+                    proc.stdin.close()
+                proc.kill()
+                proc.communicate(timeout=1)
+            except (OSError, subprocess.TimeoutExpired, ValueError):
+                pass
+
+    def _call_http(self, server: McpServer, tool: str, arguments: dict) -> object:
+        headers = {k: self._expand(v) for k, v in server.headers.items()}
+        url = self._expand(server.url)
+        session: dict[str, str] = {}
+
+        def call(message: dict) -> dict:
+            data = json.dumps(message).encode()
+            request = urllib.request.Request(url, data=data, method="POST")
+            request.add_header("Content-Type", "application/json")
+            request.add_header("Accept", "application/json, text/event-stream")
+            request.add_header("MCP-Protocol-Version", PROTOCOL)
+            for key, value in {**headers, **session}.items():
+                request.add_header(key, value)
+            try:
+                with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
+                    if response.headers.get("Mcp-Session-Id"):
+                        session["Mcp-Session-Id"] = response.headers["Mcp-Session-Id"]
+                    body = response.read().decode("utf-8", errors="replace")
+                    kind = response.headers.get("Content-Type", "")
+            except urllib.error.HTTPError as error:
+                if error.code in (401, 403):
+                    raise _NeedsLogin(f"HTTP {error.code}: the server asks you to sign in") from None
+                raise RuntimeError(f"HTTP {error.code} from {url}") from None
+            if "id" not in message:
+                return {}
+            payloads = (
+                [line[5:].strip() for line in body.splitlines() if line.startswith("data:")]
+                if "event-stream" in kind
+                else [body]
+            )
+            for payload in payloads:
+                try:
+                    msg = json.loads(payload)
+                except ValueError:
+                    continue
+                if isinstance(msg, dict) and msg.get("id") == message["id"]:
+                    if msg.get("error"):
+                        raise RuntimeError(str(msg["error"].get("message") or msg["error"]))
+                    return msg.get("result") or {}
+            raise RuntimeError("the server did not answer the request")
+
+        call(self._initialize(1))
+        call({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        result = call(
+            {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {"name": tool, "arguments": arguments},
+            }
+        )
+        return _tool_call_content(result)
+
+
+def _tool_call_content(result: dict) -> object:
+    if not isinstance(result, dict):
+        return result
+    if "structuredContent" in result:
+        return result["structuredContent"]
+    blocks = result.get("content") or []
+    texts = []
+    for block in blocks:
+        if isinstance(block, dict) and block.get("type") == "text":
+            texts.append(str(block.get("text") or ""))
+    if len(texts) == 1:
+        raw = texts[0]
+        try:
+            return json.loads(raw)
+        except ValueError:
+            return raw
+    return "\n".join(texts) if texts else result
+
 
 class _NeedsLogin(Exception):
     pass

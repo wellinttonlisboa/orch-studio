@@ -307,11 +307,23 @@ def mcp_token_main(args: list[str], env: dict | None = None) -> int:
 
 
 def cmd_mcp(c: Container, a) -> int:
-    """MCP servers the agents of this project use: list, test, add, remove, enable, disable, allow, block."""
+    """MCP servers the agents of this project use: list, test, add, remove, enable, disable, allow, block, serve."""
     from ..domain.guardrails import DEVELOPERS_ONLY
+    from ..infrastructure.mcp_server import serve_cli
     from .mcp_api import mcp_action
 
     registry = c.mcp()
+    if a.action == "serve":
+        if c.env.get("ORCH_AGENT"):
+            raise FlowError(DEVELOPERS_ONLY["mcp"])
+        root = Path(a.project).resolve() if getattr(a, "project", None) else c.config.root
+        transport = getattr(a, "transport", None) or "stdio"
+        host = getattr(a, "host", None) or "127.0.0.1"
+        port = int(getattr(a, "port", None) or 8765)
+        token_env = getattr(a, "token_env", None) or ""
+        if secrets := c.secrets():
+            secrets.load_into(c.env)
+        return serve_cli(root, transport=transport, host=host, port=port, token_env=token_env, env=c.env)
     if a.action == "login":
         return _mcp_login(registry, a)
     if a.action == "list":
@@ -470,19 +482,20 @@ def cmd_rag(c: Container, a) -> int:
     )
 
     root = c.config.root
+    mcp = c.mcp()
     if a.action == "status":
-        data = rag_status_view(root)
+        data = rag_status_view(root, mcp)
     elif a.action == "index":
-        data = rag_index_view(root)
+        data = rag_index_view(root, mcp)
     elif a.action == "sync":
-        data = rag_sync_view(root)
+        data = rag_sync_view(root, mcp)
     elif a.action == "search":
         q = (a.subaction or "").strip()
         if not q:
             raise FlowError("orch rag search <query>")
         data = rag_search_view(root, q, int(a.limit or 10))
     elif a.action == "doctor":
-        data = rag_doctor_view(root)
+        data = rag_doctor_view(root, mcp)
     elif a.action == "gaps":
         data = rag_gaps_view(root)
     elif a.action == "source":
@@ -491,7 +504,15 @@ def cmd_rag(c: Container, a) -> int:
             data = rag_sources_view(root)
         elif sub == "add":
             body = {"kind": a.kind or "folder", "name": a.name or "", "path": a.path or "", "id": a.id or ""}
-            data = rag_add_source_view(root, body)
+            if getattr(a, "mcp", None):
+                body = {
+                    "kind": "mcp",
+                    "name": a.name or a.mcp,
+                    "mcpServer": a.mcp,
+                    "tools": getattr(a, "tools", None) or "",
+                    "accessList": getattr(a, "access", None) or "",
+                }
+            data = rag_add_source_view(root, body, c.mcp())
         else:
             raise FlowError("orch rag source list | orch rag source add --path <folder>")
     else:
@@ -1721,9 +1742,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     s = add("mcp", cmd_mcp, "MCP servers the agents use: list, test, add, remove, enable, disable, allow, block, "
-            "login, logout, token")  # fmt: skip
+            "login, logout, token, serve")  # fmt: skip
     s.add_argument("action", choices=["list", "test", "add", "remove", "enable", "disable", "allow", "block", "login",
-                                      "logout", "token"])  # fmt: skip
+                                      "logout", "token", "serve"])  # fmt: skip
     s.add_argument("target", nargs="?", help="server name")
     s.add_argument(
         "--scope",
@@ -1744,6 +1765,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--link", action="store_true", help="login: sign in on another computer (prints a link)")
     s.add_argument("--no-test", action="store_true", help="add: do not test the connection")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--transport", choices=["stdio", "http"], help="serve: stdio or HTTP transport")
+    s.add_argument("--host", default="127.0.0.1", help="serve: HTTP bind host")
+    s.add_argument("--port", type=int, default=8765, help="serve: HTTP port")
+    s.add_argument("--token-env", dest="token_env", help="serve: env var name for HTTP Bearer token")
+    s.add_argument("--project", help="serve: project root to expose (default: open project)")
     s = add(
         "rag",
         cmd_rag,
@@ -1762,6 +1788,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--name", help="source add: display name")
     s.add_argument("--path", help="source add: folder relative to the repository")
     s.add_argument("--id", help="source add: stable id")
+    s.add_argument("--mcp", help="source add: connected MCP server name")
+    s.add_argument("--tools", help="source add: comma-separated read-only MCP tool names")
+    s.add_argument("--access", help="source add: comma-separated access tags for chunks")
     s.add_argument("--limit", type=int, default=10, help="search: max hits")
     s.add_argument("--json", action="store_true")
 

@@ -54,6 +54,8 @@ from .schemas_api import (
     PushSubscribeBody,
     PushUnsubscribeBody,
     RagDoctorOut,
+    RagExposeBody,
+    RagExposeOut,
     RagGapBody,
     RagGapsOut,
     RagSearchOut,
@@ -436,6 +438,28 @@ def create_app(studio: Studio) -> FastAPI:
     @app.get("/api/projects/{pid}/rag/doctor", response_model=RagDoctorOut, tags=["rag"], summary="RAG doctor checks")
     async def api_rag_doctor(pid: str, request: Request):
         status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/doctor", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/projects/{pid}/rag/expose",
+        response_model=RagExposeOut,
+        tags=["rag"],
+        summary="RAG MCP expose status and client snippets",
+    )
+    async def api_rag_expose_get(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/expose", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/expose",
+        response_model=RagExposeOut,
+        tags=["rag"],
+        summary="Enable or configure RAG MCP expose",
+    )
+    async def api_rag_expose_post(pid: str, body: RagExposeBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/expose", body.model_dump(), request_lang(studio))
+        )
         return JSONResponse(content=data, status_code=status)
 
     # ---------------------------------------------------------------- MCP: registry search and sign-in, both scopes

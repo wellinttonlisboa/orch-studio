@@ -607,6 +607,46 @@ class RagSourceIn(BaseModel):
     name: str = ""
     path: str = ""
     enabled: bool = True
+    mcpServer: str = ""
+    mcp: str = ""
+    tools: list[str] | str = Field(default_factory=list)
+    toolArgs: dict[str, Any] = Field(default_factory=dict)
+    accessList: list[str] | str = Field(default_factory=list)
+    access: list[str] | str = Field(default_factory=list)
+
+
+class RagExposeConfigOut(BaseModel):
+    enabled: bool = False
+    transport: Literal["stdio", "http"] = "stdio"
+    host: str = "127.0.0.1"
+    port: int = 8765
+    tokenEnv: str = ""
+
+
+class RagExposeSnippetsOut(BaseModel):
+    claudeDesktopStdio: dict[str, Any] = Field(default_factory=dict)
+    claudeDesktopHttp: dict[str, Any] = Field(default_factory=dict)
+    claudeCodeStdio: dict[str, Any] = Field(default_factory=dict)
+    claudeCodeHttp: dict[str, Any] = Field(default_factory=dict)
+
+
+class RagExposeOut(BaseModel):
+    expose: RagExposeConfigOut
+    tokenEnv: str = ""
+    tokenStored: bool = False
+    tokenSet: bool = False
+    snippets: RagExposeSnippetsOut
+    doctorCheck: dict[str, Any] | None = None
+    rotatedToken: str = ""
+
+
+class RagExposeBody(BaseModel):
+    enabled: bool | None = None
+    transport: Literal["stdio", "http"] | None = None
+    host: str | None = None
+    port: int | None = None
+    tokenEnv: str | None = None
+    rotateToken: bool = False
 
 
 class RagGapOut(BaseModel):

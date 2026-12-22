@@ -37,6 +37,7 @@ import { FieldSelect } from "../../shared/ui/ds/form-controls.tsx";
 import { BrandIcon } from "../../shared/ui/icons/index.ts";
 import { useMcp, useMcpCatalog, useProjects, useStudio, useStudioState } from "../context.tsx";
 import { AddMcpDialog, PLAIN } from "./mcp/AddMcpDialog.tsx";
+import { McpExposePanel } from "./mcp/McpExposePanel.tsx";
 import { McpSignInDialog } from "./mcp/McpSignInDialog.tsx";
 
 export { parseMcpJson } from "./mcp/AddMcpDialog.tsx";
@@ -111,6 +112,7 @@ export function McpPage({ project }: { project: string | null }) {
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [signing, setSigning] = useState<string | null>(null);
+  const [section, setSection] = useState<"connect" | "expose">("connect");
   const catalog = useMcpCatalog(pid, true);
   const byId = useMemo(() => new Map((catalog ?? []).map((c) => [c.id, c])), [catalog]);
   // A plugin's server is named plugin:<plugin>:<server>; its logo is the server's own.
@@ -238,137 +240,167 @@ export function McpPage({ project }: { project: string | null }) {
     </EmptyState>
   );
 
+  const sectionPicker = pid ? (
+    <SegGroup<"connect" | "expose">
+      label={t("ui.section")}
+      value={section}
+      onChange={(k) => setSection(k)}
+      items={[
+        { k: "connect", label: t("mcp.section.connect") },
+        { k: "expose", label: t("mcp.section.expose") },
+      ]}
+    />
+  ) : null;
+
   return (
     <div className="flex min-w-0 flex-col">
       <div className="flex flex-col gap-3 px-4 pb-24 pt-3 lg:hidden" data-testid="mcp-mobile">
         <h2 className="m-0 text-[18px] font-bold text-text">{t("ui.mcp.title")}</h2>
-        {picker}
-        <div className="flex flex-wrap gap-2">{actions}</div>
-        {machineNote}
-        {banner}
-        {list.servers.length ? (
-          <div className="flex flex-col gap-2">
-            {shown.map((s) => (
-              <button
-                type="button"
-                key={s.name}
-                className="flex w-full items-center gap-3 rounded-[10px] border border-line bg-panel p-3 text-left"
-                onClick={() => setOpen(s.name)}
-              >
-                <BrandIcon
-                  name={shortName(s.name)}
-                  slug={logos.get(s.name)?.icon}
-                  image={logos.get(s.name)?.iconData}
-                  size={32}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
-                    <TransportBadge transport={s.transport} />
-                  </div>
-                  <ToolsCell server={s} />
-                </div>
-                <StatusOf server={s} />
-              </button>
-            ))}
-          </div>
+        {sectionPicker}
+        {pid && section === "expose" ? (
+          <McpExposePanel pid={pid} />
         ) : (
-          empty
+          <>
+            {picker}
+            <div className="flex flex-wrap gap-2">{actions}</div>
+            {machineNote}
+            {banner}
+            {list.servers.length ? (
+              <div className="flex flex-col gap-2">
+                {shown.map((s) => (
+                  <button
+                    type="button"
+                    key={s.name}
+                    className="flex w-full items-center gap-3 rounded-[10px] border border-line bg-panel p-3 text-left"
+                    onClick={() => setOpen(s.name)}
+                  >
+                    <BrandIcon
+                      name={shortName(s.name)}
+                      slug={logos.get(s.name)?.icon}
+                      image={logos.get(s.name)?.iconData}
+                      size={32}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
+                        <TransportBadge transport={s.transport} />
+                      </div>
+                      <ToolsCell server={s} />
+                    </div>
+                    <StatusOf server={s} />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              empty
+            )}
+          </>
         )}
       </div>
       <div className="hidden min-w-0 flex-col gap-4 px-6 pb-[26px] pt-[22px] lg:flex" data-testid="mcp-desktop">
         <PageHead title={t("ui.mcp.title")} sub={t("ui.mcp.page.sub")}>
-          {actions}
+          {section === "connect" ? actions : null}
         </PageHead>
-        {machineNote}
-        {banner}
-        {list.servers.length ? (
-          <>
-            {toolbar}
-            {groupByScope(shown).map((g) => {
-              const meta = MCP_SCOPES.find((s) => s.key === g.scope)!;
-              return (
-                <section key={g.scope} className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2">
-                    <b className="text-[14px] text-text">{t(meta.label)}</b>
-                    <Count n={g.servers.length} />
-                    <span className="text-[12.5px] text-faint">{t(meta.sub)}</span>
-                  </div>
-                  <DataTable>
-                    <DataTableHead
-                      className={pid ? ROW : ROW_MACHINE}
-                      columns={
-                        pid
-                          ? [t("ui.mcp.server"), t("ui.status"), t("ui.mcp.tools"), t("ui.mcp.on"), ""]
-                          : [t("ui.mcp.server"), t("ui.status"), t("ui.mcp.tools"), ""]
-                      }
-                    />
-                    {g.servers.map((s) => (
-                      <DataTableRow key={s.name} className={pid ? ROW : ROW_MACHINE} onClick={() => setOpen(s.name)}>
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <BrandIcon
-                            name={shortName(s.name)}
-                            slug={logos.get(s.name)?.icon}
-                            image={logos.get(s.name)?.iconData}
-                            size={32}
-                          />
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
-                              <TransportBadge transport={s.transport} />
-                            </div>
-                            <div className="truncate font-mono text-xs text-faint">{s.address}</div>
-                          </div>
-                        </div>
-                        <StatusOf server={s} />
-                        <ToolsCell server={s} />
-                        {pid && (
-                          <span
-                            role="presentation"
-                            onClick={(e) => e.stopPropagation()}
-                            onKeyDown={(e) => e.stopPropagation()}
-                          >
-                            <Toggle
-                              checked={s.enabled}
-                              label={t("ui.mcp.on.for", { name: s.name })}
-                              disabled={!!busy}
-                              onCheckedChange={(on) => enable(s, on)}
-                            />
-                          </span>
-                        )}
-                        <span
-                          role="presentation"
-                          className="flex items-center justify-end gap-1"
-                          onClick={(e) => e.stopPropagation()}
-                          onKeyDown={(e) => e.stopPropagation()}
-                        >
-                          <RowAction
-                            server={s}
-                            onOpen={() => setOpen(s.name)}
-                            onTest={() => test(s.name)}
-                            onSignIn={() => setSigning(s.name)}
-                          />
-                          <IconButton
-                            icon="more"
-                            label={t("ui.mcp.details")}
-                            size={32}
-                            onClick={() => setOpen(s.name)}
-                          />
-                        </span>
-                      </DataTableRow>
-                    ))}
-                  </DataTable>
-                </section>
-              );
-            })}
-            {!shown.length && (
-              <EmptyState icon="filter" title={t("ui.mcp.none.match")} text={t("ui.mcp.none.match.text")} />
-            )}
-          </>
+        {sectionPicker}
+        {pid && section === "expose" ? (
+          <McpExposePanel pid={pid} />
         ) : (
           <>
-            <ListToolbar label={t("ui.mcp.servers")} filters={picker} />
-            {empty}
+            {machineNote}
+            {banner}
+            {list.servers.length ? (
+              <>
+                {toolbar}
+                {groupByScope(shown).map((g) => {
+                  const meta = MCP_SCOPES.find((s) => s.key === g.scope)!;
+                  return (
+                    <section key={g.scope} className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <b className="text-[14px] text-text">{t(meta.label)}</b>
+                        <Count n={g.servers.length} />
+                        <span className="text-[12.5px] text-faint">{t(meta.sub)}</span>
+                      </div>
+                      <DataTable>
+                        <DataTableHead
+                          className={pid ? ROW : ROW_MACHINE}
+                          columns={
+                            pid
+                              ? [t("ui.mcp.server"), t("ui.status"), t("ui.mcp.tools"), t("ui.mcp.on"), ""]
+                              : [t("ui.mcp.server"), t("ui.status"), t("ui.mcp.tools"), ""]
+                          }
+                        />
+                        {g.servers.map((s) => (
+                          <DataTableRow
+                            key={s.name}
+                            className={pid ? ROW : ROW_MACHINE}
+                            onClick={() => setOpen(s.name)}
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <BrandIcon
+                                name={shortName(s.name)}
+                                slug={logos.get(s.name)?.icon}
+                                image={logos.get(s.name)?.iconData}
+                                size={32}
+                              />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <b className="truncate font-mono text-[13.5px] text-text">{s.name}</b>
+                                  <TransportBadge transport={s.transport} />
+                                </div>
+                                <div className="truncate font-mono text-xs text-faint">{s.address}</div>
+                              </div>
+                            </div>
+                            <StatusOf server={s} />
+                            <ToolsCell server={s} />
+                            {pid && (
+                              <span
+                                role="presentation"
+                                onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => e.stopPropagation()}
+                              >
+                                <Toggle
+                                  checked={s.enabled}
+                                  label={t("ui.mcp.on.for", { name: s.name })}
+                                  disabled={!!busy}
+                                  onCheckedChange={(on) => enable(s, on)}
+                                />
+                              </span>
+                            )}
+                            <span
+                              role="presentation"
+                              className="flex items-center justify-end gap-1"
+                              onClick={(e) => e.stopPropagation()}
+                              onKeyDown={(e) => e.stopPropagation()}
+                            >
+                              <RowAction
+                                server={s}
+                                onOpen={() => setOpen(s.name)}
+                                onTest={() => test(s.name)}
+                                onSignIn={() => setSigning(s.name)}
+                              />
+                              <IconButton
+                                icon="more"
+                                label={t("ui.mcp.details")}
+                                size={32}
+                                onClick={() => setOpen(s.name)}
+                              />
+                            </span>
+                          </DataTableRow>
+                        ))}
+                      </DataTable>
+                    </section>
+                  );
+                })}
+                {!shown.length && (
+                  <EmptyState icon="filter" title={t("ui.mcp.none.match")} text={t("ui.mcp.none.match.text")} />
+                )}
+              </>
+            ) : (
+              <>
+                <ListToolbar label={t("ui.mcp.servers")} filters={picker} />
+                {empty}
+              </>
+            )}
           </>
         )}
       </div>

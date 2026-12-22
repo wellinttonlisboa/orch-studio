@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import uuid
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from ..application.errors import FlowError, NotFound
 from ..domain.rag import (
     SEARCH_MODES,
     RagChunk,
     RagConfig,
+    RagExposeConfig,
     RagGap,
     RagIngestionRun,
     RagSearchHit,
@@ -24,6 +26,10 @@ from ..domain.rag import (
     path_ignored,
     scan_sensitive_text,
 )
+from .mcp import McpProbe
+
+if TYPE_CHECKING:
+    from .mcp import McpRegistry
 from ..domain.timeutil import utc_now_iso
 from .knowledge import FileKnowledgeBase
 
@@ -68,12 +74,24 @@ class RagIndex:
         mode = str(data.get("searchMode") or "local")
         if mode not in SEARCH_MODES:
             mode = "local"
+        expose = RagExposeConfig.from_dict(data.get("expose"))
+        if not expose.token_env:
+            from .mcp_server import default_token_env
+
+            expose = RagExposeConfig(
+                expose.enabled,
+                expose.transport,
+                expose.host,
+                expose.port,
+                default_token_env(self.root),
+            )
         return RagConfig(
             search_mode=mode,
             embeddings_provider=str(data.get("embeddingsProvider") or ""),
             reranker_enabled=bool(data.get("rerankerEnabled")),
             sources=sources,
             exclusions=data.get("exclusions") or self.ignore_patterns(),
+            expose=expose,
         )
 
     def save_config(self, cfg: RagConfig) -> None:
@@ -191,7 +209,105 @@ class RagIndex:
         head = next((ln.strip("# ").strip() for ln in text.splitlines() if ln.startswith("#")), "")
         return head or Path(rel).stem
 
-    def ingest_source(self, source: RagSource, *, full: bool = False) -> RagIngestionRun:
+    def _mcp_tool_text(self, payload: object) -> str:
+        if payload is None:
+            return ""
+        if isinstance(payload, str):
+            return payload
+        return json.dumps(payload, ensure_ascii=False, indent=2)
+
+    def _validate_mcp_tools(self, registry: McpRegistry, server_name: str, tools: list[str]) -> list[str]:
+        if not tools:
+            raise FlowError("at least one read-only MCP tool is required")
+        known = {t.name: t for t in registry.tools(server_name)}
+        if not known and registry.last_test(server_name).get("status") != "ok":
+            raise FlowError(f"MCP server {server_name} was not tested successfully; run orch mcp test {server_name}")
+        out: list[str] = []
+        for name in tools:
+            tool = known.get(name)
+            if tool is None:
+                raise FlowError(f"MCP tool {name} is not listed for {server_name}")
+            if tool.kind != "read":
+                raise FlowError(f"MCP tool {name} is not read-only and cannot be used for RAG ingestion")
+            out.append(name)
+        return out
+
+    def _ingest_mcp_source(self, source: RagSource, *, registry: McpRegistry | None, full: bool) -> RagIngestionRun:
+        if registry is None:
+            raise FlowError("MCP registry required for mcp sources")
+        extra = source.extra or {}
+        server_name = str(extra.get("mcpServer") or source.path or source.name)
+        tools = [str(t) for t in extra.get("tools") or []]
+        tool_args = dict(extra.get("toolArgs") or {})
+        access_list = [str(a) for a in extra.get("accessList") or []]
+        tools = self._validate_mcp_tools(registry, server_name, tools)
+        server = registry.server(server_name)
+        probe = McpProbe(registry.env(), registry.root)
+        started = utc_now_iso()
+        errors: list[str] = []
+        new_chunks: list[dict] = []
+        index = self._load_index()
+        old_chunks = index.get("chunks", [])
+        kept = [c for c in old_chunks if c.get("source_id") != source.id]
+        file_meta: dict = index.setdefault("files", {})
+        for rel in [k for k, v in list(file_meta.items()) if v.get("source_id") == source.id]:
+            file_meta.pop(rel, None)
+
+        for tool in tools:
+            rel = f"mcp://{server_name}/{tool}"
+            try:
+                payload = probe.call_tool(server, tool, dict(tool_args.get(tool) or tool_args.get("*") or {}))
+                text = self._mcp_tool_text(payload)
+            except Exception as error:
+                errors.append(f"{rel}: {error}")
+                continue
+            findings = scan_sensitive_text(rel, text)
+            if findings:
+                errors.append(f"{rel}: blocked sensitive patterns")
+                continue
+            digest = file_sha256(text)
+            file_meta[rel] = {"hash": digest, "source_id": source.id, "updated_at": started}
+            for body, line_start, line_end in chunk_text(text):
+                cid = chunk_id_for(source.id, rel, line_start, line_end)
+                ch = RagChunk(
+                    cid,
+                    source.id,
+                    rel,
+                    body,
+                    line_start,
+                    line_end,
+                    tool,
+                    "mcp",
+                    digest,
+                    list(access_list),
+                )
+                new_chunks.append(ch.to_dict())
+
+        index["chunks"] = kept + new_chunks
+        index["updated_at"] = utc_now_iso()
+        self._save_index(index)
+        run = RagIngestionRun(
+            str(uuid.uuid4())[:12],
+            source.id,
+            started,
+            utc_now_iso(),
+            len(tools),
+            len(new_chunks),
+            0,
+            0,
+            errors,
+            ok=not errors,
+        )
+        runs = self._load_runs()
+        runs.append(run.to_dict())
+        self._save_runs(runs[-200:])
+        return run
+
+    def ingest_source(
+        self, source: RagSource, *, full: bool = False, mcp_registry: McpRegistry | None = None
+    ) -> RagIngestionRun:
+        if source.kind == "mcp":
+            return self._ingest_mcp_source(source, registry=mcp_registry, full=full)
         cfg = self.load_config()
         patterns = list(cfg.exclusions) + self.ignore_patterns()
         files = self._collect_files(source, patterns)
@@ -260,13 +376,66 @@ class RagIndex:
         self._save_runs(runs[-200:])
         return run
 
-    def index_all(self) -> list[RagIngestionRun]:
-        cfg = self.load_config()
-        return [self.ingest_source(s, full=True) for s in cfg.sources if s.enabled]
+    def _ingest_safe(self, source: RagSource, *, full: bool, mcp_registry: McpRegistry | None) -> RagIngestionRun:
+        try:
+            return self.ingest_source(source, full=full, mcp_registry=mcp_registry)
+        except Exception as error:
+            started = utc_now_iso()
+            run = RagIngestionRun(
+                str(uuid.uuid4())[:12],
+                source.id,
+                started,
+                utc_now_iso(),
+                0,
+                0,
+                0,
+                0,
+                [str(error)],
+                ok=False,
+            )
+            runs = self._load_runs()
+            runs.append(run.to_dict())
+            self._save_runs(runs[-200:])
+            return run
 
-    def sync_all(self) -> list[RagIngestionRun]:
+    def index_all(self, mcp_registry: McpRegistry | None = None) -> list[RagIngestionRun]:
         cfg = self.load_config()
-        return [self.ingest_source(s, full=False) for s in cfg.sources if s.enabled]
+        return [self._ingest_safe(s, full=True, mcp_registry=mcp_registry) for s in cfg.sources if s.enabled]
+
+    def sync_all(self, mcp_registry: McpRegistry | None = None) -> list[RagIngestionRun]:
+        cfg = self.load_config()
+        return [self._ingest_safe(s, full=False, mcp_registry=mcp_registry) for s in cfg.sources if s.enabled]
+
+    def update_expose(self, patch: dict, secrets_store=None) -> tuple[RagExposeConfig, str | None]:
+        cfg = self.load_config()
+        expose = cfg.expose
+        if "enabled" in patch:
+            expose = RagExposeConfig(
+                bool(patch.get("enabled")),
+                expose.transport,
+                expose.host,
+                expose.port,
+                expose.token_env,
+            )
+        transport = str(patch.get("transport") or expose.transport)
+        if transport not in ("stdio", "http"):
+            transport = expose.transport
+        host = str(patch.get("host") or expose.host or "127.0.0.1")
+        port = int(patch.get("port") or expose.port or 8765)
+        token_env = str(patch.get("tokenEnv") or expose.token_env or "")
+        if not token_env:
+            from .mcp_server import default_token_env
+
+            token_env = default_token_env(self.root)
+        expose = RagExposeConfig(bool(patch.get("enabled", expose.enabled)), transport, host, port, token_env)
+        one_time_token: str | None = None
+        if patch.get("rotateToken") and secrets_store is not None:
+            from .mcp_server import rotate_bearer_token
+
+            one_time_token = rotate_bearer_token(secrets_store, expose.token_env)
+        cfg.expose = expose
+        self.save_config(cfg)
+        return expose, one_time_token
 
     def search(self, query: str, *, limit: int = 10, access: set[str] | None = None) -> list[RagSearchHit]:
         cfg = self.load_config()
@@ -295,7 +464,7 @@ class RagIndex:
                 return gaps[i]
         raise NotFound(f"gap {gap_id}")
 
-    def add_source(self, body: dict) -> RagSource:
+    def add_source(self, body: dict, mcp_registry: McpRegistry | None = None) -> RagSource:
         cfg = self.load_config()
         sid = str(body.get("id") or body.get("name") or "").strip().lower().replace(" ", "-")[:64]
         if not sid:
@@ -303,10 +472,30 @@ class RagIndex:
         kind = str(body.get("kind") or "folder")
         name = str(body.get("name") or sid)
         path = str(body.get("path") or "")
-        src = RagSource(sid, kind, name, bool(body.get("enabled", True)), path)
+        extra: dict = {}
+        if kind == "mcp":
+            mcp_name = str(body.get("mcpServer") or body.get("mcp") or name)
+            tools_raw = body.get("tools") or []
+            if isinstance(tools_raw, str):
+                tools_raw = [t.strip() for t in tools_raw.split(",") if t.strip()]
+            access_raw = body.get("accessList") or body.get("access") or []
+            if isinstance(access_raw, str):
+                access_raw = [t.strip() for t in access_raw.split(",") if t.strip()]
+            tools = [str(t) for t in tools_raw]
+            if mcp_registry is not None:
+                self._validate_mcp_tools(mcp_registry, mcp_name, tools)
+            extra = {
+                "mcpServer": mcp_name,
+                "tools": tools,
+                "toolArgs": dict(body.get("toolArgs") or {}),
+                "accessList": [str(a) for a in access_raw],
+            }
+            path = mcp_name
+            name = name or mcp_name
+        src = RagSource(sid, kind, name, bool(body.get("enabled", True)), path, extra)
         cfg.sources = [s for s in cfg.sources if s.id != sid] + [src]
         self.save_config(cfg)
-        self.ingest_source(src, full=True)
+        self.ingest_source(src, full=True, mcp_registry=mcp_registry)
         return src
 
     def status(self) -> dict:
@@ -368,8 +557,8 @@ class RagService:
             self.index.save_config(cfg)
         return cfg
 
-    def index_all(self) -> list[RagIngestionRun]:
-        return self.index.index_all()
+    def index_all(self, mcp_registry=None) -> list[RagIngestionRun]:
+        return self.index.index_all(mcp_registry)
 
-    def sync_all(self) -> list[RagIngestionRun]:
-        return self.index.sync_all()
+    def sync_all(self, mcp_registry=None) -> list[RagIngestionRun]:
+        return self.index.sync_all(mcp_registry)

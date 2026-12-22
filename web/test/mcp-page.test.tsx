@@ -132,6 +132,27 @@ const server = setupServer(
     }),
   ),
   http.get("/api/projects/demo/mcp/catalog", () => HttpResponse.json({ items: catalog })),
+  http.get("/api/projects/demo/rag/expose", () =>
+    HttpResponse.json({
+      expose: {
+        enabled: false,
+        transport: "stdio",
+        host: "127.0.0.1",
+        port: 8765,
+        tokenEnv: "ORCH_MCP_RAG_TOKEN_DEMO",
+      },
+      tokenEnv: "ORCH_MCP_RAG_TOKEN_DEMO",
+      tokenStored: false,
+      tokenSet: false,
+      snippets: {
+        claudeDesktopStdio: { mcpServers: {} },
+        claudeDesktopHttp: { mcpServers: {} },
+        claudeCodeStdio: { mcpServers: {} },
+        claudeCodeHttp: { mcpServers: {} },
+      },
+      doctorCheck: null,
+    }),
+  ),
 );
 
 function wrap(
@@ -167,6 +188,38 @@ function wrap(
     mcpAdd,
     mcpLogin,
     mcpPlugin,
+    ragExpose: vi.fn().mockResolvedValue({
+      expose: {
+        enabled: false,
+        transport: "stdio",
+        host: "127.0.0.1",
+        port: 8765,
+        tokenEnv: "ORCH_MCP_RAG_TOKEN_DEMO",
+      },
+      tokenEnv: "ORCH_MCP_RAG_TOKEN_DEMO",
+      tokenStored: false,
+      tokenSet: false,
+      snippets: {
+        claudeDesktopStdio: { mcpServers: { "orch-rag": { command: "orch", args: ["mcp", "serve"] } } },
+        claudeDesktopHttp: { mcpServers: {} },
+        claudeCodeStdio: { mcpServers: { "orch-rag": { command: "orch", args: ["mcp", "serve"] } } },
+        claudeCodeHttp: { mcpServers: {} },
+      },
+      doctorCheck: null,
+    }),
+    ragExposeUpdate: vi.fn().mockResolvedValue({
+      expose: { enabled: true, transport: "stdio", host: "127.0.0.1", port: 8765, tokenEnv: "ORCH_MCP_RAG_TOKEN_DEMO" },
+      tokenEnv: "ORCH_MCP_RAG_TOKEN_DEMO",
+      tokenStored: true,
+      tokenSet: true,
+      snippets: {
+        claudeDesktopStdio: { mcpServers: {} },
+        claudeDesktopHttp: { mcpServers: {} },
+        claudeCodeStdio: { mcpServers: {} },
+        claudeCodeHttp: { mcpServers: {} },
+      },
+      doctorCheck: { key: "rag-mcp-expose", ok: true, detail: "ok" },
+    }),
   } as unknown as Studio;
   return (
     <QueryClientProvider client={qc}>
@@ -215,6 +268,14 @@ describe("MCP domain", () => {
 });
 
 describe("MCP screen", () => {
+  it("shows Expose this RAG panel with copy-ready snippets", async () => {
+    render(wrap(<McpPage project="demo" />));
+    const desktop = await screen.findByTestId("mcp-desktop");
+    fireEvent.click(within(desktop).getByText(/Expose this RAG/i));
+    expect(await within(desktop).findByTestId("mcp-expose-panel")).toBeTruthy();
+    expect(within(desktop).getByTestId("mcp-expose-snippet-stdio")).toBeTruthy();
+  });
+
   it("lists a project's servers by origin, flags the one that needs you and opens its tools", async () => {
     const act = vi.fn().mockResolvedValue(true);
     render(wrap(<McpPage project="demo" />, act));

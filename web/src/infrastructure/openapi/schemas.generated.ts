@@ -413,6 +413,12 @@ const RagSourceIn = z
     name: z.string().default(""),
     path: z.string().default(""),
     enabled: z.boolean().default(true),
+    mcpServer: z.string().default(""),
+    mcp: z.string().default(""),
+    tools: z.union([z.array(z.string()), z.string()]),
+    toolArgs: z.object({}).partial().passthrough(),
+    accessList: z.union([z.array(z.string()), z.string()]),
+    access: z.union([z.array(z.string()), z.string()]),
   })
   .partial()
   .passthrough();
@@ -435,6 +441,47 @@ const RagGapBody = z
     reason: z.string().default(""),
     status: z.string().default("resolved"),
     note: z.string().default(""),
+  })
+  .partial()
+  .passthrough();
+const RagExposeConfigOut = z
+  .object({
+    enabled: z.boolean().default(false),
+    transport: z.enum(["stdio", "http"]).default("stdio"),
+    host: z.string().default("127.0.0.1"),
+    port: z.number().int().default(8765),
+    tokenEnv: z.string().default(""),
+  })
+  .partial()
+  .passthrough();
+const RagExposeSnippetsOut = z
+  .object({
+    claudeDesktopStdio: z.object({}).partial().passthrough(),
+    claudeDesktopHttp: z.object({}).partial().passthrough(),
+    claudeCodeStdio: z.object({}).partial().passthrough(),
+    claudeCodeHttp: z.object({}).partial().passthrough(),
+  })
+  .partial()
+  .passthrough();
+const RagExposeOut = z
+  .object({
+    expose: RagExposeConfigOut,
+    tokenEnv: z.string().optional().default(""),
+    tokenStored: z.boolean().optional().default(false),
+    tokenSet: z.boolean().optional().default(false),
+    snippets: RagExposeSnippetsOut,
+    doctorCheck: z.union([z.object({}).partial().passthrough(), z.null()]).optional(),
+    rotatedToken: z.string().optional().default(""),
+  })
+  .passthrough();
+const RagExposeBody = z
+  .object({
+    enabled: z.union([z.boolean(), z.null()]),
+    transport: z.union([z.enum(["stdio", "http"]), z.null()]),
+    host: z.union([z.string(), z.null()]),
+    port: z.union([z.number(), z.null()]),
+    tokenEnv: z.union([z.string(), z.null()]),
+    rotateToken: z.boolean().default(false),
   })
   .partial()
   .passthrough();
@@ -622,6 +669,10 @@ export const schemas = {
   RagGapOut,
   RagGapsOut,
   RagGapBody,
+  RagExposeConfigOut,
+  RagExposeSnippetsOut,
+  RagExposeOut,
+  RagExposeBody,
   McpLoginBody,
   McpPasteBody,
   McpMarketplaceOut,
@@ -1737,6 +1788,53 @@ const endpoints = makeApi([
       },
     ],
     response: RagDoctorOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/projects/:pid/rag/expose",
+    alias: "api_rag_expose_get_api_projects__pid__rag_expose_get",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagExposeOut,
+    errors: [
+      {
+        status: 422,
+        description: `Validation Error`,
+        schema: HTTPValidationError,
+      },
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/projects/:pid/rag/expose",
+    alias: "api_rag_expose_post_api_projects__pid__rag_expose_post",
+    requestFormat: "json",
+    parameters: [
+      {
+        name: "body",
+        type: "Body",
+        schema: RagExposeBody,
+      },
+      {
+        name: "pid",
+        type: "Path",
+        schema: z.string(),
+      },
+    ],
+    response: RagExposeOut,
     errors: [
       {
         status: 422,

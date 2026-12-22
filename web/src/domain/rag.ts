@@ -79,3 +79,28 @@ export const NO_RAG: RagStatus = {
 };
 
 export type KnowledgePageTab = "adr" | "rule" | "memory" | "rag" | "sources" | "gaps";
+
+export interface RagExposeConfig {
+  enabled: boolean;
+  transport: "stdio" | "http";
+  host: string;
+  port: number;
+  tokenEnv: string;
+}
+
+export interface RagExposeSnippets {
+  claudeDesktopStdio: Record<string, unknown>;
+  claudeDesktopHttp: Record<string, unknown>;
+  claudeCodeStdio: Record<string, unknown>;
+  claudeCodeHttp: Record<string, unknown>;
+}
+
+export interface RagExposeView {
+  expose: RagExposeConfig;
+  tokenEnv: string;
+  tokenStored: boolean;
+  tokenSet: boolean;
+  snippets: RagExposeSnippets;
+  doctorCheck: RagCheck | null;
+  rotatedToken?: string;
+}

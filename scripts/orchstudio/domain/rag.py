@@ -106,12 +106,45 @@ class RagIngestionRun:
 
 
 @dataclass
+class RagExposeConfig:
+    enabled: bool = False
+    transport: str = "stdio"  # stdio | http
+    host: str = "127.0.0.1"
+    port: int = 8765
+    token_env: str = ""
+
+    def to_dict(self) -> dict:
+        return {
+            "enabled": self.enabled,
+            "transport": self.transport,
+            "host": self.host,
+            "port": self.port,
+            "tokenEnv": self.token_env,
+        }
+
+    @staticmethod
+    def from_dict(data: dict | None) -> RagExposeConfig:
+        data = data or {}
+        transport = str(data.get("transport") or "stdio")
+        if transport not in ("stdio", "http"):
+            transport = "stdio"
+        return RagExposeConfig(
+            bool(data.get("enabled")),
+            transport,
+            str(data.get("host") or "127.0.0.1"),
+            int(data.get("port") or 8765),
+            str(data.get("tokenEnv") or ""),
+        )
+
+
+@dataclass
 class RagConfig:
     search_mode: str = "local"
     embeddings_provider: str = ""
     reranker_enabled: bool = False
     sources: list[RagSource] = field(default_factory=list)
     exclusions: list[str] = field(default_factory=list)
+    expose: RagExposeConfig = field(default_factory=RagExposeConfig)
 
     def to_dict(self) -> dict:
         return {
@@ -120,6 +153,7 @@ class RagConfig:
             "rerankerEnabled": self.reranker_enabled,
             "sources": [s.to_dict() for s in self.sources],
             "exclusions": list(self.exclusions),
+            "expose": self.expose.to_dict(),
         }
 
 

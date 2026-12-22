@@ -1693,6 +1693,98 @@
         }
       }
     },
+    "/api/projects/{pid}/rag/expose": {
+      "get": {
+        "tags": [
+          "rag"
+        ],
+        "summary": "RAG MCP expose status and client snippets",
+        "operationId": "api_rag_expose_get_api_projects__pid__rag_expose_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagExposeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "rag"
+        ],
+        "summary": "Enable or configure RAG MCP expose",
+        "operationId": "api_rag_expose_post_api_projects__pid__rag_expose_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RagExposeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagExposeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mcp/registry": {
       "get": {
         "tags": [
@@ -5472,6 +5564,185 @@
         ],
         "title": "RagDoctorOut"
       },
+      "RagExposeBody": {
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "stdio",
+                  "http"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "tokenEnv": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokenenv"
+          },
+          "rotateToken": {
+            "type": "boolean",
+            "title": "Rotatetoken",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "RagExposeBody"
+      },
+      "RagExposeConfigOut": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "stdio",
+              "http"
+            ],
+            "title": "Transport",
+            "default": "stdio"
+          },
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "default": "127.0.0.1"
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port",
+            "default": 8765
+          },
+          "tokenEnv": {
+            "type": "string",
+            "title": "Tokenenv",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "RagExposeConfigOut"
+      },
+      "RagExposeOut": {
+        "properties": {
+          "expose": {
+            "$ref": "#/components/schemas/RagExposeConfigOut"
+          },
+          "tokenEnv": {
+            "type": "string",
+            "title": "Tokenenv",
+            "default": ""
+          },
+          "tokenStored": {
+            "type": "boolean",
+            "title": "Tokenstored",
+            "default": false
+          },
+          "tokenSet": {
+            "type": "boolean",
+            "title": "Tokenset",
+            "default": false
+          },
+          "snippets": {
+            "$ref": "#/components/schemas/RagExposeSnippetsOut"
+          },
+          "doctorCheck": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctorcheck"
+          },
+          "rotatedToken": {
+            "type": "string",
+            "title": "Rotatedtoken",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "expose",
+          "snippets"
+        ],
+        "title": "RagExposeOut"
+      },
+      "RagExposeSnippetsOut": {
+        "properties": {
+          "claudeDesktopStdio": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Claudedesktopstdio"
+          },
+          "claudeDesktopHttp": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Claudedesktophttp"
+          },
+          "claudeCodeStdio": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Claudecodestdio"
+          },
+          "claudeCodeHttp": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Claudecodehttp"
+          }
+        },
+        "type": "object",
+        "title": "RagExposeSnippetsOut"
+      },
       "RagGapBody": {
         "properties": {
           "id": {
@@ -5662,6 +5933,63 @@
             "type": "boolean",
             "title": "Enabled",
             "default": true
+          },
+          "mcpServer": {
+            "type": "string",
+            "title": "Mcpserver",
+            "default": ""
+          },
+          "mcp": {
+            "type": "string",
+            "title": "Mcp",
+            "default": ""
+          },
+          "tools": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Tools"
+          },
+          "toolArgs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Toolargs"
+          },
+          "accessList": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Accesslist"
+          },
+          "access": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Access"
           }
         },
         "type": "object",

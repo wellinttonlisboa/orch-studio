@@ -8,7 +8,8 @@ import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { inputClassName } from "../../../shared/ui/ds/input.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
 import { t } from "../../i18n/index.ts";
-import { useStudio, useStudioState } from "../../context.tsx";
+import { FieldSelect } from "../../../shared/ui/ds/form-controls.tsx";
+import { useMcp, useStudio, useStudioState } from "../../context.tsx";
 
 function bytesLabel(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -126,21 +127,59 @@ function RagMain({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: string
 
 function RagSources({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: string | null }) {
   const studio = useStudio();
+  const mcp = useMcp(pid);
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"folder" | "mcp">("folder");
   const [path, setPath] = useState("docs");
   const [name, setName] = useState("");
+  const [mcpServer, setMcpServer] = useState("");
+  const [toolPick, setToolPick] = useState<Record<string, boolean>>({});
+  const [accessTags, setAccessTags] = useState("");
+
+  const okServers = mcp.servers.filter((s) => s.status === "ok" && s.tools.some((tl) => tl.kind === "read"));
+  const readTools = okServers.find((s) => s.name === mcpServer)?.tools.filter((tl) => tl.kind === "read") ?? [];
 
   const add = () => {
-    void studio.ragAddSource(pid, { kind: "folder", path, name: name || path }).then((ok) => {
+    const body =
+      mode === "mcp"
+        ? {
+            kind: "mcp",
+            name: name || mcpServer,
+            mcpServer,
+            tools: Object.entries(toolPick)
+              .filter(([, on]) => on)
+              .map(([n]) => n),
+            accessList: accessTags
+              .split(",")
+              .map((x) => x.trim())
+              .filter(Boolean),
+          }
+        : { kind: "folder", path, name: name || path };
+    void studio.ragAddSource(pid, body).then((ok) => {
       if (ok) setOpen(false);
     });
   };
 
+  const canAdd = mode === "folder" ? path.trim().length > 0 : mcpServer && Object.values(toolPick).some(Boolean);
+
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex justify-end">
+    <div className="flex flex-col gap-3" data-testid="rag-sources">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button variant="primary" size={36} icon="plus" disabled={!!busy} onClick={() => setOpen(true)}>
           {t("rag.sources.add")}
+        </Button>
+        <Button
+          variant="neutral"
+          size={36}
+          icon="plug"
+          disabled={!!busy || !okServers.length}
+          onClick={() => {
+            setMode("mcp");
+            setMcpServer(okServers[0]?.name ?? "");
+            setOpen(true);
+          }}
+        >
+          {t("rag.sources.add.mcp")}
         </Button>
       </div>
       <DataTable>
@@ -167,20 +206,69 @@ function RagSources({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: str
         ))}
       </DataTable>
       {open ? (
-        <Dialog title={t("rag.sources.add")} onClose={() => setOpen(false)}>
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-muted">{t("rag.sources.path")}</span>
-            <input className={inputClassName()} value={path} onChange={(e) => setPath(e.target.value)} />
-          </label>
-          <label className="mt-3 flex flex-col gap-1">
-            <span className="text-xs font-semibold text-muted">{t("rag.sources.name")}</span>
-            <input className={inputClassName()} value={name} onChange={(e) => setName(e.target.value)} />
-          </label>
+        <Dialog title={mode === "mcp" ? t("rag.sources.add.mcp") : t("rag.sources.add")} onClose={() => setOpen(false)}>
+          {mode === "mcp" ? (
+            <>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-muted">{t("rag.sources.mcp.server")}</span>
+                <FieldSelect
+                  value={mcpServer}
+                  onChange={(e) => {
+                    setMcpServer(e.target.value);
+                    setToolPick({});
+                  }}
+                >
+                  {okServers.map((s) => (
+                    <option key={s.name} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </FieldSelect>
+              </label>
+              <fieldset className="mt-3 border-0 p-0">
+                <legend className="text-xs font-semibold text-muted">{t("rag.sources.mcp.tools")}</legend>
+                <ul className="mt-2 space-y-1" data-testid="rag-mcp-tools">
+                  {readTools.map((tl) => (
+                    <li key={tl.name}>
+                      <label className="flex items-center gap-2 text-[13px] text-text">
+                        <input
+                          type="checkbox"
+                          checked={!!toolPick[tl.name]}
+                          onChange={(e) => setToolPick((p) => ({ ...p, [tl.name]: e.target.checked }))}
+                        />
+                        <span className="font-mono text-xs">{tl.name}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </fieldset>
+              <label className="mt-3 flex flex-col gap-1">
+                <span className="text-xs font-semibold text-muted">{t("rag.sources.mcp.access")}</span>
+                <input
+                  className={inputClassName()}
+                  value={accessTags}
+                  placeholder={t("rag.sources.mcp.access.placeholder")}
+                  onChange={(e) => setAccessTags(e.target.value)}
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-muted">{t("rag.sources.path")}</span>
+                <input className={inputClassName()} value={path} onChange={(e) => setPath(e.target.value)} />
+              </label>
+              <label className="mt-3 flex flex-col gap-1">
+                <span className="text-xs font-semibold text-muted">{t("rag.sources.name")}</span>
+                <input className={inputClassName()} value={name} onChange={(e) => setName(e.target.value)} />
+              </label>
+            </>
+          )}
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>
               {t("ui.cancel")}
             </Button>
-            <Button variant="primary" disabled={!!busy || !path.trim()} onClick={add}>
+            <Button variant="primary" disabled={!!busy || !canAdd} onClick={add}>
               {t("ui.new")}
             </Button>
           </DialogFooter>

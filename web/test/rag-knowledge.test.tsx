@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import type { ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { RagStatus } from "../src/domain/rag.ts";
@@ -10,6 +10,8 @@ import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";
 import { HttpStudioApi } from "../src/infrastructure/http.ts";
 import { StudioProvider } from "../src/ui/context.tsx";
 import { RagKnowledgePanel } from "../src/ui/pages/knowledge/RagKnowledgePanel.tsx";
+import { queryKeys } from "../src/infrastructure/query/keys.ts";
+import type { McpList } from "../src/domain/mcp.ts";
 import { isKnowledgeKind, parseTab } from "../src/ui/pages/knowledge/knowledge-shared.ts";
 
 const ragSample: RagStatus = {
@@ -20,10 +22,36 @@ const ragSample: RagStatus = {
   doctor: { ok: true, checks: [], pending: 0 },
 };
 
+const mcpPayload: McpList = {
+  servers: [
+    {
+      name: "docs",
+      scope: "project",
+      source: ".mcp.json",
+      transport: "stdio",
+      address: "python docs.py",
+      editable: true,
+      enabled: true,
+      status: "ok",
+      error: "",
+      checkedAt: "",
+      keys: [],
+      tools: [{ name: "get_doc", description: "", kind: "read", allowed: true }],
+      login: false,
+    },
+  ],
+  counts: { all: 1, you: 0, bad: 0, ok: 1, off: 0 },
+};
+
 function wrap(ui: ReactNode) {
+  const qc = createStudioQueryClient();
+  qc.setQueryData(queryKeys.mcp("demo"), mcpPayload);
+  const api = Object.assign(new HttpStudioApi("test"), {
+    ragGaps: vi.fn().mockResolvedValue([]),
+  });
   const studio = {
-    api: new HttpStudioApi("test"),
-    queryClient: createStudioQueryClient(),
+    api,
+    queryClient: qc,
     store: {
       get: () => ({ busy: null, locked: 0, live: {}, connected: true, toasts: [] }),
       subscribe: () => () => {},
@@ -37,7 +65,7 @@ function wrap(ui: ReactNode) {
     watch: vi.fn(),
   } as unknown as Studio;
   return (
-    <QueryClientProvider client={createStudioQueryClient()}>
+    <QueryClientProvider client={qc}>
       <StudioProvider studio={studio}>{ui}</StudioProvider>
     </QueryClientProvider>
   );
@@ -56,5 +84,12 @@ describe("knowledge RAG tabs", () => {
     render(wrap(<RagKnowledgePanel pid="demo" tab="rag" rag={ragSample} />));
     expect(screen.getByTestId("rag-metrics")).toBeTruthy();
     expect(screen.getByTestId("rag-doctor")).toBeTruthy();
+  });
+
+  it("lists read-only MCP tools when adding an MCP source", () => {
+    render(wrap(<RagKnowledgePanel pid="demo" tab="sources" rag={ragSample} />));
+    fireEvent.click(screen.getByText(/Add MCP source/i));
+    expect(screen.getByTestId("rag-mcp-tools")).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: /get_doc/i })).toBeTruthy();
   });
 });

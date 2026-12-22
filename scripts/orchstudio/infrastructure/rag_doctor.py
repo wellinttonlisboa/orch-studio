@@ -4,12 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ..application.errors import FlowError
 from ..domain.health import Check
 from ..domain.rag import scan_sensitive_text
+from .mcp import McpRegistry
+from .mcp_server import RAG_MCP_TOOLS, RagMcpHandler, self_test
 from .rag import RagService
 
 
-def rag_doctor(root: Path) -> list[Check]:
+def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Check]:
     if not (root / ".orch").is_dir():
         return []
     svc = RagService(root)
@@ -26,6 +29,9 @@ def rag_doctor(root: Path) -> list[Check]:
     enabled = [s for s in cfg.sources if s.enabled]
     readable = 0
     for source in enabled:
+        if source.kind == "mcp":
+            readable += 1
+            continue
         try:
             readable += len(idx._collect_files(source, cfg.exclusions))
         except OSError:
@@ -46,6 +52,8 @@ def rag_doctor(root: Path) -> list[Check]:
     indexed = len(chunks) > 0
     stale = []
     for rel, meta in files_meta.items():
+        if rel.startswith("mcp://"):
+            continue
         path = root / rel
         if not path.is_file():
             stale.append(rel)
@@ -85,6 +93,8 @@ def rag_doctor(root: Path) -> list[Check]:
 
     blocked_docs = 0
     for source in enabled:
+        if source.kind == "mcp":
+            continue
         for rel, path in idx._collect_files(source, cfg.exclusions)[:50]:
             try:
                 text = path.read_text(encoding="utf-8", errors="replace")
@@ -115,11 +125,84 @@ def rag_doctor(root: Path) -> list[Check]:
             required=False,
         )
     )
+
+    mcp_sources = [s for s in enabled if s.kind == "mcp"]
+    if mcp_sources:
+        registry = mcp_registry
+        mcp_ok = registry is not None
+        detail_parts = []
+        if registry is None:
+            detail_parts.append("MCP registry unavailable")
+        else:
+            for src in mcp_sources:
+                extra = src.extra or {}
+                server_name = str(extra.get("mcpServer") or src.path)
+                try:
+                    registry.server(server_name)
+                except Exception:
+                    mcp_ok = False
+                    detail_parts.append(f"missing server {server_name}")
+                    continue
+                missing_keys = registry.missing_vars(registry.server(server_name))
+                if missing_keys:
+                    mcp_ok = False
+                    detail_parts.append(f"{server_name}: env {', '.join(missing_keys)} not set")
+                tools = [str(t) for t in extra.get("tools") or []]
+                try:
+                    idx._validate_mcp_tools(registry, server_name, tools)
+                except FlowError as error:
+                    mcp_ok = False
+                    detail_parts.append(str(error))
+                last = next((r for r in reversed(runs) if r.get("source_id") == src.id), {})
+                if last and not last.get("ok"):
+                    mcp_ok = False
+                    detail_parts.append(f"{src.id}: last ingestion failed")
+        checks.append(
+            Check(
+                "rag-mcp-sources",
+                "RAG MCP sources",
+                mcp_ok,
+                "; ".join(detail_parts) if detail_parts else f"{len(mcp_sources)} MCP source(s) configured",
+                "orch mcp test <name> and orch rag sync",
+                required=False,
+            )
+        )
+
+    expose = cfg.expose
+    if expose.enabled:
+        handler = RagMcpHandler(svc)
+        tool_names = {t["name"] for t in handler.tools_list()}
+        missing_tools = [t for t in RAG_MCP_TOOLS if t not in tool_names]
+        expose_ok = not missing_tools
+        expose_detail = "tools exposed" if not missing_tools else f"missing tools: {', '.join(missing_tools)}"
+        token_set = False
+        if expose.transport == "http":
+            if mcp_registry is not None:
+                token_set = mcp_registry.has_var(expose.token_env)
+            expose_ok = expose_ok and token_set
+            expose_detail += f"; bearer env {expose.token_env} {'set' if token_set else 'missing'}"
+        try:
+            probe = self_test(handler)
+            if not probe.get("toolsOk"):
+                expose_ok = False
+        except Exception as error:
+            expose_ok = False
+            expose_detail += f"; self-test failed: {error}"
+        checks.append(
+            Check(
+                "rag-mcp-expose",
+                "RAG MCP expose",
+                expose_ok,
+                expose_detail,
+                "orch mcp serve or enable expose in Orch Studio (MCP)",
+                required=False,
+            )
+        )
     return checks
 
 
-def rag_doctor_view(root: Path) -> dict:
-    checks = rag_doctor(root)
+def rag_doctor_view(root: Path, mcp_registry: McpRegistry | None = None) -> dict:
+    checks = rag_doctor(root, mcp_registry)
     return {
         "ok": all(c.ok for c in checks),
         "checks": [c.to_dict() for c in checks],
