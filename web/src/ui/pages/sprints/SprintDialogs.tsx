@@ -157,11 +157,7 @@ export function SprintDialog({
             })}
           </div>
         </DialogField>
-        {mutation.isError && (
-          <div className="text-sm text-bad-ink">
-            {mutationErrorMessage(mutation.error)}
-          </div>
-        )}
+        {mutation.isError && <div className="text-sm text-bad-ink">{mutationErrorMessage(mutation.error)}</div>}
       </div>
     </Dialog>
   );
@@ -212,11 +208,7 @@ export function RemoveSprintDialog({
       }
     >
       <p className="text-[13.5px] text-muted">{t("ui.the.sprint.is.removed.from.the")}</p>
-      {mutation.isError && (
-        <div className="mt-2 text-sm text-bad-ink">
-          {mutationErrorMessage(mutation.error)}
-        </div>
-      )}
+      {mutation.isError && <div className="mt-2 text-sm text-bad-ink">{mutationErrorMessage(mutation.error)}</div>}
     </Dialog>
   );
 }
@@ -295,11 +287,7 @@ export function CloseSprintDialog({
           <MotionDataTable open={open} />
         </>
       )}
-      {mutation.isError && (
-        <div className="text-sm text-bad-ink">
-          {mutationErrorMessage(mutation.error)}
-        </div>
-      )}
+      {mutation.isError && <div className="text-sm text-bad-ink">{mutationErrorMessage(mutation.error)}</div>}
     </Dialog>
   );
 }

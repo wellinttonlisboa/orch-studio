@@ -95,10 +95,7 @@ export class Studio {
     return !!(await this.attempt("prepare", async () => {
       const status = await this.api.prepareProject(pid);
       await this.loadProjects();
-      this.toast(
-        "ok",
-        status.running ? "ui.project.prepared.claude.is.reading.the" : "ui.project.prepared",
-      );
+      this.toast("ok", status.running ? "ui.project.prepared.claude.is.reading.the" : "ui.project.prepared");
       return true;
     }));
   }
@@ -190,12 +187,7 @@ export class Studio {
     return this.attempt("create", async () => {
       const created = await this.api.createCard(pid, card);
       await this.loadBoard(pid);
-      this.toast(
-        "ok",
-        card.start ? "ui.created.refinement.started" : "ui.card.created",
-        undefined,
-        { id: card.id },
-      );
+      this.toast("ok", card.start ? "ui.created.refinement.started" : "ui.card.created", undefined, { id: card.id });
       return created;
     });
   }
@@ -238,14 +230,7 @@ export class Studio {
   }
 
   approve(pid: string, card: string, targets: string[], andRun: boolean) {
-    return this.act(
-      pid,
-      card,
-      "approve",
-      { targets },
-      andRun,
-      andRun ? "ui.approved.agents.carry.on" : "ui.approved",
-    );
+    return this.act(pid, card, "approve", { targets }, andRun, andRun ? "ui.approved.agents.carry.on" : "ui.approved");
   }
 
   reject(pid: string, card: string, target: string, reason: string, andRun: boolean) {

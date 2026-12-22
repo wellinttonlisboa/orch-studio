@@ -118,7 +118,7 @@ export const catalogEs = {
   "project.context.required": "Analiza el proyecto antes: sin contexto, cards y sesiones no empiezan",
   "project.health.blocked": "Resuelve las pendencias del Doctor antes de continuar",
   "project.git_identity_missing":
-    "No se pudo registrar el proyecto: configura el e-mail de Git en esta máquina (git config --global user.email \"tu@empresa.com\") e inténtalo de nuevo.",
+    'No se pudo registrar el proyecto: configura el e-mail de Git en esta máquina (git config --global user.email "tu@empresa.com") e inténtalo de nuevo.',
   "project.init.claude_not_installed":
     "Claude Code no está instalado: instálalo para ejecutar el análisis del proyecto (curl -fsSL https://claude.ai/install.sh | bash).",
   "project.not_prepared": "Prepara el proyecto para orch primero",

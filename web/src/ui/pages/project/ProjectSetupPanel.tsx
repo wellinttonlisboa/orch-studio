@@ -206,9 +206,7 @@ export function ProjectSetupPanel({ pid }: { pid: string }) {
         {steps.map((st, i) => {
           const state: StepState = semclaude && i === 0 ? "bad" : i < now ? "done" : i === now ? "now" : "next";
           const primaryDisabled =
-            busy ||
-            (i === 0 && false) ||
-            (i === 1 && (status?.running || !status?.agent || !status?.claude));
+            busy || (i === 0 && false) || (i === 1 && (status?.running || !status?.agent || !status?.claude));
           return (
             <li
               key={st.title}

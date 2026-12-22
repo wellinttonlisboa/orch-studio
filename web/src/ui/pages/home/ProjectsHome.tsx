@@ -1389,72 +1389,72 @@ function OpenProject({ onClose, onAdded }: { onClose: () => void; onAdded: (proj
               <p className="m-0 mb-2 text-[13px] text-muted">{t("ui.open.project.deliverable.pickParent")}</p>
             ) : null}
             <div className="flex flex-col gap-2">
-            <DialogAttachedField
-              mono
-              value={path}
-              onChange={setPath}
-              onSubmit={() => void browse(path)}
-              actionLabel={t("ui.go")}
-              inputAriaLabel={t("ui.folder.path")}
-              actionAriaLabel={t("ui.go.to")}
-            />
-            {crumbs.length > 0 && (
-              <nav
-                aria-label={t("ui.folder.path")}
-                className="flex flex-wrap items-center gap-1 text-[12.5px] text-muted"
+              <DialogAttachedField
+                mono
+                value={path}
+                onChange={setPath}
+                onSubmit={() => void browse(path)}
+                actionLabel={t("ui.go")}
+                inputAriaLabel={t("ui.folder.path")}
+                actionAriaLabel={t("ui.go.to")}
+              />
+              {crumbs.length > 0 && (
+                <nav
+                  aria-label={t("ui.folder.path")}
+                  className="flex flex-wrap items-center gap-1 text-[12.5px] text-muted"
+                >
+                  {crumbs.map((c, i) => (
+                    <span key={c.path} className="inline-flex items-center gap-1">
+                      {i > 0 && <DsIcon name="chev" size={16} className="text-faint" />}
+                      <button
+                        type="button"
+                        className={cn(
+                          "inline-flex h-9 min-h-9 appearance-none items-center border-0 bg-transparent p-0 px-1 font-inherit shadow-none max-md:min-h-11",
+                          i === crumbs.length - 1 ? "font-semibold text-text" : "text-muted hover:text-text",
+                        )}
+                        onClick={() => void browse(c.path)}
+                      >
+                        {c.name}
+                      </button>
+                    </span>
+                  ))}
+                </nav>
+              )}
+              {error && <span className="text-[12.5px] text-bad-ink">{error}</span>}
+              <ul
+                role="list"
+                aria-label={t("ui.folder.2")}
+                className={cn(
+                  cardListClassName(
+                    "m-0 flex max-h-[min(360px,50dvh)] list-none flex-col gap-0.5 overflow-auto p-1 max-md:max-h-[min(396px,42dvh)]",
+                  ),
+                )}
               >
-                {crumbs.map((c, i) => (
-                  <span key={c.path} className="inline-flex items-center gap-1">
-                    {i > 0 && <DsIcon name="chev" size={16} className="text-faint" />}
-                    <button
-                      type="button"
-                      className={cn(
-                        "inline-flex h-9 min-h-9 appearance-none items-center border-0 bg-transparent p-0 px-1 font-inherit shadow-none max-md:min-h-11",
-                        i === crumbs.length - 1 ? "font-semibold text-text" : "text-muted hover:text-text",
-                      )}
-                      onClick={() => void browse(c.path)}
-                    >
-                      {c.name}
-                    </button>
-                  </span>
+                {listing?.parent && (
+                  <li role="listitem">
+                    <OpenProjectFolderRow
+                      name={t("ui.folder.above")}
+                      up
+                      onClick={() => void browse(listing.parent ?? undefined)}
+                    />
+                  </li>
+                )}
+                {listing?.folders.map((f) => (
+                  <li key={f.path} role="listitem">
+                    <OpenProjectFolderRow
+                      name={f.name}
+                      chip={f.orch ? "orch" : f.git ? "git" : undefined}
+                      selected={f.path === path}
+                      onClick={() => void browse(f.path)}
+                    />
+                  </li>
                 ))}
-              </nav>
-            )}
-            {error && <span className="text-[12.5px] text-bad-ink">{error}</span>}
-            <ul
-              role="list"
-              aria-label={t("ui.folder.2")}
-              className={cn(
-                cardListClassName(
-                  "m-0 flex max-h-[min(360px,50dvh)] list-none flex-col gap-0.5 overflow-auto p-1 max-md:max-h-[min(396px,42dvh)]",
-                ),
-              )}
-            >
-              {listing?.parent && (
-                <li role="listitem">
-                  <OpenProjectFolderRow
-                    name={t("ui.folder.above")}
-                    up
-                    onClick={() => void browse(listing.parent ?? undefined)}
-                  />
-                </li>
-              )}
-              {listing?.folders.map((f) => (
-                <li key={f.path} role="listitem">
-                  <OpenProjectFolderRow
-                    name={f.name}
-                    chip={f.orch ? "orch" : f.git ? "git" : undefined}
-                    selected={f.path === path}
-                    onClick={() => void browse(f.path)}
-                  />
-                </li>
-              ))}
-              {listing && !listing.folders.length && (
-                <li role="listitem" className="px-3 py-7 text-center text-[13px] text-faint">
-                  {t("ui.no.subfolders")}
-                </li>
-              )}
-            </ul>
+                {listing && !listing.folders.length && (
+                  <li role="listitem" className="px-3 py-7 text-center text-[13px] text-faint">
+                    {t("ui.no.subfolders")}
+                  </li>
+                )}
+              </ul>
             </div>
           </div>
         )}

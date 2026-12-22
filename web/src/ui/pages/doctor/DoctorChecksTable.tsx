@@ -218,9 +218,7 @@ export function DoctorChecksTable({
       />
       {rows.map((check) => {
         const running =
-          checking && !check.ok && RUN_LATE.has(check.key)
-            ? true
-            : check.key === "context" && initRunning && !check.ok;
+          checking && !check.ok && RUN_LATE.has(check.key) ? true : check.key === "context" && initRunning && !check.ok;
         const mark = running ? "run" : checkState(check);
         return (
           <DataTableRow key={`${check.scope}-${check.key}`} className={GRID}>
@@ -259,9 +257,7 @@ export function DoctorChecksMobileList({
     <ul className="doctor-mobile-checks m-0 flex list-none flex-col gap-2.5 p-0" data-testid="doctor-checks-mobile">
       {rows.map((check) => {
         const running =
-          checking && !check.ok && RUN_LATE.has(check.key)
-            ? true
-            : check.key === "context" && initRunning && !check.ok;
+          checking && !check.ok && RUN_LATE.has(check.key) ? true : check.key === "context" && initRunning && !check.ok;
         const mark = running ? "run" : checkState(check);
         const action = !checking ? <RowAction pid={pid} check={check} health={health} touch /> : null;
         return (

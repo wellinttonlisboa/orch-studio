@@ -115,7 +115,7 @@ export const catalogPt = {
   "project.context.required": "Analise o projeto antes: sem o contexto, cards e sessões não começam",
   "project.health.blocked": "Resolva as pendências do Doctor antes de continuar",
   "project.git_identity_missing":
-    "Não foi possível registrar o projeto: configure o e-mail do Git nesta máquina (git config --global user.email \"voce@empresa.com\") e tente de novo.",
+    'Não foi possível registrar o projeto: configure o e-mail do Git nesta máquina (git config --global user.email "voce@empresa.com") e tente de novo.',
   "project.init.claude_not_installed":
     "O Claude Code não está instalado: instale-o para rodar a análise do projeto (curl -fsSL https://claude.ai/install.sh | bash).",
   "project.not_prepared": "Prepare o projeto para o orch antes",
@@ -1258,8 +1258,7 @@ export const catalogPt = {
   "ui.doctor.checks.stack.name": "não se aplica a esta stack",
   "ui.doctor.checks.tracker.name": "tracker",
   "ui.doctor.checks.context.name": "contexto do projeto",
-  "ui.doctor.checks.context.detail.missing":
-    "O AGENTS.md ainda não descreve projeto, arquitetura ou convenções",
+  "ui.doctor.checks.context.detail.missing": "O AGENTS.md ainda não descreve projeto, arquitetura ou convenções",
   "ui.doctor.checks.repository.name": "repositório",
   "ui.doctor.checks.mcp.name": "servidores MCP",
   "ui.doctor.situation.checking": "verificando",
