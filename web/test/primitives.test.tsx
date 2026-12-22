@@ -32,7 +32,7 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Novo" })).toHaveClass("from-violet");
 
     rerender(<Button variant="danger">Apagar</Button>);
-    expect(screen.getByRole("button", { name: "Apagar" })).toHaveClass("border-line-2");
+    expect(screen.getByRole("button", { name: "Apagar" })).toHaveClass("bg-bad/15", "text-bad-ink");
   });
 
   test("sm and md sizes", () => {

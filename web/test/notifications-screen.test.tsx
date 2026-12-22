@@ -262,7 +262,7 @@ describe("NotificationsPage", () => {
     });
     expect(within(bar).getByRole("radio", { name: "Precisa de você" })).toBeTruthy();
     expect(within(bar).getByRole("button", { name: "Agrupar: Data" })).toBeTruthy();
-    expect(within(bar).getByText("1").className).toContain("bg-[#f5c46a]");
+    expect(within(bar).getByText("1").className).toContain("bg-you");
   });
 
   it("empty state is a compact strip and shows no summary row", async () => {

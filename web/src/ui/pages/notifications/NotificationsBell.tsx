@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { badgeCountLabel, bellBadge, type NotificationItem } from "../../../domain/notifications.ts";
-import { cn } from "../../../shared/lib/cn.ts";
 import { countBadgeClassName, countBadgeDotClassName } from "../../../shared/ui/ds/shell-chrome.tsx";
 import { bellNotificationsQueryOptions } from "../../../infrastructure/query/notifications.ts";
 import { queryKeys } from "../../../infrastructure/query/keys.ts";
@@ -103,11 +102,9 @@ export function NotificationsBell({ initialOpen = false }: { initialOpen?: boole
         onClick={() => (open ? close() : setOpen(true))}
       />
       {badge.count > 0 && !badge.dotOnly ? (
-        <span className={countBadgeClassName(badge.tone, cn("right-0 top-0", open && "border-white/90"))}>
-          {badgeCountLabel(badge.count)}
-        </span>
+        <span className={countBadgeClassName(badge.tone, "right-0 top-0")}>{badgeCountLabel(badge.count)}</span>
       ) : badge.dotOnly ? (
-        <span className={countBadgeDotClassName(badge.tone, open ? "border-white/90" : undefined)} aria-hidden />
+        <span className={countBadgeDotClassName(badge.tone)} aria-hidden />
       ) : null}
       {open ? (
         <div className="notif-popover" role="dialog" aria-label={t("ui.notifications")}>

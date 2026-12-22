@@ -26,7 +26,7 @@ describe("StatusFilter", () => {
     expect(group.className).toContain("border-line");
     expect(group.className).toContain("bg-panel");
     const badge = (name: string) => within(screen.getByRole("radio", { name })).getByText(/^\d+$/);
-    expect(badge("Needs you").className).toContain("bg-[#f5c46a]");
+    expect(badge("Needs you").className).toContain("bg-you");
     expect(badge("With errors").className).toContain("bg-transparent");
     expect(badge("Agents").className).toContain("bg-[#93c5fd]");
     expect(badge("Shipped").className).toContain("bg-[#86efac]");

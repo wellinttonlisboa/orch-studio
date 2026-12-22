@@ -17,10 +17,10 @@ describe("DS Button", () => {
     expect(screen.getByRole("button")).toHaveClass("border-transparent");
 
     rerender(<Button variant="danger">Danger</Button>);
-    expect(screen.getByRole("button")).toHaveClass("border-line-2");
+    expect(screen.getByRole("button")).toHaveClass("bg-bad/15", "border-bad/45");
 
     rerender(<Button variant="destructive">Destructive</Button>);
-    expect(screen.getByRole("button")).toHaveClass("border-line-2");
+    expect(screen.getByRole("button")).toHaveClass("hover:bg-bad/25");
   });
 
   test("36 px and 32 px sizes", () => {
