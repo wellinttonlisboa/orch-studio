@@ -5,6 +5,7 @@ import { SegGroup } from "../../shared/ui/ds/seg-group.tsx";
 import { useEffect, useState } from "react";
 import type { Project } from "../../domain/project.ts";
 import type { KnowledgeKind } from "../../domain/knowledge.ts";
+import type { KnowledgePageTab } from "../../domain/rag.ts";
 import { Field } from "../components/common.tsx";
 import { Dialog, DialogFooter } from "../../shared/ui/ds/dialog.tsx";
 import { Button } from "../../shared/ui/ds/button.tsx";
@@ -17,7 +18,7 @@ import { useKnowledge, useStudio, useStudioState } from "../context.tsx";
 import { href, Link, navigate } from "../router/index.ts";
 import { KnowledgeDesktopLayout } from "./knowledge/KnowledgeDesktopLayout.tsx";
 import { KnowledgeMobileLayout } from "./knowledge/KnowledgeMobileLayout.tsx";
-import { knowledgeIsEmpty, parseTab } from "./knowledge/knowledge-shared.ts";
+import { isKnowledgeKind, knowledgeIsEmpty, parseTab } from "./knowledge/knowledge-shared.ts";
 import { DsIcon, type DsIconName } from "../../shared/ui/icons/index.ts";
 
 const TABS: { key: KnowledgeKind; label: string; icon: DsIconName; what: string; where: string }[] = [
@@ -51,10 +52,12 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
   const busy = useStudioState((s) => s.busy);
   const current = parseTab(tab);
   const [creating, setCreating] = useState<KnowledgeKind | null>(null);
+  const knowledgeTab = isKnowledgeKind(current) ? current : "adr";
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     void studio.loadKnowledge(pid);
+    void studio.loadRag(pid);
   }, [pid, studio]);
   useEffect(() => {
     if (!k.running) return;
@@ -62,16 +65,17 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
     return () => window.clearInterval(timer);
   }, [k.running, pid, studio]);
 
-  const setTab = (kind: KnowledgeKind) => navigate(href.knowledge(pid, kind), true);
+  const setTab = (kind: KnowledgePageTab) => navigate(href.knowledge(pid, kind), true);
 
   const shared = {
+    pid,
     tab: current,
     onTab: setTab,
     k,
     busy,
     onStop: () => void studio.knowledgeAct(pid, "stop"),
     onGenerate: () => setGenerating(true),
-    onNew: () => setCreating(current),
+    onNew: () => setCreating(knowledgeTab),
     onOpenEditor: (path: string) => studio.openInEditor(pid, path),
     onAccept: (id: string) => void studio.knowledgeAct(pid, "accept", { id }, "ui.accepted.it.now.holds.for.the"),
     onDiscard: (id: string) => void studio.knowledgeAct(pid, "discard", { id }, "ui.suggestion.discarded"),
@@ -85,7 +89,13 @@ export function KnowledgePage({ project, tab }: { project: Project; tab: string 
         <Button variant="neutral" size={36} className="mobile-touch" icon="sparkle" onClick={() => setGenerating(true)}>
           {t("ui.generate.with.the.agent")}
         </Button>
-        <Button variant="primary" size={36} className="mobile-touch" icon="plus" onClick={() => setCreating(current)}>
+        <Button
+          variant="primary"
+          size={36}
+          className="mobile-touch"
+          icon="plus"
+          onClick={() => setCreating(knowledgeTab)}
+        >
           {t("ui.new")}
         </Button>
       </>

@@ -2,6 +2,7 @@ import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/
 import type { StudioApi } from "../../application/ports.ts";
 import type { CardListParams } from "../../domain/kanban.ts";
 import { NO_KNOWLEDGE } from "../../domain/knowledge.ts";
+import { NO_RAG } from "../../domain/rag.ts";
 import { NO_MCP } from "../../domain/mcp.ts";
 import { queryKeys } from "./keys.ts";
 
@@ -114,6 +115,15 @@ export function knowledgeQueryOptions(api: StudioApi, pid: string) {
     queryFn: () => api.knowledge(pid),
     staleTime: 3_000,
     placeholderData: NO_KNOWLEDGE,
+  });
+}
+
+export function ragQueryOptions(api: StudioApi, pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.rag(pid),
+    queryFn: () => api.rag(pid),
+    staleTime: 5_000,
+    placeholderData: NO_RAG,
   });
 }
 

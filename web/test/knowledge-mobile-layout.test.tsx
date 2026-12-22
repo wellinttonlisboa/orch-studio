@@ -52,7 +52,25 @@ const knowledgePayload: Knowledge = {
 };
 
 vi.mock("../src/ui/shell/viewport.ts", () => ({ useViewportTier: () => "phone" as const }));
-const server = setupServer(http.get("/api/projects/demo/knowledge", () => HttpResponse.json(knowledgePayload)));
+const server = setupServer(
+  http.get("/api/projects/demo/knowledge", () => HttpResponse.json(knowledgePayload)),
+  http.get("/api/projects/demo/rag", () =>
+    HttpResponse.json({
+      searchMode: "local",
+      embeddingsProvider: "",
+      rerankerEnabled: false,
+      files: 0,
+      chunks: 0,
+      indexBytes: 0,
+      updatedAt: "",
+      sources: [],
+      openGaps: 0,
+      lastRun: {},
+      doctor: null,
+      indexedPaths: [],
+    }),
+  ),
+);
 
 function wrap(ui: ReactNode) {
   const api = new HttpStudioApi("");
@@ -73,6 +91,7 @@ function wrap(ui: ReactNode) {
     openInEditor: vi.fn(),
     toast: vi.fn(),
     loadKnowledge: vi.fn(),
+    loadRag: vi.fn(),
     knowledgeAct: vi.fn().mockResolvedValue(true),
   } as unknown as Studio;
   return (

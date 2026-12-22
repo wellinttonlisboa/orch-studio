@@ -4,6 +4,8 @@ import type { Studio, StudioState } from "../application/studio.ts";
 import type { CardDetail, CardSummary } from "../domain/card.ts";
 import type { Health } from "../domain/health.ts";
 import type { Knowledge } from "../domain/knowledge.ts";
+import type { RagStatus } from "../domain/rag.ts";
+import { NO_RAG } from "../domain/rag.ts";
 import { NO_KNOWLEDGE } from "../domain/knowledge.ts";
 import { NO_MCP, type McpCatalogItem, type McpList } from "../domain/mcp.ts";
 import type { Profile } from "../domain/profile.ts";
@@ -15,6 +17,7 @@ import {
   cardQueryOptions,
   healthQueryOptions,
   knowledgeQueryOptions,
+  ragQueryOptions,
   mcpCatalogQueryOptions,
   mcpQueryOptions,
   profileQueryOptions,
@@ -130,6 +133,11 @@ export function useCardDetail(pid: string, cardId: string): CardDetail | undefin
 export function useKnowledge(pid: string): Knowledge {
   const studio = useStudio();
   return useQuery(knowledgeQueryOptions(studio.api, pid)).data ?? NO_KNOWLEDGE;
+}
+
+export function useRag(pid: string): RagStatus {
+  const studio = useStudio();
+  return useQuery(ragQueryOptions(studio.api, pid)).data ?? NO_RAG;
 }
 
 export function useMcp(pid: string | null): McpList {

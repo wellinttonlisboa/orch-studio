@@ -357,6 +357,11 @@ class Container:
 
         return FileKnowledgeBase(self.config.root, self.clock)
 
+    def rag(self):
+        from ..infrastructure.rag import RagService
+
+        return RagService(self.config.root)
+
     def secrets(self):
         from ..infrastructure.secrets import SecretStore
         from ..infrastructure.workspace import config_home

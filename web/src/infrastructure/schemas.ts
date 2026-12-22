@@ -1196,6 +1196,127 @@ export const liveFeed = z.object({
   items: list(liveItem),
 });
 
+const ragSourceSummary = z.object({
+  id: z.string(),
+  kind: z.string().catch("internal"),
+  name: z.string().catch(""),
+  enabled: z.boolean().catch(true),
+  path: z.string().catch(""),
+  files: z.number().catch(0),
+  chunks: z.number().catch(0),
+  lastRun: z.record(z.string(), z.unknown()).catch({}),
+});
+const ragCheck = z.object({
+  key: z.string(),
+  name: z.string(),
+  ok: z.boolean(),
+  detail: z.string().catch(""),
+  fix: z.string().catch(""),
+  required: z.boolean().catch(false),
+  nameKey: z.string().catch(""),
+  detailKey: z.string().catch(""),
+  detailParams: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).catch({}),
+});
+const ragDoctor = z.object({
+  ok: z.boolean().catch(true),
+  checks: z.array(ragCheck).catch([]),
+  pending: z.number().catch(0),
+});
+export const ragStatus = z.object({
+  enabled: z.boolean().catch(false),
+  searchMode: z.enum(["local", "hybrid"]).catch("local"),
+  embeddingsProvider: z.string().catch(""),
+  rerankerEnabled: z.boolean().catch(false),
+  files: z.number().catch(0),
+  chunks: z.number().catch(0),
+  indexBytes: z.number().catch(0),
+  updatedAt: z.string().catch(""),
+  sources: z.array(ragSourceSummary).catch([]),
+  openGaps: z.number().catch(0),
+  lastRun: z.record(z.string(), z.unknown()).catch({}),
+  doctor: ragDoctor.nullable().catch(null),
+  indexedPaths: z.array(z.string()).catch([]),
+});
+export const ragSearch = z.object({
+  query: z.string(),
+  hits: z
+    .array(
+      z.object({
+        text: z.string(),
+        score: z.number(),
+        source_id: z.string(),
+        path: z.string(),
+        line_start: z.number(),
+        line_end: z.number(),
+        title: z.string().catch(""),
+        kind: z.string().catch(""),
+        chunk_id: z.string().catch(""),
+      }),
+    )
+    .catch([]),
+});
+export const ragGaps = z.object({
+  gaps: z
+    .array(
+      z.object({
+        id: z.string(),
+        query: z.string(),
+        reason: z.string().catch(""),
+        status: z.string(),
+        created_at: z.string(),
+        resolved_at: z.string().catch(""),
+        note: z.string().catch(""),
+      }),
+    )
+    .catch([]),
+});
+
+const ragExposeConfig = z.object({
+  enabled: z.boolean().catch(false),
+  transport: z.enum(["stdio", "http"]).catch("stdio"),
+  host: z.string().catch("127.0.0.1"),
+  port: z.number().catch(8765),
+  tokenEnv: z.string().catch(""),
+});
+
+export const ragExpose = z.object({
+  internalRagEnabled: z.boolean().catch(true),
+  expose: ragExposeConfig,
+  tokenEnv: z.string().catch(""),
+  tokenStored: z.boolean().catch(false),
+  tokenSet: z.boolean().catch(false),
+  snippets: z.object({
+    claudeDesktopStdio: z.record(z.string(), z.unknown()).catch({}),
+    claudeDesktopHttp: z.record(z.string(), z.unknown()).catch({}),
+    claudeCodeStdio: z.record(z.string(), z.unknown()).catch({}),
+    claudeCodeHttp: z.record(z.string(), z.unknown()).catch({}),
+  }),
+  doctorCheck: ragCheck.nullable().catch(null),
+  rotatedToken: z.string().catch(""),
+});
+
+export const ragScaffold = z.object({
+  target: z.string(),
+  targetPath: z.string(),
+  deliverablePath: z.string().catch(""),
+  project: z.record(z.string(), z.unknown()).nullable().catch(null),
+  files: z.array(z.string()).catch([]),
+  lang: z.string(),
+  engine: z.string(),
+  embeddings: z.string(),
+  exposeMcp: z.boolean().catch(true),
+  reranker: z.boolean().catch(false),
+  sources: z.array(z.string()).catch([]),
+  snippets: z.object({
+    claudeDesktopStdio: z.record(z.string(), z.unknown()).catch({}),
+    claudeDesktopHttp: z.record(z.string(), z.unknown()).catch({}),
+    claudeCodeStdio: z.record(z.string(), z.unknown()).catch({}),
+    claudeCodeHttp: z.record(z.string(), z.unknown()).catch({}),
+  }),
+  doctor: ragDoctor,
+  cardId: z.string().nullable().catch(null),
+});
+
 export const anything = z.unknown();
 
 export const sessionInfo = z

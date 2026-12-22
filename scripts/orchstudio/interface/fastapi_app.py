@@ -53,6 +53,19 @@ from .schemas_api import (
     PushPreferencesOut,
     PushSubscribeBody,
     PushUnsubscribeBody,
+    RagDoctorOut,
+    RagDocumentBody,
+    RagExposeBody,
+    RagExposeOut,
+    RagGapBody,
+    RagGapsOut,
+    RagGlobalScaffoldBody,
+    RagIngestBody,
+    RagScaffoldBody,
+    RagScaffoldOut,
+    RagSearchOut,
+    RagSourceIn,
+    RagStatusOut,
     RelocateBody,
     SessionOut,
     VapidPublicOut,
@@ -368,6 +381,152 @@ def create_app(studio: Studio) -> FastAPI:
         path = f"/api/projects/{pid}/mcp/{quote(name, safe='')}/remove"
         status, data = await off_loop(
             lambda: dispatch_post(studio, path, (body or McpRemoveBody()).model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/rag", response_model=RagStatusOut, tags=["rag"], summary="RAG index status")
+    async def api_rag_status(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/enable", response_model=RagStatusOut, tags=["rag"], summary="Enable internal RAG"
+    )
+    async def api_rag_enable(pid: str, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/enable", {}, request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/disable", response_model=RagStatusOut, tags=["rag"], summary="Disable internal RAG"
+    )
+    async def api_rag_disable(pid: str, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/disable", {}, request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/rag/scaffold", response_model=RagScaffoldOut, tags=["rag"], summary="Scaffold a deliverable RAG project"
+    )
+    async def api_rag_global_scaffold(body: RagGlobalScaffoldBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, "/api/rag/scaffold", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/projects/{pid}/rag/index", response_model=RagStatusOut, tags=["rag"], summary="Full RAG reindex")
+    async def api_rag_index(pid: str, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/index", {}, request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/projects/{pid}/rag/sync", response_model=RagStatusOut, tags=["rag"], summary="Incremental RAG sync")
+    async def api_rag_sync(pid: str, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/sync", {}, request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/projects/{pid}/rag/search", response_model=RagSearchOut, tags=["rag"], summary="Search the RAG index"
+    )
+    async def api_rag_search(pid: str, request: Request, q: str = "", limit: int = 10):
+        status, data = await off_loop(
+            lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/search", {"q": q, "limit": str(limit)})
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/projects/{pid}/rag/sources", response_model=RagStatusOut, tags=["rag"], summary="Configured RAG sources"
+    )
+    async def api_rag_sources(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/sources", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post("/api/projects/{pid}/rag/sources", response_model=RagStatusOut, tags=["rag"], summary="Add a RAG source")
+    async def api_rag_sources_add(pid: str, body: RagSourceIn, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/sources", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/documents",
+        response_model=RagStatusOut,
+        tags=["rag"],
+        summary="Upload a document into the RAG index",
+    )
+    async def api_rag_documents(pid: str, body: RagDocumentBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/documents", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/ingest",
+        response_model=RagStatusOut,
+        tags=["rag"],
+        summary="Webhook change notification for a RAG source",
+    )
+    async def api_rag_ingest(pid: str, body: RagIngestBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/ingest", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/rag/gaps", response_model=RagGapsOut, tags=["rag"], summary="RAG gaps")
+    async def api_rag_gaps(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/gaps", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/gaps", response_model=RagGapsOut, tags=["rag"], summary="Record or resolve a gap"
+    )
+    async def api_rag_gaps_post(pid: str, body: RagGapBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/gaps", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get("/api/projects/{pid}/rag/doctor", response_model=RagDoctorOut, tags=["rag"], summary="RAG doctor checks")
+    async def api_rag_doctor(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/doctor", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.get(
+        "/api/projects/{pid}/rag/expose",
+        response_model=RagExposeOut,
+        tags=["rag"],
+        summary="RAG MCP expose status and client snippets",
+    )
+    async def api_rag_expose_get(pid: str, request: Request):
+        status, data = await off_loop(lambda: dispatch_get(studio, f"/api/projects/{pid}/rag/expose", {}))
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/expose",
+        response_model=RagExposeOut,
+        tags=["rag"],
+        summary="Enable or configure RAG MCP expose",
+    )
+    async def api_rag_expose_post(pid: str, body: RagExposeBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/expose", body.model_dump(), request_lang(studio))
+        )
+        return JSONResponse(content=data, status_code=status)
+
+    @app.post(
+        "/api/projects/{pid}/rag/scaffold",
+        response_model=RagScaffoldOut,
+        tags=["rag"],
+        summary="Scaffold a deliverable RAG service project",
+    )
+    async def api_rag_scaffold(pid: str, body: RagScaffoldBody, request: Request):
+        status, data = await off_loop(
+            lambda: dispatch_post(studio, f"/api/projects/{pid}/rag/scaffold", body.model_dump(), request_lang(studio))
         )
         return JSONResponse(content=data, status_code=status)
 

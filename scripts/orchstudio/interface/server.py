@@ -46,6 +46,25 @@ from .mcp_api import (
     mcp_plugins_view,
     mcp_registry_view,
 )
+from .rag_api import (
+    rag_add_source_view,
+    rag_disable_view,
+    rag_doctor_route_view,
+    rag_document_upload_view,
+    rag_enable_view,
+    rag_expose_get_view,
+    rag_expose_post_view,
+    rag_gap_action_view,
+    rag_gaps_view,
+    rag_global_scaffold_view,
+    rag_index_view,
+    rag_ingest_webhook_view,
+    rag_scaffold_view,
+    rag_search_view,
+    rag_sources_view,
+    rag_status_view,
+    rag_sync_view,
+)
 
 JOURNAL_LIST_PARAMS = ("project", "card", "actor")  # filters of the journal that take several values
 
@@ -666,6 +685,18 @@ class Studio:
                     "running": self.runs.running(pid, KNOWLEDGE),
                     "log": log.read_text(encoding="utf-8", errors="replace")[-4000:] if log.exists() else "",
                 }
+            if rest == ["rag"]:
+                return rag_status_view(root, self.container(pid).mcp())
+            if rest == ["rag", "search"]:
+                return rag_search_view(root, _q(query, "q"), int(query.get("limit") or 10))
+            if rest == ["rag", "sources"]:
+                return rag_sources_view(root)
+            if rest == ["rag", "gaps"]:
+                return rag_gaps_view(root)
+            if rest == ["rag", "doctor"]:
+                return rag_doctor_route_view(root, self.container(pid).mcp())
+            if rest == ["rag", "expose"]:
+                return rag_expose_get_view(root, self.container(pid).mcp(), self.env)
             if rest == ["mcp"]:
                 return self.container(pid).mcp().snapshot()
             if rest == ["mcp", "catalog"]:
@@ -796,6 +827,8 @@ class Studio:
                 if current:
                     store.revoke_device(current)
             return {"ok": True}
+        if parts == ["rag", "scaffold"]:
+            return rag_global_scaffold_view(body, self)
         if parts == ["projects"]:
             me = self._me()
             return self.project_view(
@@ -903,6 +936,32 @@ class Studio:
             self.runs.stop(pid, INIT)
             return self.init_status(pid, root)
         c = self.container(pid)
+        if rest == ["rag", "index"]:
+            return rag_index_view(root, self.container(pid).mcp())
+        if rest == ["rag", "sync"]:
+            return rag_sync_view(root, self.container(pid).mcp())
+        if rest == ["rag", "documents"]:
+            return rag_document_upload_view(root, body, self.container(pid).mcp())
+        if rest == ["rag", "ingest"]:
+            return rag_ingest_webhook_view(root, body, self.container(pid).mcp())
+        if rest == ["rag", "sources"]:
+            return rag_add_source_view(root, body, self.container(pid).mcp())
+        if rest == ["rag", "expose"]:
+            return rag_expose_post_view(
+                root,
+                body,
+                self.secrets,
+                self.container(pid).mcp(),
+                self.env,
+            )
+        if rest == ["rag", "gaps"]:
+            return rag_gap_action_view(root, body)
+        if rest == ["rag", "enable"]:
+            return rag_enable_view(root, self.container(pid).mcp())
+        if rest == ["rag", "disable"]:
+            return rag_disable_view(root, self.container(pid).mcp())
+        if rest == ["rag", "scaffold"]:
+            return rag_scaffold_view(root, body, container=c)
         if len(rest) == 2 and rest[0] == "knowledge":
             return self._knowledge(pid, root, c, rest[1], body)
         if len(rest) == 3 and rest[:2] == ["mcp", "plugins"]:

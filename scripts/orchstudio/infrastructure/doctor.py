@@ -374,6 +374,9 @@ def repository_checks(container) -> list[Check]:
             )
         )
     checks.append(_mcp_check(container))
+    from .rag_doctor import rag_doctor
+
+    checks.extend(rag_doctor(root))
     return checks
 
 

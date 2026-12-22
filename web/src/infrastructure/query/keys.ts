@@ -16,6 +16,8 @@ export const queryKeys = {
   review: (pid: string, card: string) => ["orch", "review", pid, card] as const,
   live: (pid: string, card: string) => ["orch", "live", pid, card] as const,
   knowledge: (pid: string) => ["orch", "knowledge", pid] as const,
+  rag: (pid: string) => ["orch", "rag", pid] as const,
+  ragGaps: (pid: string) => ["orch", "rag", pid, "gaps"] as const,
   mcp: (pid: string | null) => ["orch", "mcp", pid] as const,
   mcpCatalog: (pid: string | null) => ["orch", "mcp", pid, "catalog"] as const,
   mcpIcons: ["orch", "mcp", "icons"] as const,

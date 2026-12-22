@@ -536,3 +536,219 @@ class McpLoginBody(BaseModel):
 
 class McpPasteBody(BaseModel):
     url: str = Field(description="The whole address the other computer's browser ended on")
+
+
+class RagSourceSummaryOut(BaseModel):
+    id: str
+    kind: str
+    name: str
+    enabled: bool = True
+    path: str = ""
+    schedule: str = "manual"
+    url: str = ""
+    dsnEnv: str = ""
+    query: str = ""
+    branch: str = ""
+    accessList: list[str] = Field(default_factory=list)
+    lastRunAt: str = ""
+    lastError: str = ""
+    files: int = 0
+    chunks: int = 0
+    lastRun: dict[str, Any] = Field(default_factory=dict)
+
+
+class RagCheckOut(BaseModel):
+    key: str
+    name: str
+    ok: bool
+    detail: str
+    fix: str = ""
+    required: bool = False
+    scope: str = "repo"
+    how: str = "manual"
+    fixed: str = ""
+    nameKey: str = ""
+    detailKey: str = ""
+    detailParams: dict[str, Any] = Field(default_factory=dict)
+
+
+class RagDoctorOut(BaseModel):
+    ok: bool
+    checks: list[RagCheckOut]
+    pending: int = 0
+
+
+class RagStatusOut(BaseModel):
+    enabled: bool = False
+    searchMode: Literal["local", "hybrid"] = "local"
+    embeddingsProvider: str = ""
+    rerankerEnabled: bool = False
+    files: int = 0
+    chunks: int = 0
+    indexBytes: int = 0
+    updatedAt: str = ""
+    sources: list[RagSourceSummaryOut] = Field(default_factory=list)
+    openGaps: int = 0
+    lastRun: dict[str, Any] = Field(default_factory=dict)
+    doctor: RagDoctorOut | None = None
+    indexedPaths: list[str] = Field(default_factory=list)
+    runs: list[dict[str, Any]] = Field(default_factory=list)
+    added: dict[str, Any] | None = None
+
+
+class RagSearchHitOut(BaseModel):
+    text: str
+    score: float
+    source_id: str
+    path: str
+    line_start: int
+    line_end: int
+    title: str
+    kind: str
+    chunk_id: str = ""
+
+
+class RagSearchOut(BaseModel):
+    query: str
+    hits: list[RagSearchHitOut]
+
+
+class RagSourceIn(BaseModel):
+    id: str = ""
+    kind: str = "folder"
+    name: str = ""
+    path: str = ""
+    enabled: bool = True
+    schedule: str = "manual"
+    url: str = ""
+    dsnEnv: str = ""
+    query: str = ""
+    branch: str = ""
+    mcpServer: str = ""
+    mcp: str = ""
+    tools: list[str] | str = Field(default_factory=list)
+    toolArgs: dict[str, Any] = Field(default_factory=dict)
+    accessList: list[str] | str = Field(default_factory=list)
+    access: list[str] | str = Field(default_factory=list)
+
+
+class RagDocumentBody(BaseModel):
+    filename: str = "document.txt"
+    text: str = ""
+    content: str = ""
+    source_id: str = ""
+    sourceId: str = ""
+    accessList: list[str] | str = Field(default_factory=list)
+    access: list[str] | str = Field(default_factory=list)
+
+
+class RagIngestBody(BaseModel):
+    source_id: str = ""
+    sourceId: str = ""
+    upsert: list[dict[str, Any]] = Field(default_factory=list)
+    documents: list[dict[str, Any]] = Field(default_factory=list)
+    delete: list[Any] = Field(default_factory=list)
+    deletes: list[Any] = Field(default_factory=list)
+
+
+class RagExposeConfigOut(BaseModel):
+    enabled: bool = False
+    transport: Literal["stdio", "http"] = "stdio"
+    host: str = "127.0.0.1"
+    port: int = 8765
+    tokenEnv: str = ""
+
+
+class RagExposeSnippetsOut(BaseModel):
+    claudeDesktopStdio: dict[str, Any] = Field(default_factory=dict)
+    claudeDesktopHttp: dict[str, Any] = Field(default_factory=dict)
+    claudeCodeStdio: dict[str, Any] = Field(default_factory=dict)
+    claudeCodeHttp: dict[str, Any] = Field(default_factory=dict)
+
+
+class RagExposeOut(BaseModel):
+    internalRagEnabled: bool = True
+    expose: RagExposeConfigOut
+    tokenEnv: str = ""
+    tokenStored: bool = False
+    tokenSet: bool = False
+    snippets: RagExposeSnippetsOut
+    doctorCheck: dict[str, Any] | None = None
+    rotatedToken: str = ""
+
+
+class RagExposeBody(BaseModel):
+    enabled: bool | None = None
+    transport: Literal["stdio", "http"] | None = None
+    host: str | None = None
+    port: int | None = None
+    tokenEnv: str | None = None
+    rotateToken: bool = False
+
+
+class RagGapOut(BaseModel):
+    id: str
+    query: str
+    reason: str
+    status: str
+    created_at: str
+    resolved_at: str = ""
+    note: str = ""
+
+
+class RagGapsOut(BaseModel):
+    gaps: list[RagGapOut]
+
+
+class RagGapBody(BaseModel):
+    id: str = ""
+    query: str = ""
+    reason: str = ""
+    status: str = "resolved"
+    note: str = ""
+
+
+class RagGlobalScaffoldBody(BaseModel):
+    parentPath: str = ""
+    registerProject: bool = False
+    target: str = "rag-service"
+    lang: Literal["python", "java"] = "python"
+    engine: Literal["plain", "framework"] = "plain"
+    embeddings: Literal["voyage", "openai", "ollama"] = "voyage"
+    sources: list[str] = Field(default_factory=lambda: ["folder"])
+    exposeMcp: bool = True
+    reranker: bool = False
+    createCard: bool = False
+
+
+class RagScaffoldBody(BaseModel):
+    target: str = "rag-service"
+    lang: Literal["python", "java"] = "python"
+    engine: Literal["plain", "framework"] = "plain"
+    embeddings: Literal["voyage", "openai", "ollama"] = "voyage"
+    sources: list[str] = Field(default_factory=lambda: ["folder"])
+    exposeMcp: bool = True
+    reranker: bool = False
+    createCard: bool = False
+
+
+class RagScaffoldDoctorOut(BaseModel):
+    ok: bool
+    checks: list[RagCheckOut]
+
+
+class RagScaffoldOut(BaseModel):
+    target: str
+    targetPath: str
+    deliverablePath: str = ""
+    files: list[str]
+    lang: str
+    engine: str
+    embeddings: str
+    exposeMcp: bool
+    reranker: bool
+    sources: list[str]
+    snippets: RagExposeSnippetsOut
+    doctor: RagScaffoldDoctorOut
+    cardId: str | None = None
+    project: dict[str, Any] | None = None

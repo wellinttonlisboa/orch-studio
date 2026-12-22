@@ -307,11 +307,23 @@ def mcp_token_main(args: list[str], env: dict | None = None) -> int:
 
 
 def cmd_mcp(c: Container, a) -> int:
-    """MCP servers the agents of this project use: list, test, add, remove, enable, disable, allow, block."""
+    """MCP servers the agents of this project use: list, test, add, remove, enable, disable, allow, block, serve."""
     from ..domain.guardrails import DEVELOPERS_ONLY
+    from ..infrastructure.mcp_server import serve_cli
     from .mcp_api import mcp_action
 
     registry = c.mcp()
+    if a.action == "serve":
+        if c.env.get("ORCH_AGENT"):
+            raise FlowError(DEVELOPERS_ONLY["mcp"])
+        root = Path(a.project).resolve() if getattr(a, "project", None) else c.config.root
+        transport = getattr(a, "transport", None) or "stdio"
+        host = getattr(a, "host", None) or "127.0.0.1"
+        port = int(getattr(a, "port", None) or 8765)
+        token_env = getattr(a, "token_env", None) or ""
+        if secrets := c.secrets():
+            secrets.load_into(c.env)
+        return serve_cli(root, transport=transport, host=host, port=port, token_env=token_env, env=c.env)
     if a.action == "login":
         return _mcp_login(registry, a)
     if a.action == "list":
@@ -453,6 +465,137 @@ def cmd_knowledge(c: Container, a) -> int:
     elif a.action == "status":
         entry = kb.set_status(a.target, a.status)
         print(f"{entry.id}: {entry.status}")
+    return 0
+
+
+def cmd_rag(c: Container, a) -> int:
+    """Project RAG index: status, index, sync, search, doctor, gaps, sources."""
+    from ..infrastructure.rag_doctor import rag_doctor_view
+    from .rag_api import (
+        rag_add_source_view,
+        rag_disable_view,
+        rag_enable_view,
+        rag_gaps_view,
+        rag_index_view,
+        rag_scaffold_view,
+        rag_search_view,
+        rag_sources_view,
+        rag_status_view,
+        rag_sync_view,
+    )
+
+    root = c.config.root
+    mcp = c.mcp()
+    if a.action == "status":
+        data = rag_status_view(root, mcp)
+    elif a.action == "enable":
+        data = rag_enable_view(root, mcp)
+    elif a.action == "disable":
+        data = rag_disable_view(root, mcp)
+    elif a.action == "index":
+        data = rag_index_view(root, mcp)
+    elif a.action == "sync":
+        data = rag_sync_view(root, mcp)
+    elif a.action == "search":
+        q = (a.subaction or "").strip()
+        if not q:
+            raise FlowError("orch rag search <query>")
+        data = rag_search_view(root, q, int(a.limit or 10))
+    elif a.action == "doctor":
+        data = rag_doctor_view(root, mcp)
+    elif a.action == "gaps":
+        data = rag_gaps_view(root)
+    elif a.action in ("create", "scaffold"):
+        target = a.target or ("rag-service" if a.action == "create" else "")
+        if not target:
+            raise FlowError("orch rag scaffold --target <dir>")
+        sources = list(a.sources or []) or ["folder"]
+        expose = True if a.expose_mcp is None else bool(a.expose_mcp)
+        body = {
+            "target": target,
+            "lang": a.lang or "python",
+            "engine": a.engine or "plain",
+            "embeddings": a.embeddings or "voyage",
+            "sources": sources,
+            "expose_mcp": expose,
+            "reranker": bool(getattr(a, "reranker", False)),
+        }
+        data = rag_scaffold_view(root, body)
+        if a.json:
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+        print(f"Scaffolded RAG deliverable at {data['targetPath']} ({len(data.get('files', []))} files)")
+        print(f"  lang={data['lang']} engine={data['engine']} embeddings={data['embeddings']}")
+        print("  API: POST /ask, POST /documents, POST /ingest, GET /health")
+        if data.get("exposeMcp"):
+            print("  MCP: search_documents, ask (see README.md and snippets in JSON via --json)")
+        doc = data.get("doctor") or {}
+        print(f"  doctor: {'ok' if doc.get('ok') else 'issues'} ({len(doc.get('checks', []))} checks)")
+        print("Next: cd into the folder, copy .env.example to .env, run docker compose up -d, then ingest.")
+        return 0 if doc.get("ok", True) else 1
+    elif a.action == "source":
+        sub = (a.subaction or "list").strip().lower()
+        if sub == "list":
+            data = rag_sources_view(root)
+        elif sub == "add":
+            body = {
+                "kind": a.kind or "folder",
+                "name": a.name or "",
+                "path": a.path or "",
+                "id": a.id or "",
+                "schedule": getattr(a, "schedule", None) or "manual",
+                "url": getattr(a, "url", None) or "",
+                "dsnEnv": getattr(a, "dsn_env", None) or "",
+                "query": getattr(a, "query", None) or "",
+                "branch": getattr(a, "branch", None) or "",
+                "accessList": getattr(a, "access", None) or "",
+            }
+            if getattr(a, "mcp", None):
+                body = {
+                    **body,
+                    "kind": "mcp",
+                    "name": a.name or a.mcp,
+                    "mcpServer": a.mcp,
+                    "tools": getattr(a, "tools", None) or "",
+                }
+            data = rag_add_source_view(root, body, c.mcp())
+        else:
+            raise FlowError("orch rag source list | orch rag source add --path <folder>")
+    else:
+        raise FlowError(f"unknown rag action {a.action}")
+    if a.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0
+    if a.action == "search":
+        for hit in data.get("hits", []):
+            print(
+                f"{hit['score']:.3f}  {hit['path']}:{hit['line_start']}-{hit['line_end']}  "
+                f"{hit.get('title') or hit['kind']}"
+            )
+            print(f"  {hit['text']}")
+        return 0
+    if a.action in ("status", "enable", "disable"):
+        en = data.get("enabled")
+        if en is not None:
+            print(f"internal RAG: {'enabled' if en else 'disabled'}")
+        if a.action == "status":
+            print(
+                f"chunks={data.get('chunks', 0)} files={data.get('files', 0)} "
+                f"sources={len(data.get('sources') or [])} openGaps={data.get('openGaps', 0)}"
+            )
+        if not a.json:
+            return 0
+    if a.action == "doctor":
+        for ch in data.get("checks", []):
+            mark = "ok" if ch["ok"] else "x"
+            print(f"  {mark}  {ch['name']:<22} {ch['detail']}")
+        return 0 if data.get("ok") else 1
+    if a.action == "gaps":
+        for g in data.get("gaps", []):
+            if g.get("status") == "open":
+                print(f"{g['id']}  {g['query']}  ({g.get('reason') or ''})")
+        return 0
+    print(json.dumps(data, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -1656,9 +1799,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     s = add("mcp", cmd_mcp, "MCP servers the agents use: list, test, add, remove, enable, disable, allow, block, "
-            "login, logout, token")  # fmt: skip
+            "login, logout, token, serve")  # fmt: skip
     s.add_argument("action", choices=["list", "test", "add", "remove", "enable", "disable", "allow", "block", "login",
-                                      "logout", "token"])  # fmt: skip
+                                      "logout", "token", "serve"])  # fmt: skip
     s.add_argument("target", nargs="?", help="server name")
     s.add_argument(
         "--scope",
@@ -1679,6 +1822,75 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--link", action="store_true", help="login: sign in on another computer (prints a link)")
     s.add_argument("--no-test", action="store_true", help="add: do not test the connection")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--transport", choices=["stdio", "http"], help="serve: stdio or HTTP transport")
+    s.add_argument("--host", default="127.0.0.1", help="serve: HTTP bind host")
+    s.add_argument("--port", type=int, default=8765, help="serve: HTTP port")
+    s.add_argument("--token-env", dest="token_env", help="serve: env var name for HTTP Bearer token")
+    s.add_argument("--project", help="serve: project root to expose (default: open project)")
+    s = add(
+        "rag",
+        cmd_rag,
+        "project RAG: status, index, sync, search, doctor, gaps, source list, source add",
+    )
+    s.add_argument(
+        "action",
+        choices=[
+            "status",
+            "enable",
+            "disable",
+            "index",
+            "sync",
+            "search",
+            "doctor",
+            "gaps",
+            "source",
+            "create",
+            "scaffold",
+        ],
+    )
+    s.add_argument(
+        "subaction",
+        nargs="?",
+        help="search: query text; source: list or add",
+    )
+    s.add_argument("--lang", choices=["python", "java"], help="create/scaffold: language")
+    s.add_argument("--engine", choices=["plain", "framework"], help="create/scaffold: engine")
+    s.add_argument("--embeddings", choices=["voyage", "openai", "ollama"], help="create/scaffold: embeddings")
+    s.add_argument("--target", help="create/scaffold: destination folder (required for scaffold)")
+    s.add_argument("--source", action="append", dest="sources", help="create/scaffold: source kind (repeatable)")
+    expose_grp = s.add_mutually_exclusive_group()
+    expose_grp.add_argument(
+        "--expose-mcp", dest="expose_mcp", action="store_true", help="create/scaffold: include MCP server"
+    )
+    expose_grp.add_argument(
+        "--no-expose-mcp", dest="expose_mcp", action="store_false", help="create/scaffold: omit MCP server"
+    )
+    s.set_defaults(expose_mcp=None)
+    s.add_argument("--reranker", action="store_true", help="create/scaffold: enable reranker hook")
+    s.add_argument(
+        "--kind",
+        default="folder",
+        help="source add: folder|upload|git|web|sql|webhook|mcp",
+    )
+    s.add_argument(
+        "--schedule",
+        choices=["manual", "every_15m", "hourly", "daily", "on_commit"],
+        default="manual",
+        help="source add: sync schedule metadata",
+    )
+    s.add_argument("--name", help="source add: display name")
+    s.add_argument("--path", help="source add: folder relative to the repository")
+    s.add_argument("--url", help="source add: web source URL")
+    s.add_argument("--dsn-env", dest="dsn_env", help="source add: SQL DSN environment variable name")
+    s.add_argument("--query", help="source add: read-only SQL SELECT")
+    s.add_argument("--branch", help="source add: git branch to read")
+    s.add_argument("--id", help="source add: stable id")
+    s.add_argument("--mcp", help="source add: connected MCP server name")
+    s.add_argument("--tools", help="source add: comma-separated read-only MCP tool names")
+    s.add_argument("--access", help="source add: comma-separated access tags for chunks")
+    s.add_argument("--limit", type=int, default=10, help="search: max hits")
+    s.add_argument("--json", action="store_true")
+
     s = add("knowledge", cmd_knowledge, "ADRs, rules and memories of the project: list, propose, accept, generate")
     s.add_argument("action", choices=["list", "propose", "accept", "discard", "add", "remove", "status", "generate"])
     s.add_argument("target", nargs="?", help="proposal id (adr/slug), ADR id, rule slug or MEMORY-n")
