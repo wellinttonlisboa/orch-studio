@@ -20,6 +20,15 @@ SCHEDULES = ("manual", "every_15m", "hourly", "daily", "on_commit")
 MAX_RAG_UPLOAD_BYTES = 2 * 1024 * 1024
 
 _TOKEN = re.compile(r"[a-z0-9]+", re.I)
+_FRONTMATTER = re.compile(r"\A---[^\n]*\n.*?\n---\s*\n", re.DOTALL)
+
+
+def prepare_rag_document_text(text: str) -> str:
+    """Drop YAML frontmatter so chunks and snippets stay readable."""
+    cleaned = _FRONTMATTER.sub("", text, count=1)
+    return cleaned.lstrip("\n")
+
+
 _SENSITIVE: list[tuple[str, re.Pattern[str], str]] = [
     ("cpf_like", re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b"), "national ID pattern"),
     ("ssn_like", re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "SSN pattern"),
@@ -288,8 +297,13 @@ def bm25_search(
             scores.append((score, c))
     scores.sort(key=lambda x: (-x[0], x[1].path, x[1].line_start))
     out: list[RagSearchHit] = []
-    for score, c in scores[:limit]:
-        snippet = c.text.strip().replace("\n", " ")
+    seen: set[tuple[str, int, int]] = set()
+    for score, c in scores:
+        dedupe_key = (c.path, c.line_start, c.line_end)
+        if dedupe_key in seen:
+            continue
+        seen.add(dedupe_key)
+        snippet = format_rag_snippet(c.text)
         if len(snippet) > 280:
             snippet = snippet[:277] + "..."
         out.append(
@@ -305,7 +319,18 @@ def bm25_search(
                 chunk_id=c.chunk_id,
             )
         )
+        if len(out) >= limit:
+            break
     return out
+
+
+def format_rag_snippet(text: str) -> str:
+    body = prepare_rag_document_text(text).strip()
+    lines = [ln.strip() for ln in body.splitlines() if ln.strip()]
+    while lines and lines[0].startswith("#"):
+        lines.pop(0)
+    snippet = " ".join(lines) if lines else body
+    return snippet.replace("\n", " ")
 
 
 @dataclass

@@ -1213,6 +1213,9 @@ const ragCheck = z.object({
   detail: z.string().catch(""),
   fix: z.string().catch(""),
   required: z.boolean().catch(false),
+  nameKey: z.string().catch(""),
+  detailKey: z.string().catch(""),
+  detailParams: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).catch({}),
 });
 const ragDoctor = z.object({
   ok: z.boolean().catch(true),

@@ -13,7 +13,9 @@ from orchstudio.domain.rag import (
     RagChunk,
     bm25_search,
     chunk_text,
+    format_rag_snippet,
     path_ignored,
+    prepare_rag_document_text,
     scan_sensitive_text,
 )
 from orchstudio.infrastructure.knowledge import FileKnowledgeBase
@@ -48,6 +50,22 @@ class RagDomainTest(unittest.TestCase):
 
     def test_ignore_globs(self):
         self.assertTrue(path_ignored("docs/secret/private.md", ["docs/secret/*"]))
+
+    def test_bm25_dedupes_identical_path_chunks(self):
+        chunks = [
+            RagChunk("a", "internal-adrs", "docs/adr/ADR-2.md", "portabilidade de dados", 1, 5, "ADR 2", "adr", ""),
+            RagChunk("b", "internal-docs", "docs/adr/ADR-2.md", "portabilidade de dados", 1, 5, "ADR 2", "adr", ""),
+        ]
+        hits = bm25_search("portabilidade", chunks, limit=5)
+        self.assertEqual(1, len(hits))
+
+    def test_snippet_strips_frontmatter_and_title(self):
+        raw = "---\ntitle: ADR 2\nstatus: accepted\n---\n# Portabilidade\n\nTexto do corpo sem frontmatter.\n"
+        body = prepare_rag_document_text(raw)
+        self.assertNotIn("status: accepted", body)
+        snippet = format_rag_snippet(raw)
+        self.assertIn("Texto do corpo", snippet)
+        self.assertNotIn("---", snippet)
 
 
 class RagIndexTest(unittest.TestCase):
@@ -85,3 +103,15 @@ class RagIndexTest(unittest.TestCase):
         svc.index_all()
         first = svc.sync_all()[0]
         self.assertGreaterEqual(first.skipped, 0)
+
+    def test_internal_docs_source_skips_adr_subtree(self):
+        adr_dir = self.root / "docs" / "adr"
+        adr_dir.mkdir(parents=True, exist_ok=True)
+        (adr_dir / "ADR-9.md").write_text("# ADR 9\n\nOverlap test.\n", encoding="utf-8")
+        svc = RagService(self.root)
+        svc.enable_internal()
+        cfg = svc.index.load_config()
+        docs_src = next(s for s in cfg.sources if s.id == "internal-docs")
+        collected = svc.index._collect_files(docs_src, [])
+        rels = [rel for rel, _ in collected]
+        self.assertFalse(any(rel.startswith("docs/adr/") for rel in rels))

@@ -5808,6 +5808,21 @@
             "type": "string",
             "title": "Fixed",
             "default": ""
+          },
+          "nameKey": {
+            "type": "string",
+            "title": "Namekey",
+            "default": ""
+          },
+          "detailKey": {
+            "type": "string",
+            "title": "Detailkey",
+            "default": ""
+          },
+          "detailParams": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Detailparams"
           }
         },
         "type": "object",

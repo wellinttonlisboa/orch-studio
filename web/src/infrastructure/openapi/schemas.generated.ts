@@ -372,6 +372,9 @@ const RagCheckOut = z
     scope: z.string().optional().default("repo"),
     how: z.string().optional().default("manual"),
     fixed: z.string().optional().default(""),
+    nameKey: z.string().optional().default(""),
+    detailKey: z.string().optional().default(""),
+    detailParams: z.object({}).partial().passthrough().optional(),
   })
   .passthrough();
 const RagDoctorOut = z

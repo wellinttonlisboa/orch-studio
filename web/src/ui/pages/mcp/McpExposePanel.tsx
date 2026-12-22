@@ -58,7 +58,13 @@ export function McpExposePanel({ pid }: { pid: string }) {
           title={t("mcp.expose.rag.disabled.title")}
           sub={t("mcp.expose.rag.disabled.sub")}
         />
-        <Button variant="primary" size={36} disabled={!!busy} onClick={() => void studio.ragEnable(pid).then(load)}>
+        <Button
+          variant="primary"
+          size={36}
+          className="w-fit self-start"
+          disabled={!!busy}
+          onClick={() => void studio.ragEnable(pid).then(load)}
+        >
           {t("mcp.expose.rag.disabled.enable")}
         </Button>
       </div>
@@ -153,7 +159,10 @@ function MotionFields({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <Toggle checked={enabled} label={t("mcp.expose.enable")} disabled={busy} onCheckedChange={onEnabled} />
+      <label className="flex items-center gap-2">
+        <Toggle checked={enabled} label={t("mcp.expose.rag.overMcp")} disabled={busy} onCheckedChange={onEnabled} />
+        <span className="text-[13px] font-semibold text-text">{t("mcp.expose.rag.overMcp")}</span>
+      </label>
       <label className="flex max-w-xs flex-col gap-1">
         <span className="text-xs font-semibold text-muted">{t("mcp.expose.transport")}</span>
         <FieldSelect

@@ -567,6 +567,9 @@ class RagCheckOut(BaseModel):
     scope: str = "repo"
     how: str = "manual"
     fixed: str = ""
+    nameKey: str = ""
+    detailKey: str = ""
+    detailParams: dict[str, Any] = Field(default_factory=dict)
 
 
 class RagDoctorOut(BaseModel):

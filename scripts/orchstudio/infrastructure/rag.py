@@ -26,6 +26,7 @@ from ..domain.rag import (
     gap_worthy,
     load_ignore_patterns,
     path_ignored,
+    prepare_rag_document_text,
     scan_sensitive_text,
 )
 from .rag_adapters import (
@@ -198,6 +199,8 @@ class RagIndex:
                     for p in sorted(base.rglob("*")):
                         if p.is_file() and p.suffix.lower() in {".md", ".txt", ".adoc"}:
                             rel = p.relative_to(self.root).as_posix()
+                            if rel.startswith("docs/adr/"):
+                                continue
                             if not path_ignored(rel, patterns):
                                 out.append((rel, p))
                 return out
@@ -293,7 +296,8 @@ class RagIndex:
         access_list: list[str],
     ) -> list[dict]:
         out: list[dict] = []
-        for body, line_start, line_end in chunk_text(text):
+        normalized = prepare_rag_document_text(text)
+        for body, line_start, line_end in chunk_text(normalized):
             cid = chunk_id_for(source.id, rel, line_start, line_end)
             ch = RagChunk(cid, source.id, rel, body, line_start, line_end, title, kind, digest, access_list)
             out.append(ch.to_dict())
@@ -344,6 +348,7 @@ class RagIndex:
                 local_hashes.add(digest)
                 kind = self._kind_for_path(rel)
                 title = self._title_for_path(rel, text)
+                kept = [c for c in kept if c.get("path") != rel]
                 new_chunks.extend(
                     self._chunks_for_text(source, rel, text, digest, kind=kind, title=title, access_list=[])
                 )
@@ -399,6 +404,7 @@ class RagIndex:
                 local_hashes.add(digest)
                 kind = "mcp" if source.kind == "mcp" else self._kind_for_path(rel)
                 title = self._title_for_path(rel, text) if source.kind != "mcp" else rel.split("/")[-1]
+                kept = [c for c in kept if c.get("path") != rel]
                 new_chunks.extend(
                     self._chunks_for_text(source, rel, text, digest, kind=kind, title=title, access_list=access_list)
                 )

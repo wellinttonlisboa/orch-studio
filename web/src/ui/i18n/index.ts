@@ -48,7 +48,7 @@ export function setLang(next: Lang): void {
 }
 
 /** Localize a catalog key; missing entries fall back to pt-BR, then English. */
-export function t(key: I18nKey | (string & {}), vars?: Record<string, string | number>): string {
+export function t(key: I18nKey | (string & {}), vars?: Record<string, string | number | boolean>): string {
   const k = key as I18nKey;
   let text = DICTS[current][k] ?? DICTS.pt[k] ?? catalogEn[k] ?? key;
   if (text.includes("|") && vars && typeof vars.n === "number") {

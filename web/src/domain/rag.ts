@@ -28,6 +28,9 @@ export interface RagCheck {
   detail: string;
   fix: string;
   required: boolean;
+  nameKey?: string;
+  detailKey?: string;
+  detailParams?: Record<string, string | number | boolean>;
 }
 
 export interface RagDoctor {

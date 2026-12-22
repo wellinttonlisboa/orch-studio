@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import type { KnowledgePageTab, RagGap, RagSearchHit, RagSourceKind, RagStatus } from "../../../domain/rag.ts";
+import type {
+  KnowledgePageTab,
+  RagCheck,
+  RagGap,
+  RagSearchHit,
+  RagSourceKind,
+  RagSourceSummary,
+  RagStatus,
+} from "../../../domain/rag.ts";
 import { Button } from "../../../shared/ui/ds/button.tsx";
 import { cardClassName } from "../../../shared/ui/ds/surface.tsx";
 import { DataTable, DataTableHead, DataTableRow } from "../../../shared/ui/ds/data-table.tsx";
@@ -7,9 +15,50 @@ import { Dialog, DialogFooter } from "../../../shared/ui/ds/dialog.tsx";
 import { EmptyState } from "../../../shared/ui/ds/empty-state.tsx";
 import { inputClassName } from "../../../shared/ui/ds/input.tsx";
 import { StatusChip } from "../../../shared/ui/ds/status-chip.tsx";
-import { t } from "../../i18n/index.ts";
+import { t, when } from "../../i18n/index.ts";
 import { FieldSelect } from "../../../shared/ui/ds/form-controls.tsx";
 import { useMcp, useStudio, useStudioState } from "../../context.tsx";
+
+const INTERNAL_SOURCE_NAME_KEYS = {
+  "internal-adrs": "rag.sources.internal.adrs",
+  "internal-rules": "rag.sources.internal.rules",
+  "internal-memories": "rag.sources.internal.memories",
+  "internal-docs": "rag.sources.internal.docs",
+  "internal-cards": "rag.sources.internal.cards",
+} as const;
+
+type InternalSourceNameKey = (typeof INTERNAL_SOURCE_NAME_KEYS)[keyof typeof INTERNAL_SOURCE_NAME_KEYS];
+
+const RAG_SOURCE_KIND_KEYS = {
+  internal: "rag.sources.kind.internal",
+  folder: "rag.sources.kind.folder",
+  upload: "rag.sources.kind.upload",
+  git: "rag.sources.kind.git",
+  web: "rag.sources.kind.web",
+  sql: "rag.sources.kind.sql",
+  webhook: "rag.sources.kind.webhook",
+  mcp: "rag.sources.kind.mcp",
+} as const;
+
+function ragSourceDisplayName(source: Pick<RagSourceSummary, "id" | "name">): string {
+  const key = INTERNAL_SOURCE_NAME_KEYS[source.id as keyof typeof INTERNAL_SOURCE_NAME_KEYS] as
+    | InternalSourceNameKey
+    | undefined;
+  return key ? t(key) : source.name;
+}
+
+function ragSourceKindLabel(kind: string): string {
+  const key = RAG_SOURCE_KIND_KEYS[kind as keyof typeof RAG_SOURCE_KIND_KEYS];
+  return key ? t(key) : kind;
+}
+
+function ragCheckName(check: RagCheck): string {
+  return check.nameKey ? t(check.nameKey as "rag.doctor.check.rag-sources.name") : check.name;
+}
+
+function ragCheckDetail(check: RagCheck): string {
+  return check.detailKey ? t(check.detailKey as "rag.doctor.detail.rag-sources.ok", check.detailParams) : check.detail;
+}
 
 function bytesLabel(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -44,7 +93,7 @@ function Metrics({ rag, mode }: { rag: RagStatus; mode: string }) {
       </div>
       <div>
         <dt className="text-xs text-faint">{t("rag.metrics.updated")}</dt>
-        <dd className="text-sm text-text">{rag.updatedAt || "—"}</dd>
+        <dd className="text-sm text-text">{rag.updatedAt ? when(rag.updatedAt) : "—"}</dd>
       </div>
       <div>
         <dt className="text-xs text-faint">{t("rag.metrics.index")}</dt>
@@ -111,8 +160,8 @@ function RagMain({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: string
             {rag.doctor.checks.map((c) => (
               <li key={c.key} className="flex flex-wrap items-center gap-2">
                 <StatusChip tone={c.ok ? "ok" : "bad"}>{c.ok ? t("rag.doctor.ok") : t("rag.doctor.issue")}</StatusChip>
-                <span className="font-medium text-text">{c.name}</span>
-                <span>{c.detail}</span>
+                <span className="font-medium text-text">{ragCheckName(c)}</span>
+                <span>{ragCheckDetail(c)}</span>
               </li>
             ))}
           </ul>
@@ -281,12 +330,12 @@ function RagSources({ pid, rag, busy }: { pid: string; rag: RagStatus; busy: str
         />
         {rag.sources.map((s) => (
           <DataTableRow key={s.id} className="grid-cols-[minmax(0,1fr)_88px_100px_88px_64px_64px_100px]">
-            <span className="truncate font-semibold">{s.name}</span>
-            <span className="text-xs text-muted">{t(`rag.sources.kind.${s.kind}` as "rag.sources.kind.folder")}</span>
+            <span className="truncate font-semibold">{ragSourceDisplayName(s)}</span>
+            <span className="text-xs text-muted">{ragSourceKindLabel(s.kind)}</span>
             <span className="text-xs text-muted">
               {t(`rag.sources.schedule.${s.schedule || "manual"}` as "rag.sources.schedule.manual")}
             </span>
-            <span className="truncate text-xs text-faint">{s.lastRunAt || "—"}</span>
+            <span className="truncate text-xs text-faint">{s.lastRunAt ? when(s.lastRunAt) : "—"}</span>
             <span>{s.files}</span>
             <span>{s.chunks}</span>
             <StatusChip tone={s.lastError ? "bad" : s.enabled ? "ok" : "neutral"}>

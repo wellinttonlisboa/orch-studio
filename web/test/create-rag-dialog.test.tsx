@@ -12,12 +12,6 @@ import { CreateRagDialog, defaultCreateRagForm } from "../src/ui/pages/knowledge
 import { queryKeys } from "../src/infrastructure/query/keys.ts";
 import type { McpList } from "../src/domain/mcp.ts";
 
-const ragSample: RagStatus = {
-  ...NO_RAG,
-  enabled: true,
-  doctor: { ok: true, checks: [], pending: 0 },
-};
-
 const mcpPayload: McpList = {
   servers: [],
   counts: { all: 0, you: 0, bad: 0, ok: 0, off: 0 },

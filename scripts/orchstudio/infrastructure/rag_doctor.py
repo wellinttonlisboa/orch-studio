@@ -15,7 +15,10 @@ from .rag_adapters import SCHEDULE_SECONDS
 from .rag_scaffold import deliverable_doctor_checks, find_deliverable_roots
 
 
-def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Check]:
+def rag_doctor(
+    root: Path, mcp_registry: McpRegistry | None = None, i18n_meta: dict[str, dict] | None = None
+) -> list[Check]:
+    meta = i18n_meta if i18n_meta is not None else {}
     if not (root / ".orch").is_dir():
         return []
     svc = RagService(root)
@@ -42,11 +45,12 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
             readable += len(idx._collect_files(source, cfg.exclusions))
         except OSError:
             pass
+    sources_ok = bool(enabled) and readable > 0
     checks.append(
         Check(
             "rag-sources",
             "RAG sources",
-            bool(enabled) and readable > 0,
+            sources_ok,
             f"{len(enabled)} source(s), {readable} readable file(s)"
             if readable
             else "no readable documents for enabled sources",
@@ -54,6 +58,11 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
             required=False,
         )
     )
+    meta["rag-sources"] = {
+        "nameKey": "rag.doctor.check.rag-sources.name",
+        "detailKey": "rag.doctor.detail.rag-sources.ok" if sources_ok else "rag.doctor.detail.rag-sources.empty",
+        "detailParams": {"sources": len(enabled), "files": readable},
+    }
 
     indexed = len(chunks) > 0
     stale = []
@@ -73,29 +82,41 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
 
         if file_sha256(text) != meta.get("hash"):
             stale.append(rel)
+    index_ok = indexed and not stale
     checks.append(
         Check(
             "rag-index",
             "RAG index",
-            indexed and not stale,
+            index_ok,
             f"{len(chunks)} chunk(s) in {len(files_meta)} file(s)"
             + (f"; stale or missing: {len(stale)}" if stale else ""),
             "orch rag sync",
             required=False,
         )
     )
+    meta["rag-index"] = {
+        "nameKey": "rag.doctor.check.rag-index.name",
+        "detailKey": "rag.doctor.detail.rag-index.ok" if index_ok else "rag.doctor.detail.rag-index.stale",
+        "detailParams": {"chunks": len(chunks), "files": len(files_meta), "stale": len(stale)},
+    }
 
     bad_runs = [r for r in runs[-20:] if not r.get("ok")]
+    ingestion_ok = not bad_runs
     checks.append(
         Check(
             "rag-ingestion",
             "RAG ingestion",
-            not bad_runs,
+            ingestion_ok,
             "last runs succeeded" if not bad_runs else f"{len(bad_runs)} recent run(s) reported errors",
             "orch rag index",
             required=False,
         )
     )
+    meta["rag-ingestion"] = {
+        "nameKey": "rag.doctor.check.rag-ingestion.name",
+        "detailKey": "rag.doctor.detail.rag-ingestion.ok" if ingestion_ok else "rag.doctor.detail.rag-ingestion.errors",
+        "detailParams": {"errors": len(bad_runs)},
+    }
 
     blocked_docs = 0
     for source in enabled:
@@ -108,11 +129,12 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
                 continue
             if scan_sensitive_text(rel, text):
                 blocked_docs += 1
+    sensitive_ok = blocked_docs == 0
     checks.append(
         Check(
             "rag-sensitive",
             "RAG sensitive data",
-            blocked_docs == 0,
+            sensitive_ok,
             "no blocked patterns in readable sources"
             if not blocked_docs
             else f"{blocked_docs} document(s) match sensitive-data patterns (not indexed)",
@@ -120,17 +142,30 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
             required=False,
         )
     )
+    meta["rag-sensitive"] = {
+        "nameKey": "rag.doctor.check.rag-sensitive.name",
+        "detailKey": "rag.doctor.detail.rag-sensitive.ok"
+        if sensitive_ok
+        else "rag.doctor.detail.rag-sensitive.blocked",
+        "detailParams": {"documents": blocked_docs},
+    }
 
+    gaps_ok = len(gaps) < 25
     checks.append(
         Check(
             "rag-gaps",
             "RAG gaps",
-            len(gaps) < 25,
+            gaps_ok,
             f"{len(gaps)} open gap(s)" if gaps else "no unresolved gaps",
             "orch rag gaps  (resolve or dismiss in Orch Studio)",
             required=False,
         )
     )
+    meta["rag-gaps"] = {
+        "nameKey": "rag.doctor.check.rag-gaps.name",
+        "detailKey": "rag.doctor.detail.rag-gaps.open" if gaps else "rag.doctor.detail.rag-gaps.none",
+        "detailParams": {"gaps": len(gaps)},
+    }
 
     from datetime import datetime
 
@@ -181,6 +216,11 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
                 required=False,
             )
         )
+        meta["rag-sql-env"] = {
+            "nameKey": "rag.doctor.check.rag-sql-env.name",
+            "detailKey": "rag.doctor.detail.rag-sql-env.ok" if sql_ok else "rag.doctor.detail.rag-sql-env.missing",
+            "detailParams": {"sources": len(sql_sources), "issues": len(sql_detail)},
+        }
     if overdue:
         checks.append(
             Check(
@@ -192,6 +232,11 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
                 required=False,
             )
         )
+        meta["rag-schedule"] = {
+            "nameKey": "rag.doctor.check.rag-schedule.name",
+            "detailKey": "rag.doctor.detail.rag-schedule.overdue",
+            "detailParams": {"count": len(overdue)},
+        }
 
     mcp_sources = [s for s in enabled if s.kind == "mcp"]
     if mcp_sources:
@@ -234,6 +279,13 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
                 required=False,
             )
         )
+        meta["rag-mcp-sources"] = {
+            "nameKey": "rag.doctor.check.rag-mcp-sources.name",
+            "detailKey": "rag.doctor.detail.rag-mcp-sources.ok"
+            if mcp_ok
+            else "rag.doctor.detail.rag-mcp-sources.issues",
+            "detailParams": {"sources": len(mcp_sources), "issues": len(detail_parts)},
+        }
 
     expose = cfg.expose
     if expose.enabled:
@@ -265,6 +317,13 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
                 required=False,
             )
         )
+        meta["rag-mcp-expose"] = {
+            "nameKey": "rag.doctor.check.rag-mcp-expose.name",
+            "detailKey": "rag.doctor.detail.rag-mcp-expose.ok"
+            if expose_ok
+            else "rag.doctor.detail.rag-mcp-expose.issues",
+            "detailParams": {"transport": expose.transport, "tokenEnv": expose.token_env, "tokenSet": token_set},
+        }
 
     for deliverable in find_deliverable_roots(root):
         try:
@@ -286,10 +345,27 @@ def rag_doctor(root: Path, mcp_registry: McpRegistry | None = None) -> list[Chec
     return checks
 
 
+def _api_check(c: Check, meta: dict[str, dict]) -> dict:
+    payload = c.to_dict()
+    extra = meta.get(c.key)
+    if not extra and c.key.startswith("rag-deliverable:"):
+        parts = c.key.split(":", 2)
+        label = parts[1] if len(parts) > 2 else c.name
+        extra = {
+            "nameKey": "rag.doctor.check.deliverable.name",
+            "detailKey": "rag.doctor.detail.deliverable",
+            "detailParams": {"label": label, "detail": c.detail},
+        }
+    if extra:
+        payload.update(extra)
+    return payload
+
+
 def rag_doctor_view(root: Path, mcp_registry: McpRegistry | None = None) -> dict:
-    checks = rag_doctor(root, mcp_registry)
+    meta: dict[str, dict] = {}
+    checks = rag_doctor(root, mcp_registry, meta)
     return {
         "ok": all(c.ok for c in checks),
-        "checks": [c.to_dict() for c in checks],
+        "checks": [_api_check(c, meta) for c in checks],
         "pending": sum(1 for c in checks if c.pending),
     }

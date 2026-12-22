@@ -99,11 +99,14 @@ export function CreateRagDialog({
   mcpServers = [],
   onClose,
   embedded = false,
+  pinFooter = false,
 }: {
   target: CreateRagTarget;
   mcpServers?: McpServer[];
   onClose: () => void;
   embedded?: boolean;
+  /** When embedded, keep wizard actions visible while the step body scrolls. */
+  pinFooter?: boolean;
 }) {
   const studio = useStudio();
   const busy = useStudioState((s) => s.busy);
@@ -174,8 +177,30 @@ export function CreateRagDialog({
 
   const stepKey = STEPS[step] as Step;
 
-  const inner = (
-    <div className="flex flex-col gap-4">
+  const footer = (
+    <DialogFooter>
+      <Button variant="ghost" onClick={onClose}>
+        {t("ui.cancel")}
+      </Button>
+      {step > 0 ? (
+        <Button variant="neutral" onClick={() => setStep((s) => Math.max(0, s - 1))}>
+          {t("rag.create.back")}
+        </Button>
+      ) : null}
+      {step < STEPS.length - 1 ? (
+        <Button variant="primary" onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}>
+          {t("rag.create.next")}
+        </Button>
+      ) : (
+        <Button variant="primary" disabled={!!busy || !!result} data-testid="create-rag-generate" onClick={submit}>
+          {t("rag.create.generate")}
+        </Button>
+      )}
+    </DialogFooter>
+  );
+
+  const stepBody = (
+    <>
       <StepNav step={step} onJump={setStep} />
       {stepKey === "create" ? (
         <section className="grid gap-3 sm:grid-cols-2" data-testid="create-rag-step-create">
@@ -347,28 +372,21 @@ export function CreateRagDialog({
           ) : null}
         </section>
       ) : null}
-
-      <DialogFooter>
-        <Button variant="ghost" onClick={onClose}>
-          {t("ui.cancel")}
-        </Button>
-        {step > 0 ? (
-          <Button variant="neutral" onClick={() => setStep((s) => Math.max(0, s - 1))}>
-            {t("rag.create.back")}
-          </Button>
-        ) : null}
-        {step < STEPS.length - 1 ? (
-          <Button variant="primary" onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}>
-            {t("rag.create.next")}
-          </Button>
-        ) : (
-          <Button variant="primary" disabled={!!busy || !!result} data-testid="create-rag-generate" onClick={submit}>
-            {t("rag.create.generate")}
-          </Button>
-        )}
-      </DialogFooter>
-    </div>
+    </>
   );
+
+  const inner =
+    embedded && pinFooter ? (
+      <div className="flex min-h-0 flex-1 flex-col gap-0" data-testid="create-rag-embedded-pinned">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">{stepBody}</div>
+        <div className="shrink-0 border-t border-line bg-panel pt-3">{footer}</div>
+      </div>
+    ) : (
+      <div className="flex flex-col gap-4">
+        {stepBody}
+        {footer}
+      </div>
+    );
 
   if (embedded) return inner;
   return (
