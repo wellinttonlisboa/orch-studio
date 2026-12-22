@@ -3208,8 +3208,10 @@ export const catalogEn = {
   "ui.open.project.mode.label": "New project type",
   "ui.open.project.mode.standard": "Open repository",
   "ui.open.project.mode.deliverable": "Deliverable RAG",
-  "ui.open.project.deliverable.sub": "Pick a parent folder, then scaffold a standalone RAG service you can ship to a client.",
-  "ui.open.project.deliverable.footer": "The deliverable folder can be registered as an Orch Studio project when generation finishes.",
+  "ui.open.project.deliverable.sub":
+    "Pick a parent folder, then scaffold a standalone RAG service you can ship to a client.",
+  "ui.open.project.deliverable.footer":
+    "The deliverable folder can be registered as an Orch Studio project when generation finishes.",
   "ui.open.project.deliverable.pickParent": "Choose the parent directory where the deliverable folder will be created.",
   "mcp.expose.rag.disabled.title": "Internal RAG is off for this project",
   "mcp.expose.rag.disabled.sub":

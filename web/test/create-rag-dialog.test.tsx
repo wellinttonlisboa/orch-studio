@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClientProvider } from "@tanstack/react-query";
-import type { RagStatus } from "../src/domain/rag.ts";
 import { NO_RAG } from "../src/domain/rag.ts";
 import type { Studio } from "../src/application/studio.ts";
 import { createStudioQueryClient } from "../src/infrastructure/query/client.ts";

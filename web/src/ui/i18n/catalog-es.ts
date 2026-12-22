@@ -3237,8 +3237,10 @@ export const catalogEs = {
   "ui.open.project.mode.label": "Tipo de proyecto nuevo",
   "ui.open.project.mode.standard": "Abrir repositorio",
   "ui.open.project.mode.deliverable": "RAG entregable",
-  "ui.open.project.deliverable.sub": "Elige la carpeta padre y genera un servicio RAG autónomo para entregar al cliente.",
-  "ui.open.project.deliverable.footer": "La carpeta entregable puede registrarse como proyecto de Orch Studio al terminar la generación.",
+  "ui.open.project.deliverable.sub":
+    "Elige la carpeta padre y genera un servicio RAG autónomo para entregar al cliente.",
+  "ui.open.project.deliverable.footer":
+    "La carpeta entregable puede registrarse como proyecto de Orch Studio al terminar la generación.",
   "ui.open.project.deliverable.pickParent": "Elige el directorio padre donde se creará la carpeta entregable.",
   "mcp.expose.rag.disabled.title": "El RAG interno está desactivado en este proyecto",
   "mcp.expose.rag.disabled.sub":

@@ -3222,7 +3222,8 @@ export const catalogPt = {
   "ui.open.project.mode.standard": "Abrir repositório",
   "ui.open.project.mode.deliverable": "RAG entregável",
   "ui.open.project.deliverable.sub": "Escolha a pasta pai e gere um serviço RAG autônomo para entregar ao cliente.",
-  "ui.open.project.deliverable.footer": "A pasta entregável pode ser registrada como projeto no Orch Studio ao concluir a geração.",
+  "ui.open.project.deliverable.footer":
+    "A pasta entregável pode ser registrada como projeto no Orch Studio ao concluir a geração.",
   "ui.open.project.deliverable.pickParent": "Escolha o diretório pai onde a pasta entregável será criada.",
   "mcp.expose.rag.disabled.title": "O RAG interno está desativado neste projeto",
   "mcp.expose.rag.disabled.sub":
