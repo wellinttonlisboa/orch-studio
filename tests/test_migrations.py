@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from orchstudio.application.errors import CodedError
 from orchstudio.infrastructure.local_db import LocalDatabase
 from orchstudio.infrastructure.migrations import (
     LEGACY_OWNER_FALLBACK,
@@ -16,7 +17,6 @@ from orchstudio.infrastructure.migrations import (
     list_migration_files,
     run_migrations,
 )
-from orchstudio.application.errors import CodedError
 from orchstudio.infrastructure.workspace import ProjectRegistry
 
 
