@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.17.1
+
+- Shell nav: restore the vertical violet active indicator on selected rail icons (lost when shell chrome moved off legacy CSS).
+
 ## 2.17.0
 
 - MCP servers in Orch Studio: an MCP item in the rail (always there, for the whole studio, not tied to a project; in More on mobile) opens the MCP servers screen. With no project chosen it shows the developer's own servers (`~/.claude.json` and plugins) and adds new ones for every project; choosing a project in the screen lists the servers Claude Code reads for it, grouped by origin — the project's `.mcp.json` (shared by the team), the developer's `~/.claude.json` (only here or every project) and plugins (read only) — with status (connected, needs sign-in, missing key, error, not tested, off), tools and an on switch per server. A banner on top says which servers need you.
