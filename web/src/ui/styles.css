@@ -1385,17 +1385,6 @@ html[data-theme="light"] .color-scheme-dark {
   gap: 8px;
 }
 
-.card-live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 4px;
-  flex: none;
-}
-
-.card-live-dot--pulse {
-  animation: card-live-pulse 1.6s ease-in-out infinite;
-}
-
 @keyframes card-live-pulse {
   50% {
     transform: scale(0.65);
@@ -1751,12 +1740,6 @@ html[data-theme="light"] .color-scheme-dark {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-live-dot--pulse {
-    animation: none;
-  }
 }
 
 /* —— Sprints —— */

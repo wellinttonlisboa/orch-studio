@@ -8,6 +8,11 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 
 - Startup splash: all five bootstrap steps (dots 0–4, ring 20%–100%) advance visibly on macOS and in the web splash, including launches at `/` without a project id. Step 4 (doctor) always runs in the progress UI; health loads when an initialized project exists. Short per-step pacing during desktop boot or once the browser splash is visible (skipped with reduced motion or on fast boots under the anti-flash delay). Native macOS splash re-layouts dot pills and ring on each step.
 
+## 2.16.36
+
+- Card header: the view switcher uses the standard framed 36px SegGroup (aligned with the branch button) and a pulse icon on Live instead of the custom live dot.
+- Studio shell: from tablet width (768px) the layout is a horizontal row so the 72px nav rail sits beside main content instead of stacked above it.
+
 ## 2.16.35
 
 - Component catalog (step 1): approved fundamentals in `styles.css` `@theme` (surface, border, meta, primary and selected gradients, needs-you, done, status, 10px control radius, 36/44px control heights, 20px checkbox, avatar and notification-badge sizes). Deferred catalog values (including `label` and tone-surface hex) live in `catalog-deferred-tokens.css` without emitting `text-label`, `bg-you-bg`, `text-error`, and similar utilities on unmigrated screens.
