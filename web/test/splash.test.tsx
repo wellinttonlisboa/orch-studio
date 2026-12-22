@@ -15,7 +15,14 @@ import {
   SPLASH_SLOW_AFTER_MS,
   SPLASH_STEPS,
 } from "../src/ui/splash/steps.ts";
-import { formatBootstrapError, runSplashBootstrap, yieldForSplashStep } from "../src/ui/splash/run-bootstrap.ts";
+import {
+  formatBootstrapError,
+  resolveSplashStepDwellMs,
+  runSplashBootstrap,
+  SPLASH_STEP_DWELL_MS,
+  yieldForSplashStepProgress,
+} from "../src/ui/splash/run-bootstrap.ts";
+import { notifyDesktopSplashStep, resetDesktopSplashMirror } from "../src/ui/splash/desktop-handoff.ts";
 import { setLang } from "../src/ui/i18n/index.ts";
 
 const project = {
@@ -36,6 +43,13 @@ const profile = {
   avatar: "",
   shortcuts: {},
 };
+
+function emittedStepSequence(indices: number[]): number[] {
+  return indices.reduce<number[]>((acc, n) => {
+    if (acc.length === 0 || acc[acc.length - 1] !== n) acc.push(n);
+    return acc;
+  }, []);
+}
 
 const server = setupServer(
   http.get("http://localhost/api/session", () =>
@@ -271,9 +285,16 @@ describe("runSplashBootstrap", () => {
     } as unknown as StudioApi;
     const queryClient = createStudioQueryClient();
     const steps: number[] = [];
-    const boot = runSplashBootstrap(api, queryClient, { pathname: "/", search: "" }, (p) => steps.push(p.stepIndex));
+    const noPace = { paceSteps: false, stepDwellMs: 0 };
+    const boot = runSplashBootstrap(
+      api,
+      queryClient,
+      { pathname: "/", search: "" },
+      (p) => steps.push(p.stepIndex),
+      noPace,
+    );
     expect(steps).toEqual([0]);
-    await yieldForSplashStep();
+    await yieldForSplashStepProgress({ stepDwellMs: 0 });
     expect(steps.slice(0, 2)).toEqual([0, 1]);
     await boot;
     vi.unstubAllGlobals();
@@ -289,8 +310,12 @@ describe("runSplashBootstrap", () => {
     } as unknown as StudioApi;
     const queryClient = createStudioQueryClient();
     const steps: number[] = [];
-    const result = await runSplashBootstrap(api, queryClient, { pathname: "/p/demo", search: "" }, (p) =>
-      steps.push(p.stepIndex),
+    const result = await runSplashBootstrap(
+      api,
+      queryClient,
+      { pathname: "/p/demo", search: "" },
+      (p) => steps.push(p.stepIndex),
+      { paceSteps: false, stepDwellMs: 0 },
     );
     expect(result.version).toBe("2.13.0");
     expect(api.session).toHaveBeenCalled();
@@ -321,5 +346,124 @@ describe("runSplashBootstrap", () => {
     const res = await fetch("http://localhost/api/session");
     const data = (await res.json()) as { version: string };
     expect(data.version).toBe("2.13.0");
+  });
+
+  it("emits steps 0–4 in order when booting at root without a project id", async () => {
+    const parsedProjects = schema.project.array().parse([project]);
+    const api = {
+      session: vi.fn(async () => ({ version: "2.13.0", port: 4317, editor: "" })),
+      projects: vi.fn(async () => parsedProjects),
+      profile: vi.fn(async () => profile),
+      health: vi.fn(async () => ({ ok: true, checks: [], pending: [] })),
+    } as unknown as StudioApi;
+    const queryClient = createStudioQueryClient();
+    const steps: number[] = [];
+    await runSplashBootstrap(api, queryClient, { pathname: "/", search: "" }, (p) => steps.push(p.stepIndex), {
+      paceSteps: false,
+      stepDwellMs: 0,
+    });
+    expect(emittedStepSequence(steps)).toEqual([0, 1, 2, 3, 4]);
+    expect(api.health).toHaveBeenCalled();
+  });
+
+  it("emits steps 0–4 with zero projects and skips health fetch", async () => {
+    const api = {
+      session: vi.fn(async () => ({ version: "2.13.0", port: 4317, editor: "" })),
+      projects: vi.fn(async () => []),
+      profile: vi.fn(async () => profile),
+      health: vi.fn(async () => ({ ok: true, checks: [], pending: [] })),
+    } as unknown as StudioApi;
+    const queryClient = createStudioQueryClient();
+    const steps: number[] = [];
+    await runSplashBootstrap(api, queryClient, { pathname: "/", search: "" }, (p) => steps.push(p.stepIndex), {
+      paceSteps: false,
+      stepDwellMs: 0,
+    });
+    expect(emittedStepSequence(steps)).toEqual([0, 1, 2, 3, 4]);
+    expect(api.health).not.toHaveBeenCalled();
+  });
+
+  it("mirrors steps 0–4 monotonically during desktop boot handoff", async () => {
+    const postMessage = vi.fn();
+    window.__ORCH_DESKTOP__ = true;
+    window.__ORCH_DESKTOP_BOOT__ = true;
+    window.webkit = { messageHandlers: { orchDesktop: { postMessage } } };
+    resetDesktopSplashMirror();
+    const parsedProjects = schema.project.array().parse([project]);
+    const api = {
+      session: vi.fn(async () => ({ version: "2.13.0", port: 4317, editor: "" })),
+      projects: vi.fn(async () => parsedProjects),
+      profile: vi.fn(async () => profile),
+      health: vi.fn(async () => ({ ok: true, checks: [], pending: [] })),
+    } as unknown as StudioApi;
+    const queryClient = createStudioQueryClient();
+    const mirrored: number[] = [];
+    await runSplashBootstrap(
+      api,
+      queryClient,
+      { pathname: "/", search: "" },
+      (p) => {
+        notifyDesktopSplashStep(p.stepIndex);
+        mirrored.push(p.stepIndex);
+      },
+      { paceSteps: false, stepDwellMs: 0 },
+    );
+    expect(emittedStepSequence(mirrored)).toEqual([0, 1, 2, 3, 4]);
+    const progressCalls = postMessage.mock.calls
+      .map((c) => c[0])
+      .filter((m: { type?: string }) => m.type === "splash-progress")
+      .map((m: { stepIndex: number }) => m.stepIndex);
+    expect(emittedStepSequence(progressCalls)).toEqual([0, 1, 2, 3, 4]);
+    delete window.__ORCH_DESKTOP__;
+    delete window.__ORCH_DESKTOP_BOOT__;
+    delete window.webkit;
+  });
+});
+
+describe("splash bootstrap pacing", () => {
+  afterEach(() => {
+    delete window.__ORCH_DESKTOP__;
+    delete window.__ORCH_DESKTOP_BOOT__;
+  });
+
+  it("skips dwell when pacing is disabled or stepDwellMs is 0", () => {
+    expect(resolveSplashStepDwellMs({ paceSteps: false })).toBe(0);
+    expect(resolveSplashStepDwellMs({ stepDwellMs: 0 })).toBe(0);
+  });
+
+  it("dwells on desktop boot handoff", () => {
+    window.__ORCH_DESKTOP__ = true;
+    window.__ORCH_DESKTOP_BOOT__ = true;
+    expect(resolveSplashStepDwellMs({ paceSteps: true })).toBe(SPLASH_STEP_DWELL_MS);
+  });
+
+  it("skips dwell in browser before the splash reveal delay elapses", () => {
+    window.__ORCH_DESKTOP__ = false;
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    expect(
+      resolveSplashStepDwellMs({
+        paceSteps: true,
+        bootStartedAt: now,
+        revealDelayMs: 300,
+      }),
+    ).toBe(0);
+    vi.spyOn(Date, "now").mockReturnValue(now + 301);
+    expect(
+      resolveSplashStepDwellMs({
+        paceSteps: true,
+        bootStartedAt: now,
+        revealDelayMs: 300,
+      }),
+    ).toBe(SPLASH_STEP_DWELL_MS);
+    vi.restoreAllMocks();
+  });
+
+  it("yieldForSplashStepProgress respects zero dwell in tests", async () => {
+    vi.useFakeTimers();
+    const p = yieldForSplashStepProgress({ stepDwellMs: 0 });
+    await vi.runAllTimersAsync();
+    await p;
+    vi.useRealTimers();
   });
 });

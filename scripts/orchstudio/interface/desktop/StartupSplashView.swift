@@ -199,5 +199,13 @@ final class StartupSplashView: NSView {
         let stepTitle = DesktopI18n.t(key)
         statusLabel.stringValue = stepTitle.hasSuffix("…") ? stepTitle : "\(stepTitle)…"
         ringView.percent = CGFloat((clamped + 1) * 100 / SplashMetrics.stepCount)
+        for dot in dotViews {
+            dot.needsLayout = true
+        }
+        dotsStack.needsLayout = true
+        dotsStack.layoutSubtreeIfNeeded()
+        ringView.needsDisplay = true
+        needsLayout = true
+        layoutSubtreeIfNeeded()
     }
 }

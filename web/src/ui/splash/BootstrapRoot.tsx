@@ -81,40 +81,50 @@ export function BootstrapRoot({ token: initialToken }: { token: string | null })
 
   const bootRevealDelayMs = useMemo(() => splashRevealDelayMs(), [replayKey]);
 
-  const startBoot = useCallback(async (studio: Studio, queryClient: ReturnType<typeof createStudioQueryClient>) => {
-    setPhase("booting");
-    setStepIndex(0);
-    setErrorDetail(undefined);
-    resetDesktopSplashMirror();
-    try {
-      queryClient.clear();
-      const { version: v } = await runSplashBootstrap(
-        studio.api,
-        queryClient,
-        {
-          pathname: window.location.pathname,
-          search: window.location.search,
-        },
-        (p) => {
-          setStepIndex(p.stepIndex);
-          setVersion(p.version);
-          notifyDesktopSplashStep(p.stepIndex);
-        },
-      );
-      const session =
-        queryClient.getQueryData(sessionQueryOptions(studio.api).queryKey) ??
-        (await queryClient.fetchQuery(sessionQueryOptions(studio.api)));
-      syncWebUiFromSession(session.webUi);
-      setVersion(v);
-      setPhase("ready");
-      notifyDesktopHandoff("app-ready");
-    } catch (e) {
-      const detail = formatBootstrapError(e);
-      setErrorDetail(detail);
-      rememberConnectionErrorDetail(detail);
-      setPhase("error");
-    }
-  }, []);
+  const startBoot = useCallback(
+    async (studio: Studio, queryClient: ReturnType<typeof createStudioQueryClient>) => {
+      setPhase("booting");
+      setStepIndex(0);
+      setErrorDetail(undefined);
+      resetDesktopSplashMirror();
+      const bootStartedAt = Date.now();
+      const revealDelayMs = splashRevealDelayMs();
+      try {
+        queryClient.clear();
+        const { version: v } = await runSplashBootstrap(
+          studio.api,
+          queryClient,
+          {
+            pathname: window.location.pathname,
+            search: window.location.search,
+          },
+          (p) => {
+            setStepIndex(p.stepIndex);
+            setVersion(p.version);
+            notifyDesktopSplashStep(p.stepIndex);
+          },
+          {
+            paceSteps: !reducedMotion,
+            bootStartedAt,
+            revealDelayMs,
+          },
+        );
+        const session =
+          queryClient.getQueryData(sessionQueryOptions(studio.api).queryKey) ??
+          (await queryClient.fetchQuery(sessionQueryOptions(studio.api)));
+        syncWebUiFromSession(session.webUi);
+        setVersion(v);
+        setPhase("ready");
+        notifyDesktopHandoff("app-ready");
+      } catch (e) {
+        const detail = formatBootstrapError(e);
+        setErrorDetail(detail);
+        rememberConnectionErrorDetail(detail);
+        setPhase("error");
+      }
+    },
+    [reducedMotion],
+  );
 
   useEffect(() => {
     if (!auth) return;
