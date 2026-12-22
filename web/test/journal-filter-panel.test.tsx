@@ -16,6 +16,12 @@ import { StudioProvider } from "../src/ui/context.tsx";
 import { setLang } from "../src/ui/i18n/index.ts";
 import { JournalView } from "../src/ui/pages/Terminal.tsx";
 
+vi.mock("../src/ui/shell/viewport.ts", () => ({
+  useViewportTier: vi.fn(() => "desktop" as const),
+}));
+
+import { useViewportTier } from "../src/ui/shell/viewport.ts";
+
 const row = (id: string, over: Partial<JournalRow> = {}): JournalRow => ({
   id,
   ts: "2026-12-14T10:00:00Z",
@@ -76,16 +82,18 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   asked.length = 0;
+  vi.mocked(useViewportTier).mockReturnValue("desktop");
 });
 afterAll(() => server.close());
 
-function view(over: { term?: string | null; hideToolbar?: boolean } = {}) {
+function view(over: { term?: string | null; hideToolbar?: boolean; mobileDetail?: boolean } = {}) {
   const hub = new TerminalHub(new HttpStudioApi(""));
   const studio = { api: new HttpStudioApi(""), terminals: hub, watch: () => () => {}, toast: vi.fn() };
   const ui: ReactNode = (
     <JournalView
       term={over.term ?? null}
       hideToolbar={over.hideToolbar}
+      mobileDetail={over.mobileDetail}
       onClose={vi.fn()}
       onFilterTerm={vi.fn()}
       onTerminal={vi.fn()}
@@ -100,7 +108,7 @@ function view(over: { term?: string | null; hideToolbar?: boolean } = {}) {
 }
 
 describe("Journal filter panel", () => {
-  it("shows the panel, the sort menu and a filled result badge, with no Clear filters while nothing is on", async () => {
+  it("shows the panel, the sort menu and a filled result badge, with no reset while nothing is on", async () => {
     view();
     const panel = screen.getByRole("complementary", { name: "Filters" });
     expect(within(panel).getByRole("searchbox", { name: "Search command" })).toBeInTheDocument();
@@ -109,27 +117,53 @@ describe("Journal filter panel", () => {
     expect(within(panel).getByRole("radio", { name: "All" })).toHaveAttribute("data-state", "on");
     expect(screen.getByRole("button", { name: /Sort: Newest/ })).toBeInTheDocument();
     expect(await screen.findByText("Done")).toHaveClass("bg-ok");
+    expect(screen.queryByRole("button", { name: "Reset filters" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Clear filters/ })).toBeNull();
+    expect(screen.queryByText("Who: Agents")).toBeNull();
     expect(screen.getByText("Showing 1–1 of 2 rows")).toBeInTheDocument();
   });
 
-  it("asks the server for the filter and shows the chip and Clear filters in the chips row and the panel", async () => {
+  it("asks the server for the filter, shows empty state with one Clear filters, and resets from the sidebar icon", async () => {
     const user = userEvent.setup();
     view();
     await screen.findByText("echo 1");
     await user.click(screen.getByRole("radio", { name: "Agents" }));
     await waitFor(() => expect(asked.some((p) => p.get("actor") === "agent")).toBe(true));
     expect(await screen.findByText("No rows with these filters")).toBeInTheDocument();
-    expect(screen.getByText("Who: Agents")).toBeInTheDocument();
-    const clears = screen.getAllByRole("button", { name: /Clear filters/ });
-    expect(clears.length).toBeGreaterThanOrEqual(2);
-    expect(clears[0]!.textContent).toContain("1");
-    await user.click(clears[0]!);
-    expect(screen.queryByRole("button", { name: /Clear filters/ })).toBeNull();
+    expect(screen.queryByText("Who: Agents")).toBeNull();
+    const panel = screen.getByRole("complementary", { name: "Filters" });
+    expect(within(panel).getByRole("button", { name: "Reset filters" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Clear filters/ })).toHaveLength(1);
+    await user.click(within(panel).getByRole("button", { name: "Reset filters" }));
+    expect(screen.queryByRole("button", { name: "Reset filters" })).toBeNull();
     expect(await screen.findByText("echo 1")).toBeInTheDocument();
   });
 
-  it("chooses projects in the combobox and sends them as repeated filters", async () => {
+  it("collapses the sidebar from the toolbar and shows an active count on the filter toggle", async () => {
+    const user = userEvent.setup();
+    view();
+    await screen.findByText("echo 1");
+    await user.click(screen.getByRole("radio", { name: "Agents" }));
+    expect(screen.getByRole("button", { name: "Hide filters" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Hide filters" }));
+    expect(screen.queryByRole("complementary", { name: "Filters" })).toBeNull();
+    const toggle = screen.getByRole("button", { name: "Filters, 1 active" });
+    await user.click(toggle);
+    expect(screen.getByRole("complementary", { name: "Filters" })).toBeInTheDocument();
+  });
+
+  it("opens filters in a sheet on narrow viewports", async () => {
+    vi.mocked(useViewportTier).mockReturnValue("phone");
+    const user = userEvent.setup();
+    view({ mobileDetail: true });
+    await screen.findByText("echo 1");
+    expect(screen.queryByRole("complementary", { name: "Filters" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Show filters" }));
+    const sheet = await screen.findByRole("dialog", { name: "Filters" });
+    expect(within(sheet).getByRole("searchbox", { name: "Search command" })).toBeInTheDocument();
+  });
+
+  it("chooses projects in the combobox, prunes cards scope caption, and sends repeated filters", async () => {
     const user = userEvent.setup();
     view();
     await screen.findByText("echo 1");
@@ -138,8 +172,10 @@ describe("Journal filter panel", () => {
     await user.click(options.find((o) => o.textContent?.startsWith("calculator"))!);
     await user.click(options.find((o) => o.textContent?.startsWith("phone"))!);
     await waitFor(() => expect(asked.some((p) => p.getAll("project").join() === "p1,p2")).toBe(true));
-    expect(screen.getByText("Project: calculator")).toBeInTheDocument();
+    expect(screen.queryByText("Project: calculator")).toBeNull();
     expect(screen.getByRole("button", { name: /^Projects: calculator, phone/ }).textContent).toContain("+1");
+    await user.click(screen.getByRole("button", { name: "Cards" }));
+    expect(await screen.findByText("Showing cards from 2 selected projects")).toBeInTheDocument();
   });
 
   it("loads the next page from the server and keeps the footer apart from the rows", async () => {
