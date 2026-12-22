@@ -11,7 +11,10 @@ const studioAppSource = readFileSync(
 
 describe("StudioApp tablet shell layout", () => {
   it("lays out the tablet nav rail beside main content from md up", () => {
-    expect(studioAppSource).toContain('className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row"');
+    expect(studioAppSource).toContain('className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex-row"');
+    expect(studioAppSource).toMatch(
+      /data-testid="desktop-shell-rail-slot"[\s\S]*<Rail route=\{route\} \/>/,
+    );
     expect(studioAppSource).not.toContain("flex-col lg:flex-row");
   });
 });

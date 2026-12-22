@@ -4,7 +4,7 @@ import { selectedClassName } from "./selected.ts";
 /** Desktop column: project sections, terminal, update control (logo lives in the top bar). */
 export function shellRailNavClassName(className?: string) {
   return cn(
-    "rail flex h-full w-[52px] shrink-0 flex-col items-center gap-2",
+    "rail flex min-h-0 w-[52px] shrink-0 flex-col items-center gap-2 self-stretch",
     "border-r border-line bg-rail py-3.5",
     className,
   );
@@ -173,15 +173,19 @@ export function shellStatusBarTermClassName(className?: string) {
 
 /** Root studio shell: always a vertical stack (top bar, body row, status bar on desktop). */
 export function studioAppShellClassName(className?: string) {
-  return cn("app orch-app-shell flex h-dvh min-h-0 flex-col overflow-hidden bg-bg", className);
+  return cn(
+    "app orch-app-shell flex min-h-0 flex-1 flex-col overflow-hidden bg-bg",
+    "h-full max-h-full supports-[height:100dvh]:h-dvh supports-[height:100dvh]:max-h-dvh",
+    className,
+  );
 }
 
 /** Primary column beside the rail (topbar + page + status). */
 export function shellMainClassName(className?: string) {
-  return cn("main min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-transparent", className);
+  return cn("main flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-transparent", className);
 }
 
-/** Scrollable page region on mobile/tablet shell. */
+/** Scrollable page region; only this column scrolls inside the shell. */
 export function shellContentClassName(className?: string) {
-  return cn("content min-h-0 flex-1 overflow-auto bg-transparent", className);
+  return cn("content min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-transparent", className);
 }
