@@ -407,7 +407,9 @@ def create_app(studio: Studio) -> FastAPI:
         )
         return JSONResponse(content=data, status_code=status)
 
-    @app.post("/api/rag/scaffold", response_model=RagScaffoldOut, tags=["rag"], summary="Scaffold a deliverable RAG project")
+    @app.post(
+        "/api/rag/scaffold", response_model=RagScaffoldOut, tags=["rag"], summary="Scaffold a deliverable RAG project"
+    )
     async def api_rag_global_scaffold(body: RagGlobalScaffoldBody, request: Request):
         status, data = await off_loop(
             lambda: dispatch_post(studio, "/api/rag/scaffold", body.model_dump(), request_lang(studio))

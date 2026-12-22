@@ -1834,7 +1834,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.add_argument(
         "action",
-        choices=["status", "enable", "disable", "index", "sync", "search", "doctor", "gaps", "source", "create", "scaffold"],
+        choices=[
+            "status",
+            "enable",
+            "disable",
+            "index",
+            "sync",
+            "search",
+            "doctor",
+            "gaps",
+            "source",
+            "create",
+            "scaffold",
+        ],
     )
     s.add_argument(
         "subaction",
