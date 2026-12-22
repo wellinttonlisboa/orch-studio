@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.37
+
+- Startup splash: all five bootstrap steps (dots 0–4, ring 20%–100%) advance visibly on macOS and in the web splash, including launches at `/` without a project id. Step 4 (doctor) always runs in the progress UI; health loads when an initialized project exists. Short per-step pacing during desktop boot or once the browser splash is visible (skipped with reduced motion or on fast boots under the anti-flash delay). Native macOS splash re-layouts dot pills and ring on each step.
+
 ## 2.16.36
 
 - Card header: the view switcher uses the standard framed 36px SegGroup (aligned with the branch button) and a pulse icon on Live instead of the custom live dot.
