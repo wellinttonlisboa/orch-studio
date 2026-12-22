@@ -53,13 +53,8 @@ def _entry_view(registry, e: CatalogEntry, icon_data: str = "", redirect: str = 
 
 
 def mcp_catalog_view(registry) -> dict:
-<<<<<<< HEAD
-    return {"items": [_entry_view(registry, e) for e in load_catalog()]}
-=======
-    have = _have(registry)
     redirect = registry.oauth.redirect if registry.oauth is not None else ""
-    return {"items": [_entry_view(e, have, redirect=redirect) for e in load_catalog()]}
->>>>>>> c9cb7b6 (feat(mcp): Orch Studio signs in to MCP servers itself, as Orch Studio (2.17.0))
+    return {"items": [_entry_view(registry, e, redirect=redirect) for e in load_catalog()]}
 
 
 def mcp_catalog_icons(client) -> dict:
