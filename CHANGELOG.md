@@ -4,6 +4,10 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.39
+
+- MultiCombobox (Journal Projects and Cards): footer clear action is an icon-only reset button (refresh), matching the Journal filter panel reset, with accessible name and tooltip from i18n.
+
 ## 2.16.38
 
 - Journal: collapsible filter sidebar on desktop with one icon-only reset in the panel header; filter chip row and duplicate clear buttons removed. Toolbar filter toggle shows an active count when the sidebar is collapsed; on narrow viewports filters open in a bottom sheet. Cards combobox shows a scoped caption when projects are selected.

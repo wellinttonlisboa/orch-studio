@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type R
 import { DsIcon, type DsIconName } from "../icons/index.ts";
 import { cn } from "../../lib/cn.ts";
 import { t } from "../../../ui/i18n/index.ts";
-import { Button } from "./button.tsx";
+import { IconButton } from "./icon-button.tsx";
 import { PopoverContent, PopoverRoot, PopoverTrigger } from "./popover.tsx";
 import { selectedClassName } from "./selected.ts";
 
@@ -309,9 +309,13 @@ export function MultiCombobox({
         {selected.length > 0 && (
           <div className="flex items-center gap-2 border-t border-line py-1.5 pl-3 pr-1.5">
             <span className="flex-1 text-xs text-muted">{t("ui.combo.selected", { n: selected.length })}</span>
-            <Button variant="ghost" size={32} onClick={() => onChange([])}>
-              {t("ui.combo.clear.selection")}
-            </Button>
+            <IconButton
+              icon="refresh"
+              size={32}
+              label={t("ui.combo.clear.selection")}
+              title={t("ui.combo.clear.selection")}
+              onClick={() => onChange([])}
+            />
           </div>
         )}
       </PopoverContent>
