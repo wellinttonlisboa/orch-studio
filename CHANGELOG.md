@@ -4,6 +4,12 @@ Uma seção por versão do Orch Studio, da mais nova para a mais antiga. O studi
 "O que mudou" quando avisa que há atualização.
 
 
+## 2.16.40
+
+- Journal (desktop): table header row and Detail drawer header share the same height shell so their bottom borders line up across the split.
+- Shell nav: terminal running-count badge drops the dark rail ring; border matches the fill, with a light ring on the active Terminals rail item.
+- Close terminal confirmation: Cancel and Terminate and close use standard DS neutral and destructive buttons (hover, focus, and padding).
+
 ## 2.16.39
 
 - MultiCombobox (Journal Projects and Cards): footer clear action is an icon-only reset button (refresh), matching the Journal filter panel reset, with accessible name and tooltip from i18n.

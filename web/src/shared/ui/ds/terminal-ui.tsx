@@ -113,15 +113,26 @@ export function journalTableClassName(className?: string) {
 }
 
 const JOURNAL_ROW_GRID =
-  "grid grid-cols-[84px_180px_minmax(0,1fr)_120px_180px_150px] items-center gap-3 border-b border-line px-4 py-2.5 text-[12.5px]";
+  "grid grid-cols-[84px_180px_minmax(0,1fr)_120px_180px_150px] items-center gap-3 border-b border-line px-4 text-[12.5px]";
+
+/** Shared height shell so the journal table header and Detail drawer header borders align. */
+export function journalColumnHeadShellClassName(className?: string) {
+  return cn("box-border min-h-10 shrink-0 items-center border-b border-line py-0", className);
+}
 
 export function journalRowHeadClassName(className?: string) {
-  return cn(JOURNAL_ROW_GRID, "sticky top-0 z-[1] bg-[#0a0e1e] py-2.5 text-xs text-faint", className);
+  return cn(
+    JOURNAL_ROW_GRID,
+    journalColumnHeadShellClassName(),
+    "journal-table-head-row sticky top-0 z-[1] bg-[#0a0e1e] text-xs text-faint",
+    className,
+  );
 }
 
 export function journalRowClassName(on?: boolean, className?: string) {
   return cn(
     JOURNAL_ROW_GRID,
+    "py-2.5",
     "cursor-pointer transition-colors hover:bg-white/[0.024] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#8b7bff66]",
     on && selectedWithChildrenClassName,
     className,
@@ -158,7 +169,7 @@ export function journalDetailClassName(className?: string) {
 }
 
 export function jdHeadClassName(className?: string) {
-  return cn("flex items-center border-b border-line py-2 pl-4 pr-2.5 text-[13px]", className);
+  return cn("flex", journalColumnHeadShellClassName(), "journal-detail-head pr-2.5 pl-4 text-[13px]", className);
 }
 
 export function jdTitleClassName(className?: string) {

@@ -292,6 +292,7 @@ export {
   jdTitleClassName,
   journalBackClassName,
   journalBodyClassName,
+  journalColumnHeadShellClassName,
   journalDetailClassName,
   journalChipsClassName,
   journalMainClassName,

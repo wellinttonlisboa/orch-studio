@@ -211,28 +211,11 @@ export function TerminalPage({ journal, term }: { journal: boolean; term: string
       <TerminalDesktopLayout {...workspace} />
       {picking && <OpenTerminal onPick={open} onClose={() => setPicking(false)} />}
       {closing && (
-        <Dialog
-          title={t("ui.close.the.terminal")}
-          icon={<DsIcon name="term" />}
-          onClose={() => setClosing(null)}
-          footer={
-            <DialogFooter>
-              <Button type="button" variant="neutral" size={36} onClick={() => setClosing(null)}>
-                {t("ui.cancel")}
-              </Button>
-              <Button type="button" variant="destructive" size={36} icon="trash" onClick={() => void close(closing)}>
-                {t("ui.terminate.and.close")}
-              </Button>
-            </DialogFooter>
-          }
-        >
-          <p className="text-muted" style={{ margin: 0 }}>
-            {t("ui.closing.ends.the.shell.and.whatever")}
-          </p>
-          <span className="font-mono text-faint" style={{ fontSize: 12.5 }}>
-            {shortPath(closing.cwd)} · {closing.title}
-          </span>
-        </Dialog>
+        <CloseTerminalConfirmDialog
+          terminal={closing}
+          onCancel={() => setClosing(null)}
+          onConfirm={() => void close(closing)}
+        />
       )}
     </>
   );
@@ -270,6 +253,42 @@ export function kindIcon(t: TerminalInfo): DsIconName {
   if (t.kind === "home") return "home";
   if (t.kind === "card") return "card";
   return "term";
+}
+
+/** Confirmation when closing a shell that is still running. */
+export function CloseTerminalConfirmDialog({
+  terminal,
+  onCancel,
+  onConfirm,
+}: {
+  terminal: TerminalInfo;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog
+      title={t("ui.close.the.terminal")}
+      icon={<DsIcon name="term" />}
+      onClose={onCancel}
+      footer={
+        <DialogFooter>
+          <Button type="button" variant="neutral" size={36} onClick={onCancel}>
+            {t("ui.cancel")}
+          </Button>
+          <Button type="button" variant="destructive" size={36} icon="trash" onClick={onConfirm}>
+            {t("ui.terminate.and.close")}
+          </Button>
+        </DialogFooter>
+      }
+    >
+      <p className="text-muted" style={{ margin: 0 }}>
+        {t("ui.closing.ends.the.shell.and.whatever")}
+      </p>
+      <span className="font-mono text-faint" style={{ fontSize: 12.5 }}>
+        {shortPath(terminal.cwd)} · {terminal.title}
+      </span>
+    </Dialog>
+  );
 }
 
 export function shortPath(path: string) {
